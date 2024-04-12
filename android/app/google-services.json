@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "1013195300149",
+    "project_id": "alem-867a9",
+    "storage_bucket": "alem-867a9.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1013195300149:android:a534f5a45705a9aa6dc07c",
+        "android_client_info": {
+          "package_name": "com.alemx"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1013195300149-o6ia5t8cc37lbsbvctva6i9nir5r3a2a.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.alemx",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "1013195300149-jf8enqo19r2okgfhcontrk8m7qvdcg9a.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCmUyEhNEMlAEbbEWmTi3VRQN7OTaw6cCk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1013195300149-jf8enqo19r2okgfhcontrk8m7qvdcg9a.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1013195300149-b88f8nubbch4ldv5jgok817iq092t02r.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.alemx"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

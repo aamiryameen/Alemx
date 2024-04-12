@@ -1,0 +1,17 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "assets/fonts/SFRounded-Medium.ttf",
+      "sha1": "f75b42c3c1c7f39bec6d5cc5828b23dd6e8f3e52"
+    },
+    {
+      "path": "assets/fonts/SFRounded-Regular.ttf",
+      "sha1": "98de8d0e4d88515c6cd4207d2b2671bedf41a9d5"
+    },
+    {
+      "path": "assets/fonts/SFRounded-Semibold.ttf",
+      "sha1": "58b3c46343e869622682d5b473d87bc95a5f6e72"
+    }
+  ]
+}

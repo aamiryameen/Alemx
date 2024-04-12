@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>1013195300149-b88f8nubbch4ldv5jgok817iq092t02r.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.1013195300149-b88f8nubbch4ldv5jgok817iq092t02r</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>1013195300149-o6ia5t8cc37lbsbvctva6i9nir5r3a2a.apps.googleusercontent.com</string>
+	<key>API_KEY</key>
+	<string>AIzaSyBMUejLnwfYbafmV2BYeKuP4QYr9vbq9v0</string>
+	<key>GCM_SENDER_ID</key>
+	<string>1013195300149</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.alemx</string>
+	<key>PROJECT_ID</key>
+	<string>alem-867a9</string>
+	<key>STORAGE_BUCKET</key>
+	<string>alem-867a9.appspot.com</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:1013195300149:ios:5e1c55ceace9fef76dc07c</string>
+</dict>
+</plist>

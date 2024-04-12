@@ -1,0 +1,112 @@
+import React from 'react';
+import { TouchableOpacity, View } from 'react-native';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import Button from 'components/button';
+import useToggle from 'hooks/useToggle';
+import IconButton from 'components/icon-button';
+import TextButton from 'components/text-button';
+import AuthFooter from 'components/auth-footer';
+import Title from 'components/typography/title';
+import TextInput from 'components/form/text-input';
+import { loginSchema } from 'lib/validations/login';
+import StyledFastImage from 'components/styled/fast-image';
+import TextTertiary from 'components/typography/text-tertiary';
+import TextSecondary from 'components/typography/text-secondary';
+import SocialLoginContainer from 'components/social-login-container';
+import type { LoginFormData } from 'types/form/login';
+import type { AuthStackScreenProps } from 'types/navigation';
+import EyeIcon from '../../../../assets/svgs/eye.svg';
+import LockIcon from '../../../../assets/svgs/lock.svg';
+import EmailIcon from '../../../../assets/svgs/email.svg';
+
+
+function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
+  const [secureText, toggleSecureText] = useToggle(false);
+
+  const {
+    control,
+    formState: { errors, isValid }
+  } = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+  });
+
+  function handleCreatePress() {
+    navigation.navigate('SignUp');
+  }
+
+  return (
+    <SafeAreaView
+      className='flex-1'
+    >
+      <View className='items-center justify-center mt-10'>
+        <StyledFastImage
+          className='h-[26px] w-[95px]'
+          source={require('../../../../assets/images/logo.png')}
+        />
+      </View>
+      <Title className='text-center mt-10 mb-3'>
+        Welcome Back
+      </Title>
+      <TextSecondary className='text-center mx-16 mb-10'>
+        We are excited to have you back, can't wait to see what you've been up to
+      </TextSecondary>
+      <SocialLoginContainer />
+      <View className='flex-row items-center mt-8 mx-10'>
+        <View className='flex-1 w-full h-[1px] bg-black' />
+        <TextTertiary className='font-sf-medium text-center mx-3 bottom-0.5'>
+          or login with email
+        </TextTertiary>
+        <View className='flex-1 w-full h-[1px] bg-black' />
+      </View>
+      <View className='mx-5 mt-10'>
+        <TextInput
+          control={control}
+          name='email'
+          startIcon={<EmailIcon />}
+          error={errors.email}
+          placeholder='Enter your email'
+          autoCapitalize='none'
+          keyboardType='email-address'
+        />
+        <TextInput
+          control={control}
+          name='password'
+          startIcon={<LockIcon />}
+          endIcon={
+            <IconButton className='w-10 pr-2' onPress={toggleSecureText}>
+              <EyeIcon />
+            </IconButton>
+          }
+          error={errors.email}
+          placeholder='Enter your password'
+          secureTextEntry={secureText}
+        /> 
+        <TextButton className='items-end mb-5'>
+          Forgot password?
+        </TextButton>
+        <Button
+          disabled={!isValid}
+        >
+          Login
+        </Button>
+        <TouchableOpacity
+          onPress={handleCreatePress}
+          className='flex-row items-center justify-center mt-10'
+        >
+          <TextSecondary className='text-base font-sf-medium mr-1'>
+            Don't have an account?
+          </TextSecondary>
+          <TextSecondary className='text-base font-sf-medium text-light-blue'>
+            Create one
+          </TextSecondary>
+        </TouchableOpacity>
+        <AuthFooter />
+      </View>
+    </SafeAreaView>
+  );
+}
+
+export default LoginScreen;
