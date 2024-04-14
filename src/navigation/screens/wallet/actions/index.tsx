@@ -21,7 +21,7 @@ function WalletActions() {
             className='w-20 h-20 items-center justify-center bg-dm-primary rounded-2xl mr-3'
           >
             <Icon />
-            <Caption className='text-sm text-txt-dm-primary mt-2'>
+            <Caption className='text-txt-dm-primary mt-2'>
               {item.text}
             </Caption>
           </TouchableOpacity>

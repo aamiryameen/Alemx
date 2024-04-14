@@ -9,12 +9,10 @@ export enum Gender {
 };
 
 export const fillProfileSchema = z.object({
-  image: z
-    .custom<Asset>(),
   nickname: z
     .string()
     .min(2),
-  name: z
+  username: z
     .string()
     .min(2),
   gender: z
@@ -22,6 +20,6 @@ export const fillProfileSchema = z.object({
       z.literal(''),
       z.nativeEnum(Gender)
     ]).default(''),
-  dateOfBirth: z
+  birthdate: z
     .date(),
 });

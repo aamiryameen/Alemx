@@ -1,18 +1,22 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { Picker } from '@react-native-picker/picker';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { launchImageLibrary } from 'react-native-image-picker';
+import { Asset, launchImageLibrary } from 'react-native-image-picker';
+import type { ItemValue } from '@react-native-picker/picker/typings/Picker';
 
 import Button from 'components/button';
 import useToggle from 'hooks/useToggle';
+import { fillProfile } from 'services/user';
 import Title from 'components/typography/title';
 import TextInput from 'components/form/text-input';
 import { GENDER_DATA } from 'lib/constants/gender';
 import DateInput from 'components/form/date-input';
+import LoadingModal from 'components/modals/loading';
+import KeyboardAvoid from 'components/keyboard-avoid';
 import PickerInput from 'components/form/picker-input';
 import ImagePickerContainer from 'components/image-picker';
 import StyledFastImage from 'components/styled/fast-image';
@@ -25,18 +29,26 @@ const maxDate = new Date();
 
 function FillProfileScreen({ navigation }: RootStackScreenProps<'FillProfile'>) {
   const [dateOpen, toggleDateOpen] = useToggle(false);
+  const [file, setFile] = useState<Asset | undefined>(undefined);
 
   const {
     watch,
     control,
     setValue,
-    formState: { errors }
+    handleSubmit,
+    formState: { errors, isSubmitting }
   } = useForm<FillProfileFormData>({
     resolver: zodResolver(fillProfileSchema),
+    defaultValues: {
+      gender: GENDER_DATA[0]?.id,
+    }
   });
 
-  const file = watch('image');
-  const dateOfBirth = watch('dateOfBirth');
+  const dateOfBirth = watch('birthdate');
+  const gender = watch('gender');
+
+  const formData = watch();
+  const isValid = fillProfileSchema.safeParse(formData).success;
   
   const handleImagePickerPress = useCallback(async () => {
     try {
@@ -49,7 +61,7 @@ function FillProfileScreen({ navigation }: RootStackScreenProps<'FillProfile'>) 
       const hasFileWithDimensions = firstFile && firstFile.width && firstFile.height;
 
       if (hasFileWithDimensions) {
-        setValue('image', firstFile);
+        setFile(firstFile);
       }
 
       if (!hasFileWithDimensions && !result.didCancel) {
@@ -72,67 +84,97 @@ function FillProfileScreen({ navigation }: RootStackScreenProps<'FillProfile'>) 
   }, []);
 
   const handleDateConfirm = useCallback((date: Date) => {
-    setValue('dateOfBirth', date);
+    setValue('birthdate', date);
     toggleDateOpen();
   }, []);
 
-  function handleContinue() {
-    navigation.navigate('BottomTabs', {
-      screen: 'HomeStack'
-    });
+  const handleGenderValueChange = useCallback((value: ItemValue) => {
+    setValue('gender', Number(value));
+  }, []);
+
+  async function handleContinue(data: FillProfileFormData) {
+    const formData = new FormData();
+
+    if (file) {
+      const fileWithName = {
+        ...file,
+        name: file.fileName,
+      };
+
+      formData.append('profile_photo', fileWithName);
+    }
+
+    const requestData = {
+      nickname: data.nickname,
+      username: data.username,
+      gender: 'Male',
+      birthdate: data.birthdate.toISOString()
+    }
+
+    formData.append('data', JSON.stringify(requestData));
+
+    navigation.navigate('ProfileFilled');
+
+    try {
+      const res = await fillProfile(formData);
+
+      navigation.navigate('BottomTabs', {
+        screen: 'HomeStack'
+      });
+
+      console.log(res.data);
+    } catch (error) {
+      console.log(error)
+    }
   }
 
   return (
     <SafeAreaView className='flex-1'>
-      <View className='items-center justify-center mt-10'>
-        <StyledFastImage
-          className='h-[26px] w-[95px]'
-          source={require('../../../../assets/images/logo.png')}
-        />
-      </View>
-      <Title className='text-center mt-8 mb-2'>
-        Fill Your Profile
-      </Title>
-      <View className='mx-5'>
-        <ImagePickerContainer
-          file={file}
-          className='self-center my-8'
-          onPress={handleImagePickerPress}
-        />
-        <TextInput
-          name='nickname'
-          control={control}
-          error={errors.nickname}
-          placeholder='Choose nickname'
-        />
-        <TextInput
-          name='name'
-          control={control}
-          error={errors.name}
-          placeholder='Enter your name'
-        />
-        <View className='flex-row space-x-2 mb-3'>
-          <View className='flex-1'>
-          <Controller
-              name='gender'
-              control={control}
-              render={({ field: { onChange, value }}) => (
-                <PickerInput
-                  selectedValue={value}
-                  onValueChange={onChange}
-                  className='flex-1'
-                >
-                {GENDER_DATA.map(item => (
-                  <Picker.Item
-                    key={item.id}
-                    label={item.name}
-                    value={item.id}
-                  />
-                ))}
-                </PickerInput>
-              )}
-            />
-          </View>
+      {isSubmitting && <LoadingModal />}
+      <KeyboardAvoid>
+        <View className='items-center justify-center mt-10'>
+          <StyledFastImage
+            className='h-[26px] w-[95px]'
+            source={require('../../../../assets/images/logo.png')}
+          />
+        </View>
+        <Title className='text-center mt-8 mb-2'>
+          Fill Your Profile
+        </Title>
+        <View className='mx-5'>
+          <ImagePickerContainer
+            file={file}
+            className='self-center my-8'
+            onPress={handleImagePickerPress}
+          />
+          <TextInput
+            name='nickname'
+            control={control}
+            error={errors.nickname}
+            placeholder='Choose nickname'
+          />
+          <TextInput
+            name='username'
+            control={control}
+            error={errors.username}
+            placeholder='Enter your name'
+          />
+          <View className='flex-row space-x-2 mb-3'>
+            <View className='flex-1 border border-black rounded-2xl'>
+              <PickerInput
+                selectedValue={gender}
+                onValueChange={handleGenderValueChange}
+                className='flex-1'
+              >
+              {GENDER_DATA.map(item => (
+                <Picker.Item
+                  key={item.id}
+                  label={item.name}
+                  value={item.id}
+                />
+              ))}
+              </PickerInput>
+            </View>
             <View className='flex-1'>
               <DateInput
                 open={dateOpen}
@@ -142,17 +184,18 @@ function FillProfileScreen({ navigation }: RootStackScreenProps<'FillProfile'>) 
                 onCancel={toggleDateOpen}
                 onConfirm={handleDateConfirm}
                 togglePicker={toggleDateOpen}
-                error={errors.dateOfBirth}
+                error={errors.birthdate}
               />
             </View>
+          </View>
+          <Button
+            disabled={!isValid}
+            onPress={handleSubmit(handleContinue)}
+          >
+            Continue
+          </Button>
         </View>
-        <Button
-          // disabled={!isValid}
-          onPress={handleContinue}
-        >
-          Continue
-        </Button>
-      </View>
+      </KeyboardAvoid>
     </SafeAreaView>
   );
 }

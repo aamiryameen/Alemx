@@ -25,7 +25,7 @@ function MyAssetCard({ asset }: Props) {
           <TextPrimary>
             {asset.name}
           </TextPrimary>
-          <Caption>
+          <Caption className='text-xs'>
             {asset.shortName}
           </Caption>
         </View>

@@ -5,7 +5,6 @@ import type {
 import type {
   NativeStackScreenProps,
 } from '@react-navigation/native-stack';
-import { } from '@react-navigation/bottom-tabs';
 
 
 export type AuthStackParamList = {
@@ -14,6 +13,7 @@ export type AuthStackParamList = {
   SignUp: undefined;
   OTP: {
     email: string;
+    user_id: string;
   };
 };
 

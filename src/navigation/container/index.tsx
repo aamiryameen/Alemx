@@ -37,12 +37,16 @@ function RootContainer() {
       <Stack.Screen
         name='BottomTabs'
         component={BottomTabs}
+        options={{
+          animation: 'none',
+        }}
       />
       <Stack.Screen
         name='WatchAndEarn'
         component={WatchAndEarnScreen}
         options={{
           headerShown: false,
+          animation: 'none',
         }}
       />
       <Stack.Screen

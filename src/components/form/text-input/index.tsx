@@ -13,6 +13,7 @@ import {
 
 import { COLORS } from 'lib/colors';
 import useToggle from 'hooks/useToggle';
+import Caption from 'components/typography/caption';
 
 
 interface Props extends TextInputProps {
@@ -41,37 +42,43 @@ function TextInput({
   });
 
   return (
-    <Pressable
-      onPress={ref.current?.focus}
-      className={`
-        flex-row items-center w-full h-[58px] border border-black rounded-2xl mb-3
-        ${focused && 'border-primary'}
-        ${error && 'border-red'}
-      `}
-    >
-      {startIcon && (
-        <View className='w-10 h-full justify-center pl-4'>
-          {startIcon}
-        </View>
-      )}
-      <Input
-        ref={ref}
-        onBlur={toggleFocused}
-        onFocus={toggleFocused}
-        value={field.value}
-        onChangeText={field.onChange}
-        placeholderTextColor={COLORS.txtDmSecondary}
+    <>
+      <Pressable
+        onPress={ref.current?.focus}
         className={`
-          flex-1 h-full text-base text-txt-dm-primary font-sf-medium
-          ${error && 'mb-1.5'}
-          ${!startIcon && 'pl-4'}
-          ${!endIcon && 'pr-4'}
-          ${className}
+          flex-row items-center w-full h-[58px] border border-black rounded-2xl mb-3
+          ${focused && 'border-primary'}
+          ${error && 'border-red mb-1.5'}
         `}
-        {...rest}
-      />
-      {endIcon}
-    </Pressable>
+      >
+        {startIcon && (
+          <View className='w-10 h-full justify-center pl-4'>
+            {startIcon}
+          </View>
+        )}
+        <Input
+          ref={ref}
+          onBlur={toggleFocused}
+          onFocus={toggleFocused}
+          value={field.value}
+          onChangeText={field.onChange}
+          placeholderTextColor={COLORS.txtDmSecondary}
+          className={`
+            flex-1 h-full text-base text-txt-dm-primary font-sf-medium
+            ${!startIcon && 'pl-4'}
+            ${!endIcon && 'pr-4'}
+            ${className}
+          `}
+          {...rest}
+        />
+        {endIcon}
+      </Pressable>
+      {error && (
+        <Caption>
+          {error.message}
+        </Caption>
+      )}
+    </>
   );
 }
 
