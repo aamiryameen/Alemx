@@ -25,14 +25,11 @@ function App() {
   const [navigationReady, toggleNavigationReady] = useToggle(false);
 
   useEffect(() => {
-    const init = async () => {
-    };
-
-    init().finally(async () => {
+    (async () => {
       if (navigationReady) {
         await BootSplash.hide({ fade: true });
       }
-    });
+    })();
   }, [navigationReady]);
 
   return (
