@@ -43,11 +43,6 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
   }
 
   async function onSubmit({ email, password }: SignUpFormData) {
-    navigation.navigate('OTP', {
-      email,
-      user_id: '',
-    });
-
     try {
       const reqData = {
         password,
