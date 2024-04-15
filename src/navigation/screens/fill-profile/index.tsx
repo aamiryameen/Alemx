@@ -8,13 +8,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Asset, launchImageLibrary } from 'react-native-image-picker';
 import type { ItemValue } from '@react-native-picker/picker/typings/Picker';
 
+import useUser from 'store/user';
 import Button from 'components/button';
 import useToggle from 'hooks/useToggle';
 import { fillProfile } from 'services/user';
 import Title from 'components/typography/title';
+import { showErrorToast } from 'lib/utils/toast';
 import TextInput from 'components/form/text-input';
 import { GENDER_DATA } from 'lib/constants/gender';
 import DateInput from 'components/form/date-input';
+import { getDateForBirthdate } from 'lib/utils/date';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
 import PickerInput from 'components/form/picker-input';
@@ -28,6 +31,7 @@ import type { FillProfileFormData } from 'types/form/fill-profile';
 const maxDate = new Date();
 
 function FillProfileScreen({ navigation }: RootStackScreenProps<'FillProfile'>) {
+  const setUser = useUser(state => state.setUser);
   const [dateOpen, toggleDateOpen] = useToggle(false);
   const [file, setFile] = useState<Asset | undefined>(undefined);
 
@@ -107,24 +111,27 @@ function FillProfileScreen({ navigation }: RootStackScreenProps<'FillProfile'>) 
     const requestData = {
       nickname: data.nickname,
       username: data.username,
-      gender: 'Male',
-      birthdate: data.birthdate.toISOString()
+      gender: 'male',
+      birthdate: getDateForBirthdate(data.birthdate)
     }
 
     formData.append('data', JSON.stringify(requestData));
 
-    navigation.navigate('ProfileFilled');
-
     try {
       const res = await fillProfile(formData);
 
-      navigation.navigate('BottomTabs', {
-        screen: 'HomeStack'
-      });
+      if (res.user) {
+        setUser(res.user);
+      } else {
+        showErrorToast();
 
-      console.log(res.data);
+        return;
+      }
+
+      navigation.navigate('ProfileFilled');
+
     } catch (error) {
-      console.log(error)
+      showErrorToast();
     }
   }
 

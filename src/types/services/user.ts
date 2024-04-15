@@ -1,3 +1,5 @@
+import type { User } from 'types/base/User';
+
 export type RegisterRequestParams = {
   identity: string;
   password: string;
@@ -6,4 +8,8 @@ export type RegisterRequestParams = {
 export type VerifyRequestParams = {
   user_id: string;
   email_otp_code: string;
+};
+
+export type FillProfileReqResponse = {
+  user: User;
 };

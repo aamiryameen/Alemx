@@ -1,3 +1,13 @@
 export type User = {
-
-}
+  id: string; 
+  nickname: string;
+  username: string;
+  birthdate: string;
+  email: string;
+  gender: string,
+  profile_photo: string;
+  ref_code: string,
+  user_group: string,
+  updated: number;
+  created: number;
+};

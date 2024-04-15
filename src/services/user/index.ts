@@ -2,7 +2,11 @@ import axios from 'axios';
 import { BASE_URL } from '@env';
 import client from 'lib/utils/client';
 import { UserConfig } from 'services/user/config';
-import { RegisterRequestParams, VerifyRequestParams } from 'types/services/user';
+import {
+  VerifyRequestParams,
+  RegisterRequestParams,
+  FillProfileReqResponse,
+} from 'types/services/user';
 
 
 export async function register(data: RegisterRequestParams) {
@@ -30,5 +34,5 @@ export async function fillProfile(data: FormData) {
     },
   });
 
-  return res.data;
+  return res.data as FillProfileReqResponse;
 }

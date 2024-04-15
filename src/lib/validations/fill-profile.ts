@@ -5,7 +5,6 @@ import type { Asset } from 'react-native-image-picker';
 export enum Gender {
   'Male',
   'Female',
-  'Prefer not to say'
 };
 
 export const fillProfileSchema = z.object({

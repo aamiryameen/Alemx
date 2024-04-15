@@ -10,8 +10,4 @@ export const GENDER_DATA = [
     id: Gender['Female'],
     name: 'Female',
   },
-  {
-    id: 3,
-    name: 'Prefer not to say',
-  },
 ];
