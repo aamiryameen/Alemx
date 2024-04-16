@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import useUser from 'store/user';
 import { login } from 'services/user';
 import Button from 'components/button';
 import useToggle from 'hooks/useToggle';
@@ -28,6 +29,7 @@ import EmailIcon from '../../../../assets/svgs/email.svg';
 
 
 function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
+  const setUser = useUser(state => state.setUser);
   const [secureText, toggleSecureText] = useToggle(false);
 
   const {
@@ -44,11 +46,19 @@ function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
 
   async function handleLogin({ email, password }: LoginFormData) {
     try {
-      await login({
+      const res = await login({
         password,
         identity: email,
       });
-    } catch {
+
+      if (res && res.data && res.success) {
+        setUser(res.data);
+      }
+
+      navigation.navigate('BottomTabs', {
+        screen: 'HomeStack',
+      });
+    } catch (error) {
       showErrorToast();
     }
   }

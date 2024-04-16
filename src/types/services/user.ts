@@ -13,3 +13,8 @@ export type VerifyRequestParams = {
 export type FillProfileReqResponse = {
   user: User;
 };
+
+export type LoginReqResponse = {
+  data: User;
+  success: boolean;
+};

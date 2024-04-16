@@ -3,6 +3,7 @@ import { BASE_URL } from '@env';
 import client from 'lib/utils/client';
 import { UserConfig } from 'services/user/config';
 import {
+  LoginReqResponse,
   VerifyRequestParams,
   RegisterRequestParams,
   FillProfileReqResponse,
@@ -18,7 +19,7 @@ export async function register(data: RegisterRequestParams) {
 export async function login(data: RegisterRequestParams) {
   const res = await axios.post(`${BASE_URL}${UserConfig.login}`, data);
 
-  return res.data;
+  return res.data as LoginReqResponse;
 }
 
 export async function verify(data: VerifyRequestParams) {

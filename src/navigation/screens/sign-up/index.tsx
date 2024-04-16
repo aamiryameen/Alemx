@@ -52,7 +52,6 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
       const registerData = await register(reqData);
 
       await sendOTP({
-        contact_type: 'email',
         identity: email,
         purpose: 'VERIFY_IDENTITY',
         user_id: registerData.user_id,

@@ -23,7 +23,7 @@ import KeyboardAvoid from 'components/keyboard-avoid';
 import PickerInput from 'components/form/picker-input';
 import ImagePickerContainer from 'components/image-picker';
 import StyledFastImage from 'components/styled/fast-image';
-import { fillProfileSchema } from 'lib/validations/fill-profile';
+import { Gender, fillProfileSchema } from 'lib/validations/fill-profile';
 import type { RootStackScreenProps } from 'types/navigation';
 import type { FillProfileFormData } from 'types/form/fill-profile';
 
@@ -111,7 +111,7 @@ function FillProfileScreen({ navigation }: RootStackScreenProps<'FillProfile'>) 
     const requestData = {
       nickname: data.nickname,
       username: data.username,
-      gender: 'male',
+      gender: data.gender === Gender.Male ? 'male' : 'female',
       birthdate: getDateForBirthdate(data.birthdate)
     }
 
