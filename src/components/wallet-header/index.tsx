@@ -15,7 +15,7 @@ function WalletHeader() {
       edges={['top', 'left', 'right']}
       className='flex-row items-center mx-5 my-3'
     >
-      <Avatar source={require('../../../assets/images/avatar.webp')} />
+      <Avatar source={require('../../../assets/images/avatard.webp')} />
       <Title className='flex-1 ml-3 top-1'>
         Wallet
       </Title>
