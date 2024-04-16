@@ -16,7 +16,7 @@ function HomeHeader() {
       edges={['top', 'left', 'right']}
       className='flex-row items-center mx-5 mt-3'
     >
-      <Avatar source={require('../../../assets/images/avatar.webp')} />
+      <Avatar source={require('../../../assets/images/avatard.webp')} />
       <TextPrimary className='flex-1 text-xl font-sf-regular ml-3'>
         {user?.username ?? 'Username'}
       </TextPrimary>
