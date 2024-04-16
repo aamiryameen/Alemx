@@ -28,7 +28,7 @@ function HomeWidgetItem() {
         <StyledBlurView
           className='absolute top-0 left-0 bottom-0 right-0'
           blurType='light'
-          blurAmount={10}
+          blurAmount={1}
           reducedTransparencyFallbackColor={COLORS.primaryBg}
           overlayColor={"#00000000"} 
         />

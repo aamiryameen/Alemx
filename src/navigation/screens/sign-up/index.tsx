@@ -43,11 +43,6 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
   }
 
   async function onSubmit({ email, password }: SignUpFormData) {
-    navigation.navigate('OTP', {
-      email,
-      user_id: '',
-    });
-
     try {
       const reqData = {
         password,
@@ -57,7 +52,6 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
       const registerData = await register(reqData);
 
       await sendOTP({
-        contact_type: 'email',
         identity: email,
         purpose: 'VERIFY_IDENTITY',
         user_id: registerData.user_id,

@@ -16,6 +16,7 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
   const [imagePress, toggleImagePress] = useToggle(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [watchedFirstImage, setWatchedFirstImage] = useState(false);
+  const [tokenGenerated, setTokenGenerated] = useState(false);
 
   const [pieData, setPieData] = useState([
     {
@@ -83,23 +84,45 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
 
   useEffect(() => {
     if (pieData?.[0]?.value! === 100) {
-      navigation.goBack();
+      setTokenGenerated(true);
     }
   }, [pieData]);
+
+  useEffect(() => {
+    if (!tokenGenerated) return;
+
+    const timeout = setTimeout(() => {
+      navigation.goBack();
+    }, 2000);
+
+    return () => clearTimeout(timeout);
+  }, [tokenGenerated])
 
   return (
     <SafeAreaView className='flex-1'>
       <View className='items-center top-5'>
-        <PieChart
-          donut
-          isAnimated
-          innerRadius={25}
-          radius={30}
-          backgroundColor={COLORS.primaryBg}
-          data={pieData}
-          showTextBackground
-          animationDuration={60}
-        />
+        {!tokenGenerated && (
+          <View className='flex-row h-[60px]'>
+            <PieChart
+              donut
+              isAnimated
+              innerRadius={25}
+              radius={30}
+              backgroundColor={COLORS.primaryBg}
+              data={pieData}
+              showTextBackground
+              animationDuration={60}
+            />
+          </View>
+        )}
+        {tokenGenerated && (
+          <View className='relative w-[60px] h-[60px] rounded-full overflow-hidden'>
+            <StyledFastImage
+              className='w-full h-full overflow-hidden'
+              source={require('../../../../assets/images/logo-token.jpeg')}
+            />
+          </View>
+        )}
       </View>
       <Pressable
         className='flex-1 relative bottom-16'

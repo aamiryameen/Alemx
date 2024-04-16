@@ -18,9 +18,8 @@ function Avatar({ source, className, ...rest }: Props) {
     >
       <StyledFastImage
         className='w-full h-full'
-        defaultSource={defaultAvatarSource}
         resizeMode={FastImage.resizeMode.cover}
-        source={source ? { uri: source } : defaultAvatarSource}
+        source={source ?? defaultAvatarSource}
       />
     </View>
   );
