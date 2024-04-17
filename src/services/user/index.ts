@@ -37,3 +37,22 @@ export async function fillProfile(data: FormData) {
 
   return res.data as FillProfileReqResponse;
 }
+
+
+export async function checkResetPassword({ identity }: { identity: string }) {
+  const res = await axios.post(`${BASE_URL}${UserConfig.checkResetPassword}`, { identity });
+
+  return res.data;
+}
+
+export async function verifyResetPassword({ user_id, otp_code, identity }: { user_id: string, otp_code: string, identity: string }) {
+  const res = await axios.post(`${BASE_URL}${UserConfig.verifyResetPassword}`, { user_id, otp_code, identity });
+
+  return res.data;
+}
+
+export async function resetPassword({ user_id, reset_token, new_password }: { user_id: string, reset_token: string, new_password: string }) {
+  const res = await axios.post(`${BASE_URL}${UserConfig.resetPassword}`, { user_id, reset_token, new_password });
+
+  return res.data;
+}

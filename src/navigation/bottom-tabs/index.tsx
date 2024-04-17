@@ -9,8 +9,9 @@ import ReelsStack from 'navigation/stacks/reels';
 import ChatsStack from 'navigation/stacks/chats';
 import EmptyTabScreen from 'components/empty-tab';
 import WalletStack from 'navigation/stacks/wallet';
-import WalletHeader from 'components/wallet-header';
+// import WalletHeader from 'components/wallet-header';
 import TabActionButton from 'components/tab-action-button';
+import CustomTabButton from 'components/custom-tab-button';
 import type { BottomTabsParamList } from 'types/navigation';
 import HomeIcon from '../../../assets/svgs/home.svg';
 import ChatIcon from '../../../assets/svgs/chat.svg';
@@ -66,13 +67,14 @@ function BottomTabs() {
         name='WalletStack'
         component={WalletStack}
         options={{
-          title: 'Wallet',
-          tabBarIcon: ({ focused }) => (
-            <WalletIcon
-              fill={focused ? COLORS.lightBlue : COLORS.txtDmPrimary}
-            />
-          ),
-          header: () => <WalletHeader />,
+          // title: 'Wallet',
+          // tabBarIcon: ({ focused }) => (
+          //   <WalletIcon
+          //     fill={focused ? COLORS.lightBlue : COLORS.txtDmPrimary}
+          //   />
+          // ),
+          // header: () => <WalletHeader />,
+          tabBarButton: () => <CustomTabButton title='Wallet' Icon={<WalletIcon fill={COLORS.txtDmPrimary} />} />
         }}
       />
       <Tab.Screen
@@ -86,26 +88,28 @@ function BottomTabs() {
         name='ReelsStack'
         component={ReelsStack}
         options={{
-          title: 'Reels',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <ReelsIcon
-              fill={focused ? COLORS.lightBlue : COLORS.txtDmPrimary}
-            />
-          ),
+          // title: 'Reels',
+          // headerShown: false,
+          // tabBarIcon: ({ focused }) => (
+          //   <ReelsIcon
+          //     fill={focused ? COLORS.lightBlue : COLORS.txtDmPrimary}
+          //   />
+          // ),
+          tabBarButton: () => <CustomTabButton title='Reels' Icon={<ReelsIcon fill={COLORS.txtDmPrimary} />} />
         }}
       />
       <Tab.Screen
         name='ChatsStack'
         component={ChatsStack}
         options={{
-          title: 'Chats',
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <ChatIcon
-              fill={focused ? COLORS.lightBlue : COLORS.txtDmPrimary}
-            />
-          ),
+          // title: 'Chats',
+          // headerShown: false,
+          // tabBarIcon: ({ focused }) => (
+          //   <ChatIcon
+          //     fill={focused ? COLORS.lightBlue : COLORS.txtDmPrimary}
+          //   />
+          // ),
+          tabBarButton: () => <CustomTabButton title='Chats' Icon={<ChatIcon fill={COLORS.txtDmPrimary} />} />
         }}
       />
     </Tab.Navigator>

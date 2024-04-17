@@ -15,6 +15,15 @@ export type AuthStackParamList = {
     email: string;
     user_id: string;
   };
+  CheckResetPassword: undefined;
+  OTPResetPassword: {
+    user_id: string;
+    identity: string;
+  };
+  ResetPassword: {
+    user_id: string;
+    reset_token: string;
+  };
 };
 
 export type HomeStackParamList = {
@@ -48,6 +57,10 @@ export type RootStackParamList = {
   BottomTabs: NavigatorScreenParams<BottomTabsParamList>;
   WatchAndEarn: undefined;
   AddPost: undefined;
+  Stories: {
+    id: number
+    count: number;
+  };
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =

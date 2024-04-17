@@ -130,7 +130,7 @@ function FillProfileScreen({ navigation }: RootStackScreenProps<'FillProfile'>) 
 
       navigation.navigate('ProfileFilled');
 
-    } catch (error) {
+    } catch {
       showErrorToast();
     }
   }
