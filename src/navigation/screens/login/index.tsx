@@ -62,6 +62,11 @@ function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
       showErrorToast();
     }
   }
+
+  function handleForgotPasswordPress() {
+    navigation.navigate('CheckResetPassword');
+  }
+
   return (
     <SafeAreaView
       className='flex-1'
@@ -111,7 +116,7 @@ function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
             placeholder='Enter your password'
             secureTextEntry={secureText}
           /> 
-          <TextButton className='items-end mb-5'>
+          <TextButton className='items-end mb-5' onPress={handleForgotPasswordPress}>
             Forgot password?
           </TextButton>
           <Button

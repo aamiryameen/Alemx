@@ -58,10 +58,12 @@ function OTPScreen({ navigation, route }: OTPScreenProps) {
   }
 
   async function handleConfirm() {
+    const code = codeArrayData.map(i => i.code).join('');
+
     try {
       const data = await verify({
         user_id,
-        email_otp_code: '1111',
+        email_otp_code: code,
       });
 
       setUserCredentials({
