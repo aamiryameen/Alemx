@@ -1,13 +1,13 @@
 import React from 'react';
 import { View, ViewProps } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import FastImage, { Source } from 'react-native-fast-image';
 import StyledFastImage from 'components/styled/fast-image';
 
 const defaultAvatarSource = require('../../../assets/images/avatar.png');
 
 
 interface Props extends ViewProps {
-  source?: string;
+  source?: Source | string;
 }
 
 function Avatar({ source, className, ...rest }: Props) {

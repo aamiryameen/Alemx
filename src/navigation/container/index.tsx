@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { COLORS } from 'lib/colors';
 import AuthStack from 'navigation/stacks/auth';
 import BottomTabs from 'navigation/bottom-tabs';
+import StoriesScreen from 'navigation/screens/stories';
 import AddPostScreen from 'navigation/screens/add-post';
 import FillProfileScreen from 'navigation/screens/fill-profile';
 import WatchAndEarnScreen from 'navigation/screens/watch-and-earn';
@@ -37,21 +38,24 @@ function RootContainer() {
       <Stack.Screen
         name='BottomTabs'
         component={BottomTabs}
-        options={{
-          animation: 'none',
-        }}
       />
       <Stack.Screen
         name='WatchAndEarn'
         component={WatchAndEarnScreen}
         options={{
           headerShown: false,
-          animation: 'none',
         }}
       />
       <Stack.Screen
         name='AddPost'
         component={AddPostScreen}
+        options={{
+          headerShown: false,
+        }}
+      />
+      <Stack.Screen
+        name='Stories'
+        component={StoriesScreen}
         options={{
           headerShown: false,
         }}

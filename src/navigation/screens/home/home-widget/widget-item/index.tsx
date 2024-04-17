@@ -1,9 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 
-import { COLORS } from 'lib/colors';
 import Caption from 'components/typography/caption';
-import StyledBlurView from 'components/styled/blur-view';
 import StyledFastImage from 'components/styled/fast-image';
 
 
@@ -24,7 +22,7 @@ function HomeWidgetItem() {
           </Caption>
         </View>
       </View>
-      <View className='absolute top-0 left-0 bottom-0 right-0 overflow-hidden'>
+      {/* <View className='absolute top-0 left-0 bottom-0 right-0 overflow-hidden'>
         <StyledBlurView
           className='absolute top-0 left-0 bottom-0 right-0'
           blurType='light'
@@ -32,7 +30,7 @@ function HomeWidgetItem() {
           reducedTransparencyFallbackColor={COLORS.primaryBg}
           overlayColor={"#00000000"} 
         />
-      </View>
+      </View> */}
     </View>
   );
 }
