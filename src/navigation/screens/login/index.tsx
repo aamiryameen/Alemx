@@ -112,7 +112,7 @@ function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
                 <EyeIcon />
               </IconButton>
             }
-            error={errors.email}
+            error={errors.password}
             placeholder='Enter your password'
             secureTextEntry={secureText}
           /> 

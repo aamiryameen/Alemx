@@ -61,6 +61,7 @@ export type RootStackParamList = {
     id: number
     count: number;
   };
+  MyProfile: undefined;
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =

@@ -74,7 +74,7 @@ function TextInput({
         {endIcon}
       </Pressable>
       {error && (
-        <Caption>
+        <Caption className='mb-2'>
           {error.message}
         </Caption>
       )}
