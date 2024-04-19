@@ -6,7 +6,7 @@ import {
   LoginReqResponse,
   VerifyRequestParams,
   RegisterRequestParams,
-  FillProfileReqResponse,
+  EditProfileReqResponse,
 } from 'types/services/user';
 
 
@@ -28,14 +28,14 @@ export async function verify(data: VerifyRequestParams) {
   return res.data;
 }
 
-export async function fillProfile(data: FormData) {
+export async function editProfile(data: FormData) {
   const res = await client.post(UserConfig.profile, data, {
     headers: {
       'Content-Type': 'multipart/form-data',
     },
   });
 
-  return res.data as FillProfileReqResponse;
+  return res.data as EditProfileReqResponse;
 }
 
 

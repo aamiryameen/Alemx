@@ -10,7 +10,7 @@ export type VerifyRequestParams = {
   email_otp_code: string;
 };
 
-export type FillProfileReqResponse = {
+export type EditProfileReqResponse = {
   user: User;
 };
 

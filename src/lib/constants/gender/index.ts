@@ -1,4 +1,4 @@
-import { Gender } from 'lib/validations/fill-profile';
+import { Gender } from 'lib/validations/edit-profile';
 
 
 export const GENDER_DATA = [
