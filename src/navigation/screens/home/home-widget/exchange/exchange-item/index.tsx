@@ -17,11 +17,12 @@ export type ExchangeItemType = {
 
 interface Props {
   item: ExchangeItemType;
+  index: number;
 }
 
-function ExchangeItem({ item }: Props) {
+function ExchangeItem({ item, index }: Props) {
   return (
-    <View className='flex-row mb-5'>
+    <View className={`flex-row mb-3 pb-2 ${index === 0 && 'border-b border-b-brdr-primary-dm'}`}>
       <Avatar source={item.source} className='w-6 h-6' />
       <View className='flex-1 ml-3'>
         <Caption className='text-xs'>
