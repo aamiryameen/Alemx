@@ -1,9 +1,9 @@
+import StyledFastImage from 'components/styled/fast-image';
 import React from 'react';
 import { View, ViewProps } from 'react-native';
 import FastImage, { Source } from 'react-native-fast-image';
-import StyledFastImage from 'components/styled/fast-image';
 
-const defaultAvatarSource = require('../../../assets/images/avatar.png');
+const defaultAvatarSource = require('../../../assets/images/avatard.webp');
 
 
 interface Props extends ViewProps {
@@ -18,6 +18,7 @@ function Avatar({ source, className, ...rest }: Props) {
     >
       <StyledFastImage
         className='w-full h-full'
+        defaultSource={defaultAvatarSource}
         resizeMode={FastImage.resizeMode.cover}
         source={source ?? defaultAvatarSource}
       />
