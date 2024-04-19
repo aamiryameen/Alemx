@@ -9,6 +9,7 @@ import { Asset, launchImageLibrary } from 'react-native-image-picker';
 import type { ItemValue } from '@react-native-picker/picker/typings/Picker';
 
 import useUser from 'store/user';
+import { COLORS } from 'lib/colors';
 import Button from 'components/button';
 import useToggle from 'hooks/useToggle';
 import { editProfile } from 'services/user';
@@ -178,6 +179,8 @@ function FillProfileScreen({ navigation }: RootStackScreenProps<'FillProfile'>) 
                   key={item.id}
                   label={item.name}
                   value={item.id}
+                  color={COLORS.txtDmPrimary}
+                  style={{ backgroundColor: COLORS.primaryBg }}
                 />
               ))}
               </PickerInput>
