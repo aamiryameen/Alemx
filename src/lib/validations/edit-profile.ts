@@ -1,9 +1,6 @@
 import { z } from 'zod';
+import { Gender } from 'types/enums/Gender';
 
-export enum Gender {
-  'Male',
-  'Female',
-};
 
 export const editProfileSchema = z.object({
   nickname: z

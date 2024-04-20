@@ -1,5 +1,4 @@
-import { Gender } from 'lib/validations/edit-profile';
-
+import { Gender } from 'types/enums/Gender';
 
 export const GENDER_DATA = [
   {

@@ -42,6 +42,11 @@ export type ChatsStackParamList = {
   Chats: undefined;
 };
 
+export type MyProfileStackParamList = {
+  Profile: undefined;
+  EditProfile: undefined;
+};
+
 export type BottomTabsParamList = {
   HomeStack: HomeStackParamList;
   WalletStack: WalletStackParamList;
@@ -61,7 +66,7 @@ export type RootStackParamList = {
     id: number
     count: number;
   };
-  MyProfile: undefined;
+  MyProfile: NavigatorScreenParams<MyProfileStackParamList>;
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =
@@ -69,6 +74,9 @@ export type RootStackScreenProps<T extends keyof RootStackParamList> =
 
 export type AuthStackScreenProps<T extends keyof AuthStackParamList> =
   NativeStackScreenProps<AuthStackParamList, T>;
+
+export type MyProfileStackScreenProps<T extends keyof MyProfileStackParamList> =
+  NativeStackScreenProps<MyProfileStackParamList, T>;
 
 export type OTPScreenProps = CompositeScreenProps<
   AuthStackScreenProps<'OTP'>,

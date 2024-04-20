@@ -15,6 +15,7 @@ import { showErrorToast } from 'lib/utils/toast';
 import TextInput from 'components/form/text-input';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
+import { clearUserCredentials } from 'lib/utils/user';
 import { signUpSchema } from 'lib/validations/sign-up';
 import StyledFastImage from 'components/styled/fast-image';
 import TextTertiary from 'components/typography/text-tertiary';
@@ -43,6 +44,7 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
   }
 
   async function onSubmit({ email, password }: SignUpFormData) {
+    clearUserCredentials();
     try {
       const reqData = {
         password,

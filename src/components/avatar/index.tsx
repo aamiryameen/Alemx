@@ -8,9 +8,10 @@ const defaultAvatarSource = require('../../../assets/images/avatard.webp');
 
 interface Props extends ViewProps {
   source?: Source | string;
+  children?: React.ReactNode;
 }
 
-function Avatar({ source, className, ...rest }: Props) {
+function Avatar({ source, className, children, ...rest }: Props) {
   return (
     <View
       className={`w-11 h-11 rounded-full overflow-hidden ${className}`}
@@ -22,6 +23,7 @@ function Avatar({ source, className, ...rest }: Props) {
         resizeMode={FastImage.resizeMode.cover}
         source={source ?? defaultAvatarSource}
       />
+      {children}
     </View>
   );
 }

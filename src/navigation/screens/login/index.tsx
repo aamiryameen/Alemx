@@ -26,6 +26,7 @@ import type { AuthStackScreenProps } from 'types/navigation';
 import EyeIcon from '../../../../assets/svgs/eye.svg';
 import LockIcon from '../../../../assets/svgs/lock.svg';
 import EmailIcon from '../../../../assets/svgs/email.svg';
+import { clearUserCredentials } from 'lib/utils/user';
 
 
 function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
@@ -45,6 +46,8 @@ function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
   }
 
   async function handleLogin({ email, password }: LoginFormData) {
+    clearUserCredentials();
+
     try {
       const res = await login({
         password,

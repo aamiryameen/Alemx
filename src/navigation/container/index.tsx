@@ -7,7 +7,7 @@ import AuthStack from 'navigation/stacks/auth';
 import BottomTabs from 'navigation/bottom-tabs';
 import StoriesScreen from 'navigation/screens/stories';
 import AddPostScreen from 'navigation/screens/add-post';
-import MyProfileScreen from 'navigation/screens/my-profile';
+import MyProfileStack from 'navigation/stacks/my-profile';
 import FillProfileScreen from 'navigation/screens/fill-profile';
 import WatchAndEarnScreen from 'navigation/screens/watch-and-earn';
 import ProfileFilledScreen from 'navigation/screens/profile-filled';
@@ -21,7 +21,7 @@ function RootContainer() {
 
   const initialRouteName = useMemo(() => {
     return user ? 'BottomTabs' : 'AuthStack';
-  }, [user]);
+  }, []);
 
   return (
     <Stack.Navigator
@@ -41,15 +41,19 @@ function RootContainer() {
             name='FillProfile'
             component={FillProfileScreen}
           />
-          <Stack.Screen
-            name='ProfileFilled'
-            component={ProfileFilledScreen}
-          />
         </>
       )}
       <Stack.Screen
         name='BottomTabs'
         component={BottomTabs}
+      />
+      <Stack.Screen
+        name='ProfileFilled'
+        component={ProfileFilledScreen}
+      />
+      <Stack.Screen
+        name='MyProfile'
+        component={MyProfileStack}
       />
       <Stack.Group
         screenOptions={{
@@ -67,10 +71,6 @@ function RootContainer() {
         <Stack.Screen
           name='Stories'
           component={StoriesScreen}
-        />
-        <Stack.Screen
-          name='MyProfile'
-          component={MyProfileScreen}
         />
       </Stack.Group>
     </Stack.Navigator>

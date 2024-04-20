@@ -12,7 +12,7 @@ import useUser from 'store/user';
 import { COLORS } from 'lib/colors';
 import Button from 'components/button';
 import useToggle from 'hooks/useToggle';
-import { editProfile } from 'services/user';
+import { fillProfile } from 'services/user';
 import Title from 'components/typography/title';
 import { showErrorToast } from 'lib/utils/toast';
 import TextInput from 'components/form/text-input';
@@ -24,9 +24,10 @@ import KeyboardAvoid from 'components/keyboard-avoid';
 import PickerInput from 'components/form/picker-input';
 import ImagePickerContainer from 'components/image-picker';
 import StyledFastImage from 'components/styled/fast-image';
-import { Gender, editProfileSchema } from 'lib/validations/edit-profile';
+import { Gender } from 'types/enums/Gender';
 import type { RootStackScreenProps } from 'types/navigation';
-import type { EditProfileFormData } from 'types/form/edit-profile';
+import type { FillProfileFormData } from 'types/form/fill-profile';
+import { fillProfileSchema } from 'lib/validations/fill-profile';
 
 
 const maxDate = new Date();
@@ -42,8 +43,8 @@ function FillProfileScreen({ navigation }: RootStackScreenProps<'FillProfile'>) 
     setValue,
     handleSubmit,
     formState: { errors, isSubmitting }
-  } = useForm<EditProfileFormData>({
-    resolver: zodResolver(editProfileSchema),
+  } = useForm<FillProfileFormData>({
+    resolver: zodResolver(fillProfileSchema),
     defaultValues: {
       gender: GENDER_DATA[0]?.id,
     }
@@ -53,7 +54,7 @@ function FillProfileScreen({ navigation }: RootStackScreenProps<'FillProfile'>) 
   const gender = watch('gender');
 
   const formData = watch();
-  const isValid = editProfileSchema.safeParse(formData).success;
+  const isValid = fillProfileSchema.safeParse(formData).success;
   
   const handleImagePickerPress = useCallback(async () => {
     try {
@@ -97,7 +98,7 @@ function FillProfileScreen({ navigation }: RootStackScreenProps<'FillProfile'>) 
     setValue('gender', Number(value));
   }, []);
 
-  async function handleContinue(data: EditProfileFormData) {
+  async function handleContinue(data: FillProfileFormData) {
     const formData = new FormData();
 
     if (file) {
@@ -119,7 +120,7 @@ function FillProfileScreen({ navigation }: RootStackScreenProps<'FillProfile'>) 
     formData.append('data', JSON.stringify(requestData));
 
     try {
-      const res = await editProfile(formData);
+      const res = await fillProfile(formData);
 
       if (res.user) {
         setUser(res.user);

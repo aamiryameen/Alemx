@@ -14,6 +14,7 @@ import {
 import { COLORS } from 'lib/colors';
 import useToggle from 'hooks/useToggle';
 import Caption from 'components/typography/caption';
+import TextPrimary from 'components/typography/text-primary';
 
 
 interface Props extends TextInputProps {
@@ -22,10 +23,12 @@ interface Props extends TextInputProps {
   error: FieldError | undefined;
   startIcon?: React.ReactNode;
   endIcon?: React.ReactNode;
+  label?: string;
 }
 
 function TextInput({
   name,
+  label,
   control,
   error,
   endIcon,
@@ -43,6 +46,11 @@ function TextInput({
 
   return (
     <>
+      {!!label && (
+        <TextPrimary className='mb-2'>
+          {label}
+        </TextPrimary>
+      )}
       <Pressable
         onPress={ref.current?.focus}
         className={`
