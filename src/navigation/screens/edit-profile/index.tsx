@@ -1,5 +1,10 @@
-import React, { useCallback, useState } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+} from 'react';
 import { StatusBar, TouchableOpacity, View } from 'react-native';
+import { MotiView } from 'moti';
 import { useForm } from 'react-hook-form';
 import Toast from 'react-native-toast-message';
 import { Picker } from '@react-native-picker/picker';
@@ -14,6 +19,7 @@ import Avatar from 'components/avatar';
 import Button from 'components/button';
 import useToggle from 'hooks/useToggle';
 import { editProfile } from 'services/user';
+import ToggleSwitch from 'components/switch';
 import IconButton from 'components/icon-button';
 import Title from 'components/typography/title';
 import { showErrorToast } from 'lib/utils/toast';
@@ -32,17 +38,32 @@ import { createDateFromBirthdate, getDateForBirthdate } from 'lib/utils/date';
 import { Gender } from 'types/enums/Gender';
 import type { User } from 'types/base/User';
 import type { EditProfileFormData } from 'types/form/edit-profile';
-import type { MyProfileStackScreenProps } from 'types/navigation';
 import CameraIcon from '../../../../assets/svgs/camera.svg';
 import GalleryIcon from '../../../../assets/svgs/gallery.svg';
 
 
-function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfile'>) {
+function EditProfileScreen() {
   const user = useUser(state => state.user);
   const setUser = useUser(state => state.setUser);
   const [dateOpen, toggleDateOpen] = useToggle(false);
   const [wallpaperFile, setWallpaperFile] = useState<Asset | undefined>(undefined);
   const [profilePhotoFile, setProfilePhotoFile] = useState<Asset | undefined>(undefined);
+
+  const [showSoonMessage, setShowSoonMessage] = useState(false);
+
+  useEffect(() => {
+    if (!showSoonMessage) return;
+
+    const timeout = setTimeout(() => {
+      setShowSoonMessage(false);
+    }, 2000);
+
+    return () => clearTimeout(timeout);
+  }, [showSoonMessage]);
+
+  const [showStars, toggleShowStars] = useToggle(true);
+  const [showWallet, toggleShowWallet] = useToggle(true);
+  const [showEarnings, toggleShowEarnings] = useToggle(true);
 
   const {
     watch,
@@ -92,14 +113,14 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
           text1: 'This file can not be selected',
         });
       }
-    
+
       if (result.errorCode) {
         Toast.show({
           type: 'error',
           text1: 'Camera can not be used in this device',
         });
       }
-    
+
       } catch (err) { 
         console.warn(err);
       }
@@ -140,7 +161,7 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
         nickname: data.nickname,
         username: data.username,
         gender: data.gender === Gender.Male ? 'male' : 'female',
-        birthdate: getDateForBirthdate(data.birthdate)
+        birthdate: getDateForBirthdate(data.birthdate),
       }
 
       formData.append('data', JSON.stringify(requestData));
@@ -193,33 +214,90 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
             </Caption>
           </TouchableOpacity>
         </View>
-        <View className='items-center bottom-[43px]'>
-          <Avatar
-            className='w-[86px] h-[86px]'
-            source={{ uri: profilePhotoFile?.uri ?? user?.profile_photo }}
-          >
-            <IconButton
-              rounded
-              onPress={() => handleImagePickerPress('profile')}
-              className='absolute bottom-1 right-0 z-50'
-            >
-              <CameraIcon
-                width={12}
-                height={12}
-                fill='#FFFFFF'
-              />
-            </IconButton>
-          </Avatar>
-          <Title className='text-2xl mt-5'>
-            {user?.username}
-          </Title>
-          <NicknameInput
-            name='nickname'
-            control={control}
-            error={errors.nickname}
-          />
-        </View>
+        <View className='bottom-[43px]'>
+          <View className='items-center'>
+            <View>
+              <Avatar
+                className='w-[86px] h-[86px]'
+                source={{ uri: profilePhotoFile?.uri ?? user?.profile_photo }}
+              >
+              </Avatar>
+              <IconButton
+                rounded
+                onPress={() => handleImagePickerPress('profile')}
+                className='absolute bottom-0 right-[-4] bg-dm-tertiary'
+              >
+                <CameraIcon
+                  width={12}
+                  height={12}
+                  fill='#FFFFFF'
+                />
+              </IconButton>
+            </View>
+            <Title className='text-2xl mt-5'>
+              {user?.username}
+            </Title>
+            <NicknameInput
+              name='nickname'
+              control={control}
+              error={errors.nickname}
+            />
+          </View>
         <View className='mx-3'>
+          <View className='mb-5'>
+            <View className='flex-row items-center justify-between mb-5'>
+              <TextPrimary>
+                Show my funds in wallet
+              </TextPrimary>
+              <ToggleSwitch
+                value={showWallet}
+                onChange={() => setShowSoonMessage(true)}
+              />
+            </View>
+            <View className='flex-row items-center justify-between mb-5'>
+              <TextPrimary>
+                Show my AlemX earnings
+              </TextPrimary>
+              <ToggleSwitch
+                value={showEarnings}
+                onChange={() => setShowSoonMessage(true)}
+              />
+            </View>
+            <View className='flex-row items-center justify-between mb-5'>
+              <TextPrimary>
+                Show my stars
+              </TextPrimary>
+              <ToggleSwitch
+                value={showStars}
+                onChange={() => setShowSoonMessage(true)}
+              />
+            </View>
+            {showSoonMessage && (
+              <MotiView
+                from={{
+                  opacity: 0,
+                  bottom: -40
+                }}
+                animate={{
+                  opacity: 1,
+                  bottom: 80,
+                }}
+                exit={{
+                  opacity: 0,
+                  bottom: -40
+                }}
+                transition={{
+                  type: 'timing',
+                  duration: 1000
+                }}
+                className='absolute w-[90%] mx-5 z-50 py-4 border border-red rounded-md'
+              >
+                <TextPrimary className='font-sf-semibold text-center'>
+                  Will soon be available for you.
+                </TextPrimary>
+              </MotiView>
+            )}
+          </View>
           <TextInput
             name='username'
             control={control}
@@ -264,12 +342,13 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
               />
             </View>
           </View>
-        <Button
-          disabled={!isValid}
-          onPress={handleSubmit(handleSaveChanges)}
-        >
-          Save changes
-        </Button>
+          <Button
+            disabled={!isValid}
+            onPress={handleSubmit(handleSaveChanges)}
+          >
+            Save changes
+          </Button>
+        </View>
         </View>
       </KeyboardAvoid>
     </SafeAreaView>

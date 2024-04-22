@@ -40,7 +40,7 @@ function NicknameInput({
     <>
       <Pressable
         onPress={ref.current?.focus}
-        className={`flex-row items-center max-w-[100px] h-[44px] mb-3`}
+        className='flex-row items-center max-w-[200px] h-[44px] mb-3'
       >
         <Input
           ref={ref}
@@ -48,7 +48,7 @@ function NicknameInput({
           onChangeText={field.onChange}
           maxLength={20}
           className={`
-            flex-1 h-full text-base text-txt-dm-primary font-sf-medium mr-4
+            h-full w-auto text-base text-txt-dm-primary font-sf-medium mr-4
             ${className}
           `}
           {...rest}
@@ -61,7 +61,7 @@ function NicknameInput({
         </IconButton>
       </Pressable>
       {error && (
-        <Caption className='mb-2'>
+        <Caption className='mb-2 text-red'>
           {error.message}
         </Caption>
       )}
