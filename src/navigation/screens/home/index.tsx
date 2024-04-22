@@ -55,7 +55,7 @@ function HomeScreen() {
           )}
         </AnimatePresence>
         <Pressable className='px-3' onPress={() => setShowComingSoon(true)}>
-          <View className='flex-row mb-1 mt-2'>
+          <View className='flex-row my-3'>
             <HomeWidget
               Icon={WalletIcon}
               title='Payment'

@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { Picker, PickerProps } from '@react-native-picker/picker';
+import { COLORS } from 'lib/colors';
 
 
 interface Props extends PickerProps {
@@ -15,7 +16,14 @@ function PickerInput({ children, className, ...rest }: Props) {
         ref={pickerRef}
         placeholder='Gender'
         mode='dropdown'
-        style={{ position: 'absolute', top: 0, right: 0 }}
+        style={{
+          position: 'absolute',
+          top: 0,
+          right: 0,
+          color: COLORS.txtDmPrimary,
+          backgroundColor: COLORS.primaryBg,
+        }}
+        dropdownIconColor={COLORS.txtDmPrimary}
         {...rest}
       >
         {children}   

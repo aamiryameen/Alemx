@@ -6,6 +6,7 @@ export type User = {
   email: string;
   gender: string,
   profile_photo: string;
+  wallpaper: string | null;
   ref_code: string,
   user_group: string,
   updated: number;

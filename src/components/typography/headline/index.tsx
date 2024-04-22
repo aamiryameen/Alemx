@@ -1,15 +1,24 @@
 import React from 'react';
 import { Text, TextProps } from 'react-native';
+import HeadlineStyles from './HeadlineStyles';
 
+
+type HeadlineVariant = keyof typeof HeadlineStyles;
 
 interface Props extends TextProps {
   children: React.ReactNode;
+  variant?: HeadlineVariant;
 }
 
-function Headline({ children, className, ...rest }: Props) {
+function Headline({
+  children,
+  className,
+  variant = 'medium',
+  ...rest
+}: Props) {
   return (
     <Text
-      className={`text-xl font-sf-medium text-gray-85 ${className}`}
+      className={`${HeadlineStyles[variant]} ${className}`}
       {...rest}
     >
       {children}
