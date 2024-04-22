@@ -9,12 +9,13 @@ import StyledFastImage from 'components/styled/fast-image';
 interface Props {
   source: Source
   title: string;
-  amount: string
+  amount: string;
+  index: number;
 }
 
-function PaymentWidgetItem({ source, title, amount }: Props) {
+function PaymentWidgetItem({ source, title, amount, index }: Props) {
   return (
-    <View className='mb-3 pb-1 border-b relative border-b-brdr-primary-dm'>
+    <View className={`mb-3 pb-1 relative ${index === 0 && 'border-b border-b-brdr-primary-dm'}`}>
       <View className='flex-row items-center relative'>
         <StyledFastImage
           className='w-6 h-6'

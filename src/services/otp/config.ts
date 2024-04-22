@@ -1,5 +1,5 @@
 const OTPConfig = {
-  otp: '/otp',
+  otp: '/otp/',
 } as const;
 
 export default OTPConfig;

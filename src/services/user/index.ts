@@ -2,11 +2,12 @@ import axios from 'axios';
 import { BASE_URL } from '@env';
 import client from 'lib/utils/client';
 import { UserConfig } from 'services/user/config';
+import { setUserCredentials } from 'lib/utils/user';
 import {
   LoginReqResponse,
   VerifyRequestParams,
   RegisterRequestParams,
-  FillProfileReqResponse,
+  EditProfileReqResponse,
 } from 'types/services/user';
 
 
@@ -18,6 +19,13 @@ export async function register(data: RegisterRequestParams) {
 
 export async function login(data: RegisterRequestParams) {
   const res = await axios.post(`${BASE_URL}${UserConfig.login}`, data);
+  const access_token = res.headers?.['x-token'];
+
+  if (access_token) {
+    setUserCredentials({
+      access_token,
+    });
+  }
 
   return res.data as LoginReqResponse;
 }
@@ -35,9 +43,18 @@ export async function fillProfile(data: FormData) {
     },
   });
 
-  return res.data as FillProfileReqResponse;
+  return res.data as EditProfileReqResponse;
 }
 
+export async function editProfile(data: FormData) {
+  const res = await client.post(UserConfig.editProfile, data, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  });
+
+  return res.data as EditProfileReqResponse;
+}
 
 export async function checkResetPassword({ identity }: { identity: string }) {
   const res = await axios.post(`${BASE_URL}${UserConfig.checkResetPassword}`, { identity });

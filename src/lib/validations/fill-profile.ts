@@ -1,11 +1,6 @@
 import { z } from 'zod';
-import type { Asset } from 'react-native-image-picker';
+import { Gender } from 'types/enums/Gender';
 
-
-export enum Gender {
-  'Male',
-  'Female',
-};
 
 export const fillProfileSchema = z.object({
   nickname: z

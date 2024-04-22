@@ -9,6 +9,7 @@ import { Asset, launchImageLibrary } from 'react-native-image-picker';
 import type { ItemValue } from '@react-native-picker/picker/typings/Picker';
 
 import useUser from 'store/user';
+import { COLORS } from 'lib/colors';
 import Button from 'components/button';
 import useToggle from 'hooks/useToggle';
 import { fillProfile } from 'services/user';
@@ -23,9 +24,10 @@ import KeyboardAvoid from 'components/keyboard-avoid';
 import PickerInput from 'components/form/picker-input';
 import ImagePickerContainer from 'components/image-picker';
 import StyledFastImage from 'components/styled/fast-image';
-import { Gender, fillProfileSchema } from 'lib/validations/fill-profile';
+import { Gender } from 'types/enums/Gender';
 import type { RootStackScreenProps } from 'types/navigation';
 import type { FillProfileFormData } from 'types/form/fill-profile';
+import { fillProfileSchema } from 'lib/validations/fill-profile';
 
 
 const maxDate = new Date();
@@ -178,6 +180,8 @@ function FillProfileScreen({ navigation }: RootStackScreenProps<'FillProfile'>) 
                   key={item.id}
                   label={item.name}
                   value={item.id}
+                  color={COLORS.txtDmPrimary}
+                  style={{ backgroundColor: COLORS.primaryBg }}
                 />
               ))}
               </PickerInput>
