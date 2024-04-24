@@ -20,6 +20,17 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.194655643375-abm8ogqafmt0g3php490939sc0gemt9h</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
@@ -31,10 +42,16 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string></string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Select image from photos</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string/>
+	<key>UIAppFonts</key>
+	<array>
+		<string>SFRounded-Medium.ttf</string>
+		<string>SFRounded-Regular.ttf</string>
+		<string>SFRounded-Semibold.ttf</string>
+	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>BootSplash.storyboard</string>
 	<key>UIRequiredDeviceCapabilities</key>
@@ -49,11 +66,5 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
-	<key>UIAppFonts</key>
-	<array>
-		<string>SFRounded-Medium.ttf</string>
-		<string>SFRounded-Regular.ttf</string>
-		<string>SFRounded-Semibold.ttf</string>
-	</array>
 </dict>
 </plist>
