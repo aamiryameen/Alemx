@@ -1,5 +1,6 @@
 export const UserConfig = {
   login: '/user/login',
+  logout: '/user/logout',
   register: '/user/register',
   profile: '/user/profile',
   verify: '/user/verify-contact',
