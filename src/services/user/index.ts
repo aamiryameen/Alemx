@@ -73,3 +73,7 @@ export async function resetPassword({ user_id, reset_token, new_password }: { us
 
   return res.data;
 }
+
+export async function logout() {
+  await client.delete(UserConfig.logout);
+}
