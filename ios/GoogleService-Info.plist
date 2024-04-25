@@ -3,23 +3,23 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>1013195300149-b88f8nubbch4ldv5jgok817iq092t02r.apps.googleusercontent.com</string>
+	<string>194655643375-abm8ogqafmt0g3php490939sc0gemt9h.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.1013195300149-b88f8nubbch4ldv5jgok817iq092t02r</string>
+	<string>com.googleusercontent.apps.194655643375-abm8ogqafmt0g3php490939sc0gemt9h</string>
 	<key>ANDROID_CLIENT_ID</key>
-	<string>1013195300149-o6ia5t8cc37lbsbvctva6i9nir5r3a2a.apps.googleusercontent.com</string>
+	<string>194655643375-tugbnvd3nhkmvgkeros79hgfjr2smcuc.apps.googleusercontent.com</string>
 	<key>API_KEY</key>
-	<string>AIzaSyBMUejLnwfYbafmV2BYeKuP4QYr9vbq9v0</string>
+	<string>AIzaSyC4XJGTsMhI2Wndg-tJKZlzOZ0iQ92M8RE</string>
 	<key>GCM_SENDER_ID</key>
-	<string>1013195300149</string>
+	<string>194655643375</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.alemx</string>
+	<string>com.alemxapp</string>
 	<key>PROJECT_ID</key>
-	<string>alem-867a9</string>
+	<string>alemx-455ea</string>
 	<key>STORAGE_BUCKET</key>
-	<string>alem-867a9.appspot.com</string>
+	<string>alemx-455ea.appspot.com</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -31,6 +31,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:1013195300149:ios:5e1c55ceace9fef76dc07c</string>
+	<string>1:194655643375:ios:82d0d9a19db2fda5f31d1a</string>
 </dict>
 </plist>

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import useUser from 'store/user';
@@ -19,9 +19,7 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 function RootContainer() {
   const user = useUser(state => state.user);
 
-  const initialRouteName = useMemo(() => {
-    return user ? 'BottomTabs' : 'AuthStack';
-  }, []);
+  const initialRouteName = user ? 'BottomTabs' : 'AuthStack';
 
   return (
     <Stack.Navigator
