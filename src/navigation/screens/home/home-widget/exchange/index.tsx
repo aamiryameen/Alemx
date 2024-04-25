@@ -8,16 +8,16 @@ const DATA: ExchangeItemType[] = [
     source: require('../../../../../../assets/images/bitcoin.png'),
     name: 'Bitcoin',
     shortName: 'BTC',
-    price: '$64,717.77',
-    priceChange: '4.99%',
+    price: '$66,424.69',
+    priceChange: '+1.11%',
   },
   {
     id: '1',
-    source: require('../../../../../../assets/images/ethereum.png'),
+    source: require('../../../../../../assets/images/eth.png'),
     name: 'Ethereum',
-    shortName: 'BTC',
-    price: '$3,249.72',
-    priceChange: '5.4%',
+    shortName: 'ETH',
+    price: '$3,176.36',
+    priceChange: '+0.99%',
   },
 ];
 

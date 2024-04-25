@@ -1,48 +1,48 @@
 {
   "project_info": {
-    "project_number": "1013195300149",
-    "project_id": "alem-867a9",
-    "storage_bucket": "alem-867a9.appspot.com"
+    "project_number": "194655643375",
+    "project_id": "alemx-455ea",
+    "storage_bucket": "alemx-455ea.appspot.com"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1013195300149:android:a534f5a45705a9aa6dc07c",
+        "mobilesdk_app_id": "1:194655643375:android:9108381855fb7647f31d1a",
         "android_client_info": {
-          "package_name": "com.alemx"
+          "package_name": "com.alemxapp"
         }
       },
       "oauth_client": [
         {
-          "client_id": "1013195300149-o6ia5t8cc37lbsbvctva6i9nir5r3a2a.apps.googleusercontent.com",
+          "client_id": "194655643375-tugbnvd3nhkmvgkeros79hgfjr2smcuc.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.alemx",
+            "package_name": "com.alemxapp",
             "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
           }
         },
         {
-          "client_id": "1013195300149-jf8enqo19r2okgfhcontrk8m7qvdcg9a.apps.googleusercontent.com",
+          "client_id": "194655643375-sgh6ql0bkg2ph9ejidtobh7so5cfa6ot.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyCmUyEhNEMlAEbbEWmTi3VRQN7OTaw6cCk"
+          "current_key": "AIzaSyCkC_RROXvi-M-z7oXu98s4C8bIbZXhAMg"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "1013195300149-jf8enqo19r2okgfhcontrk8m7qvdcg9a.apps.googleusercontent.com",
+              "client_id": "194655643375-sgh6ql0bkg2ph9ejidtobh7so5cfa6ot.apps.googleusercontent.com",
               "client_type": 3
             },
             {
-              "client_id": "1013195300149-b88f8nubbch4ldv5jgok817iq092t02r.apps.googleusercontent.com",
+              "client_id": "194655643375-abm8ogqafmt0g3php490939sc0gemt9h.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.alemx"
+                "bundle_id": "com.alemxapp"
               }
             }
           ]

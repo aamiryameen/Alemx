@@ -1,4 +1,4 @@
-package com.alemx
+package com.alemxapp
 
 import android.app.Application
 import com.facebook.react.PackageList

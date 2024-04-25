@@ -11,7 +11,7 @@ import ArrowDownIcon from '../../../../../assets/svgs/arrow-down.svg';
 
 function WalletBalance() {
   return (
-    <View className='items-center'>
+    <View className='items-center mt-5'>
       <TextSecondary className='text-sm'>
         TOTAL BALANCE
       </TextSecondary>
