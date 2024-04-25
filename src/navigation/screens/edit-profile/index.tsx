@@ -18,7 +18,6 @@ import { COLORS } from 'lib/colors';
 import Avatar from 'components/avatar';
 import Button from 'components/button';
 import useToggle from 'hooks/useToggle';
-import { editProfile } from 'services/user';
 import ToggleSwitch from 'components/switch';
 import IconButton from 'components/icon-button';
 import Title from 'components/typography/title';
@@ -26,9 +25,11 @@ import { showErrorToast } from 'lib/utils/toast';
 import TextInput from 'components/form/text-input';
 import { GENDER_DATA } from 'lib/constants/gender';
 import DateInput from 'components/form/date-input';
+import { editProfile, logout } from 'services/user';
 import Caption from 'components/typography/caption';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
+import { clearUserCredentials } from 'lib/utils/user';
 import PickerInput from 'components/form/picker-input';
 import NicknameInput from 'components/form/nickname-input';
 import StyledFastImage from 'components/styled/fast-image';
@@ -49,6 +50,7 @@ function EditProfileScreen() {
   const [wallpaperFile, setWallpaperFile] = useState<Asset | undefined>(undefined);
   const [profilePhotoFile, setProfilePhotoFile] = useState<Asset | undefined>(undefined);
 
+  const [loggingOut, toggleLoggingOut] = useToggle(false);
   const [showSoonMessage, setShowSoonMessage] = useState(false);
 
   useEffect(() => {
@@ -76,7 +78,7 @@ function EditProfileScreen() {
     defaultValues: {
       nickname: user?.nickname,
       username: user?.username,
-      birthdate: createDateFromBirthdate(user?.birthdate!),
+      birthdate: user ? createDateFromBirthdate(user?.birthdate!) : new Date(),
       gender: user?.gender === 'male' ? Gender.Male : Gender.Female,
     }
   });
@@ -186,13 +188,29 @@ function EditProfileScreen() {
     }
   }
 
+  async function handleLogout() {
+    toggleLoggingOut();
+
+    try {
+      await logout();
+
+      clearUserCredentials();
+      toggleLoggingOut();
+
+      setUser(null);
+    } catch {
+      showErrorToast();
+      toggleLoggingOut();
+    }
+  }
+
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <StatusBar
         translucent
         backgroundColor='transparent'
       />
-      {isSubmitting && <LoadingModal />}
+      {(isSubmitting || loggingOut) && <LoadingModal />}
       <KeyboardAvoid>
         <View className='w-full h-[290px] rounded-b-2xl overflow-hidden items-center justify-center'>
           <StyledFastImage
@@ -347,6 +365,13 @@ function EditProfileScreen() {
             onPress={handleSubmit(handleSaveChanges)}
           >
             Save changes
+          </Button>
+          <Button
+            className='mt-4'
+            variant='error'
+            onPress={handleLogout}
+          >
+            Log out
           </Button>
         </View>
         </View>

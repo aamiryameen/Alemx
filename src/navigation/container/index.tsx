@@ -42,35 +42,39 @@ function RootContainer() {
         </>
       )}
       <Stack.Screen
-        name='BottomTabs'
-        component={BottomTabs}
-      />
-      <Stack.Screen
         name='ProfileFilled'
         component={ProfileFilledScreen}
       />
-      <Stack.Screen
-        name='MyProfile'
-        component={MyProfileStack}
-      />
-      <Stack.Group
-        screenOptions={{
-          headerShown: false,
-        }}
-      >
-        <Stack.Screen
-          name='WatchAndEarn'
-          component={WatchAndEarnScreen}
-        />
-        <Stack.Screen
-          name='AddPost'
-          component={AddPostScreen}
-        />
-        <Stack.Screen
-          name='Stories'
-          component={StoriesScreen}
-        />
-      </Stack.Group>
+      {user && (
+        <>
+          <Stack.Screen
+            name='BottomTabs'
+            component={BottomTabs}
+          />
+          <Stack.Screen
+            name='MyProfile'
+            component={MyProfileStack}
+          />
+          <Stack.Group
+            screenOptions={{
+              headerShown: false,
+            }}
+          >
+            <Stack.Screen
+              name='WatchAndEarn'
+              component={WatchAndEarnScreen}
+            />
+            <Stack.Screen
+              name='AddPost'
+              component={AddPostScreen}
+            />
+            <Stack.Screen
+              name='Stories'
+              component={StoriesScreen}
+            />
+          </Stack.Group>
+        </>
+      )}
     </Stack.Navigator>
   );
 }
