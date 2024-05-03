@@ -42,9 +42,30 @@ export type ChatsStackParamList = {
   Chats: undefined;
 };
 
+export type ChangePasswordStackParamList = {
+  Password: undefined;
+  OTP: {
+    email: string;
+    new_password: string;
+  },
+};
+
+export type ChangeEmailStackParamList = {
+  OldEmailOTP: undefined;
+  AddNewEmail: {
+    old_identity_otp_code: string;
+  };
+  NewEmailOTP: {
+    new_identity: string;
+    old_identity_otp_code: string;
+  };
+};
+
 export type MyProfileStackParamList = {
   Profile: undefined;
   EditProfile: undefined;
+  ChangePasswordStack: ChangePasswordStackParamList;
+  ChangeEmailStack: ChangeEmailStackParamList;
 };
 
 export type BottomTabsParamList = {
@@ -67,6 +88,9 @@ export type RootStackParamList = {
     count: number;
   };
   MyProfile: NavigatorScreenParams<MyProfileStackParamList>;
+  PublicProfile: {
+    id: string;
+  };
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =
@@ -78,8 +102,14 @@ export type AuthStackScreenProps<T extends keyof AuthStackParamList> =
 export type MyProfileStackScreenProps<T extends keyof MyProfileStackParamList> =
   NativeStackScreenProps<MyProfileStackParamList, T>;
 
+export type ChangePasswordStackScreenProps<T extends keyof ChangePasswordStackParamList> =
+  NativeStackScreenProps<ChangePasswordStackParamList, T>;
+
+export type ChangeEmailStackScreenProps<T extends keyof ChangeEmailStackParamList> =
+  NativeStackScreenProps<ChangeEmailStackParamList, T>;
+
 export type OTPScreenProps = CompositeScreenProps<
-  AuthStackScreenProps<'OTP'>,
+  (AuthStackScreenProps<'OTP'> | ChangePasswordStackScreenProps<'OTP'>),
   RootStackScreenProps<'AuthStack'>
 >;
 

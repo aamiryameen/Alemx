@@ -10,7 +10,6 @@ import { showErrorToast } from 'lib/utils/toast';
 import { checkResetPassword } from 'services/user';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
-import TextLink from 'components/typography/text-link';
 import StyledFastImage from 'components/styled/fast-image';
 import TextSecondary from 'components/typography/text-secondary';
 import type { AuthStackScreenProps } from 'types/navigation';
@@ -84,14 +83,6 @@ function CheckResetPasswordScreen({ navigation, }: AuthStackScreenProps<'CheckRe
           </Button>
         </View>
       </KeyboardAvoid>
-      <View className='flex-grow-1 pb-10 pt-2 items-center'>
-        <TextSecondary>
-          Do you have a problem ?
-        </TextSecondary>
-        <TextLink>
-          Send us a message
-        </TextLink>
-      </View>
     </SafeAreaView>
   );
 }

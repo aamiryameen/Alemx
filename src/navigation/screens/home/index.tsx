@@ -3,6 +3,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { AnimatePresence, MotiView } from 'moti';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import HomeQR from './home-qr';
 import HomePosts from './posts';
 import HomeWidget from './home-widget';
 import HomePageStories from './stories';
@@ -31,7 +32,7 @@ function HomeScreen() {
 
   return (
     <SafeAreaView className='flex-1' edges={['left', 'right']}>
-      <ScrollView className='flex-1 pb-5'>
+      <ScrollView className='flex-1 pb-5 mt-1'>
         <HomePageStories />
         <AnimatePresence exitBeforeEnter>
           {showComingSoon && (
@@ -54,8 +55,11 @@ function HomeScreen() {
             </MotiView>
           )}
         </AnimatePresence>
-        <Pressable className='px-3' onPress={() => setShowComingSoon(true)}>
-          <View className='flex-row my-3'>
+        <View className='relative'>
+          <Pressable
+            className='flex-row my-3 px-3'
+            onPress={() => setShowComingSoon(true)}
+          >
             <HomeWidget
               Icon={WalletIcon}
               title='Payment'
@@ -70,8 +74,11 @@ function HomeScreen() {
             >
               <ExchangeWidget />
             </HomeWidget>
-          </View>
-          <View className='flex-row mb-5'>
+          </Pressable>
+          <Pressable
+            className='flex-row mb-5 px-3'
+            onPress={() => setShowComingSoon(true)}
+          >
             <HomeWidget
               Icon={WalletIcon}
               title='Wallet'
@@ -86,10 +93,13 @@ function HomeScreen() {
             >
               <MessengerWidget />
             </HomeWidget>
-          </View>
+          </Pressable>
+          <HomeQR />
+        </View>
+        <View className='px-3'>
           <AttentionButton />
-        </Pressable>
-        <HomePosts />
+          <HomePosts />
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

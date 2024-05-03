@@ -10,7 +10,7 @@ interface Props {
   title: string;
 }
 
-function MyProfileInfoItem({ info, title }: Props) {
+function ProfileInfoItem({ info, title }: Props) {
   return (
     <View className='flex-1 items-center'>
       <Headline variant='semibold' className='mb-1'>
@@ -23,4 +23,4 @@ function MyProfileInfoItem({ info, title }: Props) {
   );
 }
 
-export default MyProfileInfoItem;
+export default ProfileInfoItem;

@@ -11,7 +11,7 @@ import DotsIcon from '../../../../../assets/svgs/dots-horizontal.svg';
 
 function HomePosts() {
   return (
-    <View className='mx-3 my-5'>
+    <View className='my-5'>
       <View className='bg-dm-primary p-4 rounded-[20px]'>
         <View className='flex-row items-center'>
           <Avatar

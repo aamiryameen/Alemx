@@ -3,12 +3,12 @@ import { ScrollView, StatusBar, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import useUser from 'store/user';
-import MyProfilePosts from './posts';
 import Avatar from 'components/avatar';
-import MyProfileInfoItem from './info-item';
 import TabButton from 'components/tab-button';
 import IconButton from 'components/icon-button';
 import Title from 'components/typography/title';
+import ProfilePosts from 'components/profile-posts';
+import ProfileInfoItem from 'components/profile-info-item';
 import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
 import type{ MyProfileStackScreenProps } from 'types/navigation';
@@ -52,19 +52,19 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
             @{user?.nickname}
           </TextPrimary>
           <View className='flex-row items-center justify-center space-x-1'>
-            <MyProfileInfoItem
+            <ProfileInfoItem
               title='Followers'
               info='0'
             />
-            <MyProfileInfoItem
+            <ProfileInfoItem
               title='Following'
               info='0'
             />
-            <MyProfileInfoItem
+            <ProfileInfoItem
               title='Total earnings'
               info='$0'
             />
-            <MyProfileInfoItem
+            <ProfileInfoItem
               title='Last month'
               info='$0'
             />
@@ -86,7 +86,7 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
               count={0}
             />
           </View>
-          <MyProfilePosts />
+          <ProfilePosts />
         </View>
       </ScrollView>
     </SafeAreaView>
