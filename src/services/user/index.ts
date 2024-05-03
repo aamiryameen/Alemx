@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { BASE_URL } from '@env';
+
 import client from 'lib/utils/client';
 import { UserConfig } from 'services/user/config';
 import { setUserCredentials } from 'lib/utils/user';
@@ -9,13 +10,15 @@ import type {
   RegisterRequestParams,
   EditProfileReqResponse,
   ChangePasswordReqParams,
+  ChangeIdentityReqParams,
+  ChangeIdentityRes,
 } from 'types/services/user';
 
 
 export async function register(data: RegisterRequestParams) {
   const res = await axios.post(`${BASE_URL}${UserConfig.register}`, data);
 
-  return res.data
+  return res.data;
 }
 
 export async function login(data: RegisterRequestParams) {
@@ -91,4 +94,10 @@ export async function deleteAccount() {
 
 export async function changePassword(data: ChangePasswordReqParams) {
   await client.post(UserConfig.changePassword, data);
+}
+
+export async function changeIdentity(data: ChangeIdentityReqParams) {
+  const res = await client.post(UserConfig.changeIdentity, data);
+
+  return res.data as ChangeIdentityRes;
 }

@@ -3,7 +3,11 @@ import React, {
   useEffect,
   useCallback,
 } from 'react';
-import { StatusBar, TouchableOpacity, View } from 'react-native';
+import {
+  View,
+  StatusBar,
+  TouchableOpacity,
+} from 'react-native';
 import { MotiView } from 'moti';
 import { useForm } from 'react-hook-form';
 import Toast from 'react-native-toast-message';
@@ -17,6 +21,7 @@ import useUser from 'store/user';
 import { COLORS } from 'lib/colors';
 import Avatar from 'components/avatar';
 import Button from 'components/button';
+import { sendOTP } from 'services/otp';
 import useToggle from 'hooks/useToggle';
 import { editProfile } from 'services/user';
 import ToggleSwitch from 'components/switch';
@@ -51,6 +56,7 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
   const [wallpaperFile, setWallpaperFile] = useState<Asset | undefined>(undefined);
   const [profilePhotoFile, setProfilePhotoFile] = useState<Asset | undefined>(undefined);
 
+  const [isSendingOTP, setIsSendingOTP] = useState(false);
   const [showSoonMessage, setShowSoonMessage] = useState(false);
 
   useEffect(() => {
@@ -78,6 +84,7 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
     defaultValues: {
       nickname: user?.nickname,
       username: user?.username,
+      email: user?.email,
       birthdate: user ? createDateFromBirthdate(user?.birthdate!) : new Date(),
       gender: user?.gender === 'male' ? Gender.Male : Gender.Female,
     }
@@ -184,14 +191,42 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
         showErrorToast();
       }
     } catch (error) {
-      showErrorToast();
+       // @ts-ignore
+       const errorMessage = error?.response?.data?.error;
+
+       showErrorToast(errorMessage);
     }
   }
 
   function handleChangePassword() {
     navigation.navigate('ChangePasswordStack', {
-      screen: 'Password'
-    })
+      screen: 'Password',
+    });
+  }
+
+  async function handleChangeEmailPress() {
+    setIsSendingOTP(true);
+
+    try {
+      await sendOTP({
+        identity: user?.email!,
+        purpose: 'CHANGE_IDENTITY_OLD',
+        user_id: user?.id!,
+      });
+
+      setIsSendingOTP(false);
+
+      navigation.navigate('ChangeEmailStack', {
+        screen: 'OldEmailOTP',
+      });
+    } catch (error) {
+      setIsSendingOTP(false);
+
+       // @ts-ignore
+      const errorMessage = error?.response?.data?.error;
+
+      showErrorToast(errorMessage);
+    }
   }
 
   return (
@@ -200,7 +235,7 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
         translucent
         backgroundColor='transparent'
       />
-      {isSubmitting && <LoadingModal />}
+      {(isSubmitting || isSendingOTP) && <LoadingModal />}
       <KeyboardAvoid>
         <View className='w-full h-[290px] rounded-b-2xl overflow-hidden items-center justify-center'>
           <StyledFastImage
@@ -310,6 +345,22 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
               control={control}
               error={errors.username}
               label='Name'
+            />
+            <TextInput
+              name='email'
+              control={control}
+              error={errors.email}
+              label='Email'
+              editable={false}
+              endIcon={
+                <Button
+                  variant='error'
+                  onPress={handleChangeEmailPress}
+                  className='w-[100px] h-[36px] mx-2'
+                >
+                  Change
+                </Button>
+              }
             />
             <View className='flex-row space-x-2 mb-3'>
               <View className='flex-1'>

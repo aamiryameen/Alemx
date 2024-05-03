@@ -64,7 +64,7 @@ function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
       });
     } catch (error) {
       // @ts-ignore
-      const errorMessage = error?.response?.data?.error;
+      const errorMessage = error?.response?.data?.error ?? error?.response?.message;
 
       showErrorToast(errorMessage);
     }

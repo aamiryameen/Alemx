@@ -1,4 +1,4 @@
-import { OtpPurpose } from 'types/enums/OtpPurpose';
+import type { OtpPurpose } from 'types/enums/OtpPurpose';
 
 export type OTPRequestParams = {
   purpose: OtpPurpose;

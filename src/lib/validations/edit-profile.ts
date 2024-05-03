@@ -16,4 +16,6 @@ export const editProfileSchema = z.object({
     ]).default(''),
   birthdate: z
     .date(),
+  email: z
+    .string(),
 });

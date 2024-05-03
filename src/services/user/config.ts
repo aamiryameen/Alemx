@@ -10,4 +10,5 @@ export const UserConfig = {
   editProfile: '/user/edit-profile',
   deleteAccount: '/user/delete-account',
   changePassword: '/user/change-password',
+  changeIdentity: '/user/change-identity',
 } as const;

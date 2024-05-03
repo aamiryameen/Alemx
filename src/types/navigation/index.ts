@@ -47,13 +47,25 @@ export type ChangePasswordStackParamList = {
   OTP: {
     email: string;
     new_password: string;
-  }
-}
+  },
+};
+
+export type ChangeEmailStackParamList = {
+  OldEmailOTP: undefined;
+  AddNewEmail: {
+    old_identity_otp_code: string;
+  };
+  NewEmailOTP: {
+    new_identity: string;
+    old_identity_otp_code: string;
+  };
+};
 
 export type MyProfileStackParamList = {
   Profile: undefined;
   EditProfile: undefined;
   ChangePasswordStack: ChangePasswordStackParamList;
+  ChangeEmailStack: ChangeEmailStackParamList;
 };
 
 export type BottomTabsParamList = {
@@ -92,6 +104,9 @@ export type MyProfileStackScreenProps<T extends keyof MyProfileStackParamList> =
 
 export type ChangePasswordStackScreenProps<T extends keyof ChangePasswordStackParamList> =
   NativeStackScreenProps<ChangePasswordStackParamList, T>;
+
+export type ChangeEmailStackScreenProps<T extends keyof ChangeEmailStackParamList> =
+  NativeStackScreenProps<ChangeEmailStackParamList, T>;
 
 export type OTPScreenProps = CompositeScreenProps<
   (AuthStackScreenProps<'OTP'> | ChangePasswordStackScreenProps<'OTP'>),
