@@ -12,7 +12,7 @@ import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import useUser from 'store/user';
 import { COLORS } from 'lib/colors';
 import useToggle from 'hooks/useToggle';
-// import { APP_LINKING } from 'lib/linking';
+import { APP_LINKING } from 'lib/linking';
 import { getProfile } from 'services/user';
 import ToastContainer from 'components/toast';
 import RootContainer from 'navigation/container';
@@ -67,7 +67,7 @@ function App() {
       <SafeAreaProvider>
         <NavigationContainer
           theme={theme}
-          // linking={APP_LINKING}
+          linking={APP_LINKING}
           onReady={toggleNavigationReady}
         >
           <BottomSheetModalProvider>
