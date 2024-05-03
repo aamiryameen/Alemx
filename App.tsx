@@ -4,6 +4,7 @@ import 'react-native-gesture-handler';
 import React, { useEffect, useState } from 'react';
 import { StatusBar } from 'react-native';
 import BootSplash from 'react-native-bootsplash';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -16,6 +17,7 @@ import { APP_LINKING } from 'lib/linking';
 import { getProfile } from 'services/user';
 import ToastContainer from 'components/toast';
 import RootContainer from 'navigation/container';
+import { queryClient } from 'lib/utils/query-client';
 import { clearUserCredentials, getAccessToken } from 'lib/utils/user';
 
 
@@ -63,24 +65,26 @@ function App() {
   }, [navigationReady, initializing]);
 
   return (
-    <GestureHandlerRootView className='flex-1'>
-      <SafeAreaProvider>
-        <NavigationContainer
-          theme={theme}
-          linking={APP_LINKING}
-          onReady={toggleNavigationReady}
-        >
-          <BottomSheetModalProvider>
-            <StatusBar
-              backgroundColor={COLORS.primaryBg}
-              barStyle='light-content'
-            />
-            {!initializing && <RootContainer />}  
-          </BottomSheetModalProvider>
-          <ToastContainer />
-        </NavigationContainer>
-      </SafeAreaProvider>
-    </GestureHandlerRootView>
+    <QueryClientProvider client={queryClient}>
+      <GestureHandlerRootView className='flex-1'>
+        <SafeAreaProvider>
+          <NavigationContainer
+            theme={theme}
+            linking={APP_LINKING}
+            onReady={toggleNavigationReady}
+          >
+            <BottomSheetModalProvider>
+              <StatusBar
+                backgroundColor={COLORS.primaryBg}
+                barStyle='light-content'
+              />
+              {!initializing && <RootContainer />}  
+            </BottomSheetModalProvider>
+            <ToastContainer />
+          </NavigationContainer>
+        </SafeAreaProvider>
+      </GestureHandlerRootView>
+    </QueryClientProvider>
   );
 }
 
