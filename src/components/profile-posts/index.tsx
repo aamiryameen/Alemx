@@ -13,20 +13,20 @@ type MPOST = {
 const POSTS: MPOST[] = [
   {
     id: '0',
-    source: require('../../../../../assets/images/post1.png'),
+    source: require('../../../assets/images/post1.png'),
   },
   {
     id: '1',
-    source: require('../../../../../assets/images/post2.png'),
+    source: require('../../../assets/images/post2.png'),
   },
   {
     id: '2',
-    source: require('../../../../../assets/images/post3.png'),
+    source: require('../../../assets/images/post3.png'),
   },
 ];
 
-function MyProfilePosts() {
-  const renderItem = useCallback(({ item, index }: { item: MPOST, index: number }) => (
+function ProfilePosts() {
+  const renderItem = useCallback(({ item }: { item: MPOST }) => (
     <StyledFastImage
       source={item.source}
       className={`w-full h-[120px] overflow-hidden rounded-[20px] mx-1 flex-1`}
@@ -47,4 +47,4 @@ function MyProfilePosts() {
   );
 }
 
-export default MyProfilePosts;
+export default ProfilePosts;

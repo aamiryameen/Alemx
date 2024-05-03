@@ -11,6 +11,7 @@ import MyProfileStack from 'navigation/stacks/my-profile';
 import FillProfileScreen from 'navigation/screens/fill-profile';
 import WatchAndEarnScreen from 'navigation/screens/watch-and-earn';
 import ProfileFilledScreen from 'navigation/screens/profile-filled';
+import PublicProfileScreen from 'navigation/screens/public-profile';
 import type { RootStackParamList } from 'types/navigation';
   
 
@@ -54,6 +55,10 @@ function RootContainer() {
           <Stack.Screen
             name='MyProfile'
             component={MyProfileStack}
+          />
+          <Stack.Screen
+            name='PublicProfile'
+            component={PublicProfileScreen}
           />
           <Stack.Group
             screenOptions={{
