@@ -1,5 +1,7 @@
+import { OtpPurpose } from 'types/enums/OtpPurpose';
+
 export type OTPRequestParams = {
-  purpose: 'VERIFY_IDENTITY';
+  purpose: OtpPurpose;
   user_id: string;
   identity: string;
 };

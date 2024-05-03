@@ -18,3 +18,8 @@ export type LoginReqResponse = {
   data: User;
   success: boolean;
 };
+
+export type ChangePasswordReqParams = {
+  new_password: string;
+  otp_code: string;
+};

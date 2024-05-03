@@ -1,0 +1,1 @@
+export type OtpPurpose =  'VERIFY_IDENTITY' | 'RESET_PASSWORD' | 'CHANGE_PASSWORD';
