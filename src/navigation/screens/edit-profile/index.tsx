@@ -18,18 +18,18 @@ import { COLORS } from 'lib/colors';
 import Avatar from 'components/avatar';
 import Button from 'components/button';
 import useToggle from 'hooks/useToggle';
+import { editProfile } from 'services/user';
 import ToggleSwitch from 'components/switch';
 import IconButton from 'components/icon-button';
 import Title from 'components/typography/title';
+import DeleteOrLogout from './delete-or-logout';
 import { showErrorToast } from 'lib/utils/toast';
 import TextInput from 'components/form/text-input';
 import { GENDER_DATA } from 'lib/constants/gender';
 import DateInput from 'components/form/date-input';
-import { editProfile, logout } from 'services/user';
 import Caption from 'components/typography/caption';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
-import { clearUserCredentials } from 'lib/utils/user';
 import PickerInput from 'components/form/picker-input';
 import NicknameInput from 'components/form/nickname-input';
 import StyledFastImage from 'components/styled/fast-image';
@@ -39,18 +39,18 @@ import { createDateFromBirthdate, getDateForBirthdate } from 'lib/utils/date';
 import { Gender } from 'types/enums/Gender';
 import type { User } from 'types/base/User';
 import type { EditProfileFormData } from 'types/form/edit-profile';
+import type { MyProfileStackScreenProps } from 'types/navigation';
 import CameraIcon from '../../../../assets/svgs/camera.svg';
 import GalleryIcon from '../../../../assets/svgs/gallery.svg';
 
 
-function EditProfileScreen() {
+function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfile'>) {
   const user = useUser(state => state.user);
   const setUser = useUser(state => state.setUser);
   const [dateOpen, toggleDateOpen] = useToggle(false);
   const [wallpaperFile, setWallpaperFile] = useState<Asset | undefined>(undefined);
   const [profilePhotoFile, setProfilePhotoFile] = useState<Asset | undefined>(undefined);
 
-  const [loggingOut, toggleLoggingOut] = useToggle(false);
   const [showSoonMessage, setShowSoonMessage] = useState(false);
 
   useEffect(() => {
@@ -188,20 +188,10 @@ function EditProfileScreen() {
     }
   }
 
-  async function handleLogout() {
-    toggleLoggingOut();
-
-    try {
-      await logout();
-
-      clearUserCredentials();
-      toggleLoggingOut();
-
-      setUser(null);
-    } catch {
-      showErrorToast();
-      toggleLoggingOut();
-    }
+  function handleChangePassword() {
+    navigation.navigate('ChangePasswordStack', {
+      screen: 'Password'
+    })
   }
 
   return (
@@ -210,7 +200,7 @@ function EditProfileScreen() {
         translucent
         backgroundColor='transparent'
       />
-      {(isSubmitting || loggingOut) && <LoadingModal />}
+      {isSubmitting && <LoadingModal />}
       <KeyboardAvoid>
         <View className='w-full h-[290px] rounded-b-2xl overflow-hidden items-center justify-center'>
           <StyledFastImage
@@ -238,8 +228,7 @@ function EditProfileScreen() {
               <Avatar
                 className='w-[86px] h-[86px]'
                 source={{ uri: profilePhotoFile?.uri ?? user?.profile_photo }}
-              >
-              </Avatar>
+              />
               <IconButton
                 rounded
                 onPress={() => handleImagePickerPress('profile')}
@@ -261,119 +250,120 @@ function EditProfileScreen() {
               error={errors.nickname}
             />
           </View>
-        <View className='mx-3'>
-          <View className='mb-5'>
-            <View className='flex-row items-center justify-between mb-5'>
-              <TextPrimary>
-                Show my funds in wallet
-              </TextPrimary>
-              <ToggleSwitch
-                value={showWallet}
-                onChange={() => setShowSoonMessage(true)}
-              />
-            </View>
-            <View className='flex-row items-center justify-between mb-5'>
-              <TextPrimary>
-                Show my AlemX earnings
-              </TextPrimary>
-              <ToggleSwitch
-                value={showEarnings}
-                onChange={() => setShowSoonMessage(true)}
-              />
-            </View>
-            <View className='flex-row items-center justify-between mb-5'>
-              <TextPrimary>
-                Show my stars
-              </TextPrimary>
-              <ToggleSwitch
-                value={showStars}
-                onChange={() => setShowSoonMessage(true)}
-              />
-            </View>
-            {showSoonMessage && (
-              <MotiView
-                from={{
-                  opacity: 0,
-                  bottom: -40
-                }}
-                animate={{
-                  opacity: 1,
-                  bottom: 80,
-                }}
-                exit={{
-                  opacity: 0,
-                  bottom: -40
-                }}
-                transition={{
-                  type: 'timing',
-                  duration: 1000
-                }}
-                className='absolute w-[90%] mx-5 z-50 py-4 border border-red rounded-md'
-              >
-                <TextPrimary className='font-sf-semibold text-center'>
-                  Will soon be available for you.
+          <View className='mx-3'>
+            <View className='mb-5'>
+              <View className='flex-row items-center justify-between mb-5'>
+                <TextPrimary>
+                  Show my funds in wallet
                 </TextPrimary>
-              </MotiView>
-            )}
-          </View>
-          <TextInput
-            name='username'
-            control={control}
-            error={errors.username}
-            label='Name'
-          />
-          <View className='flex-row space-x-2 mb-3'>
-            <View className='flex-1'>
-              <TextPrimary className='mb-2'>
-                Gender
-              </TextPrimary>
-              <View className='flex-1 border border-black rounded-2xl'>
-                <PickerInput
-                  selectedValue={gender}
-                  onValueChange={handleGenderValueChange}
-                  className='flex-1'
+                <ToggleSwitch
+                  value={showWallet}
+                  onChange={() => setShowSoonMessage(true)}
+                />
+              </View>
+              <View className='flex-row items-center justify-between mb-5'>
+                <TextPrimary>
+                  Show my AlemX earnings
+                </TextPrimary>
+                <ToggleSwitch
+                  value={showEarnings}
+                  onChange={() => setShowSoonMessage(true)}
+                />
+              </View>
+              <View className='flex-row items-center justify-between mb-5'>
+                <TextPrimary>
+                  Show my stars
+                </TextPrimary>
+                <ToggleSwitch
+                  value={showStars}
+                  onChange={() => setShowSoonMessage(true)}
+                />
+              </View>
+              {showSoonMessage && (
+                <MotiView
+                  from={{
+                    opacity: 0,
+                    bottom: -40
+                  }}
+                  animate={{
+                    opacity: 1,
+                    bottom: 80,
+                  }}
+                  exit={{
+                    opacity: 0,
+                    bottom: -40
+                  }}
+                  transition={{
+                    type: 'timing',
+                    duration: 1000
+                  }}
+                  className='absolute w-[90%] mx-5 z-50 py-4 border border-red rounded-md'
                 >
-                  {GENDER_DATA.map(item => (
-                    <Picker.Item
-                      key={item.id}
-                      label={item.name}
-                      value={item.id}
-                      color={COLORS.txtDmPrimary}
-                      style={{ backgroundColor: COLORS.primaryBg }}
-                    />
-                  ))}
-                </PickerInput>
+                  <TextPrimary className='font-sf-semibold text-center'>
+                    Will soon be available for you.
+                  </TextPrimary>
+                </MotiView>
+              )}
+            </View>
+            <TextInput
+              name='username'
+              control={control}
+              error={errors.username}
+              label='Name'
+            />
+            <View className='flex-row space-x-2 mb-3'>
+              <View className='flex-1'>
+                <TextPrimary className='mb-2'>
+                  Gender
+                </TextPrimary>
+                <View className='flex-1 border border-black rounded-2xl'>
+                  <PickerInput
+                    selectedValue={gender}
+                    onValueChange={handleGenderValueChange}
+                    className='flex-1'
+                  >
+                    {GENDER_DATA.map(item => (
+                      <Picker.Item
+                        key={item.id}
+                        label={item.name}
+                        value={item.id}
+                        color={COLORS.txtDmPrimary}
+                        style={{ backgroundColor: COLORS.primaryBg }}
+                      />
+                    ))}
+                  </PickerInput>
+                </View>
+              </View>
+              <View className='flex-1'>
+                <TextPrimary className='mb-2'>
+                  Date of birth
+                </TextPrimary>
+                <DateInput
+                  open={dateOpen}
+                  date={dateOfBirth ?? new Date()}
+                  selectedDate={dateOfBirth}
+                  onCancel={toggleDateOpen}
+                  onConfirm={handleDateConfirm}
+                  togglePicker={toggleDateOpen}
+                  error={errors.birthdate}
+                />
               </View>
             </View>
-            <View className='flex-1'>
-              <TextPrimary className='mb-2'>
-                Date of birth
-              </TextPrimary>
-              <DateInput
-                open={dateOpen}
-                date={dateOfBirth ?? new Date()}
-                selectedDate={dateOfBirth}
-                onCancel={toggleDateOpen}
-                onConfirm={handleDateConfirm}
-                togglePicker={toggleDateOpen}
-                error={errors.birthdate}
-              />
-            </View>
+            <Button
+              disabled={!isValid}
+              onPress={handleSubmit(handleSaveChanges)}
+            >
+              Save Changes
+            </Button>
+            <Button
+              disabled={!isValid}
+              className='mt-3'
+              onPress={handleChangePassword}
+            >
+              Change Password
+            </Button>
+            <DeleteOrLogout />
           </View>
-          <Button
-            disabled={!isValid}
-            onPress={handleSubmit(handleSaveChanges)}
-          >
-            Save changes
-          </Button>
-          <Button
-            className='mt-4'
-            variant='error'
-            onPress={handleLogout}
-          >
-            Log out
-          </Button>
-        </View>
         </View>
       </KeyboardAvoid>
     </SafeAreaView>

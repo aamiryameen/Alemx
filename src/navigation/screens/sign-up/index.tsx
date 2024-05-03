@@ -29,7 +29,7 @@ import EyeIcon from '../../../../assets/svgs/eye.svg';
 
 
 function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
-  const [secureText, toggleSecureText] = useToggle(false);
+  const [secureText, toggleSecureText] = useToggle(true);
 
   const {
     control,
@@ -45,6 +45,7 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
 
   async function onSubmit({ email, password }: SignUpFormData) {
     clearUserCredentials();
+
     try {
       const reqData = {
         password,

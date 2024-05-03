@@ -16,6 +16,7 @@ import { showErrorToast } from 'lib/utils/toast';
 import TextInput from 'components/form/text-input';
 import { loginSchema } from 'lib/validations/login';
 import LoadingModal from 'components/modals/loading';
+import { clearUserCredentials } from 'lib/utils/user';
 import KeyboardAvoid from 'components/keyboard-avoid';
 import StyledFastImage from 'components/styled/fast-image';
 import TextTertiary from 'components/typography/text-tertiary';
@@ -26,12 +27,12 @@ import type { AuthStackScreenProps } from 'types/navigation';
 import EyeIcon from '../../../../assets/svgs/eye.svg';
 import LockIcon from '../../../../assets/svgs/lock.svg';
 import EmailIcon from '../../../../assets/svgs/email.svg';
-import { clearUserCredentials } from 'lib/utils/user';
+
 
 
 function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
   const setUser = useUser(state => state.setUser);
-  const [secureText, toggleSecureText] = useToggle(false);
+  const [secureText, toggleSecureText] = useToggle(true);
 
   const {
     control,
@@ -62,7 +63,10 @@ function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
         screen: 'HomeStack',
       });
     } catch (error) {
-      showErrorToast();
+      // @ts-ignore
+      const errorMessage = error?.response?.data?.error;
+
+      showErrorToast(errorMessage);
     }
   }
 
@@ -71,9 +75,7 @@ function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
   }
 
   return (
-    <SafeAreaView
-      className='flex-1'
-    >
+    <SafeAreaView className='flex-1'>
       {isSubmitting && <LoadingModal />}
       <KeyboardAvoid>
         <View className='items-center justify-center mt-10'>
