@@ -1,4 +1,5 @@
 import type { User } from 'types/base/User';
+import { ChangeIdentityFormData } from 'types/form/change-email';
 
 export type RegisterRequestParams = {
   identity: string;
@@ -17,4 +18,22 @@ export type EditProfileReqResponse = {
 export type LoginReqResponse = {
   data: User;
   success: boolean;
+};
+
+export type ChangePasswordReqParams = {
+  new_password: string;
+  otp_code: string;
+};
+
+export type ChangeIdentityReqParams = ChangeIdentityFormData & {
+  old_identity_otp_code: string;
+  new_identity_otp_code: string;
+};
+
+export type ChangeIdentityRes = {
+  success: boolean;
+  data: {
+    user_id: string;
+    new_identity: string;
+  };
 };

@@ -12,7 +12,7 @@ function HomePageStories() {
   }, []);
 
   return (
-    <View className='flex-1 min-w-[2px] min-h-[2px] pl-5 pt-1'>
+    <View className='flex-1 min-w-[2px] min-h-[2px] pl-5 pt-5'>
       <FlashList
         data={STORIES}
         renderItem={renderStory}

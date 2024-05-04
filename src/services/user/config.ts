@@ -8,4 +8,7 @@ export const UserConfig = {
   verifyResetPassword: '/user/verify-reset-password',
   resetPassword: '/user/reset-password',
   editProfile: '/user/edit-profile',
+  deleteAccount: '/user/delete-account',
+  changePassword: '/user/change-password',
+  changeIdentity: '/user/change-identity',
 } as const;
