@@ -1,17 +1,31 @@
 import 'react-native-reanimated';
 import 'react-native-gesture-handler';
+import '@walletconnect/react-native-compat';
 
 import React, { useEffect, useState } from 'react';
 import { StatusBar } from 'react-native';
+import { bsc } from 'viem/chains';
+import { WagmiConfig } from 'wagmi';
+import {
+  Web3Modal,
+  createWeb3Modal,
+  defaultWagmiConfig,
+} from '@web3modal/wagmi-react-native';
 import BootSplash from 'react-native-bootsplash';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
+import { WALLET_CONNECT_PROJECT_ID } from '@env';
 
 import useUser from 'store/user';
 import { COLORS } from 'lib/colors';
+import {
+  METAMASK_ID,
+  TRUSTWALLET_ID,
+  WEB3_METADATA,
+} from 'lib/constants/wallet-connect';
 import useToggle from 'hooks/useToggle';
 import { APP_LINKING } from 'lib/linking';
 import { getProfile } from 'services/user';
@@ -20,6 +34,19 @@ import RootContainer from 'navigation/container';
 import { queryClient } from 'lib/utils/query-client';
 import { clearUserCredentials, getAccessToken } from 'lib/utils/user';
 
+
+export const wagmiConfig = defaultWagmiConfig({
+  chains: [bsc],
+  projectId: WALLET_CONNECT_PROJECT_ID,
+  metadata: WEB3_METADATA,
+});
+
+createWeb3Modal({
+  projectId: WALLET_CONNECT_PROJECT_ID,
+  chains: [bsc],
+  wagmiConfig,
+  includeWalletIds: [METAMASK_ID, TRUSTWALLET_ID],
+});
 
 const theme = {
   ...DefaultTheme,
@@ -78,7 +105,12 @@ function App() {
                 backgroundColor={COLORS.primaryBg}
                 barStyle='light-content'
               />
-              {!initializing && <RootContainer />}  
+              {!initializing && (
+                <WagmiConfig config={wagmiConfig}>
+                  <RootContainer />
+                  <Web3Modal />
+                </WagmiConfig>
+              )}  
             </BottomSheetModalProvider>
             <ToastContainer />
           </NavigationContainer>

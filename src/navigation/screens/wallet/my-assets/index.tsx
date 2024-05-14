@@ -3,6 +3,7 @@ import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { Source } from 'react-native-fast-image';
 import { lineDataItem } from 'react-native-gifted-charts';
+import { useWeb3Modal } from '@web3modal/wagmi-react-native';
 
 import MyAssetCard from './asset-card';
 import IconButton from 'components/icon-button';
@@ -77,6 +78,8 @@ const DATA = [
 ];
 
 function MyWalletAssets() {
+  const { open } = useWeb3Modal();
+
   const renderAsset = useCallback(({ item }: { item: AssetType }) => {
     return <MyAssetCard asset={item} />
   }, []);
@@ -98,7 +101,8 @@ function MyWalletAssets() {
         horizontal
         showsHorizontalScrollIndicator={false}
       >
-        <IconButton className='w-14 h-[176px] bg-dm-primary mr-3'>
+        
+        <IconButton className='w-14 h-[176px] bg-dm-primary mr-3' onPress={() => open()}>
           <View className='w-8 h-8 items-center justify-center bg-dm-tertiary rounded-full'>
             <PlusIcon />
           </View>
