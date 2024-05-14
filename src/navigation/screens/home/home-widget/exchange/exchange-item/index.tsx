@@ -25,15 +25,15 @@ function ExchangeItem({ item, index }: Props) {
     <View className={`flex-row mb-3 pb-2 ${index === 0 && 'border-b border-b-brdr-primary-dm'}`}>
       <Avatar source={item.source} className='w-6 h-6' />
       <View className='flex-1 ml-3'>
-        <Caption className='text-xs'>
+        <Caption className='text-xs text-txt-dm-primary'>
           {item.name}
         </Caption>
-        <Caption className='text-xs font-sf-medium'>
+        <Caption className='text-xs font-sf-medium text-txt-dm-primary'>
           {item.shortName}
         </Caption>
       </View>
       <View>
-        <Caption className='text-xs'>
+        <Caption className='text-xs text-txt-dm-primary'>
           {item.price}
         </Caption>
         <Caption className='text-xs text-secondary text-right'>

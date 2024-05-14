@@ -99,6 +99,9 @@ export type RootStackScreenProps<T extends keyof RootStackParamList> =
 export type AuthStackScreenProps<T extends keyof AuthStackParamList> =
   NativeStackScreenProps<AuthStackParamList, T>;
 
+export type TabsScreenProps<T extends keyof BottomTabsParamList> =
+  NativeStackScreenProps<BottomTabsParamList, T>;
+
 export type MyProfileStackScreenProps<T extends keyof MyProfileStackParamList> =
   NativeStackScreenProps<MyProfileStackParamList, T>;
 
