@@ -1,6 +1,8 @@
 import { MMKV } from 'react-native-mmkv';
+import { SECURE_STORAGE_KEY } from '@env';
+
 
 export const secureStorage = new MMKV({
   id: 'secure',
-  encryptionKey: '123423423432',
+  encryptionKey: SECURE_STORAGE_KEY,
 });
