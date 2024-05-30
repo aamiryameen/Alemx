@@ -1,5 +1,7 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
+import { useAccount } from 'wagmi';
+import Toast from 'react-native-toast-message';
 import { FlashList } from '@shopify/flash-list';
 import { Source } from 'react-native-fast-image';
 import { lineDataItem } from 'react-native-gifted-charts';
@@ -7,8 +9,10 @@ import { useWeb3Modal } from '@web3modal/wagmi-react-native';
 
 import MyAssetCard from './asset-card';
 import IconButton from 'components/icon-button';
+import { showErrorToast } from 'lib/utils/toast';
 import Headline from 'components/typography/headline';
 import TextPrimary from 'components/typography/text-primary';
+import useSaveWalletAddress from 'services/wallet/use-save-address';
 import PlusIcon from '../../../../../assets/svgs/plus.svg';
 import ArrowRightIcon from '../../../../../assets/svgs/arrow-right.svg';
 
@@ -79,10 +83,34 @@ const DATA = [
 
 function MyWalletAssets() {
   const { open } = useWeb3Modal();
+  const { address, status } = useAccount();
+  const { mutate: saveWallet } = useSaveWalletAddress();
 
   const renderAsset = useCallback(({ item }: { item: AssetType }) => {
     return <MyAssetCard asset={item} />
   }, []);
+
+  useEffect(() => {
+    if (address && status === 'connected') {
+      saveWallet({
+        address,
+        asset_symbol: 'ALMX',
+      }, {
+        onSuccess: () => {
+          Toast.show({
+            type: 'success',
+            text1: 'Wallet successfully saved',
+          });
+        },
+        onError: (err) => {
+          // @ts-ignore
+          const errorMessage = err?.response?.data?.error;
+
+          showErrorToast(errorMessage ?? 'Can not save wallet right now');
+        },
+      });
+    }
+  }, [address, status]);
 
   return (
     <>
@@ -101,7 +129,6 @@ function MyWalletAssets() {
         horizontal
         showsHorizontalScrollIndicator={false}
       >
-        
         <IconButton className='w-14 h-[176px] bg-dm-primary mr-3' onPress={() => open()}>
           <View className='w-8 h-8 items-center justify-center bg-dm-tertiary rounded-full'>
             <PlusIcon />

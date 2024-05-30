@@ -1,20 +1,28 @@
 import React from 'react';
-import { Text, View, TouchableOpacity } from 'react-native';
+import { Text, View } from 'react-native';
 
-// import { COLORS } from 'lib/colors';
-// import Caption from 'components/typography/caption';
-// import TextPrimary from 'components/typography/text-primary';
-// import TextSecondary from 'components/typography/text-secondary';
-// import PriceUpIcon from '../../../../../assets/svgs/price-up.svg';
-// import ArrowDownIcon from '../../../../../assets/svgs/arrow-down.svg';
+import LoadingIndicator from 'components/loading-indicator';
+import useWalletBalance from 'services/wallet/use-wallet-balance';
 
 
 function WalletBalance() {
+  const { data, isLoading } = useWalletBalance();
+  const balanceData = data?.data?.[0];
+  const balance = balanceData?.funding_balance?.available_balance ?? 0;
+  const symbol = balanceData?.asset_symbol;
+
   return (
     <View className='items-center mt-5'>
-      <Text className='text-[52px] leading-[60px] font-sf-medium text-txt-dm-primary'>
-        0 ALMX
-      </Text>
+      {isLoading && (
+        <View className='items-center justify-center w-[200px] h-[60px]'>
+          <LoadingIndicator />
+        </View>
+      )}
+      {data && !isLoading && (
+        <Text className='text-[52px] leading-[60px] font-sf-medium text-txt-dm-primary'>
+          {balance} {symbol}
+        </Text>
+      )}
       {/* <View className='flex-row items-center mt-2.5'>
         <PriceUpIcon />
         <TextPrimary className='text-secondary ml-2'>
