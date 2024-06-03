@@ -7,11 +7,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { COLORS } from 'lib/colors';
 import useToggle from 'hooks/useToggle';
+import { showErrorToast } from 'lib/utils/toast';
 import StyledFastImage from 'components/styled/fast-image';
+import useSendAirdrop from 'services/wallet/use-send-airdrop';
+import useWalletBalance from 'services/wallet/use-wallet-balance';
 import type { RootStackScreenProps } from 'types/navigation';
 
 
 function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>) {
+  const { mutate: sendAirdrop } = useSendAirdrop();
+  const { refetch: refetchBalance } = useWalletBalance();
+
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imagePress, toggleImagePress] = useToggle(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -84,7 +90,19 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
 
   useEffect(() => {
     if (pieData?.[0]?.value! === 100) {
-      setTokenGenerated(true);
+      sendAirdrop('', {
+        onSuccess: () => {
+          setTokenGenerated(true);
+          refetchBalance();
+        },
+        onError: (err) => {
+          // @ts-ignore
+          const errorMessage = err?.response?.data?.error;
+
+          navigation.goBack();
+          showErrorToast(errorMessage ?? 'Can not get airdrop now');
+        },
+      })
     }
   }, [pieData]);
 

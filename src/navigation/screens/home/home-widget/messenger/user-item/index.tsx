@@ -23,7 +23,7 @@ function MessengerWidgetItem({ username, source, message }: Props) {
         <Caption className='font-sf-medium text-txt-dm-primary'>
           {username}
         </Caption>
-        <Caption>
+        <Caption className='text-txt-dm-primary'>
           {message}
         </Caption>
       </View>

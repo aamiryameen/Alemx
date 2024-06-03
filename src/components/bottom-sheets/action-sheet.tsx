@@ -38,7 +38,7 @@ function ActionSheet({ children, height, title }: Props, ref: ForwardedRef<Botto
   ), []);
 
   const handleCloseSheet = useCallback(() => {
-    
+    (ref as React.RefObject<BottomSheetModal | null>).current?.dismiss();
   }, []);
 
   return (

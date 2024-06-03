@@ -5,12 +5,20 @@ import type { RootStackParamList } from 'types/navigation';
 
 export const APP_LINKS = {
   profile: 'user/',
+  wallet: 'wallet/'
 } as const;
 
 const APP_LINKING_CONFIG: LinkingOptions<RootStackParamList>['config'] = {
   screens: {
     PublicProfile: {
       path: `${APP_LINKS.profile}:id`,
+    },
+    BottomTabs: {
+      screens: {
+        WalletStack: {
+          path: APP_LINKS.wallet,
+        },
+      },
     },
   },
 };
