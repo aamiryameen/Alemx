@@ -4,12 +4,15 @@ import { useAccount } from 'wagmi';
 import Toast from 'react-native-toast-message';
 import { FlashList } from '@shopify/flash-list';
 import { Source } from 'react-native-fast-image';
+import { useMMKVBoolean } from 'react-native-mmkv';
 import { lineDataItem } from 'react-native-gifted-charts';
 import { useWeb3Modal } from '@web3modal/wagmi-react-native';
 
 import MyAssetCard from './asset-card';
+import useWalletStore from 'store/wallet';
 import IconButton from 'components/icon-button';
 import { showErrorToast } from 'lib/utils/toast';
+import { StorageConfig } from 'lib/config/secure';
 import Headline from 'components/typography/headline';
 import TextPrimary from 'components/typography/text-primary';
 import useSaveWalletAddress from 'services/wallet/use-save-address';
@@ -83,20 +86,32 @@ const DATA = [
 
 function MyWalletAssets() {
   const { open } = useWeb3Modal();
-  const { address, status } = useAccount();
   const { mutate: saveWallet } = useSaveWalletAddress();
+  const { address, status, isDisconnected } = useAccount();
+  const setWalletConnection = useWalletStore(state => state.setWalletConnection);
+  const [balanceSaved, setBalanceSaved] = useMMKVBoolean(StorageConfig.balanceSaved);
 
   const renderAsset = useCallback(({ item }: { item: AssetType }) => {
     return <MyAssetCard asset={item} />
   }, []);
 
   useEffect(() => {
-    if (address && status === 'connected') {
+    if (isDisconnected && balanceSaved) {
+      setBalanceSaved(false);
+      setWalletConnection(false);
+    }
+  }, [balanceSaved, isDisconnected]);
+
+  useEffect(() => {
+    if (address && status === 'connected' && !balanceSaved) {
       saveWallet({
         address,
         asset_symbol: 'ALMX',
       }, {
         onSuccess: () => {
+          setBalanceSaved(true);
+          setWalletConnection(true);
+
           Toast.show({
             type: 'success',
             text1: 'Wallet successfully saved',
@@ -110,7 +125,7 @@ function MyWalletAssets() {
         },
       });
     }
-  }, [address, status]);
+  }, [address, status, balanceSaved]);
 
   return (
     <>

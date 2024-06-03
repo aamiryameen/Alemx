@@ -1,6 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 
+import useWalletStore from 'store/wallet';
 import Caption from 'components/typography/caption';
 import LoadingIndicator from 'components/loading-indicator';
 import TextPrimary from 'components/typography/text-primary';
@@ -9,9 +10,11 @@ import useWalletBalance from 'services/wallet/use-wallet-balance';
 
 function BalanceWidget() {
   const { data, isLoading } = useWalletBalance();
+  const connected = useWalletStore(state => state.connected);
+
   const balanceData = data?.data?.[0];
-  const balance = balanceData?.funding_balance?.available_balance ?? 0;
-  const symbol = balanceData?.asset_symbol;
+  const balance = connected ? (balanceData?.funding_balance?.available_balance ?? 0) : 0;
+  const symbol = balanceData?.asset_symbol ?? 'ALMX';
 
   return (
     <View className='flex-1 justify-center'>
@@ -23,7 +26,7 @@ function BalanceWidget() {
           <LoadingIndicator size={20} />
         </View>
       )}
-      {data && !isLoading && (
+      {((data && !isLoading) || !connected) && (
         <TextPrimary className='text-xl mb-4 mt-1'>
           {balance} {symbol}
         </TextPrimary>
