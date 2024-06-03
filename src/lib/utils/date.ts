@@ -13,7 +13,9 @@ export function getDateForBirthdate(date: Date) {
 }
 
 export function createDateFromBirthdate(date: string) {
-  const birthDate = new Date(Number(date.slice(6,10)), Number(date.slice(3,5)), Number(date.slice(0,2)));
+  if (!date) return;
+
+  const birthDate = new Date(Number(date?.slice(6,10)), Number(date?.slice(3,5)), Number(date?.slice(0,2)));
 
   return dayjs(birthDate).toDate();
 }

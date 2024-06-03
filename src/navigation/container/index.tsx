@@ -42,15 +42,15 @@ function RootContainer() {
           />
         </>
       )}
-      <Stack.Screen
-        name='ProfileFilled'
-        component={ProfileFilledScreen}
-      />
       {user && (
         <>
           <Stack.Screen
             name='BottomTabs'
             component={BottomTabs}
+          />
+          <Stack.Screen
+            name='ProfileFilled'
+            component={ProfileFilledScreen}
           />
           <Stack.Screen
             name='MyProfile'

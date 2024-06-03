@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { AnimatePresence, MotiView } from 'moti';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -13,11 +13,12 @@ import MessengerWidget from './home-widget/messenger';
 import PaymentWidgetItems from './home-widget/payment';
 import AttentionButton from 'components/attention-button';
 import TextPrimary from 'components/typography/text-primary';
+import type { TabsScreenProps } from 'types/navigation';
 import ChatIcon from '../../../../assets/svgs/chat.svg';
 import WalletIcon from '../../../../assets/svgs/wallet.svg';
 
 
-function HomeScreen() {
+function HomeScreen({ navigation }: TabsScreenProps<'HomeStack'>) {
   const [showComingSoon, setShowComingSoon] = useState(false);
 
   useEffect(() => {
@@ -29,6 +30,10 @@ function HomeScreen() {
 
     return () => clearTimeout(timeout);
   }, [showComingSoon]);
+
+  function handleWalletPress() {
+    navigation.navigate('WalletStack');
+  }
 
   return (
     <SafeAreaView className='flex-1' edges={['left', 'right']}>
@@ -45,7 +50,7 @@ function HomeScreen() {
               }}
               transition={{
                 type: 'timing',
-                duration: 1000
+                duration: 1000,
               }}
               className='z-50 mx-5 mt-5 py-4 border border-red rounded-md'
             >
@@ -56,14 +61,12 @@ function HomeScreen() {
           )}
         </AnimatePresence>
         <View className='relative'>
-          <Pressable
-            className='flex-row my-3 px-3'
-            onPress={() => setShowComingSoon(true)}
-          >
+          <View className='flex-row my-3 px-3'>
             <HomeWidget
               Icon={WalletIcon}
               title='Payment'
               className='mr-1'
+              onPress={() => setShowComingSoon(true)}
             >
               <PaymentWidgetItems />
             </HomeWidget>
@@ -71,18 +74,17 @@ function HomeScreen() {
               Icon={ChatIcon}
               title='Exchange'
               className='ml-1'
+              onPress={() => setShowComingSoon(true)}
             >
               <ExchangeWidget />
             </HomeWidget>
-          </Pressable>
-          <Pressable
-            className='flex-row mb-5 px-3'
-            onPress={() => setShowComingSoon(true)}
-          >
+          </View>
+          <View className='flex-row mb-5 px-3'>
             <HomeWidget
               Icon={WalletIcon}
               title='Wallet'
               className='mr-1'
+              onPress={handleWalletPress}
             >
               <BalanceWidget />
             </HomeWidget>
@@ -90,10 +92,11 @@ function HomeScreen() {
               Icon={ChatIcon}
               title='Messenger'
               className='ml-1'
+              onPress={() => setShowComingSoon(true)}
             >
               <MessengerWidget />
             </HomeWidget>
-          </Pressable>
+          </View>
           <HomeQR />
         </View>
         <View className='px-3'>

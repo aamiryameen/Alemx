@@ -1,13 +1,21 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
+import { useAccount } from 'wagmi';
+import Toast from 'react-native-toast-message';
 import { FlashList } from '@shopify/flash-list';
 import { Source } from 'react-native-fast-image';
+import { useMMKVBoolean } from 'react-native-mmkv';
 import { lineDataItem } from 'react-native-gifted-charts';
+import { useWeb3Modal } from '@web3modal/wagmi-react-native';
 
 import MyAssetCard from './asset-card';
+import useWalletStore from 'store/wallet';
 import IconButton from 'components/icon-button';
+import { showErrorToast } from 'lib/utils/toast';
+import { StorageConfig } from 'lib/config/secure';
 import Headline from 'components/typography/headline';
 import TextPrimary from 'components/typography/text-primary';
+import useSaveWalletAddress from 'services/wallet/use-save-address';
 import PlusIcon from '../../../../../assets/svgs/plus.svg';
 import ArrowRightIcon from '../../../../../assets/svgs/arrow-right.svg';
 
@@ -77,9 +85,47 @@ const DATA = [
 ];
 
 function MyWalletAssets() {
+  const { open } = useWeb3Modal();
+  const { mutate: saveWallet } = useSaveWalletAddress();
+  const { address, status, isDisconnected } = useAccount();
+  const setWalletConnection = useWalletStore(state => state.setWalletConnection);
+  const [balanceSaved, setBalanceSaved] = useMMKVBoolean(StorageConfig.balanceSaved);
+
   const renderAsset = useCallback(({ item }: { item: AssetType }) => {
     return <MyAssetCard asset={item} />
   }, []);
+
+  useEffect(() => {
+    if (isDisconnected && balanceSaved) {
+      setBalanceSaved(false);
+      setWalletConnection(false);
+    }
+  }, [balanceSaved, isDisconnected]);
+
+  useEffect(() => {
+    if (address && status === 'connected' && !balanceSaved) {
+      saveWallet({
+        address,
+        asset_symbol: 'ALMX',
+      }, {
+        onSuccess: () => {
+          setBalanceSaved(true);
+          setWalletConnection(true);
+
+          Toast.show({
+            type: 'success',
+            text1: 'Wallet successfully saved',
+          });
+        },
+        onError: (err) => {
+          // @ts-ignore
+          const errorMessage = err?.response?.data?.error;
+
+          showErrorToast(errorMessage ?? 'Can not save wallet right now');
+        },
+      });
+    }
+  }, [address, status, balanceSaved]);
 
   return (
     <>
@@ -98,7 +144,7 @@ function MyWalletAssets() {
         horizontal
         showsHorizontalScrollIndicator={false}
       >
-        <IconButton className='w-14 h-[176px] bg-dm-primary mr-3'>
+        <IconButton className='w-14 h-[176px] bg-dm-primary mr-3' onPress={() => open()}>
           <View className='w-8 h-8 items-center justify-center bg-dm-tertiary rounded-full'>
             <PlusIcon />
           </View>
