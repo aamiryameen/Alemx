@@ -18,3 +18,11 @@ export type GetUserWalletBalanceRes = {
   data: WalletData[];
   success: boolean;
 };
+
+export type CheckAirdropResponse = {
+  data: {
+    airdrop_available: boolean;
+    remaining_time: number;
+  },
+  success: boolean;
+};
