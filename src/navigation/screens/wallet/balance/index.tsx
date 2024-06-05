@@ -9,6 +9,7 @@ import Button from 'components/button';
 import useWalletStore from 'store/wallet';
 import { showErrorToast } from 'lib/utils/toast';
 import { StorageConfig } from 'lib/config/secure';
+import LoadingModal from 'components/modals/loading';
 import LoadingIndicator from 'components/loading-indicator';
 import useWalletBalance from 'services/wallet/use-wallet-balance';
 import useSaveWalletAddress from 'services/wallet/use-save-address';
@@ -23,8 +24,8 @@ function WalletBalance() {
   const symbol = balanceData?.asset_symbol ?? 'ALMX';
 
   const { open } = useWeb3Modal();
-  const { mutate: saveWallet } = useSaveWalletAddress();
   const { address, status, isDisconnected } = useAccount();
+  const { mutate: saveWallet, isPending } = useSaveWalletAddress();
   const setWalletConnection = useWalletStore(state => state.setWalletConnection);
   const [balanceSaved, setBalanceSaved] = useMMKVBoolean(StorageConfig.balanceSaved);
 
@@ -62,6 +63,7 @@ function WalletBalance() {
 
   return (
     <View className='items-center mt-5 mr-5'>
+      {isPending && <LoadingModal />}
       {isLoading && (
         <View className='items-center justify-center w-[200px] h-[60px]'>
           <LoadingIndicator />
