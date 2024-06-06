@@ -18,11 +18,11 @@ async function getWallet() {
   return res.data as GetUserWalletBalanceRes;
 }
 
-function useWalletBalance() {
+function useWalletBalance(address?: string) {
   const { isConnected } = useAccount();
 
   return useQuery({
-    queryKey: [QUERY_KEYS.walletBalance],
+    queryKey: [`${QUERY_KEYS.walletBalance}-${address}`],
     queryFn: getWallet,
     enabled: isConnected,
   });
