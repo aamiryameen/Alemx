@@ -16,7 +16,6 @@ function useCheckAirdrop() {
   return useQuery({
     queryKey: [QUERY_KEYS.checkAirdrop],
     queryFn: checkAirdrop,
-    refetchInterval: 1,
   });
 }
 

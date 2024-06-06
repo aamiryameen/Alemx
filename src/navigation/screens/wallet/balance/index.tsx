@@ -1,30 +1,90 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Text, View } from 'react-native';
+import { useAccount } from 'wagmi';
+import Toast from 'react-native-toast-message';
+import { useMMKVBoolean } from 'react-native-mmkv';
+import { useWeb3Modal } from '@web3modal/wagmi-react-native';
 
-import useWalletStore from 'store/wallet';
+import Button from 'components/button';
+import { showErrorToast } from 'lib/utils/toast';
+import { StorageConfig } from 'lib/config/secure';
+import LoadingModal from 'components/modals/loading';
+import { ALEMX_SYMBOL } from 'lib/constants/alemx-symbol';
 import LoadingIndicator from 'components/loading-indicator';
 import useWalletBalance from 'services/wallet/use-wallet-balance';
+import useSaveWalletAddress from 'services/wallet/use-save-address';
 
 
 function WalletBalance() {
   const { data, isLoading } = useWalletBalance();
-  const connected = useWalletStore(state => state.connected);
+
+  const { open } = useWeb3Modal();
+  const { address, isConnected, isDisconnected } = useAccount();
+  const { mutate: saveWallet, isPending } = useSaveWalletAddress();
+  const [balanceSaved, setBalanceSaved] = useMMKVBoolean(StorageConfig.balanceSaved);
 
   const balanceData = data?.data?.[0];
-  const balance = connected ? (balanceData?.funding_balance?.available_balance ?? 0) : 0;
-  const symbol = balanceData?.asset_symbol ?? 'ALMX';
+  const balance = isConnected ? (balanceData?.funding_balance?.available_balance ?? 0) : 0;
+  const symbol = balanceData?.asset_symbol ?? ALEMX_SYMBOL;
+
+  useEffect(() => {
+    if (isDisconnected && balanceSaved) {
+      setBalanceSaved(false);
+    }
+  }, [balanceSaved, isDisconnected]);
+
+  useEffect(() => {
+    if (address && isConnected && !balanceSaved) {
+      saveWallet({
+        address,
+        asset_symbol: ALEMX_SYMBOL,
+      }, {
+        onSuccess: () => {
+          setBalanceSaved(true);
+          Toast.show({
+            type: 'success',
+            text1: 'Wallet successfully saved',
+          });
+        },
+        onError: (err) => {
+          // @ts-ignore
+          const errorMessage = err?.response?.data?.error;
+
+          showErrorToast(errorMessage ?? 'Can not save wallet right now');
+        },
+      });
+    }
+  }, [address, isConnected, balanceSaved]);
 
   return (
-    <View className='items-center mt-5'>
+    <View className='items-center mt-5 mr-5'>
+      {isPending && <LoadingModal />}
       {isLoading && (
         <View className='items-center justify-center w-[200px] h-[60px]'>
           <LoadingIndicator />
         </View>
       )}
-      {((data && !isLoading) || !connected) && (
-        <Text className='text-[52px] leading-[60px] font-sf-medium text-txt-dm-primary'>
-          {balance} {symbol}
-        </Text>
+      {balanceData && !isLoading && isConnected && (
+        <>
+          <Text className='text-[52px] leading-[60px] font-sf-medium text-txt-dm-primary'>
+            {balance} {symbol}
+          </Text>
+          <Button
+            onPress={() => open()}
+            className='max-h-[52px] mt-3'
+          >
+            Show wallet
+          </Button>
+        </>
+      )}
+      {!isLoading && !isConnected && (
+        <Button
+          variant='primary'
+          onPress={() => open()}
+          className='max-h-[52px]'
+        >
+          Connect your wallet
+        </Button>
       )}
       {/* <View className='flex-row items-center mt-2.5'>
         <PriceUpIcon />

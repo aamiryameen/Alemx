@@ -6,7 +6,7 @@ import WithdrawIcon from '../../../../assets/svgs/withdraw.svg';
 
 export const WALLET_ACTION_BUTTONS = [
   {
-    text: 'Share',
+    text: 'Send',
     icon: ShareIcon,
   },
   {
