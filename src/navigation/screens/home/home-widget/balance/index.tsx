@@ -1,8 +1,9 @@
 import React from 'react';
+import { useAccount } from 'wagmi';
 import { View } from 'react-native';
 
-import useWalletStore from 'store/wallet';
 import Caption from 'components/typography/caption';
+import { ALEMX_SYMBOL } from 'lib/constants/alemx-symbol';
 import LoadingIndicator from 'components/loading-indicator';
 import TextPrimary from 'components/typography/text-primary';
 import useWalletBalance from 'services/wallet/use-wallet-balance';
@@ -10,11 +11,11 @@ import useWalletBalance from 'services/wallet/use-wallet-balance';
 
 function BalanceWidget() {
   const { data, isLoading } = useWalletBalance();
-  const connected = useWalletStore(state => state.connected);
+  const { isConnected } = useAccount();
 
   const balanceData = data?.data?.[0];
-  const balance = connected ? (balanceData?.funding_balance?.available_balance ?? 0) : 0;
-  const symbol = balanceData?.asset_symbol ?? 'ALMX';
+  const balance = isConnected ? (balanceData?.funding_balance?.available_balance ?? 0) : 0;
+  const symbol = balanceData?.asset_symbol ?? ALEMX_SYMBOL;
 
   return (
     <View className='flex-1 justify-center'>
@@ -22,11 +23,11 @@ function BalanceWidget() {
         Total Balance
       </Caption>
       {isLoading && (
-        <View className='bg-yellow-500 justify-center w-32 h-6'>
+        <View className='justify-center w-32 h-6'>
           <LoadingIndicator size={20} />
         </View>
       )}
-      {((data && !isLoading) || !connected) && (
+      {((balanceData && !isLoading) || !isConnected) && (
         <TextPrimary className='text-xl mb-4 mt-1'>
           {balance} {symbol}
         </TextPrimary>
