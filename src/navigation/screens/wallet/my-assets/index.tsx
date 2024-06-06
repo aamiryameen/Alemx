@@ -5,10 +5,8 @@ import { Source } from 'react-native-fast-image';
 import { lineDataItem } from 'react-native-gifted-charts';
 
 import MyAssetCard from './asset-card';
-import IconButton from 'components/icon-button';
 import Headline from 'components/typography/headline';
 import TextPrimary from 'components/typography/text-primary';
-import PlusIcon from '../../../../../assets/svgs/plus.svg';
 import ArrowRightIcon from '../../../../../assets/svgs/arrow-right.svg';
 
 
@@ -98,11 +96,6 @@ function MyWalletAssets() {
         horizontal
         showsHorizontalScrollIndicator={false}
       >
-        <IconButton className='w-14 h-[176px] bg-dm-primary mr-3'>
-          <View className='w-8 h-8 items-center justify-center bg-dm-tertiary rounded-full'>
-            <PlusIcon />
-          </View>
-        </IconButton>
         <View className='flex-1 min-w-[2px] min-h-[2px]'>
           <FlashList
             data={DATA}

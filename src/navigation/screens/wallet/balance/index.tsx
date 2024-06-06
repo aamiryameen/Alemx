@@ -6,10 +6,10 @@ import { useMMKVBoolean } from 'react-native-mmkv';
 import { useWeb3Modal } from '@web3modal/wagmi-react-native';
 
 import Button from 'components/button';
-import useWalletStore from 'store/wallet';
 import { showErrorToast } from 'lib/utils/toast';
 import { StorageConfig } from 'lib/config/secure';
 import LoadingModal from 'components/modals/loading';
+import { ALEMX_SYMBOL } from 'lib/constants/alemx-symbol';
 import LoadingIndicator from 'components/loading-indicator';
 import useWalletBalance from 'services/wallet/use-wallet-balance';
 import useSaveWalletAddress from 'services/wallet/use-save-address';
@@ -17,35 +17,30 @@ import useSaveWalletAddress from 'services/wallet/use-save-address';
 
 function WalletBalance() {
   const { data, isLoading } = useWalletBalance();
-  const connected = useWalletStore(state => state.connected);
-
-  const balanceData = data?.data?.[0];
-  const balance = connected ? (balanceData?.funding_balance?.available_balance ?? 0) : 0;
-  const symbol = balanceData?.asset_symbol ?? 'ALMX';
 
   const { open } = useWeb3Modal();
-  const { address, status, isDisconnected } = useAccount();
+  const { address, isConnected, isDisconnected } = useAccount();
   const { mutate: saveWallet, isPending } = useSaveWalletAddress();
-  const setWalletConnection = useWalletStore(state => state.setWalletConnection);
   const [balanceSaved, setBalanceSaved] = useMMKVBoolean(StorageConfig.balanceSaved);
+
+  const balanceData = data?.data?.[0];
+  const balance = isConnected ? (balanceData?.funding_balance?.available_balance ?? 0) : 0;
+  const symbol = balanceData?.asset_symbol ?? ALEMX_SYMBOL;
 
   useEffect(() => {
     if (isDisconnected && balanceSaved) {
       setBalanceSaved(false);
-      setWalletConnection(false);
     }
   }, [balanceSaved, isDisconnected]);
 
   useEffect(() => {
-    if (address && status === 'connected' && !balanceSaved) {
+    if (address && isConnected && !balanceSaved) {
       saveWallet({
         address,
-        asset_symbol: 'ALMX',
+        asset_symbol: ALEMX_SYMBOL,
       }, {
         onSuccess: () => {
           setBalanceSaved(true);
-          setWalletConnection(true);
-
           Toast.show({
             type: 'success',
             text1: 'Wallet successfully saved',
@@ -59,7 +54,7 @@ function WalletBalance() {
         },
       });
     }
-  }, [address, status, balanceSaved]);
+  }, [address, isConnected, balanceSaved]);
 
   return (
     <View className='items-center mt-5 mr-5'>
@@ -69,26 +64,26 @@ function WalletBalance() {
           <LoadingIndicator />
         </View>
       )}
-      {data && !isLoading && connected && (
-        <Text className='text-[52px] leading-[60px] font-sf-medium text-txt-dm-primary'>
-          {balance} {symbol}
-        </Text>
+      {balanceData && !isLoading && isConnected && (
+        <>
+          <Text className='text-[52px] leading-[60px] font-sf-medium text-txt-dm-primary'>
+            {balance} {symbol}
+          </Text>
+          <Button
+            onPress={() => open()}
+            className='max-h-[52px] mt-3'
+          >
+            Show wallet
+          </Button>
+        </>
       )}
-      {!isLoading && !connected && (
+      {!isLoading && !isConnected && (
         <Button
           variant='primary'
           onPress={() => open()}
           className='max-h-[52px]'
         >
           Connect your wallet
-        </Button>
-      )}
-      {!isLoading && connected && (
-        <Button
-          onPress={() => open()}
-          className='max-h-[52px] mt-3'
-        >
-          Show wallet
         </Button>
       )}
       {/* <View className='flex-row items-center mt-2.5'>
