@@ -14,4 +14,7 @@
       </intent-filter>
     </activity>
   </application>
+  <queries>
+    <package android:name="org.toshi" />
+  </queries>
 </manifest>

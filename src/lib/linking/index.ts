@@ -1,6 +1,8 @@
+import { Linking } from 'react-native';
+import { handleResponse } from '@coinbase/wallet-mobile-sdk';
 import { BASE_APP_URL_SCHEME } from '@env';
-import type { LinkingOptions } from '@react-navigation/native';
 import type { RootStackParamList } from 'types/navigation';
+import type { LinkingOptions } from '@react-navigation/native';
 
 
 export const APP_LINKS = {
@@ -28,4 +30,19 @@ export const APP_LINKING: LinkingOptions<RootStackParamList> = {
     BASE_APP_URL_SCHEME,
   ],
   config: APP_LINKING_CONFIG,
+  subscribe(listener) {
+    const onReceiveURL = ({ url }: { url: string }) => {
+      const handleByCoinbaseSdk = handleResponse(new URL(url));
+
+      if (!handleByCoinbaseSdk) {
+        listener(url);
+      }
+    };
+
+    const subscription = Linking.addEventListener('url', onReceiveURL);
+
+    return () => {
+      subscription.remove();
+    };
+  },
 };
