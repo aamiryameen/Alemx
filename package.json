@@ -12,6 +12,7 @@
     "build-apk": "yarn android --mode release"
   },
   "dependencies": {
+    "@coinbase/wallet-mobile-sdk": "^1.0.13",
     "@gorhom/bottom-sheet": "^4",
     "@hookform/resolvers": "^3.3.4",
     "@react-native-async-storage/async-storage": "^1.23.1",
@@ -26,9 +27,11 @@
     "@shopify/flash-list": "^1.6.4",
     "@tanstack/react-query": "^5.32.1",
     "@walletconnect/react-native-compat": "^2.12.2",
+    "@web3modal/coinbase-wagmi-react-native": "^1.4.1",
     "@web3modal/wagmi-react-native": "^1.3.0",
     "axios": "^1.6.8",
     "dayjs": "^1.11.10",
+    "expo": "^50.0.0",
     "moti": "^0.28.1",
     "nativewind": "^2.0.11",
     "react": "18.2.0",

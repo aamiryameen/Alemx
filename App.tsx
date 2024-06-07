@@ -4,24 +4,26 @@ import '@walletconnect/react-native-compat';
 
 import React, { useEffect, useState } from 'react';
 import { StatusBar } from 'react-native';
-import { bsc } from 'viem/chains';
 import { WagmiConfig } from 'wagmi';
 import {
   Web3Modal,
   createWeb3Modal,
   defaultWagmiConfig,
 } from '@web3modal/wagmi-react-native';
+import { bsc, bscTestnet } from 'viem/chains';
 import BootSplash from 'react-native-bootsplash';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { CoinbaseConnector } from '@web3modal/coinbase-wagmi-react-native';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { WALLET_CONNECT_PROJECT_ID } from '@env';
 
 import useUser from 'store/user';
 import { COLORS } from 'lib/colors';
 import {
+  COINBASE_ID,
   METAMASK_ID,
   TRUSTWALLET_ID,
   WEB3_METADATA,
@@ -35,17 +37,27 @@ import { queryClient } from 'lib/utils/query-client';
 import { clearUserCredentials, getAccessToken } from 'lib/utils/user';
 
 
+const chains = [bsc, bscTestnet];
+
+const coinbaseConnector = new CoinbaseConnector({
+  chains,
+  options: {
+    redirect: 'alemx://wallet',
+  },
+});
+
 export const wagmiConfig = defaultWagmiConfig({
-  chains: [bsc],
+  chains,
   projectId: WALLET_CONNECT_PROJECT_ID,
   metadata: WEB3_METADATA,
+  extraConnectors: [coinbaseConnector],
 });
 
 createWeb3Modal({
   projectId: WALLET_CONNECT_PROJECT_ID,
-  chains: [bsc],
+  chains,
   wagmiConfig,
-  includeWalletIds: [METAMASK_ID, TRUSTWALLET_ID],
+  includeWalletIds: [METAMASK_ID, TRUSTWALLET_ID, COINBASE_ID],
 });
 
 const theme = {
@@ -73,8 +85,7 @@ function App() {
             setUser(res.data);
           }
         }
-        catch (error) {
-          console.log(error)
+        catch {
           clearUserCredentials();
         }
       }

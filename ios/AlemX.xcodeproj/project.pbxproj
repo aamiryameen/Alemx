@@ -13,11 +13,13 @@
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
 		3ED6F8422A504850AD1B92C9 /* SFRounded-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 956A8CD3C2144B46820341E2 /* SFRounded-Regular.ttf */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		ABB1C6D214E3BFC456CFAF3A /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B7D2B2BF2ACACE0EB69F350 /* ExpoModulesProvider.swift */; };
 		B99B345C2BD7E90000239B2B /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = B99B345B2BD7E8FF00239B2B /* GoogleService-Info.plist */; };
 		CA70E7DCC31A5481021AA0E8 /* Pods_AlemX.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DE06475DBB13AE7EF35418D9 /* Pods_AlemX.framework */; };
 		DED31F9C87BF4CF5E31E4521 /* Pods_AlemX_AlemXTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6564B6A70214D6042173D78C /* Pods_AlemX_AlemXTests.framework */; };
 		E1A4B36CA5274210BF62359A /* SFRounded-Semibold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 56A02F3E710E43D8BD66CD54 /* SFRounded-Semibold.ttf */; };
 		F8B7406D858A471585C9AA4A /* SFRounded-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D375E467816F4C09A9CBB34E /* SFRounded-Medium.ttf */; };
+		FE65329AD5D2D9BCA643DE9C /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = D46B19E197002EB1A35C0D41 /* ExpoModulesProvider.swift */; };
 		FECDC03FFCC24CA1A535E807 /* BootSplash.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = DD8DA7B9477C44088C7D7A87 /* BootSplash.storyboard */; };
 /* End PBXBuildFile section */
 
@@ -44,6 +46,7 @@
 		3B4392A12AC88292D35C810B /* Pods-AlemX.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AlemX.debug.xcconfig"; path = "Target Support Files/Pods-AlemX/Pods-AlemX.debug.xcconfig"; sourceTree = "<group>"; };
 		56A02F3E710E43D8BD66CD54 /* SFRounded-Semibold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "SFRounded-Semibold.ttf"; path = "../assets/fonts/SFRounded-Semibold.ttf"; sourceTree = "<group>"; };
 		5709B34CF0A7D63546082F79 /* Pods-AlemX.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AlemX.release.xcconfig"; path = "Target Support Files/Pods-AlemX/Pods-AlemX.release.xcconfig"; sourceTree = "<group>"; };
+		5B7D2B2BF2ACACE0EB69F350 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-AlemX/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
 		5B7EB9410499542E8C5724F5 /* Pods-AlemX-AlemXTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AlemX-AlemXTests.debug.xcconfig"; path = "Target Support Files/Pods-AlemX-AlemXTests/Pods-AlemX-AlemXTests.debug.xcconfig"; sourceTree = "<group>"; };
 		6564B6A70214D6042173D78C /* Pods_AlemX_AlemXTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_AlemX_AlemXTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = AlemX/LaunchScreen.storyboard; sourceTree = "<group>"; };
@@ -51,6 +54,7 @@
 		956A8CD3C2144B46820341E2 /* SFRounded-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "SFRounded-Regular.ttf"; path = "../assets/fonts/SFRounded-Regular.ttf"; sourceTree = "<group>"; };
 		B99B345B2BD7E8FF00239B2B /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		D375E467816F4C09A9CBB34E /* SFRounded-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "SFRounded-Medium.ttf"; path = "../assets/fonts/SFRounded-Medium.ttf"; sourceTree = "<group>"; };
+		D46B19E197002EB1A35C0D41 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-AlemX-AlemXTests/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
 		DD8DA7B9477C44088C7D7A87 /* BootSplash.storyboard */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = BootSplash.storyboard; path = AlemX/BootSplash.storyboard; sourceTree = "<group>"; };
 		DE06475DBB13AE7EF35418D9 /* Pods_AlemX.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_AlemX.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
@@ -108,6 +112,14 @@
 			name = AlemX;
 			sourceTree = "<group>";
 		};
+		17501D11463417395D04A889 /* AlemXTests */ = {
+			isa = PBXGroup;
+			children = (
+				D46B19E197002EB1A35C0D41 /* ExpoModulesProvider.swift */,
+			);
+			name = AlemXTests;
+			sourceTree = "<group>";
+		};
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
@@ -145,6 +157,7 @@
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
 				397C573520254B4CA417DD72 /* Resources */,
+				F031160E3788AE5E6CF38302 /* ExpoModulesProviders */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -160,6 +173,14 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		A14C79237AC10F88C6B98D59 /* AlemX */ = {
+			isa = PBXGroup;
+			children = (
+				5B7D2B2BF2ACACE0EB69F350 /* ExpoModulesProvider.swift */,
+			);
+			name = AlemX;
+			sourceTree = "<group>";
+		};
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
 			isa = PBXGroup;
 			children = (
@@ -171,6 +192,15 @@
 			path = Pods;
 			sourceTree = "<group>";
 		};
+		F031160E3788AE5E6CF38302 /* ExpoModulesProviders */ = {
+			isa = PBXGroup;
+			children = (
+				A14C79237AC10F88C6B98D59 /* AlemX */,
+				17501D11463417395D04A889 /* AlemXTests */,
+			);
+			name = ExpoModulesProviders;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -179,6 +209,7 @@
 			buildConfigurationList = 00E357021AD99517003FC87E /* Build configuration list for PBXNativeTarget "AlemXTests" */;
 			buildPhases = (
 				A55EABD7B0C7F3A422A6CC61 /* [CP] Check Pods Manifest.lock */,
+				93F66D087A3FA79EA13E3374 /* [Expo] Configure project */,
 				00E356EA1AD99517003FC87E /* Sources */,
 				00E356EB1AD99517003FC87E /* Frameworks */,
 				00E356EC1AD99517003FC87E /* Resources */,
@@ -200,6 +231,7 @@
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "AlemX" */;
 			buildPhases = (
 				C38B50BA6285516D6DCD4F65 /* [CP] Check Pods Manifest.lock */,
+				D64A546D300F90794691D67A /* [Expo] Configure project */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
@@ -292,7 +324,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"../node_modules/react-native/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"../node_modules/react-native/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
+			shellScript = "if [[ -f \"$PODS_ROOT/../.xcode.env\" ]]; then\n  source \"$PODS_ROOT/../.xcode.env\"\nfi\nif [[ -f \"$PODS_ROOT/../.xcode.env.local\" ]]; then\n  source \"$PODS_ROOT/../.xcode.env.local\"\nfi\n\n# The project root by default is one level up from the ios directory\nexport PROJECT_ROOT=\"$PROJECT_DIR\"/..\n\nif [[ \"$CONFIGURATION\" = *Debug* ]]; then\n  export SKIP_BUNDLING=1\nfi\nif [[ -z \"$ENTRY_FILE\" ]]; then\n  # Set the entry JS file using the bundler's entry resolution.\n  export ENTRY_FILE=\"$(\"$NODE_BINARY\" -e \"require('expo/scripts/resolveAppEntry')\" \"$PROJECT_ROOT\" ios absolute | tail -n 1)\"\nfi\n\nif [[ -z \"$CLI_PATH\" ]]; then\n  # Use Expo CLI\n  export CLI_PATH=\"$(\"$NODE_BINARY\" --print \"require.resolve('@expo/cli')\")\"\nfi\nif [[ -z \"$BUNDLE_COMMAND\" ]]; then\n  # Default Expo CLI command for bundling\n  export BUNDLE_COMMAND=\"export:embed\"\nfi\n\n`\"$NODE_BINARY\" --print \"require('path').dirname(require.resolve('react-native/package.json')) + '/scripts/react-native-xcode.sh'\"`\n";
 		};
 		00EEFC60759A1932668264C0 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -310,6 +342,25 @@
 			shellPath = /bin/sh;
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-AlemX/Pods-AlemX-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
+		};
+		93F66D087A3FA79EA13E3374 /* [Expo] Configure project */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "[Expo] Configure project";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# This script configures Expo modules and generates the modules provider file.\nbash -l -c \"./Pods/Target\\ Support\\ Files/Pods-AlemX-AlemXTests/expo-configure-project.sh\"\n";
 		};
 		A55EABD7B0C7F3A422A6CC61 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -372,6 +423,25 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-AlemX-AlemXTests/Pods-AlemX-AlemXTests-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
+		D64A546D300F90794691D67A /* [Expo] Configure project */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "[Expo] Configure project";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# This script configures Expo modules and generates the modules provider file.\nbash -l -c \"./Pods/Target\\ Support\\ Files/Pods-AlemX/expo-configure-project.sh\"\n";
+		};
 		E235C05ADACE081382539298 /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -427,6 +497,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				00E356F31AD99517003FC87E /* AlemXTests.m in Sources */,
+				FE65329AD5D2D9BCA643DE9C /* ExpoModulesProvider.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -436,6 +507,7 @@
 			files = (
 				13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */,
 				13B07FC11A68108700A75B9A /* main.m in Sources */,
+				ABB1C6D214E3BFC456CFAF3A /* ExpoModulesProvider.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -471,6 +543,7 @@
 					"-lc++",
 					"$(inherited)",
 				);
+				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_DEBUG";
 				PRODUCT_BUNDLE_IDENTIFIER = com.alemxapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AlemX.app/AlemX";
@@ -495,6 +568,7 @@
 					"-lc++",
 					"$(inherited)",
 				);
+				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_RELEASE";
 				PRODUCT_BUNDLE_IDENTIFIER = com.alemxapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AlemX.app/AlemX";
@@ -522,6 +596,7 @@
 					"-ObjC",
 					"-lc++",
 				);
+				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_DEBUG";
 				PRODUCT_BUNDLE_IDENTIFIER = com.alemxapp;
 				PRODUCT_NAME = AlemX;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -555,6 +630,7 @@
 					"-ObjC",
 					"-lc++",
 				);
+				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_RELEASE";
 				PRODUCT_BUNDLE_IDENTIFIER = com.alemxapp;
 				PRODUCT_NAME = AlemX;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

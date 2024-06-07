@@ -16,10 +16,9 @@ import useSaveWalletAddress from 'services/wallet/use-save-address';
 
 
 function WalletBalance() {
-  const { data, isLoading } = useWalletBalance();
-
   const { open } = useWeb3Modal();
   const { address, isConnected, isDisconnected } = useAccount();
+  const { data, isLoading } = useWalletBalance(address);
   const { mutate: saveWallet, isPending } = useSaveWalletAddress();
   const [balanceSaved, setBalanceSaved] = useMMKVBoolean(StorageConfig.balanceSaved);
 
