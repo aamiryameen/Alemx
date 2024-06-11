@@ -35,10 +35,10 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
     },
   ]);
 
+  const pieValue = pieData?.[0]?.value!;
+
   function handleRightPress() {
     if (watchedFirstImage) {
-      const pieValue = pieData[0]?.value!;
-
       setCurrentImageIndex(pieValue > 75 ? 1 : 0);
 
       setPieData([
@@ -56,8 +56,6 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
 
   useEffect(() => {
     const interval = setInterval(() => {
-      const pieValue = pieData?.[0]?.value!;
-
       if (pieValue === 100 || imagePress || !imageLoaded) return;
 
       if (pieValue === 50 && !watchedFirstImage) {
@@ -89,8 +87,8 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
   }, [pieData, imagePress, watchedFirstImage, imageLoaded, currentImageIndex]);
 
   useEffect(() => {
-    if (pieData?.[0]?.value! === 100) {
-      sendAirdrop('', {
+    if (pieValue === 70) {
+      sendAirdrop(undefined, {
         onSuccess: () => {
           setTokenGenerated(true);
           refetchBalance();
@@ -104,23 +102,23 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
         },
       })
     }
-  }, [pieData]);
+  }, [pieValue]);
 
   useEffect(() => {
-    if (!tokenGenerated) return;
+    if (!tokenGenerated && pieValue < 100) return;
 
     const timeout = setTimeout(() => {
       navigation.goBack();
     }, 2000);
 
     return () => clearTimeout(timeout);
-  }, [tokenGenerated])
+  }, [tokenGenerated, pieValue]);
 
   return (
     <SafeAreaView className='flex-1'>
-      <View className='items-center top-5'>
-        {!tokenGenerated && (
-          <View className='flex-row h-[60px]'>
+      <View className='items-center top-5 h-[60px]'>
+        {pieValue < 100 && (
+          <View className='flex-row h-full'>
             <PieChart
               donut
               isAnimated
@@ -133,8 +131,8 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
             />
           </View>
         )}
-        {tokenGenerated && (
-          <View className='relative w-[60px] h-[60px] rounded-full overflow-hidden'>
+        {tokenGenerated && pieValue === 100 && (
+          <View className='relative w-[60px] h-full rounded-full overflow-hidden'>
             <StyledFastImage
               className='w-full h-full overflow-hidden'
               source={require('../../../../assets/images/logo-token.jpeg')}
