@@ -78,7 +78,15 @@ export type BottomTabsParamList = {
 
 export type RootStackParamList = {
   AuthStack: NavigatorScreenParams<AuthStackParamList>;
-  FillProfile: undefined;
+  FillProfile?: {
+    profileData: {
+      nickname: string;
+      username: string;
+      birthdate: string;
+      gender: string;
+      profile_photo: string;
+    };
+  };
   ProfileFilled: undefined;
   BottomTabs: NavigatorScreenParams<BottomTabsParamList>;
   WatchAndEarn: undefined;

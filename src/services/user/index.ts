@@ -12,6 +12,8 @@ import type {
   ChangePasswordReqParams,
   ChangeIdentityReqParams,
   ChangeIdentityRes,
+  OauthRegisterReqData,
+  OauthLoginReqData,
 } from 'types/services/user';
 
 
@@ -19,6 +21,42 @@ export async function register(data: RegisterRequestParams) {
   const res = await axios.post(`${BASE_URL}${UserConfig.register}`, data);
 
   return res.data;
+}
+
+export async function oauthRegister({ data, idToken }: { data: OauthRegisterReqData, idToken: string }) {
+  const res = await axios.post(`${BASE_URL}${UserConfig.oauthRegister}`, data, {
+    headers: {
+      'g-token': idToken,
+    },
+  });
+
+  const access_token = res.headers?.['x-token'];
+
+  if (access_token) {
+    setUserCredentials({
+      access_token,
+    });
+  }
+
+  return res.data as LoginReqResponse;
+}
+
+export async function oauthLogin({ data, idToken }: { data: OauthLoginReqData, idToken: string }) {
+  const res = await axios.post(`${BASE_URL}${UserConfig.oauthLogin}`, data, {
+    headers: {
+      'g-token': idToken,
+    },
+  });
+
+  const access_token = res.headers?.['x-token'];
+
+  if (access_token) {
+    setUserCredentials({
+      access_token,
+    });
+  }
+
+  return res.data as LoginReqResponse;
 }
 
 export async function login(data: RegisterRequestParams) {
