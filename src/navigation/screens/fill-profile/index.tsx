@@ -24,15 +24,16 @@ import KeyboardAvoid from 'components/keyboard-avoid';
 import PickerInput from 'components/form/picker-input';
 import ImagePickerContainer from 'components/image-picker';
 import StyledFastImage from 'components/styled/fast-image';
+import { fillProfileSchema } from 'lib/validations/fill-profile';
 import { Gender } from 'types/enums/Gender';
 import type { RootStackScreenProps } from 'types/navigation';
 import type { FillProfileFormData } from 'types/form/fill-profile';
-import { fillProfileSchema } from 'lib/validations/fill-profile';
 
 
 const maxDate = new Date();
 
-function FillProfileScreen({ navigation }: RootStackScreenProps<'FillProfile'>) {
+function FillProfileScreen({ navigation, route }: RootStackScreenProps<'FillProfile'>) {
+  const profileData = route.params?.profileData;
   const setUser = useUser(state => state.setUser);
   const [dateOpen, toggleDateOpen] = useToggle(false);
   const [file, setFile] = useState<Asset | undefined>(undefined);
@@ -47,6 +48,9 @@ function FillProfileScreen({ navigation }: RootStackScreenProps<'FillProfile'>) 
     resolver: zodResolver(fillProfileSchema),
     defaultValues: {
       gender: GENDER_DATA[0]?.id,
+      nickname: profileData?.nickname ?? '',
+      username: profileData?.username ?? '',
+      // birthdate: profileData?.birthdate ?? '',
     }
   });
 
@@ -114,8 +118,8 @@ function FillProfileScreen({ navigation }: RootStackScreenProps<'FillProfile'>) 
       nickname: data.nickname,
       username: data.username,
       gender: data.gender === Gender.Male ? 'male' : 'female',
-      birthdate: getDateForBirthdate(data.birthdate)
-    }
+      birthdate: getDateForBirthdate(data.birthdate),
+    };
 
     formData.append('data', JSON.stringify(requestData));
 

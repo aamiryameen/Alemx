@@ -90,7 +90,7 @@ function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
         <TextSecondary className='text-center mx-16 mb-10'>
           We are excited to have you back, can't wait to see what you've been up to
         </TextSecondary>
-        <SocialLoginContainer />
+        <SocialLoginContainer authType='login' />
         <View className='flex-row items-center mt-8 mx-10'>
           <View className='flex-1 w-full h-[1px] bg-black' />
           <TextTertiary className='font-sf-medium text-center mx-3 bottom-0.5'>

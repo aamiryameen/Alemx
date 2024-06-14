@@ -11,4 +11,6 @@ export const UserConfig = {
   deleteAccount: '/user/delete-account',
   changePassword: '/user/change-password',
   changeIdentity: '/user/change-identity',
+  oauthRegister: '/user/oauth-register',
+  oauthLogin: '/user/oauth-login',
 } as const;
