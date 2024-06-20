@@ -34,7 +34,10 @@ function TransactionCard({ transaction }: Props) {
         {transaction.amount}
       </TextPrimary>
       <IconButton>
-        <DotsHorizontal />
+        <DotsHorizontal
+          width={16}
+          height={16}
+        />
       </IconButton>
     </View>
   );

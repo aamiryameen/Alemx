@@ -1,6 +1,7 @@
 import React from 'react';
 import { ScrollView, TouchableOpacity } from 'react-native';
 
+import WithdrawButton from './withdraw';
 import Caption from 'components/typography/caption';
 import { WALLET_ACTION_BUTTONS } from 'lib/constants/wallet-action-buttons';
 
@@ -27,6 +28,7 @@ function WalletActions() {
           </TouchableOpacity>
         )
       })}
+      <WithdrawButton />
     </ScrollView>
   );
 }

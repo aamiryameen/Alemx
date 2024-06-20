@@ -3,19 +3,22 @@ import { useAccount } from 'wagmi';
 import { View } from 'react-native';
 
 import Caption from 'components/typography/caption';
-import { ALEMX_SYMBOL } from 'lib/constants/alemx-symbol';
 import LoadingIndicator from 'components/loading-indicator';
 import TextPrimary from 'components/typography/text-primary';
+import { ALEMX_POINT_SYMBOL } from 'lib/constants/alemx-symbol';
 import useWalletBalance from 'services/wallet/use-wallet-balance';
 
 
 function BalanceWidget() {
-  const { data, isLoading } = useWalletBalance();
-  const { isConnected } = useAccount();
+  const { address } = useAccount();
+  const { data, isLoading } = useWalletBalance({
+    address,
+    asset_symbol: ALEMX_POINT_SYMBOL,
+  });
 
   const balanceData = data?.data?.[0];
-  const balance = isConnected ? (balanceData?.funding_balance?.available_balance ?? 0) : 0;
-  const symbol = balanceData?.asset_symbol ?? ALEMX_SYMBOL;
+  const balance = balanceData?.funding_balance?.available_balance ?? 0;
+  const symbol = balanceData?.asset_symbol ?? ALEMX_POINT_SYMBOL;
 
   return (
     <View className='flex-1 justify-center'>
@@ -27,7 +30,7 @@ function BalanceWidget() {
           <LoadingIndicator size={20} />
         </View>
       )}
-      {((balanceData && !isLoading) || !isConnected) && (
+      {balanceData && !isLoading && (
         <TextPrimary className='text-xl mb-4 mt-1'>
           {balance} {symbol}
         </TextPrimary>

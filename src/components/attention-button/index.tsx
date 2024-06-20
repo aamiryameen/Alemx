@@ -1,6 +1,5 @@
 import React from 'react';
 import { TouchableOpacity, TouchableOpacityProps } from 'react-native';
-import { useAccount } from 'wagmi';
 import Toast from 'react-native-toast-message';
 import { useNavigation } from '@react-navigation/native';
 import type { RootStackScreenProps } from 'types/navigation';
@@ -11,20 +10,10 @@ import useCheckAirdrop from 'services/wallet/use-check-airdrop';
 
 
 function AttentionButton(props: TouchableOpacityProps) {
-  const { address, status } = useAccount();
   const { data, refetch } = useCheckAirdrop();
   const navigation = useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
 
   function handleNavigateToWatch() {
-    if (!address || status !== 'connected') {
-      Toast.show({
-        type: 'info',
-        text1: 'Please connect your wallet first',
-      });
-
-      return;
-    }
-
     refetch();
 
     if (!data?.data.airdrop_available) {

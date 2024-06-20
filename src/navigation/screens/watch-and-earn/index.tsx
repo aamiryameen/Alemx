@@ -9,14 +9,17 @@ import { COLORS } from 'lib/colors';
 import useToggle from 'hooks/useToggle';
 import { showErrorToast } from 'lib/utils/toast';
 import StyledFastImage from 'components/styled/fast-image';
-import useSendAirdrop from 'services/wallet/use-send-airdrop';
+import useSendPoints from 'services/wallet/use-send-points';
+import { ALEMX_POINT_SYMBOL } from 'lib/constants/alemx-symbol';
 import useWalletBalance from 'services/wallet/use-wallet-balance';
 import type { RootStackScreenProps } from 'types/navigation';
 
 
 function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>) {
-  const { mutate: sendAirdrop } = useSendAirdrop();
-  const { refetch: refetchBalance } = useWalletBalance();
+  const { mutate: sendPoints } = useSendPoints();
+  const { refetch: refetchBalance } = useWalletBalance({
+    asset_symbol: ALEMX_POINT_SYMBOL,
+  });
 
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imagePress, toggleImagePress] = useToggle(false);
@@ -88,7 +91,7 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
 
   useEffect(() => {
     if (pieValue === 70) {
-      sendAirdrop(undefined, {
+      sendPoints(undefined, {
         onSuccess: () => {
           setTokenGenerated(true);
           refetchBalance();
@@ -96,7 +99,6 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
         onError: (err) => {
           // @ts-ignore
           const errorMessage = err?.response?.data?.error;
-
           navigation.goBack();
           showErrorToast(errorMessage ?? 'Can not get airdrop now');
         },

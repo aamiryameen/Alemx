@@ -1,3 +1,5 @@
+import { AlemxSymbolType } from 'lib/constants/alemx-symbol';
+
 export type SaveWalletReqBody = {
   asset_symbol: string;
   address: string;
@@ -25,4 +27,23 @@ export type CheckAirdropResponse = {
     remaining_time: number;
   },
   success: boolean;
+};
+
+export type GetWalletBalanceReqParams = {
+  address?: string;
+  asset_symbol: AlemxSymbolType;
+};
+
+export type GetTransactionsReqParams = {
+  limit: number;
+  start_date: string;
+  end_date: string;
+  tx_type: 'DEPOSIT' | 'WITHDRAW' | 'EARN_POINTS',
+  last_key: string;
+};
+
+export type WithdrawReqParams = {
+  asset_symbol: AlemxSymbolType;
+  wallet_address: string;
+  amount: number;
 };
