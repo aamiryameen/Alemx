@@ -1,7 +1,6 @@
 import React from 'react';
 import { StatusBar, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { CommonActions } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import Button from 'components/button';
@@ -12,15 +11,9 @@ import type { RootStackScreenProps } from 'types/navigation';
 
 function ProfileFilledScreen({ navigation }: RootStackScreenProps<'ProfileFilled'>) {
   function handleButtonPress() {
-    navigation.dispatch(
-      CommonActions.reset({
-        index: 1,
-        routes: [
-          { name: 'BottomTabs' },
-          { name: 'HomeStack' },
-        ],
-      })
-    );
+    navigation.navigate('BottomTabs', {
+      screen: 'HomeStack'
+    })
   }
 
   return (

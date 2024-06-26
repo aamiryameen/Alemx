@@ -16,7 +16,7 @@ import KeyboardAvoid from 'components/keyboard-avoid';
 import TextLink from 'components/typography/text-link';
 import StyledFastImage from 'components/styled/fast-image';
 import TextSecondary from 'components/typography/text-secondary';
-import type { OTPScreenProps } from 'types/navigation';
+import type { AuthStackScreenProps } from 'types/navigation';
 import type { OTPCode, OTPFormData } from 'types/form/otp';
 
 
@@ -25,7 +25,7 @@ const codeDefaultValue = { code: '' };
 const codeArrayDefaultValues = Array(otpCodeLength).fill(codeDefaultValue) as OTPCode[];
 
 
-function OTPScreen({ navigation, route }: OTPScreenProps) {
+function OTPScreen({ navigation, route }: AuthStackScreenProps<'OTP'>) {
   const email = route.params.email;
   const user_id = route.params.user_id;
 
@@ -72,8 +72,11 @@ function OTPScreen({ navigation, route }: OTPScreenProps) {
       });
 
       navigation.navigate('FillProfile');
-    } catch {
-      showErrorToast()
+    } catch (error) {
+      // @ts-ignore
+      const errorMessage = error.response.data;
+
+      showErrorToast(errorMessage);
     }
   }
 

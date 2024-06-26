@@ -23,7 +23,7 @@ export const COLORS = {
   gray30: '#3D3E42',
   gray20: '#292A2C',
   lmPrimary: '#FFFFFF',
-  lmSecondary: 'F5F5F5',
+  lmSecondary: '#F5F5F5',
   dmPrimary: '#181A1F',
   dmSecondary: '#15161A',
   dmTertiary: '#23262D',

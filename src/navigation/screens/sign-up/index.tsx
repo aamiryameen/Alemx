@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { COLORS } from 'lib/colors';
 import Button from 'components/button';
 import { sendOTP } from 'services/otp';
 import useToggle from 'hooks/useToggle';
@@ -26,6 +27,7 @@ import type { SignUpFormData } from 'types/form/sign-up';
 import EmailIcon from '../../../../assets/svgs/email.svg';
 import LockIcon from '../../../../assets/svgs/lock.svg';
 import EyeIcon from '../../../../assets/svgs/eye.svg';
+import ShareIcon from '../../../../assets/svgs/share-p.svg';
 
 
 function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
@@ -85,7 +87,7 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
         <TextSecondary className='text-center mx-16 mb-10'>
           Sign up now and start exploring how your attention will be paid
         </TextSecondary>
-        <SocialLoginContainer />
+        <SocialLoginContainer authType='register' />
         <View className='flex-row items-center mt-8 mx-10'>
           <View className='flex-1 w-full h-[1px] bg-black' />
           <TextTertiary className='font-sf-medium text-center mx-3 bottom-0.5'>
@@ -115,6 +117,13 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
             error={errors.password}
             placeholder='Enter password'
             secureTextEntry={secureText}
+          />
+          <TextInput
+            control={control}
+            name='referral_code'
+            error={errors.referral_code}
+            placeholder='Enter referral code'
+            startIcon={<ShareIcon stroke={COLORS.gray30} />}
           />
           <Button
             className='mt-3'

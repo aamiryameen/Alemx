@@ -7,7 +7,7 @@ import { useWeb3Modal } from '@web3modal/wagmi-react-native';
 
 import Button from 'components/button';
 import { showErrorToast } from 'lib/utils/toast';
-import { StorageConfig } from 'lib/config/secure';
+import { StorageConfig } from 'lib/config/storage';
 import LoadingModal from 'components/modals/loading';
 import { ALEMX_SYMBOL } from 'lib/constants/alemx-symbol';
 import LoadingIndicator from 'components/loading-indicator';

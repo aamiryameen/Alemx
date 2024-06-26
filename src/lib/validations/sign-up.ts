@@ -6,5 +6,8 @@ export const signUpSchema = z.object({
     .email('Email is not valid'),
   password: z
     .string()
-    .min(5, 'At least 5 characters is required')
+    .min(5, 'At least 5 characters are required'),
+  referral_code: z
+    .string()
+    .optional(),
 });
