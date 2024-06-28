@@ -24,7 +24,7 @@ function HomeHeader() {
   return (
     <SafeAreaView
       edges={['top', 'left', 'right']}
-      className='flex-row items-center mx-5 mt-3'
+      className='flex-row items-center mx-5 my-3'
     >
       <TouchableOpacity className='flex-1 flex-row items-center' onPress={handleAvatarPress}>
         <Avatar source={{ uri: user?.profile_photo }} />

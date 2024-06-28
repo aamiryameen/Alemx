@@ -9,7 +9,7 @@ import TextPrimary from 'components/typography/text-primary';
 import useCheckAirdrop from 'services/wallet/use-check-airdrop';
 
 
-function AttentionButton(props: TouchableOpacityProps) {
+function AttentionButton({ className, ...rest }: TouchableOpacityProps) {
   const { data, refetch } = useCheckAirdrop();
   const navigation = useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
 
@@ -34,8 +34,8 @@ function AttentionButton(props: TouchableOpacityProps) {
   return (
     <TouchableOpacity
       onPress={handleNavigateToWatch}
-      className='w-full h-11 items-center justify-center bg-red rounded-[60px]'
-      {...props}
+      className={`w-full h-11 items-center justify-center bg-red rounded-[60px]`}
+      {...rest}
     >
       <TextPrimary>
         Watch - Earn
