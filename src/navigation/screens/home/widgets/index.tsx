@@ -15,8 +15,8 @@ import MessengerWidget from '../home-widget/messenger';
 import PaymentWidgetItems from '../home-widget/payment';
 import TextPrimary from 'components/typography/text-primary';
 import type { TabsScreenProps } from 'types/navigation';
-import ChatIcon from '../../../../../assets/svgs/chat.svg';
-import WalletIcon from '../../../../../assets/svgs/wallet.svg';
+import ChatIcon from 'assets/svgs/chat.svg';
+import WalletIcon from 'assets/svgs/wallet.svg';
 
 
 function HomeWidgets() {

@@ -14,10 +14,10 @@ import { checkShowTabBar } from 'lib/utils/show-tab-bar';
 import TabActionButton from 'components/tab-action-button';
 import TextPrimary from 'components/typography/text-primary';
 import type { BottomTabsParamList } from 'types/navigation';
-import HomeIcon from '../../../assets/svgs/home.svg';
-import ChatIcon from '../../../assets/svgs/chat.svg';
-import ReelsIcon from '../../../assets/svgs/reels.svg';
-import WalletIcon from '../../../assets/svgs/wallet.svg';
+import HomeIcon from 'assets/svgs/home.svg';
+import ChatIcon from 'assets/svgs/chat.svg';
+import ReelsIcon from 'assets/svgs/reels.svg';
+import WalletIcon from 'assets/svgs/wallet.svg';
 
 
 const Tab = createBottomTabNavigator<BottomTabsParamList>();

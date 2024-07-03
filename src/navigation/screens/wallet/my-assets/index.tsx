@@ -7,7 +7,7 @@ import { lineDataItem } from 'react-native-gifted-charts';
 import MyAssetCard from './asset-card';
 import Headline from 'components/typography/headline';
 import TextPrimary from 'components/typography/text-primary';
-import ArrowRightIcon from '../../../../../assets/svgs/arrow-right.svg';
+import ArrowRightIcon from 'assets/svgs/arrow-right.svg';
 
 
 export type AssetType = {
@@ -37,7 +37,7 @@ const DATA = [
       value: '27.42',
       percentage: 1.11,
     },
-    imageUrl: require('../../../../../assets/images/bitcoin.png'),
+    imageUrl: require('assets/images/bitcoin.png'),
     chartData: [
       { value: 0 },
       { value: 20 },
@@ -60,7 +60,7 @@ const DATA = [
       value: '27.42',
       percentage: 0.99,
     },
-    imageUrl: require('../../../../../assets/images/eth.png'),
+    imageUrl: require('assets/images/eth.png'),
     chartData: [
       { value: 0 },
       { value: 20 },

@@ -14,7 +14,7 @@ function SocialLoginContainer({ authType }: Props) {
     <View className='flex-row items-center justify-center'>
       <SocialButton
         iconClassName='w-[22px] h-[26px]'
-        source={require('../../../assets/images/apple.png')}
+        source={require('assets/images/apple.png')}
       />
       <GoogleButton authType={authType} />
     </View>

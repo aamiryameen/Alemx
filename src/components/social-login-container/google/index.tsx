@@ -136,7 +136,7 @@ function GoogleButton({ authType }: Props) {
         onPress={handleGoogleSignIn}
         className='mx-3'
         iconClassName='w-12 h-12'
-        source={require('../../../../assets/images/google.png')}
+        source={require('assets/images/google.png')}
       />
     </>
   );

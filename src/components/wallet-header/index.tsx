@@ -7,9 +7,9 @@ import useUser from 'store/user';
 import Avatar from 'components/avatar';
 import IconButton from 'components/icon-button';
 import Title from 'components/typography/title';
-import QRIcon from '../../../assets/svgs/qr.svg';
-import NotificationIcon from '../../../assets/svgs/notification.svg';
 import type { RootStackScreenProps } from 'types/navigation';
+import QRIcon from 'assets/svgs/qr.svg';
+import NotificationIcon from 'assets/svgs/notification.svg';
 
 
 function WalletHeader() {
@@ -28,7 +28,10 @@ function WalletHeader() {
       className='flex-row items-center mx-5 my-3'
     >
       <TouchableOpacity className='flex-1 flex-row items-center' onPress={handleAvatarPress}>
-        <Avatar source={{ uri: user?.profile_photo }} />
+        <Avatar
+          source={{ uri: user?.profile_photo }}
+          circleType='default'
+        />
         <Title className='flex-1 ml-3 top-1'>
           Wallet
         </Title>

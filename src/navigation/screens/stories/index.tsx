@@ -9,7 +9,7 @@ import IconButton from 'components/icon-button';
 import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
 import type { RootStackScreenProps } from 'types/navigation';
-import CloseIcon from '../../../../assets/svgs/close.svg';
+import CloseIcon from 'assets/svgs/close.svg';
 
 
 function StoriesScreen({ navigation, route }: RootStackScreenProps<'Stories'>) {
@@ -18,7 +18,7 @@ function StoriesScreen({ navigation, route }: RootStackScreenProps<'Stories'>) {
 
   // const count = route.params.count;
   // const IMAGES = Array(count).fill({
-  //   source: require('../../../../assets/images/story.png'),
+  //   source: require('assets/images/story.png'),
   // });
 
   // const [selectedTile, setSelectedTile] = useState(0);
@@ -51,7 +51,7 @@ function StoriesScreen({ navigation, route }: RootStackScreenProps<'Stories'>) {
           <View className='flex-row items-center'>
             <Avatar
               className='w-10 h-10'
-              source={require('../../../../assets/images/logo-token.jpeg')}
+              source={require('assets/images/logo-token.jpeg')}
             />
             <View className='ml-4 flex-1'>
               <TextPrimary>

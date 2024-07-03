@@ -2,8 +2,8 @@ import React from 'react';
 import { TouchableOpacity, TouchableOpacityProps, View } from 'react-native';
 
 import Caption from 'components/typography/caption';
-import PlusIcon from '../../../assets/svgs/plus.svg';
-import CheckIcon from '../../../assets/svgs/check-small.svg';
+import PlusIcon from 'assets/svgs/plus.svg';
+import CheckIcon from 'assets/svgs/check-small.svg';
 
 
 interface Props extends TouchableOpacityProps {

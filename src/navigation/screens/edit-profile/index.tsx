@@ -45,8 +45,8 @@ import { Gender } from 'types/enums/Gender';
 import type { User } from 'types/base/User';
 import type { EditProfileFormData } from 'types/form/edit-profile';
 import type { MyProfileStackScreenProps } from 'types/navigation';
-import CameraIcon from '../../../../assets/svgs/camera.svg';
-import GalleryIcon from '../../../../assets/svgs/gallery.svg';
+import CameraIcon from 'assets/svgs/camera.svg';
+import GalleryIcon from 'assets/svgs/gallery.svg';
 
 
 function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfile'>) {
@@ -243,7 +243,7 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
             source={
               (user?.wallpaper || wallpaperFile)
                 ? { uri: wallpaperFile?.uri ?? user?.wallpaper}
-                : require('../../../../assets/images/profile-banner.png'
+                : require('assets/images/profile-banner.png'
               )
             }
           />
@@ -262,6 +262,7 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
             <View>
               <Avatar
                 className='w-[86px] h-[86px]'
+                circleType='default'
                 source={{ uri: profilePhotoFile?.uri ?? user?.profile_photo }}
               />
               <IconButton

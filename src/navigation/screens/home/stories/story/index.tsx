@@ -38,7 +38,7 @@ function HomeStoryCard({ count, id, source }: Props) {
       <View className='absolute bottom-3 left-3 flex-row items-center'>
         <Avatar
           className='w-[28px] h-[28px]'
-          source={require('../../../../../../assets/images/logo-token.jpeg')}
+          source={require('assets/images/logo-token.jpeg')}
         />
         <View className='ml-1.5'>
           <Text className='text-sm leading-4 font-sf-medium text-lm-primary'>

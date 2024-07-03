@@ -7,13 +7,13 @@ const WIDGET_DATA = [
     id: '0',
     title: 'Starbucks',
     amount: '-$17.00',
-    source: require('../../../../../../assets/images/starbucks.png'),
+    source: require('assets/images/starbucks.png'),
   },
   {
     id: '1',
     title: 'Nike',
     amount: '-$17.00',
-    source: require('../../../../../../assets/images/nike.png'),
+    source: require('assets/images/nike.png'),
   },
 ];
 

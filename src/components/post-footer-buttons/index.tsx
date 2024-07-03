@@ -3,12 +3,12 @@ import { TouchableOpacity, View } from 'react-native';
 
 import IconButton from 'components/icon-button';
 import Caption from 'components/typography/caption';
-import LikeIcon from '../../../assets/svgs/heart.svg';
-import ShareIcon from '../../../assets/svgs/share-p.svg';
-import CommentIcon from '../../../assets/svgs/comment.svg';
-import ActivityIcon from '../../../assets/svgs/activity.svg';
-import DollarIcon from '../../../assets/svgs/dollar-circle.svg';
-import BitcoinIcon from '../../../assets/svgs/bitcoin-circle.svg';
+import LikeIcon from 'assets/svgs/heart.svg';
+import ShareIcon from 'assets/svgs/share-p.svg';
+import CommentIcon from 'assets/svgs/comment.svg';
+import ActivityIcon from 'assets/svgs/activity.svg';
+import DollarIcon from 'assets/svgs/dollar-circle.svg';
+import BitcoinIcon from 'assets/svgs/bitcoin-circle.svg';
 
 
 function PostFooterButtons() {

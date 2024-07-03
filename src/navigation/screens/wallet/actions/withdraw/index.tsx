@@ -15,7 +15,7 @@ import TextPrimary from 'components/typography/text-primary';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 import { ALEMX_POINT_SYMBOL } from 'lib/constants/alemx-symbol';
 import useWalletBalance from 'services/wallet/use-wallet-balance';
-import WithdrawIcon from '../../../../../../assets/svgs/withdraw.svg';
+import WithdrawIcon from 'assets/svgs/withdraw.svg';
 
 
 function WithdrawButton() {
@@ -131,7 +131,7 @@ function WithdrawButton() {
             <View className='flex-row items-center bg-dm-secondary h-[38px] rounded-xl px-3 ml-3'>
               <StyledFastImage
                 className='w-[14px] h-[14px]'
-                source={require('../../../../../../assets/images/bitcoin.png')}
+                source={require('assets/images/bitcoin.png')}
               />
               <TextPrimary className='ml-1.5'>
                 BTC

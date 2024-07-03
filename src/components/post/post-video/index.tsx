@@ -11,12 +11,12 @@ import Orientation, { OrientationType } from 'react-native-orientation-locker'
 import IconButton from 'components/icon-button';
 import StyledVideo from 'components/styled/video';
 import VideoProgressBar from 'components/video-progress-bar';
-import PlayIcon from '../../../../assets/svgs/video-play.svg';
-import PauseIcon from '../../../../assets/svgs/video-pause.svg';
-import VolumeIcon from '../../../../assets/svgs/volume.svg';
-import VolumeMutedIcon from '../../../../assets/svgs/volume-muted.svg';
-import ForwardIcon from '../../../../assets/svgs/video-forward.svg';
-import BackwardIcon from '../../../../assets/svgs/video-backward.svg';
+import PlayIcon from 'assets/svgs/video-play.svg';
+import PauseIcon from 'assets/svgs/video-pause.svg';
+import VolumeIcon from 'assets/svgs/volume.svg';
+import VolumeMutedIcon from 'assets/svgs/volume-muted.svg';
+import ForwardIcon from 'assets/svgs/video-forward.svg';
+import BackwardIcon from 'assets/svgs/video-backward.svg';
 
 
 interface Props extends ReactVideoProps {

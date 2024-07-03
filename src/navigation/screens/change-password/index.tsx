@@ -16,8 +16,8 @@ import StyledFastImage from 'components/styled/fast-image';
 import { changePasswordSchema } from 'lib/validations/change-password';
 import type { ChangePasswordStackScreenProps } from 'types/navigation';
 import type { ChangePasswordFormData } from 'types/form/change-password';
-import EyeIcon from '../../../../assets/svgs/eye.svg';
-import LockIcon from '../../../../assets/svgs/lock.svg';
+import EyeIcon from 'assets/svgs/eye.svg';
+import LockIcon from 'assets/svgs/lock.svg';
 
 
 function ChangePasswordScreen({ navigation }: ChangePasswordStackScreenProps<'Password'>) {
@@ -56,7 +56,7 @@ function ChangePasswordScreen({ navigation }: ChangePasswordStackScreenProps<'Pa
         <View className='items-center justify-center mt-10'>
           <StyledFastImage
             className='h-[26px] w-[95px]'
-            source={require('../../../../assets/images/logo.png')}
+            source={require('assets/images/logo.png')}
           />
         </View>
         <Title className='text-center mt-8 mb-20'>

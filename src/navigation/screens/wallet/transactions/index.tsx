@@ -6,8 +6,8 @@ import { Source } from 'react-native-fast-image';
 import TransactionCard from './transaction';
 import IconButton from 'components/icon-button';
 import Headline from 'components/typography/headline';
-import FilterIcon from '../../../../../assets/svgs/filter.svg';
-import SearchIcon from '../../../../../assets/svgs/search.svg';
+import FilterIcon from 'assets/svgs/filter.svg';
+import SearchIcon from 'assets/svgs/search.svg';
 
 
 export type Transaction = {
@@ -24,28 +24,28 @@ const DATA = [
     name: 'Starbucks Jumeriah',
     amount: '-$9.50',
     date: '17.01.2024 • 12:32',
-    imageUrl: require('../../../../../assets/images/starbucks.png'),
+    imageUrl: require('assets/images/starbucks.png'),
   },
   {
     id: '1',
     name: 'Starbucks Jumeriah',
     amount: '-$9.50',
     date: '17.01.2024 • 12:32',
-    imageUrl: require('../../../../../assets/images/starbucks.png'),
+    imageUrl: require('assets/images/starbucks.png'),
   },
   {
     id: '2',
     name: 'Starbucks Jumeriah',
     amount: '-$9.50',
     date: '17.01.2024 • 12:32',
-    imageUrl: require('../../../../../assets/images/starbucks.png'),
+    imageUrl: require('assets/images/starbucks.png'),
   },
   {
     id: '3',
     name: 'Starbucks Jumeriah',
     amount: '-$9.50',
     date: '17.01.2024 • 12:32',
-    imageUrl: require('../../../../../assets/images/starbucks.png'),
+    imageUrl: require('assets/images/starbucks.png'),
   },
 ];
 

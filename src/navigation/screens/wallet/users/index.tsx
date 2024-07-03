@@ -5,7 +5,7 @@ import { Source } from 'react-native-fast-image';
 
 import Avatar from 'components/avatar';
 import IconButton from 'components/icon-button';
-import PlusIcon from '../../../../../assets/svgs/plus.svg';
+import PlusIcon from 'assets/svgs/plus.svg';
 
 
 type User = {
@@ -16,35 +16,35 @@ type User = {
 const USERS: User[] = [
   {
     id: '0',
-    source: require('../../../../../assets/images/avatar.png'),
+    source: require('assets/images/avatar.png'),
   },
   {
     id: '1',
-    source: require('../../../../../assets/images/avatar.png'),
+    source: require('assets/images/avatar.png'),
   },
   {
     id: '2',
-    source: require('../../../../../assets/images/avatar.png'),
+    source: require('assets/images/avatar.png'),
   },
   {
     id: '3',
-    source: require('../../../../../assets/images/avatar.png'),
+    source: require('assets/images/avatar.png'),
   },
   {
     id: '4',
-    source: require('../../../../../assets/images/avatar.png'),
+    source: require('assets/images/avatar.png'),
   },
   {
     id: '5',
-    source: require('../../../../../assets/images/avatar.png'),
+    source: require('assets/images/avatar.png'),
   },
   {
     id: '6',
-    source: require('../../../../../assets/images/avatar.png'),
+    source: require('assets/images/avatar.png'),
   },
   {
     id: '7',
-    source: require('../../../../../assets/images/avatar.png'),
+    source: require('assets/images/avatar.png'),
   },
 ];
 

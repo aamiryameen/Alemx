@@ -8,7 +8,7 @@ import Avatar from 'components/avatar';
 import IconButton from 'components/icon-button';
 import TextPrimary from 'components/typography/text-primary';
 import type { RootStackScreenProps } from 'types/navigation';
-import NotificationIcon from '../../../assets/svgs/notification.svg';
+import NotificationIcon from 'assets/svgs/notification.svg';
 
 
 function HomeHeader() {
@@ -27,7 +27,10 @@ function HomeHeader() {
       className='flex-row items-center mx-5 my-3'
     >
       <TouchableOpacity className='flex-1 flex-row items-center' onPress={handleAvatarPress}>
-        <Avatar source={{ uri: user?.profile_photo }} />
+        <Avatar
+          source={{ uri: user?.profile_photo }}
+          circleType='default'
+        />
         <TextPrimary className='text-xl font-sf-regular ml-3'>
           {user?.username ?? 'Username'}
         </TextPrimary>

@@ -137,7 +137,7 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
           <View className='relative w-[60px] h-full rounded-full overflow-hidden'>
             <StyledFastImage
               className='w-full h-full overflow-hidden'
-              source={require('../../../../assets/images/logo-token.jpeg')}
+              source={require('assets/images/logo-token.jpeg')}
             />
           </View>
         )}
@@ -157,7 +157,7 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
               className='w-full h-full'
               resizeMode={FastImage.resizeMode.contain}
               onLoadEnd={() => setImageLoaded(true)}
-              source={require('../../../../assets/images/alemx.png')}
+              source={require('assets/images/alemx.png')}
             />
           </MotiView>
         )}
@@ -171,7 +171,7 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
               className='w-full h-full'
               resizeMode={FastImage.resizeMode.contain}
               onLoadEnd={() => setImageLoaded(true)}
-              source={require('../../../../assets/images/alemx2.png')}
+              source={require('assets/images/alemx2.png')}
             />
           </MotiView>
         )}

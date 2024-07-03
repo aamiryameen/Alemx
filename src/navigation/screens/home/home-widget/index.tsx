@@ -3,7 +3,7 @@ import { Pressable, PressableProps, View } from 'react-native';
 import type { SvgProps } from 'react-native-svg';
 
 import TextPrimary from 'components/typography/text-primary';
-// import DotsIcon from '../../../../../assets/svgs/dots-horizontal.svg';
+// import DotsIcon from 'assets/svgs/dots-horizontal.svg';
 
 
 interface Props extends PressableProps {
