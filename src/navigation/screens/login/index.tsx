@@ -137,7 +137,7 @@ function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
             <TextSecondary className='text-base font-sf-medium mr-1'>
               Don't have an account?
             </TextSecondary>
-            <TextSecondary className='text-base font-sf-medium text-light-blue'>
+            <TextSecondary className='text-base font-sf-medium text-primary'>
               Create one
             </TextSecondary>
           </TouchableOpacity>

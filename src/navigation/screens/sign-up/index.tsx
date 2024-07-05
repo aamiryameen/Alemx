@@ -140,7 +140,7 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
           <TextSecondary className='text-base mr-1'>
             Already have an account?
           </TextSecondary>
-          <TextSecondary className='text-base text-light-blue'>
+          <TextSecondary className='text-base text-primary'>
             Log in
           </TextSecondary>
         </TouchableOpacity>

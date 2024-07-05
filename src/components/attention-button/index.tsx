@@ -34,7 +34,7 @@ function AttentionButton({ className, ...rest }: TouchableOpacityProps) {
   return (
     <TouchableOpacity
       onPress={handleNavigateToWatch}
-      className={`w-full h-11 items-center justify-center bg-red rounded-[60px]`}
+      className={`w-full h-10 items-center justify-center bg-primary rounded-lg`}
       {...rest}
     >
       <TextPrimary>
