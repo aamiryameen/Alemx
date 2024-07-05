@@ -55,11 +55,11 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
           <View className='flex-row items-center justify-center space-x-1'>
             <ProfileInfoItem
               title='Followers'
-              info='0'
+              info={`${user?.followers ?? 0}`}
             />
             <ProfileInfoItem
               title='Following'
-              info='0'
+              info={`${user?.followings ?? 0}`}
             />
             <ProfileInfoItem
               title='Total earnings'
