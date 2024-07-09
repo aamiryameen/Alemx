@@ -1,14 +1,11 @@
 import React from 'react';
-import {
-  Text,
-  View,
-  TouchableOpacity,
-} from 'react-native';
+import { Text, View, TouchableOpacity } from 'react-native';
 import { Source } from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 
 import Avatar from 'components/avatar';
 import StyledFastImage from 'components/styled/fast-image';
+
 
 interface Props {
   id: number;
@@ -29,7 +26,7 @@ function HomeStoryCard({ count, id, source }: Props) {
   return (
     <TouchableOpacity
       onPress={handleStoryPress}
-      className='h-[150px] w-[130px] rounded-3xl overflow-hidden relative mr-3'
+      className='h-[150px] w-[130px] rounded-3xl overflow-hidden relative mr-2'
     >
       <StyledFastImage
         source={source}
