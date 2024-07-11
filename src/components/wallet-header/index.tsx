@@ -17,7 +17,7 @@ function WalletHeader() {
   const user = useUser(state => state.user);
   const navigation = useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
   
-  const [showSoonMessage, setShowSoonMessage] = useSoon();
+  const [showSoonMessage, showAlert] = useSoon();
 
   function handleAvatarPress() {
     navigation.navigate('MyProfile', {
@@ -41,7 +41,7 @@ function WalletHeader() {
       </TouchableOpacity>
       <IconButton
         className='w-12 h-12 bg-dm-primary'
-        onPress={() => setShowSoonMessage(true)}
+        onPress={showAlert}
       >
         <NotificationIcon />
       </IconButton>

@@ -1,12 +1,16 @@
 import React from 'react';
 import { ScrollView, TouchableOpacity } from 'react-native';
 
+import useSoon from 'hooks/useSoon';
 import WithdrawButton from './withdraw';
 import Caption from 'components/typography/caption';
+import AvailableSoon from 'components/available-soon';
 import { WALLET_ACTION_BUTTONS } from 'lib/constants/wallet-action-buttons';
 
 
 function WalletActions() {
+  const [showSoonMessage, showAlert] = useSoon();
+
   return (
     <ScrollView
       horizontal
@@ -19,6 +23,7 @@ function WalletActions() {
         return (
           <TouchableOpacity
             key={item.text}
+            onPress={showAlert}
             className='w-20 h-20 items-center justify-center bg-dm-primary rounded-2xl mr-3'
           >
             <Icon />
@@ -29,6 +34,11 @@ function WalletActions() {
         )
       })}
       <WithdrawButton />
+      <AvailableSoon
+        show={showSoonMessage}
+        positionFrom={{ top: -40 }}
+        positionTo={{ top: 20 }}
+      />
     </ScrollView>
   );
 }

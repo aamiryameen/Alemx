@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
 
-type SoonHook = [boolean, React.Dispatch<React.SetStateAction<boolean>>];
+type SoonHook = [boolean, () => void];
 
 function useSoon(): SoonHook {
   const [showSoonMessage, setShowSoonMessage] = useState(false);
+
+  function showAlert() {
+    setShowSoonMessage(true);
+  }
 
   useEffect(() => {
     if (!showSoonMessage) return;
@@ -15,7 +19,7 @@ function useSoon(): SoonHook {
     return () => clearTimeout(timeout);
   }, [showSoonMessage]);
 
-  return [showSoonMessage, setShowSoonMessage];
+  return [showSoonMessage, showAlert];
 }
 
 export default useSoon;
