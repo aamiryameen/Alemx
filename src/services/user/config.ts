@@ -13,4 +13,5 @@ export const UserConfig = {
   changeIdentity: '/user/change-identity',
   oauthRegister: '/user/oauth-register',
   oauthLogin: '/user/oauth-login',
+  followers: '/user/followers',
 } as const;

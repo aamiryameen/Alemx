@@ -3,4 +3,5 @@ export const QUERY_KEYS = {
   walletBalance: 'wallet-balance',
   checkAirdrop: 'check-airdrop',
   transactions: 'transactions',
+  myFollowers: 'my-followers',
 };
