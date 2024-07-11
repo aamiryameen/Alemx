@@ -15,18 +15,23 @@ const WIDGET_DATA = [
     amount: '-$17.00',
     source: require('assets/images/nike.png'),
   },
+  {
+    id: '2',
+    title: 'Nike',
+    amount: '-$14.00',
+    source: require('assets/images/nike.png'),
+  },
 ];
 
 function PaymentWidgetItems() {
   return (
     <>
-      {WIDGET_DATA.map((item, index) => (
+      {WIDGET_DATA.map(item => (
         <PaymentWidgetItem
           key={item.id}
           amount={item.amount}
           source={item.source}
           title={item.title}
-          index={index}
         />
       ))}
     </>

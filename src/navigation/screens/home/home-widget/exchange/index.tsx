@@ -8,7 +8,7 @@ const DATA: ExchangeItemType[] = [
     source: require('assets/images/bitcoin.png'),
     name: 'Bitcoin',
     shortName: 'BTC',
-    price: '$66,424.69',
+    price: '$57,448.20',
     priceChange: '+1.11%',
   },
   {
@@ -16,19 +16,26 @@ const DATA: ExchangeItemType[] = [
     source: require('assets/images/eth.png'),
     name: 'Ethereum',
     shortName: 'ETH',
-    price: '$3,176.36',
+    price: '$3,073.83',
     priceChange: '+0.99%',
+  },
+  {
+    id: '2',
+    source: require('assets/images/solana.webp'),
+    name: 'Solana',
+    shortName: 'SOL',
+    price: '$143,04',
+    priceChange: '+5.12%',
   },
 ];
 
 function ExchangeWidget() {
   return (
     <>
-      {DATA.map((item, index) => (
+      {DATA.map(item => (
         <ExchangeItem
           key={item.id}
           item={item}
-          index={index}
         />
       ))}
     </>

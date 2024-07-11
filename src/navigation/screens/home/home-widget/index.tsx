@@ -16,19 +16,21 @@ function HomeWidget({ className, Icon, title, children, ...rest }: Props) {
   return (
     <Pressable
       className={`
-        bg-dm-primary flex-1 p-4 h-[145px] overflow-hidden rounded-[20px] -z-0
+        bg-dm-primary flex-1 overflow-hidden rounded-[20px] -z-0
         ${className}
       `}
       {...rest}
     >
-      <View className='flex-row items-center mb-3'>
-        <Icon width={12} height={12} />
-        <TextPrimary className='flex-1 text-sm font-sf-medium ml-2 top-[1px]'>
-          {title}
-        </TextPrimary>
-        {/* <DotsIcon width={18} height={18} /> */}
-      </View>
+      <View className='flex-1 px-3 my-5'>
+        <View className='flex-row items-center mb-3'>
+          <Icon width={12} height={12} />
+          <TextPrimary className='flex-1 text-sm font-sf-medium ml-2 top-[1px]'>
+            {title}
+          </TextPrimary>
+          {/* <DotsIcon width={18} height={18} /> */}
+        </View>
       {children}
+      </View>
     </Pressable>
   );
 }

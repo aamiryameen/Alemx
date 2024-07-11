@@ -21,9 +21,9 @@ function BalanceWidget() {
   const symbol = balanceData?.asset_symbol ?? ALEMX_POINT_SYMBOL;
 
   return (
-    <View className='flex-1 justify-center'>
+    <View className='flex-1 justify-end'>
       <Caption className='text-txt-dm-primary'>
-        Total Balance
+        Total balance
       </Caption>
       {isLoading && (
         <View className='justify-center w-32 h-6'>
@@ -31,7 +31,7 @@ function BalanceWidget() {
         </View>
       )}
       {balanceData && !isLoading && (
-        <TextPrimary className='text-xl mb-4 mt-1'>
+        <TextPrimary className='text-xl mt-2'>
           {balance} {symbol}
         </TextPrimary>
       )}

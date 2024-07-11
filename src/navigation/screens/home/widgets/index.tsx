@@ -38,8 +38,8 @@ function HomeWidgets() {
   }
 
   return (
-    <View className='relative'>
-      <View className='flex-row my-3 px-3'>
+    <View className='flex-1 relative my-2.5'>
+      <View className='flex-1 flex-row px-3'>
         <HomeWidget
           Icon={WalletIcon}
           title='Payment'
@@ -57,7 +57,7 @@ function HomeWidgets() {
           <ExchangeWidget />
         </HomeWidget>
       </View>
-      <View className='flex-row mb-5 px-3'>
+      <View className='flex-row flex-1 mt-2.5 px-3'>
         <HomeWidget
           Icon={WalletIcon}
           title='Wallet'

@@ -2,12 +2,19 @@ import React, {
   useRef,
   useState,
   useCallback,
+  useMemo,
 } from 'react';
-import { View, ViewToken } from 'react-native';
+import { useWindowDimensions, View, ViewToken } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
 import HomePost from './post';
+import {
+  HOME_HEADER_HEIGHT,
+  HOME_STORY_CARD_HEIGHT,
+  HOME_LIST_HEADER_VERTICAL_MARGIN,
+} from 'lib/constants/home-utils';
 import HomeWidgets from './widgets';
 import HomePageStories from './stories';
 import { POSTS_DATA } from 'lib/constants/posts';
@@ -16,7 +23,13 @@ import type { PostType } from 'types/services/post';
 
 
 function HomeScreen() {
+  const tabBarHeight = useBottomTabBarHeight();
+  const { height: windowHeight }  = useWindowDimensions();
   const [visibleItems, setVisibleItems] = useState<string[]>([]);
+
+  const listHeaderHeight = useMemo(() => {
+    return windowHeight - (HOME_LIST_HEADER_VERTICAL_MARGIN * 2) - HOME_HEADER_HEIGHT - 30 - tabBarHeight;
+  }, [windowHeight, tabBarHeight]);
 
   const renderPost = useCallback(({ item }: { item: PostType }) => {
     return (
@@ -53,15 +66,22 @@ function HomeScreen() {
           onViewableItemsChanged={onViewableItemsChanged}
           contentContainerStyle={{ paddingBottom: 20 }}
           ListHeaderComponent={() => (
-            <>
-              <HomePageStories />
-              <HomeWidgets />
+            <View style={{ height: listHeaderHeight }}>
+              <View style={{ height: HOME_STORY_CARD_HEIGHT }}>
+                <HomePageStories />
+              </View>
+              <View className='flex-1'>
+                <HomeWidgets />
+              </View>
               <View className='mx-3'>
                 <AttentionButton />
               </View>
-            </>
+            </View>
           )}
-          ListHeaderComponentStyle={{ flex: 1, marginBottom: 20 }}
+          ListHeaderComponentStyle={{
+            flex: 1,
+            marginVertical: HOME_LIST_HEADER_VERTICAL_MARGIN,
+          }}
           ItemSeparatorComponent={() => <View className='w-full h-5' />}
         />
       </View>
