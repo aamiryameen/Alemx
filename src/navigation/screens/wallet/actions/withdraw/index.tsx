@@ -1,4 +1,8 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, {
+  useRef,
+  useState,
+  useCallback,
+} from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { useAccount } from 'wagmi';
 import Toast from 'react-native-toast-message';
@@ -22,7 +26,6 @@ function WithdrawButton() {
   const { address, status } = useAccount();
   const { mutate: withdraw, isPending } = useWithdraw();
   const { data, refetch: refetchBalance } = useWalletBalance({
-    address,
     asset_symbol: ALEMX_POINT_SYMBOL,
   });
 

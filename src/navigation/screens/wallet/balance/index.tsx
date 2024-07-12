@@ -22,7 +22,6 @@ function WalletBalance() {
   const { open } = useWeb3Modal();
   const { address, isConnected, isDisconnected } = useAccount();
   const { data, isLoading } = useWalletBalance({
-    address,
     asset_symbol: ALEMX_POINT_SYMBOL,
   });
 

@@ -1,5 +1,4 @@
 import React from 'react';
-import { useAccount } from 'wagmi';
 import { View } from 'react-native';
 
 import Caption from 'components/typography/caption';
@@ -10,9 +9,7 @@ import useWalletBalance from 'services/wallet/use-wallet-balance';
 
 
 function BalanceWidget() {
-  const { address } = useAccount();
   const { data, isLoading } = useWalletBalance({
-    address,
     asset_symbol: ALEMX_POINT_SYMBOL,
   });
 
