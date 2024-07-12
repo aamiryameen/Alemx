@@ -1,17 +1,20 @@
 import React from 'react';
 import { View } from 'react-native';
 
+import useSoon from 'hooks/useSoon';
 import Avatar from 'components/avatar';
 import useToggle from 'hooks/useToggle';
 import IconButton from 'components/icon-button';
 import FollowButton from 'components/follow-button';
 import Caption from 'components/typography/caption';
+import AvailableSoon from 'components/available-soon';
 import TextPrimary from 'components/typography/text-primary';
 import DotsIcon from 'assets/svgs/dots-horizontal.svg';
 
 
 function PostHeader() {
-  const [isFollowing, toggleIsFollowing] = useToggle(false);
+  const [showSoonMessage, showAlert] = useSoon();
+  const [isFollowing] = useToggle(false);
 
   return (
     <View className='flex-row items-center'>
@@ -31,12 +34,17 @@ function PostHeader() {
       <View className='flex-row items-center'>
         <FollowButton
           isFollowing={isFollowing}
-          onPress={toggleIsFollowing}
+          onPress={showAlert}
         />
-        <IconButton className='ml-3'>
+        <IconButton className='ml-3' onPress={showAlert}>
           <DotsIcon width={26} height={26} />
         </IconButton>
       </View>
+      <AvailableSoon
+        show={showSoonMessage}
+        positionFrom={{ top: -40 }}
+        positionTo={{ top: 10 }}
+      />
     </View>
   );
 }

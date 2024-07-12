@@ -1,9 +1,9 @@
 import React from 'react';
-import { useNavigation } from '@react-navigation/native';
 
 import Post from 'components/post';
+import useSoon from 'hooks/useSoon';
+import AvailableSoon from 'components/available-soon';
 import type { PostType } from 'types/services/post';
-import type { HomeStackScreenProps } from 'types/navigation';
 
 
 interface Props {
@@ -12,21 +12,15 @@ interface Props {
 }
 
 function HomePost({ post, inView }: Props) {
-  const navigation = useNavigation<HomeStackScreenProps<'Home'>['navigation']>();
-
-  function handleNavigateToPost() {
-    navigation.navigate('PostDetails', {
-      id: post.id,
-    });
-  }
+  const [showSoonMessage, showAlert] = useSoon();
 
   return (
-    <Post onPress={handleNavigateToPost} className='mx-2'>
+    <Post onPress={showAlert} className='mx-2'>
       <Post.Header />
       {!!post.text && (
         <Post.Text
           text={post.text}
-          onReadMore={handleNavigateToPost}
+          onReadMore={showAlert}
         />
       )}
       {!!post.imageUrl && (
@@ -41,6 +35,11 @@ function HomePost({ post, inView }: Props) {
         />
       )}
       <Post.Footer />
+      <AvailableSoon
+        show={showSoonMessage}
+        positionFrom={{ top: -20 }}
+        positionTo={{ top: 50 }}
+      />
     </Post>
   );
 }
