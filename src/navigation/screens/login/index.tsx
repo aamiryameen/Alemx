@@ -24,9 +24,9 @@ import TextSecondary from 'components/typography/text-secondary';
 import SocialLoginContainer from 'components/social-login-container';
 import type { LoginFormData } from 'types/form/login';
 import type { AuthStackScreenProps } from 'types/navigation';
-import EyeIcon from '../../../../assets/svgs/eye.svg';
-import LockIcon from '../../../../assets/svgs/lock.svg';
-import EmailIcon from '../../../../assets/svgs/email.svg';
+import EyeIcon from 'assets/svgs/eye.svg';
+import LockIcon from 'assets/svgs/lock.svg';
+import EmailIcon from 'assets/svgs/email.svg';
 
 
 
@@ -81,7 +81,7 @@ function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
         <View className='items-center justify-center mt-10'>
           <StyledFastImage
             className='h-[26px] w-[95px]'
-            source={require('../../../../assets/images/logo.png')}
+            source={require('assets/images/logo.png')}
           />
         </View>
         <Title className='text-center mt-10 mb-3'>
@@ -137,7 +137,7 @@ function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
             <TextSecondary className='text-base font-sf-medium mr-1'>
               Don't have an account?
             </TextSecondary>
-            <TextSecondary className='text-base font-sf-medium text-light-blue'>
+            <TextSecondary className='text-base font-sf-medium text-primary'>
               Create one
             </TextSecondary>
           </TouchableOpacity>

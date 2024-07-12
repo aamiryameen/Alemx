@@ -1,0 +1,3 @@
+export const HOME_HEADER_HEIGHT = 72;
+export const HOME_LIST_HEADER_VERTICAL_MARGIN = 10;
+export const HOME_STORY_CARD_HEIGHT = 150;

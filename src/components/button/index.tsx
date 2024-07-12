@@ -19,16 +19,16 @@ function Button({
   return (
     <TouchableOpacity
       className={`
-        w-full flex-row justify-center items-center h-[58px] rounded-2xl
+        w-full flex-row justify-center items-center h-[48px] rounded-lg
         ${ButtonStyles[variant].touchable}
-        ${rest.disabled && 'bg-dm-tertiary'}
+        ${rest.disabled && 'bg-[#1F243A]'}
         ${className}
       `}
       {...rest}
     >
       <Text
         className={`
-          text-lg font-sf-medium text-center
+          text-lg font-sf-semibold text-center uppercase
           ${ButtonStyles[variant].text}
           ${rest.disabled && 'text-txt-dm-secondary'}
         `}

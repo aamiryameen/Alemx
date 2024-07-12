@@ -28,6 +28,9 @@ export type AuthStackParamList = {
 
 export type HomeStackParamList = {
   Home: undefined;
+  PostDetails: {
+    id: string;
+  };
 };
 
 export type WalletStackParamList = {
@@ -98,6 +101,7 @@ export type RootStackParamList = {
   MyProfile: NavigatorScreenParams<MyProfileStackParamList>;
   PublicProfile: {
     id: string;
+    refcode: string;
   };
 };
 
@@ -118,6 +122,9 @@ export type ChangePasswordStackScreenProps<T extends keyof ChangePasswordStackPa
 
 export type ChangeEmailStackScreenProps<T extends keyof ChangeEmailStackParamList> =
   NativeStackScreenProps<ChangeEmailStackParamList, T>;
+
+export type HomeStackScreenProps<T extends keyof HomeStackParamList> =
+  NativeStackScreenProps<HomeStackParamList, T>;
 
 export type OTPScreenProps = CompositeScreenProps<
   (AuthStackScreenProps<'OTP'> | ChangePasswordStackScreenProps<'OTP'>),

@@ -9,7 +9,7 @@ interface Props extends TextProps {
 function TextLink({ children, className, ...rest }: Props) {
   return (
     <Text
-      className={`text-sm font-sf-medium text-light-blue ${className}`}
+      className={`text-sm font-sf-medium text-primary ${className}`}
       {...rest}
     >
       {children}

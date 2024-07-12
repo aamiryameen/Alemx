@@ -4,6 +4,7 @@ import { FlashList } from '@shopify/flash-list';
 
 import HomeStoryCard from './story';
 import { STORIES, Story } from 'lib/constants/stories';
+import { HOME_STORY_CARD_HEIGHT } from 'lib/constants/home-utils';
 
 
 function HomePageStories() {
@@ -12,11 +13,11 @@ function HomePageStories() {
   }, []);
 
   return (
-    <View className='flex-1 min-w-[2px] min-h-[2px] pl-5 pt-5'>
+    <View className='flex-1 min-w-[2px] min-h-[2px] pl-3'>
       <FlashList
         data={STORIES}
         renderItem={renderStory}
-        estimatedItemSize={130}
+        estimatedItemSize={HOME_STORY_CARD_HEIGHT}
         horizontal
         showsHorizontalScrollIndicator={false}
       />

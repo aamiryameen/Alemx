@@ -8,15 +8,15 @@ import Button from 'components/button';
 import Title from 'components/typography/title';
 import { showErrorToast } from 'lib/utils/toast';
 import { checkResetPassword } from 'services/user';
+import TextInput from 'components/form/text-input';
+import { emailSchema } from 'lib/validations/email';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
 import StyledFastImage from 'components/styled/fast-image';
 import TextSecondary from 'components/typography/text-secondary';
 import type { AuthStackScreenProps } from 'types/navigation';
-import { CheckResetPasswordFormData } from 'types/form/email';
-import { emailSchema } from 'lib/validations/email';
-import TextInput from 'components/form/text-input';
-import EmailIcon from '../../../../assets/svgs/email.svg';
+import type { CheckResetPasswordFormData } from 'types/form/email';
+import EmailIcon from 'assets/svgs/email.svg';
 
 
 function CheckResetPasswordScreen({ navigation, }: AuthStackScreenProps<'CheckResetPassword'>) {
@@ -55,7 +55,7 @@ function CheckResetPasswordScreen({ navigation, }: AuthStackScreenProps<'CheckRe
         <View className='items-center justify-center mt-10'>
           <StyledFastImage
             className='h-[26px] w-[95px]'
-            source={require('../../../../assets/images/logo.png')}
+            source={require('assets/images/logo.png')}
           />
         </View>
         <Title className='text-center mt-10 mb-3'>

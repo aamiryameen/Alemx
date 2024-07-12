@@ -5,19 +5,19 @@ import MessengerWidgetItem from './user-item';
 const USERS = [
   {
     id: '0',
-    source: require('../../../../../../assets/images/user-one.png'),
+    source: require('assets/images/user-one.png'),
     username: 'Vitalik Buterin',
     message: 'Haha! Sasha, that...'
   },
   {
     id: '1',
-    source: require('../../../../../../assets/images/user-two.png'),
+    source: require('assets/images/user-two.png'),
     username: 'Vitalik Buterin',
     message: 'Haha! Sasha, that...'
   },
   {
     id: '2',
-    source: require('../../../../../../assets/images/user-one.png'),
+    source: require('assets/images/user-one.png'),
     username: 'Vitalik Buterin',
     message: 'Haha! Sasha, that...'
   },

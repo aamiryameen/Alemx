@@ -5,19 +5,19 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 import { COLORS } from 'lib/colors';
 import HomeStack from 'navigation/stacks/home';
-import HomeHeader from 'components/home-header';
 import ReelsStack from 'navigation/stacks/reels';
 import ChatsStack from 'navigation/stacks/chats';
 import EmptyTabScreen from 'components/empty-tab';
 import WalletStack from 'navigation/stacks/wallet';
 import WalletHeader from 'components/wallet-header';
+import { checkShowTabBar } from 'lib/utils/show-tab-bar';
 import TabActionButton from 'components/tab-action-button';
 import TextPrimary from 'components/typography/text-primary';
 import type { BottomTabsParamList } from 'types/navigation';
-import HomeIcon from '../../../assets/svgs/home.svg';
-import ChatIcon from '../../../assets/svgs/chat.svg';
-import ReelsIcon from '../../../assets/svgs/reels.svg';
-import WalletIcon from '../../../assets/svgs/wallet.svg';
+import HomeIcon from 'assets/svgs/home.svg';
+import ChatIcon from 'assets/svgs/chat.svg';
+import ReelsIcon from 'assets/svgs/reels.svg';
+import WalletIcon from 'assets/svgs/wallet.svg';
 
 
 const Tab = createBottomTabNavigator<BottomTabsParamList>();
@@ -66,15 +66,16 @@ function BottomTabs() {
         <Tab.Screen
           name='HomeStack'
           component={HomeStack}
-          options={{
+          options={({ route }) => ({
             title: 'Home',
             tabBarIcon: ({ focused }) => (
               <HomeIcon
                 fill={focused ? COLORS.lightBlue : COLORS.txtDmPrimary}
               />
             ),
-            header: () => <HomeHeader />,
-          }}
+            headerShown: false,
+            ...(checkShowTabBar(route)),        
+          })}
         />
         <Tab.Screen
           name='WalletStack'

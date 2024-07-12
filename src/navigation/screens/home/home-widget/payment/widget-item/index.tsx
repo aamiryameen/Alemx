@@ -10,22 +10,21 @@ interface Props {
   source: Source
   title: string;
   amount: string;
-  index: number;
 }
 
-function PaymentWidgetItem({ source, title, amount, index }: Props) {
+function PaymentWidgetItem({ source, title, amount }: Props) {
   return (
-    <View className={`mb-3 pb-1 relative ${index === 0 && 'border-b border-b-brdr-primary-dm'}`}>
+    <View className='mb-3 pb-1 relative'>
       <View className='flex-row items-center relative'>
         <StyledFastImage
           className='w-6 h-6'
           source={source}
         />
         <View className='ml-2'>
-          <Caption className='text-txt-dm-primary'>
+          <Caption className='text-xs text-txt-dm-primary'>
             {title}
           </Caption>
-          <Caption className='text-txt-dm-primary text-sm font-sf-medium'>
+          <Caption className='text-xs text-txt-dm-primary font-sf-medium'>
             {amount}
           </Caption>
         </View>

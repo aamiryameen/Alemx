@@ -4,13 +4,14 @@ import { LineChart } from 'react-native-gifted-charts';
 
 import { COLORS } from 'lib/colors';
 import Caption from 'components/typography/caption';
+import StyledBlurView from 'components/styled/blur-view';
 import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
-import { AssetType } from '..';
+import type { WalletAssetType } from 'lib/constants/wallet-assets';
 
 
 interface Props {
-  asset: AssetType;
+  asset: WalletAssetType;
 }
 
 function MyAssetCard({ asset }: Props) {
@@ -19,7 +20,7 @@ function MyAssetCard({ asset }: Props) {
       <View className='flex-row'>
         <StyledFastImage
           source={asset.imageUrl}
-          className='w-9 h-9'
+          className='w-9 h-9 rounded-full'
         />
         <View className='ml-2'>
           <TextPrimary>
@@ -49,14 +50,27 @@ function MyAssetCard({ asset }: Props) {
           animationEasing={800}
         />
       </View>
-      <View>
-        <TextPrimary>
-          {asset.currency}{asset.value}
-        </TextPrimary>
-        <Caption className='text-secondary font-sf-medium mt-1'>
-          {asset.currency}{asset.priceChange.value} • {asset.priceChange.percentage}%
-        </Caption>
-      </View>
+      {asset.id == '1' && (
+        <>
+          <View>
+            <TextPrimary>
+              {asset.currency}{asset.value}
+            </TextPrimary>
+            <Caption className='text-secondary font-sf-medium mt-1'>
+              {asset.currency}{asset.priceChange.value} • {asset.priceChange.percentage}%
+            </Caption>
+          </View>
+          <View className='absolute top-0 left-0 bottom-0 right-0 overflow-hidden'>
+            <StyledBlurView
+              className='absolute top-0 left-0 bottom-0 right-0'
+              blurType='light'
+              blurAmount={3}
+              reducedTransparencyFallbackColor={COLORS.primaryBg}
+              overlayColor='#00000000' 
+            />
+          </View>
+        </>
+      )}
     </View>
   );
 }

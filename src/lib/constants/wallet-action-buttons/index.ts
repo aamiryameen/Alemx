@@ -1,7 +1,6 @@
-import SwapIcon from '../../../../assets/svgs/swap.svg';
-import ShareIcon from '../../../../assets/svgs/share.svg';
-import ReceiveIcon from '../../../../assets/svgs/receive.svg';
-import WithdrawIcon from '../../../../assets/svgs/withdraw.svg';
+import SwapIcon from 'assets/svgs/swap.svg';
+import ShareIcon from 'assets/svgs/share.svg';
+import ReceiveIcon from 'assets/svgs/receive.svg';
 
 
 export const WALLET_ACTION_BUTTONS = [
@@ -16,9 +15,5 @@ export const WALLET_ACTION_BUTTONS = [
   {
     text: 'Swap',
     icon: SwapIcon,
-  },
-  {
-    text: 'Withdraw',
-    icon: WithdrawIcon,
   },
 ];
