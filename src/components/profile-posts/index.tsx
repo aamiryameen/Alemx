@@ -13,15 +13,15 @@ type MPOST = {
 const POSTS: MPOST[] = [
   {
     id: '0',
-    source: require('../../../assets/images/post1.png'),
+    source: require('assets/images/post1.png'),
   },
   {
     id: '1',
-    source: require('../../../assets/images/post2.png'),
+    source: require('assets/images/post2.png'),
   },
   {
     id: '2',
-    source: require('../../../assets/images/post3.png'),
+    source: require('assets/images/post3.png'),
   },
 ];
 

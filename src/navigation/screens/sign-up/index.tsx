@@ -24,10 +24,10 @@ import TextSecondary from 'components/typography/text-secondary';
 import SocialLoginContainer from 'components/social-login-container';
 import type { AuthStackScreenProps } from 'types/navigation';
 import type { SignUpFormData } from 'types/form/sign-up';
-import EmailIcon from '../../../../assets/svgs/email.svg';
-import LockIcon from '../../../../assets/svgs/lock.svg';
-import EyeIcon from '../../../../assets/svgs/eye.svg';
-import ShareIcon from '../../../../assets/svgs/share-p.svg';
+import EmailIcon from 'assets/svgs/email.svg';
+import LockIcon from 'assets/svgs/lock.svg';
+import EyeIcon from 'assets/svgs/eye.svg';
+import ShareIcon from 'assets/svgs/share-p.svg';
 
 
 function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
@@ -78,7 +78,7 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
         <View className='items-center justify-center mt-10'>
           <StyledFastImage
             className='h-[26px] w-[95px]'
-            source={require('../../../../assets/images/logo.png')}
+            source={require('assets/images/logo.png')}
           />
         </View>
         <Title className='text-center mt-10 mb-3'>
@@ -140,7 +140,7 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
           <TextSecondary className='text-base mr-1'>
             Already have an account?
           </TextSecondary>
-          <TextSecondary className='text-base text-light-blue'>
+          <TextSecondary className='text-base text-primary'>
             Log in
           </TextSecondary>
         </TouchableOpacity>

@@ -2,21 +2,34 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { MotiView } from 'moti';
 import FastImage from 'react-native-fast-image';
+import * as Progress from 'react-native-progress';
 import { PieChart } from 'react-native-gifted-charts';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { COLORS } from 'lib/colors';
+import Avatar from 'components/avatar';
 import useToggle from 'hooks/useToggle';
 import { showErrorToast } from 'lib/utils/toast';
+import Caption from 'components/typography/caption';
 import StyledFastImage from 'components/styled/fast-image';
-import useSendAirdrop from 'services/wallet/use-send-airdrop';
+import useSendPoints from 'services/wallet/use-send-points';
+import TextPrimary from 'components/typography/text-primary';
+import { ALEMX_POINT_SYMBOL } from 'lib/constants/alemx-symbol';
 import useWalletBalance from 'services/wallet/use-wallet-balance';
 import type { RootStackScreenProps } from 'types/navigation';
+import FaceIDIcon from 'assets/svgs/face-id.svg';
 
+
+const RED = '#D32121';
+const RED_DISABLED = '#150303';
+const GREEN = '#0D1503';
+const GREEN_DISABLED = '#7ED321';
 
 function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>) {
-  const { mutate: sendAirdrop } = useSendAirdrop();
-  const { refetch: refetchBalance } = useWalletBalance();
+  const { mutate: sendPoints } = useSendPoints();
+  const { refetch: refetchBalance } = useWalletBalance({
+    asset_symbol: ALEMX_POINT_SYMBOL,
+  });
 
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imagePress, toggleImagePress] = useToggle(false);
@@ -27,11 +40,11 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
   const [pieData, setPieData] = useState([
     {
       value: 0,
-      color: COLORS.red,
+      color: GREEN_DISABLED,
     },
     {
       value: 100,
-      color: COLORS.gray90,
+      color: GREEN,
     },
   ]);
 
@@ -44,11 +57,11 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
       setPieData([
         {
           value: pieValue > 75 ? 50 : 0,
-          color: COLORS.red,
+          color: GREEN_DISABLED,
         },
         {
           value: pieValue > 75 ? 50 : 100,
-          color: COLORS.gray90,
+          color: GREEN,
         },
       ]);
     }
@@ -73,11 +86,11 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
       setPieData([
         {
           value: newValue,
-          color: COLORS.red,
+          color: GREEN_DISABLED,
         },
         {
           value: 100 - newValue,
-          color: COLORS.gray90,
+          color: GREEN,
         },
       ]);
     }, 40);
@@ -88,7 +101,7 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
 
   useEffect(() => {
     if (pieValue === 70) {
-      sendAirdrop(undefined, {
+      sendPoints(undefined, {
         onSuccess: () => {
           setTokenGenerated(true);
           refetchBalance();
@@ -96,11 +109,10 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
         onError: (err) => {
           // @ts-ignore
           const errorMessage = err?.response?.data?.error;
-
           navigation.goBack();
           showErrorToast(errorMessage ?? 'Can not get airdrop now');
         },
-      })
+      });
     }
   }, [pieValue]);
 
@@ -114,40 +126,75 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
     return () => clearTimeout(timeout);
   }, [tokenGenerated, pieValue]);
 
+  useEffect(() => {
+    if (imagePress) {
+      setPieData([
+        {
+          value: pieData[0]?.value!,
+          color: RED,
+        },
+        {
+          value: pieData[1]?.value!,
+          color: RED_DISABLED,
+        },
+      ]);
+    }
+  }, [imagePress])
+
   return (
     <SafeAreaView className='flex-1'>
-      <View className='items-center top-5 h-[60px]'>
-        {pieValue < 100 && (
-          <View className='flex-row h-full'>
-            <PieChart
-              donut
-              isAnimated
-              innerRadius={25}
-              radius={30}
-              backgroundColor={COLORS.primaryBg}
-              data={pieData}
-              showTextBackground
-              animationDuration={60}
-            />
-          </View>
-        )}
-        {tokenGenerated && pieValue === 100 && (
-          <View className='relative w-[60px] h-full rounded-full overflow-hidden'>
-            <StyledFastImage
-              className='w-full h-full overflow-hidden'
-              source={require('../../../../assets/images/logo-token.jpeg')}
-            />
-          </View>
-        )}
+      <View className='flex-row px-5 mt-5 mb-10'>
+        <Avatar
+          className='w-[44px] h-[44px]'
+          source={require('assets/images/logo-token.jpeg')}
+        />
+        <View className='pl-2.5 top-0.5 flex-1'>
+          <TextPrimary
+            className='font-sf-regular'
+            numberOfLines={1}
+          >
+            AlemX
+          </TextPrimary>
+          <Caption>
+            Sponsored Ad
+          </Caption>
+        </View>
+        <View className='h-[44px] ml-2'>
+          {pieValue < 100 && (
+            <View className='flex-row h-full relative'>
+              <PieChart
+                donut
+                isAnimated
+                innerRadius={17}
+                radius={21}
+                backgroundColor={COLORS.primaryBg}
+                data={pieData}
+                showTextBackground
+                animationDuration={60}
+              />
+              <View className='absolute w-full h-full items-center justify-center'>
+                <FaceIDIcon fill={imagePress ? RED : GREEN_DISABLED} />
+              </View>
+            </View>
+          )}
+          {tokenGenerated && pieValue === 100 && (
+            <View className='relative w-[44px] h-full rounded-full overflow-hidden'>
+              <StyledFastImage
+                className='w-full h-full overflow-hidden'
+                source={require('assets/images/logo-token.jpeg')}
+              />
+            </View>
+          )}
+        </View>
       </View>
       <Pressable
-        className='flex-1 relative bottom-16'
+        className='w-full h-[492px] justify-start'
         onPressIn={toggleImagePress}
         onPressOut={toggleImagePress}
       >
         {currentImageIndex === 0 && (
           <MotiView
-            className='w-full h-full'
+            className='w-full h-[390px]'
             from={{ opacity: 0 }}
             animate={{ opacity: 1 }}
           >
@@ -155,13 +202,13 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
               className='w-full h-full'
               resizeMode={FastImage.resizeMode.contain}
               onLoadEnd={() => setImageLoaded(true)}
-              source={require('../../../../assets/images/alemx.png')}
+              source={require('assets/images/alemx.png')}
             />
           </MotiView>
         )}
         {currentImageIndex === 1 && (
           <MotiView
-            className='w-full h-full'
+            className='w-full h-[390px]'
             from={{ opacity: 0 }}
             animate={{ opacity: 1 }}
           >
@@ -169,10 +216,20 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
               className='w-full h-full'
               resizeMode={FastImage.resizeMode.contain}
               onLoadEnd={() => setImageLoaded(true)}
-              source={require('../../../../assets/images/alemx2.png')}
+              source={require('assets/images/alemx2.png')}
             />
           </MotiView>
         )}
+        <View className='absolute w-full top-6 px-5 z-50'>
+          <Progress.Bar
+            progress={pieValue / 100}
+            width={null}
+            borderWidth={0}
+            unfilledColor='#333333'
+            color={COLORS.txtDmPrimary}
+            height={4}
+          />
+        </View>
         <View className='absolute flex-row w-full h-full space-x-20'>
           <View className='flex-1' />
           <Pressable

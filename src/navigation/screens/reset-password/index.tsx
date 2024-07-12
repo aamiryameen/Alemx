@@ -20,8 +20,8 @@ import TextSecondary from 'components/typography/text-secondary';
 import { ResetPasswordFormData } from 'types/form/reset-password';
 import { resetPasswordSchema } from 'lib/validations/reset-password';
 import type { AuthStackScreenProps } from 'types/navigation';
-import EyeIcon from '../../../../assets/svgs/eye.svg';
-import LockIcon from '../../../../assets/svgs/lock.svg';
+import EyeIcon from 'assets/svgs/eye.svg';
+import LockIcon from 'assets/svgs/lock.svg';
 
 
 function ResetPasswordScreen({ navigation, route }: AuthStackScreenProps<'ResetPassword'>) {
@@ -72,7 +72,7 @@ function ResetPasswordScreen({ navigation, route }: AuthStackScreenProps<'ResetP
         <View className='items-center justify-center mt-10'>
           <StyledFastImage
             className='h-[26px] w-[95px]'
-            source={require('../../../../assets/images/logo.png')}
+            source={require('assets/images/logo.png')}
           />
         </View>
         <Title className='text-center mt-10 mb-3'>

@@ -2,7 +2,7 @@ import React from 'react';
 import { TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
-import PlusIcon from '../../../assets/svgs/plus-tab.svg';
+import PlusIcon from 'assets/svgs/plus-tab.svg';
 import type { RootStackScreenProps } from 'types/navigation';
 
 

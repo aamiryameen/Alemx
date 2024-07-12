@@ -5,11 +5,14 @@ import Toast from 'react-native-toast-message';
 import { useMMKVBoolean } from 'react-native-mmkv';
 import { useWeb3Modal } from '@web3modal/wagmi-react-native';
 
+import {
+  ALEMX_SYMBOL,
+  ALEMX_POINT_SYMBOL,
+} from 'lib/constants/alemx-symbol';
 import Button from 'components/button';
 import { showErrorToast } from 'lib/utils/toast';
 import { StorageConfig } from 'lib/config/storage';
 import LoadingModal from 'components/modals/loading';
-import { ALEMX_SYMBOL } from 'lib/constants/alemx-symbol';
 import LoadingIndicator from 'components/loading-indicator';
 import useWalletBalance from 'services/wallet/use-wallet-balance';
 import useSaveWalletAddress from 'services/wallet/use-save-address';
@@ -18,13 +21,17 @@ import useSaveWalletAddress from 'services/wallet/use-save-address';
 function WalletBalance() {
   const { open } = useWeb3Modal();
   const { address, isConnected, isDisconnected } = useAccount();
-  const { data, isLoading } = useWalletBalance(address);
+  const { data, isLoading } = useWalletBalance({
+    address,
+    asset_symbol: ALEMX_POINT_SYMBOL,
+  });
+
   const { mutate: saveWallet, isPending } = useSaveWalletAddress();
   const [balanceSaved, setBalanceSaved] = useMMKVBoolean(StorageConfig.balanceSaved);
 
   const balanceData = data?.data?.[0];
-  const balance = isConnected ? (balanceData?.funding_balance?.available_balance ?? 0) : 0;
-  const symbol = balanceData?.asset_symbol ?? ALEMX_SYMBOL;
+  const balance = balanceData?.funding_balance?.available_balance ?? 0;
+  const symbol = balanceData?.asset_symbol ?? ALEMX_POINT_SYMBOL;
 
   useEffect(() => {
     if (isDisconnected && balanceSaved) {
@@ -63,24 +70,26 @@ function WalletBalance() {
           <LoadingIndicator />
         </View>
       )}
-      {balanceData && !isLoading && isConnected && (
+      {balanceData && !isLoading && (
         <>
           <Text className='text-[52px] leading-[60px] font-sf-medium text-txt-dm-primary'>
             {balance} {symbol}
           </Text>
-          <Button
-            onPress={() => open()}
-            className='max-h-[52px] mt-3'
-          >
-            Show wallet
-          </Button>
         </>
+      )}
+      {isConnected && !isLoading && (
+        <Button
+          onPress={() => open()}
+          className='max-h-[52px] mt-3'
+        >
+          Show wallet
+        </Button>
       )}
       {!isLoading && !isConnected && (
         <Button
           variant='primary'
           onPress={() => open()}
-          className='max-h-[52px]'
+          className='max-h-[52px] mt-3'
         >
           Connect your wallet
         </Button>

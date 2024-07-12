@@ -3,18 +3,31 @@ import React from 'react';
 import { View, ViewProps } from 'react-native';
 import FastImage, { Source } from 'react-native-fast-image';
 
-const defaultAvatarSource = require('../../../assets/images/avatard.webp');
+const defaultAvatarSource = require('assets/images/avatard.webp');
 
+
+type CircleType = 'default' | 'kyc_verified' | 'influencer' | 'inteam';
 
 interface Props extends ViewProps {
   source?: Source | string;
   children?: React.ReactNode;
+  circleType?: CircleType;
 }
 
-function Avatar({ source, className, children, ...rest }: Props) {
+function Avatar({
+  source,
+  className,
+  children,
+  circleType,
+  ...rest
+}: Props) {
   return (
     <View
-      className={`w-11 h-11 rounded-full overflow-hidden ${className}`}
+      className={`
+        w-11 h-11 rounded-full items-center justify-center overflow-hidden
+        ${!!circleType && 'border-2 border-gray-400'}
+        ${className}
+      `}
       {...rest}
     >
       <StyledFastImage

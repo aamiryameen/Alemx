@@ -12,7 +12,7 @@ import ProfileInfoItem from 'components/profile-info-item';
 import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
 import type{ MyProfileStackScreenProps } from 'types/navigation';
-import EditIcon from '../../../../assets/svgs/edit.svg';
+import EditIcon from 'assets/svgs/edit.svg';
 
 
 
@@ -32,7 +32,7 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
       <ScrollView className='flex-1'>
         <StyledFastImage
           className='w-full h-[290px] rounded-b-2xl'
-          source={user?.wallpaper ? { uri: user?.wallpaper} : require('../../../../assets/images/profile-banner.png')}
+          source={user?.wallpaper ? { uri: user?.wallpaper} : require('assets/images/profile-banner.png')}
         />
         <IconButton
           onPress={handleEditPress}
@@ -44,6 +44,7 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
           <Avatar
             className='w-[86px] h-[86px] self-center'
             source={{ uri: user?.profile_photo }}
+            circleType='default'
           />
           <Title className='text-2xl text-center mt-5'>
             {user?.username}
@@ -54,11 +55,11 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
           <View className='flex-row items-center justify-center space-x-1'>
             <ProfileInfoItem
               title='Followers'
-              info='0'
+              info={`${user?.followers ?? 0}`}
             />
             <ProfileInfoItem
               title='Following'
-              info='0'
+              info={`${user?.followings ?? 0}`}
             />
             <ProfileInfoItem
               title='Total earnings'

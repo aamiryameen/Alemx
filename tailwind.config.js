@@ -9,7 +9,7 @@ module.exports = {
         'sf-semibold' : 'SFRounded-Semibold', 
       },
       colors: {
-        'primary': '#3269BD',
+        'primary': '#9A2337',
         'primary-bg': '#15161A',
         'secondary': '#01C087',
         'black': '#212226',

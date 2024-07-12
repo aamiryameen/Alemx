@@ -23,6 +23,7 @@ module.exports = {
           "@services": "./src/services",
           "@store": "./src/store",
           "@types": "./src/types",
+          'assets': './assets',
         },
       },
     ],

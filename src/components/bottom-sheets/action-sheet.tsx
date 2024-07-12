@@ -17,7 +17,7 @@ import Headline from 'components/typography/headline';
 import StyledSheetModal from 'components/styled/bottom-sheet';
 import SheetBackrop from 'components/bottom-sheets/sheet-backdrop';
 import useBottomSheetBackHandler from 'hooks/useBottomSheetBackHandler';
-import ArrowLeftIcon from '../../../assets/svgs/arrow-left.svg';
+import ArrowLeftIcon from 'assets/svgs/arrow-left.svg';
 
 
 interface Props {

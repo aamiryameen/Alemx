@@ -6,7 +6,7 @@ import IconButton from 'components/icon-button';
 import Caption from 'components/typography/caption';
 import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
-import DotsHorizontal from '../../../../../../assets/svgs/dots-horizontal.svg';
+import DotsHorizontal from 'assets/svgs/dots-horizontal.svg';
 
 
 interface Props {
@@ -34,7 +34,10 @@ function TransactionCard({ transaction }: Props) {
         {transaction.amount}
       </TextPrimary>
       <IconButton>
-        <DotsHorizontal />
+        <DotsHorizontal
+          width={16}
+          height={16}
+        />
       </IconButton>
     </View>
   );

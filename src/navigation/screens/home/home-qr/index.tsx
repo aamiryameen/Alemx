@@ -1,32 +1,43 @@
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import Clipboard from '@react-native-clipboard/clipboard';
 
 import useUser from 'store/user';
 import { COLORS } from 'lib/colors';
 import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
+import CopyIcon from 'assets/svgs/copy.svg';
+import CheckIcon from 'assets/svgs/check-small.svg';
 
 
 function HomeQR() {
   const user = useUser(state => state.user);
   const sheetRef = useRef<BottomSheetModal>(null);
+  const [copiedText, setCopiedText] = useState('');
+
+  const referralLink = `alemx://user/${user?.id}/${user?.ref_code}`;
 
   const handleOpenSheet  = useCallback(() => {
     sheetRef.current?.present();
   }, []);
 
+  function handleCopy() {
+    Clipboard.setString(referralLink);
+    setCopiedText(referralLink);
+  }
+
   return (
     <>
       <TouchableOpacity
         onPress={handleOpenSheet}
-        className='absolute left-[42.5%] top-[40%] w-[64px] h-[52px] rounded-[40px] items-center justify-center bg-primary-bg border border-[#282B33]'
+        className='absolute left-[42.5%] top-[42.5%] w-[64px] h-[52px] rounded-[40px] items-center justify-center bg-primary-bg border border-[#282B33]'
       >
         <StyledFastImage
           className='w-7 h-7'
-          source={require('../../../../../assets/images/qr.png')}
+          source={require('assets/images/qr.png')}
         />
       </TouchableOpacity>
       <ActionSheet
@@ -36,7 +47,7 @@ function HomeQR() {
       >
         <View className='self-center my-10'>
           <QRCode
-            value={`alemx://user/${user?.id}`}
+            value={referralLink}
             size={200}
             color={COLORS.txtDmPrimary}
             backgroundColor='transparent'
@@ -45,6 +56,15 @@ function HomeQR() {
         <TextPrimary className='text-center self-center text-[14px] leading-[22px] font-sf-regular max-w-[300px]'>
           Share this QR code with your friends and get paid from all of their transactions made on AlemX
         </TextPrimary>
+        <TouchableOpacity
+          onPress={handleCopy}
+          className='flex-row items-center justify-between bg-[#08080A] border border-brdr-primary-dm rounded-2xl h-[60px] px-5 mt-5'
+        >
+          <TextPrimary numberOfLines={1}>
+            {!!copiedText ? 'Copied' : 'Copy your referral link'}
+          </TextPrimary>
+          {!!copiedText ? <CheckIcon width={24} height={24} stroke={COLORS.primary} /> : <CopyIcon />}
+        </TouchableOpacity>
       </ActionSheet>
     </>
   );

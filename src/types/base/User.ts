@@ -11,4 +11,6 @@ export type User = {
   user_group: string,
   updated: number;
   created: number;
+  followers: number;
+  followings: number;
 };

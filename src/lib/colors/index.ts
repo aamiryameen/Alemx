@@ -1,8 +1,9 @@
 export const COLORS = {
-  primary: '#68A4FF',
+  primary: '#9A2337',
   primaryBg: '#15161A',
   secondary: '#01C087',
   black: '#212226',
+  white: '#FFFFFF',
   lightBlue: '#68A4FF',
   red: '#9A2339',
   txtLmPrimary: '#212226',

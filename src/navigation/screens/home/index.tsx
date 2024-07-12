@@ -1,109 +1,90 @@
-import React, { useEffect, useState } from 'react';
-import { View, ScrollView } from 'react-native';
-import { AnimatePresence, MotiView } from 'moti';
+import React, {
+  useRef,
+  useState,
+  useCallback,
+  useMemo,
+} from 'react';
+import { useWindowDimensions, View, ViewToken } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 
-import HomeQR from './home-qr';
-import HomePosts from './posts';
-import HomeWidget from './home-widget';
+import HomePost from './post';
+import {
+  HOME_HEADER_HEIGHT,
+  HOME_STORY_CARD_HEIGHT,
+  HOME_LIST_HEADER_VERTICAL_MARGIN,
+} from 'lib/constants/home-utils';
+import HomeWidgets from './widgets';
 import HomePageStories from './stories';
-import BalanceWidget from './home-widget/balance';
-import ExchangeWidget from './home-widget/exchange';
-import MessengerWidget from './home-widget/messenger';
-import PaymentWidgetItems from './home-widget/payment';
+import { POSTS_DATA } from 'lib/constants/posts';
 import AttentionButton from 'components/attention-button';
-import TextPrimary from 'components/typography/text-primary';
-import type { TabsScreenProps } from 'types/navigation';
-import ChatIcon from '../../../../assets/svgs/chat.svg';
-import WalletIcon from '../../../../assets/svgs/wallet.svg';
+import type { PostType } from 'types/services/post';
 
 
-function HomeScreen({ navigation }: TabsScreenProps<'HomeStack'>) {
-  const [showComingSoon, setShowComingSoon] = useState(false);
+function HomeScreen() {
+  const tabBarHeight = useBottomTabBarHeight();
+  const { height: windowHeight }  = useWindowDimensions();
+  const [visibleItems, setVisibleItems] = useState<string[]>([]);
 
-  useEffect(() => {
-    if (!showComingSoon) return;
+  const listHeaderHeight = useMemo(() => {
+    return windowHeight - (HOME_LIST_HEADER_VERTICAL_MARGIN * 2) - HOME_HEADER_HEIGHT - 30 - tabBarHeight;
+  }, [windowHeight, tabBarHeight]);
 
-    const timeout = setTimeout(() => {
-      setShowComingSoon(false);
-    }, 2000);
+  const renderPost = useCallback(({ item }: { item: PostType }) => {
+    return (
+      <HomePost
+        post={item}
+        inView={visibleItems.includes(item.id)}
+      />
+    );
+  }, [visibleItems]);
 
-    return () => clearTimeout(timeout);
-  }, [showComingSoon]);
-
-  function handleWalletPress() {
-    navigation.navigate('WalletStack');
-  }
+  const onViewableItemsChanged = useRef(
+    ({ viewableItems }: { viewableItems: ViewToken[] }) => {
+      const visibleItemIds = viewableItems
+        .filter(({ isViewable }) => isViewable)
+        .map(({ item }) => item.id);
+      
+      setVisibleItems(visibleItemIds);
+    }
+  ).current;
 
   return (
     <SafeAreaView className='flex-1' edges={['left', 'right']}>
-      <ScrollView className='flex-1 pb-5 mt-1'>
-        <HomePageStories />
-        <AnimatePresence exitBeforeEnter>
-          {showComingSoon && (
-            <MotiView
-              from={{
-                opacity: 0,
-              }}
-              animate={{
-                opacity: 1,
-              }}
-              transition={{
-                type: 'timing',
-                duration: 1000,
-              }}
-              className='z-50 mx-5 mt-5 py-4 border border-red rounded-md'
-            >
-              <TextPrimary className='font-sf-semibold text-center'>
-                Will soon be available for you.
-              </TextPrimary>
-            </MotiView>
+      <View className='flex-1 min-w-full min-h-full'>
+        <FlashList
+          data={POSTS_DATA}
+          renderItem={renderPost}
+          estimatedItemSize={508}
+          showsVerticalScrollIndicator={false}
+          viewabilityConfig={{
+            itemVisiblePercentThreshold: 80,
+            minimumViewTime: 1000,
+          }}
+          extraData={visibleItems}
+          onViewableItemsChanged={onViewableItemsChanged}
+          contentContainerStyle={{ paddingBottom: 20 }}
+          ListHeaderComponent={() => (
+            <View style={{ height: listHeaderHeight }}>
+              <View style={{ height: HOME_STORY_CARD_HEIGHT }}>
+                <HomePageStories />
+              </View>
+              <View className='flex-1'>
+                <HomeWidgets />
+              </View>
+              <View className='mx-3'>
+                <AttentionButton />
+              </View>
+            </View>
           )}
-        </AnimatePresence>
-        <View className='relative'>
-          <View className='flex-row my-3 px-3'>
-            <HomeWidget
-              Icon={WalletIcon}
-              title='Payment'
-              className='mr-1'
-              onPress={() => setShowComingSoon(true)}
-            >
-              <PaymentWidgetItems />
-            </HomeWidget>
-            <HomeWidget
-              Icon={ChatIcon}
-              title='Exchange'
-              className='ml-1'
-              onPress={() => setShowComingSoon(true)}
-            >
-              <ExchangeWidget />
-            </HomeWidget>
-          </View>
-          <View className='flex-row mb-5 px-3'>
-            <HomeWidget
-              Icon={WalletIcon}
-              title='Wallet'
-              className='mr-1'
-              onPress={handleWalletPress}
-            >
-              <BalanceWidget />
-            </HomeWidget>
-            <HomeWidget
-              Icon={ChatIcon}
-              title='Messenger'
-              className='ml-1'
-              onPress={() => setShowComingSoon(true)}
-            >
-              <MessengerWidget />
-            </HomeWidget>
-          </View>
-          <HomeQR />
-        </View>
-        <View className='px-3'>
-          <AttentionButton />
-          <HomePosts />
-        </View>
-      </ScrollView>
+          ListHeaderComponentStyle={{
+            flex: 1,
+            marginVertical: HOME_LIST_HEADER_VERTICAL_MARGIN,
+          }}
+          ItemSeparatorComponent={() => <View className='w-full h-5' />}
+        />
+      </View>
     </SafeAreaView>
   );
 }

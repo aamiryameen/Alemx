@@ -11,7 +11,7 @@ import {
 } from 'react-hook-form';
 
 import Caption from 'components/typography/caption';
-import EditIcon from '../../../../assets/svgs/edit.svg';
+import EditIcon from 'assets/svgs/edit.svg';
 import IconButton from 'components/icon-button';
 
 
