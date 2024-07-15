@@ -2,16 +2,24 @@
   "migIndex": 1,
   "data": [
     {
-      "path": "assets/fonts/SFRounded-Medium.ttf",
-      "sha1": "f75b42c3c1c7f39bec6d5cc5828b23dd6e8f3e52"
+      "path": "assets/fonts/Inter-Bold.ttf",
+      "sha1": "47ff07c75746682133b81e7ac0537ce50a4c9916"
     },
     {
-      "path": "assets/fonts/SFRounded-Regular.ttf",
-      "sha1": "98de8d0e4d88515c6cd4207d2b2671bedf41a9d5"
+      "path": "assets/fonts/Inter-Light.ttf",
+      "sha1": "cbb2506d8da21edbb2dc8cfa26e3b42a97d138f8"
     },
     {
-      "path": "assets/fonts/SFRounded-Semibold.ttf",
-      "sha1": "58b3c46343e869622682d5b473d87bc95a5f6e72"
+      "path": "assets/fonts/Inter-Medium.ttf",
+      "sha1": "e76f580811e031813e7150131a0724811cdd737a"
+    },
+    {
+      "path": "assets/fonts/Inter-Regular.ttf",
+      "sha1": "cfa780d0b50b2bb7eacb82984f1b18a95aaa40c5"
+    },
+    {
+      "path": "assets/fonts/Inter-SemiBold.ttf",
+      "sha1": "5e0c44e57e7e090252d79f622899e67585bb892c"
     }
   ]
 }
