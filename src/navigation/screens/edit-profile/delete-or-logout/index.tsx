@@ -1,16 +1,20 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, {
+  useRef,
+  useState,
+  useCallback,
+} from 'react';
 import { View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 import useUser from 'store/user';
-import { deleteAccount, logout } from 'services/user';
 import Button from 'components/button';
 import useToggle from 'hooks/useToggle';
 import { showErrorToast } from 'lib/utils/toast';
 import LoadingModal from 'components/modals/loading';
+import { deleteAccount, logout } from 'services/user';
 import { clearUserCredentials } from 'lib/utils/user';
-import ActionSheet from 'components/bottom-sheets/action-sheet';
 import TextPrimary from 'components/typography/text-primary';
+import ActionSheet from 'components/bottom-sheets/action-sheet';
 
 
 type SheetType = 'delete' | 'logout';
@@ -49,22 +53,6 @@ function DeleteOrLogout() {
     }
   }
 
-//   async function handleLogout() {
-//     toggleLoggingOut();
-
-//     try {
-//       await logout();
-//       clearUserCredentials();
-
-//       toggleLoggingOut();
-
-//       setUser(null);
-//     } catch {
-//       showErrorToast();
-//       toggleLoggingOut();
-//     }
-//   }
-
   return (
     <>
       {loggingOut && <LoadingModal />}
@@ -72,6 +60,7 @@ function DeleteOrLogout() {
         <Button
           className='flex-1'
           variant='error'
+          size='small'
           onPress={() => handleOpenSheet('logout')}
         >
           Log Out
@@ -79,6 +68,7 @@ function DeleteOrLogout() {
         <Button
           className='flex-1'
           variant='error'
+          size='small'
           onPress={() => handleOpenSheet('delete')}
         >
           Delete Account
@@ -97,6 +87,7 @@ function DeleteOrLogout() {
             onPress={handleCloseSheet}
             className='flex-1 max-h-[48px]'
             variant='primary-outlined'
+            size='small'
           >
             Cancel
           </Button>
@@ -104,6 +95,7 @@ function DeleteOrLogout() {
             onPress={handleConfirm}
             className='flex-1 max-h-[48px]'
             variant='error'
+            size='small'
           >
             Confirm
           </Button>
