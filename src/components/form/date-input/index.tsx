@@ -30,7 +30,7 @@ function DateInput({
       >
         <Text
           className={`
-            text-base text-txt-dm-secondary font-sf-medium pl-4
+            text-base text-txt-dm-secondary font-int-medium pl-4
             ${selectedDate && 'text-txt-dm-primary'}
           `}
         >

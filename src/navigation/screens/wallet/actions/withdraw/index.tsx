@@ -125,7 +125,7 @@ function WithdrawButton() {
             onChangeText={setAmount}
             cursorColor='transparent'
             keyboardType='number-pad'
-            className='text-[24px] font-sf-semibold flex-1 h-full'
+            className='text-[24px] font-int-semibold flex-1 h-full'
           />
           {/* <View className='flex-row items-center'>
             <Caption className='text-center text-xs mt-2'>

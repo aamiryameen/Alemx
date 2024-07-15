@@ -150,7 +150,7 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
         />
         <View className='pl-2.5 top-0.5 flex-1'>
           <TextPrimary
-            className='font-sf-regular'
+            className='font-int-regular'
             numberOfLines={1}
           >
             AlemX

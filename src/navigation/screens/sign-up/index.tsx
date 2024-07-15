@@ -90,7 +90,7 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
         <SocialLoginContainer authType='register' />
         <View className='flex-row items-center mt-8 mx-10'>
           <View className='flex-1 w-full h-[1px] bg-black' />
-          <TextTertiary className='font-sf-medium text-center mx-3 bottom-0.5'>
+          <TextTertiary className='font-int-medium text-center mx-3 bottom-0.5'>
             or sign up with email
           </TextTertiary>
           <View className='flex-1 w-full h-[1px] bg-black' />

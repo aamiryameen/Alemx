@@ -37,7 +37,7 @@ function HomeHeader() {
           source={{ uri: user?.profile_photo }}
           circleType='default'
         />
-        <TextPrimary className='text-xl font-sf-regular ml-3'>
+        <TextPrimary className='text-xl font-int-regular ml-3'>
           {user?.username ?? 'Username'}
         </TextPrimary>
       </TouchableOpacity>

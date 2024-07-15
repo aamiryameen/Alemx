@@ -9,7 +9,7 @@ interface Props extends TextProps {
 function Caption({ children, className, ...rest }: Props) {
   return (
     <Text
-      className={`text-sm font-sf-regular text-txt-dm-secondary ${className}`}
+      className={`text-sm font-int-regular text-txt-dm-secondary ${className}`}
       {...rest}
     >
       {children}

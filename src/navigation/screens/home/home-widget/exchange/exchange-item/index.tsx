@@ -27,7 +27,7 @@ function ExchangeItem({ item }: Props) {
         <Caption className='text-xs text-txt-dm-primary'>
           {item.name}
         </Caption>
-        <Caption className='text-xs font-sf-medium text-txt-dm-primary'>
+        <Caption className='text-xs font-int-medium text-txt-dm-primary'>
           {item.shortName}
         </Caption>
       </View>

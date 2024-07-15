@@ -38,7 +38,7 @@ function AvailableSoon({ show, positionFrom, positionTo }: Props) {
           }}
           className='absolute w-[90%] mx-5 z-50 py-4 border border-red rounded-md'
         >
-          <TextPrimary className='font-sf-semibold text-center'>
+          <TextPrimary className='font-int-semibold text-center'>
             Will soon be available for you.
           </TextPrimary>
         </MotiView>

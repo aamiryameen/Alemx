@@ -60,7 +60,7 @@ function OTPInput({
         onKeyPress={handleKeyPress}
         onChangeText={handleChangeText}
         className={`
-          w-full h-full text-lg text-txt-dm-secondary font-sf-medium leading-[20px] text-center border border-brdr-primary-dm rounded-2xl
+          w-full h-full text-lg text-txt-dm-secondary font-int-medium leading-[20px] text-center border border-brdr-primary-dm rounded-2xl
           focus:border-primary focus:text-txt-dm-primary
           ${error && 'border-red'}
           ${className}
