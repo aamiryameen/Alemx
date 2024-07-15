@@ -21,19 +21,19 @@ function PostFooterButtons() {
       <View className='flex-row items-center'>
         <IconButton className='flex-row items-center bg-dm-secondary p-2.5 rounded-[40px]' onPress={showAlert}>
           <LikeIcon />
-          <Caption className='font-int-medium text-txt-dm-primary ml-1.5'>
+          <Caption className='text-txt-dm-primary ml-1.5'>
             23
           </Caption>
         </IconButton>
         <IconButton className='flex-row items-center bg-dm-secondary p-2.5 mx-2 rounded-[40px]' onPress={showAlert}>
           <CommentIcon />
-          <Caption className='font-int-medium text-txt-dm-primary ml-1.5'>
+          <Caption className='text-txt-dm-primary ml-1.5'>
             2
           </Caption>
         </IconButton>
         <IconButton className='flex-row items-center bg-dm-secondary p-2.5 rounded-[40px]' onPress={showAlert}>
           <ShareIcon />
-          <Caption className='font-int-medium text-txt-dm-primary ml-1.5'>
+          <Caption className='text-txt-dm-primary ml-1.5'>
             1
           </Caption>
         </IconButton>

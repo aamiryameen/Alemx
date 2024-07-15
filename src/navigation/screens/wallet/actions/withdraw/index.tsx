@@ -128,7 +128,7 @@ function WithdrawButton() {
             className='text-[24px] font-int-semibold flex-1 h-full'
           />
           {/* <View className='flex-row items-center'>
-            <Caption className='text-center text-xs mt-2'>
+            <Caption className='text-center mt-2'>
               ~{balance} {symbol}
             </Caption>
             <View className='flex-row items-center bg-dm-secondary h-[38px] rounded-xl px-3 ml-3'>

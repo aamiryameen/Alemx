@@ -20,10 +20,10 @@ function MessengerWidgetItem({ username, source, message }: Props) {
         className='w-6 h-6'
       />
       <View className='ml-2'>
-        <Caption className='font-int-medium text-txt-dm-primary'>
+        <Caption className='text-txt-dm-primary'>
           {username}
         </Caption>
-        <Caption className='text-txt-dm-primary'>
+        <Caption className='text-[10px]'>
           {message}
         </Caption>
       </View>
