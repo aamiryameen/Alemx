@@ -1,7 +1,7 @@
 import { AlemxSymbolType } from 'lib/constants/alemx-symbol';
 
 export type SaveWalletReqBody = {
-  asset_symbol: string;
+  asset_symbol: AlemxSymbolType;
   address: string;
 };
 
