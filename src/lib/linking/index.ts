@@ -1,4 +1,5 @@
 import { Linking } from 'react-native';
+import messaging from '@react-native-firebase/messaging';
 import { handleResponse } from '@coinbase/wallet-mobile-sdk';
 import { BASE_APP_URL_SCHEME } from '@env';
 import type { RootStackParamList } from 'types/navigation';
@@ -7,7 +8,7 @@ import type { LinkingOptions } from '@react-navigation/native';
 
 export const APP_LINKS = {
   profile: 'user/',
-  wallet: 'wallet/'
+  wallet: 'wallet/',
 } as const;
 
 const APP_LINKING_CONFIG: LinkingOptions<RootStackParamList>['config'] = {
@@ -30,6 +31,17 @@ export const APP_LINKING: LinkingOptions<RootStackParamList> = {
     BASE_APP_URL_SCHEME,
   ],
   config: APP_LINKING_CONFIG,
+  async getInitialURL() {
+    const url = await Linking.getInitialURL();
+
+    if (url != null) {
+      return url;
+    }
+
+    const message = await messaging().getInitialNotification();
+
+    return message?.data?.url as string;
+  },
   subscribe(listener) {
     const onReceiveURL = ({ url }: { url: string }) => {
       const handleByCoinbaseSdk = handleResponse(new URL(url));
@@ -41,8 +53,19 @@ export const APP_LINKING: LinkingOptions<RootStackParamList> = {
 
     const subscription = Linking.addEventListener('url', onReceiveURL);
 
+    const unsubscribeNotification = messaging().onNotificationOpenedApp(
+      (message) => {
+        const url = message.data?.url;
+
+        if (url) {
+          listener(url as string);
+        }
+      }
+    );
+
     return () => {
       subscription.remove();
+      unsubscribeNotification();
     };
   },
 };

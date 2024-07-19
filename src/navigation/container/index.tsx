@@ -1,14 +1,26 @@
-import React, { useMemo } from 'react';
+import React, {
+  useMemo,
+  useState,
+  useEffect,
+} from 'react';
+import { useMMKVString } from 'react-native-mmkv';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
+import {
+  getFCMToken,
+  listenForegroundNotifications,
+  requestNotificationPermission,
+} from 'lib/utils/fcm-messaging';
 import useUser from 'store/user';
 import { COLORS } from 'lib/colors';
 import AuthStack from 'navigation/stacks/auth';
 import BottomTabs from 'navigation/bottom-tabs';
+import { StorageConfig } from 'lib/config/storage';
 import StoriesScreen from 'navigation/screens/stories';
 import AddPostScreen from 'navigation/screens/add-post';
 import MyProfileStack from 'navigation/stacks/my-profile';
 import FillProfileScreen from 'navigation/screens/fill-profile';
+import UsersSearchScreen from 'navigation/screens/users-search';
 import WatchAndEarnScreen from 'navigation/screens/watch-and-earn';
 import ProfileFilledScreen from 'navigation/screens/profile-filled';
 import PublicProfileScreen from 'navigation/screens/public-profile';
@@ -19,7 +31,46 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 
 function RootContainer() {
   const user = useUser(state => state.user);
+  const loggedIn = useUser(state => state.loggedIn);
   const initialRouteName = useMemo(() => user ?  'BottomTabs' : 'AuthStack', []);
+
+  const [savedFcmToken, setFcmToken] = useMMKVString(StorageConfig.fcmToken);
+  const [hasNotificationPermission, setHasNotificationPermission] = useState(false);
+
+  useEffect(() => {
+    if (loggedIn) {
+      (async () => {
+        try {
+          const granted = await requestNotificationPermission();
+
+          if (!granted) return;
+
+          setHasNotificationPermission(true);
+
+          const fcmToken = await getFCMToken();
+
+          if (fcmToken && fcmToken !== savedFcmToken) {
+        
+            // await sendFcmToken({
+            //   token: fcmToken,
+            // });
+
+            setFcmToken(fcmToken);
+          }
+        } catch (error) {
+          console.log(error);
+        }      
+      })();
+    }
+  }, [loggedIn, savedFcmToken]);
+
+  useEffect(() => {
+    if (loggedIn && savedFcmToken && hasNotificationPermission) {
+      const unsubscribe = listenForegroundNotifications();
+
+      return () => unsubscribe;
+    }
+  }, [loggedIn, savedFcmToken, hasNotificationPermission]);
 
   return (
     <Stack.Navigator
@@ -27,6 +78,7 @@ function RootContainer() {
       screenOptions={{
         headerShown: false,
         navigationBarColor: COLORS.primaryBg,
+        animation: 'none',
       }}
     >
       {!user && (
@@ -75,6 +127,10 @@ function RootContainer() {
             <Stack.Screen
               name='Stories'
               component={StoriesScreen}
+            />
+            <Stack.Screen
+              name='UsersSearch'
+              component={UsersSearchScreen}
             />
           </Stack.Group>
         </>
