@@ -1,5 +1,7 @@
 import type { User } from 'types/base/User';
-import { ChangeIdentityFormData } from 'types/form/change-email';
+import type { BaseApiResponse } from 'types/common/BaseApiResponse';
+import type { ChangeIdentityFormData } from 'types/form/change-email';
+
 
 export type RegisterRequestParams = {
   identity: string;
@@ -51,3 +53,16 @@ export type OauthRegisterReqData = OauthLoginReqData & {
   phone: string;
   photo: string;
 };
+
+export type SearchedUserType = {
+  id: string;
+  nickname: string;
+  username: string;
+  profile_photo?: string | null;
+  wallpaper: string;
+};
+
+export type SearchUsersResponse = BaseApiResponse<{
+  users: SearchedUserType[];
+  last_key: string;
+}>;

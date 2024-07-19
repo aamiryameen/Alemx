@@ -7,8 +7,8 @@ import Avatar from 'components/avatar';
 import IconButton from 'components/icon-button';
 import AvailableSoon from 'components/available-soon';
 import type { RootStackScreenProps } from 'types/navigation';
-import NotificationIcon from 'assets/svgs/notification.svg';
 import SearchIcon from 'assets/svgs/search.svg';
+import NotificationIcon from 'assets/svgs/notification.svg';
 
 
 function TabHeaderRight() {
@@ -23,9 +23,13 @@ function TabHeaderRight() {
     });
   }
 
+  function handleSearchPress() {
+    navigation.navigate('UsersSearch');
+  }
+
   return (
     <>
-      <IconButton onPress={showAlert}>
+      <IconButton onPress={handleSearchPress}>
         <SearchIcon />
       </IconButton>
       <IconButton
