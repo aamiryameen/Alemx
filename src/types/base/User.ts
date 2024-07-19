@@ -13,4 +13,5 @@ export type User = {
   created: number;
   followers: number;
   followings: number;
+  is_following: boolean;
 };
