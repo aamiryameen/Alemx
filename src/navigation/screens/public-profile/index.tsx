@@ -2,6 +2,7 @@ import React from 'react';
 import { View, StatusBar, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import useUser from 'store/user';
 import Avatar from 'components/avatar';
 import TabButton from 'components/tab-button';
 import Title from 'components/typography/title';
@@ -17,7 +18,11 @@ import type { RootStackScreenProps } from 'types/navigation';
 
 function PublicProfileScreen({ route }: RootStackScreenProps<'PublicProfile'>) {
   const id = route.params.id;
-  const { data: user, isLoading } = useProfileById(id);
+
+  const user = useUser(state => state.user);
+  const { data: publicUser, isLoading } = useProfileById(id);
+
+  const isOwner = user?.id == id;
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
@@ -26,37 +31,39 @@ function PublicProfileScreen({ route }: RootStackScreenProps<'PublicProfile'>) {
         backgroundColor='transparent'
       />
       {isLoading && <LoadingModal />}
-      {!isLoading && user && (
+      {!isLoading && publicUser && (
         <ScrollView className='flex-1'>
           <StyledFastImage
             className='w-full h-[290px] rounded-b-2xl'
-            source={user?.wallpaper ? { uri: user?.wallpaper} : require('assets/images/profile-banner.png')}
+            source={publicUser?.wallpaper ? { uri: publicUser?.wallpaper} : require('assets/images/profile-banner.png')}
           />
           <View className='bottom-[43px]'>
-            <PublicProfileFollowButton
-              userId={id}
-              username={user.username}
-              isFollowing={user.is_following}
-            />
+            {!isOwner && (
+              <PublicProfileFollowButton
+                userId={id}
+                username={publicUser?.username}
+                isFollowing={publicUser?.is_following}
+              />
+            )}
             <Avatar
               className='w-[86px] h-[86px] self-center'
-              source={{ uri: user?.profile_photo }}
+              source={{ uri: publicUser?.profile_photo }}
               circleType='default'
             />
             <Title className='text-2xl text-center mt-5'>
-              {user?.username}
+              {publicUser?.username}dsfsdfsd
             </Title>
             <TextPrimary className='text-center text-light-blue mt-2 mb-5'>
-              @{user?.nickname}
+              @{publicUser?.nickname}
             </TextPrimary>
             <View className='flex-row items-center justify-center space-x-1'>
               <ProfileInfoItem
                 title='Followers'
-                info={`${user.followers ?? 0}`}
+                info={`${publicUser.followers ?? 0}`}
               />
               <ProfileInfoItem
                 title='Following'
-                info={`${user.followings ?? 0}`}
+                info={`${publicUser.followings ?? 0}`}
               />
               <ProfileInfoItem
                 title='Total earnings'
