@@ -24,6 +24,7 @@ import UsersSearchScreen from 'navigation/screens/users-search';
 import WatchAndEarnScreen from 'navigation/screens/watch-and-earn';
 import ProfileFilledScreen from 'navigation/screens/profile-filled';
 import PublicProfileScreen from 'navigation/screens/public-profile';
+import { sendFcmToken } from 'services/notification/send-fcm-token';
 import type { RootStackParamList } from 'types/navigation';
   
 
@@ -51,14 +52,13 @@ function RootContainer() {
 
           if (fcmToken && fcmToken !== savedFcmToken) {
         
-            // await sendFcmToken({
-            //   token: fcmToken,
-            // });
+            await sendFcmToken(fcmToken);
 
             setFcmToken(fcmToken);
           }
         } catch (error) {
-          console.log(error);
+          // @ts-ignore
+          console.log(error.response.data);
         }      
       })();
     }
