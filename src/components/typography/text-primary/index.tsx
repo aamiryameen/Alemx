@@ -9,7 +9,7 @@ interface Props extends TextProps {
 function TextPrimary({ children, className, ...rest }: Props) {
   return (
     <Text
-      className={`text-base font-sf-medium text-txt-dm-primary ${className}`}
+      className={`text-base font-int-medium text-txt-dm-primary ${className}`}
       {...rest}
     >
       {children}

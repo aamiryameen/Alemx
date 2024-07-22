@@ -335,7 +335,7 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
                   }}
                   className='absolute w-[90%] mx-5 z-50 py-4 border border-red rounded-md'
                 >
-                  <TextPrimary className='font-sf-semibold text-center'>
+                  <TextPrimary className='font-int-semibold text-center'>
                     Will soon be available for you.
                   </TextPrimary>
                 </MotiView>
@@ -356,6 +356,7 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
               endIcon={
                 <Button
                   variant='error'
+                  size='small'
                   onPress={handleChangeEmailPress}
                   className='w-[100px] h-[36px] mx-2'
                 >
@@ -403,6 +404,7 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
             </View>
             <Button
               disabled={!isValid}
+              size='small'
               onPress={handleSubmit(handleSaveChanges)}
             >
               Save Changes
@@ -410,6 +412,7 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
             <Button
               disabled={!isValid}
               className='mt-3'
+              size='small'
               onPress={handleChangePassword}
             >
               Change Password

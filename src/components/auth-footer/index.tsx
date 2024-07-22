@@ -11,7 +11,7 @@ function AuthFooter() {
       <TextSecondary className='text-xs'>
         By proceeding you agree with our
       </TextSecondary>
-      <TextLink className='text-xs font-sf-regular ml-1 text-txt-dm-secondary underline'>
+      <TextLink className='text-xs font-int-regular ml-1 text-txt-dm-secondary underline'>
         Terms & Conditions
       </TextLink>
     </View>

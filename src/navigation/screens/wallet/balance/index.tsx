@@ -6,28 +6,32 @@ import { useMMKVBoolean } from 'react-native-mmkv';
 import { useWeb3Modal } from '@web3modal/wagmi-react-native';
 
 import {
-  ALEMX_SYMBOL,
   ALEMX_POINT_SYMBOL,
 } from 'lib/constants/alemx-symbol';
 import Button from 'components/button';
+import useToggle from 'hooks/useToggle';
+import IconButton from 'components/icon-button';
 import { showErrorToast } from 'lib/utils/toast';
 import { StorageConfig } from 'lib/config/storage';
 import LoadingModal from 'components/modals/loading';
 import LoadingIndicator from 'components/loading-indicator';
 import useWalletBalance from 'services/wallet/use-wallet-balance';
 import useSaveWalletAddress from 'services/wallet/use-save-address';
+import EarningHistoryModal from 'components/modals/earning-history';
+import ClockIcon from 'assets/svgs/clock-sec.svg';
 
 
 function WalletBalance() {
   const { open } = useWeb3Modal();
   const { address, isConnected, isDisconnected } = useAccount();
   const { data, isLoading } = useWalletBalance({
-    address,
     asset_symbol: ALEMX_POINT_SYMBOL,
   });
 
   const { mutate: saveWallet, isPending } = useSaveWalletAddress();
   const [balanceSaved, setBalanceSaved] = useMMKVBoolean(StorageConfig.balanceSaved);
+
+  const [historyModal, toggleHistoryModal] = useToggle(false);
 
   const balanceData = data?.data?.[0];
   const balance = balanceData?.funding_balance?.available_balance ?? 0;
@@ -43,7 +47,7 @@ function WalletBalance() {
     if (address && isConnected && !balanceSaved) {
       saveWallet({
         address,
-        asset_symbol: ALEMX_SYMBOL,
+        asset_symbol: ALEMX_POINT_SYMBOL,
       }, {
         onSuccess: () => {
           setBalanceSaved(true);
@@ -70,37 +74,42 @@ function WalletBalance() {
           <LoadingIndicator />
         </View>
       )}
+      <Text className='text-xl font-int-light text-white mb-2'>
+        Reward coins
+      </Text>
       {balanceData && !isLoading && (
         <>
-          <Text className='text-[52px] leading-[60px] font-sf-medium text-txt-dm-primary'>
-            {balance} {symbol}
+          <Text className='text-[56px] leading-[64px] font-int-medium text-white'>
+            {balance}
+          </Text>
+          <Text className='text-[32px] leading-[50px] font-int-regular text-white'>
+            ${symbol}
           </Text>
         </>
       )}
-      {isConnected && !isLoading && (
+      <View className='flex-row mt-5'>
         <Button
-          onPress={() => open()}
-          className='max-h-[52px] mt-3'
-        >
-          Show wallet
-        </Button>
-      )}
-      {!isLoading && !isConnected && (
-        <Button
+          size='small'
           variant='primary'
+          className='flex-1 mr-2'
           onPress={() => open()}
-          className='max-h-[52px] mt-3'
         >
-          Connect your wallet
+          {isConnected ? 'Show wallet' : 'Connect your wallet'}
         </Button>
-      )}
+        <IconButton
+          onPress={toggleHistoryModal}
+          className='w-10 h-10 border border-[#3A2125] rounded-lg'
+        >
+          <ClockIcon />
+        </IconButton>
+      </View>
       {/* <View className='flex-row items-center mt-2.5'>
         <PriceUpIcon />
         <TextPrimary className='text-secondary ml-2'>
           $27.42 • 0.56%
         </TextPrimary>
         <TouchableOpacity className='flex-row items-center bg-dm-primary px-2.5 py-1.5 ml-3 rounded-[20px]'>
-          <Caption className='font-sf-medium mr-1.5'>
+          <Caption className='mr-1.5'>
             24H
           </Caption>
           <ArrowDownIcon
@@ -110,6 +119,10 @@ function WalletBalance() {
           />
         </TouchableOpacity>
       </View> */}
+      <EarningHistoryModal
+        open={historyModal}
+        toggleOpen={toggleHistoryModal}
+      />
     </View>
   );
 }

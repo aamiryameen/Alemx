@@ -1,11 +1,17 @@
 import React from 'react';
-import { Text, TouchableOpacity, TouchableOpacityProps } from 'react-native';
-import ButtonStyles from './ButtonStyles';
+import {
+  Text,
+  TouchableOpacity,
+  TouchableOpacityProps,
+} from 'react-native';
+import { ButtonSizeStyles, ButtonStyles } from './ButtonStyles';
 
 
 type ButtonVariant = keyof typeof ButtonStyles;
+type ButtonSize = keyof typeof ButtonSizeStyles;
 
 interface Props extends TouchableOpacityProps {
+  size?: ButtonSize,
   variant?: ButtonVariant;
   children: React.ReactNode;
 }
@@ -13,13 +19,15 @@ interface Props extends TouchableOpacityProps {
 function Button({
   children,
   className,
+  size = 'medium',
   variant = 'primary',
   ...rest
 }: Props) {
   return (
     <TouchableOpacity
       className={`
-        w-full flex-row justify-center items-center h-[48px] rounded-lg
+        w-full flex-row justify-center items-center rounded-lg
+        ${ButtonSizeStyles[size].touchable}
         ${ButtonStyles[variant].touchable}
         ${rest.disabled && 'bg-[#1F243A]'}
         ${className}
@@ -28,7 +36,8 @@ function Button({
     >
       <Text
         className={`
-          text-lg font-sf-semibold text-center uppercase
+          font-int-semibold text-center uppercase
+          ${ButtonSizeStyles[size].text}
           ${ButtonStyles[variant].text}
           ${rest.disabled && 'text-txt-dm-secondary'}
         `}

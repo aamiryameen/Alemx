@@ -93,7 +93,7 @@ function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
         <SocialLoginContainer authType='login' />
         <View className='flex-row items-center mt-8 mx-10'>
           <View className='flex-1 w-full h-[1px] bg-black' />
-          <TextTertiary className='font-sf-medium text-center mx-3 bottom-0.5'>
+          <TextTertiary className='font-int-medium text-center mx-3 bottom-0.5'>
             or login with email
           </TextTertiary>
           <View className='flex-1 w-full h-[1px] bg-black' />
@@ -134,10 +134,10 @@ function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
             onPress={handleCreatePress}
             className='flex-row items-center justify-center mt-10'
           >
-            <TextSecondary className='text-base font-sf-medium mr-1'>
+            <TextSecondary className='text-base font-int-medium mr-1'>
               Don't have an account?
             </TextSecondary>
-            <TextSecondary className='text-base font-sf-medium text-primary'>
+            <TextSecondary className='text-base font-int-medium text-primary'>
               Create one
             </TextSecondary>
           </TouchableOpacity>

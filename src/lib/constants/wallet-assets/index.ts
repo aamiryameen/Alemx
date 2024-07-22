@@ -19,7 +19,7 @@ export type WalletAssetType = {
 export const WALLET_ASSETS_DATA: WalletAssetType[] = [
   {
     id: '0',
-    name: 'Alemx',
+    name: 'AlemX',
     shortName: 'ALEM',
     value: '3,176.36',
     currency: '$',

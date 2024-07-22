@@ -1,4 +1,4 @@
-const ButtonStyles = {
+export const ButtonStyles = {
   'primary': {
     touchable: 'bg-primary',
     text: 'text-white',
@@ -13,4 +13,13 @@ const ButtonStyles = {
   }
 } as const;
 
-export default ButtonStyles;
+export const ButtonSizeStyles = {
+  small: {
+    touchable: 'h-10',
+    text: 'text-base',
+  },
+  medium: {
+    touchable: 'h-12',
+    text: 'text-lg',
+  },
+} as const;

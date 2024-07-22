@@ -1,17 +1,11 @@
 import React from 'react';
-import {
-  View,
-  StatusBar,
-  ScrollView,
-  TouchableOpacity,
-} from 'react-native';
+import { View, StatusBar, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { COLORS } from 'lib/colors';
 import Avatar from 'components/avatar';
-import useToggle from 'hooks/useToggle';
 import TabButton from 'components/tab-button';
 import Title from 'components/typography/title';
+import PublicProfileFollowButton from './follow';
 import ProfilePosts from 'components/profile-posts';
 import LoadingModal from 'components/modals/loading';
 import ProfileInfoItem from 'components/profile-info-item';
@@ -19,14 +13,11 @@ import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
 import useProfileById from 'services/user/use-profile-by-id';
 import type { RootStackScreenProps } from 'types/navigation';
-import PlusIcon from 'assets/svgs/plus.svg';
-import CheckIcon from 'assets/svgs/check-small.svg';
 
 
 function PublicProfileScreen({ route }: RootStackScreenProps<'PublicProfile'>) {
   const id = route.params.id;
   const { data: user, isLoading } = useProfileById(id);
-  const [isFollowing, toggleIsFollowing] = useToggle(false);
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
@@ -42,18 +33,11 @@ function PublicProfileScreen({ route }: RootStackScreenProps<'PublicProfile'>) {
             source={user?.wallpaper ? { uri: user?.wallpaper} : require('assets/images/profile-banner.png')}
           />
           <View className='bottom-[43px]'>
-            <TouchableOpacity
-              onPress={toggleIsFollowing}
-              className={`
-                absolute top-14 right-2 flex-row items-center justify-center w-28 py-1.5 rounded-lg
-                ${!isFollowing && 'bg-blue-500'}
-              `}
-            >
-              {isFollowing ? <CheckIcon stroke={COLORS.white} /> : <PlusIcon />}
-              <TextPrimary className='ml-1.5'>
-                {isFollowing ? 'Following' : 'Follow'}
-              </TextPrimary>
-            </TouchableOpacity>
+            <PublicProfileFollowButton
+              userId={id}
+              username={user.username}
+              isFollowing={user.is_following}
+            />
             <Avatar
               className='w-[86px] h-[86px] self-center'
               source={{ uri: user?.profile_photo }}
@@ -68,11 +52,11 @@ function PublicProfileScreen({ route }: RootStackScreenProps<'PublicProfile'>) {
             <View className='flex-row items-center justify-center space-x-1'>
               <ProfileInfoItem
                 title='Followers'
-                info='0'
+                info={`${user.followers ?? 0}`}
               />
               <ProfileInfoItem
                 title='Following'
-                info='0'
+                info={`${user.followings ?? 0}`}
               />
               <ProfileInfoItem
                 title='Total earnings'

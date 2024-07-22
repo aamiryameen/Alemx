@@ -48,7 +48,7 @@ function NicknameInput({
           onChangeText={field.onChange}
           maxLength={20}
           className={`
-            h-full w-auto text-base text-txt-dm-primary font-sf-medium mr-4
+            h-full w-auto text-base text-txt-dm-primary font-int-medium mr-4
             ${className}
           `}
           {...rest}

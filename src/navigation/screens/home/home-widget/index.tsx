@@ -24,7 +24,7 @@ function HomeWidget({ className, Icon, title, children, ...rest }: Props) {
       <View className='flex-1 px-3 my-5'>
         <View className='flex-row items-center mb-3'>
           <Icon width={12} height={12} />
-          <TextPrimary className='flex-1 text-sm font-sf-medium ml-2 top-[1px]'>
+          <TextPrimary className='flex-1 text-sm font-int-medium ml-2 top-[1px]'>
             {title}
           </TextPrimary>
           {/* <DotsIcon width={18} height={18} /> */}
