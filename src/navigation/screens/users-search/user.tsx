@@ -31,6 +31,7 @@ function SearchedUser({ user }: Props) {
         <Avatar
           className='w-10 h-10'
           source={{ uri: user.profile_photo! }}
+          circleType='default'
         />
         <TextPrimary className='ml-3'>
           {user.username}
