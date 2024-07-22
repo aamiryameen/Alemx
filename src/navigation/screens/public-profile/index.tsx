@@ -51,7 +51,7 @@ function PublicProfileScreen({ route }: RootStackScreenProps<'PublicProfile'>) {
               circleType='default'
             />
             <Title className='text-2xl text-center mt-5'>
-              {publicUser?.username}dsfsdfsd
+              {publicUser?.username}
             </Title>
             <TextPrimary className='text-center text-light-blue mt-2 mb-5'>
               @{publicUser?.nickname}
