@@ -68,24 +68,26 @@ function WalletBalance() {
 
   return (
     <View className='items-center mt-5 mr-5'>
-      <EarningHistoryModal
-        open={historyModal}
-        toggleOpen={toggleHistoryModal}
-      />
       {isPending && <LoadingModal />}
       {isLoading && (
         <View className='items-center justify-center w-[200px] h-[60px]'>
           <LoadingIndicator />
         </View>
       )}
+      <Text className='text-xl font-int-light text-white mb-2'>
+        Reward coins
+      </Text>
       {balanceData && !isLoading && (
         <>
-          <Text className='text-[52px] leading-[60px] font-int-medium text-txt-dm-primary'>
-            {balance} {symbol}
+          <Text className='text-[56px] leading-[64px] font-int-medium text-white'>
+            {balance}
+          </Text>
+          <Text className='text-[32px] leading-[50px] font-int-regular text-white'>
+            ${symbol}
           </Text>
         </>
       )}
-      <View className='flex-row mt-3'>
+      <View className='flex-row mt-5'>
         <Button
           size='small'
           variant='primary'
@@ -117,6 +119,10 @@ function WalletBalance() {
           />
         </TouchableOpacity>
       </View> */}
+      <EarningHistoryModal
+        open={historyModal}
+        toggleOpen={toggleHistoryModal}
+      />
     </View>
   );
 }

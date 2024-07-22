@@ -4,14 +4,9 @@ import { FlashList } from '@shopify/flash-list';
 import { Source } from 'react-native-fast-image';
 
 import { COLORS } from 'lib/colors';
-import useSoon from 'hooks/useSoon';
-import IconButton from 'components/icon-button';
 import Headline from 'components/typography/headline';
-import AvailableSoon from 'components/available-soon';
 import StyledBlurView from 'components/styled/blur-view';
 import TransactionCard from 'navigation/screens/wallet/transactions/transaction';
-import FilterIcon from 'assets/svgs/filter.svg';
-import SearchIcon from 'assets/svgs/search.svg';
 
 
 export type Transaction = {
@@ -27,35 +22,26 @@ const DATA = [
     id: '0',
     name: 'Bitcon BTC',
     amount: '$55.50',
-    date: '17.01.2024 • 12:32',
+    date: '17.06.2024 • 12:32',
     imageUrl: require('assets/images/bitcoin.png'), 
   },
   {
     id: '1',
-    name: 'Bitcon BTC',
+    name: 'Solana SOL',
     amount: '$20.00',
-    date: '17.01.2024 • 12:32',
-    imageUrl: require('assets/images/bitcoin.png'),
+    date: '12.06.2024 • 12:00',
+    imageUrl: require('assets/images/solana.webp'),
   },
   {
     id: '2',
-    name: 'Bitcon BTC',
+    name: 'Ethereum ETH',
     amount: '$100.80',
-    date: '17.01.2024 • 12:32',
-    imageUrl: require('assets/images/bitcoin.png'),
-  },
-  {
-    id: '3',
-    name: 'Bitcon BTC',
-    amount: '$2.50',
-    date: '17.01.2024 • 12:32',
-    imageUrl: require('assets/images/bitcoin.png'),
+    date: '10.06.2024 • 18:45',
+    imageUrl: require('assets/images/eth.png'),
   },
 ];
 
 function MyTransactions() {
-  const [showSoonMessage, showAlert] = useSoon();
-
   const renderTransaction = useCallback(({ item }: { item: Transaction }) => {
     return <TransactionCard transaction={item} />
   }, []);
@@ -66,19 +52,6 @@ function MyTransactions() {
         <Headline>
           Transactions
         </Headline>
-        <View className='flex-row items-center'>
-          <IconButton className='mr-5' onPress={showAlert}>
-            <FilterIcon />
-          </IconButton>
-          <IconButton onPress={showAlert}>
-            <SearchIcon />
-          </IconButton>
-        </View>
-        <AvailableSoon
-          show={showSoonMessage}
-          positionFrom={{ top: -40 }}
-          positionTo={{ top: 80 }}
-        />
       </View>
       <View className='flex-1 min-w-[2px] min-h-[2px] pr-5'>
         <FlashList

@@ -19,3 +19,11 @@ export function createDateFromBirthdate(date: string) {
 
   return dayjs(birthDate).toDate();
 }
+
+export function getLeftDaysForEarning(created: number) {
+  const now = dayjs();
+  const date = dayjs.unix(created);
+  const differenceInDays = now.diff(date, 'day');
+
+  return 365 - (differenceInDays ?? 0);
+}

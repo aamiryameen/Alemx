@@ -1,4 +1,7 @@
-import { AlemxSymbolType } from 'lib/constants/alemx-symbol';
+import type { EarnedAlem } from 'types/base/EarnedAlem';
+import type { ListResult } from 'types/common/ListResult';
+import type { AlemxSymbolType } from 'lib/constants/alemx-symbol';
+import type { BaseApiResponse } from 'types/common/BaseApiResponse';
 
 export type SaveWalletReqBody = {
   asset_symbol: AlemxSymbolType;
@@ -47,3 +50,5 @@ export type WithdrawReqParams = {
   wallet_address: string;
   amount: number;
 };
+
+export type GetTransactionsResponse = BaseApiResponse<ListResult<EarnedAlem>>;
