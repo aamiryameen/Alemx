@@ -26,7 +26,7 @@ function TransactionCard({ transaction }: Props) {
         <TextPrimary>
           {transaction.name}
         </TextPrimary>
-        <Caption className='text-xs mt-0.5'>
+        <Caption className='mt-0.5'>
           {transaction.date}
         </Caption>
       </View>

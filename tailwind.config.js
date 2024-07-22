@@ -4,9 +4,11 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        'sf-regular' : 'SFRounded-Regular',
-        'sf-medium' : 'SFRounded-Medium',
-        'sf-semibold' : 'SFRounded-Semibold', 
+        'int-light' : 'Inter-Light',
+        'int-regular' : 'Inter-Regular',
+        'int-medium' : 'Inter-Medium',
+        'int-semibold' : 'Inter-Semibold', 
+        'int-bold' : 'Inter-Bold',
       },
       colors: {
         'primary': '#9A2337',
@@ -40,26 +42,6 @@ module.exports = {
         'dm-tertiary': '#23262D',
         'brdr-primary-lm': '#393939',
         'brdr-primary-dm': '#1E2026',
-      },
-      fontSize: {
-        'sm': ['13px', {
-          lineHeight: '18px'
-        }],
-        'base': ['15px', {
-          lineHeight: '20px'
-        }],
-        'lg': ['17px', {
-          lineHeight: '24px'
-        }],
-        'xl': ['19px', {
-          lineHeight: '24px'
-        }],
-        '2xl': ['24px', {
-          lineHeight: '28px'
-        }],
-        '3xl': ['30px', {
-          lineHeight: '30px'
-        }],
       },
     },
   },

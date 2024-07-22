@@ -24,7 +24,7 @@ function TabButton({
       {...rest}
     >
       <Text
-        className={`text-base text-txt-dm-tertiary font-sf-regular ${selected && 'text-white'}`}
+        className={`text-base text-txt-dm-tertiary font-int-regular ${selected && 'text-white'}`}
       >
         {text}
       </Text>

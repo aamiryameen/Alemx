@@ -34,7 +34,7 @@ function VideoProgressBar({
 
   return (
     <View className='flex-row items-center absolute bottom-6 left-7 right-7'>
-      <Text className='text-[11px] leading-[15px] font-sf-medium text-txt-dm-primary'>
+      <Text className='text-[11px] leading-[15px] font-int-medium text-txt-dm-primary'>
         {position}
       </Text>
       <View className='flex-1'>
@@ -52,7 +52,7 @@ function VideoProgressBar({
           thumbTintColor='transparent'
         />
       </View>
-      <Text className='text-[11px] leading-[15px] font-sf-medium text-txt-dm-primary'>
+      <Text className='text-[11px] leading-[15px] font-int-medium text-txt-dm-primary'>
         -{leftDuration}
       </Text>
     </View>

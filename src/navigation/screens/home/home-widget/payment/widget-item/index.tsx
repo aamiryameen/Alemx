@@ -21,10 +21,10 @@ function PaymentWidgetItem({ source, title, amount }: Props) {
           source={source}
         />
         <View className='ml-2'>
-          <Caption className='text-xs text-txt-dm-primary'>
+          <Caption className='text-[10px] text-txt-dm-primary'>
             {title}
           </Caption>
-          <Caption className='text-xs text-txt-dm-primary font-sf-medium'>
+          <Caption className='text-txt-dm-primary mt-[1px]'>
             {amount}
           </Caption>
         </View>

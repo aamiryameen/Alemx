@@ -38,7 +38,7 @@ function HomeStoryCard({ count, id, source }: Props) {
           source={require('assets/images/logo-token.jpeg')}
         />
         <View className='ml-1.5'>
-          <Text className='text-sm leading-4 font-sf-medium text-lm-primary'>
+          <Text className='text-sm leading-4 font-int-medium text-lm-primary'>
             Alemx
           </Text>
         </View>

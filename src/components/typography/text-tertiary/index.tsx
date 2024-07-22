@@ -9,7 +9,7 @@ interface Props extends TextProps {
 function TextTertiary({ children, className, ...rest }: Props) {
   return (
     <Text
-      className={`text-base font-sf-regular text-txt-dm-tertiary ${className}`}
+      className={`text-base font-int-regular text-txt-dm-tertiary ${className}`}
       {...rest}
     >
       {children}

@@ -101,8 +101,9 @@ export type RootStackParamList = {
   MyProfile: NavigatorScreenParams<MyProfileStackParamList>;
   PublicProfile: {
     id: string;
-    refcode: string;
+    refcode?: string;
   };
+  UsersSearch: undefined;
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =

@@ -58,7 +58,7 @@ function ActionSheet({ children, height, title }: Props, ref: ForwardedRef<Botto
           <IconButton onPress={handleCloseSheet} className='absolute left-0 top-2 z-50'>
             <ArrowLeftIcon />
           </IconButton>
-          <Headline className='flex-1 text-center font-sf-semibold'>
+          <Headline className='flex-1 text-center font-int-semibold'>
             {title}
           </Headline>
         </View>

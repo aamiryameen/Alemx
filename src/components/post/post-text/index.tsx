@@ -27,6 +27,7 @@ function PostText({
         animate={false}
         numberOfLines={3}
         onSeeMore={onReadMore}
+        style={{ color: COLORS.white }}
         seeMoreStyle={{ color: COLORS.lightBlue }}
       >
         {text}

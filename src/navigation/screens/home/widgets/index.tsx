@@ -91,7 +91,7 @@ function HomeWidgets() {
             }}
             className='absolute z-50 w-[95%] self-center mt-5 py-4 border border-red rounded-md'
           >
-            <TextPrimary className='font-sf-semibold text-center'>
+            <TextPrimary className='font-int-semibold text-center'>
               Will soon be available for you.
             </TextPrimary>
           </MotiView>

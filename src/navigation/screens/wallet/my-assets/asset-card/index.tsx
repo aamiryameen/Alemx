@@ -1,12 +1,16 @@
 import React from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
 
 import { COLORS } from 'lib/colors';
+import useToggle from 'hooks/useToggle';
 import Caption from 'components/typography/caption';
 import StyledBlurView from 'components/styled/blur-view';
 import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
+import { ALEMX_POINT_SYMBOL } from 'lib/constants/alemx-symbol';
+import useWalletBalance from 'services/wallet/use-wallet-balance';
+import EarningHistoryModal from 'components/modals/earning-history';
 import type { WalletAssetType } from 'lib/constants/wallet-assets';
 
 
@@ -15,8 +19,27 @@ interface Props {
 }
 
 function MyAssetCard({ asset }: Props) {
+  const { data, isLoading } = useWalletBalance({
+    asset_symbol: ALEMX_POINT_SYMBOL,
+  });
+
+  const [historyModal, toggleHistoryModal] = useToggle(false);
+
+  function handleCardPress() {
+    if (asset.id == '0') {
+      toggleHistoryModal()
+    }
+  }
+
+  const balanceData = data?.data?.[0];
+  const balance = balanceData?.funding_balance?.available_balance ?? 0;
+  const symbol = balanceData?.asset_symbol ?? ALEMX_POINT_SYMBOL;
+
   return (
-    <View className='w-[164px] h-[176px] bg-dm-primary px-3 py-4 rounded-[20px] mr-3'>
+    <Pressable
+      onPress={handleCardPress}
+      className='w-[164px] h-[176px] bg-dm-primary px-3 py-4 rounded-[20px] mr-3'
+    >
       <View className='flex-row'>
         <StyledFastImage
           source={asset.imageUrl}
@@ -26,7 +49,7 @@ function MyAssetCard({ asset }: Props) {
           <TextPrimary>
             {asset.name}
           </TextPrimary>
-          <Caption className='text-xs'>
+          <Caption>
             {asset.shortName}
           </Caption>
         </View>
@@ -50,13 +73,18 @@ function MyAssetCard({ asset }: Props) {
           animationEasing={800}
         />
       </View>
+      {(asset.id == '0' && !isLoading ) && (
+        <TextPrimary className='mt-5'>
+          {balance} {symbol}
+        </TextPrimary>
+      )}
       {asset.id == '1' && (
         <>
           <View>
             <TextPrimary>
               {asset.currency}{asset.value}
             </TextPrimary>
-            <Caption className='text-secondary font-sf-medium mt-1'>
+            <Caption className='text-secondary font-int-medium mt-1'>
               {asset.currency}{asset.priceChange.value} • {asset.priceChange.percentage}%
             </Caption>
           </View>
@@ -71,7 +99,11 @@ function MyAssetCard({ asset }: Props) {
           </View>
         </>
       )}
-    </View>
+      <EarningHistoryModal
+        open={historyModal}
+        toggleOpen={toggleHistoryModal}
+      />
+    </Pressable>
   );
 }
 
