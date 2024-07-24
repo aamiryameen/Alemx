@@ -67,11 +67,7 @@ function PublicProfileScreen({ route }: RootStackScreenProps<'PublicProfile'>) {
               />
               <ProfileInfoItem
                 title='Total earnings'
-                info='$0'
-              />
-              <ProfileInfoItem
-                title='Last month'
-                info='$0'
+                info={`${publicUser?.total_earned ?? 0} $ALEM`}
               />
             </View>
             <View className='flex-row items-center justify-center space-x-5 mt-10 mb-7'>
