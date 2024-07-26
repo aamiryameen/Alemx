@@ -22,6 +22,7 @@ import MyProfileStack from 'navigation/stacks/my-profile';
 import FillProfileScreen from 'navigation/screens/fill-profile';
 import UsersSearchScreen from 'navigation/screens/users-search';
 import WatchAndEarnScreen from 'navigation/screens/watch-and-earn';
+import NotificationsScreen from 'navigation/screens/notifications';
 import ProfileFilledScreen from 'navigation/screens/profile-filled';
 import PublicProfileScreen from 'navigation/screens/public-profile';
 import { sendFcmToken } from 'services/notification/send-fcm-token';
@@ -131,6 +132,10 @@ function RootContainer() {
             <Stack.Screen
               name='UsersSearch'
               component={UsersSearchScreen}
+            />
+            <Stack.Screen
+              name='Notifications'
+              component={NotificationsScreen}
             />
           </Stack.Group>
         </>
