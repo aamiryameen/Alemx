@@ -1,8 +1,10 @@
 import dayjs from 'dayjs';
-import az from 'dayjs/locale/az';
+import en from 'dayjs/locale/en';
+import relativeTime from 'dayjs/plugin/relativeTime'
 import utc from 'dayjs/plugin/utc';
 
-dayjs.extend(utc).locale(az);
+dayjs.extend(relativeTime);
+dayjs.extend(utc).locale(en);
 
 export function getFullDate(date: Date) {
   return dayjs(date).format('DD.MM.YYYY');
@@ -26,4 +28,10 @@ export function getLeftDaysForEarning(created: number) {
   const differenceInDays = now.diff(date, 'day');
 
   return 365 - (differenceInDays ?? 0);
+}
+
+export function getNofificationCreatedDate(created: number) {
+  const date = dayjs.unix(created);
+
+  return dayjs(date).fromNow();
 }
