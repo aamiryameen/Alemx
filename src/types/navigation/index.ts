@@ -104,6 +104,7 @@ export type RootStackParamList = {
     refcode?: string;
   };
   UsersSearch: undefined;
+  Notifications: undefined;
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =

@@ -5,4 +5,5 @@ export const QUERY_KEYS = {
   transactions: 'transactions',
   myFollowers: 'my-followers',
   searchUsers: 'search-users',
+  notifications: 'notifications',
 };

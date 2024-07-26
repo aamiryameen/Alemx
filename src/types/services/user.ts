@@ -66,3 +66,12 @@ export type SearchUsersResponse = BaseApiResponse<{
   users: SearchedUserType[];
   last_key: string;
 }>;
+
+export type UserPublicProfile = User & {
+  total_earned: number;
+};
+
+export type GetPublicProfileResponse = {
+  data: UserPublicProfile;
+  success: boolean;
+};
