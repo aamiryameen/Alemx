@@ -2,11 +2,16 @@ import { create } from 'zustand';
 import type { User } from 'types/base/User';
 
 
-type UserStore = {
+type UserState = {
   user: User | null;
   loggedIn: boolean;
-  setUser: (user: User | null) => void;
 };
+
+type UserActions = {
+  setUser: (user: User | null) => void;
+}
+
+type UserStore = UserState & UserActions;
 
 const useUser = create<UserStore>()((set) => ({
   user: null,

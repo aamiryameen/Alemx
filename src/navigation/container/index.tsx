@@ -35,12 +35,12 @@ function RootContainer() {
   const user = useUser(state => state.user);
   const loggedIn = useUser(state => state.loggedIn);
 
-  const profileFilled = useMemo(
+  const userStatusActive = useMemo(
     () => user?.account_status === ACCOUNT_STATUS_DATA.active, [user]
   );
 
   const initialRouteName = useMemo(
-    () => user ? (profileFilled ? 'BottomTabs' : 'FillProfile') : 'AuthStack', []
+    () => user ? (userStatusActive ? 'BottomTabs' : 'FillProfile') : 'AuthStack', []
   );
 
   const [savedFcmToken, setFcmToken] = useMMKVString(StorageConfig.fcmToken);
@@ -96,58 +96,46 @@ function RootContainer() {
           />
         </>
       )}
-      {user && (
+      {(user && !userStatusActive) && (
+        <Stack.Screen
+          name='FillProfile'
+          component={FillProfileScreen}
+        />
+      )}
+      {user && userStatusActive && (
         <>
-          {!profileFilled && (
-            <>
-              <Stack.Screen
-                name='FillProfile'
-                component={FillProfileScreen}
-              />
-            </>
-          )}
-          {profileFilled && (
-            <>
-              <Stack.Screen
-                name='BottomTabs'
-                component={BottomTabs}
-              />
-              <Stack.Screen
-                name='MyProfile'
-                component={MyProfileStack}
-              />
-              <Stack.Screen
-                name='PublicProfile'
-                component={PublicProfileScreen}
-              />
-              <Stack.Group
-                screenOptions={{
-                  headerShown: false,
-                }}
-              >
-                <Stack.Screen
-                  name='WatchAndEarn'
-                  component={WatchAndEarnScreen}
-                />
-                <Stack.Screen
-                  name='AddPost'
-                  component={AddPostScreen}
-                />
-                <Stack.Screen
-                  name='Stories'
-                  component={StoriesScreen}
-                />
-                <Stack.Screen
-                  name='UsersSearch'
-                  component={UsersSearchScreen}
-                />
-                <Stack.Screen
-                  name='Notifications'
-                  component={NotificationsScreen}
-                />
-              </Stack.Group>
-            </>
-          )}
+          <Stack.Screen
+            name='BottomTabs'
+            component={BottomTabs}
+          />
+          <Stack.Screen
+            name='MyProfile'
+            component={MyProfileStack}
+          />
+          <Stack.Screen
+            name='PublicProfile'
+            component={PublicProfileScreen}
+          />
+          <Stack.Screen
+            name='WatchAndEarn'
+            component={WatchAndEarnScreen}
+          />
+          <Stack.Screen
+            name='AddPost'
+            component={AddPostScreen}
+          />
+          <Stack.Screen
+            name='Stories'
+            component={StoriesScreen}
+          />
+          <Stack.Screen
+            name='UsersSearch'
+            component={UsersSearchScreen}
+          />
+          <Stack.Screen
+            name='Notifications'
+            component={NotificationsScreen}
+          />
         </>
       )}
     </Stack.Navigator>
