@@ -1,4 +1,4 @@
 export const StorageConfig = {
-  balanceSaved: 'balance_saved',
-  fcmToken: 'fcm_token',
+  balanceSaved: 'balance-saved',
+  fcmToken: 'fcm-token',
 } as const;

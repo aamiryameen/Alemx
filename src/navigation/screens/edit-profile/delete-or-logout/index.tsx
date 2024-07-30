@@ -14,6 +14,7 @@ import LoadingModal from 'components/modals/loading';
 import { deleteAccount, logout } from 'services/user';
 import { clearUserCredentials } from 'lib/utils/user';
 import TextPrimary from 'components/typography/text-primary';
+import { clearGoogleCredentials } from 'lib/utils/google-auth';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 
 
@@ -42,8 +43,9 @@ function DeleteOrLogout() {
 
     try {
       await actionFunc();
+      await clearGoogleCredentials();
+
       clearUserCredentials();
-  
       toggleLoggingOut();
 
       setUser(null);

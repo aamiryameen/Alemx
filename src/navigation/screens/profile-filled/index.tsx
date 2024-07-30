@@ -12,8 +12,11 @@ import type { RootStackScreenProps } from 'types/navigation';
 function ProfileFilledScreen({ navigation }: RootStackScreenProps<'ProfileFilled'>) {
   function handleButtonPress() {
     navigation.navigate('BottomTabs', {
-      screen: 'HomeStack'
-    })
+      screen: 'HomeStack',
+      params: {
+        screen: 'Home',
+      },
+    });
   }
 
   return (
@@ -23,13 +26,13 @@ function ProfileFilledScreen({ navigation }: RootStackScreenProps<'ProfileFilled
         backgroundColor='transparent'
       />
       <View className='flex-1 relative'>
-        <View className='flex-1 items-center justify-center mx-16 z-50'>
+        <View className='flex-1 items-center justify-center mx-10 z-50'>
           <StyledFastImage
             source={require('assets/images/logo.png')}
             className='w-[103px] h-[28px]'
             resizeMode={FastImage.resizeMode.contain}
           />
-          <Title className='mt-8'>
+          <Title className='mt-8 text-center'>
             You're all set now!
           </Title>
           <Button

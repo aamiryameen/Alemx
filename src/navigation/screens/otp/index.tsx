@@ -3,6 +3,7 @@ import { Keyboard, View } from 'react-native';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import type { CompositeScreenProps } from '@react-navigation/native';
 
 import Button from 'components/button';
 import { verify } from 'services/user';
@@ -16,16 +17,23 @@ import KeyboardAvoid from 'components/keyboard-avoid';
 import TextLink from 'components/typography/text-link';
 import StyledFastImage from 'components/styled/fast-image';
 import TextSecondary from 'components/typography/text-secondary';
-import type { AuthStackScreenProps } from 'types/navigation';
+import type {
+  AuthStackScreenProps,
+  RootStackScreenProps,
+} from 'types/navigation';
 import type { OTPCode, OTPFormData } from 'types/form/otp';
 
+
+type OTPScreenProps = CompositeScreenProps<
+  AuthStackScreenProps<'OTP'>,
+  RootStackScreenProps<'AuthStack'>
+>;
 
 const otpCodeLength = 4;
 const codeDefaultValue = { code: '' };
 const codeArrayDefaultValues = Array(otpCodeLength).fill(codeDefaultValue) as OTPCode[];
 
-
-function OTPScreen({ navigation, route }: AuthStackScreenProps<'OTP'>) {
+function OTPScreen({ navigation, route }: OTPScreenProps) {
   const email = route.params.email;
   const user_id = route.params.user_id;
 
