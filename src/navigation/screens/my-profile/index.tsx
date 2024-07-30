@@ -63,11 +63,7 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
             />
             <ProfileInfoItem
               title='Total earnings'
-              info='$0'
-            />
-            <ProfileInfoItem
-              title='Last month'
-              info='$0'
+              info={`${user?.total_earned ?? 0} $ALEM`}
             />
           </View>
           <View className='flex-row items-center justify-center space-x-5 mt-10 mb-7'>
