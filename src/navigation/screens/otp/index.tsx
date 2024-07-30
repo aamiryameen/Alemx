@@ -17,13 +17,14 @@ import { setUserCredentials } from 'lib/utils/user';
 import { otpCodeSchema } from 'lib/validations/otp';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
+import { codeArrayDefaultValues } from 'lib/utils/otp';
 import StyledFastImage from 'components/styled/fast-image';
 import TextSecondary from 'components/typography/text-secondary';
 import type {
   AuthStackScreenProps,
   RootStackScreenProps,
 } from 'types/navigation';
-import type { OTPCode, OTPFormData } from 'types/form/otp';
+import type { OTPFormData } from 'types/form/otp';
 
 
 type OTPScreenProps = CompositeScreenProps<
@@ -31,13 +32,9 @@ type OTPScreenProps = CompositeScreenProps<
   RootStackScreenProps<'AuthStack'>
 >;
 
-const otpCodeLength = 4;
-const codeDefaultValue = { code: '' };
-const codeArrayDefaultValues = Array(otpCodeLength).fill(codeDefaultValue) as OTPCode[];
-
 function OTPScreen({ navigation, route }: OTPScreenProps) {
-  const email = route.params.email;
-  const user_id = route.params.user_id;
+  const email = route?.params?.email;
+  const user_id = route?.params?.user_id;
   const setUser = useUser(state => state.setUser);
 
   const {
