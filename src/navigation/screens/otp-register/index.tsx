@@ -32,7 +32,7 @@ type OTPScreenProps = CompositeScreenProps<
   RootStackScreenProps<'AuthStack'>
 >;
 
-function OTPScreen({ navigation, route }: OTPScreenProps) {
+function RegisterOTPScreen({ navigation, route }: OTPScreenProps) {
   const email = route?.params?.email;
   const user_id = route?.params?.user_id;
   const setUser = useUser(state => state.setUser);
@@ -164,4 +164,4 @@ function OTPScreen({ navigation, route }: OTPScreenProps) {
   );
 }
 
-export default OTPScreen;
+export default RegisterOTPScreen;
