@@ -1,3 +1,5 @@
+import type { AccountStatus } from 'types/base/AccountStatus';
+
 export type User = {
   id: string; 
   nickname: string;
@@ -14,4 +16,6 @@ export type User = {
   followers: number;
   followings: number;
   is_following: boolean;
+  total_earned: number;
+  account_status: AccountStatus;
 };

@@ -3,31 +3,39 @@ import { Keyboard, View } from 'react-native';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import type { CompositeScreenProps } from '@react-navigation/native';
 
+import useUser from 'store/user';
 import Button from 'components/button';
-import { verify } from 'services/user';
+import { sendOTP } from 'services/otp';
+import OTPResend from 'components/otp-resend';
 import Title from 'components/typography/title';
 import OTPInput from 'components/form/otp-input';
 import { showErrorToast } from 'lib/utils/toast';
+import { getProfile, verify } from 'services/user';
 import { setUserCredentials } from 'lib/utils/user';
 import { otpCodeSchema } from 'lib/validations/otp';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
-import TextLink from 'components/typography/text-link';
+import { codeArrayDefaultValues } from 'lib/utils/otp';
 import StyledFastImage from 'components/styled/fast-image';
 import TextSecondary from 'components/typography/text-secondary';
-import type { AuthStackScreenProps } from 'types/navigation';
-import type { OTPCode, OTPFormData } from 'types/form/otp';
+import type {
+  AuthStackScreenProps,
+  RootStackScreenProps,
+} from 'types/navigation';
+import type { OTPFormData } from 'types/form/otp';
 
 
-const otpCodeLength = 4;
-const codeDefaultValue = { code: '' };
-const codeArrayDefaultValues = Array(otpCodeLength).fill(codeDefaultValue) as OTPCode[];
+type OTPScreenProps = CompositeScreenProps<
+  AuthStackScreenProps<'OTP'>,
+  RootStackScreenProps<'AuthStack'>
+>;
 
-
-function OTPScreen({ navigation, route }: AuthStackScreenProps<'OTP'>) {
-  const email = route.params.email;
-  const user_id = route.params.user_id;
+function RegisterOTPScreen({ navigation, route }: OTPScreenProps) {
+  const email = route?.params?.email;
+  const user_id = route?.params?.user_id;
+  const setUser = useUser(state => state.setUser);
 
   const {
     watch,
@@ -66,15 +74,40 @@ function OTPScreen({ navigation, route }: AuthStackScreenProps<'OTP'>) {
         email_otp_code: code,
       });
 
-      setUserCredentials({
-        access_token: data.access_token,
-        refresh_token: data.refresh_token,
-      });
+      if (data.access_token && data.refresh_token) {
+        setUserCredentials({
+          access_token: data.access_token,
+          refresh_token: data.refresh_token,
+        });
 
-      navigation.navigate('FillProfile');
+        const userResponse = await getProfile();
+
+        if (userResponse.success && userResponse.data) {
+          setUser(userResponse.data);
+        }
+        
+        navigation.navigate('FillProfile');
+      } else {
+        showErrorToast('We can not sign in you now, check later please');
+      }
     } catch (error) {
       // @ts-ignore
-      const errorMessage = error.response.data;
+      const errorMessage = error?.response?.data?.error;
+
+      showErrorToast(errorMessage);
+    }
+  }
+
+  async function handleResendOTP() {
+    try {
+      await sendOTP({
+        user_id,
+        identity: email,
+        purpose: 'VERIFY_IDENTITY',
+      });
+    } catch (error) {
+      // @ts-ignore
+      const errorMessage = error?.response?.data?.error;
 
       showErrorToast(errorMessage);
     }
@@ -114,24 +147,21 @@ function OTPScreen({ navigation, route }: AuthStackScreenProps<'OTP'>) {
         </View>
         <View className='flex-1'>
           <Button
-            disabled={hasEmptyCodeField}
-            className='mt-3 w-[300px] self-center'
             onPress={handleConfirm}
+            className='mt-3 w-[300px] self-center'
+            disabled={hasEmptyCodeField || isSubmitting}
           >
             Confirm
           </Button>
         </View>
+        <OTPResend
+          disabled={isSubmitting}
+          handleResend={handleResendOTP}
+          className='pb-10 pt-4 items-center'
+        />
       </KeyboardAvoid>
-      <View className='flex-grow-1 pb-10 pt-2 items-center'>
-        <TextSecondary>
-          Do you have a problem ?
-        </TextSecondary>
-        <TextLink>
-          Send us a message
-        </TextLink>
-      </View>
     </SafeAreaView>
   );
 }
 
-export default OTPScreen;
+export default RegisterOTPScreen;

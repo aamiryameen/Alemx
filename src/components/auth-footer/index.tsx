@@ -7,7 +7,7 @@ import TextSecondary from 'components/typography/text-secondary';
 
 function AuthFooter() {
   return (
-    <View className='flex-row items-center justify-center mt-8'>
+    <View className='flex-row items-center justify-center mt-8 mb-2'>
       <TextSecondary className='text-xs'>
         By proceeding you agree with our
       </TextSecondary>

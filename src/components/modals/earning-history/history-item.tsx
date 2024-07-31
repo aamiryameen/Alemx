@@ -23,7 +23,7 @@ function EarnedHistoryItem({ item }: Props) {
         </Text>
       </View>
       <Text className='flex-1 text-xs font-int-regular text-white ml-4'>
-        {TRANSACTION_TYPE_DATA[item.tx_type].text}
+        {TRANSACTION_TYPE_DATA?.[item.tx_type]?.text ?? item.tx_type}
       </Text>
       <ClockIcon />
       <View className='flex-row items-center space-x-1 ml-4'>

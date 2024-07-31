@@ -1,10 +1,10 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import OTPScreen from 'navigation/screens/otp';
 import LoginScreen from 'navigation/screens/login';
 import SignUpScreen from 'navigation/screens/sign-up';
 import WelcomeScreen from 'navigation/screens/welcome';
+import OTPRegisterScreen from 'navigation/screens/otp-register';
 import ResetPasswordScreen from 'navigation/screens/reset-password';
 import OTPResetPasswordScreen from 'navigation/screens/otp-reset-password';
 import CheckResetPasswordScreen from 'navigation/screens/check-reset-password';
@@ -35,7 +35,7 @@ function AuthStack() {
       />
       <Stack.Screen
         name='OTP'
-        component={OTPScreen}
+        component={OTPRegisterScreen}
       />
       <Stack.Screen
         name='CheckResetPassword'

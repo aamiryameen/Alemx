@@ -16,7 +16,7 @@ interface Props {
 function TransactionCard({ transaction }: Props) {
   return (
     <View
-      className='h-[68px] flex-row items-center bg-dm-primary px-3 mb-5 rounded-[20px]'
+      className='h-[68px] flex-row items-center bg-secondary-bg px-3 mb-5 rounded-[20px]'
     >
       <StyledFastImage
         source={transaction.imageUrl}

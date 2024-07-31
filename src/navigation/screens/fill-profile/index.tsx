@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { Picker } from '@react-native-picker/picker';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Asset, launchImageLibrary } from 'react-native-image-picker';
@@ -32,14 +32,13 @@ import type { FillProfileFormData } from 'types/form/fill-profile';
 
 const maxDate = new Date();
 
-function FillProfileScreen({ navigation, route }: RootStackScreenProps<'FillProfile'>) {
+function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
   const profileData = route.params?.profileData;
   const setUser = useUser(state => state.setUser);
   const [dateOpen, toggleDateOpen] = useToggle(false);
   const [file, setFile] = useState<Asset | undefined>(undefined);
 
   const {
-    watch,
     control,
     setValue,
     handleSubmit,
@@ -50,14 +49,10 @@ function FillProfileScreen({ navigation, route }: RootStackScreenProps<'FillProf
       gender: GENDER_DATA[0]?.id,
       nickname: profileData?.nickname ?? '',
       username: profileData?.username ?? '',
-      // birthdate: profileData?.birthdate ?? '',
     }
   });
 
-  const dateOfBirth = watch('birthdate');
-  const gender = watch('gender');
-
-  const formData = watch();
+  const formData = useWatch({ control });
   const isValid = fillProfileSchema.safeParse(formData).success;
   
   const handleImagePickerPress = useCallback(async () => {
@@ -103,7 +98,7 @@ function FillProfileScreen({ navigation, route }: RootStackScreenProps<'FillProf
   }, []);
 
   async function handleContinue(data: FillProfileFormData) {
-    const formData = new FormData();
+    const requestFormData = new FormData();
 
     if (file) {
       const fileWithName = {
@@ -111,7 +106,7 @@ function FillProfileScreen({ navigation, route }: RootStackScreenProps<'FillProf
         name: file.fileName,
       };
 
-      formData.append('profile_photo', fileWithName);
+      requestFormData.append('profile_photo', fileWithName);
     }
 
     const requestData = {
@@ -121,10 +116,10 @@ function FillProfileScreen({ navigation, route }: RootStackScreenProps<'FillProf
       birthdate: getDateForBirthdate(data.birthdate),
     };
 
-    formData.append('data', JSON.stringify(requestData));
+    requestFormData.append('data', JSON.stringify(requestData));
 
     try {
-      const res = await fillProfile(formData);
+      const res = await fillProfile(requestFormData);
 
       if (res.user) {
         setUser(res.user);
@@ -134,10 +129,11 @@ function FillProfileScreen({ navigation, route }: RootStackScreenProps<'FillProf
         return;
       }
 
-      navigation.navigate('ProfileFilled');
+    } catch (error) {
+      // @ts-ignore
+      const errorMessage = error?.response?.data?.error;
 
-    } catch {
-      showErrorToast();
+      showErrorToast(errorMessage);
     }
   }
 
@@ -175,7 +171,7 @@ function FillProfileScreen({ navigation, route }: RootStackScreenProps<'FillProf
           <View className='flex-row space-x-2 mb-3'>
             <View className='flex-1 border border-black rounded-2xl'>
               <PickerInput
-                selectedValue={gender}
+                selectedValue={formData?.gender}
                 onValueChange={handleGenderValueChange}
                 className='flex-1'
               >
@@ -193,8 +189,8 @@ function FillProfileScreen({ navigation, route }: RootStackScreenProps<'FillProf
             <View className='flex-1'>
               <DateInput
                 open={dateOpen}
-                date={dateOfBirth ?? maxDate}
-                selectedDate={dateOfBirth}
+                date={formData?.birthdate ?? maxDate}
+                selectedDate={formData?.birthdate}
                 maximumDate={maxDate}
                 onCancel={toggleDateOpen}
                 onConfirm={handleDateConfirm}

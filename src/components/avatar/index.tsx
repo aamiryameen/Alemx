@@ -1,7 +1,9 @@
-import StyledFastImage from 'components/styled/fast-image';
 import React from 'react';
 import { View, ViewProps } from 'react-native';
 import FastImage, { Source } from 'react-native-fast-image';
+
+import useToggle from 'hooks/useToggle';
+import StyledFastImage from 'components/styled/fast-image';
 
 const defaultAvatarSource = require('assets/images/avatard.webp');
 
@@ -21,6 +23,11 @@ function Avatar({
   circleType,
   ...rest
 }: Props) {
+  const [imageError, toggleImageError] = useToggle(false);
+
+  const isSourceString = typeof source === 'string';
+  const hasImageSource = isSourceString ? !!source : !!source?.uri;  
+
   return (
     <View
       className={`
@@ -32,9 +39,10 @@ function Avatar({
     >
       <StyledFastImage
         className='w-full h-full'
+        onError={toggleImageError}
         defaultSource={defaultAvatarSource}
         resizeMode={FastImage.resizeMode.cover}
-        source={source ?? defaultAvatarSource}
+        source={(imageError || !hasImageSource) ? defaultAvatarSource : source}
       />
       {children}
     </View>

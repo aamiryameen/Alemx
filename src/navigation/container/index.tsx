@@ -23,7 +23,7 @@ import FillProfileScreen from 'navigation/screens/fill-profile';
 import UsersSearchScreen from 'navigation/screens/users-search';
 import WatchAndEarnScreen from 'navigation/screens/watch-and-earn';
 import NotificationsScreen from 'navigation/screens/notifications';
-import ProfileFilledScreen from 'navigation/screens/profile-filled';
+import { ACCOUNT_STATUS_DATA } from 'lib/constants/account-status';
 import PublicProfileScreen from 'navigation/screens/public-profile';
 import { sendFcmToken } from 'services/notification/send-fcm-token';
 import type { RootStackParamList } from 'types/navigation';
@@ -34,7 +34,14 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 function RootContainer() {
   const user = useUser(state => state.user);
   const loggedIn = useUser(state => state.loggedIn);
-  const initialRouteName = useMemo(() => user ?  'BottomTabs' : 'AuthStack', []);
+
+  const userStatusActive = useMemo(
+    () => user?.account_status === ACCOUNT_STATUS_DATA.active, [user]
+  );
+
+  const initialRouteName = useMemo(
+    () => user ? (userStatusActive ? 'BottomTabs' : 'FillProfile') : 'AuthStack', []
+  );
 
   const [savedFcmToken, setFcmToken] = useMMKVString(StorageConfig.fcmToken);
   const [hasNotificationPermission, setHasNotificationPermission] = useState(false);
@@ -52,7 +59,6 @@ function RootContainer() {
           const fcmToken = await getFCMToken();
 
           if (fcmToken && fcmToken !== savedFcmToken) {
-        
             await sendFcmToken(fcmToken);
 
             setFcmToken(fcmToken);
@@ -90,19 +96,17 @@ function RootContainer() {
           />
         </>
       )}
-      <Stack.Screen
-        name='FillProfile'
-        component={FillProfileScreen}
-      />
-      {user && (
+      {(user && !userStatusActive) && (
+        <Stack.Screen
+          name='FillProfile'
+          component={FillProfileScreen}
+        />
+      )}
+      {user && userStatusActive && (
         <>
           <Stack.Screen
             name='BottomTabs'
             component={BottomTabs}
-          />
-          <Stack.Screen
-            name='ProfileFilled'
-            component={ProfileFilledScreen}
           />
           <Stack.Screen
             name='MyProfile'
@@ -112,32 +116,26 @@ function RootContainer() {
             name='PublicProfile'
             component={PublicProfileScreen}
           />
-          <Stack.Group
-            screenOptions={{
-              headerShown: false,
-            }}
-          >
-            <Stack.Screen
-              name='WatchAndEarn'
-              component={WatchAndEarnScreen}
-            />
-            <Stack.Screen
-              name='AddPost'
-              component={AddPostScreen}
-            />
-            <Stack.Screen
-              name='Stories'
-              component={StoriesScreen}
-            />
-            <Stack.Screen
-              name='UsersSearch'
-              component={UsersSearchScreen}
-            />
-            <Stack.Screen
-              name='Notifications'
-              component={NotificationsScreen}
-            />
-          </Stack.Group>
+          <Stack.Screen
+            name='WatchAndEarn'
+            component={WatchAndEarnScreen}
+          />
+          <Stack.Screen
+            name='AddPost'
+            component={AddPostScreen}
+          />
+          <Stack.Screen
+            name='Stories'
+            component={StoriesScreen}
+          />
+          <Stack.Screen
+            name='UsersSearch'
+            component={UsersSearchScreen}
+          />
+          <Stack.Screen
+            name='Notifications'
+            component={NotificationsScreen}
+          />
         </>
       )}
     </Stack.Navigator>

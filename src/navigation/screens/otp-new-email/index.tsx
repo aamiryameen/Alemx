@@ -14,16 +14,12 @@ import { showErrorToast } from 'lib/utils/toast';
 import { otpCodeSchema } from 'lib/validations/otp';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
+import { codeArrayDefaultValues } from 'lib/utils/otp';
 import StyledFastImage from 'components/styled/fast-image';
 import TextSecondary from 'components/typography/text-secondary';
 import type { User } from 'types/base/User';
-import type { OTPCode, OTPFormData } from 'types/form/otp';
+import type { OTPFormData } from 'types/form/otp';
 import type { ChangeEmailStackScreenProps } from 'types/navigation';
-
-
-const otpCodeLength = 4;
-const codeDefaultValue = { code: '' };
-const codeArrayDefaultValues = Array(otpCodeLength).fill(codeDefaultValue) as OTPCode[];
 
 
 function OTPNewEmailScreen({ navigation, route }: ChangeEmailStackScreenProps<'NewEmailOTP'>) {

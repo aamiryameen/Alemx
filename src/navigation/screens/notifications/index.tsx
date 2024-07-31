@@ -9,6 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import NotificationsList from './list';
 import useToggle from 'hooks/useToggle';
+import Checkbox from 'components/checkbox';
 import IconButton from 'components/icon-button';
 import FadedView from 'components/moti/faded-view';
 import ScreenHeader from 'components/screen-header';
@@ -23,6 +24,7 @@ import NoNotificationIcon from 'assets/svgs/no-notification.svg';
 function NotificationsScreen() {
   const { data, error, isLoading } = useNotifications();
 
+  const [allSelected, toggleAllSelected] = useToggle(false);
   const [headerMenuOpen, toggleHeaderMenuOpen] = useToggle(false);
   const [selectedNotifications, setSelectedNotifications] = useState<string[]>([]);
 
@@ -35,12 +37,6 @@ function NotificationsScreen() {
   
     return notifications.length > 0;
   }, [notifications]);
-
-  const hasUnreadNofications = useMemo(() => {
-    if (!notifications) return false;
-
-    return notifications.filter(item => !item.read).length > 0;
-  }, []);
 
   const handleSelectedNotifications = useCallback((selectedId: string) => {
     setSelectedNotifications(previousNotifications => {
@@ -61,6 +57,22 @@ function NotificationsScreen() {
     }
   }
 
+  function handleCheckAll() {
+    if (allSelected) {
+      handleClearSelectedNotifications();
+      toggleAllSelected();
+
+      return;
+    }
+
+    const notificationIds = notifications?.map(not => not.id);
+
+    if (notificationIds && notificationIds.length > 0) {
+      setSelectedNotifications(notificationIds);
+      toggleAllSelected();
+    }
+  }
+
   return (
     <TouchableWithoutFeedback onPress={handlePressOutside}>
       <SafeAreaView className='flex-1 relative' edges={['bottom']}>
@@ -68,20 +80,29 @@ function NotificationsScreen() {
         <ScreenHeader
           title='Notifications'
           rightElement={
-            <IconButton onPress={toggleHeaderMenuOpen}>
-              <DotsIcon />
-            </IconButton>
+            <View className='flex-row items-center'>
+              <IconButton onPress={toggleHeaderMenuOpen}>
+                <DotsIcon />
+              </IconButton>
+              {!isLoading && notifications && notifications.length > 0 && (
+                <Checkbox
+                  onPress={handleCheckAll}
+                  disabled={!hasNotifications}
+                  checked={allSelected}
+                  className='ml-2' 
+                />
+              )}
+            </View>
           }
         />
-         <AnimatePresence exitBeforeEnter>
+        <AnimatePresence exitBeforeEnter>
           {headerMenuOpen && (
             <FadedView
-              className='absolute top-5 right-12 z-50'
+              className='absolute top-5 right-16 z-50'
               transition={{ duration: 300 }}
             >
               <NotificationsHeaderMenu
                 hasNotifications={hasNotifications}
-                hasUnreadNotifications={hasUnreadNofications}
                 selectedNotifications={selectedNotifications}
                 toggleHeaderMenuOpen={toggleHeaderMenuOpen}
                 handleClearSelectedNotifications={handleClearSelectedNotifications}
@@ -90,23 +111,25 @@ function NotificationsScreen() {
           )}
         </AnimatePresence>
         <View className='flex-1'>
-        {!isLoading && notifications?.length === 0 && (
-          <View className='flex-1 items-center justify-center'>
-            <FadedView className='items-center justify-center'>
-              <NoNotificationIcon />
-              <Caption className='text-sm font-int-regular mt-3'>
-                You have no notifications
-              </Caption>
-            </FadedView>
-          </View>
-        )}
-        {!isLoading && notifications && (
-          <NotificationsList
-            notifications={notifications}
-            selectedNotifications={selectedNotifications}
-            handleSelectedNotifications={handleSelectedNotifications}
-          />
-        )}
+          {!isLoading && notifications?.length === 0 && (
+            <View className='flex-1 items-center justify-center'>
+              <FadedView className='items-center justify-center'>
+                <NoNotificationIcon />
+                <Caption className='text-sm font-int-regular mt-3'>
+                  You have no notifications
+                </Caption>
+              </FadedView>
+            </View>
+          )}
+          {!isLoading && notifications && notifications.length > 0 && (
+            <>
+              <NotificationsList
+                notifications={notifications}
+                selectedNotifications={selectedNotifications}
+                handleSelectedNotifications={handleSelectedNotifications}
+              />
+            </>
+          )}
         </View>
       </SafeAreaView>
     </TouchableWithoutFeedback>
