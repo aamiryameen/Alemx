@@ -101,7 +101,7 @@ function WithdrawButton() {
       {isPending && <LoadingModal />}
       <TouchableOpacity
         onPress={handleWithdrawBtnPress}
-        className='w-20 h-20 items-center justify-center bg-dm-primary rounded-2xl mr-3'
+        className='w-20 h-20 items-center justify-center bg-secondary-bg rounded-2xl mr-3'
       >
         <WithdrawIcon />
         <Caption className='text-txt-dm-primary mt-2'>

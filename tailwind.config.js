@@ -12,7 +12,8 @@ module.exports = {
       },
       colors: {
         'primary': '#9A2337',
-        'primary-bg': '#15161A',
+        'primary-bg': '#1B1B2A',
+        'secondary-bg': '#20233B',
         'secondary': '#01C087',
         'black': '#212226',
         'light-blue': '#68A4FF',
@@ -37,7 +38,7 @@ module.exports = {
         'gray-20': '#292A2C',
         'lm-primary': '#FFFFFF',
         'lm-secondary': 'F5F5F5',
-        'dm-primary': '#181A1F',
+        'dm-primary': '#20233A',
         'dm-secondary': '#15161A',
         'dm-tertiary': '#23262D',
         'brdr-primary-lm': '#393939',

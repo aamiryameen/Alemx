@@ -1,6 +1,7 @@
 export const COLORS = {
   primary: '#9A2337',
-  primaryBg: '#15161A',
+  primaryBg: '#191B2B',
+  secondaryBg: '#20233B',
   secondary: '#01C087',
   black: '#212226',
   white: '#FFFFFF',
@@ -25,7 +26,7 @@ export const COLORS = {
   gray20: '#292A2C',
   lmPrimary: '#FFFFFF',
   lmSecondary: '#F5F5F5',
-  dmPrimary: '#181A1F',
+  dmPrimary: '#20233A',
   dmSecondary: '#15161A',
   dmTertiary: '#23262D',
   brdrPrimaryLm: '#393939',

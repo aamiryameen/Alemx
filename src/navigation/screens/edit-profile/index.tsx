@@ -249,7 +249,7 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
           />
           <TouchableOpacity
             onPress={() => handleImagePickerPress('wallpaper')}
-            className='flex-row items-center bg-dm-primary absolute py-2 px-4 rounded-md'
+            className='flex-row items-center bg-secondary-bg absolute py-2 px-4 rounded-md'
           >
             <GalleryIcon />
             <Caption className='ml-2'>

@@ -37,7 +37,7 @@ function WelcomeScreen({ navigation }: AuthStackScreenProps<'Welcome'>) {
             className='w-full h-full absolute'
           />
         </View>
-        <View className='rounded-2xl px-6 py-8 bg-dm-primary mx-5 bottom-5 shadow shadow-slate-700'>
+        <View className='rounded-2xl px-6 py-8 mx-5 bottom-5 bg-secondary-bg'>
           <TextPrimary className='text-lg text-center mb-5 mx-2'>
             Welcome to all-in-one fintech and social media platform
           </TextPrimary>
