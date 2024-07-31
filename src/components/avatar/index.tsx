@@ -25,6 +25,9 @@ function Avatar({
 }: Props) {
   const [imageError, toggleImageError] = useToggle(false);
 
+  const isSourceString = typeof source === 'string';
+  const hasImageSource = isSourceString ? !!source : !!source?.uri;  
+
   return (
     <View
       className={`
@@ -39,7 +42,7 @@ function Avatar({
         onError={toggleImageError}
         defaultSource={defaultAvatarSource}
         resizeMode={FastImage.resizeMode.cover}
-        source={imageError ? defaultAvatarSource : (source ?? defaultAvatarSource)}
+        source={(imageError || !hasImageSource) ? defaultAvatarSource : source}
       />
       {children}
     </View>
