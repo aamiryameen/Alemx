@@ -36,7 +36,7 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
         />
         <IconButton
           onPress={handleEditPress}
-          className='w-10 h-10 absolute top-[230px] right-4 bg-dm-primary rounded-full'
+          className='w-10 h-10 absolute top-[230px] right-4 bg-secondary-bg rounded-full'
         >
           <EditIcon />
         </IconButton>
@@ -63,11 +63,7 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
             />
             <ProfileInfoItem
               title='Total earnings'
-              info='$0'
-            />
-            <ProfileInfoItem
-              title='Last month'
-              info='$0'
+              info={`${user?.total_earned ?? 0} $ALEM`}
             />
           </View>
           <View className='flex-row items-center justify-center space-x-5 mt-10 mb-7'>

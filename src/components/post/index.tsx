@@ -12,7 +12,7 @@ import PostFooterButtons from 'components/post-footer-buttons';
 function Post({ children, className, ...rest }: PressableProps) {
   return (
     <Pressable
-      className={`bg-dm-primary py-4 px-3 rounded-[20px] border border-brdr-primary-dm ${className}`}
+      className={`bg-secondary-bg py-4 px-3 rounded-[20px] border border-brdr-primary-dm ${className}`}
       {...rest}
     >
       {children}

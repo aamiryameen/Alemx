@@ -38,7 +38,7 @@ function MyAssetCard({ asset }: Props) {
   return (
     <Pressable
       onPress={handleCardPress}
-      className='w-[164px] h-[176px] bg-dm-primary px-3 py-4 rounded-[20px] mr-3'
+      className='w-[164px] h-[176px] bg-secondary-bg px-3 py-4 rounded-[20px] mr-3'
     >
       <View className='flex-row'>
         <StyledFastImage

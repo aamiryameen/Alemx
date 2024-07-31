@@ -19,7 +19,7 @@ function TabButton({
     <TouchableOpacity
       className={`
         flex-row items-center justify-center px-4 py-2 rounded-xl
-        ${selected && 'bg-dm-primary'}
+        ${selected && 'bg-secondary-bg'}
       `}
       {...rest}
     >

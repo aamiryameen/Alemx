@@ -108,7 +108,7 @@ function WalletBalance() {
         <TextPrimary className='text-secondary ml-2'>
           $27.42 • 0.56%
         </TextPrimary>
-        <TouchableOpacity className='flex-row items-center bg-dm-primary px-2.5 py-1.5 ml-3 rounded-[20px]'>
+        <TouchableOpacity className='flex-row items-center bg-secondary-bg px-2.5 py-1.5 ml-3 rounded-[20px]'>
           <Caption className='mr-1.5'>
             24H
           </Caption>

@@ -6,9 +6,11 @@ import * as Progress from 'react-native-progress';
 import { PieChart } from 'react-native-gifted-charts';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import useUser from 'store/user';
 import { COLORS } from 'lib/colors';
 import Avatar from 'components/avatar';
 import useToggle from 'hooks/useToggle';
+import { getProfile } from 'services/user';
 import { showErrorToast } from 'lib/utils/toast';
 import Caption from 'components/typography/caption';
 import StyledFastImage from 'components/styled/fast-image';
@@ -36,6 +38,8 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [watchedFirstImage, setWatchedFirstImage] = useState(false);
   const [tokenGenerated, setTokenGenerated] = useState(false);
+
+  const setUser = useUser(state => state.setUser);
 
   const [pieData, setPieData] = useState([
     {
@@ -115,6 +119,18 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
       });
     }
   }, [pieValue]);
+
+  useEffect(() => {
+    if (!tokenGenerated && pieValue < 100) return;
+
+    (async () => {
+      const res = await getProfile();
+
+      if (res.success && res.data) {
+        setUser(res.data);
+      }
+    })();
+  }, []);
 
   useEffect(() => {
     if (!tokenGenerated && pieValue < 100) return;

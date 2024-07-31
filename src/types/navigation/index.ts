@@ -72,11 +72,11 @@ export type MyProfileStackParamList = {
 };
 
 export type BottomTabsParamList = {
-  HomeStack: HomeStackParamList;
-  WalletStack: WalletStackParamList;
+  HomeStack: NavigatorScreenParams<HomeStackParamList>;
+  WalletStack: NavigatorScreenParams<WalletStackParamList>;
   ActionButton: undefined;
-  ReelsStack: ReelsStackParamList;
-  ChatsStack: ChatsStackParamList;
+  ReelsStack: NavigatorScreenParams<ReelsStackParamList>;
+  ChatsStack: NavigatorScreenParams<ChatsStackParamList>;
 };
 
 export type RootStackParamList = {

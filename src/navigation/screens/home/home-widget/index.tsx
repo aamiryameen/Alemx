@@ -16,7 +16,7 @@ function HomeWidget({ className, Icon, title, children, ...rest }: Props) {
   return (
     <Pressable
       className={`
-        bg-dm-primary flex-1 overflow-hidden rounded-[20px] -z-0
+        bg-secondary-bg flex-1 overflow-hidden rounded-[20px] -z-0
         ${className}
       `}
       {...rest}

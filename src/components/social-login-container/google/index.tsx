@@ -1,14 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { User, statusCodes, GoogleSignin } from '@react-native-google-signin/google-signin';
+import {
+  User,
+  statusCodes,
+  GoogleSignin,
+} from '@react-native-google-signin/google-signin';
 import { WEB_CLIENT_ID } from '@env';
-import type { RootStackScreenProps } from 'types/navigation';
+import { clearGoogleCredentials } from 'lib/utils/google-auth';
 
 import useUser from 'store/user';
 import { showErrorToast } from 'lib/utils/toast';
 import SocialButton from 'components/social-button';
 import LoadingModal from 'components/modals/loading';
 import { oauthLogin, oauthRegister } from 'services/user';
+import type { RootStackScreenProps } from 'types/navigation';
 
 
 interface Props {
@@ -63,7 +68,7 @@ function GoogleButton({ authType }: Props) {
 
       const res = await oauthRegister({
         data,
-        idToken: userInfo.idToken!
+        idToken: userInfo.idToken!,
       });
 
       setLoading(false);
@@ -73,11 +78,11 @@ function GoogleButton({ authType }: Props) {
 
         navigation.navigate('FillProfile', {
           profileData: {
-            nickname: res.data.nickname ?? '',
-            username: res.data.username ?? '',
-            birthdate: res.data.birthdate ?? '',
-            gender: res.data.gender ?? '',
-            profile_photo: res.data.profile_photo ?? '',
+            nickname: res.data?.nickname ?? '',
+            username: res.data?.username ?? '',
+            birthdate: res.data?.birthdate ?? '',
+            gender: res.data?.gender ?? '',
+            profile_photo: res.data?.profile_photo ?? '',
           },
         });
       } else {
@@ -109,6 +114,8 @@ function GoogleButton({ authType }: Props) {
       setLoading(true);
       setUser(res.data);
     } catch (error) {
+      clearGoogleCredentials();
+
       // @ts-ignore
       const errorMessage = error?.response?.data.error;
 

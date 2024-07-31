@@ -8,7 +8,7 @@ interface Props {
 
 function Post({ children }: Props) {
   return (
-    <View className='bg-dm-primary py-4 px-3 rounded-[20px] border border-brdr-primary-dm'>
+    <View className='bg-secondary-bg py-4 px-3 rounded-[20px] border border-brdr-primary-dm'>
       {children}
     </View>
   );

@@ -1,12 +1,11 @@
 import React, { useMemo } from 'react';
 import { Linking, TouchableOpacity, View } from 'react-native';
 
-import { COLORS } from 'lib/colors';
 import Avatar from 'components/avatar';
+import Checkbox from 'components/checkbox';
 import Caption from 'components/typography/caption';
 import { getNofificationCreatedDate } from 'lib/utils/date';
 import type { NotificationType } from 'types/base/Notification';
-import CheckIcon from 'assets/svgs/check-small.svg';
 
 
 interface Props {
@@ -21,18 +20,8 @@ function Notification({ notification, selected, handleSelectedNotifications }: P
     [notification.created]
   );
 
-  const checked = useMemo(() => {
-    return selected || notification.read;
-  }, [selected, notification]);
-
   async function handleNotificationNavigate() {
     await Linking.openURL(notification.url);
-  }
-
-  function handleCheckPress() {
-    if (notification.read) return;
-
-    handleSelectedNotifications();
   }
 
   return (
@@ -58,23 +47,10 @@ function Notification({ notification, selected, handleSelectedNotifications }: P
           {notificationDate}
         </Caption>
       </View>
-      <TouchableOpacity
-        onPress={handleCheckPress}
-        hitSlop={15}
-        disabled={notification.read}
-        className={`
-          w-5 h-5 items-center justify-center border-2 border-brdr-primary-lm mr-1.5
-          ${checked && 'bg-red border-red'}
-        `}
-      >
-        {checked && (
-          <CheckIcon
-            width={16}
-            height={16}
-            fill={COLORS.black}
-          />
-        )}
-      </TouchableOpacity>
+      <Checkbox
+        checked={selected}
+        onPress={handleSelectedNotifications}
+      />
     </TouchableOpacity>
   );
 }

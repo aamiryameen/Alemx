@@ -5,6 +5,7 @@ import React, {
 } from 'react';
 import { View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 import useUser from 'store/user';
 import Button from 'components/button';
@@ -14,6 +15,7 @@ import LoadingModal from 'components/modals/loading';
 import { deleteAccount, logout } from 'services/user';
 import { clearUserCredentials } from 'lib/utils/user';
 import TextPrimary from 'components/typography/text-primary';
+import { clearGoogleCredentials } from 'lib/utils/google-auth';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 
 
@@ -42,8 +44,14 @@ function DeleteOrLogout() {
 
     try {
       await actionFunc();
+
+      const isSignedWithGoogle = await GoogleSignin.isSignedIn();
+
+      if (isSignedWithGoogle) {
+        await clearGoogleCredentials();
+      }
+
       clearUserCredentials();
-  
       toggleLoggingOut();
 
       setUser(null);

@@ -18,10 +18,11 @@ import type { ChangePasswordStackScreenProps } from 'types/navigation';
 import type { ChangePasswordFormData } from 'types/form/change-password';
 import EyeIcon from 'assets/svgs/eye.svg';
 import LockIcon from 'assets/svgs/lock.svg';
+import { showErrorToast } from 'lib/utils/toast';
 
 
 function ChangePasswordScreen({ navigation }: ChangePasswordStackScreenProps<'Password'>) {
-  const user = useUser(state => state.user);
+  const user = useUser(state => state.user); 
   const [newSecureText, toggleNewSecureText] = useToggle(true);
   const [confirmSecureText, toggleConfirmSecureText] = useToggle(true);
 
@@ -46,7 +47,10 @@ function ChangePasswordScreen({ navigation }: ChangePasswordStackScreenProps<'Pa
         new_password: data.new_password,
       });
     } catch (error) {
-      console.log(error)
+      // @ts-ignore
+      const errorMessage = error?.response?.data?.error;
+      
+      showErrorToast(errorMessage);
     }
   }
 

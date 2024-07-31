@@ -13,11 +13,11 @@ import {
 import { bsc, bscTestnet } from 'viem/chains';
 import BootSplash from 'react-native-bootsplash';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { NavigationContainer } from '@react-navigation/native';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { CoinbaseConnector } from '@web3modal/coinbase-wagmi-react-native';
-import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { WALLET_CONNECT_PROJECT_ID } from '@env';
 
 import useUser from 'store/user';
@@ -33,6 +33,7 @@ import { APP_LINKING } from 'lib/linking';
 import { getProfile } from 'services/user';
 import ToastContainer from 'components/toast';
 import RootContainer from 'navigation/container';
+import { NAVIGATION_THEME } from 'lib/nav-theme';
 import { queryClient } from 'lib/utils/query-client';
 import { clearUserCredentials, getAccessToken } from 'lib/utils/user';
 
@@ -59,14 +60,6 @@ createWeb3Modal({
   wagmiConfig,
   includeWalletIds: [METAMASK_ID, TRUSTWALLET_ID, COINBASE_ID],
 });
-
-const theme = {
-  ...DefaultTheme,
-  colors: {
-    ...DefaultTheme.colors,
-    background: COLORS.primaryBg,
-  },
-};
 
 function App() {
   const setUser = useUser(state => state.setUser);
@@ -107,8 +100,8 @@ function App() {
       <GestureHandlerRootView className='flex-1'>
         <SafeAreaProvider>
           <NavigationContainer
-            theme={theme}
             linking={APP_LINKING}
+            theme={NAVIGATION_THEME}
             onReady={toggleNavigationReady}
           >
             <BottomSheetModalProvider>
