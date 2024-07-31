@@ -12,7 +12,6 @@ async function fetchTransactions({ pageParam }: { pageParam: number }) {
   const res = await client.get(WalletConfig.transactions, {
     params: {
       limit,
-      tx_type: 'EARN-POINTS',
       last_key: pageParam ?? '',
     },
   });
