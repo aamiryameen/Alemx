@@ -7,6 +7,7 @@ import IconButton from 'components/icon-button';
 import Caption from 'components/typography/caption';
 import { deviceHeight } from 'lib/utils/device-height';
 import LoadingIndicator from 'components/loading-indicator';
+import TextPrimary from 'components/typography/text-primary';
 import useTransactions from 'services/wallet/use-transactions';
 import { ALEMX_POINT_SYMBOL } from 'lib/constants/alemx-symbol';
 import useWalletBalance from 'services/wallet/use-wallet-balance';
@@ -52,7 +53,7 @@ function EarningHistoryModal({ open, toggleOpen }: Props) {
       onBackdropPress={toggleOpen}
       onBackButtonPress={toggleOpen}
     >
-      <View className='h-[95%] pb-5 pt-2 bg-dm-primary rounded-2xl'>
+      <View className='h-[95%] pb-5 pt-2 bg-secondary-bg rounded-2xl'>
         <IconButton
           onPress={toggleOpen}
           className='self-end right-3 top-1'
@@ -95,6 +96,13 @@ function EarningHistoryModal({ open, toggleOpen }: Props) {
             data={transactions}
             renderItem={renderHistoryItem}
             estimatedItemSize={69}
+            ListEmptyComponent={() => (
+              <View className='items-center pt-10'>
+                <TextPrimary>
+                  There is no earnings yet.
+                </TextPrimary>
+              </View>
+            )}
           />
         )}
         {transactionsLoading && <LoadingIndicator className='mt-5' />}
