@@ -81,23 +81,24 @@ function NotificationsScreen() {
           title='Notifications'
           rightElement={
             <View className='flex-row items-center'>
+              <IconButton onPress={toggleHeaderMenuOpen}>
+                <DotsIcon />
+              </IconButton>
               {!isLoading && notifications && notifications.length > 0 && (
                 <Checkbox
                   onPress={handleCheckAll}
                   disabled={!hasNotifications}
-                  checked={allSelected}       
+                  checked={allSelected}
+                  className='ml-2' 
                 />
               )}
-              <IconButton onPress={toggleHeaderMenuOpen}>
-                <DotsIcon />
-              </IconButton>
             </View>
           }
         />
         <AnimatePresence exitBeforeEnter>
           {headerMenuOpen && (
             <FadedView
-              className='absolute top-5 right-10 z-50'
+              className='absolute top-5 right-16 z-50'
               transition={{ duration: 300 }}
             >
               <NotificationsHeaderMenu

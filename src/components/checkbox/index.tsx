@@ -12,9 +12,9 @@ interface Props extends TouchableOpacityProps {
 function Checkbox({ className, checked,  ...rest }: Props) {
   return (
     <TouchableOpacity
-      hitSlop={15}
+      hitSlop={10}
       className={`
-        w-5 h-5 items-center justify-center border-2 border-brdr-primary-lm mr-1.5
+        w-5 h-5 items-center justify-center border-2 border-brdr-primary-lm
         ${checked && 'bg-red border-red'}
       `}
       {...rest}
