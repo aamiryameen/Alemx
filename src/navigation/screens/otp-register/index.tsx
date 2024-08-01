@@ -18,6 +18,7 @@ import { otpCodeSchema } from 'lib/validations/otp';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
 import { codeArrayDefaultValues } from 'lib/utils/otp';
+import { getLeftDateFromSeconds } from 'lib/utils/date';
 import StyledFastImage from 'components/styled/fast-image';
 import TextSecondary from 'components/typography/text-secondary';
 import type {
@@ -107,9 +108,10 @@ function RegisterOTPScreen({ navigation, route }: OTPScreenProps) {
       });
     } catch (error) {
       // @ts-ignore
-      const errorMessage = error?.response?.data?.error;
+      const { message, expire } = error?.response?.data?.error;
+      const errorMessage = getLeftDateFromSeconds(expire);
 
-      showErrorToast(errorMessage);
+      showErrorToast(`${message}, ${errorMessage}`);
     }
   }
 
