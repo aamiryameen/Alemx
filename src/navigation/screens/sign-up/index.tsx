@@ -67,12 +67,18 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
         email,
         user_id: registerData.user_id,
       });
-    } catch (error) {
+    } catch (err) {
       // @ts-ignore
-      const { message, expire } = error?.response?.data?.error;
-      const errorMessage = getLeftDateFromSeconds(expire);
+      const error = err?.response?.data?.error;
 
-      showErrorToast(`${message}, ${errorMessage}`);
+      if (typeof error === 'string') {
+        showErrorToast(error);
+      }
+
+      if (error?.message && error?.expire) {
+        const errorMessage = getLeftDateFromSeconds(error?.expire);
+        showErrorToast(`${error?.message}, ${errorMessage}`);
+      }
     }
   }
 
