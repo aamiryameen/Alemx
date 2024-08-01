@@ -43,8 +43,10 @@ function CheckResetPasswordScreen({ navigation, }: AuthStackScreenProps<'CheckRe
         showErrorToast();
       }
 
-    } catch {
-      showErrorToast();
+    } catch (error) {
+      // @ts-ignore
+      const errorMessage = error?.response?.data?.error;
+      showErrorToast(errorMessage);
     }
   }
 
