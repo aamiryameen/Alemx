@@ -14,7 +14,6 @@ import { showErrorToast } from 'lib/utils/toast';
 import TextInput from 'components/form/text-input';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
-import TextLink from 'components/typography/text-link';
 import StyledFastImage from 'components/styled/fast-image';
 import TextSecondary from 'components/typography/text-secondary';
 import { ResetPasswordFormData } from 'types/form/reset-password';
@@ -40,7 +39,6 @@ function ResetPasswordScreen({ navigation, route }: AuthStackScreenProps<'ResetP
   });
 
   async function handleConfirm({ new_password, password_confirm }: ResetPasswordFormData) {
-
     if (new_password != password_confirm) {
       Toast.show({
         type: 'error',
@@ -117,14 +115,6 @@ function ResetPasswordScreen({ navigation, route }: AuthStackScreenProps<'ResetP
           </Button>
         </View>
       </KeyboardAvoid>
-      <View className='flex-grow-1 pb-10 pt-2 items-center'>
-        <TextSecondary>
-          Do you have a problem ?
-        </TextSecondary>
-        <TextLink>
-          Send us a message
-        </TextLink>
-      </View>
     </SafeAreaView>
   );
 }
