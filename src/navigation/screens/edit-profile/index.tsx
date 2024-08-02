@@ -17,6 +17,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { launchImageLibrary, type Asset } from 'react-native-image-picker';
 import type { ItemValue } from '@react-native-picker/picker/typings/Picker';
 
+import {
+  getDateForBirthdate,
+  getLeftDateFromSeconds,
+  createDateFromBirthdate,
+} from 'lib/utils/date';
 import useUser from 'store/user';
 import { COLORS } from 'lib/colors';
 import Avatar from 'components/avatar';
@@ -40,7 +45,6 @@ import NicknameInput from 'components/form/nickname-input';
 import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
 import { editProfileSchema } from 'lib/validations/edit-profile';
-import { createDateFromBirthdate, getDateForBirthdate } from 'lib/utils/date';
 import { Gender } from 'types/enums/Gender';
 import type { User } from 'types/base/User';
 import type { EditProfileFormData } from 'types/form/edit-profile';
@@ -219,13 +223,20 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
       navigation.navigate('ChangeEmailStack', {
         screen: 'OldEmailOTP',
       });
-    } catch (error) {
+    } catch (err) {
       setIsSendingOTP(false);
 
-       // @ts-ignore
-      const errorMessage = error?.response?.data?.error;
+      // @ts-ignore
+      const error = err?.response?.data?.error;
 
-      showErrorToast(errorMessage);
+      if (typeof error === 'string') {
+        showErrorToast(error);
+      }
+ 
+      if (error?.message && error?.expire) {
+        const errorMessage = getLeftDateFromSeconds(error?.expire);
+        showErrorToast(`${error?.message}, ${errorMessage}`);
+      }
     }
   }
 
