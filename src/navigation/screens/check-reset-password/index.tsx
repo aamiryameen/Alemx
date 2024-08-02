@@ -12,6 +12,7 @@ import TextInput from 'components/form/text-input';
 import { emailSchema } from 'lib/validations/email';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
+import { getLeftDateFromSeconds } from 'lib/utils/date';
 import StyledFastImage from 'components/styled/fast-image';
 import TextSecondary from 'components/typography/text-secondary';
 import type { AuthStackScreenProps } from 'types/navigation';
@@ -43,10 +44,20 @@ function CheckResetPasswordScreen({ navigation, }: AuthStackScreenProps<'CheckRe
         showErrorToast();
       }
 
-    } catch {
-      showErrorToast();
+    } catch (err) {
+      // @ts-ignore
+      const error = err?.response?.data?.error;
+
+      if (typeof error === 'string') {
+        showErrorToast(error);
+      }
+
+      if (error?.message && error?.expire) {
+        const errorMessage = getLeftDateFromSeconds(error?.expire);
+        showErrorToast(`${error?.message}, ${errorMessage}`);
+      }
     }
-  }
+  } 
 
   return (
     <SafeAreaView className='flex-1'>

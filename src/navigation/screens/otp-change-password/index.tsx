@@ -1,10 +1,14 @@
 import React from 'react';
 import { Keyboard, View } from 'react-native';
+import Toast from 'react-native-toast-message';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import useUser from 'store/user';
+import { sendOTP } from 'services/otp';
 import Button from 'components/button';
+import OTPResend from 'components/otp-resend';
 import { changePassword } from 'services/user';
 import Title from 'components/typography/title';
 import OTPInput from 'components/form/otp-input';
@@ -13,16 +17,18 @@ import { otpCodeSchema } from 'lib/validations/otp';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
 import { codeArrayDefaultValues } from 'lib/utils/otp';
+import { getLeftDateFromSeconds } from 'lib/utils/date';
 import StyledFastImage from 'components/styled/fast-image';
 import TextSecondary from 'components/typography/text-secondary';
 import type { OTPFormData } from 'types/form/otp';
 import type { ChangePasswordStackScreenProps } from 'types/navigation';
-import Toast from 'react-native-toast-message';
 
 
 function OTPChangePasswordScreen({ navigation, route }: ChangePasswordStackScreenProps<'OTP'>) {
   const email = route.params.email;
   const new_password = route.params.new_password;
+
+  const user = useUser(state => state.user);
 
   const {
     watch,
@@ -64,8 +70,33 @@ function OTPChangePasswordScreen({ navigation, route }: ChangePasswordStackScree
       });
 
       navigation.navigate('Profile');
-    } catch {
-      showErrorToast()
+    } catch (error) {
+      // @ts-ignore
+      const errorMessage = error?.response?.data?.error;
+
+      showErrorToast(errorMessage);
+    }
+  }
+
+  async function handleResendOTP() {
+    try {
+      await sendOTP({
+        identity: user?.email!,
+        purpose: 'CHANGE_PASSWORD',
+        user_id: user?.id!,
+      });
+    } catch (err) {
+      // @ts-ignore
+       const error = err?.response?.data?.error;
+
+      if (typeof error === 'string') {
+        showErrorToast(error);
+      }
+
+      if (error?.message && error?.expire) {
+        const errorMessage = getLeftDateFromSeconds(error?.expire);
+        showErrorToast(`${error?.message}, ${errorMessage}`);
+      }
     }
   }
 
@@ -110,6 +141,11 @@ function OTPChangePasswordScreen({ navigation, route }: ChangePasswordStackScree
             Confirm
           </Button>
         </View>
+        <OTPResend
+          disabled={isSubmitting}
+          handleResend={handleResendOTP}
+          className='pb-10 pt-4 items-center'
+        />
       </KeyboardAvoid>
     </SafeAreaView>
   );

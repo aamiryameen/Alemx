@@ -33,7 +33,7 @@ function HomeQR() {
     <>
       <TouchableOpacity
         onPress={handleOpenSheet}
-        className='absolute left-[42.5%] top-[42.5%] w-[64px] h-[52px] rounded-[40px] items-center justify-center bg-primary-bg border border-[#282B33]'
+        className='absolute left-[42.5%] top-[42.5%] w-[60px] h-[60px] rounded-full items-center justify-center bg-primary-bg border border-[#282B33]'
       >
         <StyledFastImage
           className='w-7 h-7'
@@ -41,7 +41,7 @@ function HomeQR() {
         />
       </TouchableOpacity>
       <ActionSheet
-        height={480}
+        height={500}
         ref={sheetRef}
         title='Share'
       >
@@ -58,7 +58,7 @@ function HomeQR() {
         </TextPrimary>
         <TouchableOpacity
           onPress={handleCopy}
-          className='flex-row items-center justify-between bg-[#08080A] border border-brdr-primary-dm rounded-2xl h-[60px] px-5 mt-5'
+          className='flex-row items-center justify-between bg-secondary-bg border border-brdr-primary-dm rounded-2xl h-[60px] px-5 mt-5'
         >
           <TextPrimary numberOfLines={1}>
             {!!copiedText ? 'Copied' : 'Copy your referral link'}

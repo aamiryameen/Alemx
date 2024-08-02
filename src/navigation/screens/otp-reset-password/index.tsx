@@ -4,16 +4,21 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import {
+  checkResetPassword,
+  verifyResetPassword,
+} from 'services/user';
 import Button from 'components/button';
-import { verifyResetPassword } from 'services/user';
+import useToggle from 'hooks/useToggle';
+import OTPResend from 'components/otp-resend';
 import Title from 'components/typography/title';
 import OTPInput from 'components/form/otp-input';
 import { showErrorToast } from 'lib/utils/toast';
 import { otpCodeSchema } from 'lib/validations/otp';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
-import TextLink from 'components/typography/text-link';
 import { codeArrayDefaultValues } from 'lib/utils/otp';
+import { getLeftDateFromSeconds } from 'lib/utils/date';
 import StyledFastImage from 'components/styled/fast-image';
 import TextSecondary from 'components/typography/text-secondary';
 import type { OTPFormData } from 'types/form/otp';
@@ -23,6 +28,7 @@ import type { AuthStackScreenProps } from 'types/navigation';
 function OTPResetPasswordScreen({ navigation, route }: AuthStackScreenProps<'OTPResetPassword'>) {
   const user_id = route.params.user_id;
   const identity = route.params.identity;
+  const [resendingCode, toggleResendingCode] = useToggle(false);
 
   const {
     watch,
@@ -72,9 +78,31 @@ function OTPResetPasswordScreen({ navigation, route }: AuthStackScreenProps<'OTP
     }
   }
 
+  async function handleResendOTP() {
+    toggleResendingCode();
+
+    try {
+      await checkResetPassword({ identity })
+    } catch (err) {
+      // @ts-ignore
+      const error = err?.response?.data?.error;
+
+      if (typeof error === 'string') {
+        showErrorToast(error);
+      }
+
+      if (error?.message && error?.expire) {
+        const errorMessage = getLeftDateFromSeconds(error?.expire);
+        showErrorToast(`${error?.message}, ${errorMessage}`);
+      }
+    } finally {
+      toggleResendingCode();
+    }
+  }
+
   return (
     <SafeAreaView className='flex-1'>
-      {isSubmitting && <LoadingModal />}
+      {(isSubmitting || resendingCode) && <LoadingModal />}
       <KeyboardAvoid>
         <View className='items-center justify-center mt-10'>
           <StyledFastImage
@@ -110,15 +138,12 @@ function OTPResetPasswordScreen({ navigation, route }: AuthStackScreenProps<'OTP
             Confirm
           </Button>
         </View>
+        <OTPResend
+          disabled={isSubmitting || resendingCode}
+          handleResend={handleResendOTP}
+          className='pb-10 pt-4 items-center'
+        />
       </KeyboardAvoid>
-      <View className='flex-grow-1 pb-10 pt-2 items-center'>
-        <TextSecondary>
-          Do you have a problem ?
-        </TextSecondary>
-        <TextLink>
-          Send us a message
-        </TextLink>
-      </View>
     </SafeAreaView>
   );
 }

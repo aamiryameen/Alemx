@@ -35,3 +35,10 @@ export function getNofificationCreatedDate(created: number) {
 
   return dayjs(date).fromNow();
 }
+
+export function getLeftDateFromSeconds(seconds: number) {
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+
+  return `check again in ${minutes && minutes > 0 ? `${minutes} min` : ''} ${remainingSeconds} sec`;
+}
