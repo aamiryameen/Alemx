@@ -10,15 +10,17 @@ import { sendOTP } from 'services/otp';
 import useToggle from 'hooks/useToggle';
 import Title from 'components/typography/title';
 import IconButton from 'components/icon-button';
+import { showErrorToast } from 'lib/utils/toast';
 import TextInput from 'components/form/text-input';
+import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
+import { getLeftDateFromSeconds } from 'lib/utils/date';
 import StyledFastImage from 'components/styled/fast-image';
 import { changePasswordSchema } from 'lib/validations/change-password';
 import type { ChangePasswordStackScreenProps } from 'types/navigation';
 import type { ChangePasswordFormData } from 'types/form/change-password';
 import EyeIcon from 'assets/svgs/eye.svg';
 import LockIcon from 'assets/svgs/lock.svg';
-import { showErrorToast } from 'lib/utils/toast';
 
 
 function ChangePasswordScreen({ navigation }: ChangePasswordStackScreenProps<'Password'>) {
@@ -29,7 +31,7 @@ function ChangePasswordScreen({ navigation }: ChangePasswordStackScreenProps<'Pa
   const {
     control,
     handleSubmit,
-    formState: { errors, isValid }
+    formState: { errors, isValid, isSubmitting }
   } = useForm<ChangePasswordFormData>({
     resolver: zodResolver(changePasswordSchema),
   });
@@ -46,16 +48,24 @@ function ChangePasswordScreen({ navigation }: ChangePasswordStackScreenProps<'Pa
         email: user?.email!,
         new_password: data.new_password,
       });
-    } catch (error) {
+    } catch (err) {
       // @ts-ignore
-      const errorMessage = error?.response?.data?.error;
-      
-      showErrorToast(errorMessage);
+      const error = err?.response?.data?.error;
+
+      if (typeof error === 'string') {
+        showErrorToast(error);
+      }
+
+      if (error?.message && error?.expire) {
+        const errorMessage = getLeftDateFromSeconds(error?.expire);
+        showErrorToast(`${error?.message}, ${errorMessage}`);
+      }
     }
   }
 
   return (
     <SafeAreaView className='flex-1'>
+      {isSubmitting && <LoadingModal />}
       <KeyboardAvoid>
         <View className='items-center justify-center mt-10'>
           <StyledFastImage

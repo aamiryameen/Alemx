@@ -18,6 +18,7 @@ import { otpCodeSchema } from 'lib/validations/otp';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
 import { codeArrayDefaultValues } from 'lib/utils/otp';
+import { getLeftDateFromSeconds } from 'lib/utils/date';
 import StyledFastImage from 'components/styled/fast-image';
 import TextSecondary from 'components/typography/text-secondary';
 import type {
@@ -105,11 +106,18 @@ function RegisterOTPScreen({ navigation, route }: OTPScreenProps) {
         identity: email,
         purpose: 'VERIFY_IDENTITY',
       });
-    } catch (error) {
+    } catch (err) {
       // @ts-ignore
-      const errorMessage = error?.response?.data?.error;
+      const error = err?.response?.data?.error;
 
-      showErrorToast(errorMessage);
+      if (typeof error === 'string') {
+        showErrorToast(error);
+      }
+
+      if (error?.message && error?.expire) {
+        const errorMessage = getLeftDateFromSeconds(error?.expire);
+        showErrorToast(`${error?.message}, ${errorMessage}`);
+      }
     }
   }
 

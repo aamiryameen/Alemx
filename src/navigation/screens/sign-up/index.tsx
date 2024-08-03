@@ -18,6 +18,7 @@ import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
 import { clearUserCredentials } from 'lib/utils/user';
 import { signUpSchema } from 'lib/validations/sign-up';
+import { getLeftDateFromSeconds } from 'lib/utils/date';
 import StyledFastImage from 'components/styled/fast-image';
 import TextTertiary from 'components/typography/text-tertiary';
 import TextSecondary from 'components/typography/text-secondary';
@@ -66,8 +67,18 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
         email,
         user_id: registerData.user_id,
       });
-    } catch {
-      showErrorToast();
+    } catch (err) {
+      // @ts-ignore
+      const error = err?.response?.data?.error;
+
+      if (typeof error === 'string') {
+        showErrorToast(error);
+      }
+
+      if (error?.message && error?.expire) {
+        const errorMessage = getLeftDateFromSeconds(error?.expire);
+        showErrorToast(`${error?.message}, ${errorMessage}`);
+      }
     }
   }
 

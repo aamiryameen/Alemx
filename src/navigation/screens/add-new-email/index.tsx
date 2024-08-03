@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -12,6 +12,7 @@ import { showErrorToast } from 'lib/utils/toast';
 import TextInput from 'components/form/text-input';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
+import { getLeftDateFromSeconds } from 'lib/utils/date';
 import StyledFastImage from 'components/styled/fast-image';
 import TextSecondary from 'components/typography/text-secondary';
 import { changeIdentitySchema } from 'lib/validations/change-identity';
@@ -23,6 +24,8 @@ function AddNewEmailScreen({ navigation, route }: ChangeEmailStackScreenProps<'A
   const user = useUser(state => state.user);
   const old_identity_otp_code = route.params.old_identity_otp_code;
 
+  const [isSendingOTP, setIsSendingOTP] = useState(false);
+
   const {
     control,
     handleSubmit,
@@ -32,6 +35,8 @@ function AddNewEmailScreen({ navigation, route }: ChangeEmailStackScreenProps<'A
   });
 
   async function handleContinue({ new_identity }: ChangeIdentityFormData) {
+    setIsSendingOTP(true);
+
     try {
       await sendOTP({
         identity: new_identity,
@@ -39,21 +44,32 @@ function AddNewEmailScreen({ navigation, route }: ChangeEmailStackScreenProps<'A
         user_id: user?.id!,
       });
 
+      setIsSendingOTP(false);
+
       navigation.navigate('NewEmailOTP', {
         new_identity,
         old_identity_otp_code,
       });
-    } catch (error) {
-      // @ts-ignore
-      const errorMessage = error?.response?.data?.error;
+    } catch (err) {
+      setIsSendingOTP(false);
 
-      showErrorToast(errorMessage);
+      // @ts-ignore
+      const error = err?.response?.data?.error;
+
+      if (typeof error === 'string') {
+        showErrorToast(error);
+      }
+ 
+      if (error?.message && error?.expire) {
+        const errorMessage = getLeftDateFromSeconds(error?.expire);
+        showErrorToast(`${error?.message}, ${errorMessage}`);
+      }
     }
   }
 
   return (
     <SafeAreaView className='flex-1'>
-      {isSubmitting && <LoadingModal />}
+      {(isSubmitting || isSendingOTP) && <LoadingModal />}
       <KeyboardAvoid>
         <View className='items-center justify-center mt-10'>
           <StyledFastImage
@@ -64,7 +80,7 @@ function AddNewEmailScreen({ navigation, route }: ChangeEmailStackScreenProps<'A
         <Title className='text-center mt-10 mb-3'>
           New Email
         </Title>
-        <TextSecondary className='text-center'>
+        <TextSecondary className='text-center mx-10'>
           Add your new email. We will send you a OTP code
         </TextSecondary>
         <View className='flex-1 mx-5 mt-10'>

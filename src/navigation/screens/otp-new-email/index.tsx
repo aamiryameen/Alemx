@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Keyboard, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { useFieldArray, useForm } from 'react-hook-form';
@@ -7,6 +7,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import useUser from 'store/user';
 import Button from 'components/button';
+import { sendOTP } from 'services/otp';
+import OTPResend from 'components/otp-resend';
 import { changeIdentity } from 'services/user';
 import Title from 'components/typography/title';
 import OTPInput from 'components/form/otp-input';
@@ -15,6 +17,7 @@ import { otpCodeSchema } from 'lib/validations/otp';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
 import { codeArrayDefaultValues } from 'lib/utils/otp';
+import { getLeftDateFromSeconds } from 'lib/utils/date';
 import StyledFastImage from 'components/styled/fast-image';
 import TextSecondary from 'components/typography/text-secondary';
 import type { User } from 'types/base/User';
@@ -28,6 +31,7 @@ function OTPNewEmailScreen({ navigation, route }: ChangeEmailStackScreenProps<'N
   
   const user = useUser(state => state.user);
   const setUser = useUser(state => state.setUser);
+  const [isSendingOTP, setIsSendingOTP] = useState(false);
 
   const {
     watch,
@@ -84,14 +88,52 @@ function OTPNewEmailScreen({ navigation, route }: ChangeEmailStackScreenProps<'N
         showErrorToast();
       }
 
-    } catch {
-      showErrorToast();
+    } catch (err) {
+       // @ts-ignore
+       const error = err?.response?.data?.error;
+
+       if (typeof error === 'string') {
+         showErrorToast(error);
+       }
+  
+       if (error?.message && error?.expire) {
+         const errorMessage = getLeftDateFromSeconds(error?.expire);
+         showErrorToast(`${error?.message}, ${errorMessage}`);
+       }
+    }
+  }
+
+  async function handleResendOTP() {
+    setIsSendingOTP(true);
+
+    try {
+      await sendOTP({
+        identity: new_identity,
+        purpose: 'CHANGE_IDENTITY_NEW',
+        user_id: user?.id!,
+      });
+
+      setIsSendingOTP(false);
+    } catch (err) {
+      setIsSendingOTP(false);
+
+      // @ts-ignore
+      const error = err?.response?.data?.error;
+
+      if (typeof error === 'string') {
+        showErrorToast(error);
+      }
+ 
+      if (error?.message && error?.expire) {
+        const errorMessage = getLeftDateFromSeconds(error?.expire);
+        showErrorToast(`${error?.message}, ${errorMessage}`);
+      }
     }
   }
 
   return (
     <SafeAreaView className='flex-1'>
-      {isSubmitting && <LoadingModal />}
+      {(isSubmitting || isSendingOTP) && <LoadingModal />}
       <KeyboardAvoid>
         <View className='items-center justify-center mt-10'>
           <StyledFastImage
@@ -130,6 +172,11 @@ function OTPNewEmailScreen({ navigation, route }: ChangeEmailStackScreenProps<'N
             Confirm
           </Button>
         </View>
+        <OTPResend
+          handleResend={handleResendOTP}
+          className='pb-10 pt-4 items-center'
+          disabled={isSubmitting || isSendingOTP}
+        />
       </KeyboardAvoid>
     </SafeAreaView>
   );
