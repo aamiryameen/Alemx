@@ -30,6 +30,7 @@ function MyWalletAssets() {
       </View>
       <ScrollView
         horizontal
+        bounces={false}
         showsHorizontalScrollIndicator={false}
       >
         <View className='flex-1 min-w-[2px] min-h-[2px]'>
@@ -38,6 +39,7 @@ function MyWalletAssets() {
             renderItem={renderAsset}
             estimatedItemSize={176}
             horizontal
+            bounces={false}
             showsHorizontalScrollIndicator={false}
           />
         </View>

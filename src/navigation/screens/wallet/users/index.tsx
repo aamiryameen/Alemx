@@ -56,6 +56,7 @@ function WalletUsers() {
   return (
     <ScrollView
       horizontal
+      bounces={false}
       showsHorizontalScrollIndicator={false}
       className='mb-10 mt-7'
     >
@@ -63,13 +64,14 @@ function WalletUsers() {
          <PlusIcon />
        </IconButton>
        <View className='flex-1 min-w-[2px] min-h-[2px]'>
-         <FlashList
-           data={USERS}
-           renderItem={renderUser}
-           estimatedItemSize={50}
-           horizontal
-           showsHorizontalScrollIndicator={false}
-         />
+        <FlashList
+          data={USERS}
+          renderItem={renderUser}
+          estimatedItemSize={50}
+          horizontal
+          bounces={false}
+          showsHorizontalScrollIndicator={false}
+        />
        </View>
      </ScrollView>
   );

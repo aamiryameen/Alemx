@@ -96,6 +96,7 @@ function EarningHistoryModal({ open, toggleOpen }: Props) {
             data={transactions}
             renderItem={renderHistoryItem}
             estimatedItemSize={69}
+            bounces={false}
             ListEmptyComponent={() => (
               <View className='items-center pt-10'>
                 <TextPrimary>

@@ -58,6 +58,7 @@ function MyTransactions() {
           data={DATA}
           renderItem={renderTransaction}
           estimatedItemSize={68}
+          bounces={false}
           showsHorizontalScrollIndicator={false}
         />
         <View className='absolute top-0 left-0 bottom-0 right-0 overflow-hidden'>

@@ -17,6 +17,7 @@ function PostDetailsScreen({ route }: HomeStackScreenProps<'PostDetails'>) {
     <SafeAreaView className='flex-1' edges={['bottom']}>
       <ScrollView
         className='flex-1 px-3'
+        bounces={false}
         showsVerticalScrollIndicator={false}
       >
         {post && (

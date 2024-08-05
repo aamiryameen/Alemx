@@ -29,7 +29,7 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
         translucent
         backgroundColor='transparent'
       />
-      <ScrollView className='flex-1'>
+      <ScrollView className='flex-1' bounces={false}>
         <StyledFastImage
           className='w-full h-[290px] rounded-b-2xl'
           source={user?.wallpaper ? { uri: user?.wallpaper} : require('assets/images/profile-banner.png')}
