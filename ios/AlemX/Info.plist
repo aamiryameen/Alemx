@@ -52,6 +52,8 @@
 	<string/>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Select image from photos</string>
+	<key>NSCameraUsageDescription</key>
+	<string>$(PRODUCT_NAME) needs access to your Camera.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Inter-Bold.ttf</string>
