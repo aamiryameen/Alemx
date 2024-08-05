@@ -84,7 +84,7 @@ function DeleteOrLogout() {
       </View>
       <ActionSheet
         ref={sheetRef}
-        height={240}
+        height={200}
         title={sheetType === 'delete' ? 'Delete' : 'Log out'}
       >
         <TextPrimary className='text-center mt-8 mb-5'>

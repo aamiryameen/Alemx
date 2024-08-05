@@ -19,6 +19,7 @@ function HomePageStories() {
         renderItem={renderStory}
         estimatedItemSize={HOME_STORY_CARD_HEIGHT}
         horizontal
+        bounces={false}
         showsHorizontalScrollIndicator={false}
       />
     </View>

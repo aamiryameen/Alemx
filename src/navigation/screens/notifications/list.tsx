@@ -33,6 +33,7 @@ function NotificationsList({
         renderItem={renderNotification}
         estimatedItemSize={86}
         extraData={selectedNotifications}
+        bounces={false}
       />
     </View>
   );
