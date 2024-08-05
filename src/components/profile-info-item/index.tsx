@@ -1,25 +1,28 @@
 import React from 'react';
-import { View } from 'react-native';
+import { Pressable, PressableProps } from 'react-native';
 
 import Caption from 'components/typography/caption';
 import Headline from 'components/typography/headline';
 
 
-interface Props {
+interface Props extends PressableProps {
   info: string;
   title: string;
 }
 
-function ProfileInfoItem({ info, title }: Props) {
+function ProfileInfoItem({ info, title, className, ...rest }: Props) {
   return (
-    <View className='flex-1 items-center'>
+    <Pressable
+      className={`flex-1 items-center ${className}`}
+      {...rest}
+    >
       <Headline variant='semibold' className='mb-1'>
         {info}
       </Headline>
       <Caption>
         {title}
       </Caption>
-    </View>
+    </Pressable>
   );
 }
 
