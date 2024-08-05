@@ -4,6 +4,7 @@ export const QUERY_KEYS = {
   checkAirdrop: 'check-airdrop',
   transactions: 'transactions',
   myFollowers: 'my-followers',
+  myFollowings: 'my-followings',
   searchUsers: 'search-users',
   notifications: 'notifications',
 };
