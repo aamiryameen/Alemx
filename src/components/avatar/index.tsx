@@ -11,7 +11,7 @@ const defaultAvatarSource = require('assets/images/avatard.webp');
 type CircleType = 'default' | 'kyc_verified' | 'influencer' | 'inteam';
 
 interface Props extends ViewProps {
-  source?: Source | string;
+  source?: Source | undefined;
   children?: React.ReactNode;
   circleType?: CircleType;
 }
@@ -24,9 +24,6 @@ function Avatar({
   ...rest
 }: Props) {
   const [imageError, toggleImageError] = useToggle(false);
-
-  const isSourceString = typeof source === 'string';
-  const hasImageSource = isSourceString ? !!source : !!source?.uri;  
 
   return (
     <View
@@ -42,7 +39,7 @@ function Avatar({
         onError={toggleImageError}
         defaultSource={defaultAvatarSource}
         resizeMode={FastImage.resizeMode.cover}
-        source={(imageError || !hasImageSource) ? defaultAvatarSource : source}
+        source={(imageError || !source) ? defaultAvatarSource : source}
       />
       {children}
     </View>
