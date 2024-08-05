@@ -35,6 +35,9 @@ function RootContainer() {
   const user = useUser(state => state.user);
   const loggedIn = useUser(state => state.loggedIn);
 
+  const [savedFcmToken, setFcmToken] = useMMKVString(StorageConfig.fcmToken);
+  const [hasNotificationPermission, setHasNotificationPermission] = useState(false);
+
   const userStatusActive = useMemo(
     () => user?.account_status === ACCOUNT_STATUS_DATA.active, [user]
   );
@@ -42,9 +45,6 @@ function RootContainer() {
   const initialRouteName = useMemo(
     () => user ? (userStatusActive ? 'BottomTabs' : 'FillProfile') : 'AuthStack', []
   );
-
-  const [savedFcmToken, setFcmToken] = useMMKVString(StorageConfig.fcmToken);
-  const [hasNotificationPermission, setHasNotificationPermission] = useState(false);
 
   useEffect(() => {
     if (loggedIn) {
