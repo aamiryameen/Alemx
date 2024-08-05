@@ -33,7 +33,7 @@ function HomeQR() {
     <>
       <TouchableOpacity
         onPress={handleOpenSheet}
-        className='absolute left-[42.5%] top-[42.5%] w-[60px] h-[60px] rounded-full items-center justify-center bg-primary-bg border border-[#282B33]'
+        className='w-[60px] h-[60px] rounded-full items-center justify-center bg-primary-bg border border-[#282B33]'
       >
         <StyledFastImage
           className='w-7 h-7'

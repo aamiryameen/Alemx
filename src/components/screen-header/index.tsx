@@ -1,6 +1,6 @@
 import React from 'react';
-import { View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import IconButton from 'components/icon-button';
 import TextPrimary from 'components/typography/text-primary';
@@ -20,15 +20,18 @@ function ScreenHeader({ title, rightElement }: Props) {
   }
 
   return (
-    <View className='flex-row items-center px-4 py-5'>
+    <SafeAreaView
+      edges={['top']}
+      className='flex-row items-center px-4 py-5'
+    >
       <IconButton onPress={handleBack}>
         <ArrowIcon />
       </IconButton>
-      <TextPrimary className='flex-1 text-2xl font-int-regular ml-3'>
+      <TextPrimary className='flex-1 text-xl font-int-regular ml-3'>
         {title}
       </TextPrimary>
       {rightElement}
-    </View>
+    </SafeAreaView>
   );
 }
 
