@@ -75,3 +75,35 @@ export type GetPublicProfileResponse = {
   data: UserPublicProfile;
   success: boolean;
 };
+
+export type FollowerUser = {
+  user_id: string;
+  username: string;
+  created: number;
+  updated: number;
+  follow_id: string;
+  following_status: 'ACTIVE' | 'DEACTIVE';
+  following_user: string;
+  profile_photo: null | string;
+}
+
+export type FollowingUser = {
+  user_id: string;
+  following_username: string;
+  created: number;
+  updated: number;
+  follow_id: string;
+  following_status: 'ACTIVE' | 'DEACTIVE';
+  following_user: string;
+  following_profile_photo: null | string;
+};
+
+export type GetMyFollowingsResponse = BaseApiResponse<{
+  followings: FollowingUser[];
+  last_key: string;
+}>;
+
+export type GetMyFollowersResponse = BaseApiResponse<{
+  followers: FollowerUser[];
+  last_key: string;
+}>;

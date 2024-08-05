@@ -14,6 +14,7 @@ export const UserConfig = {
   oauthRegister: '/user/oauth-register',
   oauthLogin: '/user/oauth-login',
   followers: '/user/followers',
+  followings: '/user/followings',
   searchUsers: '/user/search',
   follow: '/user/follow',
   unfollow: '/user/unfollow',

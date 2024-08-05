@@ -19,8 +19,8 @@ import EditIcon from 'assets/svgs/edit.svg';
 function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
   const user = useUser(state => state.user);
 
-  function handleEditPress() {
-    navigation.navigate('EditProfile');
+  function handleNavigatePress(route: 'EditProfile' | 'MyFollowings' | 'MyFollowers') {
+    navigation.navigate(route);
   }
 
   return (
@@ -35,7 +35,7 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
           source={user?.wallpaper ? { uri: user?.wallpaper} : require('assets/images/profile-banner.png')}
         />
         <IconButton
-          onPress={handleEditPress}
+          onPress={() => handleNavigatePress('EditProfile')}
           className='w-10 h-10 absolute top-[230px] right-4 bg-secondary-bg rounded-full'
         >
           <EditIcon />
@@ -56,12 +56,15 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
             <ProfileInfoItem
               title='Followers'
               info={`${user?.followers ?? 0}`}
+              onPress={() => handleNavigatePress('MyFollowers')}
             />
             <ProfileInfoItem
               title='Following'
               info={`${user?.followings ?? 0}`}
+              onPress={() => handleNavigatePress('MyFollowings')}
             />
             <ProfileInfoItem
+              disabled
               title='Total earnings'
               info={`${user?.total_earned ?? 0} $ALEM`}
             />

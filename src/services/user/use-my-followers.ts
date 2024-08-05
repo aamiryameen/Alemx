@@ -3,13 +3,15 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import client from 'lib/utils/client';
 import { UserConfig } from 'services/user/config';
 import { QUERY_KEYS } from 'lib/constants/query-keys';
+import { GetMyFollowersResponse } from 'types/services/user';
 
 
-async function fetchMyFollowers({ pageParam }: { pageParam: number }) {
+async function fetchMyFollowers({ pageParam, keyword }: { pageParam: number, keyword: string }) {
   const limit = 20;
 
   const params = {
     limit,
+    keyword,
     last_key: pageParam,
   };
 
@@ -20,17 +22,17 @@ async function fetchMyFollowers({ pageParam }: { pageParam: number }) {
     },
   });
 
-  return res.data;
+  return res.data as GetMyFollowersResponse;
 }
 
-function useMyFollowers() {
+function useMyFollowers(keyword: string) {
   return useInfiniteQuery({
-    queryKey: [QUERY_KEYS.myFollowers],
-    queryFn: fetchMyFollowers,
-    getNextPageParam: (lastPage) => {
-      if (typeof lastPage.nextCursor !== 'number') return undefined;
+    queryKey: [`${QUERY_KEYS.myFollowers}-${keyword}`],
+    queryFn: ({ pageParam }) => fetchMyFollowers({ pageParam, keyword }),
+    getNextPageParam: ({ data }, _, nextPageParam) => {
+      if (!data.last_key) return undefined;
 
-      return lastPage.nextCursor;
+      return nextPageParam + 1
     },
     initialPageParam: 1,
   });

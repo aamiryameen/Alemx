@@ -69,6 +69,8 @@ export type MyProfileStackParamList = {
   EditProfile: undefined;
   ChangePasswordStack: ChangePasswordStackParamList;
   ChangeEmailStack: ChangeEmailStackParamList;
+  MyFollowings: undefined;
+  MyFollowers: undefined;
 };
 
 export type BottomTabsParamList = {
