@@ -14,6 +14,7 @@ function WalletActions() {
   return (
     <ScrollView
       horizontal
+      bounces={false}
       showsHorizontalScrollIndicator={false}
       className='my-5'
     >

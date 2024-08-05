@@ -75,6 +75,7 @@ function MyFollowersScreen({ navigation }: ScreenProps) {
           data={users}
           renderItem={renderUser}
           estimatedItemSize={100}
+          bounces={false}
           ListFooterComponent={() => isLoading ? <LoadingIndicator /> : undefined}
           ListEmptyComponent={() => isLoading ? undefined : <ListEmpty text='No users found' />}
         />

@@ -32,7 +32,7 @@ function PublicProfileScreen({ route }: RootStackScreenProps<'PublicProfile'>) {
       />
       {isLoading && <LoadingModal />}
       {!isLoading && publicUser && (
-        <ScrollView className='flex-1'>
+        <ScrollView className='flex-1' bounces={false}>
           <StyledFastImage
             className='w-full h-[290px] rounded-b-2xl'
             source={publicUser?.wallpaper ? { uri: publicUser?.wallpaper} : require('assets/images/profile-banner.png')}

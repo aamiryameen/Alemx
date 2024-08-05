@@ -9,7 +9,7 @@ import {
   BottomSheetModal,
   BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { COLORS } from 'lib/colors';
 import IconButton from 'components/icon-button';
@@ -27,7 +27,9 @@ interface Props {
 }
 
 function ActionSheet({ children, height, title }: Props, ref: ForwardedRef<BottomSheetModal>) {
-  const snapPoints = useMemo(() => [height], [height]);
+  const insets = useSafeAreaInsets();
+  const sheetHeight = typeof height === 'number' ? (height + insets.bottom) : height;
+  const snapPoints = useMemo(() => [sheetHeight], [sheetHeight]);
 
   const { handleSheetPositionChange } = useBottomSheetBackHandler(
     ref as React.RefObject<BottomSheetModal | null>
@@ -53,7 +55,7 @@ function ActionSheet({ children, height, title }: Props, ref: ForwardedRef<Botto
       className='rounded-3xl overflow-hidden'
       backgroundStyle={{ backgroundColor: COLORS.primaryBg }}
     >
-      <SafeAreaView className='flex-1 px-5 py-6' edges={['bottom']}>
+      <View className='flex-1 px-5 py-6'>
         <View className='flex-row items-center relative py-1'>
           <IconButton onPress={handleCloseSheet} className='absolute left-0 top-2 z-50'>
             <ArrowLeftIcon />
@@ -63,7 +65,7 @@ function ActionSheet({ children, height, title }: Props, ref: ForwardedRef<Botto
           </Headline>
         </View>
         {children}
-      </SafeAreaView>
+      </View>
     </StyledSheetModal>
   );
 }
