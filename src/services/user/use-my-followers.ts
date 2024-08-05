@@ -25,7 +25,7 @@ async function fetchMyFollowers({ pageParam, keyword }: { pageParam: number, key
   return res.data as GetMyFollowersResponse;
 }
 
-function useMyFollowers(keyword: string) {
+function useMyFollowers(keyword = '') {
   return useInfiniteQuery({
     queryKey: [`${QUERY_KEYS.myFollowers}-${keyword}`],
     queryFn: ({ pageParam }) => fetchMyFollowers({ pageParam, keyword }),
