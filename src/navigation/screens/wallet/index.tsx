@@ -14,6 +14,7 @@ function WalletScreen() {
     <SafeAreaView className='flex-1' edges={['left', 'right']}>
       <ScrollView
         className='flex-1 pl-3'
+        bounces={false}
         showsVerticalScrollIndicator={false}
       >
         {/* <WalletUsers /> */}

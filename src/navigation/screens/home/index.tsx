@@ -57,6 +57,7 @@ function HomeScreen() {
           data={POSTS_DATA}
           renderItem={renderPost}
           estimatedItemSize={508}
+          bounces={false}
           showsVerticalScrollIndicator={false}
           viewabilityConfig={{
             itemVisiblePercentThreshold: 80,
