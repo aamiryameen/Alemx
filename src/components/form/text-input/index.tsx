@@ -72,7 +72,7 @@ function TextInput({
           onChangeText={field.onChange}
           placeholderTextColor={COLORS.txtDmSecondary}
           className={`
-            flex-1 h-full text-base text-txt-dm-primary font-int-medium
+            flex-1 h-full text-base leading-5 text-txt-dm-primary font-int-medium
             ${!startIcon && 'pl-4'}
             ${!endIcon && 'pr-4'}
             ${className}
