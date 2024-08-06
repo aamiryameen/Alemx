@@ -3,9 +3,7 @@ import { View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { Source } from 'react-native-fast-image';
 
-import { COLORS } from 'lib/colors';
 import Headline from 'components/typography/headline';
-import StyledBlurView from 'components/styled/blur-view';
 import TransactionCard from 'navigation/screens/wallet/transactions/transaction';
 
 
@@ -61,15 +59,6 @@ function MyTransactions() {
           bounces={false}
           showsHorizontalScrollIndicator={false}
         />
-        <View className='absolute top-0 left-0 bottom-0 right-0 overflow-hidden'>
-          <StyledBlurView
-            className='absolute top-0 left-0 bottom-0 right-0'
-            blurType='light'
-            blurAmount={1}
-            reducedTransparencyFallbackColor={COLORS.primaryBg}
-            overlayColor='#00000000' 
-          />
-        </View>
       </View>
     </>
   );

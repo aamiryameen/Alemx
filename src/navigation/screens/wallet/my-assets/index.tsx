@@ -3,7 +3,6 @@ import { ScrollView, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 
 import MyAssetCard from './asset-card';
-import TextPrimary from 'components/typography/text-primary';
 import { WALLET_ASSETS_DATA, WalletAssetType } from 'lib/constants/wallet-assets';
 
 
@@ -14,10 +13,6 @@ function MyWalletAssets() {
 
   return (
     <>
-      <View className='mb-3 mt-5 pr-5'>
-        <TextPrimary className='text-center'>
-          Will be available soon
-        </TextPrimary>
         {/* <Headline>
           My Assets
         </Headline>
@@ -27,7 +22,6 @@ function MyWalletAssets() {
           </TextPrimary>
           <ArrowRightIcon />
         </TouchableOpacity> */}
-      </View>
       <ScrollView
         horizontal
         bounces={false}
