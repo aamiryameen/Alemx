@@ -8,6 +8,7 @@ import OTPRegisterScreen from 'navigation/screens/otp-register';
 import ResetPasswordScreen from 'navigation/screens/reset-password';
 import OTPResetPasswordScreen from 'navigation/screens/otp-reset-password';
 import CheckResetPasswordScreen from 'navigation/screens/check-reset-password';
+import TermsAndConditionsScreen from 'navigation/screens/terms-and-conditions';
 import type { AuthStackParamList } from 'types/navigation';
 
 
@@ -48,6 +49,10 @@ function AuthStack() {
       <Stack.Screen
         name='ResetPassword'
         component={ResetPasswordScreen}
+      />
+      <Stack.Screen
+        name='TermsAndConditions'
+        component={TermsAndConditionsScreen}
       />
     </Stack.Navigator>
   );

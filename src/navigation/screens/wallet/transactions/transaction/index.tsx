@@ -2,8 +2,11 @@ import React from 'react';
 import { View } from 'react-native';
 import { Transaction } from '..';
 
+import { COLORS } from 'lib/colors';
 import IconButton from 'components/icon-button';
+import { IS_IOS } from 'lib/constants/platform';
 import Caption from 'components/typography/caption';
+import StyledBlurView from 'components/styled/blur-view';
 import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
 import DotsHorizontal from 'assets/svgs/dots-horizontal.svg';
@@ -39,6 +42,15 @@ function TransactionCard({ transaction }: Props) {
           height={16}
         />
       </IconButton>
+      <View className='absolute top-0 left-0 bottom-0 right-0 overflow-hidden rounded-md'>
+        <StyledBlurView
+          className='absolute top-0 left-0 bottom-0 right-0'
+          blurType='light'
+          blurAmount={IS_IOS ? 2 : 1}
+          reducedTransparencyFallbackColor={COLORS.white}
+          overlayColor='#00000000'
+        />
+      </View>
     </View>
   );
 }

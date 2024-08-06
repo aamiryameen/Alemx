@@ -5,6 +5,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 import { COLORS } from 'lib/colors';
 import HomeStack from 'navigation/stacks/home';
+import { IS_IOS } from 'lib/constants/platform';
 import ReelsStack from 'navigation/stacks/reels';
 import ChatsStack from 'navigation/stacks/chats';
 import EmptyTabScreen from 'components/empty-tab';
@@ -42,10 +43,11 @@ function BottomTabs() {
         screenOptions={{
           tabBarStyle: {
             backgroundColor: COLORS.primaryBg,
-            borderColor: COLORS.brdrPrimaryDm,
+            borderTopColor: IS_IOS ? COLORS.primaryBg : COLORS.brdrPrimaryDm,
+            borderTopWidth: IS_IOS ? 0 : 1,
             height: bottom + 60,
             paddingTop: 10,
-            shadowColor: COLORS.gray90,
+            shadowColor: COLORS.gray50,
             shadowOpacity: 0.1,
             shadowRadius: 0.1,
             elevation: 5,
