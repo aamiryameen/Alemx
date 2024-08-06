@@ -12,7 +12,7 @@ function HomeHeader() {
 
   return (
     <SafeAreaView
-      edges={['top']}
+      edges={['top', 'left', 'right']}
       className='flex-row items-center mx-5'
       style={{ height: HOME_HEADER_HEIGHT + insets.top }}
     >
