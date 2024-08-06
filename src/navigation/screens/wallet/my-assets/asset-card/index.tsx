@@ -4,6 +4,7 @@ import { LineChart } from 'react-native-gifted-charts';
 
 import { COLORS } from 'lib/colors';
 import useToggle from 'hooks/useToggle';
+import { IS_IOS } from 'lib/constants/platform';
 import Caption from 'components/typography/caption';
 import StyledBlurView from 'components/styled/blur-view';
 import StyledFastImage from 'components/styled/fast-image';
@@ -88,13 +89,13 @@ function MyAssetCard({ asset }: Props) {
               {asset.currency}{asset.priceChange.value} • {asset.priceChange.percentage}%
             </Caption>
           </View>
-          <View className='absolute top-0 left-0 bottom-0 right-0 overflow-hidden'>
+          <View className='absolute top-0 left-0 bottom-0 right-0 overflow-hidden rounded-[20px]'>
             <StyledBlurView
               className='absolute top-0 left-0 bottom-0 right-0'
               blurType='light'
-              blurAmount={3}
+              blurAmount={IS_IOS ? 2 : 1}
               reducedTransparencyFallbackColor={COLORS.primaryBg}
-              overlayColor='#00000000' 
+              overlayColor='#00000000'
             />
           </View>
         </>
