@@ -1,19 +1,26 @@
-import React, { useCallback, useState } from 'react';
-import { Platform, TouchableWithoutFeedback, View } from 'react-native';
+import React, {
+  useRef,
+  useState,
+  useCallback,
+} from 'react';
+import {
+  View,
+  Platform,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+} from 'react-native';
 import {
   type Asset,
   launchCamera,
   launchImageLibrary,
 } from 'react-native-image-picker';
 import Toast from 'react-native-toast-message';
-import { Picker } from '@react-native-picker/picker';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import type { ItemValue } from '@react-native-picker/picker/typings/Picker';
 
 import useUser from 'store/user';
-import { COLORS } from 'lib/colors';
 import Button from 'components/button';
 import useToggle from 'hooks/useToggle';
 import { fillProfile } from 'services/user';
@@ -25,12 +32,13 @@ import DateInput from 'components/form/date-input';
 import { getDateForBirthdate } from 'lib/utils/date';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
-import PickerInput from 'components/form/picker-input';
 import { requestCameraPermission } from 'lib/utils/camera';
 import ImagePickerContainer from 'components/image-picker';
 import StyledFastImage from 'components/styled/fast-image';
+import TextPrimary from 'components/typography/text-primary';
+import ActionSheet from 'components/bottom-sheets/action-sheet';
 import { fillProfileSchema } from 'lib/validations/fill-profile';
-import { Gender } from 'types/enums/Gender';
+import type { Gender } from 'types/common/Gender';
 import type { RootStackScreenProps } from 'types/navigation';
 import type { FillProfileFormData } from 'types/form/fill-profile';
 
@@ -45,6 +53,8 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
   const [file, setFile] = useState<Asset | undefined>(undefined);
   const [showFileOptionMenu, toggleShowFileOptionMenu] = useToggle(false);
 
+  const pickerSheetRef = useRef<BottomSheetModal>(null);
+
   const {
     control,
     setValue,
@@ -53,13 +63,15 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
   } = useForm<FillProfileFormData>({
     resolver: zodResolver(fillProfileSchema),
     defaultValues: {
-      gender: GENDER_DATA[0]?.id,
+      gender: 'male',
       nickname: profileData?.nickname ?? '',
       username: profileData?.username ?? '',
     }
   });
 
   const formData = useWatch({ control });
+
+  const gender = formData.gender;
   const isValid = fillProfileSchema.safeParse(formData).success;
   
   const handleChooseCameraOrGallery = useCallback(async (type: 'camera' | 'gallery') => {
@@ -108,9 +120,17 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
     toggleDateOpen();
   }, []);
 
-  const handleGenderValueChange = useCallback((value: ItemValue) => {
-    setValue('gender', Number(value));
+  const handlePresentPickerSheet = useCallback(() => {
+    pickerSheetRef.current?.present();
   }, []);
+
+  const handleGenderSelectPress = useCallback((value: Gender) => {
+    if (gender != value) {
+      setValue('gender', value);
+    }
+
+    pickerSheetRef.current?.dismiss();
+  }, [gender]);
 
   function handleOutsidePress() {
     if (showFileOptionMenu) {
@@ -133,7 +153,7 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
     const requestData = {
       nickname: data.nickname,
       username: data.username,
-      gender: data.gender === Gender.Male ? 'male' : 'female',
+      gender: data.gender,
       birthdate: getDateForBirthdate(data.birthdate),
     };
 
@@ -193,23 +213,14 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
               placeholder='Enter your name'
             />
             <View className='flex-row space-x-2 mb-3'>
-              <View className='flex-1 border border-black rounded-2xl'>
-                <PickerInput
-                  selectedValue={formData?.gender}
-                  onValueChange={handleGenderValueChange}
-                  className='flex-1'
+              <TouchableOpacity
+                  onPress={handlePresentPickerSheet}
+                  className='flex-1 border border-black rounded-2xl justify-center'
                 >
-                {GENDER_DATA.map(item => (
-                  <Picker.Item
-                    key={item.id}
-                    label={item.name}
-                    value={item.id}
-                    color={COLORS.txtDmPrimary}
-                    style={{ backgroundColor: COLORS.primaryBg }}
-                  />
-                ))}
-                </PickerInput>
-              </View>
+                  <TextPrimary className='capitalize ml-5'>
+                    {gender ?? ''}
+                  </TextPrimary>
+                </TouchableOpacity>
               <View className='flex-1'>
                 <DateInput
                   open={dateOpen}
@@ -231,6 +242,27 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
             </Button>
           </View>
         </KeyboardAvoid>
+        <ActionSheet
+          height={200}
+          title='Gender'
+          ref={pickerSheetRef}
+        >
+          {GENDER_DATA.map((item) => {
+            const selected = item.value == gender;
+
+            return (
+              <TouchableOpacity
+                key={item.id}
+                onPress={() => handleGenderSelectPress(item.value as Gender)}
+                className={`w-full h-12 justify-center rounded-md mt-4 ${selected && 'bg-secondary-bg'}`}
+              >
+                <TextPrimary className='ml-5'>
+                  {item.name}
+                </TextPrimary>
+              </TouchableOpacity>
+            )
+          })}
+        </ActionSheet>
       </SafeAreaView>
     </TouchableWithoutFeedback>
   );

@@ -22,7 +22,7 @@ function ScreenHeader({ title, rightElement }: Props) {
   return (
     <SafeAreaView
       edges={['top']}
-      className='flex-row items-center px-4 py-5'
+      className='flex-row items-center bg-primary-bg p-4'
     >
       <IconButton onPress={handleBack}>
         <ArrowIcon />
