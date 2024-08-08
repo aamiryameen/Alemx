@@ -5,7 +5,7 @@ import React, {
 } from 'react';
 import { TouchableWithoutFeedback, View } from 'react-native';
 import { AnimatePresence } from 'moti';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import NotificationsList from './list';
 import useToggle from 'hooks/useToggle';
@@ -22,6 +22,7 @@ import NoNotificationIcon from 'assets/svgs/no-notification.svg';
 
 
 function NotificationsScreen() {
+  const insets = useSafeAreaInsets();
   const { data, error, isLoading } = useNotifications();
 
   const [allSelected, toggleAllSelected] = useToggle(false);
@@ -98,7 +99,8 @@ function NotificationsScreen() {
         <AnimatePresence exitBeforeEnter>
           {headerMenuOpen && (
             <FadedView
-              className='absolute top-5 right-16 z-50'
+              className='absolute right-16 z-50'
+              style={{ top: 20 + insets.top }}
               transition={{ duration: 300 }}
             >
               <NotificationsHeaderMenu

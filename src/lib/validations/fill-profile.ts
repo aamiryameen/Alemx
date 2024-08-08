@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { Gender } from 'types/enums/Gender';
 
 
 export const fillProfileSchema = z.object({
@@ -12,8 +11,8 @@ export const fillProfileSchema = z.object({
   gender: z
     .union([
       z.literal(''),
-      z.nativeEnum(Gender)
-    ]).default(''),
+      z.enum(['male', 'female']),
+    ]).default('male'),
   birthdate: z
     .date(),
 });
