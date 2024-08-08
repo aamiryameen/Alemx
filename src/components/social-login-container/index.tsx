@@ -1,8 +1,9 @@
 import React from 'react';
 import { View } from 'react-native';
+import Toast from 'react-native-toast-message';
 
 import GoogleButton from './google';
-import Toast from 'react-native-toast-message';
+import { IS_IOS } from 'lib/constants/platform';
 import SocialButton from 'components/social-button';
 
 
@@ -17,13 +18,16 @@ function SocialLoginContainer({ authType }: Props) {
       text1: 'Under the development',
     });
   }
+
   return (
     <View className='flex-row items-center justify-center'>
-      <SocialButton
-        onPress={handleAppleIDPress}
-        iconClassName='w-[22px] h-[26px]'
-        source={require('assets/images/apple.png')}
-      />
+      {IS_IOS && (
+        <SocialButton
+          onPress={handleAppleIDPress}
+          iconClassName='w-[22px] h-[26px]'
+          source={require('assets/images/apple.png')}
+        />
+      )}
       <GoogleButton authType={authType} />
     </View>
   );

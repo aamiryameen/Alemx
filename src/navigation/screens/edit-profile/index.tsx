@@ -1,6 +1,6 @@
 import React, {
+  useRef,
   useState,
-  useEffect,
   useCallback,
 } from 'react';
 import {
@@ -8,14 +8,12 @@ import {
   StatusBar,
   TouchableOpacity,
 } from 'react-native';
-import { MotiView } from 'moti';
-import { useForm } from 'react-hook-form';
 import Toast from 'react-native-toast-message';
-import { Picker } from '@react-native-picker/picker';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { launchImageLibrary, type Asset } from 'react-native-image-picker';
-import type { ItemValue } from '@react-native-picker/picker/typings/Picker';
 
 import {
   getDateForBirthdate,
@@ -23,30 +21,28 @@ import {
   createDateFromBirthdate,
 } from 'lib/utils/date';
 import useUser from 'store/user';
-import { COLORS } from 'lib/colors';
 import Avatar from 'components/avatar';
 import Button from 'components/button';
 import { sendOTP } from 'services/otp';
 import useToggle from 'hooks/useToggle';
 import { editProfile } from 'services/user';
-import ToggleSwitch from 'components/switch';
 import IconButton from 'components/icon-button';
 import Title from 'components/typography/title';
 import DeleteOrLogout from './delete-or-logout';
 import { showErrorToast } from 'lib/utils/toast';
 import TextInput from 'components/form/text-input';
-import { GENDER_DATA } from 'lib/constants/gender';
 import DateInput from 'components/form/date-input';
+import { GENDER_DATA } from 'lib/constants/gender';
 import Caption from 'components/typography/caption';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
-import PickerInput from 'components/form/picker-input';
 import NicknameInput from 'components/form/nickname-input';
 import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
+import ActionSheet from 'components/bottom-sheets/action-sheet';
 import { editProfileSchema } from 'lib/validations/edit-profile';
-import { Gender } from 'types/enums/Gender';
 import type { User } from 'types/base/User';
+import type { Gender } from 'types/common/Gender';
 import type { EditProfileFormData } from 'types/form/edit-profile';
 import type { MyProfileStackScreenProps } from 'types/navigation';
 import CameraIcon from 'assets/svgs/camera.svg';
@@ -60,25 +56,10 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
   const [wallpaperFile, setWallpaperFile] = useState<Asset | undefined>(undefined);
   const [profilePhotoFile, setProfilePhotoFile] = useState<Asset | undefined>(undefined);
 
+  const pickerSheetRef = useRef<BottomSheetModal>(null);
   const [isSendingOTP, setIsSendingOTP] = useState(false);
-  const [showSoonMessage, setShowSoonMessage] = useState(false);
-
-  useEffect(() => {
-    if (!showSoonMessage) return;
-
-    const timeout = setTimeout(() => {
-      setShowSoonMessage(false);
-    }, 2000);
-
-    return () => clearTimeout(timeout);
-  }, [showSoonMessage]);
-
-  const [showStars, toggleShowStars] = useToggle(true);
-  const [showWallet, toggleShowWallet] = useToggle(true);
-  const [showEarnings, toggleShowEarnings] = useToggle(true);
 
   const {
-    watch,
     control,
     setValue,
     handleSubmit,
@@ -90,14 +71,14 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
       username: user?.username,
       email: user?.email,
       birthdate: user ? createDateFromBirthdate(user?.birthdate!) : new Date(),
-      gender: user?.gender === 'male' ? Gender.Male : Gender.Female,
-    }
+      gender: (user?.gender as Gender) ?? 'male',
+    },
   });
+  
+  const formData = useWatch({ control });
 
-  const dateOfBirth = watch('birthdate');
-  const gender = watch('gender');
-
-  const formData = watch();
+  const gender = formData.gender;
+  const dateOfBirth = formData.birthdate;
   const isValid = editProfileSchema.safeParse(formData).success;
 
   const handleImagePickerPress = useCallback(async (type: 'profile' | 'wallpaper') => {
@@ -144,9 +125,17 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
     toggleDateOpen();
   }, []);
 
-  const handleGenderValueChange = useCallback((value: ItemValue) => {
-    setValue('gender', Number(value));
+  const handlePresentPickerSheet = useCallback(() => {
+    pickerSheetRef.current?.present();
   }, []);
+
+  const handleGenderSelectPress = useCallback((value: Gender) => {
+    if (gender != value) {
+      setValue('gender', value);
+    }
+
+    pickerSheetRef.current?.dismiss();
+  }, [gender]);
 
   async function handleSaveChanges(data: EditProfileFormData) {
     try {
@@ -173,7 +162,7 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
       const requestData = {
         nickname: data.nickname,
         username: data.username,
-        gender: data.gender === Gender.Male ? 'male' : 'female',
+        gender: data.gender,
         birthdate: getDateForBirthdate(data.birthdate),
       }
 
@@ -298,60 +287,6 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
             />
           </View>
           <View className='mx-3'>
-            <View className='mb-5'>
-              <View className='flex-row items-center justify-between mb-5'>
-                <TextPrimary>
-                  Show my funds in wallet
-                </TextPrimary>
-                <ToggleSwitch
-                  value={showWallet}
-                  onChange={() => setShowSoonMessage(true)}
-                />
-              </View>
-              <View className='flex-row items-center justify-between mb-5'>
-                <TextPrimary>
-                  Show my AlemX earnings
-                </TextPrimary>
-                <ToggleSwitch
-                  value={showEarnings}
-                  onChange={() => setShowSoonMessage(true)}
-                />
-              </View>
-              <View className='flex-row items-center justify-between mb-5'>
-                <TextPrimary>
-                  Show my stars
-                </TextPrimary>
-                <ToggleSwitch
-                  value={showStars}
-                  onChange={() => setShowSoonMessage(true)}
-                />
-              </View>
-              {showSoonMessage && (
-                <MotiView
-                  from={{
-                    opacity: 0,
-                    bottom: -40
-                  }}
-                  animate={{
-                    opacity: 1,
-                    bottom: 80,
-                  }}
-                  exit={{
-                    opacity: 0,
-                    bottom: -40
-                  }}
-                  transition={{
-                    type: 'timing',
-                    duration: 1000
-                  }}
-                  className='absolute w-[90%] mx-5 z-50 py-4 border border-red rounded-md'
-                >
-                  <TextPrimary className='font-int-semibold text-center'>
-                    Will soon be available for you.
-                  </TextPrimary>
-                </MotiView>
-              )}
-            </View>
             <TextInput
               name='username'
               control={control}
@@ -380,23 +315,14 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
                 <TextPrimary className='mb-2'>
                   Gender
                 </TextPrimary>
-                <View className='flex-1 border border-black rounded-2xl'>
-                  <PickerInput
-                    selectedValue={gender}
-                    onValueChange={handleGenderValueChange}
-                    className='flex-1'
-                  >
-                    {GENDER_DATA.map(item => (
-                      <Picker.Item
-                        key={item.id}
-                        label={item.name}
-                        value={item.id}
-                        color={COLORS.txtDmPrimary}
-                        style={{ backgroundColor: COLORS.primaryBg }}
-                      />
-                    ))}
-                  </PickerInput>
-                </View>
+                <TouchableOpacity
+                  onPress={handlePresentPickerSheet}
+                  className='flex-1 border border-black rounded-2xl justify-center'
+                >
+                  <TextPrimary className='capitalize ml-5'>
+                    {gender ?? ''}
+                  </TextPrimary>
+                </TouchableOpacity>
               </View>
               <View className='flex-1'>
                 <TextPrimary className='mb-2'>
@@ -432,6 +358,27 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
           </View>
         </View>
       </KeyboardAvoid>
+      <ActionSheet
+        height={200}
+        title='Gender'
+        ref={pickerSheetRef}
+      >
+        {GENDER_DATA.map((item) => {
+          const selected = item.value == gender;
+
+          return (
+            <TouchableOpacity
+              key={item.id}
+              onPress={() => handleGenderSelectPress(item.value as Gender)}
+              className={`w-full h-12 justify-center rounded-md mt-4 ${selected && 'bg-secondary-bg'}`}
+            >
+              <TextPrimary className='ml-5'>
+                {item.name}
+              </TextPrimary>
+            </TouchableOpacity>
+          )
+        })}
+      </ActionSheet>
     </SafeAreaView>
   );
 }

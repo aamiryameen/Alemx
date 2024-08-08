@@ -8,6 +8,13 @@ import ClearIcon from 'assets/svgs/close.svg';
 import SearchIcon from 'assets/svgs/search.svg';
 
 
+const hitSlop = {
+  top: 5,
+  bottom: 5,
+  left: 10,
+  right: 10,
+};
+
 interface Props extends ViewProps {
   value: string;
   handleValueChange: (value: string) => void;
@@ -36,9 +43,11 @@ function SearchBar({
         <TextInput
           value={value}
           onChangeText={handleValueChange}
-          className='flex-1 text-sm font-int-medium text-white px-2'
+          className='flex-1 text-sm leading-[18px] font-int-medium text-white px-2'
           placeholder='Search'
           placeholderTextColor={COLORS.gray50}
+          autoCapitalize='none'
+          hitSlop={hitSlop}
         />
         <AnimatePresence exitBeforeEnter>
           {!!value && (
