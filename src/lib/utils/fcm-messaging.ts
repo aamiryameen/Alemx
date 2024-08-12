@@ -1,36 +1,35 @@
-import { Platform, PermissionsAndroid } from 'react-native';
+import { PermissionsAndroid } from 'react-native';
 import { getApiLevel } from 'react-native-device-info';
 import messaging from '@react-native-firebase/messaging';
 import notifee, { AndroidImportance } from '@notifee/react-native';
+import { IS_ANDROID, IS_IOS } from 'lib/constants/platform';
 
 
 export async function requestNotificationPermission() {
-  let enabled = false;
-
-  if (Platform.OS === 'ios') {
+  if (IS_IOS) {
     const authStatus = await messaging().requestPermission();
 
-    enabled =
+    const enabled = 
       authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
       authStatus === messaging.AuthorizationStatus.PROVISIONAL;
+
+    return enabled;
   }
     
-  if (Platform.OS === 'android') {
+  if (IS_ANDROID) {
     const apiLevel = await getApiLevel();
 
-    if (apiLevel > 32) {
-      const res = await PermissionsAndroid.request(
-        // @ts-ignore
-        PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
-      );
-  
-      enabled = res === PermissionsAndroid.RESULTS.granted;
-    } else {
-      enabled = true;
-    }
+    if (apiLevel < 32) return true;
+
+    const res = await PermissionsAndroid.request(
+      // @ts-ignore
+      PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
+    );
+
+    return res === 'granted';
   }
 
-  return enabled;
+  return false;
 }
 
 export async function getFCMToken() {
