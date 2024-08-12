@@ -109,6 +109,7 @@ function App() {
                 backgroundColor={COLORS.primaryBg}
                 barStyle='light-content'
               />
+              <ToastContainer />
               {!initializing && (
                 <WagmiConfig config={wagmiConfig}>
                   <RootContainer />
@@ -116,7 +117,6 @@ function App() {
                 </WagmiConfig>
               )}  
             </BottomSheetModalProvider>
-            <ToastContainer />
           </NavigationContainer>
         </SafeAreaProvider>
       </GestureHandlerRootView>
