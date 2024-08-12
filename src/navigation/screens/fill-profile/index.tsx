@@ -63,7 +63,6 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
   } = useForm<FillProfileFormData>({
     resolver: zodResolver(fillProfileSchema),
     defaultValues: {
-      gender: 'male',
       nickname: profileData?.nickname ?? '',
       username: profileData?.username ?? '',
     }
@@ -214,13 +213,13 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
             />
             <View className='flex-row space-x-2 mb-3'>
               <TouchableOpacity
-                  onPress={handlePresentPickerSheet}
-                  className='flex-1 border border-black rounded-2xl justify-center'
-                >
-                  <TextPrimary className='capitalize ml-5'>
-                    {gender ?? ''}
-                  </TextPrimary>
-                </TouchableOpacity>
+                onPress={handlePresentPickerSheet}
+                className='flex-1 border border-black rounded-2xl justify-center'
+              >
+                <TextPrimary className={`capitalize ml-5 ${!gender && 'text-txt-dm-secondary'}`}>
+                  {gender || 'Gender'}
+                </TextPrimary>
+              </TouchableOpacity>
               <View className='flex-1'>
                 <DateInput
                   open={dateOpen}

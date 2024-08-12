@@ -71,7 +71,7 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
       username: user?.username,
       email: user?.email,
       birthdate: user ? createDateFromBirthdate(user?.birthdate!) : new Date(),
-      gender: (user?.gender as Gender) ?? 'male',
+      gender: (user?.gender as Gender),
     },
   });
   
@@ -319,8 +319,8 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
                   onPress={handlePresentPickerSheet}
                   className='flex-1 border border-black rounded-2xl justify-center'
                 >
-                  <TextPrimary className='capitalize ml-5'>
-                    {gender ?? ''}
+                  <TextPrimary className={`capitalize ml-5 ${!gender && 'text-txt-dm-secondary'}`}>
+                    {gender || 'Gender'}
                   </TextPrimary>
                 </TouchableOpacity>
               </View>
