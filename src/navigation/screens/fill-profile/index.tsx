@@ -5,9 +5,7 @@ import React, {
 } from 'react';
 import {
   View,
-  Platform,
   TouchableOpacity,
-  TouchableWithoutFeedback,
 } from 'react-native';
 import {
   type Asset,
@@ -29,6 +27,7 @@ import { showErrorToast } from 'lib/utils/toast';
 import TextInput from 'components/form/text-input';
 import { GENDER_DATA } from 'lib/constants/gender';
 import DateInput from 'components/form/date-input';
+import { IS_ANDROID } from 'lib/constants/platform';
 import { getDateForBirthdate } from 'lib/utils/date';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
@@ -51,7 +50,6 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
 
   const [dateOpen, toggleDateOpen] = useToggle(false);
   const [file, setFile] = useState<Asset | undefined>(undefined);
-  const [showFileOptionMenu, toggleShowFileOptionMenu] = useToggle(false);
 
   const pickerSheetRef = useRef<BottomSheetModal>(null);
 
@@ -65,7 +63,7 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
     defaultValues: {
       nickname: profileData?.nickname ?? '',
       username: profileData?.username ?? '',
-    }
+    },
   });
 
   const formData = useWatch({ control });
@@ -74,9 +72,7 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
   const isValid = fillProfileSchema.safeParse(formData).success;
   
   const handleChooseCameraOrGallery = useCallback(async (type: 'camera' | 'gallery') => {
-    toggleShowFileOptionMenu();
-
-    if (type === 'camera' && Platform.OS === 'android') {
+    if (type === 'camera' && IS_ANDROID) {
       await requestCameraPermission();
     }
 
@@ -131,12 +127,6 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
     pickerSheetRef.current?.dismiss();
   }, [gender]);
 
-  function handleOutsidePress() {
-    if (showFileOptionMenu) {
-      toggleShowFileOptionMenu();
-    }
-  }
-
   async function handleContinue(data: FillProfileFormData) {
     const requestFormData = new FormData();
 
@@ -178,92 +168,87 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
   }
 
   return (
-    <TouchableWithoutFeedback onPress={handleOutsidePress}>
-      <SafeAreaView className='flex-1'>
-        {isSubmitting && <LoadingModal />}
-        <KeyboardAvoid>
-          <View className='items-center justify-center mt-10'>
-            <StyledFastImage
-              className='h-[26px] w-[95px]'
-              source={require('assets/images/logo.png')}
-            />
-          </View>
-          <Title className='text-center mt-8 mb-2'>
-            Fill Your Profile
-          </Title>
-          <View className='mx-5'>
-            <ImagePickerContainer
-              file={file}
-              className='self-center my-8'
-              showMenu={showFileOptionMenu}
-              toggleShowMenu={toggleShowFileOptionMenu}
-              handleChooseCameraOrGallery={handleChooseCameraOrGallery}
-            />
-            <TextInput
-              name='nickname'
-              control={control}
-              error={errors.nickname}
-              placeholder='Choose nickname'
-            />
-            <TextInput
-              name='username'
-              control={control}
-              error={errors.username}
-              placeholder='Enter your name'
-            />
-            <View className='flex-row space-x-2 mb-3'>
-              <TouchableOpacity
-                onPress={handlePresentPickerSheet}
-                className='flex-1 border border-black rounded-2xl justify-center'
-              >
-                <TextPrimary className={`capitalize ml-5 ${!gender && 'text-txt-dm-secondary'}`}>
-                  {gender || 'Gender'}
-                </TextPrimary>
-              </TouchableOpacity>
-              <View className='flex-1'>
-                <DateInput
-                  open={dateOpen}
-                  date={formData?.birthdate ?? maxDate}
-                  selectedDate={formData?.birthdate}
-                  maximumDate={maxDate}
-                  onCancel={toggleDateOpen}
-                  onConfirm={handleDateConfirm}
-                  togglePicker={toggleDateOpen}
-                  error={errors.birthdate}
-                />
-              </View>
-            </View>
-            <Button
-              disabled={!isValid}
-              onPress={handleSubmit(handleContinue)}
+    <SafeAreaView className='flex-1'>
+      {isSubmitting && <LoadingModal />}
+      <KeyboardAvoid>
+        <View className='items-center justify-center mt-10'>
+          <StyledFastImage
+            className='h-[26px] w-[95px]'
+            source={require('assets/images/logo.png')}
+          />
+        </View>
+        <Title className='text-center mt-8 mb-2'>
+          Fill Your Profile
+        </Title>
+        <View className='mx-5'>
+          <ImagePickerContainer
+            file={file}
+            className='self-center my-8'
+            handleChooseCameraOrGallery={handleChooseCameraOrGallery}
+          />
+          <TextInput
+            name='nickname'
+            control={control}
+            error={errors.nickname}
+            placeholder='Choose nickname'
+          />
+          <TextInput
+            name='username'
+            control={control}
+            error={errors.username}
+            placeholder='Enter your name'
+          />
+          <View className='flex-row space-x-2 mb-3'>
+            <TouchableOpacity
+              onPress={handlePresentPickerSheet}
+              className='flex-1 border border-black rounded-2xl justify-center'
             >
-              Continue
-            </Button>
+              <TextPrimary className={`capitalize ml-5 ${!gender && 'text-txt-dm-secondary'}`}>
+                {gender || 'Gender'}
+              </TextPrimary>
+            </TouchableOpacity>
+            <View className='flex-1'>
+              <DateInput
+                open={dateOpen}
+                date={formData?.birthdate ?? maxDate}
+                selectedDate={formData?.birthdate}
+                maximumDate={maxDate}
+                onCancel={toggleDateOpen}
+                onConfirm={handleDateConfirm}
+                togglePicker={toggleDateOpen}
+                error={errors.birthdate}
+              />
+            </View>
           </View>
-        </KeyboardAvoid>
-        <ActionSheet
-          height={200}
-          title='Gender'
-          ref={pickerSheetRef}
-        >
-          {GENDER_DATA.map((item) => {
-            const selected = item.value == gender;
-
-            return (
-              <TouchableOpacity
-                key={item.id}
-                onPress={() => handleGenderSelectPress(item.value as Gender)}
-                className={`w-full h-12 justify-center rounded-md mt-4 ${selected && 'bg-secondary-bg'}`}
-              >
-                <TextPrimary className='ml-5'>
-                  {item.name}
-                </TextPrimary>
-              </TouchableOpacity>
-            )
-          })}
-        </ActionSheet>
-      </SafeAreaView>
-    </TouchableWithoutFeedback>
+          <Button
+            disabled={!isValid}
+            onPress={handleSubmit(handleContinue)}
+          >
+            Continue
+          </Button>
+        </View>
+      </KeyboardAvoid>
+      <ActionSheet
+        height={200}
+        title='Gender'
+        ref={pickerSheetRef}
+      >
+        {GENDER_DATA.map((item) => {
+          const selected = item.value == gender;
+          return (
+            <TouchableOpacity
+              key={item.id}
+              onPress={() => handleGenderSelectPress(item.value as Gender)}
+              className={`w-full h-12 justify-center rounded-md mt-4 ${selected && 'bg-secondary-bg'}`}
+            >
+              <TextPrimary className='ml-5'>
+                {item.name}
+              </TextPrimary>
+            </TouchableOpacity>
+          )
+        })}
+      </ActionSheet>
+    </SafeAreaView>
   );
 }
 
