@@ -8,12 +8,16 @@ import {
   StatusBar,
   TouchableOpacity,
 } from 'react-native';
+import {
+  launchCamera,
+  launchImageLibrary,
+  type Asset,
+} from 'react-native-image-picker';
 import Toast from 'react-native-toast-message';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { launchImageLibrary, type Asset } from 'react-native-image-picker';
 
 import {
   getDateForBirthdate,
@@ -21,12 +25,10 @@ import {
   createDateFromBirthdate,
 } from 'lib/utils/date';
 import useUser from 'store/user';
-import Avatar from 'components/avatar';
 import Button from 'components/button';
 import { sendOTP } from 'services/otp';
 import useToggle from 'hooks/useToggle';
 import { editProfile } from 'services/user';
-import IconButton from 'components/icon-button';
 import Title from 'components/typography/title';
 import DeleteOrLogout from './delete-or-logout';
 import { showErrorToast } from 'lib/utils/toast';
@@ -34,10 +36,13 @@ import TextInput from 'components/form/text-input';
 import DateInput from 'components/form/date-input';
 import { GENDER_DATA } from 'lib/constants/gender';
 import Caption from 'components/typography/caption';
+import { IS_ANDROID } from 'lib/constants/platform';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
 import NicknameInput from 'components/form/nickname-input';
 import StyledFastImage from 'components/styled/fast-image';
+import { requestCameraPermission } from 'lib/utils/camera';
+import ImagePickerContainer from 'components/image-picker';
 import TextPrimary from 'components/typography/text-primary';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 import { editProfileSchema } from 'lib/validations/edit-profile';
@@ -45,7 +50,6 @@ import type { User } from 'types/base/User';
 import type { Gender } from 'types/common/Gender';
 import type { EditProfileFormData } from 'types/form/edit-profile';
 import type { MyProfileStackScreenProps } from 'types/navigation';
-import CameraIcon from 'assets/svgs/camera.svg';
 import GalleryIcon from 'assets/svgs/gallery.svg';
 
 
@@ -71,7 +75,7 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
       username: user?.username,
       email: user?.email,
       birthdate: user ? createDateFromBirthdate(user?.birthdate!) : new Date(),
-      gender: (user?.gender as Gender) ?? 'male',
+      gender: (user?.gender as Gender),
     },
   });
   
@@ -115,6 +119,45 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
         });
       }
 
+      } catch (err) { 
+        console.warn(err);
+      }
+  }, []);
+
+  const handleChooseCameraOrGallery = useCallback(async (type: 'camera' | 'gallery') => {
+    if (type === 'camera' && IS_ANDROID) {
+      await requestCameraPermission();
+    }
+
+    try {
+      const launchFunc = type === 'camera' ? launchCamera : launchImageLibrary;
+  
+      const result = await launchFunc({
+        mediaType: 'photo',
+        presentationStyle: 'fullScreen',
+      });
+
+      const firstFile = result?.assets?.[0];
+      const hasFileWithDimensions = firstFile && firstFile.width && firstFile.height;
+
+      if (hasFileWithDimensions) {
+        setProfilePhotoFile(firstFile);
+      }
+
+      if (!hasFileWithDimensions && !result.didCancel) {
+        Toast.show({
+          type: 'error',
+          text1: 'This file can not be selected',
+        });
+      }
+    
+      if (result.errorCode) {
+        Toast.show({
+          type: 'error',
+          text1: 'Camera can not be used in this device',
+        });
+      }
+    
       } catch (err) { 
         console.warn(err);
       }
@@ -259,24 +302,10 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
         </View>
         <View className='bottom-[43px]'>
           <View className='items-center'>
-            <View>
-              <Avatar
-                className='w-[86px] h-[86px]'
-                circleType='default'
-                source={{ uri: profilePhotoFile?.uri ?? user?.profile_photo }}
-              />
-              <IconButton
-                rounded
-                onPress={() => handleImagePickerPress('profile')}
-                className='absolute bottom-0 right-[-4] bg-dm-tertiary'
-              >
-                <CameraIcon
-                  width={12}
-                  height={12}
-                  fill='#FFFFFF'
-                />
-              </IconButton>
-            </View>
+            <ImagePickerContainer
+              file={profilePhotoFile?.uri ?? user?.profile_photo}
+              handleChooseCameraOrGallery={handleChooseCameraOrGallery}
+            />
             <Title className='text-2xl mt-5'>
               {user?.username}
             </Title>
@@ -319,8 +348,8 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
                   onPress={handlePresentPickerSheet}
                   className='flex-1 border border-black rounded-2xl justify-center'
                 >
-                  <TextPrimary className='capitalize ml-5'>
-                    {gender ?? ''}
+                  <TextPrimary className={`capitalize ml-5 ${!gender && 'text-txt-dm-secondary'}`}>
+                    {gender || 'Gender'}
                   </TextPrimary>
                 </TouchableOpacity>
               </View>
