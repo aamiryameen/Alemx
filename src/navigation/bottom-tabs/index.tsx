@@ -1,23 +1,22 @@
-import React, { useEffect, useState } from 'react';
-import { AnimatePresence, MotiView } from 'moti';
+import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 import { COLORS } from 'lib/colors';
 import HomeStack from 'navigation/stacks/home';
 import { IS_IOS } from 'lib/constants/platform';
-import ReelsStack from 'navigation/stacks/reels';
-import ChatsStack from 'navigation/stacks/chats';
-import EmptyTabScreen from 'components/empty-tab';
+// import ReelsStack from 'navigation/stacks/reels';
+// import ChatsStack from 'navigation/stacks/chats';
+// import EmptyTabScreen from 'components/empty-tab';
 import WalletStack from 'navigation/stacks/wallet';
 import WalletHeader from 'components/wallet-header';
 import { checkShowTabBar } from 'lib/utils/show-tab-bar';
-import TabActionButton from 'components/tab-action-button';
-import TextPrimary from 'components/typography/text-primary';
+// import TabActionButton from 'components/tab-action-button';
+// import TextPrimary from 'components/typography/text-primary';
 import type { BottomTabsParamList } from 'types/navigation';
 import HomeIcon from 'assets/svgs/home.svg';
-import ChatIcon from 'assets/svgs/chat.svg';
-import ReelsIcon from 'assets/svgs/reels.svg';
+// import ChatIcon from 'assets/svgs/chat.svg';
+// import ReelsIcon from 'assets/svgs/reels.svg';
 import WalletIcon from 'assets/svgs/wallet.svg';
 
 
@@ -25,18 +24,7 @@ const Tab = createBottomTabNavigator<BottomTabsParamList>();
 
 function BottomTabs() {
   const { bottom } = useSafeAreaInsets();
-  const [showSoonMessage, setShowSoonMessage] = useState(false);
-
-  useEffect(() => {
-    if (!showSoonMessage) return;
-
-    const timeout = setTimeout(() => {
-      setShowSoonMessage(false);
-    }, 2000);
-
-    return () => clearTimeout(timeout);
-  }, [showSoonMessage]);
-
+  
   return (
     <>
       <Tab.Navigator
@@ -92,7 +80,7 @@ function BottomTabs() {
             header: () => <WalletHeader />,
           }}
         />
-        <Tab.Screen
+        {/* <Tab.Screen
           name='ActionButton'
           component={EmptyTabScreen}
           options={{
@@ -136,9 +124,9 @@ function BottomTabs() {
               setShowSoonMessage(true);
             }
           }}
-        />
+        /> */}
       </Tab.Navigator>
-      <AnimatePresence exitBeforeEnter>
+      {/* <AnimatePresence exitBeforeEnter>
         {showSoonMessage && (
           <MotiView
             from={{
@@ -164,7 +152,7 @@ function BottomTabs() {
             </TextPrimary>
           </MotiView>
         )}
-      </AnimatePresence>
+      </AnimatePresence> */}
     </>
   );
 }

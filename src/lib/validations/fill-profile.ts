@@ -9,10 +9,7 @@ export const fillProfileSchema = z.object({
     .string()
     .min(2),
   gender: z
-    .union([
-      z.literal(''),
-      z.enum(['male', 'female']),
-    ]).default('male'),
+    .enum(['male', 'female']),
   birthdate: z
     .date(),
 });
