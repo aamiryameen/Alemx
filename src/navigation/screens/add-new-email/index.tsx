@@ -35,6 +35,12 @@ function AddNewEmailScreen({ navigation, route }: ChangeEmailStackScreenProps<'A
   });
 
   async function handleContinue({ new_identity }: ChangeIdentityFormData) {
+    if (new_identity == user?.email) {
+      showErrorToast('Email already in use');
+
+      return;
+    }
+
     setIsSendingOTP(true);
 
     try {
