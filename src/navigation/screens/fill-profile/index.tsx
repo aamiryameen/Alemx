@@ -190,13 +190,13 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
             name='nickname'
             control={control}
             error={errors.nickname}
-            placeholder='Choose nickname'
+            placeholder='Choose nickname *'
           />
           <TextInput
             name='username'
             control={control}
             error={errors.username}
-            placeholder='Enter your name'
+            placeholder='Enter your name, surname *'
           />
           <View className='flex-row space-x-2 mb-3'>
             <TouchableOpacity
@@ -204,7 +204,7 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
               className='flex-1 border border-black rounded-2xl justify-center'
             >
               <TextPrimary className={`capitalize ml-5 ${!gender && 'text-txt-dm-secondary'}`}>
-                {gender || 'Gender'}
+                {gender || 'Gender *'}
               </TextPrimary>
             </TouchableOpacity>
             <View className='flex-1'>

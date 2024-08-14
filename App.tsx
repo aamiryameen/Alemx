@@ -12,6 +12,7 @@ import {
 } from '@web3modal/wagmi-react-native';
 import { bsc, bscTestnet } from 'viem/chains';
 import BootSplash from 'react-native-bootsplash';
+import { enableFreeze } from 'react-native-screens';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { NavigationContainer } from '@react-navigation/native';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
@@ -37,6 +38,8 @@ import { NAVIGATION_THEME } from 'lib/nav-theme';
 import { queryClient } from 'lib/utils/query-client';
 import { clearUserCredentials, getAccessToken } from 'lib/utils/user';
 
+
+enableFreeze();
 
 const chains = [bsc, bscTestnet];
 
@@ -109,11 +112,11 @@ function App() {
                 backgroundColor={COLORS.primaryBg}
                 barStyle='light-content'
               />
-              <ToastContainer />
               {!initializing && (
                 <WagmiConfig config={wagmiConfig}>
                   <RootContainer />
                   <Web3Modal />
+                  <ToastContainer />
                 </WagmiConfig>
               )}  
             </BottomSheetModalProvider>

@@ -10,25 +10,25 @@ import useCheckAirdrop from 'services/wallet/use-check-airdrop';
 
 
 function AttentionButton({ className, ...rest }: TouchableOpacityProps) {
-  const { data, refetch } = useCheckAirdrop();
+  const { refetch } = useCheckAirdrop();
   const navigation = useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
 
   function handleNavigateToWatch() {
-    refetch();
-
-    if (!data?.data.airdrop_available) {
-      const remanining_time = getAirdropRemainingTime(data?.data.remaining_time!);
-
-      Toast.show({
-        type: 'info',
-        text1: `You already earned an airdrop`,
-        text2: `Check again in ${remanining_time}`
-      });
-
-      return;
-    }
-
-    navigation.navigate('WatchAndEarn');
+    refetch().then(({ data }) => {
+      if (!data?.data.airdrop_available) {
+        const remanining_time = getAirdropRemainingTime(data?.data.remaining_time!);
+  
+        Toast.show({
+          type: 'info',
+          text1: `You already earned an airdrop`,
+          text2: `Check again in ${remanining_time}`,
+        });
+  
+        return;
+      }
+  
+      navigation.navigate('WatchAndEarn');
+    });
   }
 
   return (

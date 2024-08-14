@@ -1,7 +1,10 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
+import ScreenHeader from 'components/screen-header';
+import WalletHeader from 'components/wallet-header';
 import WalletScreen from 'navigation/screens/wallet';
+import EarningHistoryScreen from 'navigation/screens/earning-history';
 import type { WalletStackParamList } from 'types/navigation';
 
 
@@ -11,13 +14,20 @@ function WalletStack() {
   return (
     <Stack.Navigator
       initialRouteName='Wallet'
-      screenOptions={{
-        headerShown: false,
-      }}
     >
       <Stack.Screen
         name='Wallet'
         component={WalletScreen}
+        options={{
+          header: () => <WalletHeader />
+        }}
+      />
+      <Stack.Screen
+        name='EarningHistory'
+        component={EarningHistoryScreen}
+        options={{
+          header: () => <ScreenHeader title='Earning History' />,
+        }}
       />
     </Stack.Navigator>
   );

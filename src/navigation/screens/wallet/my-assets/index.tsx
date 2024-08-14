@@ -1,15 +1,14 @@
-import React, { useCallback } from 'react';
-import { ScrollView, View } from 'react-native';
-import { FlashList } from '@shopify/flash-list';
+import React from 'react';
+import { View } from 'react-native';
 
 import MyAssetCard from './asset-card';
-import { WALLET_ASSETS_DATA, WalletAssetType } from 'lib/constants/wallet-assets';
+import { WALLET_ASSETS_DATA } from 'lib/constants/wallet-assets';
 
 
 function MyWalletAssets() {
-  const renderAsset = useCallback(({ item }: { item: WalletAssetType }) => {
-    return <MyAssetCard asset={item} />
-  }, []);
+  // const renderAsset = useCallback(({ item }: { item: WalletAssetType }) => {
+  //   return <MyAssetCard asset={item} />
+  // }, []);
 
   return (
     <>
@@ -22,22 +21,19 @@ function MyWalletAssets() {
           </TextPrimary>
           <ArrowRightIcon />
         </TouchableOpacity> */}
-      <ScrollView
-        horizontal
-        bounces={false}
-        showsHorizontalScrollIndicator={false}
-      >
-        <View className='flex-1 min-w-[2px] min-h-[2px]'>
-          <FlashList
+        <View className='my-5 mr-5'>
+          <MyAssetCard
+            asset={WALLET_ASSETS_DATA[0]!}
+          />
+          {/* <FlashList
             data={WALLET_ASSETS_DATA}
             renderItem={renderAsset}
             estimatedItemSize={176}
             horizontal
             bounces={false}
             showsHorizontalScrollIndicator={false}
-          />
+          /> */}
         </View>
-      </ScrollView>
     </>
   );
 }
