@@ -94,6 +94,7 @@ function AddNewEmailScreen({ navigation, route }: ChangeEmailStackScreenProps<'A
             name='new_identity'
             control={control}
             placeholder='Email'
+            autoCapitalize='none'
             error={errors.new_identity}
           />
           <Button
