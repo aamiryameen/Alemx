@@ -36,6 +36,7 @@ export type HomeStackParamList = {
 
 export type WalletStackParamList = {
   Wallet: undefined;
+  EarningHistory: undefined;
 };
 
 export type ReelsStackParamList = {
@@ -121,6 +122,9 @@ export type TabsScreenProps<T extends keyof BottomTabsParamList> =
 
 export type MyProfileStackScreenProps<T extends keyof MyProfileStackParamList> =
   NativeStackScreenProps<MyProfileStackParamList, T>;
+
+export type WalletStackScreenProps<T extends keyof WalletStackParamList> =
+  NativeStackScreenProps<WalletStackParamList, T>;
 
 export type ChangePasswordStackScreenProps<T extends keyof ChangePasswordStackParamList> =
   NativeStackScreenProps<ChangePasswordStackParamList, T>;
