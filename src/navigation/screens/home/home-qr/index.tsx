@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { Pressable, TouchableOpacity, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import Clipboard from '@react-native-clipboard/clipboard';
@@ -30,16 +30,19 @@ function HomeQR() {
   }
 
   return (
-    <>
-      <TouchableOpacity
+    <View className='flex-row items-center w-[97%] h-[54px] bg-secondary-bg rounded-[20px] border border-brdr-primary-lm mt-2 mb-3'>
+      <TextPrimary className='flex-1 ml-5 font-int-semibold'>
+        Share your profile
+      </TextPrimary>
+      <Pressable
         onPress={handleOpenSheet}
-        className='w-[60px] h-[60px] rounded-full items-center justify-center bg-primary-bg border border-[#282B33]'
+        className='w-[70px] h-[70px] absolute right-[-8] rounded-3xl items-center justify-center bg-primary-bg border border-[#282B33]'
       >
         <StyledFastImage
           className='w-7 h-7'
           source={require('assets/images/qr.png')}
         />
-      </TouchableOpacity>
+      </Pressable>
       <ActionSheet
         height={500}
         ref={sheetRef}
@@ -66,7 +69,7 @@ function HomeQR() {
           {!!copiedText ? <CheckIcon width={24} height={24} stroke={COLORS.primary} /> : <CopyIcon />}
         </TouchableOpacity>
       </ActionSheet>
-    </>
+    </View>
   );
 }
 
