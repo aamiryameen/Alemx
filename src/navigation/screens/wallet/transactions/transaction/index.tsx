@@ -16,7 +16,7 @@ interface Props {
 function TransactionCard({ transaction }: Props) {
   return (
     <View
-      className='h-[72px] flex-row items-center bg-secondary-bg px-3 mb-5 rounded-[20px]'
+      className='h-[72px] flex-row items-center bg-secondary-bg px-3 mb-4 rounded-[20px]'
     >
       <View className='flex-1 ml-2'>
         <TextPrimary>

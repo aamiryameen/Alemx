@@ -1,11 +1,57 @@
-import React from 'react';
+import React, { useCallback, useMemo } from 'react';
+import { Text, View } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import useTransactions from 'services/wallet/use-transactions';
+import { ALEMX_POINT_SYMBOL } from 'lib/constants/alemx-symbol';
+import useWalletBalance from 'services/wallet/use-wallet-balance';
+import TransactionCard from 'navigation/screens/wallet/transactions/transaction';
+import type { EarnedAlem } from 'types/base/EarnedAlem';
 
 
 function EarningHistoryScreen() {
+  const { data: balance } = useWalletBalance({
+    asset_symbol: ALEMX_POINT_SYMBOL,
+  });
+
+  const {
+    data: transactionsData,
+    isLoading: transactionsLoading,
+  } = useTransactions();
+
+  const transactions = useMemo(() => {
+    return transactionsData?.pages.map(i => i.data.data).flat();
+  }, [transactionsData]);
+
+  const renderTransaction = useCallback(({ item }: { item: EarnedAlem }) => {
+    return <TransactionCard transaction={item} />
+  }, []);
+
+  const balanceData = balance?.data?.[0];
+  const currentBalance = balanceData?.funding_balance?.available_balance ?? 0;
+  const symbol = balanceData?.asset_symbol ?? ALEMX_POINT_SYMBOL;
+
   return (
-    <>
-    
-    </>
+    <SafeAreaView className='flex-1' edges={['bottom']}>
+      <View className='items-center mt-5'>
+        <Text className='text-[64px] leading-[64px] font-int-medium text-white mt-2'>
+          {currentBalance}
+        </Text>
+        <Text className='text-2xl font-int-regular text-white'>
+          ${symbol}
+        </Text>
+      </View>
+      <View className='flex-1 min-w-[2px] min-h-[2px] mx-5 mt-5'>
+        <FlashList
+          data={transactions}
+          renderItem={renderTransaction}
+          estimatedItemSize={68}
+          bounces={false}
+          showsHorizontalScrollIndicator={false}
+        />
+      </View>
+    </SafeAreaView>
   );
 }
 
