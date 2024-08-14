@@ -85,7 +85,6 @@ function RootContainer() {
       screenOptions={{
         headerShown: false,
         navigationBarColor: COLORS.primaryBg,
-        animation: 'none',
       }}
     >
       {!user && (
