@@ -1,18 +1,16 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
 import { LineChart } from 'react-native-gifted-charts';
+import { useNavigation } from '@react-navigation/native';
 
 import { COLORS } from 'lib/colors';
-import useToggle from 'hooks/useToggle';
-import { IS_IOS } from 'lib/constants/platform';
 import Caption from 'components/typography/caption';
-import StyledBlurView from 'components/styled/blur-view';
 import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
 import { ALEMX_POINT_SYMBOL } from 'lib/constants/alemx-symbol';
 import useWalletBalance from 'services/wallet/use-wallet-balance';
-import EarningHistoryModal from 'components/modals/earning-history';
 import type { WalletAssetType } from 'lib/constants/wallet-assets';
+import type { WalletStackScreenProps } from 'types/navigation';
 
 
 interface Props {
@@ -20,16 +18,14 @@ interface Props {
 }
 
 function MyAssetCard({ asset }: Props) {
+  const navigation = useNavigation<WalletStackScreenProps<'Wallet'>['navigation']>();
+
   const { data, isLoading } = useWalletBalance({
     asset_symbol: ALEMX_POINT_SYMBOL,
   });
 
-  const [historyModal, toggleHistoryModal] = useToggle(false);
-
   function handleCardPress() {
-    if (asset.id == '0') {
-      toggleHistoryModal()
-    }
+   navigation.navigate('EarningHistory');
   }
 
   const balanceData = data?.data?.[0];
@@ -39,7 +35,7 @@ function MyAssetCard({ asset }: Props) {
   return (
     <Pressable
       onPress={handleCardPress}
-      className='w-[164px] h-[176px] bg-secondary-bg px-3 py-4 rounded-[20px] mr-3'
+      className='w-full h-[176px] bg-secondary-bg px-3 py-4 rounded-[20px] mr-3'
     >
       <View className='flex-row'>
         <StyledFastImage
@@ -55,7 +51,7 @@ function MyAssetCard({ asset }: Props) {
           </Caption>
         </View>
       </View>
-      <View className='w-[140px] self-center justify-center items-center'>
+      <View className='w-[240px] self-center justify-center items-center'>
         <LineChart
           initialSpacing={0}
           endSpacing={0}
@@ -74,7 +70,7 @@ function MyAssetCard({ asset }: Props) {
           animationEasing={800}
         />
       </View>
-      {(asset.id == '0' && !isLoading ) && (
+      {(asset.id == '0' && !isLoading) && (
         <TextPrimary className='mt-5'>
           {balance} {symbol}
         </TextPrimary>
@@ -89,21 +85,8 @@ function MyAssetCard({ asset }: Props) {
               {asset.currency}{asset.priceChange.value} • {asset.priceChange.percentage}%
             </Caption>
           </View>
-          <View className='absolute top-0 left-0 bottom-0 right-0 overflow-hidden rounded-[20px]'>
-            <StyledBlurView
-              className='absolute top-0 left-0 bottom-0 right-0'
-              blurType='light'
-              blurAmount={IS_IOS ? 2 : 1}
-              reducedTransparencyFallbackColor={COLORS.primaryBg}
-              overlayColor='#00000000'
-            />
-          </View>
         </>
       )}
-      <EarningHistoryModal
-        open={historyModal}
-        toggleOpen={toggleHistoryModal}
-      />
     </Pressable>
   );
 }
