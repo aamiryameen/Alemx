@@ -26,13 +26,13 @@ function HomeStoryCard({ count, id, source }: Props) {
   return (
     <TouchableOpacity
       onPress={handleStoryPress}
-      className='h-[150px] w-[130px] rounded-3xl overflow-hidden relative mr-2'
+      className='h-[224px] w-[114px] rounded-xl overflow-hidden relative'
     >
       <StyledFastImage
         source={source}
-        className='w-full h-full'
+        className='w-full h-full aspect-square'
       />
-      <View className='absolute bottom-3 left-3 flex-row items-center'>
+      <View className='absolute top-3 left-3 flex-row items-center'>
         <Avatar
           className='w-[28px] h-[28px]'
           source={require('assets/images/logo-token.jpeg')}

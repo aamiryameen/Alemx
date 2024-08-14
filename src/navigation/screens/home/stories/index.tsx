@@ -13,7 +13,7 @@ function HomePageStories() {
   }, []);
 
   return (
-    <View className='flex-1 min-w-[2px] min-h-[2px] pl-3'>
+    <View className='pl-3'>
       <FlashList
         data={STORIES}
         renderItem={renderStory}
@@ -21,6 +21,7 @@ function HomePageStories() {
         horizontal
         bounces={false}
         showsHorizontalScrollIndicator={false}
+        ItemSeparatorComponent={() => <View className='w-2 h-full' />}
       />
     </View>
   );
