@@ -33,11 +33,12 @@ import EmailIcon from 'assets/svgs/email.svg';
 function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
   const setUser = useUser(state => state.setUser);
   const [secureText, toggleSecureText] = useToggle(true);
+  const [isSubmitting, toggleIsSubmitting] = useToggle(false);
 
   const {
     control,
     handleSubmit,
-    formState: { errors, isValid, isSubmitting }
+    formState: { errors, isValid }
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
   });
@@ -48,12 +49,15 @@ function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
 
   async function handleLogin({ email, password }: LoginFormData) {
     clearUserCredentials();
+    toggleIsSubmitting();
 
     try {
       const res = await login({
         password,
         identity: email,
       });
+
+      toggleIsSubmitting();
 
       if (res && res.data && res.success) {
         setUser(res.data);
@@ -63,6 +67,8 @@ function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
         screen: 'HomeStack',
       });
     } catch (error) {
+      toggleIsSubmitting();
+
       // @ts-ignore
       const errorMessage = error?.response?.data?.error ?? error?.response?.message;
 

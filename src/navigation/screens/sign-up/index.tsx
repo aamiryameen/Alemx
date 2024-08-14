@@ -33,11 +33,12 @@ import ShareIcon from 'assets/svgs/share-p.svg';
 
 function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
   const [secureText, toggleSecureText] = useToggle(true);
+  const [isSubmitting, toggleIsSubmitting] = useToggle(false);
 
   const {
     control,
     handleSubmit,
-    formState: { errors, isValid, isSubmitting }
+    formState: { errors, isValid }
   } = useForm<SignUpFormData>({
     resolver: zodResolver(signUpSchema),
   });
@@ -47,6 +48,7 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
   }
 
   async function onSubmit({ email, password }: SignUpFormData) {
+    toggleIsSubmitting();
     clearUserCredentials();
 
     try {
@@ -56,6 +58,8 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
       };
 
       const registerData = await register(reqData);
+
+      toggleIsSubmitting();
 
       await sendOTP({
         identity: email,
@@ -68,6 +72,8 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
         user_id: registerData.user_id,
       });
     } catch (err) {
+      toggleIsSubmitting();
+
       // @ts-ignore
       const error = err?.response?.data?.error;
 
