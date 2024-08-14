@@ -9,16 +9,12 @@ import {
   ALEMX_POINT_SYMBOL,
 } from 'lib/constants/alemx-symbol';
 import Button from 'components/button';
-import useToggle from 'hooks/useToggle';
-import IconButton from 'components/icon-button';
 import { showErrorToast } from 'lib/utils/toast';
 import { StorageConfig } from 'lib/config/storage';
 import LoadingModal from 'components/modals/loading';
 import LoadingIndicator from 'components/loading-indicator';
 import useWalletBalance from 'services/wallet/use-wallet-balance';
 import useSaveWalletAddress from 'services/wallet/use-save-address';
-import EarningHistoryModal from 'components/modals/earning-history';
-import ClockIcon from 'assets/svgs/clock-sec.svg';
 
 
 function WalletBalance() {
@@ -30,8 +26,6 @@ function WalletBalance() {
 
   const { mutate: saveWallet, isPending } = useSaveWalletAddress();
   const [balanceSaved, setBalanceSaved] = useMMKVBoolean(StorageConfig.balanceSaved);
-
-  const [historyModal, toggleHistoryModal] = useToggle(false);
 
   const balanceData = data?.data?.[0];
   const balance = balanceData?.funding_balance?.available_balance ?? 0;
@@ -66,6 +60,8 @@ function WalletBalance() {
     }
   }, [address, isConnected, balanceSaved]);
 
+  console.log({ isConnected })
+
   return (
     <View className='items-center mt-5 mr-5'>
       {isPending && <LoadingModal />}
@@ -96,12 +92,6 @@ function WalletBalance() {
         >
           {isConnected ? 'Show wallet' : 'Connect your wallet'}
         </Button>
-        <IconButton
-          onPress={toggleHistoryModal}
-          className='w-10 h-10 border border-[#3A2125] rounded-lg'
-        >
-          <ClockIcon />
-        </IconButton>
       </View>
       {/* <View className='flex-row items-center mt-2.5'>
         <PriceUpIcon />
@@ -119,10 +109,6 @@ function WalletBalance() {
           />
         </TouchableOpacity>
       </View> */}
-      <EarningHistoryModal
-        open={historyModal}
-        toggleOpen={toggleHistoryModal}
-      />
     </View>
   );
 }

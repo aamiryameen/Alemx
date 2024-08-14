@@ -2,9 +2,9 @@ import React from 'react';
 import { ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-// import WalletUsers from './users';
+// import WalletUsers from 'navigation/screens/wallet/users';
+// import WalletActions from 'navigation/screens/wallet/actions';
 import WalletBalance from 'navigation/screens/wallet/balance';
-import WalletActions from 'navigation/screens/wallet/actions';
 import MyWalletAssets from 'navigation/screens/wallet/my-assets';
 import MyTransactions from 'navigation/screens/wallet/transactions';
 
@@ -19,7 +19,7 @@ function WalletScreen() {
       >
         {/* <WalletUsers /> */}
         <WalletBalance />
-        <WalletActions />
+        {/* <WalletActions /> */}
         <MyWalletAssets />
         <MyTransactions />
       </ScrollView>

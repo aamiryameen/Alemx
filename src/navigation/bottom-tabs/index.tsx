@@ -9,8 +9,8 @@ import { IS_IOS } from 'lib/constants/platform';
 // import ChatsStack from 'navigation/stacks/chats';
 // import EmptyTabScreen from 'components/empty-tab';
 import WalletStack from 'navigation/stacks/wallet';
-import WalletHeader from 'components/wallet-header';
 import { checkShowTabBar } from 'lib/utils/show-tab-bar';
+import { showTabBarOnWallet } from 'lib/utils/bottom-tabs';
 // import TabActionButton from 'components/tab-action-button';
 // import TextPrimary from 'components/typography/text-primary';
 import type { BottomTabsParamList } from 'types/navigation';
@@ -70,15 +70,16 @@ function BottomTabs() {
         <Tab.Screen
           name='WalletStack'
           component={WalletStack}
-          options={{
+          options={({ route }) => ({
             title: 'Wallet',
             tabBarIcon: ({ focused }) => (
               <WalletIcon
                 fill={focused ? COLORS.lightBlue : COLORS.txtDmPrimary}
               />
             ),
-            header: () => <WalletHeader />,
-          }}
+            headerShown: false,
+            ...(showTabBarOnWallet(route)), 
+          })}
         />
         {/* <Tab.Screen
           name='ActionButton'

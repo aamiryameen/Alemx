@@ -1,56 +1,44 @@
 import React from 'react';
 import { View } from 'react-native';
-import { Transaction } from '..';
 
-import { COLORS } from 'lib/colors';
-import IconButton from 'components/icon-button';
-import { IS_IOS } from 'lib/constants/platform';
 import Caption from 'components/typography/caption';
-import StyledBlurView from 'components/styled/blur-view';
-import StyledFastImage from 'components/styled/fast-image';
+import { getLeftDaysForEarning } from 'lib/utils/date';
 import TextPrimary from 'components/typography/text-primary';
-import DotsHorizontal from 'assets/svgs/dots-horizontal.svg';
+import { TRANSACTION_TYPE_DATA } from 'lib/constants/transaction-type';
+import type { EarnedAlem } from 'types/base/EarnedAlem';
+import ClockIcon from 'assets/svgs/clock.svg';
 
 
 interface Props {
-  transaction: Transaction;
+  transaction: EarnedAlem;
 }
 
 function TransactionCard({ transaction }: Props) {
   return (
     <View
-      className='h-[68px] flex-row items-center bg-secondary-bg px-3 mb-5 rounded-[20px]'
+      className='h-[72px] flex-row items-center bg-secondary-bg px-3 mb-4 rounded-[20px]'
     >
-      <StyledFastImage
-        source={transaction.imageUrl}
-        className='w-9 h-9'
-      />
       <View className='flex-1 ml-2'>
         <TextPrimary>
-          {transaction.name}
+        {transaction.amount} {transaction.asset_symbol}
         </TextPrimary>
-        <Caption className='mt-0.5'>
-          {transaction.date}
+        <Caption>
+        {TRANSACTION_TYPE_DATA?.[transaction.tx_type]?.text ?? transaction.tx_type}
         </Caption>
       </View>
-      <TextPrimary className='mr-5'>
-        {transaction.amount}
-      </TextPrimary>
-      <IconButton>
-        <DotsHorizontal
-          width={16}
-          height={16}
-        />
-      </IconButton>
-      <View className='absolute top-0 left-0 bottom-0 right-0 overflow-hidden rounded-md'>
-        <StyledBlurView
-          className='absolute top-0 left-0 bottom-0 right-0'
-          blurType='light'
-          blurAmount={IS_IOS ? 2 : 1}
-          reducedTransparencyFallbackColor={COLORS.white}
-          overlayColor='#00000000'
-        />
-      </View>
+      <View className='flex-row items-center'>
+        <ClockIcon />
+        <View className='flex-row items-center space-x-1 ml-2'>
+          <View className='items-center'>
+            <Caption className='text-white'>
+              {getLeftDaysForEarning(transaction.created)}
+            </Caption>
+            <Caption className='text-[8px] uppercase'>
+              days
+            </Caption>
+          </View>
+        </View>
+        </View>
     </View>
   );
 }

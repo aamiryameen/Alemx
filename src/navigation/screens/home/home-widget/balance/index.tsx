@@ -1,7 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
 
-import Caption from 'components/typography/caption';
 import LoadingIndicator from 'components/loading-indicator';
 import TextPrimary from 'components/typography/text-primary';
 import { ALEMX_POINT_SYMBOL } from 'lib/constants/alemx-symbol';
@@ -18,20 +17,22 @@ function BalanceWidget() {
   const symbol = balanceData?.asset_symbol ?? ALEMX_POINT_SYMBOL;
 
   return (
-    <View className='flex-1 justify-end'>
-      <Caption className='text-txt-dm-primary'>
+    <View className='flex-1 justify-center'>
+      <TextPrimary className='text-txt-dm-primary text-center'>
         Total balance
-      </Caption>
-      {isLoading && (
-        <View className='justify-center w-32 h-6'>
-          <LoadingIndicator size={20} />
-        </View>
-      )}
-      {balanceData && !isLoading && (
-        <TextPrimary className='text-xl mt-2'>
-          {balance} {symbol}
-        </TextPrimary>
-      )}
+      </TextPrimary>
+      <View className='mt-4'>
+        {isLoading && (
+          <View className='justify-center w-32 h-6'>
+            <LoadingIndicator size={20} />
+          </View>
+        )}
+        {balanceData && !isLoading && (
+          <TextPrimary className='text-xl font-int-semibold text-center'>
+            {balance} {symbol}
+          </TextPrimary>
+        )}
+      </View>
       {/* <Caption className='text-secondary'>
         $102.10 • 1.2%
       </Caption> */}

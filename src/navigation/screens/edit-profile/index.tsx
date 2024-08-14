@@ -320,7 +320,7 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
               name='username'
               control={control}
               error={errors.username}
-              label='Name'
+              label='Name, surname'
             />
             <TextInput
               name='email'
