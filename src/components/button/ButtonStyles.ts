@@ -1,6 +1,6 @@
 export const ButtonStyles = {
   'primary': {
-    touchable: 'bg-primary',
+    touchable: 'bg-red',
     text: 'text-white',
   },
   'primary-outlined': {

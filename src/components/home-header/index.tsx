@@ -19,7 +19,7 @@ function HomeHeader() {
       <View className='flex-row items-center'>
         <View className='flex-1'>
           <StyledFastImage
-            source={require('assets/images/logo-primary.png')}
+            source={require('assets/images/logo-primary.webp')}
             className='w-[90px] h-6'
             resizeMode='contain'
           />
