@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		00E356F31AD99517003FC87E /* AlemXTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 00E356F21AD99517003FC87E /* AlemXTests.m */; };
+		00E356F31AD99517003FC87E /* AlemxTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 00E356F21AD99517003FC87E /* AlemxTests.m */; };
 		13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
@@ -31,36 +31,36 @@
 			containerPortal = 83CBB9F71A601CBA00E9B192 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = 13B07F861A680F5B00A75B9A;
-			remoteInfo = AlemX;
+			remoteInfo = "Alemx";
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		00E356EE1AD99517003FC87E /* AlemXTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AlemXTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		00E356EE1AD99517003FC87E /* AlemxTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "AlemxTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		00E356F11AD99517003FC87E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		00E356F21AD99517003FC87E /* AlemXTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AlemXTests.m; sourceTree = "<group>"; };
-		13B07F961A680F5B00A75B9A /* AlemX.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AlemX.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		13B07FAF1A68108700A75B9A /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = AlemX/AppDelegate.h; sourceTree = "<group>"; };
-		13B07FB01A68108700A75B9A /* AppDelegate.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = AppDelegate.mm; path = AlemX/AppDelegate.mm; sourceTree = "<group>"; };
-		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = AlemX/Images.xcassets; sourceTree = "<group>"; };
-		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = AlemX/Info.plist; sourceTree = "<group>"; };
-		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = AlemX/main.m; sourceTree = "<group>"; };
+		00E356F21AD99517003FC87E /* AlemxTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "AlemxTests.m"; sourceTree = "<group>"; };
+		13B07F961A680F5B00A75B9A /* Alemx.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Alemx.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		13B07FAF1A68108700A75B9A /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = "Alemx/AppDelegate.h"; sourceTree = "<group>"; };
+		13B07FB01A68108700A75B9A /* AppDelegate.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = AppDelegate.mm; path = "Alemx/AppDelegate.mm"; sourceTree = "<group>"; };
+		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = "Alemx/Images.xcassets"; sourceTree = "<group>"; };
+		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = "Alemx/Info.plist"; sourceTree = "<group>"; };
+		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = "Alemx/main.m"; sourceTree = "<group>"; };
 		211E5E0C389E48758C5CA93C /* Inter-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter-SemiBold.ttf"; path = "../assets/fonts/Inter-SemiBold.ttf"; sourceTree = "<group>"; };
-		3B4392A12AC88292D35C810B /* Pods-AlemX.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AlemX.debug.xcconfig"; path = "Target Support Files/Pods-AlemX/Pods-AlemX.debug.xcconfig"; sourceTree = "<group>"; };
+		3B4392A12AC88292D35C810B /* Pods-Alemx.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Alemx.debug.xcconfig"; path = "Target Support Files/Pods-Alemx/Pods-Alemx.debug.xcconfig"; sourceTree = "<group>"; };
 		4BAECFC7D15048B7A477A0C3 /* Inter-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter-Regular.ttf"; path = "../assets/fonts/Inter-Regular.ttf"; sourceTree = "<group>"; };
 		54F7D20DBAF7479CA2900574 /* Inter-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter-Medium.ttf"; path = "../assets/fonts/Inter-Medium.ttf"; sourceTree = "<group>"; };
-		5709B34CF0A7D63546082F79 /* Pods-AlemX.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AlemX.release.xcconfig"; path = "Target Support Files/Pods-AlemX/Pods-AlemX.release.xcconfig"; sourceTree = "<group>"; };
-		5B7D2B2BF2ACACE0EB69F350 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-AlemX/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
-		5B7EB9410499542E8C5724F5 /* Pods-AlemX-AlemXTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AlemX-AlemXTests.debug.xcconfig"; path = "Target Support Files/Pods-AlemX-AlemXTests/Pods-AlemX-AlemXTests.debug.xcconfig"; sourceTree = "<group>"; };
+		5709B34CF0A7D63546082F79 /* Pods-Alemx.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Alemx.release.xcconfig"; path = "Target Support Files/Pods-Alemx/Pods-Alemx.release.xcconfig"; sourceTree = "<group>"; };
+		5B7D2B2BF2ACACE0EB69F350 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-Alemx/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
+		5B7EB9410499542E8C5724F5 /* Pods-Alemx-AlemxTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Alemx-AlemxTests.debug.xcconfig"; path = "Target Support Files/Pods-Alemx-AlemxTests/Pods-Alemx-AlemxTests.debug.xcconfig"; sourceTree = "<group>"; };
 		64A751FC06E145AF9B145DFE /* Inter-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter-Bold.ttf"; path = "../assets/fonts/Inter-Bold.ttf"; sourceTree = "<group>"; };
 		6564B6A70214D6042173D78C /* Pods_AlemX_AlemXTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_AlemX_AlemXTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = AlemX/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		89C6BE57DB24E9ADA2F236DE /* Pods-AlemX-AlemXTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AlemX-AlemXTests.release.xcconfig"; path = "Target Support Files/Pods-AlemX-AlemXTests/Pods-AlemX-AlemXTests.release.xcconfig"; sourceTree = "<group>"; };
-		B96B5C312C65FD06002BB6CB /* AlemX.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = AlemX.entitlements; path = AlemX/AlemX.entitlements; sourceTree = "<group>"; };
+		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = "Alemx/LaunchScreen.storyboard"; sourceTree = "<group>"; };
+		89C6BE57DB24E9ADA2F236DE /* Pods-Alemx-AlemxTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Alemx-AlemxTests.release.xcconfig"; path = "Target Support Files/Pods-Alemx-AlemxTests/Pods-Alemx-AlemxTests.release.xcconfig"; sourceTree = "<group>"; };
+		B96B5C312C65FD06002BB6CB /* Alemx.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = Alemx.entitlements; path = Alemx/Alemx.entitlements; sourceTree = "<group>"; };
 		B99B345B2BD7E8FF00239B2B /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		C347723E5B2D456BBC95C39E /* Inter-Light.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter-Light.ttf"; path = "../assets/fonts/Inter-Light.ttf"; sourceTree = "<group>"; };
-		D46B19E197002EB1A35C0D41 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-AlemX-AlemXTests/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
-		DD8DA7B9477C44088C7D7A87 /* BootSplash.storyboard */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = BootSplash.storyboard; path = AlemX/BootSplash.storyboard; sourceTree = "<group>"; };
+		D46B19E197002EB1A35C0D41 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-Alemx-AlemxTests/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
+		DD8DA7B9477C44088C7D7A87 /* BootSplash.storyboard */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = BootSplash.storyboard; path = Alemx/BootSplash.storyboard; sourceTree = "<group>"; };
 		DE06475DBB13AE7EF35418D9 /* Pods_AlemX.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_AlemX.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
@@ -85,13 +85,13 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		00E356EF1AD99517003FC87E /* AlemXTests */ = {
+		00E356EF1AD99517003FC87E /* AlemxTests */ = {
 			isa = PBXGroup;
 			children = (
-				00E356F21AD99517003FC87E /* AlemXTests.m */,
+				00E356F21AD99517003FC87E /* AlemxTests.m */,
 				00E356F01AD99517003FC87E /* Supporting Files */,
 			);
-			path = AlemXTests;
+			path = "AlemxTests";
 			sourceTree = "<group>";
 		};
 		00E356F01AD99517003FC87E /* Supporting Files */ = {
@@ -102,10 +102,10 @@
 			name = "Supporting Files";
 			sourceTree = "<group>";
 		};
-		13B07FAE1A68108700A75B9A /* AlemX */ = {
+		13B07FAE1A68108700A75B9A /* Alemx */ = {
 			isa = PBXGroup;
 			children = (
-				B96B5C312C65FD06002BB6CB /* AlemX.entitlements */,
+				B96B5C312C65FD06002BB6CB /* Alemx.entitlements */,
 				B99B345B2BD7E8FF00239B2B /* GoogleService-Info.plist */,
 				13B07FAF1A68108700A75B9A /* AppDelegate.h */,
 				13B07FB01A68108700A75B9A /* AppDelegate.mm */,
@@ -115,15 +115,15 @@
 				13B07FB71A68108700A75B9A /* main.m */,
 				DD8DA7B9477C44088C7D7A87 /* BootSplash.storyboard */,
 			);
-			name = AlemX;
+			name = "Alemx";
 			sourceTree = "<group>";
 		};
-		17501D11463417395D04A889 /* AlemXTests */ = {
+		17501D11463417395D04A889 /* AlemxTests */ = {
 			isa = PBXGroup;
 			children = (
 				D46B19E197002EB1A35C0D41 /* ExpoModulesProvider.swift */,
 			);
-			name = AlemXTests;
+			name = "AlemxTests";
 			sourceTree = "<group>";
 		};
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
@@ -158,9 +158,9 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
-				13B07FAE1A68108700A75B9A /* AlemX */,
+				13B07FAE1A68108700A75B9A /* Alemx */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
-				00E356EF1AD99517003FC87E /* AlemXTests */,
+				00E356EF1AD99517003FC87E /* AlemxTests */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
@@ -175,27 +175,27 @@
 		83CBBA001A601CBA00E9B192 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				13B07F961A680F5B00A75B9A /* AlemX.app */,
-				00E356EE1AD99517003FC87E /* AlemXTests.xctest */,
+				13B07F961A680F5B00A75B9A /* Alemx.app */,
+				00E356EE1AD99517003FC87E /* AlemxTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		A14C79237AC10F88C6B98D59 /* AlemX */ = {
+		A14C79237AC10F88C6B98D59 /* Alemx */ = {
 			isa = PBXGroup;
 			children = (
 				5B7D2B2BF2ACACE0EB69F350 /* ExpoModulesProvider.swift */,
 			);
-			name = AlemX;
+			name = "Alemx";
 			sourceTree = "<group>";
 		};
 		BBD78D7AC51CEA395F1C20DB /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				3B4392A12AC88292D35C810B /* Pods-AlemX.debug.xcconfig */,
-				5709B34CF0A7D63546082F79 /* Pods-AlemX.release.xcconfig */,
-				5B7EB9410499542E8C5724F5 /* Pods-AlemX-AlemXTests.debug.xcconfig */,
-				89C6BE57DB24E9ADA2F236DE /* Pods-AlemX-AlemXTests.release.xcconfig */,
+				3B4392A12AC88292D35C810B /* Pods-Alemx.debug.xcconfig */,
+				5709B34CF0A7D63546082F79 /* Pods-Alemx.release.xcconfig */,
+				5B7EB9410499542E8C5724F5 /* Pods-Alemx-AlemxTests.debug.xcconfig */,
+				89C6BE57DB24E9ADA2F236DE /* Pods-Alemx-AlemxTests.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -203,8 +203,8 @@
 		F031160E3788AE5E6CF38302 /* ExpoModulesProviders */ = {
 			isa = PBXGroup;
 			children = (
-				A14C79237AC10F88C6B98D59 /* AlemX */,
-				17501D11463417395D04A889 /* AlemXTests */,
+				A14C79237AC10F88C6B98D59 /* Alemx */,
+				17501D11463417395D04A889 /* AlemxTests */,
 			);
 			name = ExpoModulesProviders;
 			sourceTree = "<group>";
@@ -212,9 +212,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		00E356ED1AD99517003FC87E /* AlemXTests */ = {
+		00E356ED1AD99517003FC87E /* AlemxTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 00E357021AD99517003FC87E /* Build configuration list for PBXNativeTarget "AlemXTests" */;
+			buildConfigurationList = 00E357021AD99517003FC87E /* Build configuration list for PBXNativeTarget "AlemxTests" */;
 			buildPhases = (
 				A55EABD7B0C7F3A422A6CC61 /* [CP] Check Pods Manifest.lock */,
 				93F66D087A3FA79EA13E3374 /* [Expo] Configure project */,
@@ -229,14 +229,14 @@
 			dependencies = (
 				00E356F51AD99517003FC87E /* PBXTargetDependency */,
 			);
-			name = AlemXTests;
-			productName = AlemXTests;
-			productReference = 00E356EE1AD99517003FC87E /* AlemXTests.xctest */;
+			name = "AlemxTests";
+			productname = "AlemxTests";
+			productReference = 00E356EE1AD99517003FC87E /* AlemxTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		13B07F861A680F5B00A75B9A /* AlemX */ = {
+		13B07F861A680F5B00A75B9A /* Alemx */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "AlemX" */;
+			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "Alemx" */;
 			buildPhases = (
 				C38B50BA6285516D6DCD4F65 /* [CP] Check Pods Manifest.lock */,
 				D64A546D300F90794691D67A /* [Expo] Configure project */,
@@ -252,9 +252,9 @@
 			);
 			dependencies = (
 			);
-			name = AlemX;
-			productName = AlemX;
-			productReference = 13B07F961A680F5B00A75B9A /* AlemX.app */;
+			name = "Alemx";
+			productName = "Alemx";
+			productReference = 13B07F961A680F5B00A75B9A /* Alemx.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -274,7 +274,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "AlemX" */;
+			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "Alemx" */;
 			compatibilityVersion = "Xcode 12.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -287,8 +287,8 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				13B07F861A680F5B00A75B9A /* AlemX */,
-				00E356ED1AD99517003FC87E /* AlemXTests */,
+				13B07F861A680F5B00A75B9A /* Alemx */,
+				00E356ED1AD99517003FC87E /* AlemxTests */,
 			);
 		};
 /* End PBXProject section */
@@ -342,15 +342,15 @@
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-AlemX/Pods-AlemX-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Alemx/Pods-Alemx-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-AlemX/Pods-AlemX-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Alemx/Pods-Alemx-frameworks-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-AlemX/Pods-AlemX-frameworks.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Alemx/Pods-Alemx-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		93F66D087A3FA79EA13E3374 /* [Expo] Configure project */ = {
@@ -370,7 +370,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# This script configures Expo modules and generates the modules provider file.\nbash -l -c \"./Pods/Target\\ Support\\ Files/Pods-AlemX-AlemXTests/expo-configure-project.sh\"\n";
+			shellScript = "# This script configures Expo modules and generates the modules provider file.\nbash -l -c \"./Pods/Target\\ Support\\ Files/Pods-Alemx-AlemxTests/expo-configure-project.sh\"\n";
 		};
 		A55EABD7B0C7F3A422A6CC61 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -387,7 +387,7 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-AlemX-AlemXTests-checkManifestLockResult.txt",
+				"$(DERIVED_FILE_DIR)/Pods-Alemx-AlemxTests-checkManifestLockResult.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -409,7 +409,7 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-AlemX-checkManifestLockResult.txt",
+				"$(DERIVED_FILE_DIR)/Pods-Alemx-checkManifestLockResult.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -422,15 +422,15 @@
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-AlemX-AlemXTests/Pods-AlemX-AlemXTests-frameworks-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Alemx-AlemxTests/Pods-Alemx-AlemxTests-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-AlemX-AlemXTests/Pods-AlemX-AlemXTests-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Alemx-AlemxTests/Pods-Alemx-AlemxTests-frameworks-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-AlemX-AlemXTests/Pods-AlemX-AlemXTests-frameworks.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Alemx-AlemxTests/Pods-Alemx-AlemxTests-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		D64A546D300F90794691D67A /* [Expo] Configure project */ = {
@@ -450,7 +450,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# This script configures Expo modules and generates the modules provider file.\nbash -l -c \"./Pods/Target\\ Support\\ Files/Pods-AlemX/expo-configure-project.sh\"\n";
+			shellScript = "# This script configures Expo modules and generates the modules provider file.\nbash -l -c \"./Pods/Target\\ Support\\ Files/Pods-Alemx/expo-configure-project.sh\"\n";
 		};
 		E235C05ADACE081382539298 /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -458,15 +458,15 @@
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-AlemX/Pods-AlemX-resources-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Alemx/Pods-Alemx-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-AlemX/Pods-AlemX-resources-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Alemx/Pods-Alemx-resources-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-AlemX/Pods-AlemX-resources.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Alemx/Pods-Alemx-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		E5A8E10B6130CE984E9F1256 /* [CP-User] [RNFB] Core Configuration */ = {
@@ -488,15 +488,15 @@
 			files = (
 			);
 			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-AlemX-AlemXTests/Pods-AlemX-AlemXTests-resources-${CONFIGURATION}-input-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Alemx-AlemxTests/Pods-Alemx-AlemxTests-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-AlemX-AlemXTests/Pods-AlemX-AlemXTests-resources-${CONFIGURATION}-output-files.xcfilelist",
+				"${PODS_ROOT}/Target Support Files/Pods-Alemx-AlemxTests/Pods-Alemx-AlemxTests-resources-${CONFIGURATION}-output-files.xcfilelist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-AlemX-AlemXTests/Pods-AlemX-AlemXTests-resources.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Alemx-AlemxTests/Pods-Alemx-AlemxTests-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -506,7 +506,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				00E356F31AD99517003FC87E /* AlemXTests.m in Sources */,
+				00E356F31AD99517003FC87E /* AlemxTests.m in Sources */,
 				FE65329AD5D2D9BCA643DE9C /* ExpoModulesProvider.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -526,7 +526,7 @@
 /* Begin PBXTargetDependency section */
 		00E356F51AD99517003FC87E /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 13B07F861A680F5B00A75B9A /* AlemX */;
+			target = 13B07F861A680F5B00A75B9A /* Alemx */;
 			targetProxy = 00E356F41AD99517003FC87E /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -534,14 +534,14 @@
 /* Begin XCBuildConfiguration section */
 		00E356F61AD99517003FC87E /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 5B7EB9410499542E8C5724F5 /* Pods-AlemX-AlemXTests.debug.xcconfig */;
+			baseConfigurationReference = 5B7EB9410499542E8C5724F5 /* Pods-Alemx-AlemxTests.debug.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
 					"$(inherited)",
 				);
-				INFOPLIST_FILE = AlemXTests/Info.plist;
+				INFOPLIST_FILE = "AlemxTests/Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 13.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -556,17 +556,17 @@
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_DEBUG";
 				PRODUCT_BUNDLE_IDENTIFIER = com.alemxapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AlemX.app/AlemX";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Alemx.app/Alemx";
 			};
 			name = Debug;
 		};
 		00E356F71AD99517003FC87E /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 89C6BE57DB24E9ADA2F236DE /* Pods-AlemX-AlemXTests.release.xcconfig */;
+			baseConfigurationReference = 89C6BE57DB24E9ADA2F236DE /* Pods-Alemx-AlemxTests.release.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				COPY_PHASE_STRIP = NO;
-				INFOPLIST_FILE = AlemXTests/Info.plist;
+				INFOPLIST_FILE = "AlemxTests/Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 13.4;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -581,22 +581,23 @@
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_RELEASE";
 				PRODUCT_BUNDLE_IDENTIFIER = com.alemxapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AlemX.app/AlemX";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Alemx.app/Alemx";
 			};
 			name = Release;
 		};
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 3B4392A12AC88292D35C810B /* Pods-AlemX.debug.xcconfig */;
+			baseConfigurationReference = 3B4392A12AC88292D35C810B /* Pods-Alemx.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = AlemX/AlemX.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Alemx/Alemx.entitlements;
 				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 7B457JY35G;
 				ENABLE_BITCODE = NO;
-				INFOPLIST_FILE = AlemX/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = AlemX;
+				INFOPLIST_FILE = "Alemx/Info.plist";
+             INFOPLIST_KEY_CFBundleDisplayName = "Alemx";
+				INFOPLIST_KEY_CFBundleDisplayName = Alemx;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.social-networking";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -610,7 +611,7 @@
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_DEBUG";
 				PRODUCT_BUNDLE_IDENTIFIER = com.alemxapp;
-				PRODUCT_NAME = AlemX;
+				PRODUCT_NAME = "Alemx";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -624,15 +625,16 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 5709B34CF0A7D63546082F79 /* Pods-AlemX.release.xcconfig */;
+			baseConfigurationReference = 5709B34CF0A7D63546082F79 /* Pods-Alemx.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = AlemX/AlemX.entitlements;
+				CODE_SIGN_ENTITLEMENTS = Alemx/Alemx.entitlements;
 				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 7B457JY35G;
-				INFOPLIST_FILE = AlemX/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = AlemX;
+				INFOPLIST_FILE = "Alemx/Info.plist";
+             INFOPLIST_KEY_CFBundleDisplayName = "Alemx";
+				INFOPLIST_KEY_CFBundleDisplayName = Alemx;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.social-networking";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -646,7 +648,7 @@
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_RELEASE";
 				PRODUCT_BUNDLE_IDENTIFIER = com.alemxapp;
-				PRODUCT_NAME = AlemX;
+				PRODUCT_NAME = "Alemx";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -827,7 +829,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		00E357021AD99517003FC87E /* Build configuration list for PBXNativeTarget "AlemXTests" */ = {
+		00E357021AD99517003FC87E /* Build configuration list for PBXNativeTarget "AlemxTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				00E356F61AD99517003FC87E /* Debug */,
@@ -836,7 +838,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "AlemX" */ = {
+		13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "Alemx" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				13B07F941A680F5B00A75B9A /* Debug */,
@@ -845,7 +847,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "AlemX" */ = {
+		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "Alemx" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				83CBBA201A601CBA00E9B192 /* Debug */,
