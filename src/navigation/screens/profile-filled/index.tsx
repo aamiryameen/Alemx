@@ -28,7 +28,7 @@ function ProfileFilledScreen({ navigation }: RootStackScreenProps<'ProfileFilled
       <View className='flex-1 relative'>
         <View className='flex-1 items-center justify-center mx-10 z-50'>
           <StyledFastImage
-            source={require('assets/images/logo.png')}
+             source={require('assets/images/logo-primary.webp')}
             className='w-[103px] h-[28px]'
             resizeMode={FastImage.resizeMode.contain}
           />

@@ -24,7 +24,7 @@ function PostDetailsScreenHeader() {
         <StyledFastImage
           className='w-20 h-10'
           resizeMode='contain'
-          source={require('assets/images/logo.png')}
+          source={require('assets/images/logo-primary.webp')}
         />
         <Avatar
           source={{ uri: user?.profile_photo }}

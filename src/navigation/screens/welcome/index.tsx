@@ -24,7 +24,7 @@ function WelcomeScreen({ navigation }: AuthStackScreenProps<'Welcome'>) {
         <View className='flex-1 relative'>
           <View className='flex-1 items-center justify-center mx-16'>
             <StyledFastImage
-              source={require('assets/images/logo.png')}
+              source={require('assets/images/logo-primary.webp')}
               className='w-full h-[85px]'
               resizeMode={FastImage.resizeMode.contain}
             />

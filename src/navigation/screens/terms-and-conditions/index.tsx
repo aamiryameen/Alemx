@@ -23,7 +23,7 @@ function TermsAndConditionsScreen() {
             Effective Date: July 16, 2024
             {'\n'} {'\n'}
             1. Introduction
-            Welcome to AlemX! We highly value your privacy and are committed to protecting your personal data. This Privacy Policy explains what data we collect, how we use, disclose, and safeguard it. By using our service, you agree to the terms outlined in this policy. If you do not agree with these terms, please discontinue using our platform.
+            Welcome to Alemx! We highly value your privacy and are committed to protecting your personal data. This Privacy Policy explains what data we collect, how we use, disclose, and safeguard it. By using our service, you agree to the terms outlined in this policy. If you do not agree with these terms, please discontinue using our platform.
             {'\n'} {'\n'}
             2. Information We Collect
             2.1 Personal Information
@@ -48,10 +48,10 @@ function TermsAndConditionsScreen() {
             {'\n'} {'\n'}
             3. How We Use Your Information
             3.1 To Provide and Maintain Our Service
-            We use your information to provide our services, including processing payments, providing customer support, and ensuring the security of our platform. This includes using your data for user authentication, transaction processing, and maintaining your account settings. By doing so, we ensure the reliability of our services and the security of your interactions with AlemX.
+            We use your information to provide our services, including processing payments, providing customer support, and ensuring the security of our platform. This includes using your data for user authentication, transaction processing, and maintaining your account settings. By doing so, we ensure the reliability of our services and the security of your interactions with Alemx.
             {'\n'} {'\n'}
             3.2 To Improve Our Services
-            Your usage data helps us understand how you use AlemX, enabling us to enhance the user experience, fix issues, and develop new features. For example, by analyzing which features are most popular or where users encounter difficulties, we can prioritize updates and new developments that will be most beneficial to our users. Continuous improvement is key to providing a platform that meets the evolving needs of our community.
+            Your usage data helps us understand how you use Alemx, enabling us to enhance the user experience, fix issues, and develop new features. For example, by analyzing which features are most popular or where users encounter difficulties, we can prioritize updates and new developments that will be most beneficial to our users. Continuous improvement is key to providing a platform that meets the evolving needs of our community.
             {'\n'} {'\n'}
             3.3 To Communicate with You
             We may use your personal information to send you updates, newsletters, and promotional materials. These communications can include information about new features, changes to our services, special offers, and other relevant news. You have the option to opt out of receiving these communications at any time by following the unsubscribe instructions included in these emails or by contacting our support team.
@@ -98,7 +98,7 @@ function TermsAndConditionsScreen() {
             While we have taken steps to safeguard the information you provide, please be aware that no security system is perfect or impenetrable. We continuously monitor our systems for potential vulnerabilities and attacks to ensure the safety of your data.
             {'\n'} {'\n'}
             7. Children's Privacy
-            AlemX does not knowingly collect or solicit personal information from children under the age of 13. If we become aware that we have collected personal information from a child under 13 without parental consent, we will take steps to delete that information as soon as possible. If you believe that we might have any information from or about a child under 13, please contact us at privacy@alemx.com.
+            Alemx does not knowingly collect or solicit personal information from children under the age of 13. If we become aware that we have collected personal information from a child under 13 without parental consent, we will take steps to delete that information as soon as possible. If you believe that we might have any information from or about a child under 13, please contact us at privacy@alemx.com.
             {'\n'} {'\n'}
             8. Changes to This Privacy Policy
             We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page and updating the "Effective Date" at the top. Any changes will be effective when they are posted on this page. You are advised to review this Privacy Policy periodically for any changes to ensure that you are aware of how we are protecting your information.
@@ -152,7 +152,7 @@ function TermsAndConditionsScreen() {
             If you have any questions about this Privacy Policy, please contact us at:
             {'\n'} {'\n'}
             Email: privacy@alemx.com
-            Legal Address: AlemX Limited, Intershore Chambers, Road Town, Tortola, British Virgin Islands, VG1110
+            Legal Address: Alemx Limited, Intershore Chambers, Road Town, Tortola, British Virgin Islands, VG1110
         </TextPrimary>
       </ScrollView>
     </SafeAreaView>
