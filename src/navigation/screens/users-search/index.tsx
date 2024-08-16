@@ -49,19 +49,17 @@ function UsersSearchScreen() {
         />
       </View>
         <View className='mt-5'>
-          {users && users.length > 0 && (
-            <View className='flex-1 mx-5'>
-              <FlashList
-                data={users}
-                renderItem={renderUser}
-                estimatedItemSize={69}
-                extraData={searchValue}
-                ItemSeparatorComponent={() => <View className='w-full h-[1px] bg-[#2B2E43]' />}
-                ListFooterComponent={() => isLoading ? <LoadingIndicator /> : undefined}
-                ListEmptyComponent={() => isLoading ? undefined : <ListEmpty text='No users found' />}
-              />
-            </View>
-          )}
+          <View className='flex-1 min-w-[2px] min-h-[2px] mx-5'>
+            <FlashList
+              data={users}
+              renderItem={renderUser}
+              estimatedItemSize={69}
+              extraData={searchValue}
+              ItemSeparatorComponent={() => <View className='w-full h-[1px] bg-[#2B2E43]' />}
+              ListFooterComponent={() => isLoading ? <LoadingIndicator /> : undefined}
+              ListEmptyComponent={() => (isLoading || !searchValue) ? undefined : <ListEmpty text='No users found' />}
+            />
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
