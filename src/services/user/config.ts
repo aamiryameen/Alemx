@@ -4,6 +4,7 @@ export const UserConfig = {
   register: '/user/register',
   profile: '/user/profile',
   verify: '/user/verify-contact',
+  verifyChangePassword: '/user/verify-change-password',
   checkResetPassword: '/user/check-reset-password',
   verifyResetPassword: '/user/verify-reset-password',
   resetPassword: '/user/reset-password',

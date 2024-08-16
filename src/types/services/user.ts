@@ -24,6 +24,7 @@ export type LoginReqResponse = {
 
 export type ChangePasswordReqParams = {
   new_password: string;
+  current_password: string;
   otp_code: string;
 };
 

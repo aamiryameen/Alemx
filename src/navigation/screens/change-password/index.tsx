@@ -17,6 +17,7 @@ import KeyboardAvoid from 'components/keyboard-avoid';
 import { getLeftDateFromSeconds } from 'lib/utils/date';
 import StyledFastImage from 'components/styled/fast-image';
 import { changePasswordSchema } from 'lib/validations/change-password';
+import useCheckCurrentPassword from 'services/user/use-check-current-password';
 import type { ChangePasswordStackScreenProps } from 'types/navigation';
 import type { ChangePasswordFormData } from 'types/form/change-password';
 import EyeIcon from 'assets/svgs/eye.svg';
@@ -24,9 +25,16 @@ import LockIcon from 'assets/svgs/lock.svg';
 
 
 function ChangePasswordScreen({ navigation }: ChangePasswordStackScreenProps<'Password'>) {
-  const user = useUser(state => state.user); 
+  const user = useUser(state => state.user);
+
+  const {
+    mutate: checkCurrentPassword,
+    isPending: isCheckingCurrentPassword,
+  } = useCheckCurrentPassword();
+
   const [newSecureText, toggleNewSecureText] = useToggle(true);
   const [confirmSecureText, toggleConfirmSecureText] = useToggle(true);
+  const [currentSecureText, toggleCurrentSecureText] = useToggle(true);
 
   const {
     control,
@@ -37,35 +45,46 @@ function ChangePasswordScreen({ navigation }: ChangePasswordStackScreenProps<'Pa
   });
 
   async function handleContinue(data: ChangePasswordFormData) {
-    try {
-      await sendOTP({
-        identity: user?.email!,
-        purpose: 'CHANGE_PASSWORD',
-        user_id: user?.id!,
-      });
+    checkCurrentPassword(data.current_password, {
+      onSuccess: async (res) => {
+        try {
+          await sendOTP({
+            identity: user?.email!,
+            purpose: 'CHANGE_PASSWORD',
+            user_id: user?.id!,
+          });
 
-      navigation.navigate('OTP', {
-        email: user?.email!,
-        new_password: data.new_password,
-      });
-    } catch (err) {
-      // @ts-ignore
-      const error = err?.response?.data?.error;
+          navigation.navigate('OTP', {
+            email: user?.email!,
+            new_password: data.new_password,
+            current_password: data.current_password,
+          });
+        } catch (err) {
+          // @ts-ignore
+          const error = err?.response?.data?.error;
 
-      if (typeof error === 'string') {
-        showErrorToast(error);
+          if (typeof error === 'string') {
+            showErrorToast(error);
+          }
+
+          if (error?.message && error?.expire) {
+            const errorMessage = getLeftDateFromSeconds(error?.expire);
+            showErrorToast(`${error?.message}, ${errorMessage}`);
+          }
+        }
+      },
+      onError: (err) => {
+        // @ts-ignore
+        const errorMessage = err?.response?.data?.error;
+
+        showErrorToast(errorMessage);
       }
-
-      if (error?.message && error?.expire) {
-        const errorMessage = getLeftDateFromSeconds(error?.expire);
-        showErrorToast(`${error?.message}, ${errorMessage}`);
-      }
-    }
+    });
   }
 
   return (
     <SafeAreaView className='flex-1'>
-      {isSubmitting && <LoadingModal />}
+      {(isSubmitting || isCheckingCurrentPassword) && <LoadingModal />}
       <KeyboardAvoid>
         <View className='items-center justify-center mt-10'>
           <StyledFastImage
@@ -77,6 +96,19 @@ function ChangePasswordScreen({ navigation }: ChangePasswordStackScreenProps<'Pa
           Change your password
         </Title>
         <View className='mx-5'>
+          <TextInput
+            name='current_password'
+            control={control}
+            startIcon={<LockIcon />}
+            endIcon={
+              <IconButton className='w-10 pr-2' onPress={toggleCurrentSecureText}>
+                <EyeIcon />
+              </IconButton>
+            }
+            error={errors.current_password}
+            placeholder='Current password'
+            secureTextEntry={currentSecureText}
+          />
           <TextInput
             name='new_password'
             control={control}
@@ -100,7 +132,7 @@ function ChangePasswordScreen({ navigation }: ChangePasswordStackScreenProps<'Pa
               </IconButton>
             }
             error={errors.password_confirm}
-            placeholder='Confirm password'
+            placeholder='Confirm new password'
             secureTextEntry={confirmSecureText}
           />
           <Button
