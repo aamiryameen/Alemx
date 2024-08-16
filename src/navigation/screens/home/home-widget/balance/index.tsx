@@ -29,7 +29,7 @@ function BalanceWidget() {
         )}
         {balanceData && !isLoading && (
           <TextPrimary className='text-xl font-int-semibold text-center'>
-            {balance} {symbol}
+            {balance} ${symbol}
           </TextPrimary>
         )}
       </View>

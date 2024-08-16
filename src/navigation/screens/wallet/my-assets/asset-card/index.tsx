@@ -25,7 +25,7 @@ function MyAssetCard({ asset }: Props) {
   });
 
   function handleCardPress() {
-   navigation.navigate('EarningHistory');
+    navigation.navigate('EarningHistory');
   }
 
   const balanceData = data?.data?.[0];
@@ -72,7 +72,7 @@ function MyAssetCard({ asset }: Props) {
       </View>
       {(asset.id == '0' && !isLoading) && (
         <TextPrimary className='mt-5'>
-          {balance} {symbol}
+          {balance} ${symbol}
         </TextPrimary>
       )}
       {asset.id == '1' && (
