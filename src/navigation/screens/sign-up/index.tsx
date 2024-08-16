@@ -95,7 +95,7 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
         <View className='items-center justify-center mt-10'>
           <StyledFastImage
             className='h-[26px] w-[95px]'
-            source={require('assets/images/logo.png')}
+            source={require('assets/images/logo-primary.webp')}
           />
         </View>
         <Title className='text-center mt-10 mb-3'>
