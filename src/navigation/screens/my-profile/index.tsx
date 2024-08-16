@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ScrollView, StatusBar, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -11,13 +11,14 @@ import ProfilePosts from 'components/profile-posts';
 import ProfileInfoItem from 'components/profile-info-item';
 import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
-import type{ MyProfileStackScreenProps } from 'types/navigation';
+import { PROFILE_TAB_BUTTONS } from 'lib/constants/profile-tab-buttons';
+import type { MyProfileStackScreenProps } from 'types/navigation';
 import EditIcon from 'assets/svgs/edit.svg';
-
 
 
 function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
   const user = useUser(state => state.user);
+  const [selectedTabId, setSelectedTabId] = useState(PROFILE_TAB_BUTTONS[0]?.id!);
 
   function handleNavigatePress(route: 'EditProfile' | 'MyFollowings' | 'MyFollowers') {
     navigation.navigate(route);
@@ -69,24 +70,20 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
               info={`${user?.total_earned ?? 0} $ALEM`}
             />
           </View>
-          <View className='flex-row items-center justify-center space-x-5 mt-10 mb-7'>
-            <TabButton
-              text='All posts'
-              selected
-              count={0}
-            />
-            <TabButton
-              text='Pictures'
-              selected={false}
-              count={0}
-            />
-            <TabButton
-              text='Videos'
-              selected={false}
-              count={0}
-            />
+          <View className='flex-row items-center justify-between mt-10 mb-5 px-5'>
+            {PROFILE_TAB_BUTTONS.map((tab) => (
+              <TabButton
+                key={tab.id}
+                text={tab.text}
+                selected={selectedTabId == tab.id}
+                count={tab.id == PROFILE_TAB_BUTTONS[2]?.id ? 0 : 1}
+                onPress={() => setSelectedTabId(tab.id)}
+              />
+            ))}
           </View>
-          <ProfilePosts />
+          <ProfilePosts
+            imageUrl={selectedTabId == PROFILE_TAB_BUTTONS[2]?.id ? undefined : user?.profile_photo}
+          />
         </View>
       </ScrollView>
     </SafeAreaView>
