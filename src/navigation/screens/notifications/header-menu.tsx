@@ -8,7 +8,7 @@ import LoadingModal from 'components/modals/loading';
 import useNotifications from 'services/notification/use-notifications';
 import useRemoveNotifications from 'services/notification/use-remove-notifications';
 import useRemoveAllNotifications from 'services/notification/use-remove-all-notifications';
-import FilterIcon from 'assets/svgs/filter.svg';
+// import FilterIcon from 'assets/svgs/filter.svg';
 import RemoveIcon from 'assets/svgs/remove.svg';
 
 
@@ -110,7 +110,7 @@ function NotificationsHeaderMenu({
             Clear all
           </Caption>
         </TouchableOpacity>
-        <TouchableOpacity
+        {/* <TouchableOpacity
           disabled
           className={`flex-row items-center pt-2 pb-4 opacity-40`}
         >
@@ -118,7 +118,7 @@ function NotificationsHeaderMenu({
           <Caption className='text-white ml-2'>
             Notification settings
           </Caption>
-        </TouchableOpacity>
+        </TouchableOpacity> */}
       </View>
     </>
   );
