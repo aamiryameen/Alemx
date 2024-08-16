@@ -41,7 +41,11 @@ function UsersSearchScreen() {
   return (
     <SafeAreaView className='flex-1' edges={['bottom']}>
       <ScreenHeader title='Search' />
-      <ScrollView className='flex-1'>
+      <ScrollView
+        className='flex-1'
+        bounces={false}
+        showsVerticalScrollIndicator={false}
+      >
       <View className='mx-3'>
         <SearchBar
           value={searchText}
@@ -55,6 +59,8 @@ function UsersSearchScreen() {
               renderItem={renderUser}
               estimatedItemSize={69}
               extraData={searchValue}
+              bounces={false}
+              showsVerticalScrollIndicator={false}
               ItemSeparatorComponent={() => <View className='w-full h-[1px] bg-[#2B2E43]' />}
               ListFooterComponent={() => isLoading ? <LoadingIndicator /> : undefined}
               ListEmptyComponent={() => (isLoading || !searchValue) ? undefined : <ListEmpty text='No users found' />}
