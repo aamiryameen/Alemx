@@ -20,7 +20,7 @@ function TransactionCard({ transaction }: Props) {
     >
       <View className='flex-1 ml-2'>
         <TextPrimary>
-        {transaction.amount} {transaction.asset_symbol}
+          {transaction.amount} ${transaction.asset_symbol}
         </TextPrimary>
         <Caption>
         {TRANSACTION_TYPE_DATA?.[transaction.tx_type]?.text ?? transaction.tx_type}

@@ -25,8 +25,9 @@ import type { ChangePasswordStackScreenProps } from 'types/navigation';
 
 
 function OTPChangePasswordScreen({ navigation, route }: ChangePasswordStackScreenProps<'OTP'>) {
-  const email = route.params.email;
-  const new_password = route.params.new_password;
+  const email = route.params?.email;
+  const new_password = route.params?.new_password;
+  const current_password = route.params?.current_password;
 
   const user = useUser(state => state.user);
 
@@ -62,7 +63,11 @@ function OTPChangePasswordScreen({ navigation, route }: ChangePasswordStackScree
     const code = codeArrayData.map(i => i.code).join('');
 
     try {
-      await changePassword({ otp_code: code, new_password })
+      await changePassword({
+        otp_code: code,
+        new_password,
+        current_password,
+      })
 
       Toast.show({
         type: 'success',
@@ -107,7 +112,7 @@ function OTPChangePasswordScreen({ navigation, route }: ChangePasswordStackScree
         <View className='items-center justify-center mt-10'>
           <StyledFastImage
             className='h-[26px] w-[95px]'
-            source={require('assets/images/logo.png')}
+            source={require('assets/images/logo-primary.webp')}
           />
         </View>
         <Title className='text-center mt-10 mb-3'>

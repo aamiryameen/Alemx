@@ -169,7 +169,7 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
             className='font-int-regular'
             numberOfLines={1}
           >
-            AlemX
+            Alemx
           </TextPrimary>
           <Caption>
             Sponsored Ad

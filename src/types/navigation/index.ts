@@ -52,6 +52,7 @@ export type ChangePasswordStackParamList = {
   OTP: {
     email: string;
     new_password: string;
+    current_password: string;
   },
 };
 

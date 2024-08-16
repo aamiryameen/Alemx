@@ -40,13 +40,17 @@ function NotificationsScreen() {
   }, [notifications]);
 
   const handleSelectedNotifications = useCallback((selectedId: string) => {
+    if (allSelected) {
+      toggleAllSelected();
+    }
+
     setSelectedNotifications(previousNotifications => {
       const alreadyInList = previousNotifications.includes(selectedId);
       const newList = alreadyInList ? previousNotifications.filter(id => id != selectedId) : [...previousNotifications, selectedId];
 
       return newList;
     });
-  }, []);
+  }, [allSelected]);
 
   const handleClearSelectedNotifications = useCallback(() => {
     setSelectedNotifications([]);

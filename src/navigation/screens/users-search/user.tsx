@@ -2,6 +2,7 @@ import React from 'react';
 import { TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
+import useUser from 'store/user';
 import Avatar from 'components/avatar';
 import FadedView from 'components/moti/faded-view';
 import TextPrimary from 'components/typography/text-primary';
@@ -14,12 +15,21 @@ interface Props {
 }
 
 function SearchedUser({ user }: Props) {
+  const ownerUser = useUser(state => state.user);
   const navigation = useNavigation<RootStackScreenProps<'UsersSearch'>['navigation']>();
 
   function handleNavigateToUser() {
-    navigation.navigate('PublicProfile', {
-      id: user.id,
-    });
+    const userIsOwner = ownerUser?.id == user.id;
+
+    if (userIsOwner) {
+      navigation.navigate('MyProfile', {
+        screen: 'Profile',
+      });
+    } else {
+      navigation.navigate('PublicProfile', {
+        id: user.id,
+      });
+    }
   }
 
   return (

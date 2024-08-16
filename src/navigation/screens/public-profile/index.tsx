@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, StatusBar, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -14,10 +14,12 @@ import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
 import useProfileById from 'services/user/use-profile-by-id';
 import type { RootStackScreenProps } from 'types/navigation';
+import { PROFILE_TAB_BUTTONS } from 'lib/constants/profile-tab-buttons';
 
 
 function PublicProfileScreen({ route }: RootStackScreenProps<'PublicProfile'>) {
   const id = route.params.id;
+  const [selectedTabId, setSelectedTabId] = useState(PROFILE_TAB_BUTTONS[0]?.id!);
 
   const user = useUser(state => state.user);
   const { data: publicUser, isLoading } = useProfileById(id);
@@ -70,24 +72,20 @@ function PublicProfileScreen({ route }: RootStackScreenProps<'PublicProfile'>) {
                 info={`${publicUser?.total_earned ?? 0} $ALEM`}
               />
             </View>
-            <View className='flex-row items-center justify-center space-x-5 mt-10 mb-7'>
-              <TabButton
-                text='All posts'
-                selected
-                count={0}
-              />
-              <TabButton
-                text='Pictures'
-                selected={false}
-                count={0}
-              />
-              <TabButton
-                text='Videos'
-                selected={false}
-                count={0}
-              />
+            <View className='flex-row items-center justify-between mt-10 mb-5 px-5'>
+              {PROFILE_TAB_BUTTONS.map((tab) => (
+                <TabButton
+                  key={tab.id}
+                  text={tab.text}
+                  selected={selectedTabId == tab.id}
+                  count={tab.id == PROFILE_TAB_BUTTONS[2]?.id ? 0 : 1}
+                  onPress={() => setSelectedTabId(tab.id)}
+                />
+              ))}
             </View>
-            <ProfilePosts />
+            <ProfilePosts
+              imageUrl={selectedTabId == PROFILE_TAB_BUTTONS[2]?.id ? undefined : publicUser?.profile_photo}
+            />
           </View>
         </ScrollView>
       )}

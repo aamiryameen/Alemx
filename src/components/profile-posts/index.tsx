@@ -1,48 +1,34 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 import { View } from 'react-native';
-import { FlashList } from '@shopify/flash-list';
-import { Source } from 'react-native-fast-image';
 import StyledFastImage from 'components/styled/fast-image';
+import TextSecondary from 'components/typography/text-secondary';
 
 
-type MPOST = {
-  id: string;
-  source: Source;
-};
+interface Props {
+  imageUrl: string | undefined;
+}
 
-const POSTS: MPOST[] = [
-  {
-    id: '0',
-    source: require('assets/images/post1.png'),
-  },
-  {
-    id: '1',
-    source: require('assets/images/post2.png'),
-  },
-  {
-    id: '2',
-    source: require('assets/images/post3.png'),
-  },
-];
-
-function ProfilePosts() {
-  const renderItem = useCallback(({ item }: { item: MPOST }) => (
-    <StyledFastImage
-      source={item.source}
-      className={`w-full h-[120px] overflow-hidden rounded-[20px] mx-1 flex-1`}
-    />
-  ),[]);
+function ProfilePosts({ imageUrl }: Props) {
+  // const renderItem = useCallback(({ item }: { item: MPOST }) => (
+  //   <StyledFastImage
+  //     source={item.source}
+  //     className={`w-full h-[120px] overflow-hidden rounded-[20px] mx-1 flex-1`}
+  //   />
+  // ),[]);
 
   return (
-    <View className='flex-1 min-w-[2px] min-h-[2px] px-1'>
-      <FlashList
-        data={POSTS}
-        numColumns={3}
-        renderItem={renderItem}
-        bounces={false}
-        estimatedItemSize={120}
-        showsVerticalScrollIndicator={false}
-      />
+    <View className='px-5'>
+      {!!imageUrl && (
+        <StyledFastImage
+          source={{ uri: imageUrl }}
+          className='w-1/3 h-[120px] rounded-[4px] overflow-hidden'
+        />
+      )}
+      {!imageUrl && (
+        <TextSecondary className='text-center'>
+          No results found
+        </TextSecondary>
+      )}
     </View>
   );
 }
