@@ -51,6 +51,7 @@ import type { Gender } from 'types/common/Gender';
 import type { EditProfileFormData } from 'types/form/edit-profile';
 import type { MyProfileStackScreenProps } from 'types/navigation';
 import GalleryIcon from 'assets/svgs/gallery.svg';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 
 function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfile'>) {
@@ -233,16 +234,40 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
     }
   }
 
-  function handleChangePassword() {
-    navigation.navigate('ChangePasswordStack', {
-      screen: 'Password',
-    });
+  async function handleChangePassword() {
+    try {
+      const signedInWithGoogle = await GoogleSignin.isSignedIn();
+
+      if (signedInWithGoogle) {
+        Toast.show({
+          type: 'info',
+          text1: 'Google Signed in users are not able to change the password',
+        });
+      } else {
+        navigation.navigate('ChangePasswordStack', {
+          screen: 'Password',
+        });
+      }
+    } catch (error) {
+      console.log(error)
+    }
   }
 
   async function handleChangeEmailPress() {
     setIsSendingOTP(true);
 
     try {
+      const signedInWithGoogle = await GoogleSignin.isSignedIn();
+
+      if (signedInWithGoogle) {
+        Toast.show({
+          type: 'info',
+          text1: 'Google Signed in users are not able to change the email',
+        });
+
+        return;
+      }
+
       await sendOTP({
         identity: user?.email!,
         purpose: 'CHANGE_IDENTITY_OLD',
