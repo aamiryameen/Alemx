@@ -47,11 +47,10 @@ function NicknameInput({
           `}
           {...rest}
         />
-        <IconButton onPress={handleFocus}>
+        <IconButton onPress={handleFocus} hitSlop={20}>
           <EditIcon
             width={12}
             height={12}
-            hitSlop={20}
           />
         </IconButton>
       </Pressable>
