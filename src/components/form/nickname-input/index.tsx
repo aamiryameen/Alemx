@@ -4,11 +4,7 @@ import {
   TextInputProps,
   TextInput as Input,
 } from 'react-native';
-import {
-  Control,
-  FieldError,
-  useController,
-} from 'react-hook-form';
+import { FieldError } from 'react-hook-form';
 
 import Caption from 'components/typography/caption';
 import EditIcon from 'assets/svgs/edit.svg';
@@ -16,36 +12,34 @@ import IconButton from 'components/icon-button';
 
 
 interface Props extends TextInputProps {
-  name: string;
-  control: Control<any>;
   error: FieldError | undefined;
   startIcon?: React.ReactNode;
+  value: string;
 }
 
 function NicknameInput({
-  name,
-  control,
   error,
   className,
+  value = '',
   ...rest
 }: Props) {
   const ref = useRef<Input>(null);
 
-  const { field } = useController({
-    name,
-    control,
-  });
+  function handleFocus() {
+    ref.current?.focus();
+  }
+
 
   return (
     <>
       <Pressable
-        onPress={ref.current?.focus}
+        onPress={handleFocus}
+        hitSlop={20}
         className='flex-row items-center max-w-[200px] h-[44px] mb-3'
       >
         <Input
           ref={ref}
-          value={field.value}
-          onChangeText={field.onChange}
+          value={value}
           maxLength={20}
           className={`
             h-full w-auto text-base text-txt-dm-primary font-int-medium mr-4
@@ -53,10 +47,11 @@ function NicknameInput({
           `}
           {...rest}
         />
-        <IconButton onPress={ref.current?.focus}>
+        <IconButton onPress={handleFocus}>
           <EditIcon
             width={12}
             height={12}
+            hitSlop={20}
           />
         </IconButton>
       </Pressable>
