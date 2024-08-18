@@ -1,6 +1,5 @@
 import React, {
   useRef,
-  useState,
   useCallback,
 } from 'react';
 import {
@@ -8,7 +7,6 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import {
-  type Asset,
   launchCamera,
   launchImageLibrary,
 } from 'react-native-image-picker';
@@ -49,7 +47,6 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
   const setUser = useUser(state => state.setUser);
 
   const [dateOpen, toggleDateOpen] = useToggle(false);
-  const [file, setFile] = useState<Asset | undefined>(undefined);
 
   const pickerSheetRef = useRef<BottomSheetModal>(null);
 
@@ -69,7 +66,7 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
   const formData = useWatch({ control });
 
   const gender = formData.gender;
-  const isValid = fillProfileSchema.safeParse(formData).success;
+  const isValid = fillProfileSchema.safeParse(formData).success && !!formData.profile_photo?.uri;
   
   const handleChooseCameraOrGallery = useCallback(async (type: 'camera' | 'gallery') => {
     if (type === 'camera' && IS_ANDROID) {
@@ -88,7 +85,7 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
       const hasFileWithDimensions = firstFile && firstFile.width && firstFile.height;
 
       if (hasFileWithDimensions) {
-        setFile(firstFile);
+        setValue('profile_photo', firstFile)
       }
 
       if (!hasFileWithDimensions && !result.didCancel) {
@@ -130,10 +127,10 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
   async function handleContinue(data: FillProfileFormData) {
     const requestFormData = new FormData();
 
-    if (file) {
+    if (data.profile_photo) {
       const fileWithName = {
-        ...file,
-        name: file.fileName,
+        ...data.profile_photo,
+        name: data.profile_photo.fileName,
       };
 
       requestFormData.append('profile_photo', fileWithName);
@@ -182,7 +179,7 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
         </Title>
         <View className='mx-5'>
           <ImagePickerContainer
-            file={file}
+            file={formData.profile_photo}
             className='self-center my-8'
             handleChooseCameraOrGallery={handleChooseCameraOrGallery}
           />

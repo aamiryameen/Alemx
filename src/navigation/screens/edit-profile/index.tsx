@@ -14,7 +14,7 @@ import {
   type Asset,
 } from 'react-native-image-picker';
 import Toast from 'react-native-toast-message';
-import { useForm, useWatch } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -58,7 +58,6 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
   const setUser = useUser(state => state.setUser);
   const [dateOpen, toggleDateOpen] = useToggle(false);
   const [wallpaperFile, setWallpaperFile] = useState<Asset | undefined>(undefined);
-  const [profilePhotoFile, setProfilePhotoFile] = useState<Asset | undefined>(undefined);
 
   const pickerSheetRef = useRef<BottomSheetModal>(null);
   const [isSendingOTP, setIsSendingOTP] = useState(false);
@@ -97,7 +96,7 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
 
       if (hasFileWithDimensions) {
         if (type === 'profile') {
-          setProfilePhotoFile(firstFile);
+          setValue('profile_photo', firstFile);
         }
 
         if (type === 'wallpaper') {
@@ -141,7 +140,7 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
       const hasFileWithDimensions = firstFile && firstFile.width && firstFile.height;
 
       if (hasFileWithDimensions) {
-        setProfilePhotoFile(firstFile);
+        setValue('profile_photo', firstFile);
       }
 
       if (!hasFileWithDimensions && !result.didCancel) {
@@ -184,10 +183,10 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
     try {
       const formData = new FormData();
 
-      if (profilePhotoFile) {
+      if (data.profile_photo) {
         const fileWithName = {
-          ...profilePhotoFile,
-          name: profilePhotoFile.fileName,
+          ...data.profile_photo,
+          name: data.profile_photo.fileName,
         };
   
         formData.append('profile_photo', fileWithName);
@@ -227,10 +226,10 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
         showErrorToast();
       }
     } catch (error) {
-       // @ts-ignore
-       const errorMessage = error?.response?.data?.error;
+      // @ts-ignore
+      const errorMessage = error?.response?.data?.error;
 
-       showErrorToast(errorMessage);
+      showErrorToast(errorMessage);
     }
   }
 
@@ -286,7 +285,7 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
             source={
               (user?.wallpaper || wallpaperFile)
                 ? { uri: wallpaperFile?.uri ?? user?.wallpaper}
-                : require('assets/images/profile-banner.png'
+                : require('assets/images/default-wallpaper.webp'
               )
             }
           />
@@ -303,16 +302,22 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
         <View className='bottom-[43px]'>
           <View className='items-center'>
             <ImagePickerContainer
-              file={profilePhotoFile?.uri ?? user?.profile_photo}
+              file={formData.profile_photo?.uri ?? user?.profile_photo}
               handleChooseCameraOrGallery={handleChooseCameraOrGallery}
             />
             <Title className='text-2xl mt-5'>
               {user?.username}
             </Title>
-            <NicknameInput
-              name='nickname'
+            <Controller
               control={control}
-              error={errors.nickname}
+              name='nickname'
+              render={({ field }) => (
+                <NicknameInput
+                  value={field.value}
+                  onChangeText={field.onChange}
+                  error={errors.nickname}
+                />
+              )}
             />
           </View>
           <View className='mx-3'>
