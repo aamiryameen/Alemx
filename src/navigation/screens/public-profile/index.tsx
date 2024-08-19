@@ -37,7 +37,7 @@ function PublicProfileScreen({ route }: RootStackScreenProps<'PublicProfile'>) {
         <ScrollView className='flex-1' bounces={false}>
           <StyledFastImage
             className='w-full h-[290px] rounded-b-2xl'
-            source={publicUser?.wallpaper ? { uri: publicUser?.wallpaper} : require('assets/images/profile-banner.png')}
+            source={publicUser?.wallpaper ? { uri: publicUser?.wallpaper} : require('assets/images/default-wallpaper.webp')}
           />
           <View className='bottom-[43px]'>
             {!isOwner && (

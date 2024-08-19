@@ -33,7 +33,7 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
       <ScrollView className='flex-1' bounces={false}>
         <StyledFastImage
           className='w-full h-[290px] rounded-b-2xl'
-          source={user?.wallpaper ? { uri: user?.wallpaper} : require('assets/images/profile-banner.png')}
+          source={user?.wallpaper ? { uri: user?.wallpaper} : require('assets/images/default-wallpaper.webp')}
         />
         <IconButton
           onPress={() => handleNavigatePress('EditProfile')}

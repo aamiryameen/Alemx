@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Asset } from 'react-native-image-picker';
 
 
 export const fillProfileSchema = z.object({
@@ -12,4 +13,6 @@ export const fillProfileSchema = z.object({
     .enum(['male', 'female']),
   birthdate: z
     .date(),
+  profile_photo: z
+    .custom<Asset>(),
 });
