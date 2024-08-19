@@ -25,20 +25,32 @@ function GoogleButton({ authType }: Props) {
   const setUser = useUser(state => state.setUser);
 
   const [loading, setLoading] = useState(false);
-  const [userInfo, setUserInfo] = useState<User | null>(null);
 
   async function handleGoogleSignIn() {
-    GoogleSignin.configure({
-      webClientId: WEB_CLIENT_ID,
-    });
+    await clearGoogleCredentials();
 
     try {
-      await GoogleSignin.hasPlayServices();
+      await GoogleSignin.hasPlayServices({
+        showPlayServicesUpdateDialog: true,
+      });
 
       const userInfo = await GoogleSignin.signIn();
 
+      if (!userInfo) {
+        showErrorToast('Can not use Google Sign in now');
+
+        return;
+      }
+
       setLoading(true);
-      setUserInfo(userInfo);
+
+      if (authType === 'login') {
+        await googleLogin(userInfo)
+      }
+
+      if (authType === 'register') {
+        await googleRegister(userInfo);
+      }
 
     } catch (error: any) {
       if (error.code === statusCodes.SIGN_IN_CANCELLED) {
@@ -53,7 +65,7 @@ function GoogleButton({ authType }: Props) {
     }
   }
 
-  async function googleRegister() {
+  async function googleRegister(userInfo: User | null) {
     if (!userInfo) return;
 
     try {
@@ -97,7 +109,7 @@ function GoogleButton({ authType }: Props) {
       showErrorToast(errorMessage);
     }
   }
-  async function googleLogin() {
+  async function googleLogin(userInfo: User | null) {
     if (!userInfo) return;
 
     try {
@@ -111,11 +123,9 @@ function GoogleButton({ authType }: Props) {
         idToken: userInfo.idToken!
       });
 
-      setLoading(true);
+      setLoading(false)
       setUser(res.data);
     } catch (error) {
-      clearGoogleCredentials();
-
       // @ts-ignore
       const errorMessage = error?.response?.data.error;
 
@@ -125,16 +135,10 @@ function GoogleButton({ authType }: Props) {
   }
 
   useEffect(() => {
-    if (userInfo && authType) {
-      if (authType === 'login') {
-        googleLogin();
-      }
-
-      if (authType === 'register') {
-        googleRegister();
-      }
-    }
-  }, [userInfo, authType])
+    GoogleSignin.configure({
+      webClientId: WEB_CLIENT_ID,
+    });
+  }, []);
 
   return (
     <>
