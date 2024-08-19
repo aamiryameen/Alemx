@@ -2,6 +2,7 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import ScreenHeader from 'components/screen-header';
+import GalleryScreen from 'navigation/screens/gallery';
 import MyProfileScreen from 'navigation/screens/my-profile';
 import ChangeEmailStack from 'navigation/stacks/change-email';
 import EditProfileScreen from 'navigation/screens/edit-profile';
@@ -50,6 +51,15 @@ function MyProfileStack() {
         component={MyFollowersScreen}
         options={{
           header: () => <ScreenHeader title='Followers' />
+        }}
+      />
+      <Stack.Screen
+        name='ImageGallery'
+        component={GalleryScreen}
+        options={{
+          headerShown: false,
+          animation: 'fade',
+          gestureEnabled: false,
         }}
       />
     </Stack.Navigator>

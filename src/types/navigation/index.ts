@@ -74,6 +74,9 @@ export type MyProfileStackParamList = {
   ChangeEmailStack: ChangeEmailStackParamList;
   MyFollowings: undefined;
   MyFollowers: undefined;
+  ImageGallery: {
+    images: string[];
+  };
 };
 
 export type BottomTabsParamList = {
@@ -110,6 +113,9 @@ export type RootStackParamList = {
   };
   UsersSearch: undefined;
   Notifications: undefined;
+  ImageGallery: {
+    images: string[];
+  };
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =

@@ -1,28 +1,33 @@
 import React from 'react';
-import { View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+
 import StyledFastImage from 'components/styled/fast-image';
 import TextSecondary from 'components/typography/text-secondary';
-
+import { MyProfileStackScreenProps } from 'types/navigation';
 
 interface Props {
   imageUrl: string | undefined;
 }
 
 function ProfilePosts({ imageUrl }: Props) {
-  // const renderItem = useCallback(({ item }: { item: MPOST }) => (
-  //   <StyledFastImage
-  //     source={item.source}
-  //     className={`w-full h-[120px] overflow-hidden rounded-[20px] mx-1 flex-1`}
-  //   />
-  // ),[]);
+  const { navigate } = useNavigation<MyProfileStackScreenProps<'Profile'>['navigation']>();
+
+  function handleNavigateGallery() {
+    navigate('ImageGallery', {
+      images: [imageUrl!],
+    });
+  }
 
   return (
-    <View className='px-5'>
+    <View className='flex-1'>
       {!!imageUrl && (
-        <StyledFastImage
-          source={{ uri: imageUrl }}
-          className='w-1/3 h-[120px] rounded-[4px] overflow-hidden'
-        />
+        <TouchableOpacity className='px-5' onPress={handleNavigateGallery}>
+          <StyledFastImage
+            source={{ uri: imageUrl }}
+            className='w-1/3 h-[120px] rounded-[4px] overflow-hidden'
+          />
+        </TouchableOpacity>
       )}
       {!imageUrl && (
         <TextSecondary className='text-center'>
