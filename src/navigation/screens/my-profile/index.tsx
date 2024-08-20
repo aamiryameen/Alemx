@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
-import { ScrollView, StatusBar, View } from 'react-native';
+import {
+  View,
+  StatusBar,
+  ScrollView,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import useUser from 'store/user';
-import Avatar from 'components/avatar';
 import TabButton from 'components/tab-button';
 import IconButton from 'components/icon-button';
 import Title from 'components/typography/title';
@@ -11,6 +14,7 @@ import ProfilePosts from 'components/profile-posts';
 import ProfileInfoItem from 'components/profile-info-item';
 import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
+import ProfileScreenAvatar from 'components/profile-screen-avatar';
 import { PROFILE_TAB_BUTTONS } from 'lib/constants/profile-tab-buttons';
 import type { MyProfileStackScreenProps } from 'types/navigation';
 import EditIcon from 'assets/svgs/edit.svg';
@@ -22,6 +26,12 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
 
   function handleNavigatePress(route: 'EditProfile' | 'MyFollowings' | 'MyFollowers') {
     navigation.navigate(route);
+  }
+
+  function handleSeePhoto() {
+    navigation.navigate('ImageGallery', {
+      images: [user?.profile_photo!],
+    });
   }
 
   return (
@@ -42,10 +52,9 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
           <EditIcon />
         </IconButton>
         <View className='bottom-[43px]'>
-          <Avatar
-            className='w-[86px] h-[86px] self-center'
-            source={{ uri: user?.profile_photo }}
-            circleType='default'
+          <ProfileScreenAvatar
+            onPress={handleSeePhoto}
+            imageUrl={user?.profile_photo}
           />
           <Title className='text-2xl text-center mt-5'>
             {user?.username}

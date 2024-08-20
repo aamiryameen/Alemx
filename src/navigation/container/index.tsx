@@ -17,6 +17,7 @@ import AuthStack from 'navigation/stacks/auth';
 import BottomTabs from 'navigation/bottom-tabs';
 import { StorageConfig } from 'lib/config/storage';
 import StoriesScreen from 'navigation/screens/stories';
+import GalleryScreen from 'navigation/screens/gallery';
 import AddPostScreen from 'navigation/screens/add-post';
 import MyProfileStack from 'navigation/stacks/my-profile';
 import FillProfileScreen from 'navigation/screens/fill-profile';
@@ -134,6 +135,14 @@ function RootContainer() {
           <Stack.Screen
             name='Notifications'
             component={NotificationsScreen}
+          />
+          <Stack.Screen
+            name='ImageGallery'
+            component={GalleryScreen}
+            options={{
+              animation: 'fade',
+              gestureEnabled: false,
+            }}
           />
         </>
       )}
