@@ -39,7 +39,7 @@ function StoriesScreen({ navigation, route }: RootStackScreenProps<'Stories'>) {
       />
       <View className='flex-1 w-full h-full relative'>
         <StyledFastImage
-          className='w-full h-full'
+          className='w-full h-full mt-14'
           source={source}
           resizeMode={FastImage.resizeMode.contain}
         />

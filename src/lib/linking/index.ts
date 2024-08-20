@@ -9,6 +9,7 @@ import type { LinkingOptions } from '@react-navigation/native';
 export const APP_LINKS = {
   profile: 'user/',
   wallet: 'wallet/',
+  watchAndEarn: 'watchearn/'
 } as const;
 
 const APP_LINKING_CONFIG: LinkingOptions<RootStackParamList>['config'] = {
@@ -22,6 +23,9 @@ const APP_LINKING_CONFIG: LinkingOptions<RootStackParamList>['config'] = {
           path: APP_LINKS.wallet,
         },
       },
+    },
+    WatchAndEarn: {
+      path: APP_LINKS.watchAndEarn,
     },
   },
 };

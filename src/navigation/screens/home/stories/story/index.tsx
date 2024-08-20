@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View, TouchableOpacity } from 'react-native';
+import { Text, View, TouchableOpacity, TouchableOpacityProps } from 'react-native';
 import { Source } from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 
@@ -7,8 +7,7 @@ import Avatar from 'components/avatar';
 import StyledFastImage from 'components/styled/fast-image';
 
 
-interface Props {
-  id: number;
+interface Props extends TouchableOpacityProps {
   count: number;
   source: Source;
 }
@@ -18,7 +17,7 @@ function HomeStoryCard({ count, id, source }: Props) {
 
   function handleStoryPress() {
     navigation.navigate('Stories', {
-      id,
+      id: Number(id),
       count,
     });
   }
@@ -26,11 +25,12 @@ function HomeStoryCard({ count, id, source }: Props) {
   return (
     <TouchableOpacity
       onPress={handleStoryPress}
-      className='h-[224px] w-[114px] rounded-xl overflow-hidden relative'
+      className='h-[224px] w-full rounded-xl overflow-hidden relative'
     >
       <StyledFastImage
         source={source}
-        className='w-full h-full aspect-square'
+        resizeMode='cover'
+        className='w-full h-full'
       />
       <View className='absolute top-3 left-3 flex-row items-center'>
         <Avatar

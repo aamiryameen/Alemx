@@ -44,6 +44,7 @@
     "react-hook-form": "^7.51.2",
     "react-native": "0.73.6",
     "react-native-avoid-softinput": "^5.0.0",
+    "react-native-awesome-gallery": "^0.4.2",
     "react-native-bootsplash": "^5.5.1",
     "react-native-date-picker": "^5.0.0",
     "react-native-device-info": "^11.1.0",

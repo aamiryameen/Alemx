@@ -13,11 +13,12 @@ import ProfileInfoItem from 'components/profile-info-item';
 import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
 import useProfileById from 'services/user/use-profile-by-id';
-import type { RootStackScreenProps } from 'types/navigation';
+import ProfileScreenAvatar from 'components/profile-screen-avatar';
 import { PROFILE_TAB_BUTTONS } from 'lib/constants/profile-tab-buttons';
+import type { RootStackScreenProps } from 'types/navigation';
 
 
-function PublicProfileScreen({ route }: RootStackScreenProps<'PublicProfile'>) {
+function PublicProfileScreen({ route, navigation }: RootStackScreenProps<'PublicProfile'>) {
   const id = route.params.id;
   const [selectedTabId, setSelectedTabId] = useState(PROFILE_TAB_BUTTONS[0]?.id!);
 
@@ -25,6 +26,12 @@ function PublicProfileScreen({ route }: RootStackScreenProps<'PublicProfile'>) {
   const { data: publicUser, isLoading } = useProfileById(id);
 
   const isOwner = user?.id == id;
+
+  function handleAvatarPress() {
+    navigation.navigate('ImageGallery', {
+      images: [publicUser?.profile_photo!],
+    });
+  }
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
@@ -47,10 +54,9 @@ function PublicProfileScreen({ route }: RootStackScreenProps<'PublicProfile'>) {
                 isFollowing={publicUser?.is_following}
               />
             )}
-            <Avatar
-              className='w-[86px] h-[86px] self-center'
-              source={{ uri: publicUser?.profile_photo }}
-              circleType='default'
+            <ProfileScreenAvatar
+              onPress={handleAvatarPress}
+              imageUrl={publicUser?.profile_photo}
             />
             <Title className='text-2xl text-center mt-5'>
               {publicUser?.username}

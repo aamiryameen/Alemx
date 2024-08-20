@@ -36,8 +36,8 @@ function HomeScreen() {
 
   return (
     <SafeAreaView className='flex-1' edges={['left', 'right']}>
-      <HomePageStories />
       <View className='flex-1 mx-3'>
+        <HomePageStories />
         <HomeWidgets />
         <HomeQR />
       </View>
