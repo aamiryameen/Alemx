@@ -13,11 +13,15 @@ import {
   launchImageLibrary,
   type Asset,
 } from 'react-native-image-picker';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
-import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 import {
   getDateForBirthdate,
@@ -31,6 +35,7 @@ import useToggle from 'hooks/useToggle';
 import { editProfile } from 'services/user';
 import Title from 'components/typography/title';
 import DeleteOrLogout from './delete-or-logout';
+import IconButton from 'components/icon-button';
 import { showErrorToast } from 'lib/utils/toast';
 import TextInput from 'components/form/text-input';
 import DateInput from 'components/form/date-input';
@@ -51,7 +56,7 @@ import type { Gender } from 'types/common/Gender';
 import type { EditProfileFormData } from 'types/form/edit-profile';
 import type { MyProfileStackScreenProps } from 'types/navigation';
 import GalleryIcon from 'assets/svgs/gallery.svg';
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import BackIcon from 'assets/svgs/arrow-left-sec.svg';
 
 
 function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfile'>) {
@@ -59,6 +64,8 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
   const setUser = useUser(state => state.setUser);
   const [dateOpen, toggleDateOpen] = useToggle(false);
   const [wallpaperFile, setWallpaperFile] = useState<Asset | undefined>(undefined);
+
+  const { top } = useSafeAreaInsets();
 
   const pickerSheetRef = useRef<BottomSheetModal>(null);
   const [isSendingOTP, setIsSendingOTP] = useState(false);
@@ -296,6 +303,10 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
     }
   }
 
+  function handleBack() {
+    navigation.goBack();
+  }
+
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <StatusBar
@@ -314,6 +325,13 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
               )
             }
           />
+          <IconButton
+            onPress={handleBack}
+            style={{ top: top + (IS_ANDROID ? 10 : 0) }}
+            className='w-10 h-10 absolute left-4 bg-secondary-bg rounded-full'
+          >
+            <BackIcon />
+          </IconButton>
           <TouchableOpacity
             onPress={() => handleImagePickerPress('wallpaper')}
             className='flex-row items-center bg-secondary-bg absolute py-2 px-4 rounded-md'
