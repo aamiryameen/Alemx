@@ -36,7 +36,7 @@ function RootContainer() {
   const user = useUser(state => state.user);
   const loggedIn = useUser(state => state.loggedIn);
 
-  const [savedFcmToken, setFcmToken] = useMMKVString(StorageConfig.fcmToken);
+  const [savedFcmToken, setSavedFcmToken] = useMMKVString(StorageConfig.fcmToken);
   const [hasNotificationPermission, setHasNotificationPermission] = useState(false);
 
   const userStatusActive = useMemo(
@@ -59,10 +59,10 @@ function RootContainer() {
 
           const fcmToken = await getFCMToken();
 
-          if (fcmToken && fcmToken !== savedFcmToken) {
+          if (fcmToken) {
             await sendFcmToken(fcmToken);
 
-            setFcmToken(fcmToken);
+            setSavedFcmToken(fcmToken);
           }
         } catch (error) {
           // @ts-ignore
@@ -70,7 +70,7 @@ function RootContainer() {
         }      
       })();
     }
-  }, [loggedIn, savedFcmToken]);
+  }, [loggedIn]);
 
   useEffect(() => {
     if (loggedIn && savedFcmToken && hasNotificationPermission) {
