@@ -1,12 +1,16 @@
 import React, { useState } from 'react';
 import { View, StatusBar, ScrollView } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 
 import useUser from 'store/user';
-import Avatar from 'components/avatar';
 import TabButton from 'components/tab-button';
 import Title from 'components/typography/title';
+import IconButton from 'components/icon-button';
 import PublicProfileFollowButton from './follow';
+import { IS_ANDROID } from 'lib/constants/platform';
 import ProfilePosts from 'components/profile-posts';
 import LoadingModal from 'components/modals/loading';
 import ProfileInfoItem from 'components/profile-info-item';
@@ -16,6 +20,7 @@ import useProfileById from 'services/user/use-profile-by-id';
 import ProfileScreenAvatar from 'components/profile-screen-avatar';
 import { PROFILE_TAB_BUTTONS } from 'lib/constants/profile-tab-buttons';
 import type { RootStackScreenProps } from 'types/navigation';
+import BackIcon from 'assets/svgs/arrow-left-sec.svg';
 
 
 function PublicProfileScreen({ route, navigation }: RootStackScreenProps<'PublicProfile'>) {
@@ -25,12 +30,18 @@ function PublicProfileScreen({ route, navigation }: RootStackScreenProps<'Public
   const user = useUser(state => state.user);
   const { data: publicUser, isLoading } = useProfileById(id);
 
+  const { top } = useSafeAreaInsets();
+
   const isOwner = user?.id == id;
 
   function handleAvatarPress() {
     navigation.navigate('ImageGallery', {
       images: [publicUser?.profile_photo!],
     });
+  }
+
+  function handleBack() {
+    navigation.goBack();
   }
 
   return (
@@ -46,6 +57,13 @@ function PublicProfileScreen({ route, navigation }: RootStackScreenProps<'Public
             className='w-full h-[290px] rounded-b-2xl'
             source={publicUser?.wallpaper ? { uri: publicUser?.wallpaper} : require('assets/images/default-wallpaper.webp')}
           />
+          <IconButton
+            onPress={handleBack}
+            style={{ top: top + (IS_ANDROID ? 10 : 0) }}
+            className='w-10 h-10 absolute left-4 bg-secondary-bg rounded-full'
+          >
+            <BackIcon />
+          </IconButton>
           <View className='bottom-[43px]'>
             {!isOwner && (
               <PublicProfileFollowButton
