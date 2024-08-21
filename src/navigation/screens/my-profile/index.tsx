@@ -4,13 +4,17 @@ import {
   StatusBar,
   ScrollView,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 
 import useUser from 'store/user';
 import TabButton from 'components/tab-button';
 import IconButton from 'components/icon-button';
 import Title from 'components/typography/title';
 import ProfilePosts from 'components/profile-posts';
+import { IS_ANDROID } from 'lib/constants/platform';
 import ProfileInfoItem from 'components/profile-info-item';
 import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
@@ -18,9 +22,11 @@ import ProfileScreenAvatar from 'components/profile-screen-avatar';
 import { PROFILE_TAB_BUTTONS } from 'lib/constants/profile-tab-buttons';
 import type { MyProfileStackScreenProps } from 'types/navigation';
 import EditIcon from 'assets/svgs/edit.svg';
+import BackIcon from 'assets/svgs/arrow-left-sec.svg';
 
 
 function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
+  const { top } = useSafeAreaInsets();
   const user = useUser(state => state.user);
   const [selectedTabId, setSelectedTabId] = useState(PROFILE_TAB_BUTTONS[0]?.id!);
 
@@ -32,6 +38,10 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
     navigation.navigate('ImageGallery', {
       images: [user?.profile_photo!],
     });
+  }
+
+  function handleBack() {
+    navigation.goBack();
   }
 
   return (
@@ -46,8 +56,15 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
           source={user?.wallpaper ? { uri: user?.wallpaper} : require('assets/images/default-wallpaper.webp')}
         />
         <IconButton
+          onPress={handleBack}
+          style={{ top: top + (IS_ANDROID ? 10 : 0) }}
+          className='w-10 h-10 absolute left-4 bg-secondary-bg rounded-full'
+        >
+          <BackIcon />
+        </IconButton>
+        <IconButton
           onPress={() => handleNavigatePress('EditProfile')}
-          className='w-10 h-10 absolute top-[230px] right-4 bg-secondary-bg rounded-full'
+          className='w-10 h-10 absolute top-[230px] right-4 bg-secondary-bg rounded-full z-50'
         >
           <EditIcon />
         </IconButton>
