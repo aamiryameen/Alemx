@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "194655643375-5r3rmpo2gqsq55nufmcbgviefkf047f2.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.alemxapp",
+            "certificate_hash": "f619b27a8f2fc5cb3b088920e92fd216a1b1a7e6"
+          }
+        },
+        {
           "client_id": "194655643375-tugbnvd3nhkmvgkeros79hgfjr2smcuc.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
