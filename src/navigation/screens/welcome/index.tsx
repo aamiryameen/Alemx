@@ -28,7 +28,7 @@ function WelcomeScreen({ navigation }: AuthStackScreenProps<'Welcome'>) {
               className='w-full h-[85px]'
               resizeMode={FastImage.resizeMode.contain}
             />
-            <TextPrimary className='top-2'>
+            <TextPrimary className='top-2 text-center'>
               YOUR ATTENTION HAS A PRICE
             </TextPrimary>
           </View>
