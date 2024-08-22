@@ -14,10 +14,12 @@ export function getDateForBirthdate(date: Date) {
   return dayjs(date).format('DD-MM-YYYY');
 }
 
-export function createDateFromBirthdate(date: string) {
-  if (!date) return;
+export function createDateFromBirthdate(dateString: string) {
+  if (!dateString) return;
 
-  const birthDate = new Date(Number(date?.slice(6,10)), Number(date?.slice(3,5)), Number(date?.slice(0,2)));
+  const [day, month, year] = dateString.split('-');
+
+  const birthDate =new Date(Number(year), Number(month) - 1, Number(day));;
 
   return dayjs(birthDate).toDate();
 }

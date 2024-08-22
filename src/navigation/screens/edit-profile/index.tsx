@@ -272,6 +272,8 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
           text1: 'Google Signed in users are not able to change the email',
         });
 
+        setIsSendingOTP(false);
+
         return;
       }
 
