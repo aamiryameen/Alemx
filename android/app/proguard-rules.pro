@@ -8,3 +8,16 @@
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
 # Add any project specific keep options here:
+
+-keepattributes Signature
+-keepattributes *Annotation*
+-keepclassmembers class **.R$* {
+  public static <fields>;
+}
+-keepclassmembers class * extends java.util.ListResourceBundle {
+  protected Object[][] getContents();
+}
+-keep class com.google.android.gms.** { *; }
+-keep class com.google.firebase.** { *; }
+-dontwarn com.google.android.gms.**
+-dontwarn com.google.firebase.**
