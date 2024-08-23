@@ -29,7 +29,7 @@ function AddNewEmailScreen({ navigation, route }: ChangeEmailStackScreenProps<'A
   const {
     control,
     handleSubmit,
-    formState: { errors, isValid, isSubmitting }
+    formState: { errors, isValid }
   } = useForm<ChangeIdentityFormData>({
     resolver: zodResolver(changeIdentitySchema),
   });
@@ -75,7 +75,7 @@ function AddNewEmailScreen({ navigation, route }: ChangeEmailStackScreenProps<'A
 
   return (
     <SafeAreaView className='flex-1'>
-      {(isSubmitting || isSendingOTP) && <LoadingModal />}
+      {isSendingOTP && <LoadingModal />}
       <KeyboardAvoid>
         <View className='items-center justify-center mt-10'>
           <StyledFastImage
