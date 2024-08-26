@@ -6,9 +6,9 @@ import {
 } from 'react-native';
 import { FieldError } from 'react-hook-form';
 
+import useToggle from 'hooks/useToggle';
 import Caption from 'components/typography/caption';
 import EditIcon from 'assets/svgs/edit.svg';
-import IconButton from 'components/icon-button';
 
 
 interface Props extends TextInputProps {
@@ -24,35 +24,38 @@ function NicknameInput({
   ...rest
 }: Props) {
   const ref = useRef<Input>(null);
+  const [focused, toggleFocused] = useToggle(false);
 
   function handleFocus() {
     ref.current?.focus();
   }
-
 
   return (
     <>
       <Pressable
         onPress={handleFocus}
         hitSlop={20}
-        className='flex-row items-center max-w-[200px] h-[44px] mb-3'
+        className={`
+          flex-row items-center justify-center w-[200px] border border-black h-[44px] rounded-2xl mb-3 px-3
+          ${focused && 'border-red'}
+        `}
       >
         <Input
           ref={ref}
           value={value}
           maxLength={20}
+          onBlur={toggleFocused}
+          onFocus={toggleFocused}
           className={`
-            h-full w-auto text-base text-txt-dm-primary font-int-medium mr-4
+            h-full w-auto text-base leading-5 text-txt-dm-primary font-int-medium mr-3
             ${className}
           `}
           {...rest}
         />
-        <IconButton onPress={handleFocus} hitSlop={20}>
-          <EditIcon
-            width={12}
-            height={12}
-          />
-        </IconButton>
+        <EditIcon
+          width={12}
+          height={12}
+        />
       </Pressable>
       {error && (
         <Caption className='mb-2 text-red'>

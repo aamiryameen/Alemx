@@ -350,7 +350,7 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
               file={formData.profile_photo?.uri ?? user?.profile_photo}
               handleChooseCameraOrGallery={handleChooseCameraOrGallery}
             />
-            <Title className='text-2xl mt-5'>
+            <Title className='text-2xl mt-5 mb-2'>
               {user?.username}
             </Title>
             <Controller
@@ -426,7 +426,6 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
               Save Changes
             </Button>
             <Button
-              disabled={!isValid}
               className='mt-3'
               size='small'
               onPress={handleChangePassword}
