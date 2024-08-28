@@ -60,8 +60,6 @@ function WalletBalance() {
     }
   }, [address, isConnected, balanceSaved]);
 
-  console.log({ isConnected })
-
   return (
     <View className='items-center mt-5 mr-5'>
       {isPending && <LoadingModal />}
