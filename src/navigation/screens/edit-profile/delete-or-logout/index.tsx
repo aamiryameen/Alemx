@@ -26,7 +26,7 @@ function DeleteOrLogout() {
   const [sheetType, setSheetType] = useState<SheetType | null>(null);
 
   const setUser = useUser(state => state.setUser);
-  const [loggingOut, toggleLoggingOut] = useToggle(false);
+  const [isPending, toggleIsPending] = useToggle(false);
 
   const handleOpenSheet = useCallback((type: SheetType) => {
     setSheetType(type);
@@ -40,6 +40,8 @@ function DeleteOrLogout() {
 
   async function handleConfirm() {
     handleCloseSheet();
+    toggleIsPending();
+
     const actionFunc = sheetType === 'delete' ? deleteAccount : logout;
 
     try {
@@ -52,18 +54,18 @@ function DeleteOrLogout() {
       }
 
       clearUserCredentials();
-      toggleLoggingOut();
+      toggleIsPending();
 
       setUser(null);
     } catch {
       showErrorToast();
-      toggleLoggingOut();
+      toggleIsPending();
     }
   }
 
   return (
     <>
-      {loggingOut && <LoadingModal />}
+      {isPending && <LoadingModal />}
       <View className='flex-row space-x-2 mt-3'>
         <Button
           className='flex-1'
