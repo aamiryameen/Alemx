@@ -1,33 +1,45 @@
-import React, { useRef } from 'react';
-import { Picker, PickerProps } from '@react-native-picker/picker';
-import { COLORS } from 'lib/colors';
+import React from 'react';
+import { TouchableOpacity, TouchableOpacityProps } from 'react-native';
+
+import TextSecondary from 'components/typography/text-secondary';
+import ArrowIcon from 'assets/svgs/arrow-down.svg';
 
 
-interface Props extends PickerProps {
-  children: React.ReactNode;
+interface Props extends TouchableOpacityProps {
+  label?: string;
+  textValue?: string;
+  placeholder?: string;
 }
 
-function PickerInput({ children, className, ...rest }: Props) {
-  const pickerRef = useRef<Picker<any>>(null);
+function PickerInput({
+  label,
+  className,
+  textValue,
+  placeholder,
+  ...rest
+}: Props) {
 
   return (
     <>
-      <Picker
-        ref={pickerRef}
-        placeholder='Gender'
-        mode='dropdown'
-        style={{
-          position: 'absolute',
-          top: 0,
-          right: 0,
-          color: COLORS.txtDmPrimary,
-          backgroundColor: COLORS.primaryBg,
-        }}
-        dropdownIconColor={COLORS.txtDmPrimary}
+      {!!label && (
+        <TextSecondary className='mb-2'>
+          {label}
+        </TextSecondary>
+      )}
+      <TouchableOpacity
+        className={`flex-1 flex-row items-center justify-between h-14 px-5 border border-brdr-primary-lm rounded-xl ${className}`}
         {...rest}
       >
-        {children}   
-      </Picker>
+        <TextSecondary
+          className={`
+            capitalize font-int-medium text-sm
+            ${!!textValue && 'text-txt-dm-primary text-base'}
+          `}
+        >
+          {textValue || placeholder}
+        </TextSecondary>
+        <ArrowIcon />
+      </TouchableOpacity>
     </>
   );
 }

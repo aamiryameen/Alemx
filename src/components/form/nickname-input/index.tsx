@@ -36,7 +36,7 @@ function NicknameInput({
         onPress={handleFocus}
         hitSlop={20}
         className={`
-          flex-row items-center justify-center w-[200px] border border-black h-[44px] rounded-2xl mb-3 px-3
+          flex-row items-center justify-center w-[200px] border border-brdr-primary-lm h-12 rounded-2xl mb-3 px-3
           ${focused && 'border-red'}
         `}
       >

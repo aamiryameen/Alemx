@@ -79,7 +79,7 @@ function WalletBalance() {
             {balance}
           </Text>
           <Text className='text-[32px] leading-[50px] font-int-regular text-white'>
-            ${symbol}
+            {symbol}
           </Text>
         </>
       )}

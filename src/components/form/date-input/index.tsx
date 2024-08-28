@@ -23,7 +23,7 @@ function DateInput({
       <Pressable
         onPress={togglePicker}
         className={`
-          flex-row items-center w-full h-[58px] border border-black rounded-2xl
+          flex-row items-center w-full h-14 border border-brdr-primary-lm rounded-2xl
           ${rest.open && 'border-primary'}
           ${error && 'border-red'}
         `}

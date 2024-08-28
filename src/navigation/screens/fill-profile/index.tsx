@@ -206,7 +206,7 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
           <View className='flex-row space-x-2 mb-3'>
             <TouchableOpacity
               onPress={handlePresentPickerSheet}
-              className='flex-1 border border-black rounded-2xl justify-center'
+              className='flex-1 border border-brdr-primary-lm rounded-2xl justify-center'
             >
               <TextPrimary className={`capitalize ml-5 ${!gender && 'text-txt-dm-secondary'}`}>
                 {gender || 'Gender *'}

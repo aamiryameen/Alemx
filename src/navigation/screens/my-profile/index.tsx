@@ -14,14 +14,15 @@ import TabButton from 'components/tab-button';
 import IconButton from 'components/icon-button';
 import Title from 'components/typography/title';
 import ProfilePosts from 'components/profile-posts';
-import { IS_ANDROID } from 'lib/constants/platform';
 import ProfileInfoItem from 'components/profile-info-item';
 import StyledFastImage from 'components/styled/fast-image';
+import { ALEMX_CURRENCY } from 'lib/constants/alemx-symbol';
 import TextPrimary from 'components/typography/text-primary';
 import ProfileScreenAvatar from 'components/profile-screen-avatar';
 import { PROFILE_TAB_BUTTONS } from 'lib/constants/profile-tab-buttons';
 import type { MyProfileStackScreenProps } from 'types/navigation';
 import EditIcon from 'assets/svgs/edit.svg';
+import EmailIcon from 'assets/svgs/email-sec.svg';
 import BackIcon from 'assets/svgs/arrow-left-sec.svg';
 
 
@@ -30,8 +31,14 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
   const user = useUser(state => state.user);
   const [selectedTabId, setSelectedTabId] = useState(PROFILE_TAB_BUTTONS[0]?.id!);
 
-  function handleNavigatePress(route: 'EditProfile' | 'MyFollowings' | 'MyFollowers') {
-    navigation.navigate(route);
+  function handleNavigatePress(route: 'EditProfile' | 'MyFollowings' | 'MyFollowers' | 'Contact') {
+    if (route === 'Contact') {
+      navigation.navigate('ContactSupport', {
+        screen: 'ContactForm',
+      });
+    } else {
+      navigation.navigate(route);
+    }
   }
 
   function handleSeePhoto() {
@@ -57,10 +64,16 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
         />
         <IconButton
           onPress={handleBack}
-          style={{ top: top + (IS_ANDROID ? 10 : 0) }}
+          style={{ top: top + 10 }}
           className='w-10 h-10 absolute left-4 bg-secondary-bg rounded-full'
         >
           <BackIcon />
+        </IconButton>
+        <IconButton
+          onPress={() => handleNavigatePress('Contact')}
+          className='w-10 h-10 absolute top-[230px] left-4 bg-secondary-bg rounded-full z-50'
+        >
+          <EmailIcon />
         </IconButton>
         <IconButton
           onPress={() => handleNavigatePress('EditProfile')}
@@ -93,7 +106,7 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
             <ProfileInfoItem
               disabled
               title='Total earnings'
-              info={`${user?.total_earned ?? 0} $ALEM`}
+              info={`${user?.total_earned ?? 0} ${ALEMX_CURRENCY}`}
             />
           </View>
           <View className='flex-row items-center justify-between mt-10 mb-5 px-5'>

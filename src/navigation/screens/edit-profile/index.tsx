@@ -396,7 +396,7 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
                 </TextPrimary>
                 <TouchableOpacity
                   onPress={handlePresentPickerSheet}
-                  className='flex-1 border border-black rounded-2xl justify-center'
+                  className='flex-1 border border-brdr-primary-lm rounded-2xl justify-center'
                 >
                   <TextPrimary className={`capitalize ml-5 ${!gender && 'text-txt-dm-secondary'}`}>
                     {gender || 'Gender'}
