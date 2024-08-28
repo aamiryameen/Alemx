@@ -9,6 +9,7 @@ import EditProfileScreen from 'navigation/screens/edit-profile';
 import MyFollowersScreen from 'navigation/screens/my-followers';
 import MyFollowingsScreen from 'navigation/screens/my-followings';
 import ChangePasswordStack from 'navigation/stacks/change-password';
+import ContactSupportStack from 'navigation/stacks/contact-support';
 import type { MyProfileStackParamList } from 'types/navigation';
 
 
@@ -37,6 +38,10 @@ function MyProfileStack() {
         <Stack.Screen
           name='ChangeEmailStack'
           component={ChangeEmailStack}
+        />
+        <Stack.Screen
+          name='ContactSupport'
+          component={ContactSupportStack}
         />
       </Stack.Group>
       <Stack.Screen
