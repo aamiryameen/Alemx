@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -24,16 +24,22 @@ function CheckResetPasswordScreen({ navigation, }: AuthStackScreenProps<'CheckRe
   const {
     control,
     handleSubmit,
-    formState: { errors, isValid, isSubmitting }
+    formState: { errors, isValid }
   } = useForm<CheckResetPasswordFormData>({
     resolver: zodResolver(emailSchema),
   });
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   async function handleSend({ email }: CheckResetPasswordFormData) {
+    setIsSubmitting(true);
+
     try {
       const res = await checkResetPassword({ identity: email });
 
       const user_id = res?.data?.user_id;
+
+      setIsSubmitting(false);
 
       if (user_id) {
         navigation.navigate('OTPResetPassword', {
@@ -47,6 +53,8 @@ function CheckResetPasswordScreen({ navigation, }: AuthStackScreenProps<'CheckRe
     } catch (err) {
       // @ts-ignore
       const error = err?.response?.data?.error;
+
+      setIsSubmitting(false);
 
       if (typeof error === 'string') {
         showErrorToast(error);

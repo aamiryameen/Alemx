@@ -24,10 +24,18 @@ export async function register(data: RegisterRequestParams) {
 }
 
 export async function oauthRegister({ data, idToken }: { data: OauthRegisterReqData, idToken: string }) {
-  const res = await axios.post(`${BASE_URL}${UserConfig.oauthRegister}`, data, {
-    headers: {
+  const headers = {
+    ...(data.provider === 'google' && {
       'g-token': idToken,
-    },
+    }),
+    ...(data.provider === 'apple' && {
+      'a-token': idToken,
+      'authorization_code': data.authorization_code,
+    }),
+  };
+
+  const res = await axios.post(`${BASE_URL}${UserConfig.oauthRegister}`, data, {
+    headers,
   });
 
   const access_token = res.headers?.['x-token'];
@@ -42,10 +50,18 @@ export async function oauthRegister({ data, idToken }: { data: OauthRegisterReqD
 }
 
 export async function oauthLogin({ data, idToken }: { data: OauthLoginReqData, idToken: string }) {
-  const res = await axios.post(`${BASE_URL}${UserConfig.oauthLogin}`, data, {
-    headers: {
+  const headers = {
+    ...(data.provider === 'google' && {
       'g-token': idToken,
-    },
+    }),
+    ...(data.provider === 'apple' && {
+      'a-token': idToken,
+      'authorization_code': data.authorization_code,
+    }),
+  };
+
+  const res = await axios.post(`${BASE_URL}${UserConfig.oauthLogin}`, data, {
+    headers,
   });
 
   const access_token = res.headers?.['x-token'];

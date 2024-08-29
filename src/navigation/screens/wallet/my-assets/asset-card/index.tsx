@@ -72,7 +72,7 @@ function MyAssetCard({ asset }: Props) {
       </View>
       {(asset.id == '0' && !isLoading) && (
         <TextPrimary className='mt-5'>
-          {balance} ${symbol}
+          {balance} {symbol}
         </TextPrimary>
       )}
       {asset.id == '1' && (

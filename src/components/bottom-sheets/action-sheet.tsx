@@ -21,7 +21,7 @@ import ArrowLeftIcon from 'assets/svgs/arrow-left.svg';
 
 
 interface Props {
-  height: number;
+  height: number | string;
   children: React.ReactNode;
   title: string;
 }

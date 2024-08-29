@@ -27,7 +27,7 @@ function ScreenHeader({ title, rightElement }: Props) {
       <IconButton onPress={handleBack}>
         <ArrowIcon />
       </IconButton>
-      <TextPrimary className='flex-1 text-xl font-int-regular ml-3'>
+      <TextPrimary className='flex-1 text-xl font-int-regular ml-3 bottom-[1px]'>
         {title}
       </TextPrimary>
       {rightElement}

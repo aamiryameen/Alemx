@@ -47,6 +47,13 @@ export type ChatsStackParamList = {
   Chats: undefined;
 };
 
+export type ContactSupportStackParamList = {
+  ContactForm: undefined;
+  ImageGallery: {
+    images: string[];
+  };
+};
+
 export type ChangePasswordStackParamList = {
   Password: undefined;
   OTP: {
@@ -77,6 +84,7 @@ export type MyProfileStackParamList = {
   ImageGallery: {
     images: string[];
   };
+  ContactSupport: NavigatorScreenParams<ContactSupportStackParamList>;
 };
 
 export type BottomTabsParamList = {
@@ -129,6 +137,9 @@ export type TabsScreenProps<T extends keyof BottomTabsParamList> =
 
 export type MyProfileStackScreenProps<T extends keyof MyProfileStackParamList> =
   NativeStackScreenProps<MyProfileStackParamList, T>;
+
+export type ContactSupportStackScreenProps<T extends keyof ContactSupportStackParamList> =
+  NativeStackScreenProps<ContactSupportStackParamList, T>;
 
 export type WalletStackScreenProps<T extends keyof WalletStackParamList> =
   NativeStackScreenProps<WalletStackParamList, T>;

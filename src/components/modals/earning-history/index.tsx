@@ -77,7 +77,7 @@ function EarningHistoryModal({ open, toggleOpen }: Props) {
             {currentBalance}
           </Text>
           <Text className='text-2xl font-int-regular text-white'>
-            ${symbol}
+            {symbol}
           </Text>
         </View>
         <View className='flex-row items-center pb-2 px-4 mt-5'>

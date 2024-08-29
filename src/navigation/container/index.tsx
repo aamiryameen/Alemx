@@ -127,6 +127,9 @@ function RootContainer() {
           <Stack.Screen
             name='Stories'
             component={StoriesScreen}
+            options={{
+              animation: 'fade',
+            }}
           />
           <Stack.Screen
             name='UsersSearch'

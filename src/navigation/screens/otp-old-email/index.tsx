@@ -30,7 +30,6 @@ function OTPOldEmailScreen({ navigation }: ChangeEmailStackScreenProps<'OldEmail
     watch,
     setFocus,
     control,
-    formState: { isSubmitting },
   } = useForm<OTPFormData>({
     resolver: zodResolver(otpCodeSchema),
     defaultValues: {
@@ -92,7 +91,7 @@ function OTPOldEmailScreen({ navigation }: ChangeEmailStackScreenProps<'OldEmail
  
   return (
     <SafeAreaView className='flex-1'>
-      {(isSubmitting || isSendingOTP) && <LoadingModal />}
+      {isSendingOTP && <LoadingModal />}
       <KeyboardAvoid>
         <View className='items-center justify-center mt-10'>
           <StyledFastImage
@@ -134,7 +133,7 @@ function OTPOldEmailScreen({ navigation }: ChangeEmailStackScreenProps<'OldEmail
         <OTPResend
           handleResend={handleResendOTP}
           className='pb-10 pt-4 items-center'
-          disabled={isSubmitting || isSendingOTP}
+          disabled={isSendingOTP}
         />
       </KeyboardAvoid>
     </SafeAreaView>

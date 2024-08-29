@@ -13,7 +13,7 @@ interface Props {
 function SocialLoginContainer({ authType }: Props) {
   return (
     <View className='flex-row items-center justify-center'>
-      {IS_IOS && <AppleSignInButton />}
+      {IS_IOS && <AppleSignInButton authType={authType} />}
       <GoogleSignInButton authType={authType} />
     </View>
   );
