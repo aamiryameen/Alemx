@@ -39,7 +39,7 @@ function EarningHistoryScreen() {
           {currentBalance}
         </Text>
         <Text className='text-2xl font-int-regular text-white'>
-          ${symbol}
+          {symbol}
         </Text>
       </View>
       <View className='flex-1 min-w-[2px] min-h-[2px] mx-5 mt-5'>
@@ -48,7 +48,7 @@ function EarningHistoryScreen() {
           renderItem={renderTransaction}
           estimatedItemSize={68}
           bounces={false}
-          showsHorizontalScrollIndicator={false}
+          showsVerticalScrollIndicator={false}
         />
       </View>
     </SafeAreaView>

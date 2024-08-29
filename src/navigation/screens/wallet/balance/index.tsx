@@ -60,8 +60,6 @@ function WalletBalance() {
     }
   }, [address, isConnected, balanceSaved]);
 
-  console.log({ isConnected })
-
   return (
     <View className='items-center mt-5 mr-5'>
       {isPending && <LoadingModal />}
@@ -79,7 +77,7 @@ function WalletBalance() {
             {balance}
           </Text>
           <Text className='text-[32px] leading-[50px] font-int-regular text-white'>
-            ${symbol}
+            {symbol}
           </Text>
         </>
       )}

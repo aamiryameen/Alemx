@@ -54,7 +54,7 @@ function TextInput({
       <Pressable
         onPress={ref.current?.focus}
         className={`
-          flex-row items-center w-full h-[58px] border border-black rounded-2xl mb-3
+          flex-row items-center w-full h-14 border border-brdr-primary-lm rounded-2xl mb-3
           ${focused && 'border-primary'}
           ${error && 'border-red mb-1.5'}
         `}

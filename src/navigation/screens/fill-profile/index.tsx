@@ -1,6 +1,7 @@
 import React, {
   useRef,
   useCallback,
+  useState,
 } from 'react';
 import {
   View,
@@ -47,6 +48,7 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
   const setUser = useUser(state => state.setUser);
 
   const [dateOpen, toggleDateOpen] = useToggle(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const pickerSheetRef = useRef<BottomSheetModal>(null);
 
@@ -54,7 +56,7 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
     control,
     setValue,
     handleSubmit,
-    formState: { errors, isSubmitting }
+    formState: { errors }
   } = useForm<FillProfileFormData>({
     resolver: zodResolver(fillProfileSchema),
     defaultValues: {
@@ -125,6 +127,8 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
   }, [gender]);
 
   async function handleContinue(data: FillProfileFormData) {
+    setIsSubmitting(true);
+
     const requestFormData = new FormData();
 
     if (data.profile_photo) {
@@ -148,6 +152,8 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
     try {
       const res = await fillProfile(requestFormData);
 
+      setIsSubmitting(false);
+
       if (res.user) {
         setUser(res.user);
       } else {
@@ -157,6 +163,8 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
       }
 
     } catch (error) {
+      setIsSubmitting(false);
+
       // @ts-ignore
       const errorMessage = error?.response?.data?.error;
 
@@ -198,7 +206,7 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
           <View className='flex-row space-x-2 mb-3'>
             <TouchableOpacity
               onPress={handlePresentPickerSheet}
-              className='flex-1 border border-black rounded-2xl justify-center'
+              className='flex-1 border border-brdr-primary-lm rounded-2xl justify-center'
             >
               <TextPrimary className={`capitalize ml-5 ${!gender && 'text-txt-dm-secondary'}`}>
                 {gender || 'Gender *'}

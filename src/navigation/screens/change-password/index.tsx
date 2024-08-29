@@ -39,14 +39,14 @@ function ChangePasswordScreen({ navigation }: ChangePasswordStackScreenProps<'Pa
   const {
     control,
     handleSubmit,
-    formState: { errors, isValid, isSubmitting }
+    formState: { errors, isValid }
   } = useForm<ChangePasswordFormData>({
     resolver: zodResolver(changePasswordSchema),
   });
 
   async function handleContinue(data: ChangePasswordFormData) {
     checkCurrentPassword(data.current_password, {
-      onSuccess: async (res) => {
+      onSuccess: async () => {
         try {
           await sendOTP({
             identity: user?.email!,
@@ -84,7 +84,7 @@ function ChangePasswordScreen({ navigation }: ChangePasswordStackScreenProps<'Pa
 
   return (
     <SafeAreaView className='flex-1'>
-      {(isSubmitting || isCheckingCurrentPassword) && <LoadingModal />}
+      {isCheckingCurrentPassword && <LoadingModal />}
       <KeyboardAvoid>
         <View className='items-center justify-center mt-10'>
           <StyledFastImage

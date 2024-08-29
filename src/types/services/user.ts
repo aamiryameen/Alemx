@@ -46,6 +46,7 @@ export type OAUTH_PROVIDERTYPE = 'google' | 'apple';
 export type OauthLoginReqData = {
   provider: OAUTH_PROVIDERTYPE;
   user_id: string;
+  authorization_code?: string | null;
 };
 
 export type OauthRegisterReqData = OauthLoginReqData & {

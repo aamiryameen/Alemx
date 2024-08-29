@@ -85,7 +85,7 @@ function GoogleButton({ authType }: Props) {
 
       setLoading(false);
 
-      if (res.data) {
+      if (res && res.success && res.data) {
         setUser(res.data);
 
         navigation.navigate('FillProfile', {
@@ -123,8 +123,13 @@ function GoogleButton({ authType }: Props) {
         idToken: userInfo.idToken!
       });
 
-      setLoading(false)
-      setUser(res.data);
+      setLoading(false);
+
+      if (res && res.data && res.success) {
+        setUser(res.data);
+      } else {
+        showErrorToast('Unable to login right now');
+      }
     } catch (error) {
       // @ts-ignore
       const errorMessage = error?.response?.data.error;

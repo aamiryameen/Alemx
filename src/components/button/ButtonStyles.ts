@@ -3,6 +3,10 @@ export const ButtonStyles = {
     touchable: 'bg-red',
     text: 'text-white',
   },
+  'secondary': {
+    touchable: 'bg-secondary-bg',
+    text: 'text-white',
+  },
   'primary-outlined': {
     touchable: 'border border-primary',
     text: 'text-white',
