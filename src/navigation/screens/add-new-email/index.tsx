@@ -63,7 +63,8 @@ function AddNewEmailScreen({ navigation, route }: ChangeEmailStackScreenProps<'A
       const error = err?.response?.data?.error;
 
       if (typeof error === 'string') {
-        showErrorToast(error);
+        const errorMessage = error === 'IdentityIsInUse' ? 'Email already is in use for another account' : error;
+        showErrorToast(errorMessage);
       }
  
       if (error?.message && error?.expire) {
