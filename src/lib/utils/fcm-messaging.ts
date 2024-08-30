@@ -57,6 +57,7 @@ export function listenForegroundNotifications() {
         pressAction: {
           id: 'default',
         },
+        smallIcon: 'ic_small_icon',
       },
     });
   });
