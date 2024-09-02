@@ -87,6 +87,22 @@ export type MyProfileStackParamList = {
   ContactSupport: NavigatorScreenParams<ContactSupportStackParamList>;
 };
 
+export type PublicProfileStackParamList = {
+  Profile: {
+    id: string;
+    refcode?: string;
+  };
+  Followings: {
+    user_id: string;
+  };
+  Followers: {
+    user_id: string;
+  };
+  ImageGallery: {
+    images: string[];
+  };
+};
+
 export type BottomTabsParamList = {
   HomeStack: NavigatorScreenParams<HomeStackParamList>;
   WalletStack: NavigatorScreenParams<WalletStackParamList>;
@@ -115,10 +131,7 @@ export type RootStackParamList = {
     count: number;
   };
   MyProfile: NavigatorScreenParams<MyProfileStackParamList>;
-  PublicProfile: {
-    id: string;
-    refcode?: string;
-  };
+  PublicProfile: NavigatorScreenParams<PublicProfileStackParamList>;
   UsersSearch: undefined;
   Notifications: undefined;
   ImageGallery: {
@@ -137,6 +150,9 @@ export type TabsScreenProps<T extends keyof BottomTabsParamList> =
 
 export type MyProfileStackScreenProps<T extends keyof MyProfileStackParamList> =
   NativeStackScreenProps<MyProfileStackParamList, T>;
+
+export type PublicProfileStackScreenProps<T extends keyof PublicProfileStackParamList> =
+  NativeStackScreenProps<PublicProfileStackParamList, T>;
 
 export type ContactSupportStackScreenProps<T extends keyof ContactSupportStackParamList> =
   NativeStackScreenProps<ContactSupportStackParamList, T>;

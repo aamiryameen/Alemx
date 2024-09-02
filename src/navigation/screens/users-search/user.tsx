@@ -27,7 +27,10 @@ function SearchedUser({ user }: Props) {
       });
     } else {
       navigation.navigate('PublicProfile', {
-        id: user.id,
+        screen: 'Profile',
+        params: {
+          id: user.id,
+        },
       });
     }
   }
