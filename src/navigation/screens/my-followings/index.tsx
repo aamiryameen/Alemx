@@ -47,7 +47,10 @@ function MyFollowingsScreen({ navigation }: ScreenProps) {
   const renderUser = useCallback(({ item }: { item: FollowingUser }) => (
     <TouchableOpacity
       onPress={() => navigation.navigate('PublicProfile', {
-        id: item.following_user,
+        screen: 'Profile',
+        params: {
+          id: item.following_user,
+        },
       })}
       className='flex-row items-center p-3 bg-secondary-bg rounded-lg mb-3'
     >

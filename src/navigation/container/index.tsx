@@ -22,10 +22,10 @@ import AddPostScreen from 'navigation/screens/add-post';
 import MyProfileStack from 'navigation/stacks/my-profile';
 import FillProfileScreen from 'navigation/screens/fill-profile';
 import UsersSearchScreen from 'navigation/screens/users-search';
+import PublicProfileStack from 'navigation/stacks/public-profile';
 import WatchAndEarnScreen from 'navigation/screens/watch-and-earn';
 import NotificationsScreen from 'navigation/screens/notifications';
 import { ACCOUNT_STATUS_DATA } from 'lib/constants/account-status';
-import PublicProfileScreen from 'navigation/screens/public-profile';
 import { sendFcmToken } from 'services/notification/send-fcm-token';
 import type { RootStackParamList } from 'types/navigation';
   
@@ -114,7 +114,7 @@ function RootContainer() {
           />
           <Stack.Screen
             name='PublicProfile'
-            component={PublicProfileScreen}
+            component={PublicProfileStack}
           />
           <Stack.Screen
             name='WatchAndEarn'
