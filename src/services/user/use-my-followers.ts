@@ -3,7 +3,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import client from 'lib/utils/client';
 import { UserConfig } from 'services/user/config';
 import { QUERY_KEYS } from 'lib/constants/query-keys';
-import { GetMyFollowersResponse } from 'types/services/user';
+import type { GetFollowersResponse } from 'types/services/user';
 
 
 async function fetchMyFollowers({ pageParam, keyword }: { pageParam: number, keyword: string }) {
@@ -22,7 +22,7 @@ async function fetchMyFollowers({ pageParam, keyword }: { pageParam: number, key
     },
   });
 
-  return res.data as GetMyFollowersResponse;
+  return res.data as GetFollowersResponse;
 }
 
 function useMyFollowers(keyword = '') {

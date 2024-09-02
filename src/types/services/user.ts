@@ -100,12 +100,12 @@ export type FollowingUser = {
   following_profile_photo: null | string;
 };
 
-export type GetMyFollowingsResponse = BaseApiResponse<{
+export type GetFollowingsResponse = BaseApiResponse<{
   followings: FollowingUser[];
   last_key: string;
 }>;
 
-export type GetMyFollowersResponse = BaseApiResponse<{
+export type GetFollowersResponse = BaseApiResponse<{
   followers: FollowerUser[];
   last_key: string;
 }>;

@@ -15,7 +15,11 @@ export const APP_LINKS = {
 const APP_LINKING_CONFIG: LinkingOptions<RootStackParamList>['config'] = {
   screens: {
     PublicProfile: {
-      path: `${APP_LINKS.profile}:id/:refcode`,
+      screens: {
+        Profile: {
+          path: `${APP_LINKS.profile}:id/:refcode`,
+        }
+      }
     },
     BottomTabs: {
       screens: {

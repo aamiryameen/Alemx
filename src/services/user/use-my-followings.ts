@@ -3,7 +3,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import client from 'lib/utils/client';
 import { UserConfig } from 'services/user/config';
 import { QUERY_KEYS } from 'lib/constants/query-keys';
-import { GetMyFollowingsResponse } from 'types/services/user';
+import type { GetFollowingsResponse } from 'types/services/user';
 
 
 async function fetchMyFollowings({ pageParam, keyword }: { pageParam: number, keyword: string }) {
@@ -22,13 +22,13 @@ async function fetchMyFollowings({ pageParam, keyword }: { pageParam: number, ke
     },
   });
 
-  return res.data as GetMyFollowingsResponse;
+  return res.data as GetFollowingsResponse;
 }
 
 function useMyFollowings(keyword = '') {
   return useInfiniteQuery({
     queryKey: [`${QUERY_KEYS.myFollowings}-${keyword}`],
-    queryFn: ({ pageParam }) =>fetchMyFollowings({ pageParam, keyword }),
+    queryFn: ({ pageParam }) => fetchMyFollowings({ pageParam, keyword }),
     getNextPageParam: ({ data }, _, nextPageParam) => {
       if (!data.last_key) return undefined;
 

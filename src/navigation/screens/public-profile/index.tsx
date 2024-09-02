@@ -20,11 +20,11 @@ import TextPrimary from 'components/typography/text-primary';
 import useProfileById from 'services/user/use-profile-by-id';
 import ProfileScreenAvatar from 'components/profile-screen-avatar';
 import { PROFILE_TAB_BUTTONS } from 'lib/constants/profile-tab-buttons';
-import type { RootStackScreenProps } from 'types/navigation';
+import type { PublicProfileStackScreenProps } from 'types/navigation';
 import BackIcon from 'assets/svgs/arrow-left-sec.svg';
 
 
-function PublicProfileScreen({ route, navigation }: RootStackScreenProps<'PublicProfile'>) {
+function PublicProfileScreen({ route, navigation }: PublicProfileStackScreenProps<'Profile'>) {
   const id = route.params.id;
   const [selectedTabId, setSelectedTabId] = useState(PROFILE_TAB_BUTTONS[0]?.id!);
 
@@ -43,6 +43,12 @@ function PublicProfileScreen({ route, navigation }: RootStackScreenProps<'Public
 
   function handleBack() {
     navigation.goBack();
+  }
+
+  function handleNavigatePress(route: 'Followings'| 'Followers') {
+    navigation.navigate(route, {
+      user_id: publicUser?.id!
+    });
   }
 
   return (
@@ -87,10 +93,12 @@ function PublicProfileScreen({ route, navigation }: RootStackScreenProps<'Public
               <ProfileInfoItem
                 title='Followers'
                 info={`${publicUser.followers ?? 0}`}
+                onPress={() => handleNavigatePress('Followers')}
               />
               <ProfileInfoItem
                 title='Following'
                 info={`${publicUser.followings ?? 0}`}
+                onPress={() => handleNavigatePress('Followings')}
               />
               <ProfileInfoItem
                 title='Total earnings'
