@@ -21,14 +21,10 @@ async function fetchFollowings({
     limit,
     keyword,
     user_id,
-    last_key: pageParam,
   };
 
-  const res = await client.get(`${UserConfig.followings}`, {
+  const res = await client.get(UserConfig.followings, {
     params,
-    paramsSerializer: {
-      indexes: null,
-    },
   });
 
   return res.data as GetFollowingsResponse;
