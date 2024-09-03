@@ -45,9 +45,9 @@ function PublicProfileScreen({ route, navigation }: PublicProfileStackScreenProp
     navigation.goBack();
   }
 
-  function handleNavigatePress(route: 'Followings'| 'Followers') {
+  function handleNavigatePress(route: 'Followings' | 'Followers') {
     navigation.navigate(route, {
-      user_id: publicUser?.id!
+      user_id: id,
     });
   }
 
