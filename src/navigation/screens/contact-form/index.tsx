@@ -16,12 +16,14 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Asset, launchImageLibrary } from 'react-native-image-picker';
 
+import useUser from 'store/user';
 import Button from 'components/button';
 import useToggle from 'hooks/useToggle';
 import IconButton from 'components/icon-button';
 import { showErrorToast } from 'lib/utils/toast';
 import { bytesToKB } from 'lib/utils/bytes-to-kb';
 import Caption from 'components/typography/caption';
+import LoadingModal from 'components/modals/loading';
 import PickerInput from 'components/form/picker-input';
 import SuccessModal from 'components/modals/success-modal';
 import TextPrimary from 'components/typography/text-primary';
@@ -29,6 +31,7 @@ import ActionSheet from 'components/bottom-sheets/action-sheet';
 import TextSecondary from 'components/typography/text-secondary';
 import { contactFormSchema } from 'lib/validations/contact-form';
 import { CONTACT_FORM_ISSUES } from 'lib/constants/contact-issues';
+import useContactSupport from 'services/contact/use-contact-support';
 import TextInputMultiline from 'components/form/text-input/multiline';
 import type { ContactFormData } from 'types/form/contact-form';
 import type { ContactSupportStackScreenProps } from 'types/navigation';
@@ -46,18 +49,24 @@ const screenHorizontalPadding = 20;
 const width = Dimensions.get('screen').width;
 
 function ContactFormScreen({ navigation }: ContactSupportStackScreenProps<'ContactForm'>) {
+  const user = useUser(state => state.user);
+
   const [files, setFiles] = useState<CustomAsset[]>([]);
   const pickerSheetRef = useRef<BottomSheetModal>(null);
-  const [successModalVisible, toggleSuccessMofdalVisible] = useToggle(false);
+  const [successModalVisible, toggleSuccessModalVisible] = useToggle(false);
 
   const fileWidth = (width - (screenHorizontalPadding * 2) - fileMargin) / 2;
 
   const {
     control,
     setValue,
+    handleSubmit,
+    formState: { isValid }
   } = useForm<ContactFormData>({
     resolver: zodResolver(contactFormSchema),
   });
+
+  const { mutate: sendContactEmail, isPending } = useContactSupport()
 
   const formData = useWatch({ control });
   const selectedIssue = formData.issue;
@@ -127,8 +136,41 @@ function ContactFormScreen({ navigation }: ContactSupportStackScreenProps<'Conta
     });
   }
 
-  function handleSend() {
-    toggleSuccessMofdalVisible();
+  function handleSend(data: ContactFormData) {
+    const formData = new FormData();
+
+    const contactData = {
+      issue: selectedIssueName!,
+      message: data.message,
+      email: user?.email!,
+    };
+
+    if (files.length > 0) {
+      files.forEach(file => {
+        formData.append('files', {
+          ...file,
+          name: file?.fileName,
+        });
+      });
+    }
+
+    formData.append('data', JSON.stringify(contactData));
+
+    sendContactEmail(formData, {
+      onSuccess: () => {
+        setValue('issue', '')
+        setValue('message', '');
+
+        if (files) {
+          setFiles([]);
+        }
+
+        toggleSuccessModalVisible();
+      },
+      onError: () => {
+        showErrorToast();
+      },
+    });
   }
 
   function handleCancel() {
@@ -137,6 +179,7 @@ function ContactFormScreen({ navigation }: ContactSupportStackScreenProps<'Conta
 
   return (
     <>
+      {isPending && <LoadingModal />}
       <SafeAreaView className='flex-1' edges={['bottom']}>
         <ScrollView
           className='flex-1'
@@ -213,7 +256,10 @@ function ContactFormScreen({ navigation }: ContactSupportStackScreenProps<'Conta
                 </TouchableOpacity>
               )}
             </View>
-            <Button onPress={handleSend}>
+            <Button
+              disabled={!isValid}
+              onPress={handleSubmit(handleSend)}
+            >
               Send
             </Button>
             <Button
@@ -249,7 +295,7 @@ function ContactFormScreen({ navigation }: ContactSupportStackScreenProps<'Conta
       </SafeAreaView>
       <SuccessModal
         isVisible={successModalVisible}
-        onClose={toggleSuccessMofdalVisible}
+        onClose={toggleSuccessModalVisible}
         message='Message successfully sent'
       />
     </>
