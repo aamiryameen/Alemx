@@ -18,14 +18,12 @@ import { Asset, launchImageLibrary } from 'react-native-image-picker';
 
 import useUser from 'store/user';
 import Button from 'components/button';
-import useToggle from 'hooks/useToggle';
 import IconButton from 'components/icon-button';
 import { showErrorToast } from 'lib/utils/toast';
 import { bytesToKB } from 'lib/utils/bytes-to-kb';
 import Caption from 'components/typography/caption';
 import LoadingModal from 'components/modals/loading';
 import PickerInput from 'components/form/picker-input';
-import SuccessModal from 'components/modals/success-modal';
 import TextPrimary from 'components/typography/text-primary';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 import TextSecondary from 'components/typography/text-secondary';
@@ -34,7 +32,7 @@ import { CONTACT_FORM_ISSUES } from 'lib/constants/contact-issues';
 import useContactSupport from 'services/contact/use-contact-support';
 import TextInputMultiline from 'components/form/text-input/multiline';
 import type { ContactFormData } from 'types/form/contact-form';
-import type { ContactSupportStackScreenProps } from 'types/navigation';
+import type { MyProfileStackScreenProps } from 'types/navigation';
 import PlusIcon from 'assets/svgs/plus.svg';
 import CloseIcon from 'assets/svgs/close.svg';
 import AttachIcon from 'assets/svgs/attachment.svg';
@@ -48,12 +46,11 @@ const fileMargin = 12;
 const screenHorizontalPadding = 20;
 const width = Dimensions.get('screen').width;
 
-function ContactFormScreen({ navigation }: ContactSupportStackScreenProps<'ContactForm'>) {
+function ContactFormScreen({ navigation }: MyProfileStackScreenProps<'ContactSupport'>) {
   const user = useUser(state => state.user);
 
   const [files, setFiles] = useState<CustomAsset[]>([]);
   const pickerSheetRef = useRef<BottomSheetModal>(null);
-  const [successModalVisible, toggleSuccessModalVisible] = useToggle(false);
 
   const fileWidth = (width - (screenHorizontalPadding * 2) - fileMargin) / 2;
 
@@ -165,7 +162,9 @@ function ContactFormScreen({ navigation }: ContactSupportStackScreenProps<'Conta
           setFiles([]);
         }
 
-        toggleSuccessModalVisible();
+        navigation.navigate('Profile', {
+          sentContactEmail: true,
+        });
       },
       onError: () => {
         showErrorToast();
@@ -293,11 +292,6 @@ function ContactFormScreen({ navigation }: ContactSupportStackScreenProps<'Conta
           })}
         </ActionSheet>
       </SafeAreaView>
-      <SuccessModal
-        isVisible={successModalVisible}
-        onClose={toggleSuccessModalVisible}
-        message='Message successfully sent'
-      />
     </>
   );
 }

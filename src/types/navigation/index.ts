@@ -75,7 +75,9 @@ export type ChangeEmailStackParamList = {
 };
 
 export type MyProfileStackParamList = {
-  Profile: undefined;
+  Profile: {
+    sentContactEmail: boolean;
+  };
   EditProfile: undefined;
   ChangePasswordStack: ChangePasswordStackParamList;
   ChangeEmailStack: ChangeEmailStackParamList;
