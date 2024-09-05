@@ -58,9 +58,9 @@ function MyTransactions() {
 
   return (
     <>
-      <View className='flex-row items-center justify-between my-3 pr-5'>
+      <View className='flex-row items-center justify-between mb-3 mt-8 pr-5'>
         <Headline>
-          Transactions
+          Records
         </Headline>
         <TouchableOpacity
           className='flex-row items-center'

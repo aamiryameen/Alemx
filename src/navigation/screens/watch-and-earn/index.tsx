@@ -7,7 +7,7 @@ import { PieChart } from 'react-native-gifted-charts';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
-  // ALEMX_CURRENCY,
+  // ALEMX_REWARD_LABEL,
   ALEMX_POINT_SYMBOL,
 } from 'lib/constants/alemx-symbol';
 import useUser from 'store/user';
@@ -330,7 +330,7 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
           </View>
           <View className='self-center items-center justify-center h-10 px-5 rounded-md bg-red '>
             <Caption className='text-center text-white uppercase'>
-              Answer and Earn 5 {ALEMX_CURRENCY}
+              Answer and Earn 5 {ALEMX_REWARD_LABEL}
             </Caption>
           </View>
         </View> */}

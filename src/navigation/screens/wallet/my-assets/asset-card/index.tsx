@@ -72,10 +72,10 @@ function MyAssetCard({ asset }: Props) {
       </View>
       {(asset.id == '0' && !isLoading) && (
         <TextPrimary className='mt-5'>
-          {balance} {symbol}
+          {balance} seconds
         </TextPrimary>
       )}
-      {asset.id == '1' && (
+      {/* {asset.id == '1' && (
         <>
           <View>
             <TextPrimary>
@@ -86,7 +86,7 @@ function MyAssetCard({ asset }: Props) {
             </Caption>
           </View>
         </>
-      )}
+      )} */}
     </Pressable>
   );
 }

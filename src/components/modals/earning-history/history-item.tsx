@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 
 import ClockIcon from 'assets/svgs/clock.svg';
 import { getLeftDaysForEarning } from 'lib/utils/date';
+import { ALEMX_REWARD_LABEL } from 'lib/constants/alemx-symbol';
 import { TRANSACTION_TYPE_DATA } from 'lib/constants/transaction-type';
 import type { EarnedAlem } from 'types/base/EarnedAlem';
 
@@ -19,7 +20,7 @@ function EarnedHistoryItem({ item }: Props) {
           {item.amount}
         </Text>
         <Text className='text-sm font-int-regular text-white'>
-          ALEM
+          {ALEMX_REWARD_LABEL}
         </Text>
       </View>
       <Text className='flex-1 text-xs font-int-regular text-white ml-4'>
