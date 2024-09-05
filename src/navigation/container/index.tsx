@@ -3,7 +3,6 @@ import React, {
   useState,
   useEffect,
 } from 'react';
-import { useMMKVString } from 'react-native-mmkv';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
@@ -15,7 +14,6 @@ import useUser from 'store/user';
 import { COLORS } from 'lib/colors';
 import AuthStack from 'navigation/stacks/auth';
 import BottomTabs from 'navigation/bottom-tabs';
-import { StorageConfig } from 'lib/config/storage';
 import StoriesScreen from 'navigation/screens/stories';
 import GalleryScreen from 'navigation/screens/gallery';
 import AddPostScreen from 'navigation/screens/add-post';
@@ -35,8 +33,6 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 function RootContainer() {
   const user = useUser(state => state.user);
   const loggedIn = useUser(state => state.loggedIn);
-
-  const [savedFcmToken, setSavedFcmToken] = useMMKVString(StorageConfig.fcmToken);
   const [hasNotificationPermission, setHasNotificationPermission] = useState(false);
 
   const userStatusActive = useMemo(
@@ -59,11 +55,9 @@ function RootContainer() {
 
           const fcmToken = await getFCMToken();
 
-          if (fcmToken) {
-            await sendFcmToken(fcmToken);
+          if (!fcmToken) return
 
-            setSavedFcmToken(fcmToken);
-          }
+          await sendFcmToken(fcmToken);
         } catch (error) {
           // @ts-ignore
           console.log(error.response.data);
@@ -73,12 +67,12 @@ function RootContainer() {
   }, [loggedIn]);
 
   useEffect(() => {
-    if (loggedIn && savedFcmToken && hasNotificationPermission) {
+    if (loggedIn && hasNotificationPermission) {
       const unsubscribe = listenForegroundNotifications();
 
       return () => unsubscribe;
     }
-  }, [loggedIn, savedFcmToken, hasNotificationPermission]);
+  }, [loggedIn, hasNotificationPermission]);
 
   return (
     <Stack.Navigator
