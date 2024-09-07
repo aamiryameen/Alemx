@@ -3,6 +3,7 @@ import { TouchableOpacity, View } from 'react-native';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { CompositeScreenProps } from '@react-navigation/native';
 
 import useUser from 'store/user';
 import { login } from 'services/user';
@@ -23,14 +24,21 @@ import TextTertiary from 'components/typography/text-tertiary';
 import TextSecondary from 'components/typography/text-secondary';
 import SocialLoginContainer from 'components/social-login-container';
 import type { LoginFormData } from 'types/form/login';
-import type { AuthStackScreenProps } from 'types/navigation';
+import type {
+  AuthStackScreenProps,
+  RootStackScreenProps,
+} from 'types/navigation';
 import EyeIcon from 'assets/svgs/eye.svg';
 import LockIcon from 'assets/svgs/lock.svg';
 import EmailIcon from 'assets/svgs/email.svg';
 
 
+type ScreenProps = CompositeScreenProps<
+  AuthStackScreenProps<'Login'>,
+  RootStackScreenProps<'AuthStack'>
+>;
 
-function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
+function LoginScreen({ navigation }: ScreenProps) {
   const setUser = useUser(state => state.setUser);
   const [secureText, toggleSecureText] = useToggle(true);
   const [isSubmitting, toggleIsSubmitting] = useToggle(false);
@@ -61,11 +69,9 @@ function LoginScreen({ navigation }: AuthStackScreenProps<'Login'>) {
 
       if (res && res.data && res.success) {
         setUser(res.data);
-      }
 
-      navigation.navigate('BottomTabs', {
-        screen: 'HomeStack',
-      });
+        navigation.navigate('FaceEnrollment');
+      }
     } catch (error) {
       toggleIsSubmitting();
 

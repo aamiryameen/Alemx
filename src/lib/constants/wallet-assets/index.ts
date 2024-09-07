@@ -20,7 +20,7 @@ export const WALLET_ASSETS_DATA: WalletAssetType[] = [
   {
     id: '0',
     name: 'Alemx',
-    shortName: 'ALEM',
+    shortName: 'seconds',
     value: '3,176.36',
     currency: '',
     priceChange: {

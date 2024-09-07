@@ -29,7 +29,7 @@ function WalletBalance() {
 
   const balanceData = data?.data?.[0];
   const balance = balanceData?.funding_balance?.available_balance ?? 0;
-  const symbol = balanceData?.asset_symbol ?? ALEMX_POINT_SYMBOL;
+  // const symbol = balanceData?.asset_symbol ?? ALEMX_POINT_SYMBOL;
 
   useEffect(() => {
     if (isDisconnected && balanceSaved) {
@@ -68,16 +68,16 @@ function WalletBalance() {
           <LoadingIndicator />
         </View>
       )}
-      <Text className='text-xl font-int-light text-white mb-2'>
-        Reward coins
-      </Text>
+      {/* <Text className='text-xl text-white mb-2'>
+        Reward seconds
+      </Text> */}
       {balanceData && !isLoading && (
         <>
           <Text className='text-[56px] leading-[64px] font-int-medium text-white'>
             {balance}
           </Text>
-          <Text className='text-[32px] leading-[50px] font-int-regular text-white'>
-            {symbol}
+          <Text className='text-[32px] leading-[40px] font-int-regular text-white'>
+            {'seconds'}
           </Text>
         </>
       )}

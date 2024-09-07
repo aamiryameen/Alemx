@@ -15,7 +15,7 @@ import ProfilePosts from 'components/profile-posts';
 import LoadingModal from 'components/modals/loading';
 import ProfileInfoItem from 'components/profile-info-item';
 import StyledFastImage from 'components/styled/fast-image';
-import { ALEMX_CURRENCY } from 'lib/constants/alemx-symbol';
+import { ALEMX_REWARD_LABEL } from 'lib/constants/alemx-symbol';
 import TextPrimary from 'components/typography/text-primary';
 import useProfileById from 'services/user/use-profile-by-id';
 import ProfileScreenAvatar from 'components/profile-screen-avatar';
@@ -102,7 +102,7 @@ function PublicProfileScreen({ route, navigation }: PublicProfileStackScreenProp
               />
               <ProfileInfoItem
                 title='Total earnings'
-                info={`${publicUser?.total_earned ?? 0} ${ALEMX_CURRENCY}`}
+                info={`${publicUser?.total_earned ?? 0} ${ALEMX_REWARD_LABEL}`}
               />
             </View>
             <View className='flex-row items-center justify-between mt-10 mb-5 px-5'>

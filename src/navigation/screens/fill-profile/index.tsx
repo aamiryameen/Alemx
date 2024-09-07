@@ -30,6 +30,7 @@ import { IS_ANDROID } from 'lib/constants/platform';
 import { getDateForBirthdate } from 'lib/utils/date';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
+import TextSmall from 'components/typography/text-small';
 import { requestCameraPermission } from 'lib/utils/camera';
 import ImagePickerContainer from 'components/image-picker';
 import StyledFastImage from 'components/styled/fast-image';
@@ -49,6 +50,7 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
 
   const [dateOpen, toggleDateOpen] = useToggle(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [profilePhotoError, setProfilePhotoError] = useState(false);
 
   const pickerSheetRef = useRef<BottomSheetModal>(null);
 
@@ -68,7 +70,7 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
   const formData = useWatch({ control });
 
   const gender = formData.gender;
-  const isValid = fillProfileSchema.safeParse(formData).success && !!formData.profile_photo?.uri;
+  const isValid = fillProfileSchema.safeParse(formData).success;
   
   const handleChooseCameraOrGallery = useCallback(async (type: 'camera' | 'gallery') => {
     if (type === 'camera' && IS_ANDROID) {
@@ -87,7 +89,11 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
       const hasFileWithDimensions = firstFile && firstFile.width && firstFile.height;
 
       if (hasFileWithDimensions) {
-        setValue('profile_photo', firstFile)
+        if (profilePhotoError) {
+          setProfilePhotoError(false);
+        }
+
+        setValue('profile_photo', firstFile);
       }
 
       if (!hasFileWithDimensions && !result.didCancel) {
@@ -107,7 +113,7 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
       } catch (err) { 
         console.warn(err);
       }
-  }, []);
+  }, [profilePhotoError]);
 
   const handleDateConfirm = useCallback((date: Date) => {
     setValue('birthdate', date);
@@ -127,6 +133,12 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
   }, [gender]);
 
   async function handleContinue(data: FillProfileFormData) {
+    if (!data.profile_photo?.uri) {
+      setProfilePhotoError(true);
+
+      return;
+    }
+
     setIsSubmitting(true);
 
     const requestFormData = new FormData();
@@ -185,12 +197,17 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
         <Title className='text-center mt-8 mb-2'>
           Fill Your Profile
         </Title>
-        <View className='mx-5'>
+        <View className='mx-5 mt-8'>
           <ImagePickerContainer
             file={formData.profile_photo}
-            className='self-center my-8'
+            className={`self-center ${profilePhotoError ? 'mb-2' : 'mb-8'}`}
             handleChooseCameraOrGallery={handleChooseCameraOrGallery}
           />
+          {profilePhotoError && (
+            <TextSmall className='text-red text-center mb-4'>
+              Profile photo is required
+            </TextSmall>
+          )}
           <TextInput
             name='nickname'
             control={control}
