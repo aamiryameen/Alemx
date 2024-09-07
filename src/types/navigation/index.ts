@@ -124,7 +124,7 @@ export type RootStackParamList = {
       profile_photo: string;
     };
   };
-  ProfileFilled: undefined;
+  FaceEnrollment: undefined;
   BottomTabs: NavigatorScreenParams<BottomTabsParamList>;
   WatchAndEarn: undefined;
   AddPost: undefined;
