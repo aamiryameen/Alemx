@@ -14,5 +14,6 @@ export const fillProfileSchema = z.object({
   birthdate: z
     .date(),
   profile_photo: z
-    .custom<Asset>(),
+    .custom<Asset>()
+    .optional(),
 });

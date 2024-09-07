@@ -75,7 +75,9 @@ export type ChangeEmailStackParamList = {
 };
 
 export type MyProfileStackParamList = {
-  Profile: undefined;
+  Profile: {
+    sentContactEmail: boolean;
+  };
   EditProfile: undefined;
   ChangePasswordStack: ChangePasswordStackParamList;
   ChangeEmailStack: ChangeEmailStackParamList;
@@ -122,7 +124,7 @@ export type RootStackParamList = {
       profile_photo: string;
     };
   };
-  ProfileFilled: undefined;
+  FaceEnrollment: undefined;
   BottomTabs: NavigatorScreenParams<BottomTabsParamList>;
   WatchAndEarn: undefined;
   AddPost: undefined;

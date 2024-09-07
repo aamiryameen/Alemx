@@ -36,7 +36,7 @@ function Button({
     >
       <Text
         className={`
-          font-int-semibold text-center
+          font-int-bold text-center
           ${ButtonSizeStyles[size].text}
           ${ButtonStyles[variant].text}
           ${rest.disabled && 'text-txt-dm-secondary'}

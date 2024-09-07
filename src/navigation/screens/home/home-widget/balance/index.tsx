@@ -14,7 +14,7 @@ function BalanceWidget() {
 
   const balanceData = data?.data?.[0];
   const balance = balanceData?.funding_balance?.available_balance ?? 0;
-  const symbol = balanceData?.asset_symbol ?? ALEMX_POINT_SYMBOL;
+  // const symbol = balanceData?.asset_symbol ?? ALEMX_POINT_SYMBOL;
 
   return (
     <View className='flex-1 justify-center'>
@@ -29,7 +29,7 @@ function BalanceWidget() {
         )}
         {balanceData && !isLoading && (
           <TextPrimary className='text-xl font-int-semibold text-center'>
-            {balance} {symbol}
+            {balance} seconds
           </TextPrimary>
         )}
       </View>

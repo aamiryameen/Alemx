@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   StatusBar,
@@ -10,14 +10,16 @@ import {
 } from 'react-native-safe-area-context';
 
 import useUser from 'store/user';
+import useToggle from 'hooks/useToggle';
 import TabButton from 'components/tab-button';
 import IconButton from 'components/icon-button';
 import Title from 'components/typography/title';
 import ProfilePosts from 'components/profile-posts';
+import SuccessModal from 'components/modals/success-modal';
 import ProfileInfoItem from 'components/profile-info-item';
 import StyledFastImage from 'components/styled/fast-image';
-import { ALEMX_CURRENCY } from 'lib/constants/alemx-symbol';
 import TextPrimary from 'components/typography/text-primary';
+import { ALEMX_REWARD_LABEL } from 'lib/constants/alemx-symbol';
 import ProfileScreenAvatar from 'components/profile-screen-avatar';
 import { PROFILE_TAB_BUTTONS } from 'lib/constants/profile-tab-buttons';
 import type { MyProfileStackScreenProps } from 'types/navigation';
@@ -26,10 +28,12 @@ import EmailIcon from 'assets/svgs/email-sec.svg';
 import BackIcon from 'assets/svgs/arrow-left-sec.svg';
 
 
-function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
+function MyProfileScreen({ navigation, route }: MyProfileStackScreenProps<'Profile'>) {
   const { top } = useSafeAreaInsets();
   const user = useUser(state => state.user);
   const [selectedTabId, setSelectedTabId] = useState(PROFILE_TAB_BUTTONS[0]?.id!);
+  
+  const [successModalVisible, toggleSuccessModalVisible] = useToggle(false);
 
   function handleNavigatePress(route: 'EditProfile' | 'MyFollowings' | 'MyFollowers' | 'Contact') {
     if (route === 'Contact') {
@@ -50,6 +54,12 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
   function handleBack() {
     navigation.goBack();
   }
+
+  useEffect(() => {
+    if (route.params?.sentContactEmail) {
+      toggleSuccessModalVisible();
+    }
+  }, [route.params]);
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
@@ -106,7 +116,7 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
             <ProfileInfoItem
               disabled
               title='Total earnings'
-              info={`${user?.total_earned ?? 0} ${ALEMX_CURRENCY}`}
+              info={`${user?.total_earned ?? 0} ${ALEMX_REWARD_LABEL}`}
             />
           </View>
           <View className='flex-row items-center justify-between mt-10 mb-5 px-5'>
@@ -125,6 +135,11 @@ function MyProfileScreen({ navigation }: MyProfileStackScreenProps<'Profile'>) {
           />
         </View>
       </ScrollView>
+      <SuccessModal
+        isVisible={successModalVisible}
+        onClose={toggleSuccessModalVisible}
+        message='Message successfully sent'
+      />
     </SafeAreaView>
   );
 }

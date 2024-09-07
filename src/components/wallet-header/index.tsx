@@ -1,8 +1,9 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import TabHeaderRight from 'components/tab-header-right';
+import TextPrimary from 'components/typography/text-primary';
 
 
 function WalletHeader() {
@@ -15,9 +16,9 @@ function WalletHeader() {
       style={{ height: 72 + insets.top }}
     >
       <View className='flex-row items-center'>
-        <Text className='flex-1 text-xl font-int-regular text-white'>
+        <TextPrimary className='flex-1 text-xl'>
           Wallet
-        </Text>
+        </TextPrimary>
         <TabHeaderRight />
       </View>
     </SafeAreaView>
