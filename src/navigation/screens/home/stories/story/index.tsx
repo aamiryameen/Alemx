@@ -1,5 +1,10 @@
 import React, { useMemo } from 'react';
-import { Text, View, TouchableOpacity, TouchableOpacityProps } from 'react-native';
+import {
+  Text,
+  View,
+  TouchableOpacity,
+  TouchableOpacityProps,
+} from 'react-native';
 import { Source } from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 
@@ -37,7 +42,10 @@ function HomeStoryCard({ count, id, source }: Props) {
         resizeMode='cover'
         className='w-full h-full'
       />
-      <View className='absolute top-3 left-3 flex-row items-center'>
+      <View
+        className='absolute top-0 left-0 right-0 bottom-0 bg-[#0000004D]'
+      />
+      <View className='absolute top-2 left-2 flex-row items-center'>
         <Avatar
           className='w-[28px] h-[28px]'
           source={require('assets/images/logo-token.jpeg')}
