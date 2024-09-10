@@ -1,6 +1,7 @@
+import type { BaseEntity } from 'types/common/BaseEntity';
 import type { AccountStatus } from 'types/base/AccountStatus';
 
-export type User = {
+export type User = BaseEntity & {
   id: string; 
   nickname: string;
   username: string;
@@ -11,8 +12,6 @@ export type User = {
   wallpaper: string | null;
   ref_code: string,
   user_group: string,
-  updated: number;
-  created: number;
   followers: number;
   followings: number;
   is_following: boolean;

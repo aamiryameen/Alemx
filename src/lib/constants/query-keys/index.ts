@@ -9,4 +9,5 @@ export const QUERY_KEYS = {
   followings: 'followings',
   searchUsers: 'search-users',
   notifications: 'notifications',
-};
+  adverts: 'adverts',
+} as const;
