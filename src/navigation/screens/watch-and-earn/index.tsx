@@ -1,10 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Pressable,
-  ScrollView,
-  TouchableOpacity,
-} from 'react-native';
+import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { MotiView } from 'moti';
 import Toast from 'react-native-toast-message';
 import FastImage from 'react-native-fast-image';
@@ -20,7 +15,6 @@ import useUser from 'store/user';
 import { COLORS } from 'lib/colors';
 import Button from 'components/button';
 import Avatar from 'components/avatar';
-import useToggle from 'hooks/useToggle';
 import { getProfile } from 'services/user';
 import { showErrorToast } from 'lib/utils/toast';
 import Caption from 'components/typography/caption';
@@ -52,8 +46,8 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
 
   const { mutate: sendAnswer, isPending } = useSendAnswer();
 
+  const [imagePress, setImagePress] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
-  const [imagePress, toggleImagePress] = useToggle(false);
   const [tokenGenerated, setTokenGenerated] = useState(false);
 
   const setUser = useUser(state => state.setUser);
@@ -74,6 +68,22 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
 
   function handleGoBack() {
     navigation.goBack();
+  }
+
+  function handleStartShouldSetResponder() {
+    return true;
+  }
+
+  function handleResponderGrant() {
+    setImagePress(true);
+  }
+
+  function handleResponderRelease() {
+    setImagePress(false);
+  }
+
+  function handleResponderTerminate() {
+    setImagePress(false);
   }
 
   function handleSurveyAnswer() {
@@ -100,9 +110,9 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
   }
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      if (pieValue === 100 || imagePress || !imageLoaded) return;
+    if (pieValue === 100 || imagePress || !imageLoaded) return;
 
+    const interval = setInterval(() => {
       const newValue = pieValue + 0.5;
 
       setPieData([
@@ -223,16 +233,25 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
           </View>
         </View>
         {isLoading && (
-          <BaseSkeleton
-            width='100%'
-            height={390}
-          />
+          <View className='w-full h-[390px] relative'>
+            <BaseSkeleton
+              width='100%'
+              height='100%'
+            />
+            <View className='absolute top-0 left-0 bottom-0 right-0 items-center justify-center'>
+              <TextPrimary>
+                Ad Loading...
+              </TextPrimary>
+            </View>
+          </View>
         )}
-        {!isLoading && advert?.success && advert.data && (
-          <Pressable
+        {!isLoading && advert?.success && advert?.data && (
+          <View
             className='w-full h-[390px]'
-            onPressIn={toggleImagePress}
-            onPressOut={toggleImagePress}
+            onStartShouldSetResponder={handleStartShouldSetResponder}
+            onResponderGrant={handleResponderGrant}
+            onResponderRelease={handleResponderRelease}
+            onResponderTerminate={handleResponderTerminate}
           >
             <MotiView
               className='w-full h-[390px]'
@@ -256,7 +275,7 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
                 height={4}
               />
             </View>
-          </Pressable>
+          </View>
         )}
         {!isLoading && tokenGenerated && advert?.data?.question && advert?.data?.answers && (
           <View className='flex-1 mt-8 mx-5'>
