@@ -178,7 +178,7 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
       setIsSubmitting(false);
 
       // @ts-ignore
-      const errorMessage = error?.response?.data?.error;
+      const errorMessage = error?.response?.data?.error ?? error?.response?.message;
 
       showErrorToast(errorMessage);
     }
