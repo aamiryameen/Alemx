@@ -117,7 +117,7 @@ function PublicProfileScreen({ route, navigation }: PublicProfileStackScreenProp
               ))}
             </View>
             <ProfilePosts
-              imageUrl={selectedTabId == PROFILE_TAB_BUTTONS[2]?.id ? undefined : publicUser?.profile_photo}
+              imageUrl={selectedTabId == PROFILE_TAB_BUTTONS[1]?.id ? publicUser?.profile_photo : undefined}
             />
           </View>
         </ScrollView>

@@ -131,7 +131,7 @@ function MyProfileScreen({ navigation, route }: MyProfileStackScreenProps<'Profi
             ))}
           </View>
           <ProfilePosts
-            imageUrl={selectedTabId == PROFILE_TAB_BUTTONS[2]?.id ? undefined : user?.profile_photo}
+            imageUrl={selectedTabId == PROFILE_TAB_BUTTONS[1]?.id ? user?.profile_photo : undefined }
           />
         </View>
       </ScrollView>
