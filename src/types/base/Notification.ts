@@ -1,4 +1,6 @@
-export type NotificationType = {
+import type { BaseEntity } from 'types/common/BaseEntity';
+
+export type NotificationType = BaseEntity & {
   id: string;
   body: string;
   raw_body: string;
@@ -6,7 +8,5 @@ export type NotificationType = {
   url: string;
   nickname: string;
   read: false;
-  created: number;
-  updated: number;
   profile_photo: string;
 };

@@ -7,6 +7,8 @@ export const COLORS = {
   white: '#FFFFFF',
   lightBlue: '#68A4FF',
   red: '#C11B17',
+  green: '#008000',
+  purple: '#A020F0',
   txtLmPrimary: '#212226',
   txtLmSecondary: '#17181B',
   txtLmTertiary: '#67686E',

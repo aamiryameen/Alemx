@@ -1,4 +1,5 @@
 import type { User } from 'types/base/User';
+import type { BaseEntity } from 'types/common/BaseEntity';
 import type { BaseApiResponse } from 'types/common/BaseApiResponse';
 import type { ChangeIdentityFormData } from 'types/form/change-email';
 
@@ -78,22 +79,18 @@ export type GetPublicProfileResponse = {
   success: boolean;
 };
 
-export type FollowerUser = {
+export type FollowerUser = BaseEntity & {
   user_id: string;
   username: string;
-  created: number;
-  updated: number;
   follow_id: string;
   following_status: 'ACTIVE' | 'DEACTIVE';
   following_user: string;
   profile_photo: null | string;
 }
 
-export type FollowingUser = {
+export type FollowingUser = BaseEntity & {
   user_id: string;
   following_username: string;
-  created: number;
-  updated: number;
   follow_id: string;
   following_status: 'ACTIVE' | 'DEACTIVE';
   following_user: string;

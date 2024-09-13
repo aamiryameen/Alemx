@@ -18,6 +18,8 @@ module.exports = {
         'black': '#212226',
         'light-blue': '#68A4FF',
         'red': '#C11B17',
+        'green': '#008000',
+        'purple': '#A020F0',
         'txt-lm-primary': '#212226',
         'txt-lm-secondary': '#17181B',
         'txt-lm-tertiary': '#67686E',

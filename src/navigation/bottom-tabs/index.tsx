@@ -71,7 +71,7 @@ function BottomTabs() {
           name='WalletStack'
           component={WalletStack}
           options={({ route }) => ({
-            title: 'Wallet',
+            title: 'Balance',
             tabBarIcon: ({ focused }) => (
               <WalletIcon
                 fill={focused ? COLORS.lightBlue : COLORS.txtDmPrimary}

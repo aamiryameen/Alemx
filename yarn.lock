@@ -1274,6 +1274,11 @@
   dependencies:
     "@types/hammerjs" "^2.0.36"
 
+"@ekt2000/react-native-progress-circle@^2.1.0":
+  version "2.1.0"
+  resolved "https://registry.yarnpkg.com/@ekt2000/react-native-progress-circle/-/react-native-progress-circle-2.1.0.tgz#cc96e49530c6ec68ba5bbeea3c94b5d890f9a353"
+  integrity sha512-DsvzNKnrjRskrLtwRqPkOzGAkOfewfHZ76lMI72Z4smNStqAc7w/UAkDQ9zRwfPs0+f6wlzDGbMilXcff+V83A==
+
 "@emotion/hash@^0.9.1":
   version "0.9.2"
   resolved "https://registry.yarnpkg.com/@emotion/hash/-/hash-0.9.2.tgz#ff9221b9f58b4dfe61e619a7788734bd63f6898b"
@@ -2874,6 +2879,13 @@
   dependencies:
     merge-options "^3.0.4"
 
+"@react-native-async-storage/async-storage@^2.0.0":
+  version "2.0.0"
+  resolved "https://registry.yarnpkg.com/@react-native-async-storage/async-storage/-/async-storage-2.0.0.tgz#22373f7f83132547701637fc574ddb83b83b384e"
+  integrity sha512-af6H9JjfL6G/PktBfUivvexoiFKQTJGQCtSWxMdivLzNIY94mu9DdiY0JqCSg/LyPCLGKhHPUlRQhNvpu3/KVA==
+  dependencies:
+    merge-options "^3.0.4"
+
 "@react-native-camera-roll/camera-roll@^7.8.3":
   version "7.8.3"
   resolved "https://registry.yarnpkg.com/@react-native-camera-roll/camera-roll/-/camera-roll-7.8.3.tgz#c0ad3035ed129cc84101fb586d6bb070629cb26d"
@@ -3067,11 +3079,6 @@
   version "10.1.2"
   resolved "https://registry.yarnpkg.com/@react-native-google-signin/google-signin/-/google-signin-10.1.2.tgz#0b26e98f52e5b11bcba05580472a134143cddf74"
   integrity sha512-8EFCKg6Wwd+75/gZoZ1NNpFYNHJ5xAtQUjUDAI1MqowbfUa1HpU7w8xguGFCOOEnqLkkwOVP1l2LnvVm9OOYlg==
-
-"@react-native-picker/picker@^2.7.2":
-  version "2.7.7"
-  resolved "https://registry.yarnpkg.com/@react-native-picker/picker/-/picker-2.7.7.tgz#6e19c3a72a482be015f5194794e6c14efe8762e8"
-  integrity sha512-CTHthVmx8ujlH/u5AnxLQfsheh/DoEbo+Kbx0HGTlbKVLC1eZ4Kr9jXIIUcwB7JEgOXifdZIPQCsoTc/7GQ0ag==
 
 "@react-native/assets-registry@0.73.1", "@react-native/assets-registry@~0.73.1":
   version "0.73.1"
@@ -4635,11 +4642,13 @@
   resolved "https://registry.yarnpkg.com/@xmldom/xmldom/-/xmldom-0.7.13.tgz#ff34942667a4e19a9f4a0996a76814daac364cf3"
   integrity sha512-lm2GW5PkosIzccsaZIz7tp8cPADSIlIHWDFTR1N0SzfinhhYgeIQjFMz4rYzanCScr3DqQLeomUDArp6MWKm+g==
 
-"@yeomessaging/yeo-react-native-cfr-sdk@^2.2.6":
-  version "2.2.6"
-  resolved "https://registry.yarnpkg.com/@yeomessaging/yeo-react-native-cfr-sdk/-/yeo-react-native-cfr-sdk-2.2.6.tgz#694f3ce45f0722792b80b3b4f279af847bebec9d"
-  integrity sha512-TGOwzpQcweZAEe3AV9bK4/7mssOntngi9ZyW+H49wWfv0Cqj+41hi/6hKEtwO+Q+IdAfzhM1l8ArxZTjg4LFgA==
+"@yeomessaging/yeo-react-native-cfr-sdk@^2.2.7":
+  version "2.2.7"
+  resolved "https://registry.yarnpkg.com/@yeomessaging/yeo-react-native-cfr-sdk/-/yeo-react-native-cfr-sdk-2.2.7.tgz#29b2465abd184eb70ac7682a94c04ce7d4844f43"
+  integrity sha512-Bve/ANYxD6HOn8K7crunJ/1Y342p9qLTb96VxwHfHS0sgCAoo+pfqDVFsHeJOtNHDgAd3tiamPH4GMzDXimtUA==
   dependencies:
+    "@ekt2000/react-native-progress-circle" "^2.1.0"
+    "@react-native-async-storage/async-storage" "^2.0.0"
     "@react-native-camera-roll/camera-roll" "^7.8.3"
     "@react-native-community/hooks" "^3.0.0"
     "@react-navigation/native" "^6.1.17"
@@ -10924,6 +10933,11 @@ react-native-video@^6.2.0:
   resolved "https://registry.yarnpkg.com/react-native-video/-/react-native-video-6.4.3.tgz#54ec38012a7a35a00da53b5eb9bdf9887cf5706b"
   integrity sha512-KDuIz/JsD3mYT1Ma2oDBE3GIEHRO3a9GzMAEV8pKMtIh29j7X2DLr2L9oD4Kv94ggYag/+RuZpOtftxnDHDoXA==
 
+react-native-vision-camera-face-detector@1.7.0:
+  version "1.7.0"
+  resolved "https://registry.yarnpkg.com/react-native-vision-camera-face-detector/-/react-native-vision-camera-face-detector-1.7.0.tgz#588bf1c0cfcee1574903776c5ea90ad5b8ee6bc5"
+  integrity sha512-WcdXvfE+vT6JMpDf9mvIif2kdlAhHRBZq79t76RJKGWN/2ZfcjI3WKqPmczDRglY2vXKQ99/VlPIcYPKc7gLsA==
+
 react-native-vision-camera-face-detector@1.7.1:
   version "1.7.1"
   resolved "https://registry.yarnpkg.com/react-native-vision-camera-face-detector/-/react-native-vision-camera-face-detector-1.7.1.tgz#fcf6ffbc1b3da50c71249595adc55b8ceb419bf3"
@@ -10934,10 +10948,18 @@ react-native-vision-camera@4.5.0:
   resolved "https://registry.yarnpkg.com/react-native-vision-camera/-/react-native-vision-camera-4.5.0.tgz#47b475d12b3002baf18a2fbe9f4fd75c97f2cb00"
   integrity sha512-WvfAad9uMgNmS7sndo+j4XInhwhgt6fpwGqVkt6oU4a2QS9r3DWK5lVm+5nGhMkSUZp5aoKPP0tQGALStNfZeQ==
 
+react-native-webview@13.12.0:
+  version "13.12.0"
+  resolved "https://registry.yarnpkg.com/react-native-webview/-/react-native-webview-13.12.0.tgz#9b529a52e6c01928d268a8c2f6793bf1f952f70e"
+  integrity sha512-4Dg2BiUfbfePAWUzIgB7yZjEQR3u9MxgxeR0sj1E/i7AKWhRfl/WHscXIgejrv6sEieVrEzq+iJlNb0O7Zra4Q==
+  dependencies:
+    escape-string-regexp "^4.0.0"
+    invariant "2.2.4"
+
 react-native-webview@^13.12.0:
-  version "13.12.1"
-  resolved "https://registry.yarnpkg.com/react-native-webview/-/react-native-webview-13.12.1.tgz#6a6724ea95cd623ebd0a311488fede9a4721eece"
-  integrity sha512-S/14tuAFFPMiWUYX8Fh3aChGA2iemOs9y80byqAzHdHeOVKXc0Lzn43GnFRSQlcMXG5HOK4C1wO/Mb23s6H8VA==
+  version "13.12.2"
+  resolved "https://registry.yarnpkg.com/react-native-webview/-/react-native-webview-13.12.2.tgz#b379b28c725632efabb42a2cf8387bd03cf34f33"
+  integrity sha512-OpRcEhf1IEushREax6rrKTeqGrHZ9OmryhZLBLQQU4PwjqVsq55iC8OdYSD61/F628f9rURn9THyxEZjrknpQQ==
   dependencies:
     escape-string-regexp "^4.0.0"
     invariant "2.2.4"
