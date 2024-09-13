@@ -4,6 +4,7 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
+import { CommonActions } from '@react-navigation/native';
 
 import useUser from 'store/user';
 import TabButton from 'components/tab-button';
@@ -42,7 +43,36 @@ function PublicProfileScreen({ route, navigation }: PublicProfileStackScreenProp
   }
 
   function handleBack() {
-    navigation.goBack();
+    const canGoBack = navigation.canGoBack();
+
+    if (canGoBack) {
+      navigation.goBack();
+    } else {
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 1,
+          routes: [
+            {
+              name: 'BottomTabs',
+              state: {
+                index: 0,
+                routes: [
+                  {
+                    name: 'HomeStack',
+                    state: {
+                      index: 0,
+                      routes: [
+                        { name: 'Home' },
+                      ],
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        })
+      );
+    }
   }
 
   function handleNavigatePress(route: 'Followings' | 'Followers') {
@@ -117,7 +147,7 @@ function PublicProfileScreen({ route, navigation }: PublicProfileStackScreenProp
               ))}
             </View>
             <ProfilePosts
-              imageUrl={selectedTabId == PROFILE_TAB_BUTTONS[2]?.id ? undefined : publicUser?.profile_photo}
+              imageUrl={selectedTabId == PROFILE_TAB_BUTTONS[1]?.id ? publicUser?.profile_photo : undefined}
             />
           </View>
         </ScrollView>

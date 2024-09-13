@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "194655643375-hspqgp25acblqjs851inlpnu41e21j2g.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.alemxapp",
+            "certificate_hash": "ff200e83e033999b0bdac1c7f37414e39c62be33"
+          }
+        },
+        {
           "client_id": "194655643375-tugbnvd3nhkmvgkeros79hgfjr2smcuc.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

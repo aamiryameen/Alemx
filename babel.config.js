@@ -13,6 +13,15 @@ module.exports = {
     [
       'module-resolver',
       {
+        root: ['./'],
+        alias: {
+          'moti/skeleton': 'moti/skeleton/react-native-linear-gradient',
+        },
+      },
+    ],
+    [
+      'module-resolver',
+      {
         root: ['./src'],
         extensions: ['.ios.js', '.android.js', '.js', '.ts', '.tsx', '.json'],
         alias: {
@@ -26,6 +35,7 @@ module.exports = {
           'assets': './assets',
         },
       },
+      'custom-path-alias',
     ],
     'react-native-reanimated/plugin',
   ],

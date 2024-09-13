@@ -22,7 +22,7 @@ function HomeWidgets() {
       <View className='flex-1 relative my-5'>
         <HomeWidget
           Icon={WalletIcon}
-          title='Wallet'
+          title='Balance'
           className='mr-1'
           onPress={handleWalletPress}
         >

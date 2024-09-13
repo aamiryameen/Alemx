@@ -1,8 +1,9 @@
 import React from 'react';
-import { StatusBar, View } from 'react-native';
+import { Pressable, StatusBar, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 
 import Avatar from 'components/avatar';
+import useToggle from 'hooks/useToggle';
 import StoryProgressBar from './progress-bar';
 import { STORIES } from 'lib/constants/stories';
 import IconButton from 'components/icon-button';
@@ -15,6 +16,7 @@ import CloseIcon from 'assets/svgs/close.svg';
 function StoriesScreen({ navigation, route }: RootStackScreenProps<'Stories'>) {
   const id = route.params.id;
   const source = STORIES.find(story => story.id == id)?.source!;
+  const [imagePress, toggleImagePress] = useToggle(false);
 
   // const count = route.params.count;
   // const IMAGES = Array(count).fill({
@@ -38,11 +40,17 @@ function StoriesScreen({ navigation, route }: RootStackScreenProps<'Stories'>) {
         backgroundColor='transparent'
       />
       <View className='flex-1 w-full h-full relative'>
-        <StyledFastImage
-          className='w-full h-full mt-14'
-          source={source}
-          resizeMode={FastImage.resizeMode.contain}
-        />
+        <Pressable
+          className='w-full h-full'
+          onPressIn={toggleImagePress}
+          onPressOut={toggleImagePress}
+        >
+          <StyledFastImage
+            className='w-full h-full mt-14'
+            source={source}
+            resizeMode={FastImage.resizeMode.contain}
+          /> 
+        </Pressable>
         {/* <LinearGradient
           colors={['#1F2024', '#24252B',]}
           className='absolute top-0 right-0 left-0 h-[200px]'
@@ -62,10 +70,11 @@ function StoriesScreen({ navigation, route }: RootStackScreenProps<'Stories'>) {
               <CloseIcon />
             </IconButton>
           </View>
-          <View className='mt-10'>
+          <View className='mt-6'>
             <StoryProgressBar
               id={id}
               key={id}
+              storyOnHold={imagePress}
             />
           </View>
           {/* <View className='flex-row space-x-2 mt-5'>
