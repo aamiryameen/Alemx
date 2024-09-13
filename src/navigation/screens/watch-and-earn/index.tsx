@@ -3,7 +3,6 @@ import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { MotiView } from 'moti';
 import Toast from 'react-native-toast-message';
 import FastImage from 'react-native-fast-image';
-import * as Progress from 'react-native-progress';
 import { PieChart } from 'react-native-gifted-charts';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -265,21 +264,11 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
                 source={{ uri: advert?.data?.advert?.url }}
               />
             </MotiView>
-            <View className='absolute w-full top-6 px-5 z-50'>
-              <Progress.Bar
-                progress={pieValue / 100}
-                width={null}
-                borderWidth={0}
-                unfilledColor='#333333'
-                color={COLORS.txtDmPrimary}
-                height={4}
-              />
-            </View>
           </View>
         )}
-        {!isLoading && tokenGenerated && advert?.data?.question && advert?.data?.answers && (
-          <View className='flex-1 mt-8 mx-5'>
-            <View className='bg-red py-2 items-center justify-center rounded-lg'>
+        {!isLoading && advert?.data?.question && advert?.data?.answers && (
+          <View className='flex-1 mt-5 mx-5'>
+            <View className='bg-red p-2 items-center justify-center rounded-lg'>
               <TextPrimary className='text-center font-int-semibold'>
                 {advert?.data?.question.question}
               </TextPrimary>
@@ -305,10 +294,10 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
                 )
               })}
             </View>
-            <View className='flex-row items-center space-x-8 mb-5'>
+            <View className='flex-row flex-1 items-center space-x-3 mb-5'>
               <Button
                 size='small'
-                className='flex-1'
+                className='w-[33%]'
                 variant='secondary'
                 onPress={handleGoBack}
                 disabled={pieValue < 100}
@@ -321,13 +310,8 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
                 onPress={handleSurveyAnswer}
                 disabled={pieValue < 100 || !selectedAnswer}
               >
-                Send
+                Send & Earn 5 {ALEMX_REWARD_LABEL}
               </Button>
-            </View>
-            <View className='self-center items-center justify-center h-10 px-5 rounded-md bg-red'>
-              <Caption className='text-center text-white uppercase'>
-                Answer and Earn 5 {ALEMX_REWARD_LABEL}
-              </Caption>
             </View>
          </View>
         )}
