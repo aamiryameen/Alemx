@@ -17,7 +17,6 @@ function ProfileScreenAvatar({imageUrl, className, ...rest }: Props) {
       <Avatar
         className='w-full h-full self-center'
         source={{ uri: imageUrl }}
-        circleType='default'
       />
     </TouchableOpacity>
   );

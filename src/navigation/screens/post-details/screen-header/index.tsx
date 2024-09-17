@@ -28,7 +28,6 @@ function PostDetailsScreenHeader() {
         />
         <Avatar
           source={{ uri: user?.profile_photo }}
-          circleType='default'
         />
       </View>
       <View className='flex-row items-center my-5'>

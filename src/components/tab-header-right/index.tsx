@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigation } from '@react-navigation/native';
 
 import useUser from 'store/user';
-import Avatar from 'components/avatar';
+import UserAvatar from 'components/avatar/user';
 import IconButton from 'components/icon-button';
 import type { RootStackScreenProps } from 'types/navigation';
 import SearchIcon from 'assets/svgs/search.svg';
@@ -39,9 +39,9 @@ function TabHeaderRight() {
         <NotificationIcon />
       </IconButton>
       <IconButton onPress={handleAvatarPress}>
-        <Avatar
+        <UserAvatar
           source={{ uri: user?.profile_photo }}
-          circleType='default'
+          category={user?.category!}
         />
       </IconButton>
     </>

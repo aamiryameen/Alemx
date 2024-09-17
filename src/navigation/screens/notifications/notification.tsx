@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
 import { Linking, TouchableOpacity, View } from 'react-native';
 
-import Avatar from 'components/avatar';
 import Checkbox from 'components/checkbox';
+import UserAvatar from 'components/avatar/user';
 import Caption from 'components/typography/caption';
 import { getNofificationCreatedDate } from 'lib/utils/date';
 import type { NotificationType } from 'types/base/Notification';
@@ -29,8 +29,8 @@ function Notification({ notification, selected, handleSelectedNotifications }: P
       onPress={handleNotificationNavigate}
       className='flex-row items-center p-4 border-b border-b-brdr-primary-dm'
     >
-      <Avatar
-        circleType='default'
+      <UserAvatar
+        category={notification?.category}
         className='w-12 h-12'
         source={{ uri: notification.profile_photo }}
       />
