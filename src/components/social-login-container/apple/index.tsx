@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useMMKVString } from 'react-native-mmkv';
 import {
   appleAuth,
   AppleRequestResponse,
@@ -7,6 +8,7 @@ import { useNavigation } from '@react-navigation/native';
 
 import useUser from 'store/user';
 import { showErrorToast } from 'lib/utils/toast';
+import { StorageConfig } from 'lib/config/storage';
 import SocialButton from 'components/social-button';
 import LoadingModal from 'components/modals/loading';
 import { oauthLogin, oauthRegister } from 'services/user';
@@ -22,6 +24,9 @@ function AppleSignInButton({ authType }: Props) {
   const setUser = useUser(state => state.setUser);
   const navigation = useNavigation<RootStackScreenProps<'AuthStack'>['navigation']>();
 
+  const [savedAppleIdEmail, setSavedAppleIdEmail] = useMMKVString(StorageConfig.appleIdEmail);
+  const [savedAppleIdUsername, setSavedAppleIdUsername] = useMMKVString(StorageConfig.appleIdUsername);
+
   async function handleAppleIDPress() {
     try {
       const appleResponse = await appleAuth.performRequest({
@@ -35,6 +40,15 @@ function AppleSignInButton({ authType }: Props) {
         return;
       }
 
+      if (appleResponse?.fullName?.givenName && appleResponse.fullName?.familyName) {
+        const username = `${appleResponse.fullName?.givenName} ${appleResponse.fullName?.familyName}`
+        setSavedAppleIdUsername(username);
+      }
+
+      if (appleResponse?.email) {
+        setSavedAppleIdEmail(appleResponse.email);
+      }
+
       setLoading(true);
 
       if (authType === 'login') {
@@ -42,14 +56,10 @@ function AppleSignInButton({ authType }: Props) {
       }
 
       if (authType === 'register') {
-        await handleOAuthAppleRegister(appleResponse)
+        await handleOAuthAppleRegister(appleResponse);
       }
-
-    } catch (error) {
-      console.log(error);
-      
+    } catch {
       setLoading(false);
-      showErrorToast();
     }
   }
 
@@ -87,13 +97,15 @@ function AppleSignInButton({ authType }: Props) {
     if (!appleResponse) return;
 
     try {
+      const username = `${appleResponse.fullName?.givenName} ${appleResponse.fullName?.familyName}`;
+
       const data = {
-        email: appleResponse.email ?? '',
+        email: appleResponse.email || savedAppleIdEmail || '',
         phone: '',
         photo: '',
         provider: 'apple',
         user_id: appleResponse.user,
-        username: appleResponse.fullName?.nickname ?? '',
+        username: username || '',
         authorization_code: appleResponse.authorizationCode,
       } as const;
   
@@ -109,8 +121,8 @@ function AppleSignInButton({ authType }: Props) {
   
         navigation.navigate('FillProfile', {
           profileData: {
-            nickname: res.data?.nickname ?? '',
-            username: res.data?.username ?? '',
+            nickname: res.data?.nickname || '',
+            username: username || savedAppleIdUsername || '',
             birthdate: res.data?.birthdate ?? '',
             gender: res.data?.gender ?? '',
             profile_photo: res.data?.profile_photo ?? '',
