@@ -70,12 +70,14 @@ function LoginScreen({ navigation }: ScreenProps) {
       if (res && res.data && res.success) {
         setUser(res.data);
 
-        navigation.navigate('BottomTabs', {
-          screen: 'HomeStack',
-          params: {
-            screen: 'Home',
-          },
-        });
+        // navigation.navigate('BottomTabs', {
+        //   screen: 'HomeStack',
+        //   params: {
+        //     screen: 'Home',
+        //   },
+        // });
+
+        navigation.navigate('FaceEnrollment');
       }
     } catch (error) {
       toggleIsSubmitting();

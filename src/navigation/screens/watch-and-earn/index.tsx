@@ -1,4 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, {
+  lazy,
+  Suspense,
+  useState,
+  useEffect,
+} from 'react';
 import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { MotiView } from 'moti';
 import Toast from 'react-native-toast-message';
@@ -29,6 +34,13 @@ import type { RootStackScreenProps } from 'types/navigation';
 import FaceIDIcon from 'assets/svgs/face-id.svg';
 
 
+const CFR = lazy(() =>
+  import('@yeomessaging/yeo-react-native-cfr-sdk/src').then(module => ({
+    default: module.CFR
+  }))
+);
+
+
 const RED = '#D32121';
 const RED_DISABLED = '#150303';
 const GREEN = '#0D1503';
@@ -48,6 +60,9 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
   const [imagePress, setImagePress] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
   const [tokenGenerated, setTokenGenerated] = useState(false);
+
+  const [faceDetected, setFaceDetected] = useState(false);
+  const [faceIsMatching, setFaceIsMatching] = useState(false);
 
   const setUser = useUser(state => state.setUser);
   const [selectedAnswer, setSelectedAnswer] = useState<number | undefined>(undefined);
@@ -85,6 +100,35 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
     setImagePress(false);
   }
 
+  // function handleFaceDetected(distance: number) {
+  //   console.log(distance)
+  // }
+
+  function getEnrollmentStatus(status: string) {
+    console.log('Enrollment Status:', status);
+  }
+
+  function handleFacesDetected(faces: string) {
+    console.log({ faces })
+    if (faces === 'No Faces Detected' && faceDetected) {
+      setFaceDetected(false);
+    }
+
+    if (faces === 'Face Detected' && !faceDetected) {
+      setFaceDetected(true);
+    }
+  }
+
+  function getSimilarityMatch(similarity: string) {
+    if (similarity === 'Face not a match' && faceIsMatching) {
+      setFaceIsMatching(false)
+    }
+
+    if (similarity === 'Face a match' && !faceIsMatching) {
+      setFaceIsMatching(true)
+    }
+  }
+
   function handleSurveyAnswer() {
     if (!selectedAnswer) return;
 
@@ -109,7 +153,7 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
   }
 
   useEffect(() => {
-    if (pieValue === 100 || imagePress || !imageLoaded) return;
+    if (pieValue === 100 || imagePress || !imageLoaded || !faceDetected || !faceIsMatching) return;
 
     const interval = setInterval(() => {
       const newValue = pieValue + 0.5;
@@ -130,38 +174,38 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
 
   }, [pieData, imagePress, imageLoaded]);
 
+  // useEffect(() => {
+  //   if (pieValue === 70) {
+  //     sendPoints(undefined, {
+  //       onSuccess: () => {
+  //         setTokenGenerated(true);
+  //         refetchBalance();
+  //       },
+  //       onError: (err) => {
+  //         // @ts-ignore
+  //         const errorMessage = err?.response?.data?.error;
+
+  //         navigation.goBack();
+  //         showErrorToast(errorMessage ?? 'Can not get airdrop now');
+  //       },
+  //     });
+  //   }
+  // }, [pieValue]);
+
+  // useEffect(() => {
+  //   if (!tokenGenerated && pieValue < 100) return;
+
+  //   (async () => {
+  //     const res = await getProfile();
+
+  //     if (res.success && res.data) {
+  //       setUser(res.data);
+  //     }
+  //   })();
+  // }, [tokenGenerated, pieValue]);
+
   useEffect(() => {
-    if (pieValue === 70) {
-      sendPoints(undefined, {
-        onSuccess: () => {
-          setTokenGenerated(true);
-          refetchBalance();
-        },
-        onError: (err) => {
-          // @ts-ignore
-          const errorMessage = err?.response?.data?.error;
-
-          navigation.goBack();
-          showErrorToast(errorMessage ?? 'Can not get airdrop now');
-        },
-      });
-    }
-  }, [pieValue]);
-
-  useEffect(() => {
-    if (!tokenGenerated && pieValue < 100) return;
-
-    (async () => {
-      const res = await getProfile();
-
-      if (res.success && res.data) {
-        setUser(res.data);
-      }
-    })();
-  }, [tokenGenerated, pieValue]);
-
-  useEffect(() => {
-    if (imagePress) {
+    if ((imagePress || !faceIsMatching || !faceDetected) && imageLoaded) {
       setPieData([
         {
           value: pieData[0]?.value!,
@@ -173,7 +217,7 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
         },
       ]);
     }
-  }, [imagePress]);
+  }, [imagePress, imageLoaded, faceDetected, faceIsMatching]);
 
   return (
     <SafeAreaView className='flex-1'>
@@ -200,6 +244,18 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
             </Caption>
           </View>
           <View className='h-[44px] ml-2'>
+            <Suspense fallback={undefined}>
+              <View className='w-[1px] h-[1px] absolute top-0 left-0'>
+                <CFR
+                  // onFaceDetected={handleFaceDetected}
+                  onFacesDetected={handleFacesDetected} 
+                  enrollmentStatus={getEnrollmentStatus} 
+                  similarityMatch={getSimilarityMatch} 
+                  similarityStatus={true}
+                  similairtyThreshold={0.08}
+                  />
+              </View>
+            </Suspense>
             {!isLoading && (
               <>
                 {pieValue < 100 && (
@@ -215,7 +271,9 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
                       animationDuration={60}
                     />
                     <View className='absolute w-full h-full items-center justify-center'>
-                      <FaceIDIcon fill={imagePress ? RED : GREEN_DISABLED} />
+                      <FaceIDIcon
+                        fill={(imagePress || !faceIsMatching || !faceDetected) ? RED : GREEN_DISABLED}
+                      />
                     </View>
                   </View>
                 )}

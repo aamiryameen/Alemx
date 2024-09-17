@@ -4642,10 +4642,10 @@
   resolved "https://registry.yarnpkg.com/@xmldom/xmldom/-/xmldom-0.7.13.tgz#ff34942667a4e19a9f4a0996a76814daac364cf3"
   integrity sha512-lm2GW5PkosIzccsaZIz7tp8cPADSIlIHWDFTR1N0SzfinhhYgeIQjFMz4rYzanCScr3DqQLeomUDArp6MWKm+g==
 
-"@yeomessaging/yeo-react-native-cfr-sdk@^2.2.7":
-  version "2.2.7"
-  resolved "https://registry.yarnpkg.com/@yeomessaging/yeo-react-native-cfr-sdk/-/yeo-react-native-cfr-sdk-2.2.7.tgz#29b2465abd184eb70ac7682a94c04ce7d4844f43"
-  integrity sha512-Bve/ANYxD6HOn8K7crunJ/1Y342p9qLTb96VxwHfHS0sgCAoo+pfqDVFsHeJOtNHDgAd3tiamPH4GMzDXimtUA==
+"@yeomessaging/yeo-react-native-cfr-sdk@^2.2.8":
+  version "2.2.8"
+  resolved "https://registry.yarnpkg.com/@yeomessaging/yeo-react-native-cfr-sdk/-/yeo-react-native-cfr-sdk-2.2.8.tgz#23a5704842bbf48992b9595bdcaf28d70fea1b20"
+  integrity sha512-ModeOUFFvS76LMPA1ZMcY+1NFR2GNulYcoPQyTWxBS1uhIcOV+n21IPrYyZDl+GGVlygdPt8IWPlKxzrG90OTw==
   dependencies:
     "@ekt2000/react-native-progress-circle" "^2.1.0"
     "@react-native-async-storage/async-storage" "^2.0.0"
@@ -10932,11 +10932,6 @@ react-native-video@^6.2.0:
   version "6.4.3"
   resolved "https://registry.yarnpkg.com/react-native-video/-/react-native-video-6.4.3.tgz#54ec38012a7a35a00da53b5eb9bdf9887cf5706b"
   integrity sha512-KDuIz/JsD3mYT1Ma2oDBE3GIEHRO3a9GzMAEV8pKMtIh29j7X2DLr2L9oD4Kv94ggYag/+RuZpOtftxnDHDoXA==
-
-react-native-vision-camera-face-detector@1.7.0:
-  version "1.7.0"
-  resolved "https://registry.yarnpkg.com/react-native-vision-camera-face-detector/-/react-native-vision-camera-face-detector-1.7.0.tgz#588bf1c0cfcee1574903776c5ea90ad5b8ee6bc5"
-  integrity sha512-WcdXvfE+vT6JMpDf9mvIif2kdlAhHRBZq79t76RJKGWN/2ZfcjI3WKqPmczDRglY2vXKQ99/VlPIcYPKc7gLsA==
 
 react-native-vision-camera-face-detector@1.7.1:
   version "1.7.1"

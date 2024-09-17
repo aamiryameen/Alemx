@@ -14,21 +14,21 @@ function AttentionButton({ className, ...rest }: TouchableOpacityProps) {
   const navigation = useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
 
   function handleNavigateToWatch() {
-    refetch().then(({ data }) => {
-      if (!data?.data.airdrop_available) {
-        // const remanining_time = getAirdropRemainingTime(data?.data.remaining_time!);
+    // refetch().then(({ data }) => {
+    //   if (!data?.data.airdrop_available) {
+    //     // const remanining_time = getAirdropRemainingTime(data?.data.remaining_time!);
   
-        Toast.show({
-          type: 'info',
-          text1: `Stay tuned`,
-          text2: `The airdrop will be available again tomorrow`,
-        });
+    //     Toast.show({
+    //       type: 'info',
+    //       text1: `Stay tuned`,
+    //       text2: `The airdrop will be available again tomorrow`,
+    //     });
   
-        return;
-      }
+    //     return;
+    //   }
   
-      navigation.navigate('WatchAndEarn');
-    });
+    // });
+    navigation.navigate('WatchAndEarn');
   }
 
   return (
