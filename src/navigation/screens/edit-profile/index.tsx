@@ -190,10 +190,12 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
     try {
       const formData = new FormData();
 
-      if (data.profile_photo) {
+      const { nickname, username, birthdate, gender, profile_photo } = data;
+
+      if (profile_photo) {
         const fileWithName = {
-          ...data.profile_photo,
-          name: data.profile_photo.fileName,
+          ...profile_photo,
+          name: profile_photo.fileName,
         };
   
         formData.append('profile_photo', fileWithName);
@@ -209,10 +211,10 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
       }
 
       const requestData = {
-        nickname: data.nickname,
-        username: data.username,
-        gender: data.gender,
-        birthdate: getDateForBirthdate(data.birthdate),
+        nickname,
+        username,
+        ...(gender ? { gender } : {}),
+        ...(birthdate ? { birthdate: getDateForBirthdate(birthdate)} : {}),
       }
 
       formData.append('data', JSON.stringify(requestData));
