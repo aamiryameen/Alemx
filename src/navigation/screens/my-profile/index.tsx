@@ -115,7 +115,7 @@ function MyProfileScreen({ navigation, route }: MyProfileStackScreenProps<'Profi
             />
             <ProfileInfoItem
               disabled
-              title='Total earnings'
+              title='Balance'
               info={`${user?.total_earned ?? 0} ${ALEMX_REWARD_LABEL}`}
             />
           </View>
