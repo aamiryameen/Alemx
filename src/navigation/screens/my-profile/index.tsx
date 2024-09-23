@@ -104,6 +104,7 @@ function MyProfileScreen({ navigation, route }: MyProfileStackScreenProps<'Profi
         </IconButton>
         <View className='bottom-[43px]'>
           <ProfileScreenAvatar
+            category={user?.category!}
             onPress={handleSeePhoto}
             imageUrl={user?.profile_photo}
           />

@@ -111,6 +111,7 @@ function PublicProfileScreen({ route, navigation }: PublicProfileStackScreenProp
             )}
             <ProfileScreenAvatar
               onPress={handleAvatarPress}
+              category={publicUser?.category}
               imageUrl={publicUser?.profile_photo}
             />
             <Title className='text-2xl text-center mt-5'>
