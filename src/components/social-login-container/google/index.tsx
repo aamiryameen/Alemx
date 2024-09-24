@@ -27,9 +27,9 @@ function GoogleButton({ authType }: Props) {
   const [loading, setLoading] = useState(false);
 
   async function handleGoogleSignIn() {
-    await clearGoogleCredentials();
-
     try {
+      await clearGoogleCredentials();
+
       await GoogleSignin.hasPlayServices({
         showPlayServicesUpdateDialog: true,
       });
@@ -45,7 +45,7 @@ function GoogleButton({ authType }: Props) {
       setLoading(true);
 
       if (authType === 'login') {
-        await googleLogin(userInfo)
+        await googleLogin(userInfo);
       }
 
       if (authType === 'register') {
@@ -120,7 +120,7 @@ function GoogleButton({ authType }: Props) {
 
       const res = await oauthLogin({
         data,
-        idToken: userInfo.idToken!
+        idToken: userInfo.idToken!,
       });
 
       setLoading(false);
