@@ -1,6 +1,6 @@
 import React, {
-  lazy,
-  Suspense,
+  // lazy,
+  // Suspense,
   useState,
   useEffect,
 } from 'react';
@@ -12,14 +12,12 @@ import { PieChart } from 'react-native-gifted-charts';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
-  ALEMX_REWARD_LABEL,
+  // ALEMX_REWARD_LABEL,
   ALEMX_POINT_SYMBOL,
 } from 'lib/constants/alemx-symbol';
-import useUser from 'store/user';
 import { COLORS } from 'lib/colors';
 import Button from 'components/button';
 import Avatar from 'components/avatar';
-import { getProfile } from 'services/user';
 import { showErrorToast } from 'lib/utils/toast';
 import Caption from 'components/typography/caption';
 import BaseSkeleton from 'components/base-skeleton';
@@ -32,13 +30,14 @@ import useSendAnswer from 'services/questions/use-send-answer';
 import useWalletBalance from 'services/wallet/use-wallet-balance';
 import type { RootStackScreenProps } from 'types/navigation';
 import FaceIDIcon from 'assets/svgs/face-id.svg';
+import ErrorBigIcon from 'assets/svgs/error-big.svg';
 
 
-const CFR = lazy(() =>
-  import('@yeomessaging/yeo-react-native-cfr-sdk/src').then(module => ({
-    default: module.CFR
-  }))
-);
+// const CFR = lazy(() =>
+//   import('@yeomessaging/yeo-react-native-cfr-sdk/src').then(module => ({
+//     default: module.CFR
+//   }))
+// );
 
 
 const RED = '#D32121';
@@ -48,7 +47,7 @@ const GREEN_DISABLED = '#7ED321';
 
 
 function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>) {
-  const { data: advert, isLoading } = useAdverts();
+  const { data: advert, isLoading, isError } = useAdverts();
 
   const { mutate: sendPoints } = useSendPoints();
   const { refetch: refetchBalance } = useWalletBalance({
@@ -61,10 +60,9 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
   const [imageLoaded, setImageLoaded] = useState(false);
   const [tokenGenerated, setTokenGenerated] = useState(false);
 
-  const [faceDetected, setFaceDetected] = useState(false);
-  const [faceIsMatching, setFaceIsMatching] = useState(false);
+  // const [faceDetected, setFaceDetected] = useState(false);
+  // const [faceIsMatching, setFaceIsMatching] = useState(false);
 
-  const setUser = useUser(state => state.setUser);
   const [selectedAnswer, setSelectedAnswer] = useState<number | undefined>(undefined);
 
   const [pieData, setPieData] = useState([
@@ -104,30 +102,30 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
   //   console.log(distance)
   // }
 
-  function getEnrollmentStatus(status: string) {
-    console.log('Enrollment Status:', status);
-  }
+  // function getEnrollmentStatus(status: string) {
+  //   console.log('Enrollment Status:', status);
+  // }
 
-  function handleFacesDetected(faces: string) {
-    console.log({ faces })
-    if (faces === 'No Faces Detected' && faceDetected) {
-      setFaceDetected(false);
-    }
+  // function handleFacesDetected(faces: string) {
+  //   console.log({ faces })
+  //   if (faces === 'No Faces Detected' && faceDetected) {
+  //     setFaceDetected(false);
+  //   }
 
-    if (faces === 'Face Detected' && !faceDetected) {
-      setFaceDetected(true);
-    }
-  }
+  //   if (faces === 'Face Detected' && !faceDetected) {
+  //     setFaceDetected(true);
+  //   }
+  // }
 
-  function getSimilarityMatch(similarity: string) {
-    if (similarity === 'Face not a match' && faceIsMatching) {
-      setFaceIsMatching(false)
-    }
+  // function getSimilarityMatch(similarity: string) {
+  //   if (similarity === 'Face not a match' && faceIsMatching) {
+  //     setFaceIsMatching(false)
+  //   }
 
-    if (similarity === 'Face a match' && !faceIsMatching) {
-      setFaceIsMatching(true)
-    }
-  }
+  //   if (similarity === 'Face a match' && !faceIsMatching) {
+  //     setFaceIsMatching(true)
+  //   }
+  // }
 
   function handleSurveyAnswer() {
     if (!selectedAnswer) return;
@@ -153,7 +151,7 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
   }
 
   useEffect(() => {
-    if (pieValue === 100 || imagePress || !imageLoaded || !faceDetected || !faceIsMatching) return;
+    if (pieValue === 100 || imagePress || !imageLoaded || isError) return;
 
     const interval = setInterval(() => {
       const newValue = pieValue + 0.5;
@@ -172,40 +170,28 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
 
     return () => clearInterval(interval);
 
-  }, [pieData, imagePress, imageLoaded]);
-
-  // useEffect(() => {
-  //   if (pieValue === 70) {
-  //     sendPoints(undefined, {
-  //       onSuccess: () => {
-  //         setTokenGenerated(true);
-  //         refetchBalance();
-  //       },
-  //       onError: (err) => {
-  //         // @ts-ignore
-  //         const errorMessage = err?.response?.data?.error;
-
-  //         navigation.goBack();
-  //         showErrorToast(errorMessage ?? 'Can not get airdrop now');
-  //       },
-  //     });
-  //   }
-  // }, [pieValue]);
-
-  // useEffect(() => {
-  //   if (!tokenGenerated && pieValue < 100) return;
-
-  //   (async () => {
-  //     const res = await getProfile();
-
-  //     if (res.success && res.data) {
-  //       setUser(res.data);
-  //     }
-  //   })();
-  // }, [tokenGenerated, pieValue]);
+  }, [pieData, imagePress, imageLoaded, isError]);
 
   useEffect(() => {
-    if ((imagePress || !faceIsMatching || !faceDetected) && imageLoaded) {
+    if (pieValue === 70) {
+      sendPoints(undefined, {
+        onSuccess: () => {
+          setTokenGenerated(true);
+          refetchBalance();
+        },
+        onError: (err) => {
+          // @ts-ignore
+          const errorMessage = err?.response?.data?.error;
+
+          navigation.goBack();
+          showErrorToast(errorMessage ?? 'Can not get airdrop now');
+        },
+      });
+    }
+  }, [pieValue]);
+
+  useEffect(() => {
+    if (imagePress && imageLoaded) {
       setPieData([
         {
           value: pieData[0]?.value!,
@@ -217,78 +203,93 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
         },
       ]);
     }
-  }, [imagePress, imageLoaded, faceDetected, faceIsMatching]);
+  }, [imagePress, imageLoaded]);
 
   return (
     <SafeAreaView className='flex-1'>
       {isPending && <LoadingModal />}
       <ScrollView
-        className='flex-1'
         bounces={false}
+        contentContainerStyle={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
       >
-        <View className='flex-row px-5 mt-2 mb-4'>
-          <Avatar
-            className='w-[44px] h-[44px]'
-            source={require('assets/images/logo-token.jpeg')}
-          />
-          <View className='pl-2.5 top-0.5 flex-1'>
-            <TextPrimary
-              className='font-int-regular'
-              numberOfLines={1}
-            >
-              Alemx
+        {!isLoading && isError && (
+          <View className='flex-1 h-full m-10 items-center justify-center'>
+            <ErrorBigIcon />
+            <TextPrimary className='text-center my-5'>
+              Sorry, Advert doesn't exist right now, please check again later.
             </TextPrimary>
-            <Caption>
-              Sponsored Ad
-            </Caption>
+            <Button onPress={handleGoBack}>
+              Back
+            </Button>
           </View>
-          <View className='h-[44px] ml-2'>
-            <Suspense fallback={undefined}>
-              <View className='w-[1px] h-[1px] absolute top-0 left-0'>
-                <CFR
-                  // onFaceDetected={handleFaceDetected}
-                  onFacesDetected={handleFacesDetected} 
-                  enrollmentStatus={getEnrollmentStatus} 
-                  similarityMatch={getSimilarityMatch} 
-                  similarityStatus={true}
-                  similairtyThreshold={0.08}
-                  />
-              </View>
-            </Suspense>
-            {!isLoading && (
+        )}
+        {!isError && (
+          <View className='flex-row px-5 mt-2 mb-4'>
+            {isLoading && (
+              <BaseSkeleton
+                radius={50}
+                width={46}
+                height={46}
+              />
+            )}
+            {!isLoading && advert?.success && advert?.data && (
               <>
-                {pieValue < 100 && (
-                  <View className='flex-row h-full relative'>
-                    <PieChart
-                      donut
-                      isAnimated
-                      innerRadius={17}
-                      radius={21}
-                      backgroundColor={COLORS.primaryBg}
-                      data={pieData}
-                      showTextBackground
-                      animationDuration={60}
-                    />
-                    <View className='absolute w-full h-full items-center justify-center'>
-                      <FaceIDIcon
-                        fill={(imagePress || !faceIsMatching || !faceDetected) ? RED : GREEN_DISABLED}
+                <Avatar
+                  className='w-[44px] h-[44px]'
+                  source={require('assets/images/logo-token.jpeg')}
+                />
+                <TextPrimary
+                  numberOfLines={1}
+                  className='flex-1 pl-2.5 top-2'
+                >
+                  Alemx
+                </TextPrimary>
+                <View className='h-[44px] ml-2'>
+                  {/* <Suspense fallback={undefined}>
+                    <View className='w-[1px] h-[1px] absolute top-0 left-0'>
+                      <CFR
+                        // onFaceDetected={handleFaceDetected}
+                        onFacesDetected={handleFacesDetected} 
+                        enrollmentStatus={getEnrollmentStatus} 
+                        similarityMatch={getSimilarityMatch} 
+                        similarityStatus={true}
+                        similairtyThreshold={0.08}
                       />
                     </View>
-                  </View>
-                )}
-                {tokenGenerated && pieValue === 100 && (
-                  <View className='relative w-[44px] h-full rounded-full overflow-hidden'>
-                    <StyledFastImage
-                      className='w-full h-full overflow-hidden'
-                      source={require('assets/images/logo-token.jpeg')}
-                    />
-                  </View>
-                )}
+                  </Suspense> */}
+                  {pieValue < 100 && (
+                    <View className='flex-row h-full relative'>
+                      <PieChart
+                        donut
+                        isAnimated
+                        innerRadius={17}
+                        radius={21}
+                        backgroundColor={COLORS.primaryBg}
+                        data={pieData}
+                        showTextBackground
+                        animationDuration={60}
+                      />
+                      <View className='absolute w-full h-full items-center justify-center'>
+                        <FaceIDIcon
+                          fill={imagePress ? RED : GREEN_DISABLED}
+                        />
+                      </View>
+                    </View>
+                  )}
+                  {tokenGenerated && pieValue === 100 && (
+                    <View className='relative w-[44px] h-full rounded-full overflow-hidden'>
+                      <StyledFastImage
+                        className='w-full h-full overflow-hidden'
+                        source={require('assets/images/logo-token.jpeg')}
+                      />
+                    </View>
+                  )}
+                </View>
               </>
             )}
           </View>
-        </View>
+        )}
         {isLoading && (
           <View className='w-full h-[390px] relative'>
             <BaseSkeleton
@@ -296,13 +297,13 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
               height='100%'
             />
             <View className='absolute top-0 left-0 bottom-0 right-0 items-center justify-center'>
-              <TextPrimary>
+              <TextPrimary className='text-red font-int-bold'>
                 Ad Loading...
               </TextPrimary>
             </View>
           </View>
         )}
-        {!isLoading && advert?.success && advert?.data && (
+        {!isLoading && advert?.success && advert?.data && !isError && (
           <View
             className='w-full h-[390px]'
             onStartShouldSetResponder={handleStartShouldSetResponder}
@@ -324,7 +325,7 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
             </MotiView>
           </View>
         )}
-        {!isLoading && advert?.data?.question && advert?.data?.answers && (
+        {(!isLoading && advert?.data?.question && advert?.data?.answers && tokenGenerated) && (
           <View className='flex-1 mt-5 mx-5'>
             <View className='bg-red p-2 items-center justify-center rounded-lg'>
               <TextPrimary className='text-center font-int-semibold'>
@@ -368,7 +369,7 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
                 onPress={handleSurveyAnswer}
                 disabled={pieValue < 100 || !selectedAnswer}
               >
-                Send & Earn 5 {ALEMX_REWARD_LABEL}
+                Send
               </Button>
             </View>
          </View>

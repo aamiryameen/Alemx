@@ -9,4 +9,5 @@ export type NotificationType = BaseEntity & {
   nickname: string;
   read: false;
   profile_photo: string;
+  logo?: string;
 };

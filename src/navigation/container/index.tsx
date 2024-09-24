@@ -26,7 +26,6 @@ import NotificationsScreen from 'navigation/screens/notifications';
 import { ACCOUNT_STATUS_DATA } from 'lib/constants/account-status';
 import { sendFcmToken } from 'services/notification/send-fcm-token';
 import type { RootStackParamList } from 'types/navigation';
-import FaceEnrollmentScreen from 'navigation/screens/face-enrollment';
   
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -83,10 +82,10 @@ function RootContainer() {
         navigationBarColor: COLORS.primaryBg,
       }}
     >
-      <Stack.Screen
+      {/* <Stack.Screen
         name='FaceEnrollment'
         component={FaceEnrollmentScreen}
-      />
+      /> */}
       {!user && (
         <>
           <Stack.Screen
