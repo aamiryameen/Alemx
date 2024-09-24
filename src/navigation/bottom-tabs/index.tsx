@@ -17,7 +17,8 @@ import type { BottomTabsParamList } from 'types/navigation';
 import HomeIcon from 'assets/svgs/home.svg';
 // import ChatIcon from 'assets/svgs/chat.svg';
 // import ReelsIcon from 'assets/svgs/reels.svg';
-import WalletIcon from 'assets/svgs/wallet.svg';
+// import WalletIcon from 'assets/svgs/wallet.svg';
+import SandClockIcon from 'assets/svgs/sand-clock.svg';
 
 
 const Tab = createBottomTabNavigator<BottomTabsParamList>();
@@ -73,7 +74,7 @@ function BottomTabs() {
           options={({ route }) => ({
             title: 'Balance',
             tabBarIcon: ({ focused }) => (
-              <WalletIcon
+              <SandClockIcon
                 fill={focused ? COLORS.lightBlue : COLORS.txtDmPrimary}
               />
             ),

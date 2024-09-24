@@ -21,12 +21,12 @@ function AttentionButton({ className, ...rest }: TouchableOpacityProps) {
     //     Toast.show({
     //       type: 'info',
     //       text1: `Stay tuned`,
-    //       text2: `The airdrop will be available again tomorrow`,
+    //       text2: `Your paid attention will be available again tomorrow`,
     //     });
   
     //     return;
     //   }
-  
+      
     // });
     navigation.navigate('WatchAndEarn');
   }
@@ -38,7 +38,7 @@ function AttentionButton({ className, ...rest }: TouchableOpacityProps) {
       {...rest}
     >
       <TextPrimary>
-        Watch & Earn
+        W&E
       </TextPrimary>
     </TouchableOpacity>
   );

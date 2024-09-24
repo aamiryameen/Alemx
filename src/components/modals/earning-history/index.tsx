@@ -65,7 +65,7 @@ function EarningHistoryModal({ open, toggleOpen }: Props) {
         </IconButton>
         <View className='items-center mb-6'>
           <Text className='text-2xl font-int-regular text-txt-dm-primary'>
-            Earning History
+            Recent History
           </Text>
           <Caption className='text-sm font-int-medium text-center  mx-10 mt-2'>
             Here you can see your history of earned tokens
