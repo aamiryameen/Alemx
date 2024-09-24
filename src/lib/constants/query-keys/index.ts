@@ -10,4 +10,5 @@ export const QUERY_KEYS = {
   searchUsers: 'search-users',
   notifications: 'notifications',
   adverts: 'adverts',
+  getQR: 'get-qr',
 } as const;

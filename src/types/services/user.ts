@@ -106,3 +106,7 @@ export type GetFollowersResponse = BaseApiResponse<{
   followers: FollowerUser[];
   last_key: string;
 }>;
+
+export type GetQRResponse = BaseApiResponse<{
+  link: string;
+}>;

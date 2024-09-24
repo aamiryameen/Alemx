@@ -19,4 +19,5 @@ export const UserConfig = {
   searchUsers: '/user/search',
   follow: '/user/follow',
   unfollow: '/user/unfollow',
+  qrShare: '/user/qr-share',
 } as const;

@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { COLORS } from 'lib/colors';
@@ -31,16 +32,22 @@ import EyeIcon from 'assets/svgs/eye.svg';
 import ShareIcon from 'assets/svgs/share-p.svg';
 
 
-function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
+function SignUpScreen({ navigation, route }: AuthStackScreenProps<'SignUp'>) {
+  const referralCodeParam = route.params.referralCode;
+
   const [secureText, toggleSecureText] = useToggle(true);
   const [isSubmitting, toggleIsSubmitting] = useToggle(false);
 
   const {
     control,
+    setValue,
     handleSubmit,
     formState: { errors, isValid }
   } = useForm<SignUpFormData>({
     resolver: zodResolver(signUpSchema),
+    defaultValues: {
+      referral_code: '',
+    },
   });
 
   function handleLoginPress() {
@@ -87,6 +94,14 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
       }
     }
   }
+
+  useFocusEffect(
+    useCallback(() => {
+      if (referralCodeParam) {
+        setValue('referral_code', referralCodeParam ?? '');
+      }
+    }, [referralCodeParam, setValue])
+  );
 
   return (
     <SafeAreaView className='flex-1'>
