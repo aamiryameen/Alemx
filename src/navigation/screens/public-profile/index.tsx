@@ -26,11 +26,13 @@ import BackIcon from 'assets/svgs/arrow-left-sec.svg';
 
 
 function PublicProfileScreen({ route, navigation }: PublicProfileStackScreenProps<'Profile'>) {
-  const id = route.params.id;
+  const id = route.params?.id;
+  const save = route.params?.save;
+
   const [selectedTabId, setSelectedTabId] = useState(PROFILE_TAB_BUTTONS[0]?.id!);
 
   const user = useUser(state => state.user);
-  const { data: publicUser, isLoading } = useProfileById(id);
+  const { data: publicUser, isLoading } = useProfileById({ id, save });
 
   const { top } = useSafeAreaInsets();
 

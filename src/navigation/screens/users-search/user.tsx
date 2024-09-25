@@ -30,6 +30,7 @@ function SearchedUser({ user }: Props) {
         screen: 'Profile',
         params: {
           id: user.id,
+          save: true,
         },
       });
     }
@@ -44,7 +45,7 @@ function SearchedUser({ user }: Props) {
         <UserAvatar
           className='w-10 h-10'
           source={{ uri: user.profile_photo! }}
-          category={user?.category}
+          category={user?.category!}
         />
         <TextPrimary className='ml-3'>
           {user.username}

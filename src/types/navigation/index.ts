@@ -95,6 +95,7 @@ export type PublicProfileStackParamList = {
   Profile: {
     id: string;
     refcode?: string;
+    save?: boolean;
   };
   Followings: {
     user_id: string;

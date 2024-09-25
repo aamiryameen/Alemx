@@ -8,6 +8,7 @@ export const QUERY_KEYS = {
   followers: 'followers',
   followings: 'followings',
   searchUsers: 'search-users',
+  savedSearch: 'saved-search',
   notifications: 'notifications',
   adverts: 'adverts',
   getQR: 'get-qr',
