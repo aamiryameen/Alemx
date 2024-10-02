@@ -21,7 +21,7 @@ function AttentionButton({ className, ...rest }: TouchableOpacityProps) {
         Toast.show({
           type: 'info',
           text1: `Stay tuned`,
-          text2: `W&E will be available again tomorrow`,
+          text2: `New information will be available tomorrow.`,
         });
   
         return;
@@ -38,7 +38,7 @@ function AttentionButton({ className, ...rest }: TouchableOpacityProps) {
       {...rest}
     >
       <TextPrimary>
-        W&E
+        Watch & Earn
       </TextPrimary>
     </TouchableOpacity>
   );

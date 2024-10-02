@@ -72,7 +72,7 @@ function BottomTabs() {
           name='WalletStack'
           component={WalletStack}
           options={({ route }) => ({
-            title: 'Balance',
+            title: 'Score',
             tabBarIcon: ({ focused }) => (
               <SandClockIcon
                 fill={focused ? COLORS.lightBlue : COLORS.txtDmPrimary}
