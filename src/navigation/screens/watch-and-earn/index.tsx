@@ -3,13 +3,24 @@ import React, {
   // Suspense,
   useState,
   useEffect,
+  useCallback,
 } from 'react';
-import { View, ScrollView, TouchableOpacity } from 'react-native';
+import {
+  View,
+  ScrollView,
+  BackHandler,
+  TouchableOpacity,
+} from 'react-native';
+import {
+  CommonActions,
+  useFocusEffect,
+} from '@react-navigation/native';
 import { MotiView } from 'moti';
 import Toast from 'react-native-toast-message';
 import FastImage from 'react-native-fast-image';
 import { PieChart } from 'react-native-gifted-charts';
 import { SafeAreaView } from 'react-native-safe-area-context';
+// import { CFR } from '@yeomessaging/yeo-react-native-cfr-sdk/src';
 
 import {
   // ALEMX_REWARD_LABEL,
@@ -78,8 +89,41 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
 
   const pieValue = pieData?.[0]?.value!;
 
-  function handleGoBack() {
-    navigation.goBack();
+  function handleGoBack() { 
+    const canGoBack = navigation.canGoBack();
+
+    if (canGoBack) {
+      navigation.goBack();
+    } else {
+      handleBackToHome();
+    }
+  }
+
+  function handleBackToHome() {
+    navigation.dispatch(
+      CommonActions.reset({
+        index: 1,
+        routes: [
+          {
+            name: 'BottomTabs',
+            state: {
+              index: 0,
+              routes: [
+                {
+                  name: 'HomeStack',
+                  state: {
+                    index: 0,
+                    routes: [
+                      { name: 'Home' },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      })
+    );
   }
 
   function handleStartShouldSetResponder() {
@@ -140,12 +184,12 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
           text1: 'Answer successfully sent',
         });
 
-        handleGoBack();
+        navigation.goBack();
       },
       onError: () => {
         showErrorToast('Can not send the answer right now');
 
-        handleGoBack();
+        navigation.goBack();
       },
     });
   }
@@ -204,6 +248,27 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
       ]);
     }
   }, [imagePress, imageLoaded]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        const canGoBack = navigation.canGoBack();
+        if (canGoBack) {
+          return false;
+        } else {
+          handleBackToHome();
+          return true;
+        }
+      };
+
+      const subscription = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onBackPress
+      );
+
+      return () => subscription.remove();
+    }, [navigation])
+  );
 
   return (
     <SafeAreaView className='flex-1'>
