@@ -186,8 +186,8 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
   useFocusEffect(
     useCallback(() => {
       if (profileData) {
-        setValue('nickname', profileData.nickname ?? '');
-        setValue('username', profileData.username ?? '');
+        setValue('nickname', profileData.nickname);
+        setValue('username', profileData.username);
       }
     }, [profileData, setValue])
   );
