@@ -6,5 +6,5 @@ export const contactFormSchema = z.object({
     .min(1, 'Please, choose an issue'),
   message: z
     .string()
-    .min(10, 'At least 10 characters are required'),
+    .min(3, 'At least 3 characters are required'),
 });

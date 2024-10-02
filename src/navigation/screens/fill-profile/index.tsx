@@ -15,6 +15,7 @@ import Toast from 'react-native-toast-message';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import useUser from 'store/user';
@@ -61,10 +62,6 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
     formState: { errors }
   } = useForm<FillProfileFormData>({
     resolver: zodResolver(fillProfileSchema),
-    defaultValues: {
-      nickname: profileData?.nickname ?? '',
-      username: profileData?.username ?? '',
-    },
   });
 
   const formData = useWatch({ control });
@@ -152,11 +149,13 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
       requestFormData.append('profile_photo', fileWithName);
     }
 
+    const { nickname, username, gender, birthdate } = data;
+
     const requestData = {
-      nickname: data.nickname,
-      username: data.username,
-      gender: data.gender,
-      birthdate: getDateForBirthdate(data.birthdate),
+      nickname,
+      username,
+      ...(gender ? { gender } : {}),
+      ...(birthdate ? { birthdate: getDateForBirthdate(birthdate)} : {}),
     };
 
     requestFormData.append('data', JSON.stringify(requestData));
@@ -183,6 +182,15 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
       showErrorToast(errorMessage);
     }
   }
+
+  useFocusEffect(
+    useCallback(() => {
+      if (profileData) {
+        setValue('nickname', profileData.nickname);
+        setValue('username', profileData.username);
+      }
+    }, [profileData, setValue])
+  );
 
   return (
     <SafeAreaView className='flex-1'>

@@ -3,7 +3,7 @@ import { TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 import useUser from 'store/user';
-import Avatar from 'components/avatar';
+import UserAvatar from 'components/avatar/user';
 import FadedView from 'components/moti/faded-view';
 import TextPrimary from 'components/typography/text-primary';
 import type { SearchedUserType } from 'types/services/user';
@@ -30,6 +30,7 @@ function SearchedUser({ user }: Props) {
         screen: 'Profile',
         params: {
           id: user.id,
+          save: true,
         },
       });
     }
@@ -41,10 +42,10 @@ function SearchedUser({ user }: Props) {
         onPress={handleNavigateToUser}
         className='flex-row items-center py-3'
       >
-        <Avatar
+        <UserAvatar
           className='w-10 h-10'
           source={{ uri: user.profile_photo! }}
-          circleType='default'
+          category={user?.category!}
         />
         <TextPrimary className='ml-3'>
           {user.username}

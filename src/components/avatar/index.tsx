@@ -8,19 +8,15 @@ import StyledFastImage from 'components/styled/fast-image';
 const defaultAvatarSource = require('assets/images/avatard.webp');
 
 
-type CircleType = 'default' | 'kyc_verified' | 'influencer' | 'inteam';
-
 interface Props extends ViewProps {
   source?: Source | undefined;
   children?: React.ReactNode;
-  circleType?: CircleType;
 }
 
 function Avatar({
   source,
   className,
   children,
-  circleType,
   ...rest
 }: Props) {
   const [imageError, toggleImageError] = useToggle(false);
@@ -29,7 +25,6 @@ function Avatar({
     <View
       className={`
         w-11 h-11 rounded-full items-center justify-center overflow-hidden
-        ${!!circleType && 'border-2 border-gray-400'}
         ${className}
       `}
       {...rest}

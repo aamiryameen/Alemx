@@ -1,10 +1,15 @@
-import React, { useState } from 'react';
-import { View, StatusBar, ScrollView } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import {
+  View,
+  StatusBar,
+  ScrollView,
+  BackHandler,
+} from 'react-native';
 import {
   SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
-import { CommonActions } from '@react-navigation/native';
+import { CommonActions, useFocusEffect } from '@react-navigation/native';
 
 import useUser from 'store/user';
 import TabButton from 'components/tab-button';
@@ -26,11 +31,13 @@ import BackIcon from 'assets/svgs/arrow-left-sec.svg';
 
 
 function PublicProfileScreen({ route, navigation }: PublicProfileStackScreenProps<'Profile'>) {
-  const id = route.params.id;
+  const id = route.params?.id;
+  const save = route.params?.save;
+
   const [selectedTabId, setSelectedTabId] = useState(PROFILE_TAB_BUTTONS[0]?.id!);
 
   const user = useUser(state => state.user);
-  const { data: publicUser, isLoading } = useProfileById(id);
+  const { data: publicUser, isLoading } = useProfileById({ id, save });
 
   const { top } = useSafeAreaInsets();
 
@@ -48,38 +55,63 @@ function PublicProfileScreen({ route, navigation }: PublicProfileStackScreenProp
     if (canGoBack) {
       navigation.goBack();
     } else {
-      navigation.dispatch(
-        CommonActions.reset({
-          index: 1,
-          routes: [
-            {
-              name: 'BottomTabs',
-              state: {
-                index: 0,
-                routes: [
-                  {
-                    name: 'HomeStack',
-                    state: {
-                      index: 0,
-                      routes: [
-                        { name: 'Home' },
-                      ],
-                    },
-                  },
-                ],
-              },
-            },
-          ],
-        })
-      );
+      handleBackToHome()
     }
   }
-
   function handleNavigatePress(route: 'Followings' | 'Followers') {
     navigation.navigate(route, {
       user_id: id,
     });
   }
+
+  function handleBackToHome() {
+    navigation.dispatch(
+      CommonActions.reset({
+        index: 1,
+        routes: [
+          {
+            name: 'BottomTabs',
+            state: {
+              index: 0,
+              routes: [
+                {
+                  name: 'HomeStack',
+                  state: {
+                    index: 0,
+                    routes: [
+                      { name: 'Home' },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      })
+    );
+  }
+
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        const canGoBack = navigation.canGoBack();
+
+        if (canGoBack) {
+          return false;
+        } else {
+          handleBackToHome();
+          return true;
+        }
+      };
+
+      const subscription = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onBackPress
+      );
+
+      return () => subscription.remove();
+    }, [navigation])
+  );
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
@@ -111,6 +143,7 @@ function PublicProfileScreen({ route, navigation }: PublicProfileStackScreenProp
             )}
             <ProfileScreenAvatar
               onPress={handleAvatarPress}
+              category={publicUser?.category}
               imageUrl={publicUser?.profile_photo}
             />
             <Title className='text-2xl text-center mt-5'>
@@ -131,7 +164,7 @@ function PublicProfileScreen({ route, navigation }: PublicProfileStackScreenProp
                 onPress={() => handleNavigatePress('Followings')}
               />
               <ProfileInfoItem
-                title='Total earnings'
+                title='Score'
                 info={`${publicUser?.total_earned ?? 0} ${ALEMX_REWARD_LABEL}`}
               />
             </View>

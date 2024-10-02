@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { useForm } from 'react-hook-form';
+import { useMMKVString } from 'react-native-mmkv';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { COLORS } from 'lib/colors';
@@ -14,6 +16,7 @@ import Title from 'components/typography/title';
 import IconButton from 'components/icon-button';
 import { showErrorToast } from 'lib/utils/toast';
 import TextInput from 'components/form/text-input';
+import { StorageConfig } from 'lib/config/storage';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
 import { clearUserCredentials } from 'lib/utils/user';
@@ -32,15 +35,21 @@ import ShareIcon from 'assets/svgs/share-p.svg';
 
 
 function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
+  const [referralCode] = useMMKVString(StorageConfig.installReferrer);
+
   const [secureText, toggleSecureText] = useToggle(true);
   const [isSubmitting, toggleIsSubmitting] = useToggle(false);
 
   const {
     control,
+    setValue,
     handleSubmit,
     formState: { errors, isValid }
   } = useForm<SignUpFormData>({
     resolver: zodResolver(signUpSchema),
+    defaultValues: {
+      referral_code: '',
+    },
   });
 
   function handleLoginPress() {
@@ -87,6 +96,14 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
       }
     }
   }
+
+  useFocusEffect(
+    useCallback(() => {
+      if (referralCode) {
+        setValue('referral_code', referralCode || '');
+      }
+    }, [referralCode, setValue])
+  );
 
   return (
     <SafeAreaView className='flex-1'>

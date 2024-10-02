@@ -26,7 +26,7 @@ function WalletStack() {
         name='EarningHistory'
         component={EarningHistoryScreen}
         options={{
-          header: () => <ScreenHeader title='Earning History' />,
+          header: () => <ScreenHeader title='Recent History' />,
         }}
       />
     </Stack.Navigator>

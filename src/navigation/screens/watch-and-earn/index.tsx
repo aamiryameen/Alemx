@@ -1,21 +1,34 @@
-import React, { useEffect, useState } from 'react';
-import { View, ScrollView, TouchableOpacity } from 'react-native';
+import React, {
+  // lazy,
+  // Suspense,
+  useState,
+  useEffect,
+  useCallback,
+} from 'react';
+import {
+  View,
+  ScrollView,
+  BackHandler,
+  TouchableOpacity,
+} from 'react-native';
+import {
+  CommonActions,
+  useFocusEffect,
+} from '@react-navigation/native';
 import { MotiView } from 'moti';
 import Toast from 'react-native-toast-message';
 import FastImage from 'react-native-fast-image';
-import * as Progress from 'react-native-progress';
 import { PieChart } from 'react-native-gifted-charts';
 import { SafeAreaView } from 'react-native-safe-area-context';
+// import { CFR } from '@yeomessaging/yeo-react-native-cfr-sdk/src';
 
 import {
-  ALEMX_REWARD_LABEL,
+  // ALEMX_REWARD_LABEL,
   ALEMX_POINT_SYMBOL,
 } from 'lib/constants/alemx-symbol';
-import useUser from 'store/user';
 import { COLORS } from 'lib/colors';
 import Button from 'components/button';
 import Avatar from 'components/avatar';
-import { getProfile } from 'services/user';
 import { showErrorToast } from 'lib/utils/toast';
 import Caption from 'components/typography/caption';
 import BaseSkeleton from 'components/base-skeleton';
@@ -28,6 +41,14 @@ import useSendAnswer from 'services/questions/use-send-answer';
 import useWalletBalance from 'services/wallet/use-wallet-balance';
 import type { RootStackScreenProps } from 'types/navigation';
 import FaceIDIcon from 'assets/svgs/face-id.svg';
+import ErrorBigIcon from 'assets/svgs/error-big.svg';
+
+
+// const CFR = lazy(() =>
+//   import('@yeomessaging/yeo-react-native-cfr-sdk/src').then(module => ({
+//     default: module.CFR
+//   }))
+// );
 
 
 const RED = '#D32121';
@@ -37,7 +58,7 @@ const GREEN_DISABLED = '#7ED321';
 
 
 function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>) {
-  const { data: advert, isLoading } = useAdverts();
+  const { data: advert, isLoading, isError } = useAdverts();
 
   const { mutate: sendPoints } = useSendPoints();
   const { refetch: refetchBalance } = useWalletBalance({
@@ -50,7 +71,9 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
   const [imageLoaded, setImageLoaded] = useState(false);
   const [tokenGenerated, setTokenGenerated] = useState(false);
 
-  const setUser = useUser(state => state.setUser);
+  // const [faceDetected, setFaceDetected] = useState(false);
+  // const [faceIsMatching, setFaceIsMatching] = useState(false);
+
   const [selectedAnswer, setSelectedAnswer] = useState<number | undefined>(undefined);
 
   const [pieData, setPieData] = useState([
@@ -66,8 +89,41 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
 
   const pieValue = pieData?.[0]?.value!;
 
-  function handleGoBack() {
-    navigation.goBack();
+  function handleGoBack() { 
+    const canGoBack = navigation.canGoBack();
+
+    if (canGoBack) {
+      navigation.goBack();
+    } else {
+      handleBackToHome();
+    }
+  }
+
+  function handleBackToHome() {
+    navigation.dispatch(
+      CommonActions.reset({
+        index: 1,
+        routes: [
+          {
+            name: 'BottomTabs',
+            state: {
+              index: 0,
+              routes: [
+                {
+                  name: 'HomeStack',
+                  state: {
+                    index: 0,
+                    routes: [
+                      { name: 'Home' },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      })
+    );
   }
 
   function handleStartShouldSetResponder() {
@@ -86,6 +142,35 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
     setImagePress(false);
   }
 
+  // function handleFaceDetected(distance: number) {
+  //   console.log(distance)
+  // }
+
+  // function getEnrollmentStatus(status: string) {
+  //   console.log('Enrollment Status:', status);
+  // }
+
+  // function handleFacesDetected(faces: string) {
+  //   console.log({ faces })
+  //   if (faces === 'No Faces Detected' && faceDetected) {
+  //     setFaceDetected(false);
+  //   }
+
+  //   if (faces === 'Face Detected' && !faceDetected) {
+  //     setFaceDetected(true);
+  //   }
+  // }
+
+  // function getSimilarityMatch(similarity: string) {
+  //   if (similarity === 'Face not a match' && faceIsMatching) {
+  //     setFaceIsMatching(false)
+  //   }
+
+  //   if (similarity === 'Face a match' && !faceIsMatching) {
+  //     setFaceIsMatching(true)
+  //   }
+  // }
+
   function handleSurveyAnswer() {
     if (!selectedAnswer) return;
 
@@ -99,18 +184,18 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
           text1: 'Answer successfully sent',
         });
 
-        handleGoBack();
+        navigation.goBack();
       },
       onError: () => {
         showErrorToast('Can not send the answer right now');
 
-        handleGoBack();
+        navigation.goBack();
       },
     });
   }
 
   useEffect(() => {
-    if (pieValue === 100 || imagePress || !imageLoaded) return;
+    if (pieValue === 100 || imagePress || !imageLoaded || isError) return;
 
     const interval = setInterval(() => {
       const newValue = pieValue + 0.5;
@@ -129,7 +214,7 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
 
     return () => clearInterval(interval);
 
-  }, [pieData, imagePress, imageLoaded]);
+  }, [pieData, imagePress, imageLoaded, isError]);
 
   useEffect(() => {
     if (pieValue === 70) {
@@ -150,19 +235,7 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
   }, [pieValue]);
 
   useEffect(() => {
-    if (!tokenGenerated && pieValue < 100) return;
-
-    (async () => {
-      const res = await getProfile();
-
-      if (res.success && res.data) {
-        setUser(res.data);
-      }
-    })();
-  }, [tokenGenerated, pieValue]);
-
-  useEffect(() => {
-    if (imagePress) {
+    if (imagePress && imageLoaded) {
       setPieData([
         {
           value: pieData[0]?.value!,
@@ -174,64 +247,114 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
         },
       ]);
     }
-  }, [imagePress]);
+  }, [imagePress, imageLoaded]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        const canGoBack = navigation.canGoBack();
+        if (canGoBack) {
+          return false;
+        } else {
+          handleBackToHome();
+          return true;
+        }
+      };
+
+      const subscription = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onBackPress
+      );
+
+      return () => subscription.remove();
+    }, [navigation])
+  );
 
   return (
     <SafeAreaView className='flex-1'>
       {isPending && <LoadingModal />}
       <ScrollView
-        className='flex-1'
         bounces={false}
+        contentContainerStyle={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
       >
-        <View className='flex-row px-5 mt-2 mb-4'>
-          <Avatar
-            className='w-[44px] h-[44px]'
-            source={require('assets/images/logo-token.jpeg')}
-          />
-          <View className='pl-2.5 top-0.5 flex-1'>
-            <TextPrimary
-              className='font-int-regular'
-              numberOfLines={1}
-            >
-              Alemx
+        {!isLoading && isError && (
+          <View className='flex-1 h-full m-10 items-center justify-center'>
+            <ErrorBigIcon />
+            <TextPrimary className='text-center my-5'>
+              Sorry, Advert doesn't exist right now, please check again later.
             </TextPrimary>
-            <Caption>
-              Sponsored Ad
-            </Caption>
+            <Button onPress={handleGoBack}>
+              Back
+            </Button>
           </View>
-          <View className='h-[44px] ml-2'>
-            {!isLoading && (
+        )}
+        {!isError && (
+          <View className='flex-row px-5 mt-2 mb-4'>
+            {isLoading && (
+              <BaseSkeleton
+                radius={50}
+                width={46}
+                height={46}
+              />
+            )}
+            {!isLoading && advert?.success && advert?.data && (
               <>
-                {pieValue < 100 && (
-                  <View className='flex-row h-full relative'>
-                    <PieChart
-                      donut
-                      isAnimated
-                      innerRadius={17}
-                      radius={21}
-                      backgroundColor={COLORS.primaryBg}
-                      data={pieData}
-                      showTextBackground
-                      animationDuration={60}
-                    />
-                    <View className='absolute w-full h-full items-center justify-center'>
-                      <FaceIDIcon fill={imagePress ? RED : GREEN_DISABLED} />
+                <Avatar
+                  className='w-[44px] h-[44px]'
+                  source={require('assets/images/logo-token.jpeg')}
+                />
+                <TextPrimary
+                  numberOfLines={1}
+                  className='flex-1 pl-2.5 top-2'
+                >
+                  Alemx
+                </TextPrimary>
+                <View className='h-[44px] ml-2'>
+                  {/* <Suspense fallback={undefined}>
+                    <View className='w-[1px] h-[1px] absolute top-0 left-0'>
+                      <CFR
+                        // onFaceDetected={handleFaceDetected}
+                        onFacesDetected={handleFacesDetected} 
+                        enrollmentStatus={getEnrollmentStatus} 
+                        similarityMatch={getSimilarityMatch} 
+                        similarityStatus={true}
+                        similairtyThreshold={0.08}
+                      />
                     </View>
-                  </View>
-                )}
-                {tokenGenerated && pieValue === 100 && (
-                  <View className='relative w-[44px] h-full rounded-full overflow-hidden'>
-                    <StyledFastImage
-                      className='w-full h-full overflow-hidden'
-                      source={require('assets/images/logo-token.jpeg')}
-                    />
-                  </View>
-                )}
+                  </Suspense> */}
+                  {pieValue < 100 && (
+                    <View className='flex-row h-full relative'>
+                      <PieChart
+                        donut
+                        isAnimated
+                        innerRadius={17}
+                        radius={21}
+                        backgroundColor={COLORS.primaryBg}
+                        data={pieData}
+                        showTextBackground
+                        animationDuration={60}
+                      />
+                      <View className='absolute w-full h-full items-center justify-center'>
+                        <FaceIDIcon
+                          fill={imagePress ? RED : GREEN_DISABLED}
+                        />
+                      </View>
+                    </View>
+                  )}
+                  {tokenGenerated && pieValue === 100 && (
+                    <View className='relative w-[44px] h-full rounded-full overflow-hidden'>
+                      <StyledFastImage
+                        className='w-full h-full overflow-hidden'
+                        source={require('assets/images/logo-token.jpeg')}
+                      />
+                    </View>
+                  )}
+                </View>
               </>
             )}
           </View>
-        </View>
+        )}
         {isLoading && (
           <View className='w-full h-[390px] relative'>
             <BaseSkeleton
@@ -239,13 +362,13 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
               height='100%'
             />
             <View className='absolute top-0 left-0 bottom-0 right-0 items-center justify-center'>
-              <TextPrimary>
+              <TextPrimary className='text-red font-int-bold'>
                 Ad Loading...
               </TextPrimary>
             </View>
           </View>
         )}
-        {!isLoading && advert?.success && advert?.data && (
+        {!isLoading && advert?.success && advert?.data && !isError && (
           <View
             className='w-full h-[390px]'
             onStartShouldSetResponder={handleStartShouldSetResponder}
@@ -265,21 +388,11 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
                 source={{ uri: advert?.data?.advert?.url }}
               />
             </MotiView>
-            <View className='absolute w-full top-6 px-5 z-50'>
-              <Progress.Bar
-                progress={pieValue / 100}
-                width={null}
-                borderWidth={0}
-                unfilledColor='#333333'
-                color={COLORS.txtDmPrimary}
-                height={4}
-              />
-            </View>
           </View>
         )}
-        {!isLoading && tokenGenerated && advert?.data?.question && advert?.data?.answers && (
-          <View className='flex-1 mt-8 mx-5'>
-            <View className='bg-red py-2 items-center justify-center rounded-lg'>
+        {(!isLoading && advert?.data?.question && advert?.data?.answers && tokenGenerated) && (
+          <View className='flex-1 mt-5 mx-5'>
+            <View className='bg-red p-2 items-center justify-center rounded-lg'>
               <TextPrimary className='text-center font-int-semibold'>
                 {advert?.data?.question.question}
               </TextPrimary>
@@ -305,10 +418,10 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
                 )
               })}
             </View>
-            <View className='flex-row items-center space-x-8 mb-5'>
+            <View className='flex-row flex-1 items-center space-x-3 mb-5'>
               <Button
                 size='small'
-                className='flex-1'
+                className='w-[33%]'
                 variant='secondary'
                 onPress={handleGoBack}
                 disabled={pieValue < 100}
@@ -323,11 +436,6 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
               >
                 Send
               </Button>
-            </View>
-            <View className='self-center items-center justify-center h-10 px-5 rounded-md bg-red'>
-              <Caption className='text-center text-white uppercase'>
-                Answer and Earn 5 {ALEMX_REWARD_LABEL}
-              </Caption>
             </View>
          </View>
         )}

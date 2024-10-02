@@ -1,68 +1,68 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Text, View } from 'react-native';
-import { useAccount } from 'wagmi';
-import Toast from 'react-native-toast-message';
-import { useMMKVBoolean } from 'react-native-mmkv';
-import { useWeb3Modal } from '@web3modal/wagmi-react-native';
+// import { useAccount } from 'wagmi';
+// import Toast from 'react-native-toast-message';
+// import { useMMKVBoolean } from 'react-native-mmkv';
+// import { useWeb3Modal } from '@web3modal/wagmi-react-native';
 
 import {
   ALEMX_POINT_SYMBOL,
 } from 'lib/constants/alemx-symbol';
-import Button from 'components/button';
-import { showErrorToast } from 'lib/utils/toast';
-import { StorageConfig } from 'lib/config/storage';
-import LoadingModal from 'components/modals/loading';
+// import Button from 'components/button';
+// import { showErrorToast } from 'lib/utils/toast';
+// import { StorageConfig } from 'lib/config/storage';
+// import LoadingModal from 'components/modals/loading';
 import LoadingIndicator from 'components/loading-indicator';
 import useWalletBalance from 'services/wallet/use-wallet-balance';
-import useSaveWalletAddress from 'services/wallet/use-save-address';
+// import useSaveWalletAddress from 'services/wallet/use-save-address';
 
 
 function WalletBalance() {
-  const { open } = useWeb3Modal();
-  const { address, isConnected, isDisconnected } = useAccount();
+  // const { open } = useWeb3Modal();
+  // const { address, isConnected, isDisconnected } = useAccount();
   const { data, isLoading } = useWalletBalance({
     asset_symbol: ALEMX_POINT_SYMBOL,
   });
 
-  const { mutate: saveWallet, isPending } = useSaveWalletAddress();
-  const [balanceSaved, setBalanceSaved] = useMMKVBoolean(StorageConfig.balanceSaved);
+  // const { mutate: saveWallet, isPending } = useSaveWalletAddress();
+  // const [balanceSaved, setBalanceSaved] = useMMKVBoolean(StorageConfig.balanceSaved);
 
   const balanceData = data?.data?.[0];
   const balance = balanceData?.funding_balance?.available_balance ?? 0;
   // const symbol = balanceData?.asset_symbol ?? ALEMX_POINT_SYMBOL;
 
-  useEffect(() => {
-    if (isDisconnected && balanceSaved) {
-      setBalanceSaved(false);
-    }
-  }, [balanceSaved, isDisconnected]);
+  // useEffect(() => {
+  //   if (isDisconnected && balanceSaved) {
+  //     setBalanceSaved(false);
+  //   }
+  // }, [balanceSaved, isDisconnected]);
 
-  useEffect(() => {
-    if (address && isConnected && !balanceSaved) {
-      saveWallet({
-        address,
-        asset_symbol: ALEMX_POINT_SYMBOL,
-      }, {
-        onSuccess: () => {
-          setBalanceSaved(true);
-          Toast.show({
-            type: 'success',
-            text1: 'Wallet successfully saved',
-          });
-        },
-        onError: (err) => {
-          // @ts-ignore
-          const errorMessage = err?.response?.data?.error;
+  // useEffect(() => {
+  //   if (address && isConnected && !balanceSaved) {
+  //     saveWallet({
+  //       address,
+  //       asset_symbol: ALEMX_POINT_SYMBOL,
+  //     }, {
+  //       onSuccess: () => {
+  //         setBalanceSaved(true);
+  //         Toast.show({
+  //           type: 'success',
+  //           text1: 'Wallet successfully saved',
+  //         });
+  //       },
+  //       onError: (err) => {
+  //         // @ts-ignore
+  //         const errorMessage = err?.response?.data?.error;
 
-          showErrorToast(errorMessage ?? 'Can not save wallet right now');
-        },
-      });
-    }
-  }, [address, isConnected, balanceSaved]);
+  //         showErrorToast(errorMessage ?? 'Can not save wallet right now');
+  //       },
+  //     });
+  //   }
+  // }, [address, isConnected, balanceSaved]);
 
   return (
     <View className='items-center mt-5 mr-5'>
-      {isPending && <LoadingModal />}
+      {/* {isPending && <LoadingModal />} */}
       {isLoading && (
         <View className='items-center justify-center w-[200px] h-[60px]'>
           <LoadingIndicator />
@@ -81,7 +81,7 @@ function WalletBalance() {
           </Text>
         </>
       )}
-      <View className='flex-row mt-5'>
+      {/* <View className='flex-row mt-5'>
         <Button
           size='small'
           variant='primary'
@@ -90,7 +90,7 @@ function WalletBalance() {
         >
           {isConnected ? 'Show wallet' : 'Connect your wallet'}
         </Button>
-      </View>
+      </View> */}
       {/* <View className='flex-row items-center mt-2.5'>
         <PriceUpIcon />
         <TextPrimary className='text-secondary ml-2'>

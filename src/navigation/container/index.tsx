@@ -82,6 +82,10 @@ function RootContainer() {
         navigationBarColor: COLORS.primaryBg,
       }}
     >
+      {/* <Stack.Screen
+        name='FaceEnrollment'
+        component={FaceEnrollmentScreen}
+      /> */}
       {!user && (
         <>
           <Stack.Screen

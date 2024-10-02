@@ -46,7 +46,7 @@ function LoginScreen({ navigation }: ScreenProps) {
   const {
     control,
     handleSubmit,
-    formState: { errors, isValid }
+    formState: { errors, isValid },
   } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
   });

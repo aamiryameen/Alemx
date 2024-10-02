@@ -5,7 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import HomeWidget from '../home-widget';
 import BalanceWidget from '../home-widget/balance';
 import type { TabsScreenProps } from 'types/navigation';
-import WalletIcon from 'assets/svgs/wallet.svg';
+import SandClockIcon from 'assets/svgs/sand-clock.svg';
 
 
 function HomeWidgets() {
@@ -21,8 +21,8 @@ function HomeWidgets() {
     <>
       <View className='flex-1 relative my-5'>
         <HomeWidget
-          Icon={WalletIcon}
-          title='Balance'
+          Icon={SandClockIcon}
+          title='Score'
           className='mr-1'
           onPress={handleWalletPress}
         >

@@ -7,12 +7,16 @@ import Button from 'components/button';
 import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
 import type { AuthStackScreenProps } from 'types/navigation';
+// import { PermissionsRequest } from '@yeomessaging/yeo-react-native-cfr-sdk/src';
 
 
 function WelcomeScreen({ navigation }: AuthStackScreenProps<'Welcome'>) {
+
   function handleButtonPress(screen: 'SignUp' | 'Login') {
     navigation.navigate(screen);
   }
+
+  // PermissionsRequest();
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom']}>

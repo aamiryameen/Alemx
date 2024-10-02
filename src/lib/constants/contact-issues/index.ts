@@ -15,10 +15,10 @@ export const CONTACT_FORM_ISSUES = [
     id: '3',
     issue: 'Referral Program',
   },
-  {
-    id: '4',
-    issue: 'Rewards and Bonuses',
-  },
+  // {
+  //   id: '4',
+  //   issue: 'Rewards and Bonuses',
+  // },
   {
     id: '5',
     issue: 'App Performance',

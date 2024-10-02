@@ -86,8 +86,16 @@ function RegisterOTPScreen({ navigation, route }: OTPScreenProps) {
         if (userResponse.success && userResponse.data) {
           setUser(userResponse.data);
         }
-        
-        navigation.navigate('FillProfile');
+
+        navigation.navigate('FillProfile', {
+          profileData: {
+            nickname: userResponse?.data?.nickname || '',
+            username: userResponse?.data?.username || '',
+            birthdate: userResponse?.data?.birthdate || '',
+            gender: userResponse?.data?.gender || '',
+            profile_photo: userResponse?.data?.profile_photo || '',
+          },
+        });
       } else {
         showErrorToast('We can not sign in you now, check later please');
       }
