@@ -1,71 +1,22 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React from 'react';
 import { StatusBar, View } from 'react-native';
-import Toast from 'react-native-toast-message';
 import FastImage from 'react-native-fast-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
 
 import Button from 'components/button';
-import { IS_IOS } from 'lib/constants/platform';
-import useInstallReferrer from 'hooks/useInstallReferrer'; 
 import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
 import type { AuthStackScreenProps } from 'types/navigation';
+// import { PermissionsRequest } from '@yeomessaging/yeo-react-native-cfr-sdk/src';
 
 
 function WelcomeScreen({ navigation }: AuthStackScreenProps<'Welcome'>) {
-  const { referrerUrl } = useInstallReferrer();
-  const [referralCode, setReferralCode] = useState('');
 
   function handleButtonPress(screen: 'SignUp' | 'Login') {
-    if (screen == 'Login') {
-      navigation.navigate(screen);
-    }
-
-    if (screen == 'SignUp') {
-      navigation.navigate(screen, {
-        referralCode,
-      });
-    }
+    navigation.navigate(screen);
   }
 
-  useFocusEffect(
-    useCallback(() => {
-      if (IS_IOS) return;
-
-      if (referrerUrl) {
-        const params = new URLSearchParams(referrerUrl);
-        const referralCodeValue = params.get('referralCode');
-
-        Toast.show({
-          type: 'success',
-          text1: referrerUrl,
-          text2: 'focus effect',
-        });
-
-        if (referralCodeValue) {
-          setReferralCode(referralCodeValue);
-        }
-      }
-    }, [referrerUrl, setReferralCode, IS_IOS])
-  );
-
-  useEffect(() => {
-    if (referrerUrl) {
-      const params = new URLSearchParams(referrerUrl);
-      const referralCodeValue = params.get('referralCode');
-
-      Toast.show({
-        type: 'success',
-        text1: referrerUrl,
-        text2: 'effect',
-      });
-
-      if (referralCodeValue) {
-        setReferralCode(referralCodeValue);
-      }
-    }
-  }, [referrerUrl, setReferralCode]);
+  // PermissionsRequest();
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom']}>

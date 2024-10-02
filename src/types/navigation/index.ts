@@ -10,9 +10,7 @@ import type {
 export type AuthStackParamList = {
   Welcome: undefined;
   Login: undefined;
-  SignUp?: {
-    referralCode: string
-  };
+  SignUp?: undefined;
   OTP: {
     email: string;
     user_id: string;

@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { useForm } from 'react-hook-form';
+import { useMMKVString } from 'react-native-mmkv';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,6 +16,7 @@ import Title from 'components/typography/title';
 import IconButton from 'components/icon-button';
 import { showErrorToast } from 'lib/utils/toast';
 import TextInput from 'components/form/text-input';
+import { StorageConfig } from 'lib/config/storage';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
 import { clearUserCredentials } from 'lib/utils/user';
@@ -32,8 +34,8 @@ import EyeIcon from 'assets/svgs/eye.svg';
 import ShareIcon from 'assets/svgs/share-p.svg';
 
 
-function SignUpScreen({ navigation, route }: AuthStackScreenProps<'SignUp'>) {
-  const referralCodeParam = route.params.referralCode;
+function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
+  const [referralCode] = useMMKVString(StorageConfig.installReferrer);
 
   const [secureText, toggleSecureText] = useToggle(true);
   const [isSubmitting, toggleIsSubmitting] = useToggle(false);
@@ -97,10 +99,10 @@ function SignUpScreen({ navigation, route }: AuthStackScreenProps<'SignUp'>) {
 
   useFocusEffect(
     useCallback(() => {
-      if (referralCodeParam) {
-        setValue('referral_code', referralCodeParam ?? '');
+      if (referralCode) {
+        setValue('referral_code', referralCode || '');
       }
-    }, [referralCodeParam, setValue])
+    }, [referralCode, setValue])
   );
 
   return (
