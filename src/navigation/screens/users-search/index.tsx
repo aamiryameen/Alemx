@@ -14,6 +14,7 @@ import ScreenHeader from 'components/screen-header';
 import LoadingIndicator from 'components/loading-indicator';
 import useSearchUsers from 'services/user/use-search-users';
 import SearchedUser from 'navigation/screens/users-search/user';
+import useSavedSearchResults from 'services/user/use-saved-search';
 import type { SearchedUserType } from 'types/services/user';
 
 
@@ -22,13 +23,22 @@ function UsersSearchScreen() {
   const searchValue = useDeferredValue(searchText);
 
   const {
-    data,
-    isLoading,
+    data: savedUsersData,
+    isLoading: savedUsersLoading,
+  } = useSavedSearchResults();
+
+  const {
+    data: searchedUsersData,
+    isLoading: usersLoading,
   } = useSearchUsers(searchValue);
 
   const users = useMemo(() => {
-    return data?.pages?.map(i => i.data.users).flat();
-  }, [data]);
+    if (!!searchValue) {
+      return searchedUsersData?.pages?.map(i => i.data.users).flat();
+    } else {
+      return savedUsersData?.data.users;
+    }
+  }, [searchedUsersData, savedUsersData, searchValue]);
 
   const renderUser = useCallback(({ item }: { item: SearchedUserType }) => (
     <SearchedUser user={item} />
@@ -37,6 +47,8 @@ function UsersSearchScreen() {
   const handleSearchValueChange = useCallback((newValue: string) => {
     setSearchText(newValue);
   }, []);
+
+  const isLoading = usersLoading || savedUsersLoading;
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom']}>

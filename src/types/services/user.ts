@@ -1,6 +1,7 @@
 import type { User } from 'types/base/User';
 import type { BaseEntity } from 'types/common/BaseEntity';
 import type { BaseApiResponse } from 'types/common/BaseApiResponse';
+import type { UserCategory } from 'types/common/UserCategorization';
 import type { ChangeIdentityFormData } from 'types/form/change-email';
 
 
@@ -63,6 +64,7 @@ export type SearchedUserType = {
   username: string;
   profile_photo?: string | null;
   wallpaper: string;
+  category?: UserCategory;
 };
 
 export type SearchUsersResponse = BaseApiResponse<{
@@ -105,4 +107,8 @@ export type GetFollowingsResponse = BaseApiResponse<{
 export type GetFollowersResponse = BaseApiResponse<{
   followers: FollowerUser[];
   last_key: string;
+}>;
+
+export type GetQRResponse = BaseApiResponse<{
+  link: string;
 }>;

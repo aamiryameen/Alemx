@@ -21,7 +21,6 @@ import Toast from 'react-native-toast-message';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 import {
   getDateForBirthdate,
@@ -191,10 +190,12 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
     try {
       const formData = new FormData();
 
-      if (data.profile_photo) {
+      const { nickname, username, birthdate, gender, profile_photo } = data;
+
+      if (profile_photo) {
         const fileWithName = {
-          ...data.profile_photo,
-          name: data.profile_photo.fileName,
+          ...profile_photo,
+          name: profile_photo.fileName,
         };
   
         formData.append('profile_photo', fileWithName);
@@ -210,10 +211,10 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
       }
 
       const requestData = {
-        nickname: data.nickname,
-        username: data.username,
-        gender: data.gender,
-        birthdate: getDateForBirthdate(data.birthdate),
+        nickname,
+        username,
+        ...(gender ? { gender } : {}),
+        ...(birthdate ? { birthdate: getDateForBirthdate(birthdate)} : {}),
       }
 
       formData.append('data', JSON.stringify(requestData));
@@ -241,42 +242,16 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
     }
   }
 
-  async function handleChangePassword() {
-    try {
-      const signedInWithGoogle = await GoogleSignin.isSignedIn();
-
-      if (signedInWithGoogle) {
-        Toast.show({
-          type: 'info',
-          text1: 'Google Signed in users are not able to change the password',
-        });
-      } else {
-        navigation.navigate('ChangePasswordStack', {
-          screen: 'Password',
-        });
-      }
-    } catch (error) {
-      console.log(error)
-    }
+  function handleChangePassword() {
+    navigation.navigate('ChangePasswordStack', {
+      screen: 'Password',
+    });
   }
 
   async function handleChangeEmailPress() {
     setIsSendingOTP(true);
 
     try {
-      const signedInWithGoogle = await GoogleSignin.isSignedIn();
-
-      if (signedInWithGoogle) {
-        Toast.show({
-          type: 'info',
-          text1: 'Google Signed in users are not able to change the email',
-        });
-
-        setIsSendingOTP(false);
-
-        return;
-      }
-
       await sendOTP({
         identity: user?.email!,
         purpose: 'CHANGE_IDENTITY_OLD',
@@ -378,7 +353,7 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
               error={errors.email}
               label='Email'
               editable={false}
-              endIcon={
+              endIcon={user?.auth_type == 'internal' ? (
                 <Button
                   variant='error'
                   size='small'
@@ -387,6 +362,7 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
                 >
                   Change
                 </Button>
+                ) : undefined
               }
             />
             <View className='flex-row space-x-2 mb-3'>
@@ -425,13 +401,15 @@ function EditProfileScreen({ navigation }: MyProfileStackScreenProps<'EditProfil
             >
               Save Changes
             </Button>
-            <Button
-              className='mt-3'
-              size='small'
-              onPress={handleChangePassword}
-            >
-              Change Password
-            </Button>
+            {user?.auth_type == 'internal' && (
+              <Button
+                className='mt-3'
+                size='small'
+                onPress={handleChangePassword}
+              >
+                Change Password
+              </Button>
+            )}
             <DeleteOrLogout />
           </View>
         </View>

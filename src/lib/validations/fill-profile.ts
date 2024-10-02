@@ -10,9 +10,11 @@ export const fillProfileSchema = z.object({
     .string()
     .min(2),
   gender: z
-    .enum(['male', 'female']),
+    .union([z.literal('male'), z.literal('female'), z.null()])
+    .optional(),
   birthdate: z
-    .date(),
+    .date()
+    .optional(),
   profile_photo: z
     .custom<Asset>()
     .optional(),

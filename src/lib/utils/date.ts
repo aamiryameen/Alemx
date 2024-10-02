@@ -2,8 +2,10 @@ import dayjs from 'dayjs';
 import en from 'dayjs/locale/en';
 import relativeTime from 'dayjs/plugin/relativeTime'
 import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
 
 dayjs.extend(relativeTime);
+dayjs.extend(timezone);
 dayjs.extend(utc).locale(en);
 
 export function getFullDate(date: Date) {

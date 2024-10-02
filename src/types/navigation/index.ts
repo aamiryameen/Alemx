@@ -10,7 +10,7 @@ import type {
 export type AuthStackParamList = {
   Welcome: undefined;
   Login: undefined;
-  SignUp: undefined;
+  SignUp?: undefined;
   OTP: {
     email: string;
     user_id: string;
@@ -93,6 +93,7 @@ export type PublicProfileStackParamList = {
   Profile: {
     id: string;
     refcode?: string;
+    save?: boolean;
   };
   Followings: {
     user_id: string;

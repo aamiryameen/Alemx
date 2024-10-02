@@ -1,6 +1,6 @@
 import type { BaseEntity } from 'types/common/BaseEntity';
 import type { AccountStatus } from 'types/base/AccountStatus';
-import { USER_CATEGORIZATION_COLORS } from 'lib/user-categorization';
+import type { UserCategory } from 'types/common/UserCategorization';
 
 export type User = BaseEntity & {
   id: string; 
@@ -19,5 +19,5 @@ export type User = BaseEntity & {
   total_earned: number;
   account_status: AccountStatus;
   auth_type: 'internal' | 'apple' | 'google';
-  category: keyof typeof USER_CATEGORIZATION_COLORS;
+  category: UserCategory;
 };

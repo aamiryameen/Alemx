@@ -9,6 +9,10 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 
+import {
+  ALEMX_POINT_SYMBOL,
+  ALEMX_REWARD_LABEL,
+} from 'lib/constants/alemx-symbol';
 import useUser from 'store/user';
 import useToggle from 'hooks/useToggle';
 import TabButton from 'components/tab-button';
@@ -19,7 +23,7 @@ import SuccessModal from 'components/modals/success-modal';
 import ProfileInfoItem from 'components/profile-info-item';
 import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
-import { ALEMX_REWARD_LABEL } from 'lib/constants/alemx-symbol';
+import useWalletBalance from 'services/wallet/use-wallet-balance';
 import ProfileScreenAvatar from 'components/profile-screen-avatar';
 import { PROFILE_TAB_BUTTONS } from 'lib/constants/profile-tab-buttons';
 import type { MyProfileStackScreenProps } from 'types/navigation';
@@ -32,6 +36,13 @@ function MyProfileScreen({ navigation, route }: MyProfileStackScreenProps<'Profi
   const { top } = useSafeAreaInsets();
   const user = useUser(state => state.user);
   const [selectedTabId, setSelectedTabId] = useState(PROFILE_TAB_BUTTONS[0]?.id!);
+
+  const { data } = useWalletBalance({
+    asset_symbol: ALEMX_POINT_SYMBOL,
+  });
+
+  const balanceData = data?.data?.[0];
+  const balance = balanceData?.funding_balance?.available_balance ?? 0;
   
   const [successModalVisible, toggleSuccessModalVisible] = useToggle(false);
 
@@ -93,6 +104,7 @@ function MyProfileScreen({ navigation, route }: MyProfileStackScreenProps<'Profi
         </IconButton>
         <View className='bottom-[43px]'>
           <ProfileScreenAvatar
+            category={user?.category!}
             onPress={handleSeePhoto}
             imageUrl={user?.profile_photo}
           />
@@ -115,8 +127,8 @@ function MyProfileScreen({ navigation, route }: MyProfileStackScreenProps<'Profi
             />
             <ProfileInfoItem
               disabled
-              title='Total earnings'
-              info={`${user?.total_earned ?? 0} ${ALEMX_REWARD_LABEL}`}
+              title='Score'
+              info={`${balance || 0} ${ALEMX_REWARD_LABEL}`}
             />
           </View>
           <View className='flex-row items-center justify-between mt-10 mb-5 px-5'>

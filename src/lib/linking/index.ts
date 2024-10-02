@@ -37,6 +37,7 @@ const APP_LINKING_CONFIG: LinkingOptions<RootStackParamList>['config'] = {
 export const APP_LINKING: LinkingOptions<RootStackParamList> = {
   prefixes: [
     BASE_APP_URL_SCHEME,
+    'https://staging-api.alemx.com',
   ],
   config: APP_LINKING_CONFIG,
   async getInitialURL() {

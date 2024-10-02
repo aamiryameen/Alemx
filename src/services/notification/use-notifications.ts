@@ -7,7 +7,7 @@ import type { GetNotificationsResponse } from 'types/services/notification';
 
 
 async function fetchNotifications({ pageParam }: { pageParam: number }) {
-  const limit = 10;
+  const limit = 100;
 
   const res = await client.get(NotificationConfig.notification, {
     params: {

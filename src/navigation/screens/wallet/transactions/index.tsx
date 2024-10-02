@@ -60,7 +60,7 @@ function MyTransactions() {
     <>
       <View className='flex-row items-center justify-between mb-3 mt-8 pr-5'>
         <Headline>
-          Records
+          Attention seconds
         </Headline>
         <TouchableOpacity
           className='flex-row items-center'

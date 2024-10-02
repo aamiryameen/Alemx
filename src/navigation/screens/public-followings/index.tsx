@@ -8,8 +8,8 @@ import { TouchableOpacity, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import Avatar from 'components/avatar';
 import ListEmpty from 'components/list-empty';
+import UserAvatar from 'components/avatar/user';
 import SearchBar from 'components/ui/search-bar';
 import Caption from 'components/typography/caption';
 import LoadingIndicator from 'components/loading-indicator';
@@ -47,10 +47,10 @@ function PublicFollowingsScreen({ navigation, route }: PublicProfileStackScreenP
       })}
       className='flex-row items-center p-3 bg-secondary-bg rounded-lg mb-3'
     >
-      <Avatar
+      <UserAvatar
         source={{ uri: item.following_profile_photo! }}
         className='w-10 h-10'
-        circleType='default'
+        category={item?.category}
       />
       <Caption className='text-sm font-int-regular text-white ml-3'>
         {item.following_username}

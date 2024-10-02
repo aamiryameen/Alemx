@@ -12,6 +12,8 @@ import {
 } from '@web3modal/wagmi-react-native';
 import { bsc, bscTestnet } from 'viem/chains';
 import BootSplash from 'react-native-bootsplash';
+import DeviceInfo from 'react-native-device-info';
+import { useMMKVString } from 'react-native-mmkv';
 import { enableFreeze } from 'react-native-screens';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { NavigationContainer } from '@react-navigation/native';
@@ -33,8 +35,10 @@ import useToggle from 'hooks/useToggle';
 import { APP_LINKING } from 'lib/linking';
 import { getProfile } from 'services/user';
 import ToastContainer from 'components/toast';
+import { IS_IOS } from 'lib/constants/platform';
 import RootContainer from 'navigation/container';
 import { NAVIGATION_THEME } from 'lib/nav-theme';
+import { StorageConfig } from 'lib/config/storage';
 import { queryClient } from 'lib/utils/query-client';
 import { clearUserCredentials, getAccessToken } from 'lib/utils/user';
 
@@ -68,6 +72,7 @@ function App() {
   const setUser = useUser(state => state.setUser);
   const [initializing, setInitializing] = useState(true);
   const [navigationReady, toggleNavigationReady] = useToggle(false);
+  const [_, setInstallReferrer] = useMMKVString(StorageConfig.installReferrer);
 
   useEffect(() => {
     const init = async () => {
@@ -97,6 +102,24 @@ function App() {
       }
     })();
   }, [navigationReady, initializing]);
+
+  useEffect(() => {
+    if (IS_IOS) return;
+
+    async function fetchInstallReferrer() {
+      try {
+        const referrer = await DeviceInfo.getInstallReferrer();
+
+        if (!!referrer) {
+          setInstallReferrer(referrer);
+        }
+      } catch (error) {
+        console.error('Error fetching install referrer:', error);
+      }
+    };
+
+    fetchInstallReferrer();
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

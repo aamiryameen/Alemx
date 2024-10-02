@@ -17,8 +17,22 @@ const config = {
     assetPlugins: ["expo-asset/tools/hashAssetFiles"],
   },
   resolver: {
-    assetExts: assetExts.filter((ext) => ext !== "svg"),
-    sourceExts: [...sourceExts, "svg", "json", "png"]
+    assetExts: [
+      "tflite",
+      "png",
+      "jpg",
+      "jpeg",
+      "webp",
+      "html",
+      "bin",
+      "json",
+    ],
+    sourceExts: [
+      ...sourceExts,
+      "svg",
+      "json",
+      "webview"
+    ]
   },
 };
 

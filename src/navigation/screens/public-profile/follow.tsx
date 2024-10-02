@@ -36,7 +36,7 @@ function PublicProfileFollowButton({ userId, isFollowing, username }: Props) {
   } = useUnfollow();
 
   const { refetch: refetchFollowings } = useMyFollowings();
-  const { refetch: refetchPublicProfile } = useProfileById(userId);
+  const { refetch: refetchPublicProfile } = useProfileById({ id: userId });
 
   function handlePress() {
     const changeFollowFunc = isFollowing ? unfollow : follow;

@@ -21,12 +21,12 @@ function AttentionButton({ className, ...rest }: TouchableOpacityProps) {
         Toast.show({
           type: 'info',
           text1: `Stay tuned`,
-          text2: `The airdrop will be available again tomorrow`,
+          text2: `New information will be available tomorrow.`,
         });
   
         return;
       }
-  
+   
       navigation.navigate('WatchAndEarn');
     });
   }
