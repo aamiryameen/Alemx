@@ -46,7 +46,7 @@ function StoriesScreen({ navigation, route }: RootStackScreenProps<'Stories'>) {
           onPressOut={toggleImagePress}
         >
           <StyledFastImage
-            className='w-full h-full mt-14'
+            className='w-full h-full mt-16'
             source={source}
             resizeMode={FastImage.resizeMode.contain}
           /> 
@@ -55,7 +55,7 @@ function StoriesScreen({ navigation, route }: RootStackScreenProps<'Stories'>) {
           colors={['#1F2024', '#24252B',]}
           className='absolute top-0 right-0 left-0 h-[200px]'
         /> */}
-        <View className='absolute top-12 left-5 right-5 z-50'>
+        <View className='absolute top-10 left-5 right-5 z-50'>
           <View className='flex-row items-center'>
             <Avatar
               className='w-10 h-10'

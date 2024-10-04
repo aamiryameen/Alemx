@@ -56,7 +56,7 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
     navigation.navigate('Login');
   }
 
-  async function onSubmit({ email, password }: SignUpFormData) {
+  async function onSubmit({ email, password, referral_code }: SignUpFormData) {
     toggleIsSubmitting();
     clearUserCredentials();
 
@@ -64,6 +64,7 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
       const reqData = {
         password,
         identity: email,
+        referral_code: referral_code,
       };
 
       const registerData = await register(reqData);
