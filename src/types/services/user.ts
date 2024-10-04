@@ -69,7 +69,6 @@ export type SearchedUserType = {
 
 export type SearchUsersResponse = BaseApiResponse<{
   users: SearchedUserType[];
-  last_key: string;
 }>;
 
 export type UserPublicProfile = User & {

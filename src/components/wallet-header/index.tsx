@@ -17,7 +17,7 @@ function WalletHeader() {
     >
       <View className='flex-row items-center'>
         <TextPrimary className='flex-1 text-xl'>
-          Score
+          Balance
         </TextPrimary>
         <TabHeaderRight />
       </View>

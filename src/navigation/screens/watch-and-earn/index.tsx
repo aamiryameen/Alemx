@@ -434,7 +434,7 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
                 onPress={handleSurveyAnswer}
                 disabled={pieValue < 100 || !selectedAnswer}
               >
-                Send
+                Send and Get +5 seconds
               </Button>
             </View>
          </View>

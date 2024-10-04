@@ -19,7 +19,7 @@ function BalanceWidget() {
   return (
     <View className='flex-1 justify-center'>
       <TextPrimary className='text-txt-dm-primary text-center'>
-        Total score
+        Total balance
       </TextPrimary>
       <View className='mt-4'>
         {isLoading && (

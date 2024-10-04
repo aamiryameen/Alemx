@@ -7,7 +7,7 @@ import type { GetTransactionsResponse } from 'types/services/wallet';
 
 
 async function fetchTransactions({ pageParam }: { pageParam: number }) {
-  const limit = 10;
+  const limit = 100;
 
   const res = await client.get(WalletConfig.transactions, {
     params: {
@@ -23,6 +23,7 @@ function useTransactions() {
   return useInfiniteQuery({
     queryKey: [QUERY_KEYS.transactions],
     queryFn: fetchTransactions,
+    refetchInterval: 5000,
     getNextPageParam: ({ data }, _, lastPageParam) => {
       if (!data.last_key) return undefined;
 
