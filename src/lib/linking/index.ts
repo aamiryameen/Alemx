@@ -2,22 +2,19 @@ import { Linking } from 'react-native';
 import { secureStorage } from 'lib/storage/secure';
 import { StorageConfig } from 'lib/config/storage';
 import messaging from '@react-native-firebase/messaging';
-import { handleResponse } from '@coinbase/wallet-mobile-sdk';
+// import { handleResponse } from '@coinbase/wallet-mobile-sdk';
 import { BASE_APP_URL_SCHEME } from '@env';
 import type { RootStackParamList } from 'types/navigation';
 import type { LinkingOptions } from '@react-navigation/native';
 
 
 function handleReferralCode(url: string) {
-  if (!!url) {
+  if (url && url.includes('user')) {
     const splittedUrl = url.split('/');
+    const referralCode = splittedUrl[splittedUrl.length - 1];
 
-    if (splittedUrl.length > 0) {
-      const referralCode = splittedUrl[splittedUrl.length - 1];
-
-      if (referralCode) {
-        secureStorage.set(StorageConfig.installReferrer, referralCode);
-      }
+    if (referralCode) {
+      secureStorage.set(StorageConfig.installReferrer, referralCode);
     }
   }
 }
@@ -60,10 +57,8 @@ export const APP_LINKING: LinkingOptions<RootStackParamList> = {
   async getInitialURL() {
     const url = await Linking.getInitialURL();
 
-    if (url != null) {
-      if (url?.includes('user')) {
-        handleReferralCode(url);
-      }
+    if (url) {
+      handleReferralCode(url);
 
       return url;
     }
@@ -74,15 +69,14 @@ export const APP_LINKING: LinkingOptions<RootStackParamList> = {
   },
   subscribe(listener) {
     const onReceiveURL = ({ url }: { url: string }) => {
-      const handleByCoinbaseSdk = handleResponse(new URL(url));
+      // const handleByCoinbaseSdk = handleResponse(new URL(url));
 
-      if (url?.includes('user')) {
-        handleReferralCode(url);
-      }
+      handleReferralCode(url);
+      listener(url);
 
-      if (!handleByCoinbaseSdk) {
-        listener(url);
-      }
+      // if (!handleByCoinbaseSdk) {
+      //   listener(url);
+      // }
     };
 
     const subscription = Linking.addEventListener('url', onReceiveURL);

@@ -1,7 +1,11 @@
 import React, { useCallback } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import {
+  View,
+  AppState,
+  AppStateStatus,
+  TouchableOpacity,
+} from 'react-native';
 import { useForm } from 'react-hook-form';
-import { useMMKVString } from 'react-native-mmkv';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,6 +21,7 @@ import IconButton from 'components/icon-button';
 import { showErrorToast } from 'lib/utils/toast';
 import TextInput from 'components/form/text-input';
 import { StorageConfig } from 'lib/config/storage';
+import { secureStorage } from 'lib/storage/secure';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
 import { clearUserCredentials } from 'lib/utils/user';
@@ -35,14 +40,14 @@ import ShareIcon from 'assets/svgs/share-p.svg';
 
 
 function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
-  const [referralCode] = useMMKVString(StorageConfig.installReferrer);
-
   const [secureText, toggleSecureText] = useToggle(true);
   const [isSubmitting, toggleIsSubmitting] = useToggle(false);
+  const referralCode = secureStorage.getString(StorageConfig.installReferrer);
 
   const {
     control,
     setValue,
+    getValues,
     handleSubmit,
     formState: { errors, isValid }
   } = useForm<SignUpFormData>({
@@ -101,9 +106,25 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
   useFocusEffect(
     useCallback(() => {
       if (referralCode) {
-        setValue('referral_code', referralCode || '');
+        setValue('referral_code', referralCode);
       }
     }, [referralCode, setValue])
+  );
+
+  useFocusEffect(
+    useCallback(() => {
+      const handleAppStateChange = (nextAppState: AppStateStatus) => {
+        if (nextAppState === 'active' && referralCode && getValues('referral_code') !== referralCode) {
+          setValue('referral_code', referralCode);
+        }
+      };
+  
+      const subscription = AppState.addEventListener('change', handleAppStateChange);
+  
+      return () => {
+        subscription.remove();
+      };
+    }, [referralCode, setValue, getValues])
   );
 
   return (
