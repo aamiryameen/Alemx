@@ -47,7 +47,7 @@ function HomeQR() {
   return (
     <View className='flex-row items-center w-[97%] h-[54px] bg-secondary-bg rounded-[20px] border border-brdr-primary-lm mt-2 mb-3'>
       <TextPrimary className='flex-1 ml-5 font-int-semibold'>
-        Share your profile
+        Share your referral
       </TextPrimary>
       <Pressable
         onPress={handleOpenSheet}
