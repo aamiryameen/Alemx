@@ -110,7 +110,7 @@ function App() {
       try {
         const referrer = await DeviceInfo.getInstallReferrer();
 
-        if (!!referrer) {
+        if (!!referrer && referrer.length < 10) {
           setInstallReferrer(referrer);
         }
       } catch (error) {
