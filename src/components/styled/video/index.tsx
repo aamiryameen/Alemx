@@ -1,6 +1,6 @@
-import { styled } from 'nativewind';
-import Video from 'react-native-video';
+// import { styled } from 'nativewind';
+// import Video from 'react-native-video';
 
-const StyledVideo = styled(Video);
+// const StyledVideo = styled(Video);
 
-export default StyledVideo;
+// export default StyledVideo;
