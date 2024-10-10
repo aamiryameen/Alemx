@@ -1,16 +1,16 @@
 import 'react-native-reanimated';
 import 'react-native-gesture-handler';
-import '@walletconnect/react-native-compat';
+// import '@walletconnect/react-native-compat';
 
 import React, { useEffect, useState } from 'react';
 import { StatusBar } from 'react-native';
-import { WagmiConfig } from 'wagmi';
-import {
-  Web3Modal,
-  createWeb3Modal,
-  defaultWagmiConfig,
-} from '@web3modal/wagmi-react-native';
-import { bsc, bscTestnet } from 'viem/chains';
+// import { WagmiConfig } from 'wagmi';
+// import {
+//   Web3Modal,
+//   createWeb3Modal,
+//   defaultWagmiConfig,
+// } from '@web3modal/wagmi-react-native';
+// import { bsc, bscTestnet } from 'viem/chains';
 import BootSplash from 'react-native-bootsplash';
 import DeviceInfo from 'react-native-device-info';
 import { useMMKVString } from 'react-native-mmkv';
@@ -20,17 +20,17 @@ import { NavigationContainer } from '@react-navigation/native';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { CoinbaseConnector } from '@web3modal/coinbase-wagmi-react-native';
-import { WALLET_CONNECT_PROJECT_ID } from '@env';
+// import { CoinbaseConnector } from '@web3modal/coinbase-wagmi-react-native';
+// import { WALLET_CONNECT_PROJECT_ID } from '@env';
 
 import useUser from 'store/user';
 import { COLORS } from 'lib/colors';
-import {
-  COINBASE_ID,
-  METAMASK_ID,
-  TRUSTWALLET_ID,
-  WEB3_METADATA,
-} from 'lib/constants/wallet-connect';
+// import {
+//   COINBASE_ID,
+//   METAMASK_ID,
+//   TRUSTWALLET_ID,
+//   WEB3_METADATA,
+// } from 'lib/constants/wallet-connect';
 import useToggle from 'hooks/useToggle';
 import { APP_LINKING } from 'lib/linking';
 import { getProfile } from 'services/user';
@@ -45,28 +45,28 @@ import { clearUserCredentials, getAccessToken } from 'lib/utils/user';
 
 enableFreeze();
 
-const chains = [bsc, bscTestnet];
+// const chains = [bsc, bscTestnet];
 
-const coinbaseConnector = new CoinbaseConnector({
-  chains,
-  options: {
-    redirect: 'alemx://wallet',
-  },
-});
+// const coinbaseConnector = new CoinbaseConnector({
+//   chains,
+//   options: {
+//     redirect: 'alemx://wallet',
+//   },
+// });
 
-export const wagmiConfig = defaultWagmiConfig({
-  chains,
-  projectId: WALLET_CONNECT_PROJECT_ID,
-  metadata: WEB3_METADATA,
-  extraConnectors: [coinbaseConnector],
-});
+// export const wagmiConfig = defaultWagmiConfig({
+//   chains,
+//   projectId: WALLET_CONNECT_PROJECT_ID,
+//   metadata: WEB3_METADATA,
+//   extraConnectors: [coinbaseConnector],
+// });
 
-createWeb3Modal({
-  projectId: WALLET_CONNECT_PROJECT_ID,
-  chains,
-  wagmiConfig,
-  includeWalletIds: [METAMASK_ID, TRUSTWALLET_ID, COINBASE_ID],
-});
+// createWeb3Modal({
+//   projectId: WALLET_CONNECT_PROJECT_ID,
+//   chains,
+//   wagmiConfig,
+//   includeWalletIds: [METAMASK_ID, TRUSTWALLET_ID, COINBASE_ID],
+// });
 
 function App() {
   const setUser = useUser(state => state.setUser);
@@ -136,11 +136,15 @@ function App() {
                 barStyle='light-content'
               />
               {!initializing && (
-                <WagmiConfig config={wagmiConfig}>
+                <>
                   <RootContainer />
-                  <Web3Modal />
                   <ToastContainer />
-                </WagmiConfig>
+                </>
+                // <WagmiConfig config={wagmiConfig}>
+                //   <RootContainer />
+                //   <Web3Modal />
+                //   <ToastContainer />
+                // </WagmiConfig>
               )}  
             </BottomSheetModalProvider>
           </NavigationContainer>
