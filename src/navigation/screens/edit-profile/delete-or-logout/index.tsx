@@ -4,26 +4,32 @@ import React, {
   useCallback,
 } from 'react';
 import { View } from 'react-native';
+// import { useMMKVBoolean } from 'react-native-mmkv';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+// import { CommonActions, useNavigation } from '@react-navigation/native';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 import useUser from 'store/user';
 import Button from 'components/button';
 import useToggle from 'hooks/useToggle';
 import { showErrorToast } from 'lib/utils/toast';
+// import { StorageConfig } from 'lib/config/storage';
 import LoadingModal from 'components/modals/loading';
 import { deleteAccount, logout } from 'services/user';
 import { clearUserCredentials } from 'lib/utils/user';
 import TextPrimary from 'components/typography/text-primary';
 import { clearGoogleCredentials } from 'lib/utils/google-auth';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
+// import { DeleteEnrollment } from '@yeomessaging/yeo-react-native-cfr-sdk/src';
 
 
 type SheetType = 'delete' | 'logout';
 
 function DeleteOrLogout() {
+  // const navigation = useNavigation();
   const sheetRef = useRef<BottomSheetModal>(null);
   const [sheetType, setSheetType] = useState<SheetType | null>(null);
+  // const [_, setFaceEnrolled] = useMMKVBoolean(StorageConfig.faceEnrolled);
 
   const setUser = useUser(state => state.setUser);
   const [isPending, toggleIsPending] = useToggle(false);
@@ -56,7 +62,21 @@ function DeleteOrLogout() {
       clearUserCredentials();
       toggleIsPending();
 
+      // DeleteEnrollment();
+      // setFaceEnrolled(false);
+
       setUser(null);
+
+      // navigation.dispatch(
+      //   CommonActions.reset({
+      //     index: 0,
+      //     routes: [
+      //       {
+      //         name: 'AuthStack',
+      //       },
+      //     ],
+      //   })
+      // );
     } catch {
       showErrorToast();
       toggleIsPending();

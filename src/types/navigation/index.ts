@@ -125,7 +125,9 @@ export type RootStackParamList = {
       profile_photo: string;
     };
   };
-  FaceEnrollment: undefined;
+  FaceEnrollment: {
+    navigateTo: 'WatchAndEarn' | 'Home',
+  };
   BottomTabs: NavigatorScreenParams<BottomTabsParamList>;
   WatchAndEarn: undefined;
   AddPost: undefined;

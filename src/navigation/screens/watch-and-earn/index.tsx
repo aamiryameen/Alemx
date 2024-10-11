@@ -1,6 +1,4 @@
 import React, {
-  // lazy,
-  // Suspense,
   useState,
   useEffect,
   useCallback,
@@ -44,13 +42,6 @@ import FaceIDIcon from 'assets/svgs/face-id.svg';
 import ErrorBigIcon from 'assets/svgs/error-big.svg';
 
 
-// const CFR = lazy(() =>
-//   import('@yeomessaging/yeo-react-native-cfr-sdk/src').then(module => ({
-//     default: module.CFR
-//   }))
-// );
-
-
 const RED = '#D32121';
 const RED_DISABLED = '#150303';
 const GREEN = '#0D1503';
@@ -88,6 +79,8 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
   ]);
 
   const pieValue = pieData?.[0]?.value!;
+  // const pieCanProgress = !imagePress && faceDetected && faceIsMatching;
+  const pieCanProgress = !imagePress;
 
   function handleGoBack() { 
     const canGoBack = navigation.canGoBack();
@@ -151,7 +144,6 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
   // }
 
   // function handleFacesDetected(faces: string) {
-  //   console.log({ faces })
   //   if (faces === 'No Faces Detected' && faceDetected) {
   //     setFaceDetected(false);
   //   }
@@ -235,7 +227,9 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
   }, [pieValue]);
 
   useEffect(() => {
-    if (imagePress && imageLoaded) {
+    if (!imageLoaded) return;
+
+    if (!pieCanProgress) {
       setPieData([
         {
           value: pieData[0]?.value!,
@@ -247,7 +241,7 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
         },
       ]);
     }
-  }, [imagePress, imageLoaded]);
+  }, [imageLoaded, pieCanProgress]);
 
   useFocusEffect(
     useCallback(() => {
@@ -273,6 +267,16 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
   return (
     <SafeAreaView className='flex-1'>
       {isPending && <LoadingModal />}
+      {/* <View className='w-[1px] h-[1px] absolute top-0 left-0'>
+        <CFR
+          // onFaceDetected={handleFaceDetected}
+          onFacesDetected={handleFacesDetected} 
+          enrollmentStatus={getEnrollmentStatus} 
+          similarityMatch={getSimilarityMatch} 
+          similarityStatus={true}
+          similairtyThreshold={0.08}
+        />
+      </View> */}
       <ScrollView
         bounces={false}
         contentContainerStyle={{ flex: 1 }}
@@ -311,18 +315,6 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
                   Alemx
                 </TextPrimary>
                 <View className='h-[44px] ml-2'>
-                  {/* <Suspense fallback={undefined}>
-                    <View className='w-[1px] h-[1px] absolute top-0 left-0'>
-                      <CFR
-                        // onFaceDetected={handleFaceDetected}
-                        onFacesDetected={handleFacesDetected} 
-                        enrollmentStatus={getEnrollmentStatus} 
-                        similarityMatch={getSimilarityMatch} 
-                        similarityStatus={true}
-                        similairtyThreshold={0.08}
-                      />
-                    </View>
-                  </Suspense> */}
                   {pieValue < 100 && (
                     <View className='flex-row h-full relative'>
                       <PieChart
@@ -337,7 +329,7 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
                       />
                       <View className='absolute w-full h-full items-center justify-center'>
                         <FaceIDIcon
-                          fill={imagePress ? RED : GREEN_DISABLED}
+                          fill={pieCanProgress ? GREEN_DISABLED : RED}
                         />
                       </View>
                     </View>
