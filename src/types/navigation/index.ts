@@ -45,6 +45,15 @@ export type ReelsStackParamList = {
 
 export type ChatsStackParamList = {
   Chats: undefined;
+  Messages: {
+    userId: string;
+    chatUser: string;
+    avatarUrl?: string;
+    username: string;
+    isOnline: boolean;
+    timestamp?: number;
+    fromPublicProfile: boolean,
+  };
 };
 
 export type ContactSupportStackParamList = {
@@ -164,6 +173,9 @@ export type ContactSupportStackScreenProps<T extends keyof ContactSupportStackPa
 
 export type WalletStackScreenProps<T extends keyof WalletStackParamList> =
   NativeStackScreenProps<WalletStackParamList, T>;
+
+export type ChatsStackScreenProps<T extends keyof ChatsStackParamList> =
+  NativeStackScreenProps<ChatsStackParamList, T>;
 
 export type ChangePasswordStackScreenProps<T extends keyof ChangePasswordStackParamList> =
   NativeStackScreenProps<ChangePasswordStackParamList, T>;
