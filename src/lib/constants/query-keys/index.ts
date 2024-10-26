@@ -12,4 +12,5 @@ export const QUERY_KEYS = {
   notifications: 'notifications',
   adverts: 'adverts',
   getQR: 'get-qr',
+  stickerPacks: 'sticker-packs',
 } as const;
