@@ -33,7 +33,4 @@
       android:name="com.google.firebase.messaging.default_notification_icon"
       android:resource="@drawable/ic_small_icon" />
   </application>
-  <queries>
-    <package android:name="org.toshi" />
-  </queries>
 </manifest>
