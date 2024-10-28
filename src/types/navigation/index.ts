@@ -25,6 +25,7 @@ export type AuthStackParamList = {
     reset_token: string;
   };
   TermsAndConditions: undefined;
+  PrivacyPolicy: undefined;
 };
 
 export type HomeStackParamList = {
