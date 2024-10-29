@@ -18,8 +18,9 @@ function PrivacyPolicyScreen() {
         showsVerticalScrollIndicator={false}
       >
         <TextPrimary className='text-txt-lm-tertiary'>
+          Effective Date: October 26, 2024
+          {'\n'} {'\n'} 
           1. Introduction
-          {'\n'} {'\n'}
           Welcome to Alemx! We highly value your privacy and are committed to protecting your personal data. This Privacy Policy explains what data we collect, how we use, disclose, and safeguard it. By using our service, you agree to the terms outlined in this policy. If you do not agree with these terms, please discontinue using our platform.
           {'\n'} {'\n'}
           2. Information We Collect
@@ -74,7 +75,7 @@ function PrivacyPolicyScreen() {
           {'\n'} {'\n'}
           3.5 Consent to Viewing Posts in Watch and Earn
           {'\n'} {'\n'}
-          By agreeing to the Terms and Conditions, you consent to using the Watch and Earn feature and agree to view posts related to Alemx in exchange for earning in-app currency (Alemx Seconds). This currency can be used for various features within the Alemx platform. Your participation helps us deliver content tailored to your interests while rewarding you for your engagement, as outlined in our Terms and Conditions.
+          By agreeing to the Terms and Conditions, you consent to using the Watch and Earn feature and agree to view posts related to Alemx in exchange for earning in-app points (Alemx Seconds). These points can be used for various features within the Alemx platform. Your participation helps us deliver content tailored to your interests while rewarding you for your engagement, as outlined in our Terms and Conditions.
           {'\n'} {'\n'}
           4. How We Share Your Information
           {'\n'} {'\n'}
@@ -182,7 +183,8 @@ function PrivacyPolicyScreen() {
           {'\n'} {'\n'}
           - Legal Address: AlemX Limited, Intershore Chambers, Road Town, Tortola, British Virgin Islands, VG1110
           {'\n'} {'\n'}
-          2 USA office: 16192 Coastal Highway, Lewes, Delaware, Country of Sussex, Delaware
+          2
+          USA office: 16192 Coastal Highway, Lewes, Delaware, Country of Sussex, Delaware
           {'\n'} {'\n'}
           EU office: Harju maakond, Tallinn, Kristiine linnaosa, Keemia tn 4, 10616
           {'\n'} {'\n'}

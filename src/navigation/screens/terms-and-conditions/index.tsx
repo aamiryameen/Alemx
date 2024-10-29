@@ -18,8 +18,6 @@ function TermsAndConditionsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <TextPrimary className='text-txt-lm-tertiary'>
-          Alemx User Terms and Conditions
-          {'\n'} {'\n'}
           Effective Date: October 26, 2024
           {'\n'} {'\n'}
           1. Introduction
@@ -27,9 +25,9 @@ function TermsAndConditionsScreen() {
           Welcome to Alemx!
           {'\n'} {'\n'}
           Alemx - the social media platform. By using our services, you agree to these Terms and Conditions ("Terms"). Please read them carefully.
-          {'\n'} {'\n'}
+          {'\n'} {'\n'} 
           2. Acceptance of Terms
-          {'\n'} {'\n'}
+          {'\n'} {'\n'} 
           By accessing or using the Alemx platform, you agree to be bound by these Terms, including any future modifications. If you do not agree to these Terms, please do not use our services.
           {'\n'} {'\n'}
           3. Eligibility
@@ -52,19 +50,19 @@ function TermsAndConditionsScreen() {
           {'\n'} {'\n'}
           You retain ownership of the content you post on Alemx. By posting content, you grant Alemx a worldwide, non-exclusive, royalty-free, transferable license to use, reproduce, distribute, and display your content in connection with the platform.
           {'\n'} {'\n'}
-          8. In-App Currency and Usage Restrictions
+          8. In-App Points and Usage Restrictions
           {'\n'} {'\n'}
-          8.1 Alem Seconds: In-App Currency
+          8.1 Alem Seconds: In-App Points
           {'\n'} {'\n'}
-          Alem Seconds is an in-app currency within the Alemx platform, rewarding users for watching content in the "Watch and Earn" section. This currency is integral to Alemx’s Proof-of-Attention (PoA) mechanism, which incentivizes users by recognizing the time and attention they invest in the platform.
+          Alem Seconds is an in-app points within the Alemx platform, rewarding users for watching content in the "Watch and Earn" section. These points are integral to Alemx’s Proof-of-Attention (PoA) mechanism, which incentivizes users by recognizing the time and attention they invest in the platform.
           {'\n'} {'\n'}
-          Alem Seconds can only be used within the Alemx ecosystem, underscoring its role as an in-app currency. Users can use these rewards to access various privileges and additional engagement opportunities available exclusively on the platform.
+          Alem Seconds can only be used within the Alemx ecosystem, underscoring its role as an in-app points. Users can use these rewards to unlock or purchase exclusive stickers in the Messenger inside the platform .
           {'\n'} {'\n'}
           8.2 Watch and Earn Feature
           {'\n'} {'\n'}
-          The Watch and Earn Feature within the Alemx platform allows users to earn in-app rewards, known as Alem Seconds, by engaging with designated content. Alem Seconds serve as a non-transferable in-app currency that can only be used within the Alemx platform.
+          The Watch and Earn Feature within the Alemx platform allows users to earn in-app rewards, known as Alem Seconds, by engaging with designated content. Alem Seconds serve as a non-transferable in-app points that can only be used within the Alemx platform.
           {'\n'} {'\n'}
-          By watching eligible content in the Watch and Earn section, users accumulate Alem Seconds as compensation for their time and attention, as governed by Alemx’s Proof-of-Attention (PoA) mechanism. Alem Seconds may be redeemed for select in-app privileges or engagement opportunities provided by Alemx.
+          By watching eligible content in the Watch and Earn section, users accumulate Alem Seconds as compensation for their time and attention, as governed by Alemx’s Proof-of-Attention (PoA) mechanism. Alem seconds can be spent on unlocking or purchasing exclusive stickers in the messenger inside the platform.
           {'\n'} {'\n'}
           Alem Seconds will be granted only after you successfully complete the required interaction (e.g., fully watching an eligible content in the Watch and Earn section). Alem Seconds earned through the Watch and Earn feature will be credited to your Balance and will be visible on the main screen of the Alemx app.
           {'\n'} {'\n'}
@@ -76,14 +74,11 @@ function TermsAndConditionsScreen() {
           {'\n'} {'\n'}
           By participating in the platform, you agree to be bound by the rules and mechanics of the PoA protocol.
           {'\n'} {'\n'}
-          {'\n'} {'\n'}
           9.1 How PoA Works
           {'\n'} {'\n'}
           Rewarding User Engagement:
           {'\n'} {'\n'}
           Through PoA, users are rewarded in the platform’s in-app points (Alem Seconds), for viewing content in features like "Watch and Earn". Each interaction—whether it’s watching a video, engaging with content, or contributing to discussions—earns users Alem Seconds, based on time spent and the quality of engagement. This system allows users to gain rewards simply by dedicating their time and attention to the platform.
-          {'\n'} {'\n'}
-          {'\n'} {'\n'}
           {'\n'} {'\n'}
           Content-Based Reward Mechanism:
           {'\n'} {'\n'}
@@ -108,7 +103,7 @@ function TermsAndConditionsScreen() {
           {'\n'} {'\n'}
           Seamless Integration with Alemx Ecosystem:
           {'\n'} {'\n'}
-          Rewards earned through PoA can be used within the platform for in-app privileges or engagement opportunities provided by Alemx.
+          Rewards earned through PoA can be used within the platform for various features such as "unlocking or purchasing exclusive stickers " (10 Alem Seconds for the package). In the future, the set of customization options will expand.
           {'\n'} {'\n'}
           Misuse of the PoA System:
           {'\n'} {'\n'}
@@ -125,7 +120,7 @@ function TermsAndConditionsScreen() {
           • Legal Obligations: We may need to retain certain data to comply with applicable laws and regulations.
           • Legitimate Business Purposes: We may also retain data necessary for our legitimate business interests, such as maintaining security and preventing fraud.
           If we cannot fully comply with your deletion request, we will inform you of the reasons for our inability to do so within a reasonable timeframe. To exercise your right to deletion, please contact us at support@alemx.com with your request. We will respond to your request in accordance with applicable laws.
-           {'\n'} {'\n'}
+          {'\n'} {'\n'}
           11. Prohibited Activities
           {'\n'} {'\n'}
           You agree not to engage in any activities that violate these Terms, including but not limited to:
@@ -164,8 +159,11 @@ function TermsAndConditionsScreen() {
           {'\n'} {'\n'}
           2
           USA office: 16192 Coastal Highway, Lewes, Delaware, Country of Sussex, Delaware
+          {'\n'} {'\n'}
           EU office: Harju maakond, Tallinn, Kristiine linnaosa, Keemia tn 4, 10616
+          {'\n'} {'\n'}
           MENA office: Boulevard Plaza Tower 1, office 1904
+          {'\n'} {'\n'}
           BVI office: Intershore Chambers, Road Town, Tortola, British Virgin Islands, VG1110
         </TextPrimary>
       </ScrollView>
