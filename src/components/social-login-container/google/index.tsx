@@ -1,5 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigation } from '@react-navigation/native';
+import React, {
+  useState,
+  useEffect,
+  useCallback,
+} from 'react';
+import { AppState, AppStateStatus } from 'react-native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import {
   User,
   statusCodes,
@@ -10,6 +15,8 @@ import { clearGoogleCredentials } from 'lib/utils/google-auth';
 
 import useUser from 'store/user';
 import { showErrorToast } from 'lib/utils/toast';
+import { secureStorage } from 'lib/storage/secure';
+import { StorageConfig } from 'lib/config/storage';
 import SocialButton from 'components/social-button';
 import LoadingModal from 'components/modals/loading';
 import { oauthLogin, oauthRegister } from 'services/user';
@@ -23,6 +30,9 @@ interface Props {
 function GoogleButton({ authType }: Props) {
   const navigation = useNavigation<RootStackScreenProps<'AuthStack'>['navigation']>();
   const setUser = useUser(state => state.setUser);
+
+  const referralCodeFromStorage = secureStorage.getString(StorageConfig.installReferrer);
+  const [referralCode, setReferralCode] = useState(referralCodeFromStorage);
 
   const [loading, setLoading] = useState(false);
 
@@ -76,6 +86,7 @@ function GoogleButton({ authType }: Props) {
         provider: 'google',
         user_id: userInfo.user.id,
         username: userInfo.user.name ?? '',
+        referral_code: referralCode || '',
       } as const;
 
       const res = await oauthRegister({
@@ -109,6 +120,7 @@ function GoogleButton({ authType }: Props) {
       showErrorToast(errorMessage);
     }
   }
+
   async function googleLogin(userInfo: User | null) {
     if (!userInfo) return;
 
@@ -138,6 +150,22 @@ function GoogleButton({ authType }: Props) {
       showErrorToast(errorMessage);
     }
   }
+
+  useFocusEffect(
+    useCallback(() => {
+      const handleAppStateChange = (nextAppState: AppStateStatus) => {
+        if (nextAppState === 'active' && referralCodeFromStorage && referralCode != referralCodeFromStorage) {
+          setReferralCode(referralCodeFromStorage)
+        }
+      };
+  
+      const subscription = AppState.addEventListener('change', handleAppStateChange);
+  
+      return () => {
+        subscription.remove();
+      };
+    }, [referralCode, referralCodeFromStorage, setReferralCode])
+  );
 
   useEffect(() => {
     GoogleSignin.configure({
