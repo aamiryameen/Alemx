@@ -14,6 +14,8 @@ interface Props {
 }
 
 function TransactionCard({ transaction }: Props) {
+  const isExpenditure = transaction?.amount?.toString?.()?.includes('-');
+
   return (
     <View
       className='h-[72px] flex-row items-center bg-secondary-bg px-3 mb-4 rounded-[20px]'
@@ -26,19 +28,21 @@ function TransactionCard({ transaction }: Props) {
         {TRANSACTION_TYPE_DATA?.[transaction.tx_type]?.text ?? transaction.tx_type}
         </Caption>
       </View>
-      <View className='flex-row items-center'>
-        <ClockIcon />
-        <View className='flex-row items-center space-x-1 ml-2'>
-          <View className='items-center'>
-            <Caption className='text-white'>
-              {getLeftDaysForEarning(transaction.created)}
-            </Caption>
-            <Caption className='text-[8px] uppercase'>
-              days
-            </Caption>
+      {!isExpenditure && (
+        <View className='flex-row items-center'>
+          <ClockIcon />
+          <View className='flex-row items-center space-x-1 ml-2'>
+            <View className='items-center'>
+              <Caption className='text-white'>
+                {getLeftDaysForEarning(transaction.created)}
+              </Caption>
+              <Caption className='text-[8px] uppercase'>
+                days
+              </Caption>
+            </View>
           </View>
         </View>
-        </View>
+      )}
     </View>
   );
 }
