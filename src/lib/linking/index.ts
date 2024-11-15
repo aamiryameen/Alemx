@@ -23,7 +23,8 @@ function handleReferralCode(url: string) {
 export const APP_LINKS = {
   profile: 'user/',
   wallet: 'wallet/',
-  watchAndEarn: 'watchearn/'
+  watchAndEarn: 'watchearn/',
+  messages: 'messages/'
 } as const;
 
 const APP_LINKING_CONFIG: LinkingOptions<RootStackParamList>['config'] = {
@@ -39,6 +40,13 @@ const APP_LINKING_CONFIG: LinkingOptions<RootStackParamList>['config'] = {
       screens: {
         WalletStack: {
           path: APP_LINKS.wallet,
+        },
+        ChatsStack: {
+          screens: {
+            Messages: {
+              path:  `${APP_LINKS.messages}:userId/:chatUser`,
+            },
+          },
         },
       },
     },
