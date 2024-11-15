@@ -34,7 +34,7 @@ function DateInput({
             ${selectedDate && 'text-txt-dm-primary'}
           `}
         >
-          {selectedDate ? getFullDate(selectedDate) : 'Date of birth *'}
+          {selectedDate ? getFullDate(selectedDate) : 'Date of birth'}
         </Text>
       </Pressable>
       <DatePicker
