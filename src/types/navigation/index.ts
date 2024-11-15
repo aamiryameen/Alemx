@@ -49,11 +49,7 @@ export type ChatsStackParamList = {
   Messages: {
     userId: string;
     chatUser: string;
-    avatarUrl?: string;
-    username: string;
-    isOnline: boolean;
     timestamp?: number;
-    fromPublicProfile: boolean,
   };
 };
 
