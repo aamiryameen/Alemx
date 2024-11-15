@@ -6,7 +6,7 @@ import type { MotiSkeletonProps } from 'moti/build/skeleton/types';
 import useSkeletonCommonProps from 'hooks/useSkeletonProps';
 
 
-type SkeletonPropsType = MotiSkeletonProps & ViewProps
+type SkeletonPropsType = Pick<MotiSkeletonProps, 'width' | 'height' | 'radius'> & ViewProps
 
 function BaseSkeleton({
   width,

@@ -4,7 +4,7 @@ import React, {
   useCallback,
 } from 'react';
 import { TouchableOpacity, View } from 'react-native';
-import { useAccount } from 'wagmi';
+// import { useAccount } from 'wagmi';
 import Toast from 'react-native-toast-message';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import TextInputMask from 'react-native-text-input-mask';
@@ -23,7 +23,7 @@ import WithdrawIcon from 'assets/svgs/withdraw.svg';
 
 
 function WithdrawButton() {
-  const { address, status } = useAccount();
+  // const { address, status } = useAccount();
   const { mutate: withdraw, isPending } = useWithdraw();
   const { data, refetch: refetchBalance } = useWalletBalance({
     asset_symbol: ALEMX_POINT_SYMBOL,
@@ -45,14 +45,14 @@ function WithdrawButton() {
   }, []);
 
   function handleWithdrawBtnPress() {
-     if (!address || status !== 'connected') {
-      Toast.show({
-        type: 'info',
-        text1: 'Please connect your wallet first',
-      });
+    //  if (!address || status !== 'connected') {
+    //   Toast.show({
+    //     type: 'info',
+    //     text1: 'Please connect your wallet first',
+    //   });
 
-      return;
-    }
+    //   return;
+    // }
 
     handleOpenWithdrawSheet();
   }
@@ -72,7 +72,8 @@ function WithdrawButton() {
     withdraw({
       amount: Number(amount),
       asset_symbol: ALEMX_POINT_SYMBOL,
-      wallet_address: address!,
+      // wallet_address: address!,
+      wallet_address: '',
     }, {
       onSuccess: () => {
         refetchBalance();
@@ -160,7 +161,8 @@ function WithdrawButton() {
             numberOfLines={1}
             ellipsizeMode='head'
           >
-            {address}
+            {/* {address} */}
+            {'address'}
           </TextPrimary>
         </View>
         <Button

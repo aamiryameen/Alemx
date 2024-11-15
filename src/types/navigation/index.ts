@@ -25,6 +25,7 @@ export type AuthStackParamList = {
     reset_token: string;
   };
   TermsAndConditions: undefined;
+  PrivacyPolicy: undefined;
 };
 
 export type HomeStackParamList = {
@@ -45,6 +46,11 @@ export type ReelsStackParamList = {
 
 export type ChatsStackParamList = {
   Chats: undefined;
+  Messages: {
+    userId: string;
+    chatUser: string;
+    timestamp?: number;
+  };
 };
 
 export type ContactSupportStackParamList = {
@@ -125,7 +131,9 @@ export type RootStackParamList = {
       profile_photo: string;
     };
   };
-  FaceEnrollment: undefined;
+  FaceEnrollment: {
+    navigateTo: 'WatchAndEarn' | 'Home',
+  };
   BottomTabs: NavigatorScreenParams<BottomTabsParamList>;
   WatchAndEarn: undefined;
   AddPost: undefined;
@@ -162,6 +170,9 @@ export type ContactSupportStackScreenProps<T extends keyof ContactSupportStackPa
 
 export type WalletStackScreenProps<T extends keyof WalletStackParamList> =
   NativeStackScreenProps<WalletStackParamList, T>;
+
+export type ChatsStackScreenProps<T extends keyof ChatsStackParamList> =
+  NativeStackScreenProps<ChatsStackParamList, T>;
 
 export type ChangePasswordStackScreenProps<T extends keyof ChangePasswordStackParamList> =
   NativeStackScreenProps<ChangePasswordStackParamList, T>;

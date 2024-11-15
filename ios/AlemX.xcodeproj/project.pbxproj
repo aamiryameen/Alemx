@@ -14,6 +14,7 @@
 		17D2D3BA851F42A4A34F4A9D /* Inter-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C347723E5B2D456BBC95C39E /* Inter-Light.ttf */; };
 		4C9BA0D7B6634D6FA6763E85 /* Inter-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 211E5E0C389E48758C5CA93C /* Inter-SemiBold.ttf */; };
 		580BAF796DAE45969141078B /* Inter-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 54F7D20DBAF7479CA2900574 /* Inter-Medium.ttf */; };
+		5BB19E420229FBA6C3BA6256 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B230C5F001F0B1D5BE805519 /* PrivacyInfo.xcprivacy */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		A0D9E61D2CB14DC59E11DD69 /* Inter-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4BAECFC7D15048B7A477A0C3 /* Inter-Regular.ttf */; };
 		ABB1C6D214E3BFC456CFAF3A /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B7D2B2BF2ACACE0EB69F350 /* ExpoModulesProvider.swift */; };
@@ -57,6 +58,7 @@
 		64A751FC06E145AF9B145DFE /* Inter-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter-Bold.ttf"; path = "../assets/fonts/Inter-Bold.ttf"; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = Alemx/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		89C6BE57DB24E9ADA2F236DE /* Pods-Alemx-AlemxTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Alemx-AlemxTests.release.xcconfig"; path = "Target Support Files/Pods-Alemx-AlemxTests/Pods-Alemx-AlemxTests.release.xcconfig"; sourceTree = "<group>"; };
+		B230C5F001F0B1D5BE805519 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = Alemx/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		B96B5C312C65FD06002BB6CB /* Alemx.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = Alemx.entitlements; path = Alemx/Alemx.entitlements; sourceTree = "<group>"; };
 		B99B345B2BD7E8FF00239B2B /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		C347723E5B2D456BBC95C39E /* Inter-Light.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter-Light.ttf"; path = "../assets/fonts/Inter-Light.ttf"; sourceTree = "<group>"; };
@@ -114,6 +116,7 @@
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB71A68108700A75B9A /* main.m */,
 				DD8DA7B9477C44088C7D7A87 /* BootSplash.storyboard */,
+				B230C5F001F0B1D5BE805519 /* PrivacyInfo.xcprivacy */,
 			);
 			name = Alemx;
 			sourceTree = "<group>";
@@ -315,6 +318,7 @@
 				580BAF796DAE45969141078B /* Inter-Medium.ttf in Resources */,
 				A0D9E61D2CB14DC59E11DD69 /* Inter-Regular.ttf in Resources */,
 				4C9BA0D7B6634D6FA6763E85 /* Inter-SemiBold.ttf in Resources */,
+				5BB19E420229FBA6C3BA6256 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -676,6 +680,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				CC = "";
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_CXX_LANGUAGE_STANDARD = "c++20";
 				CLANG_CXX_LIBRARY = "libc++";
@@ -703,6 +708,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				COPY_PHASE_STRIP = NO;
+				CXX = "";
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = i386;
@@ -733,6 +739,8 @@
 					"${PODS_CONFIGURATION_BUILD_DIR}/React-graphics/React_graphics.framework/Headers/react/renderer/graphics/platform/ios",
 				);
 				IPHONEOS_DEPLOYMENT_TARGET = 13.4;
+				LD = "";
+				LDPLUSPLUS = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					/usr/lib/swift,
 					"$(inherited)",
@@ -766,6 +774,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				CC = "";
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_CXX_LANGUAGE_STANDARD = "c++20";
 				CLANG_CXX_LIBRARY = "libc++";
@@ -793,6 +802,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				COPY_PHASE_STRIP = YES;
+				CXX = "";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = i386;
@@ -816,6 +826,8 @@
 					"${PODS_CONFIGURATION_BUILD_DIR}/React-graphics/React_graphics.framework/Headers/react/renderer/graphics/platform/ios",
 				);
 				IPHONEOS_DEPLOYMENT_TARGET = 13.4;
+				LD = "";
+				LDPLUSPLUS = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					/usr/lib/swift,
 					"$(inherited)",

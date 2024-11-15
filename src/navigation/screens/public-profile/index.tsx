@@ -164,7 +164,7 @@ function PublicProfileScreen({ route, navigation }: PublicProfileStackScreenProp
                 onPress={() => handleNavigatePress('Followings')}
               />
               <ProfileInfoItem
-                title='Score'
+                title='Balance'
                 info={`${publicUser?.total_earned ?? 0} ${ALEMX_REWARD_LABEL}`}
               />
             </View>

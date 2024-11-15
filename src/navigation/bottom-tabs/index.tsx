@@ -17,8 +17,7 @@ import type { BottomTabsParamList } from 'types/navigation';
 import HomeIcon from 'assets/svgs/home.svg';
 // import ChatIcon from 'assets/svgs/chat.svg';
 // import ReelsIcon from 'assets/svgs/reels.svg';
-// import WalletIcon from 'assets/svgs/wallet.svg';
-import SandClockIcon from 'assets/svgs/sand-clock.svg';
+import WalletIcon from 'assets/svgs/wallet.svg';
 
 
 const Tab = createBottomTabNavigator<BottomTabsParamList>();
@@ -72,9 +71,9 @@ function BottomTabs() {
           name='WalletStack'
           component={WalletStack}
           options={({ route }) => ({
-            title: 'Score',
+            title: 'Balance',
             tabBarIcon: ({ focused }) => (
-              <SandClockIcon
+              <WalletIcon
                 fill={focused ? COLORS.lightBlue : COLORS.txtDmPrimary}
               />
             ),

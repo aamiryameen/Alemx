@@ -56,6 +56,7 @@ export type OauthRegisterReqData = OauthLoginReqData & {
   email: string;
   phone: string;
   photo: string;
+  referral_code: string
 };
 
 export type SearchedUserType = {
@@ -69,7 +70,6 @@ export type SearchedUserType = {
 
 export type SearchUsersResponse = BaseApiResponse<{
   users: SearchedUserType[];
-  last_key: string;
 }>;
 
 export type UserPublicProfile = User & {

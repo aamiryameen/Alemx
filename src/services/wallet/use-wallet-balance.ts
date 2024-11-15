@@ -1,4 +1,4 @@
-import { useAccount } from 'wagmi';
+// import { useAccount } from 'wagmi';
 import { useQuery } from '@tanstack/react-query';
 
 import client from 'lib/utils/client';
@@ -19,10 +19,10 @@ async function getWallet(asset_symbol: AlemxSymbolType) {
 }
 
 function useWalletBalance({ asset_symbol }: { asset_symbol: AlemxSymbolType }) {
-  const { address } = useAccount();
+  // const { address } = useAccount();
 
   return useQuery({
-    queryKey: [`${QUERY_KEYS.walletBalance}-${address}`],
+    queryKey: [`${QUERY_KEYS.walletBalance}-${'address'}`],
     queryFn: () => getWallet(asset_symbol),
   });
 }
