@@ -18,7 +18,7 @@ function PrivacyPolicyScreen() {
         showsVerticalScrollIndicator={false}
       >
         <TextPrimary className='text-txt-lm-tertiary'>
-          Effective Date: October 26, 2024
+          Effective Date: October 31, 2024
           {'\n'} {'\n'} 
           1. Introduction
           Welcome to Alemx! We highly value your privacy and are committed to protecting your personal data. This Privacy Policy explains what data we collect, how we use, disclose, and safeguard it. By using our service, you agree to the terms outlined in this policy. If you do not agree with these terms, please discontinue using our platform.
@@ -73,9 +73,21 @@ function PrivacyPolicyScreen() {
           {'\n'} {'\n'}
           We may use your information to comply with legal obligations, resolve disputes, and enforce our terms and policies. This includes using your data to respond to legal requests, prevent fraud, and ensure lawful use of our platform. We strive to act with transparency and integrity, and your data helps us maintain these standards.
           {'\n'} {'\n'}
-          3.5 Consent to Viewing Posts in Watch and Earn
+          3.5 Consent to Participate in "Watch and Learn"
           {'\n'} {'\n'}
-          By agreeing to the Terms and Conditions, you consent to using the Watch and Earn feature and agree to view posts related to Alemx in exchange for earning in-app points (Alemx Seconds). These points can be used for various features within the Alemx platform. Your participation helps us deliver content tailored to your interests while rewarding you for your engagement, as outlined in our Terms and Conditions.
+          By participating in the "Watch and Learn" feature, you consent to the collection and processing of your personal information as outlined in this Privacy Policy. The data collected during your engagement with this educational module may include:
+          {'\n'} {'\n'}
+          • Usage Data: Information about how you interact with the content, including time spent on each module, quiz responses, and overall engagement metrics. This data helps us assess the effectiveness of our educational materials and improve user experience.
+          • Profile Data: Any information you provide while setting up your account or during interactions within the module, which may include your interests and preferences related to financial literacy.
+          We use this information to enhance the educational offerings of the "Watch and Learn" feature, ensuring that it meets your needs and interests. If you have any concerns about "Watch and Learn" educational program, please let us know. You can provide feedback directly through the app or by contacting our customer support team at support@alemx.com. Your input is valuable to us, and we take it seriously as we strive to improve our offerings. Additionally, if you wish to opt out of the "Watch and Learn" feature altogether, simply stop using the feature, and your participation will be discontinued. If you have any questions or need assistance, feel free to reach out to us.
+          {'\n'} {'\n'}
+          3.6 Referral Program
+          {'\n'} {'\n'}
+          When you participate in our referral program, we collect and use your information to facilitate the process of referring friends and acknowledging you for successful referrals. The data collected may include:
+          {'\n'} {'\n'}
+          • Referrer Information: This includes your name and email address, which we use to identify you as the referrer and to communicate any rewards or updates related to the referral program.
+          • Referred Friend Information: If you refer someone, we may collect their email address to send them an invitation. However, we ensure that we do not store any personal information about your referred friends unless they have opted in to participate in our services.
+          We are committed to protecting the privacy of referred friends and will not send marketing communications to them without their explicit consent. The information collected through the referral program will be used solely for the purposes of tracking referrals, providing incentives, and improving our services. By participating in the referral program, you consent to the collection and use of this information as described in this Privacy Policy. You have the right to withdraw your consent at any time by opting out of the referral program. For that purpose, please send an email request to our customer support team: support@alemx.com. Please include your name and email address associated with your account and specify that you wish to withdraw from the referral program.
           {'\n'} {'\n'}
           4. How We Share Your Information
           {'\n'} {'\n'}
@@ -110,7 +122,10 @@ function PrivacyPolicyScreen() {
           5.3 Restriction of Processing
           You have the right to request that we restrict the processing of your personal information under certain conditions. This means that you can limit the ways in which we use your data, even if we are not required to delete it. This right can be exercised if you believe the data we hold is inaccurate, if our processing is unlawful, or if we no longer need the data for the purposes for which it was collected. You can contact our support team at support@alemx.com.
           {'\n'} {'\n'}
-          5.4 Objection to Processing
+          5.4 Data Retention
+          We will retain your personal data collected through the "Watch and Learn" feature and the Referral Program only for as long as necessary to fulfil the purposes outlined in this Privacy Policy. Once the data is no longer needed, we will securely delete or anonymize it.
+          {'\n'} {'\n'}
+          5.5 Objection to Processing
           You have the right to object to our processing of your personal information where we are relying on a legitimate interest as the legal basis. If you raise an objection, we will cease processing your data for the specified purposes unless we can demonstrate compelling legitimate grounds for the processing that override your interests, rights, and freedoms. You can contact our support team at support@alemx.com.
           {'\n'} {'\n'}
           6. Security of Your Information
@@ -184,6 +199,7 @@ function PrivacyPolicyScreen() {
           - Legal Address: AlemX Limited, Intershore Chambers, Road Town, Tortola, British Virgin Islands, VG1110
           {'\n'} {'\n'}
           2
+          {'\n'} {'\n'}
           USA office: 16192 Coastal Highway, Lewes, Delaware, Country of Sussex, Delaware
           {'\n'} {'\n'}
           EU office: Harju maakond, Tallinn, Kristiine linnaosa, Keemia tn 4, 10616
