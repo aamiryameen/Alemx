@@ -11,10 +11,12 @@ import { StatusBar } from 'react-native';
 //   defaultWagmiConfig,
 // } from '@web3modal/wagmi-react-native';
 // import { bsc, bscTestnet } from 'viem/chains';
+import branch from 'react-native-branch';
 import BootSplash from 'react-native-bootsplash';
 import DeviceInfo from 'react-native-device-info';
 import { useMMKVString } from 'react-native-mmkv';
 import { enableFreeze } from 'react-native-screens';
+import NetInfo from '@react-native-community/netinfo';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { NavigationContainer } from '@react-navigation/native';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
@@ -31,16 +33,24 @@ import { COLORS } from 'lib/colors';
 //   TRUSTWALLET_ID,
 //   WEB3_METADATA,
 // } from 'lib/constants/wallet-connect';
+import {
+  IS_IOS,
+  IS_ANDROID,
+} from 'lib/constants/platform';
+import {
+  getAccessToken,
+  clearUserCredentials,
+} from 'lib/utils/user';
 import useToggle from 'hooks/useToggle';
+import Offline from 'components/offline';
 import { APP_LINKING } from 'lib/linking';
 import { getProfile } from 'services/user';
 import ToastContainer from 'components/toast';
-import { IS_IOS } from 'lib/constants/platform';
 import RootContainer from 'navigation/container';
 import { NAVIGATION_THEME } from 'lib/nav-theme';
 import { StorageConfig } from 'lib/config/storage';
 import { queryClient } from 'lib/utils/query-client';
-import { clearUserCredentials, getAccessToken } from 'lib/utils/user';
+import { navigationRef } from 'lib/utils/navigation';
 
 
 enableFreeze();
@@ -71,6 +81,7 @@ enableFreeze();
 function App() {
   const setUser = useUser(state => state.setUser);
   const [initializing, setInitializing] = useState(true);
+  const [hasNetConnection, setHasNetConnection] = useState(true);
   const [navigationReady, toggleNavigationReady] = useToggle(false);
   const [_, setInstallReferrer] = useMMKVString(StorageConfig.installReferrer);
 
@@ -121,11 +132,42 @@ function App() {
     fetchInstallReferrer();
   }, []);
 
+  useEffect(() => {
+    if (IS_ANDROID) return;
+
+    const unsubscribe = branch.subscribe(async ({ error, params,  }) => {
+      if (error) {
+        console.log('Error from Branch: ' + error);
+
+        return;
+      }
+    
+      const referralCode = params?.['referral_code'] as string;
+
+      if (referralCode) {
+        setInstallReferrer(referralCode);
+
+        console.log('Referral code retrieved:', referralCode);
+      }
+    });
+
+    return () => unsubscribe?.();
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener(state => { 
+      setHasNetConnection(!!state.isConnected);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <GestureHandlerRootView className='flex-1'>
         <SafeAreaProvider>
           <NavigationContainer
+            ref={navigationRef}
             linking={APP_LINKING}
             theme={NAVIGATION_THEME}
             onReady={toggleNavigationReady}
@@ -137,7 +179,8 @@ function App() {
               />
               {!initializing && (
                 <>
-                  <RootContainer />
+                  {hasNetConnection && <RootContainer />}
+                  {!hasNetConnection && <Offline setHasNetConnection={setHasNetConnection} />}
                   <ToastContainer />
                 </>
                 // <WagmiConfig config={wagmiConfig}>
