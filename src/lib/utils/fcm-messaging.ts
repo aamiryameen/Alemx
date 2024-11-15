@@ -34,7 +34,7 @@ export async function requestNotificationPermission() {
 
 export async function getFCMToken() {
   const fcmToken = await messaging().getToken();
-  
+
   return fcmToken;
 }
 
