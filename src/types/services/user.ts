@@ -56,6 +56,7 @@ export type OauthRegisterReqData = OauthLoginReqData & {
   email: string;
   phone: string;
   photo: string;
+  referral_code: string
 };
 
 export type SearchedUserType = {

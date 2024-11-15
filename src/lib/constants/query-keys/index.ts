@@ -13,4 +13,6 @@ export const QUERY_KEYS = {
   adverts: 'adverts',
   getQR: 'get-qr',
   stickerPacks: 'sticker-packs',
+  todayQuestions: 'today-questions',
+  wlAvailability: 'w-learn-availability',
 } as const;

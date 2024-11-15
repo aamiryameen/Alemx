@@ -73,8 +73,9 @@ function HomeQR() {
               color={COLORS.red}
             />
           </View>
-          <TextPrimary className='text-center self-center text-[14px] leading-[22px] font-int-regular max-w-[300px]'>
-            Share this QR code with your friends and get paid from all of their transactions made on Alemx
+          <TextPrimary className='text-center self-center text-[14px] leading-[22px] mb-5 font-int-regular max-w-[300px]'>
+            {/* Share this QR code with your friends and get paid from all of their transactions made on Alemx */}
+            Share this QR code with your friends
           </TextPrimary>
           <TouchableOpacity
             onPress={handleCopy}

@@ -34,7 +34,7 @@ function GalleryScreen({ route, navigation }: MyProfileStackScreenProps<'ImageGa
         onPress={handleClosePress}
         className='absolute top-14 right-5 w-10 h-10 bg-secondary-bg rounded-full'
       >
-        <CloseIcon fill='red' />
+        <CloseIcon />
       </IconButton>
     </View>
   );
