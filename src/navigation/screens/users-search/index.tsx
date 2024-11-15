@@ -15,6 +15,7 @@ import LoadingIndicator from 'components/loading-indicator';
 import useSearchUsers from 'services/user/use-search-users';
 import SearchedUser from 'navigation/screens/users-search/user';
 import useSavedSearchResults from 'services/user/use-saved-search';
+import { SAVED_SEARCH_USERS_LIMIT } from 'lib/constants/pagination';
 import type { SearchedUserType } from 'types/services/user';
 
 
@@ -36,9 +37,9 @@ function UsersSearchScreen() {
     if (!!searchValue) {
       return searchedUsersData?.pages?.map(i => i.data.users).flat();
     } else {
-      return savedUsersData?.data.users;
+      return savedUsersData?.data.users.slice(0, SAVED_SEARCH_USERS_LIMIT);
     }
-  }, [searchedUsersData, savedUsersData, searchValue]);
+  }, [searchedUsersData, savedUsersData, searchValue, SAVED_SEARCH_USERS_LIMIT]);
 
   const renderUser = useCallback(({ item }: { item: SearchedUserType }) => (
     <SearchedUser user={item} />
@@ -58,27 +59,28 @@ function UsersSearchScreen() {
         bounces={false}
         showsVerticalScrollIndicator={false}
       >
-      <View className='mx-3'>
+      <View className='mx-3 mb-5'>
         <SearchBar
           value={searchText}
           handleValueChange={handleSearchValueChange}
         />
       </View>
-        <View className='mt-5'>
-          <View className='flex-1 min-w-[2px] min-h-[2px] mx-5'>
-            <FlashList
-              data={users}
-              renderItem={renderUser}
-              estimatedItemSize={69}
-              extraData={searchValue}
-              bounces={false}
-              showsVerticalScrollIndicator={false}
-              ItemSeparatorComponent={() => <View className='w-full h-[1px] bg-[#2B2E43]' />}
-              ListFooterComponent={() => isLoading ? <LoadingIndicator /> : undefined}
-              ListEmptyComponent={() => (isLoading || !searchValue) ? undefined : <ListEmpty text='No users found' />}
-            />
-          </View>
-        </View>
+      <View className='flex-1 min-w-[2px] min-h-[2px] mx-5'>
+        {isLoading && <LoadingIndicator />}
+        {users && (
+          <FlashList
+            data={users}
+            renderItem={renderUser}
+            estimatedItemSize={69}
+            extraData={searchValue}
+            bounces={false}
+            showsVerticalScrollIndicator={false}
+            ItemSeparatorComponent={() => <View className='w-full h-[1px] bg-[#2B2E43]' />}
+            ListFooterComponent={() => isLoading ? <LoadingIndicator /> : undefined}
+            ListEmptyComponent={() => !!searchValue ? <ListEmpty text='No users found' /> : undefined}
+          />
+        )}
+      </View>
       </ScrollView>
     </SafeAreaView>
   );
