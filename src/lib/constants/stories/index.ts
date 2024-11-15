@@ -10,16 +10,16 @@ export const STORIES: Story[] = [
   {
     id: 0,
     count: 1,
-    source: require('assets/images/story-4.webp'),
+    source: require('assets/images/story-9.png'),
   },
   {
     id: 1,
     count: 1,
-    source: require('assets/images/story-5.webp'),
+    source: require('assets/images/story-8.png'),
   },
   {
     id: 2,
     count: 1,
-    source: require('assets/images/story-6.webp'),
+    source: require('assets/images/story-7.png'),
   },
 ];

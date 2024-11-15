@@ -6,6 +6,7 @@ import SignUpScreen from 'navigation/screens/sign-up';
 import WelcomeScreen from 'navigation/screens/welcome';
 import OTPRegisterScreen from 'navigation/screens/otp-register';
 import ResetPasswordScreen from 'navigation/screens/reset-password';
+import PrivacyPolicyScreen from 'navigation/screens/privacy-policy';
 import OTPResetPasswordScreen from 'navigation/screens/otp-reset-password';
 import CheckResetPasswordScreen from 'navigation/screens/check-reset-password';
 import TermsAndConditionsScreen from 'navigation/screens/terms-and-conditions';
@@ -53,6 +54,10 @@ function AuthStack() {
       <Stack.Screen
         name='TermsAndConditions'
         component={TermsAndConditionsScreen}
+      />
+      <Stack.Screen
+        name='PrivacyPolicy'
+        component={PrivacyPolicyScreen}
       />
     </Stack.Navigator>
   );

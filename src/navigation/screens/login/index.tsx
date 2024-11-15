@@ -1,6 +1,7 @@
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { useForm } from 'react-hook-form';
+// import { useMMKVBoolean } from 'react-native-mmkv';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CompositeScreenProps } from '@react-navigation/native';
@@ -15,6 +16,7 @@ import AuthFooter from 'components/auth-footer';
 import Title from 'components/typography/title';
 import { showErrorToast } from 'lib/utils/toast';
 import TextInput from 'components/form/text-input';
+// import { StorageConfig } from 'lib/config/storage';
 import { loginSchema } from 'lib/validations/login';
 import LoadingModal from 'components/modals/loading';
 import { clearUserCredentials } from 'lib/utils/user';
@@ -42,6 +44,7 @@ function LoginScreen({ navigation }: ScreenProps) {
   const setUser = useUser(state => state.setUser);
   const [secureText, toggleSecureText] = useToggle(true);
   const [isSubmitting, toggleIsSubmitting] = useToggle(false);
+  // const [faceEnrolled] = useMMKVBoolean(StorageConfig.faceEnrolled);
 
   const {
     control,
@@ -76,6 +79,47 @@ function LoginScreen({ navigation }: ScreenProps) {
             screen: 'Home',
           },
         });
+
+        // if (faceEnrolled) {
+        //   navigation.dispatch(
+        //     CommonActions.reset({
+        //       index: 1,
+        //       routes: [
+        //         {
+        //           name: 'BottomTabs',
+        //           state: {
+        //             index: 0,
+        //             routes: [
+        //               {
+        //                 name: 'HomeStack',
+        //                 state: {
+        //                   index: 0,
+        //                   routes: [
+        //                     { name: 'Home' },
+        //                   ],
+        //                 },
+        //               },
+        //             ],
+        //           },
+        //         },
+        //       ],
+        //     })
+        //   );
+        // } else {
+        //   navigation.dispatch(
+        //     CommonActions.reset({
+        //       index: 0,
+        //       routes: [
+        //         {
+        //           name: 'FaceEnrollment',
+        //           params: {
+        //             navigateTo: 'Home',
+        //           },
+        //         },
+        //       ],
+        //     })
+        //   );
+        // }
       }
     } catch (error) {
       toggleIsSubmitting();

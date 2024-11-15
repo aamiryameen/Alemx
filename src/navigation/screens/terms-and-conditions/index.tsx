@@ -18,141 +18,172 @@ function TermsAndConditionsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <TextPrimary className='text-txt-lm-tertiary'>
-            Privacy Policy
-            {'\n'} {'\n'}
-            Effective Date: July 16, 2024
-            {'\n'} {'\n'}
-            1. Introduction
-            Welcome to Alemx! We highly value your privacy and are committed to protecting your personal data. This Privacy Policy explains what data we collect, how we use, disclose, and safeguard it. By using our service, you agree to the terms outlined in this policy. If you do not agree with these terms, please discontinue using our platform.
-            {'\n'} {'\n'}
-            2. Information We Collect
-            2.1 Personal Information
-            When you register on our platform or use our services, we may collect the following personal data:
-            {'\n'} {'\n'}
-            Name: Your first and last name are collected to personalize your experience and verify your identity.
-            Email address: We use your email address to send you important notifications, updates, and information related to your account and our services.
-            Date of birth: Collecting your date of birth helps us ensure compliance with legal age requirements and personalize your experience.
-            Payment information: We collect payment details to process transactions securely.
-            Social media profile information: If you link your social media profiles, we may collect certain information to enhance your user experience and facilitate interactions on the platform.
-            2.2 Usage Data
-            We collect information about your interactions with our platform, including:
-            {'\n'} {'\n'}
-            IP address: Used to determine your geographic location and help detect and prevent fraud.
-            Browser type: Knowing your browser type helps us optimize the platform’s performance across different browsers.
-            Device information: We collect data about your device to improve compatibility and provide better service.
-            Pages visited: Tracking the pages you visit helps us understand your preferences and improve the content and layout of our site.
-            Time spent on pages: This data helps us analyze the attractiveness of our content and identify areas for improvement.
-            Click data: Understanding what you click on helps us optimize navigation and user interface for a better experience.
-            2.3 Cookies and Tracking Technologies
-            We use cookies and similar tracking technologies to monitor activity on our platform and store certain information. You can set your browser to refuse all cookies or to indicate when a cookie is being sent. However, if you do not accept cookies, you may not be able to use some parts of our service effectively.
-            {'\n'} {'\n'}
-            3. How We Use Your Information
-            3.1 To Provide and Maintain Our Service
-            We use your information to provide our services, including processing payments, providing customer support, and ensuring the security of our platform. This includes using your data for user authentication, transaction processing, and maintaining your account settings. By doing so, we ensure the reliability of our services and the security of your interactions with Alemx.
-            {'\n'} {'\n'}
-            3.2 To Improve Our Services
-            Your usage data helps us understand how you use Alemx, enabling us to enhance the user experience, fix issues, and develop new features. For example, by analyzing which features are most popular or where users encounter difficulties, we can prioritize updates and new developments that will be most beneficial to our users. Continuous improvement is key to providing a platform that meets the evolving needs of our community.
-            {'\n'} {'\n'}
-            3.3 To Communicate with You
-            We may use your personal information to send you updates, newsletters, and promotional materials. These communications can include information about new features, changes to our services, special offers, and other relevant news. You have the option to opt out of receiving these communications at any time by following the unsubscribe instructions included in these emails or by contacting our support team.
-            {'\n'} {'\n'}
-            3.4 To Comply with Legal Obligations
-            We may use your information to comply with legal obligations, resolve disputes, and enforce our terms and policies. This includes using your data to respond to legal requests, prevent fraud, and ensure lawful use of our platform. We strive to act with transparency and integrity, and your data helps us maintain these standards.
-            {'\n'} {'\n'}
-            4. How We Share Your Information
-            4.1 With Your Consent
-            We may share your information with third parties when you have given us explicit consent to do so. This means that we will share your personal data with other companies, organizations, or individuals only when you have actively agreed to it. You can withdraw your consent at any time, and we will always respect your preferences regarding the sharing of your information.
-            {'\n'} {'\n'}
-            4.2 Service Providers
-            We may share your information with third-party service providers who perform services on our behalf, such as payment processing, data analysis, and marketing services. These service providers are contractually obligated to protect your information and use it only for the purposes for which it was shared. We carefully select these partners to ensure that they adhere to the same high standards of data protection that we do.
-            {'\n'} {'\n'}
-            4.3 Business Transfers
-            In the event of a merger, acquisition, or sale of assets, your information may be transferred. We will notify you before your information is transferred and becomes subject to a different privacy policy. Business transfers can help us grow and improve our services, but we are committed to ensuring the protection of your privacy throughout these processes.
-            {'\n'} {'\n'}
-            4.4 Legal Requirements
-            We may disclose your information if required to do so by law or in response to valid requests by public authorities. This includes complying with court orders, subpoenas, or other legal processes. We are committed to protecting your rights and will only share information to the extent necessary to comply with our legal obligations.
-            {'\n'} {'\n'}
-            5. Your Data Protection Rights
-            5.1 Access and Update
-            You have the right to access and update your personal information at any time through your account settings. This means you can view the data we hold about you and correct any inaccuracies. Maintaining accurate and up-to-date information helps us provide you with the best possible service.
-            {'\n'} {'\n'}
-            5.2 Data Portability
-            You have the right to request a copy of your personal information that we hold about you in a structured, machine-readable format. This allows you to move, copy, or transfer your data to another service. We will provide this information to you in a timely manner and in a format that is easy to understand.
-            {'\n'} {'\n'}
-            5.3 Deletion
-            You have the right to request the deletion of your personal information, subject to certain exceptions. For example, we may need to retain certain data to comply with legal obligations or for legitimate business purposes. We will always inform you of the reasons if we cannot fully comply with your deletion request.
-            {'\n'} {'\n'}
-            5.4 Restriction of Processing
-            You have the right to request the restriction of processing of your personal information under certain conditions. This means you can limit the ways we use your data even if we are not required to delete it. This right can be exercised if you believe the information we hold is inaccurate, our processing is unlawful, or we no longer need the data for the purposes for which it was collected.
-            {'\n'} {'\n'}
-            5.5 Objection to Processing
-            You have the right to object to the processing of your personal information if we rely on legitimate interests as the legal basis. If you raise an objection, we will stop processing your data for the specified purposes unless we can demonstrate compelling legitimate grounds for the processing that override your interests, rights, and freedoms.
-            {'\n'} {'\n'}
-            6. Security of Your Information
-            We implement administrative, technical, and physical security measures to protect your personal information. These measures include:
-            {'\n'} {'\n'}
-            Encryption: We use advanced encryption methods to protect your data both in transit and at rest. This includes the use of SSL/TLS for secure data transmission over the internet.
-            Access Controls: We employ strict access controls to ensure that only authorized personnel have access to your personal data. This includes role-based access and regular audits of access logs.
-            Secure Storage: Your data is stored in secure data centers with robust physical security measures such as biometric access controls, surveillance, and 24/7 security personnel.
-            Incident Response Plans: We have comprehensive incident response plans in place to address any data breaches or security incidents. This includes rapid detection, containment, and remediation protocols, as well as communication strategies to inform affected individuals and regulatory bodies as required.
-            While we have taken steps to safeguard the information you provide, please be aware that no security system is perfect or impenetrable. We continuously monitor our systems for potential vulnerabilities and attacks to ensure the safety of your data.
-            {'\n'} {'\n'}
-            7. Children's Privacy
-            Alemx does not knowingly collect or solicit personal information from children under the age of 13. If we become aware that we have collected personal information from a child under 13 without parental consent, we will take steps to delete that information as soon as possible. If you believe that we might have any information from or about a child under 13, please contact us at privacy@alemx.com.
-            {'\n'} {'\n'}
-            8. Changes to This Privacy Policy
-            We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page and updating the "Effective Date" at the top. Any changes will be effective when they are posted on this page. You are advised to review this Privacy Policy periodically for any changes to ensure that you are aware of how we are protecting your information.
-            {'\n'} {'\n'}
-            9. Cookie Policy
-            9.1 What Are Cookies?
-            Cookies are small text files that are stored on your device when you visit a website. They help the website remember your preferences and actions over a period of time, so you don’t have to re-enter them whenever you come back to the site or browse from one page to another.
-            {'\n'} {'\n'}
-            9.2 Types of Cookies We Use
-            Essential Cookies: These cookies are necessary for the website to function properly. They allow you to navigate the site and use its features, such as accessing secure areas.
-            Performance Cookies: These cookies collect information about how visitors use a website, such as which pages are visited most often and if they receive error messages. This helps us improve the performance of our website.
-            Functionality Cookies: These cookies allow the website to remember choices you make (such as your username, language, or region) and provide enhanced, more personalized features.
-            Targeting/Advertising Cookies: These cookies are used to deliver advertisements more relevant to you and your interests. They also help limit the number of times you see an ad and measure the effectiveness of advertising campaigns.
-            9.3 How We Use Cookies
-            We use cookies for the following purposes:
-            {'\n'} {'\n'}
-            To provide and personalize our service: Cookies help us remember your settings and preferences, so you don't have to re-enter them each time you visit.
-            To analyze the usage of our platform and improve its operation: By tracking how users interact with our site, we can identify areas for improvement and optimize the user experience.
-            To deliver advertisements that may interest you: Cookies allow us to show you relevant ads based on your browsing behavior.
-            To remember your preferences and settings: Cookies store information about your preferences, such as language settings, to enhance your experience.
-            9.4 Managing Cookies
-            You can manage cookies through your browser settings. You can delete existing cookies and configure your browser to refuse new cookies. However, if you refuse cookies, some features of our service may not be available. Most browsers provide instructions on how to configure your cookie settings in the "Help" section.
-            {'\n'} {'\n'}
-            You have the right to choose whether or not to accept cookies. Most web browsers automatically accept cookies, but you can usually modify your browser settings to decline cookies if you prefer. Here’s how you can manage your cookie preferences:
-            {'\n'} {'\n'}
-            Google Chrome
-            Mozilla Firefox
-            Safari
-            Microsoft Edge
-            Opt-Out Tools: Several tools and services are available online to help you manage your cookie preferences, such as:
-            {'\n'} {'\n'}
-            Network Advertising Initiative
-            Digital Advertising Alliance
-            Please note that if you choose to disable cookies, some features of our website may not function correctly or may be less efficient.
-            {'\n'} {'\n'}
-            10. Policy on Third-Party Services
-            10.1 Integration with Third-Party Services
-            We may integrate third-party services on our platform, such as payment systems, analytics tools, and social networks. These third-party services may collect information about you according to their own privacy policies. We choose our partners carefully to ensure they uphold the same standards of data protection that we do.
-            {'\n'} {'\n'}
-            10.2 Responsibility for Third-Party Services
-            We are not responsible for the privacy practices or content of third-party services. We recommend you review the privacy policies of these services before using them. While we strive to work with reputable providers, we cannot control their privacy practices.
-            {'\n'} {'\n'}
-            11. International Data Transfers
-            11.1 Data Transfers Abroad
-            Your personal data may be transferred to and processed in other countries where data protection laws may differ from those in your country. In such cases, we take measures to ensure your data is protected in accordance with this Privacy Policy. These measures include using standard contractual clauses approved by the European Commission and other legal mechanisms.
-            {'\n'} {'\n'}
-            11.2 Data Protection in International Transfers
-            We use standard contractual clauses approved by the European Commission and other legal mechanisms to ensure the protection of your data during international transfers. These measures help ensure that your personal data is treated securely and in accordance with applicable laws, regardless of where it is processed.
-            {'\n'} {'\n'}
-            12. Contact Us
-            If you have any questions about this Privacy Policy, please contact us at:
-            {'\n'} {'\n'}
-            Email: privacy@alemx.com
-            Legal Address: Alemx Limited, Intershore Chambers, Road Town, Tortola, British Virgin Islands, VG1110
+          Effective Date: November 10, 2024
+          {'\n'} {'\n'}
+          1. Introduction
+          Welcome to Alemx!
+          {'\n'} {'\n'}
+          Alemx - the social media platform. By using our services, you agree to these Terms and Conditions ("Terms"). Please read them carefully.
+          {'\n'} {'\n'}
+          2. Acceptance of Terms
+          By accessing or using the Alemx platform, you agree to be bound by these Terms, including any future modifications. If you do not agree to these Terms, please do not use our services.
+          {'\n'} {'\n'}
+          3. Eligibility
+          You must be at least 18 years old to use Alemx. By using Alemx, you represent and warrant that you meet this requirement.
+          {'\n'} {'\n'}
+          4. User Accounts
+          To use Alemx, you must create an account by providing accurate and complete information. You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account. Notify us immediately if you suspect unauthorized access to your account.
+          {'\n'} {'\n'}
+          5. Privacy
+          Your privacy is important to us. Please review our Privacy Policy to understand how we collect, use, and share information about you.
+          {'\n'} {'\n'}
+          6. Access and Use of the Platform
+          Alemx grants you a limited, non-exclusive, non-transferable, and revocable license to access and use the platform for personal, non-commercial purposes. You agree not to use the platform for any unlawful or prohibited activities.
+          {'\n'} {'\n'}
+          7. Content Ownership
+          You retain ownership of the content you post on Alemx. By posting content, you grant Alemx a worldwide, non-exclusive, royalty-free, transferable license to use, reproduce, distribute, and display your content in connection with the platform.
+          {'\n'} {'\n'}
+          You are solely responsible for the content you share, including text, images, videos, and other media. By using the Services, you agree not to share content that violates these Terms or any applicable laws.
+          {'\n'} {'\n'}
+          8. Messaging Features and Usage
+          The App may include various features, including direct messaging, group chats, and multimedia sharing. By using these features, you agree to:
+          {'\n'} {'\n'}
+          • Respect the privacy of other users.
+          • Avoid spamming or harassing others.
+          • Obtain permission before sharing other users’ content or personal information.
+          9. In-App Points and Usage Restrictions
+          9.1 Alem Seconds: In-App Points
+          Alem Seconds is an in-app points system within the Alemx platform that incentives users for completing educational module "Watch and Learn" for financial literacy. Additionally, users can accrue Alem Seconds through our Referral Program by inviting friends to join the platform, thereby fostering a collaborative learning community. By spurring users with Alem Seconds for their referrals, Alemx platform cultivates a community of “brand advocates” who are motivated to share their knowledge and experiences with others. This organic promotion enhances brand loyalty and encourages continuous engagement within the platform.
+          {'\n'} {'\n'}
+          • Usage of Alem Seconds: Alem Seconds can only be utilized within the Alemx platform. Users may redeem these points exclusively to unlock or acquire unique stickers available in the Messenger feature of the Alemx platform.
+          • Non-Transferability: Alem Seconds are non-transferable and cannot be exchanged for cash or any other form of currency outside the Alemx platform.
+          • Visibility of Accrued Alem Seconds: accrued Alem Seconds will be credited to user’s balance and will be visible on the Balance screen report of the Alemx platform.
+          • Modification of Points System: The company reserves the right to modify, suspend, or terminate the Alem Seconds program at any time, with or without notice. Any changes will be communicated to users through the app or via email.
+          9.2 Referral Program Features and Usage
+          The Alemx platform offers a Referral Program designed to encourage users to invite friends and family to join the community. By participating in this program, users can accrue in-app rewards known as Alem Seconds, which can be used within the platform.
+          {'\n'} {'\n'}
+          9.2.1 Eligibility
+          • To participate in the Referral Program, users must have an active Alemx account.
+          • Referrals must be new users who have not previously registered on the Alemx platform.
+          9.2.2 Referral Link Sharing
+          • Users are encouraged to share their unique referral links through social media, email, or other communication channels.
+          • Users must not engage in spammy or aggressive marketing tactics when sharing their referral links. Any misuse may result in suspension or termination of the user’s account.
+          9.2.3 Modifications and Termination
+          • Alemx reserves the right to modify or discontinue the Referral Program at any time without prior notice.
+          • Any changes to the Referral Program will be communicated to users via the platform or email.
+          • Users have the right to opt out of the referral program at any time. To do this, an email needs to be sent with request to our customer support team at support@alemx.com. User needs to include the name, and the email address associated with his/her account, and clearly indicate that wishes to withdraw from the referral program.
+          {'\n'} {'\n'}
+          9.2.4 Compliance with Terms
+          • By participating in the Referral Program, users agree to comply with these Terms and Conditions.
+          • Failure to adhere to these terms may result in forfeiture of earned Alem Seconds and possible account suspension.
+          9.3 “Watch and Learn” Feature
+          The Educational “Watch and Learn” Feature within the Alemx platform allows users to accrue in-app rewards(incentives), known as Alem Seconds, by completing designated educational modules for Financial Literacy. Alem Seconds serve as non-transferable in-app points that can only be used within the Alemx platform.
+          {'\n'} {'\n'}
+          By engaging with eligible educational content in the “Watch and Learn” section, users accumulate Alem Seconds as recognition for their commitment to enhancing their financial literacy and knowledge. This process is governed by Alemx’s Proof-of-Attention (PoA) mechanism, which acknowledges users' efforts in learning and personal development on everyday base. Alem Seconds can be spent on unlocking or acquiring exclusive stickers available in the Messenger feature within the platform (in the future, the range of opportunities will expand). Alem Seconds will be granted only after you successfully complete the required interactions (e.g., to answer correctly in the shortest).
+          {'\n'} {'\n'}
+          9.3.1 Participation Requirements
+          • Users must have an active Alemx account to access the "Watch and Learn" feature.
+          • Participation in the educational modules is voluntary but encouraged to maximize learning opportunities.
+          9.3.2 Reward Structure
+          Users will receive Alem Seconds for completing specific tasks within the "Watch and Learn" feature, including:
+          {'\n'} {'\n'}
+          o Watching educational Questions with 4 possible answers among which there is one correct answer
+          o Successfully answering quiz question related to the content
+          9.3.3 Modifications
+          • Alemx reserves the right to modify or discontinue the "Watch and Learn" feature (the Educational Incentives program) and its incentive structure at any time without prior notice.
+          • Any changes will be communicated to users via the platform or email.
+          {'\n'} {'\n'}
+          9.3.4 Compliance
+          • By participating in the "Watch and Learn" feature, users agree to comply with these Terms and Conditions as well as any additional guidelines provided by Alemx. By agreeing to these Terms and Conditions, you acknowledge and consent to the use of the Educational Incentives feature, including the accruing of Alem Seconds in accordance with the rules and limitations specified by Alemx.
+          • If users have any concerns about "Watch and Learn" feature, users can contact and provide feedback directly through the app or by contacting Alemx customer support team at support@alemx.com.
+          {'\n'} {'\n'}
+          Please Note: Alem Seconds hold no cash value, are non-exchangeable for fiat or other currencies, and may not be withdrawn or used outside the Alemx platform.
+          {'\n'} {'\n'}
+          10. Proof-of-Attention (PoA) Protocol
+          {'\n'} {'\n'}
+          The Proof-of-Attention (PoA) protocol is a unique mechanism within the Alemx platform that recognizes and rewards users for their knowledge development, logical thinking, building self-confidence. It encourages players to expand and organize their knowledge about the finance world. It allows participants to apply their knowledge across various subjects, enhancing their intellectual abilities. Players encounter questions that require logical analysis and critical thinking. This helps develop problem-solving skills and decision-making abilities.
+          {'\n'} {'\n'}
+          By participating in the Alemx platform, you agree to be bound by the rules and mechanics of the PoA protocol.
+          {'\n'} {'\n'}
+          10.1 How PoA Works
+          Through PoA, users are spurred with the platform’s in-app points (Alem Seconds) for participating in the educational module "Watch and Learn", which focuses on financial literacy. Each interaction—whether it involves engaging with educational content or answering quiz questions—accrues Alem Seconds based on the correctness of their answers and the level of their engagement. This system allows users to receive rewards simply by dedicating their time and attention to acquiring and enhancing their financial knowledge. Furthermore, users can accumulate Alem Seconds through the referral program by inviting friends to join the platform, which helps cultivate a collaborative learning community. These points are intended to boost user engagement and motivate learning.
+          {'\n'} {'\n'}
+          10.2 Content-Based Incentive Reward Mechanism:
+          By using the Alemx platform, users can accrue Alem Seconds under the following conditions:
+          {'\n'} {'\n'}
+          • Registration
+          o Users receive 20 Alem Seconds upon completing their registration.
+          o Users who register via a referral link will receive 40 Alem Seconds.
+          • Referral Program Rewards  
+          o When a new user registers using an existing user's referral link, the referring user will receive 20 Alem Seconds.
+          • Watch and Learn
+          Users enter the educational module "Watch and Learn" where a timer starts at 25 seconds. They need select one answer within this time frame, reinforcing their understanding of financial concepts.
+          o If correct, they receive 25 Alem Seconds along with a notification stating: "This is the correct answer! You get 25 Alem Seconds," which reinforces their learning. Afterward, they can return to the main screen.
+          o If incorrect, a notification appears: "Wrong answer! You have 20 seconds." Users are encouraged to reflect on their choice and have 20 seconds to answer correctly for 20 Alem Seconds, receiving a confirmation message that reinforces their learning.
+          o If still incorrect, another notification states, "Wrong answer! You have 15 seconds." Users can receive 15 Alem Seconds if they answer correctly within this time, promoting persistence in their learning journey.
+          o After three incorrect attempts, users see the message "Wrong answer! Try again tomorrow," encouraging them to revisit the material and improve their understanding before trying again.
+          o If no action is taken within one minute, the message "Your time is up! Try again tomorrow" is displayed, prompting users to engage actively with the content during their next visit.  
+          {'\n'} {'\n'}
+          These incentive awards are subject to Alemx’s terms and conditions, and Alemx reserves the right to modify or update the earning structure at any time.
+          {'\n'} {'\n'}
+          10.3 Seamless Integration with Alemx platform
+          Rewards accumulated through the PoA can be utilized within the platform for various features, such as "unlocking or acquiring exclusive stickers" (available for 10 Alem Seconds per package). The range of customization options is expected to expand in the future.
+          {'\n'} {'\n'}
+          10.4 Display of Accrued Alem Seconds
+          Accumulated and spent Alem Seconds will be added to the user’s Balance and will be visible on the Balance Report screen of the Alemx platform. Users can reach this information through the Wallet Icon at the bottom of a mobile phone screen. The Wallet icon provides access to the Balance report feature, enabling users to view their accumulated and spent Alem Seconds, and it is not intended to represent traditional financial concepts.
+          {'\n'} {'\n'}
+          10.5 Misuse of the PoA System
+          Any attempt to manipulate the PoA system (including using bots, automation, or other unauthorized techniques) is strictly prohibited.
+          {'\n'} {'\n'}
+          Alemx reserves the right to suspend or terminate accounts found to be in violation of the PoA rules and may forfeit any accrued Alem Seconds. 
+          {'\n'} {'\n'}
+          9. Data Access and Retention
+          Important Notice: By granting Alemx access to your data, you agree that Alemx retains the right to access and use this data for an indefinite period, even if you terminate your account or cease using the platform. This includes but is not limited to, any content you post, interactions you engage in, and data generated through your use of the platform.
+          {'\n'} {'\n'}
+          You have the right to request the deletion of this data at any time. This right is subject to certain exceptions, including but not limited to:
+          {'\n'} {'\n'}
+          • Legal Obligations: We may need to retain certain data to comply with applicable laws and regulations.
+          • Legitimate Business Purposes: We may also retain data necessary for our legitimate business interests, such as maintaining security and preventing fraud.
+          If we cannot fully comply with your deletion request, we will inform you of the reasons for our inability to do so within a reasonable timeframe. To exercise your right to deletion, please contact us at support@alemx.com with your request. We will respond to your request in accordance with applicable laws.
+          {'\n'} {'\n'}
+          10. Prohibited Activities
+          You agree not to engage in any activities that violate these Terms, including but not limited to:
+          {'\n'} {'\n'}
+          - Posting harmful, offensive, or illegal content.
+          {'\n'} {'\n'}
+          - Engaging in fraudulent or deceptive practices.
+          {'\n'} {'\n'}
+          - Interfering with the operation of the platform.
+          {'\n'} {'\n'}
+          11. Termination
+          Alemx reserves the right to suspend or terminate your account and access to the platform at any time, for any reason, including but not limited to, violation of these Terms.
+          {'\n'} {'\n'}
+          12. Disclaimer of Warranties
+          Alemx provides the platform on an "as-is" and "as-available" basis. We do not warrant that the platform will be uninterrupted, error-free, or free of viruses or other harmful components.
+          {'\n'} {'\n'}
+          13. Limitation of Liability
+          To the maximum extent permitted by law, Alemx shall not be liable for any indirect, incidental, special, consequential, or punitive damages, or any loss of profits or revenues, whether incurred directly or indirectly, or any loss of data, use, goodwill, or other intangible losses resulting from your use of the platform.
+          {'\n'} {'\n'}
+          14. Governing Law
+          These Terms are governed by and construed in accordance with the laws of the jurisdiction in which Alemx operates, without regard to its conflict of law principles.
+          {'\n'} {'\n'}
+          15. Changes to Terms
+          Alemx may update these Terms from time to time. We will notify you of any changes by posting the new Terms on the platform. Your continued use of the platform after such changes constitutes your acceptance of the new Terms.
+          {'\n'} {'\n'}
+          16. Contact Information
+          If you have any questions or concerns about these Terms, please contact us at support@alemx.com.
+          {'\n'} {'\n'}
+          By using Alemx, you acknowledge that you have read, understood, and agree to be bound by these Terms and Conditions.
+          {'\n'} {'\n'}
+          2
+          {'\n'} {'\n'}
+          USA office: 16192 Coastal Highway, Lewes, Delaware, Country of Sussex, Delaware
+          {'\n'} {'\n'}
+          EU office: Harju maakond, Tallinn, Kristiine linnaosa, Keemia tn 4, 10616
+          {'\n'} {'\n'}
+          MENA office: Boulevard Plaza Tower 1, office 1904
+          {'\n'} {'\n'}
+          BVI office: Intershore Chambers, Road Town, Tortola, British Virgin Islands, VG1110
         </TextPrimary>
       </ScrollView>
     </SafeAreaView>

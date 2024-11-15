@@ -4,20 +4,17 @@ import Toast from 'react-native-toast-message';
 import { useNavigation } from '@react-navigation/native';
 import type { RootStackScreenProps } from 'types/navigation';
 
-// import { getAirdropRemainingTime } from 'lib/utils/airdrop';
 import TextPrimary from 'components/typography/text-primary';
-import useCheckAirdrop from 'services/wallet/use-check-airdrop';
+import useCheckWlAvailability from 'services/watch-and-learn/use-check-availability';
 
 
 function AttentionButton({ className, ...rest }: TouchableOpacityProps) {
-  const { refetch } = useCheckAirdrop();
   const navigation = useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
+  const { refetch } = useCheckWlAvailability();
 
   function handleNavigateToWatch() {
     refetch().then(({ data }) => {
-      if (!data?.data.airdrop_available) {
-        // const remanining_time = getAirdropRemainingTime(data?.data.remaining_time!);
-  
+      if (!data?.data?.is_available) {
         Toast.show({
           type: 'info',
           text1: `Stay tuned`,
@@ -26,7 +23,7 @@ function AttentionButton({ className, ...rest }: TouchableOpacityProps) {
   
         return;
       }
-   
+
       navigation.navigate('WatchAndEarn');
     });
   }
@@ -38,7 +35,7 @@ function AttentionButton({ className, ...rest }: TouchableOpacityProps) {
       {...rest}
     >
       <TextPrimary>
-        Watch & Earn
+        Watch & Learn
       </TextPrimary>
     </TouchableOpacity>
   );

@@ -22,7 +22,7 @@ function HomeWidget({ className, Icon, title, children, ...rest }: Props) {
       {...rest}
     >
       <View className='flex-1 p-5'>
-        <View className='flex-row items-center mb-3'>
+        <View className='flex-row items-center justify-between mb-3'>
           <TextPrimary className='text-lg font-int-semibold uppercase mr-2 top-[1px]'>
             {title}
           </TextPrimary>

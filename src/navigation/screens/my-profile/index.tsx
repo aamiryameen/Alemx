@@ -125,11 +125,11 @@ function MyProfileScreen({ navigation, route }: MyProfileStackScreenProps<'Profi
               info={`${user?.followings ?? 0}`}
               onPress={() => handleNavigatePress('MyFollowings')}
             />
-            <ProfileInfoItem
+            {/* <ProfileInfoItem
               disabled
               title='Balance'
               info={`${balance || 0} ${ALEMX_REWARD_LABEL}`}
-            />
+            /> */}
           </View>
           <View className='flex-row items-center justify-between mt-10 mb-5 px-5'>
             {PROFILE_TAB_BUTTONS.map((tab) => (

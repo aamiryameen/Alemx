@@ -2,12 +2,12 @@ import React from 'react';
 import { StatusBar, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
+// import { PermissionsRequest } from '@yeomessaging/yeo-react-native-cfr-sdk/src';
 
 import Button from 'components/button';
 import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
 import type { AuthStackScreenProps } from 'types/navigation';
-// import { PermissionsRequest } from '@yeomessaging/yeo-react-native-cfr-sdk/src';
 
 
 function WelcomeScreen({ navigation }: AuthStackScreenProps<'Welcome'>) {
@@ -16,14 +16,13 @@ function WelcomeScreen({ navigation }: AuthStackScreenProps<'Welcome'>) {
     navigation.navigate(screen);
   }
 
-  // PermissionsRequest();
-
   return (
     <SafeAreaView className='flex-1' edges={['bottom']}>
       <StatusBar
         translucent
         backgroundColor='transparent'
       />
+      {/* <PermissionsRequest /> */}
       <View className='flex-1 justify-between'>
         <View className='flex-1 relative'>
           <View className='flex-1 items-center justify-center mx-16'>
