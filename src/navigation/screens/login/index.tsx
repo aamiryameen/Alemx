@@ -181,6 +181,7 @@ function LoginScreen({ navigation }: ScreenProps) {
             error={errors.password}
             placeholder='Enter your password'
             secureTextEntry={secureText}
+            autoCapitalize='none'
           /> 
           <TextButton className='items-end mb-5' onPress={handleForgotPasswordPress}>
             Forgot password?
