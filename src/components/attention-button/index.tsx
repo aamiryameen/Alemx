@@ -10,7 +10,7 @@ import useCheckWlAvailability from 'services/watch-and-learn/use-check-availabil
 
 function AttentionButton({ className, ...rest }: TouchableOpacityProps) {
   const navigation = useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
-  const { refetch } = useCheckWlAvailability();
+  const { refetch, isFetching, isRefetching } = useCheckWlAvailability();
 
   function handleNavigateToWatch() {
     refetch().then(({ data }) => {
@@ -31,6 +31,7 @@ function AttentionButton({ className, ...rest }: TouchableOpacityProps) {
   return (
     <TouchableOpacity
       onPress={handleNavigateToWatch}
+      disabled={isFetching || isRefetching}
       className={`w-full h-10 items-center justify-center bg-primary rounded-lg`}
       {...rest}
     >
