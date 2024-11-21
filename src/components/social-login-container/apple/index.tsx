@@ -1,14 +1,16 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
+import { AppState, AppStateStatus } from 'react-native';
 import { useMMKVString } from 'react-native-mmkv';
 import {
   appleAuth,
   AppleRequestResponse,
 } from '@invertase/react-native-apple-authentication';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 
 import useUser from 'store/user';
 import { showErrorToast } from 'lib/utils/toast';
 import { StorageConfig } from 'lib/config/storage';
+import { secureStorage } from 'lib/storage/secure';
 import SocialButton from 'components/social-button';
 import LoadingModal from 'components/modals/loading';
 import { oauthLogin, oauthRegister } from 'services/user';
@@ -26,6 +28,9 @@ function AppleSignInButton({ authType }: Props) {
 
   const [savedAppleIdEmail, setSavedAppleIdEmail] = useMMKVString(StorageConfig.appleIdEmail);
   const [savedAppleIdUsername, setSavedAppleIdUsername] = useMMKVString(StorageConfig.appleIdUsername);
+
+  const referralCodeFromStorage = secureStorage.getString(StorageConfig.installReferrer);
+  const [referralCode, setReferralCode] = useState(referralCodeFromStorage);
 
   async function handleAppleIDPress() {
     try {
@@ -107,6 +112,7 @@ function AppleSignInButton({ authType }: Props) {
         user_id: appleResponse.user,
         username: username || '',
         authorization_code: appleResponse.authorizationCode,
+        referral_code: referralCode || '',
       } as const;
   
       const res = await oauthRegister({
@@ -139,6 +145,22 @@ function AppleSignInButton({ authType }: Props) {
       showErrorToast(errorMessage);
     }
   }
+
+  useFocusEffect(
+    useCallback(() => {
+      const handleAppStateChange = (nextAppState: AppStateStatus) => {
+        if (nextAppState === 'active' && referralCodeFromStorage && referralCode != referralCodeFromStorage) {
+          setReferralCode(referralCodeFromStorage)
+        }
+      };
+  
+      const subscription = AppState.addEventListener('change', handleAppStateChange);
+  
+      return () => {
+        subscription.remove();
+      };
+    }, [referralCode, referralCodeFromStorage, setReferralCode])
+  );
 
   return (
     <>

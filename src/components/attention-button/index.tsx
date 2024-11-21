@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { TouchableOpacity, TouchableOpacityProps } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { useNavigation } from '@react-navigation/native';
@@ -10,28 +10,35 @@ import useCheckWlAvailability from 'services/watch-and-learn/use-check-availabil
 
 function AttentionButton({ className, ...rest }: TouchableOpacityProps) {
   const navigation = useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
+
   const { refetch } = useCheckWlAvailability();
+  const [isChecking, setIsChecking] = useState(false);
 
   function handleNavigateToWatch() {
-    refetch().then(({ data }) => {
-      if (!data?.data?.is_available) {
-        Toast.show({
-          type: 'info',
-          text1: `Stay tuned`,
-          text2: `New information will be available tomorrow.`,
-        });
-  
-        return;
-      }
+    setIsChecking(true);
 
-      navigation.navigate('WatchAndEarn');
-    });
+    refetch()
+      .then(({ data }) => {
+        if (!data?.data?.is_available) {
+          Toast.show({
+            type: 'info',
+            text1: `Stay tuned`,
+            text2: `New information will be available tomorrow.`,
+          });
+  
+          return;
+        }
+
+        navigation.navigate('WatchAndEarn');
+      })
+      .finally(() => setIsChecking(false));
   }
 
   return (
     <TouchableOpacity
       onPress={handleNavigateToWatch}
-      className={`w-full h-10 items-center justify-center bg-primary rounded-lg`}
+      disabled={isChecking}
+      className={`w-full h-10 items-center justify-center bg-primary rounded-lg ${isChecking ? 'opacity-40': 'opacity-100'}`}
       {...rest}
     >
       <TextPrimary>
