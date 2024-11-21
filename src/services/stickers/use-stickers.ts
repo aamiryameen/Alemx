@@ -5,7 +5,7 @@ import { QUERY_KEYS } from 'lib/constants/query-keys';
 import { StickersConfig } from 'services/stickers/config';
 import type { StickerPack } from 'types/base/StickerPack';
 
-const STICKER_PACK_LIMIT = 20;
+const STICKER_PACK_LIMIT = 50;
 
 async function fetchStickers({ pageParam = 1 }: { pageParam: number }) {
   const res = await client.get(StickersConfig.packs, {

@@ -308,15 +308,15 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
         setIntervalSeconds(attempt == 2 ? 20 : 15);
       }
 
-      if (answerResult == 'correct') {
+      if (answerResult == 'correct' || threeFail) {
         handleGoBack();
       }
 
       setAnswerResult(null);
-    }, 3000);
+    }, 5000);
 
     return () => clearTimeout(timeout);
-  }, [answerResult, attempt]);
+  }, [answerResult, attempt, threeFail]);
 
   // useEffect(() => {
   //   if (pieValue === 70) {
@@ -523,7 +523,7 @@ function WatchAndEarnScreen({ navigation }: RootStackScreenProps<'WatchAndEarn'>
                 return (
                   <TouchableOpacity
                     key={answer_id}
-                    disabled={selected || isPending || attempt == 4 || threeFail || showAnswerResult || finished}
+                    disabled={selected || isPending || attempt == 4 || threeFail || showAnswerResult || finished || !!answerResult}
                     onPress={() => handleSendAnswer(answer_id)}
                     className={`flex-row items-center mb-4 ${(attempt == 4 || threeFail) ? 'opacity-50' : 'opacity-100'}`}
                   >

@@ -173,6 +173,7 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
             error={errors.password}
             placeholder='Enter password'
             secureTextEntry={secureText}
+            autoCapitalize='none'
           />
           <TextInput
             control={control}
