@@ -1,14 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   View,
   StatusBar,
   ScrollView,
+  TouchableOpacity,
+  Text,
 } from 'react-native';
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
-
+import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import {
   ALEMX_POINT_SYMBOL,
   ALEMX_REWARD_LABEL,
@@ -25,28 +23,40 @@ import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
 import useWalletBalance from 'services/wallet/use-wallet-balance';
 import ProfileScreenAvatar from 'components/profile-screen-avatar';
-import { PROFILE_TAB_BUTTONS } from 'lib/constants/profile-tab-buttons';
-import type { MyProfileStackScreenProps } from 'types/navigation';
+import {PROFILE_TAB_BUTTONS} from 'lib/constants/profile-tab-buttons';
+import type {MyProfileStackScreenProps} from 'types/navigation';
+import {BottomSheetModal} from '@gorhom/bottom-sheet';
+
 import EditIcon from 'assets/svgs/edit.svg';
-import EmailIcon from 'assets/svgs/email-sec.svg';
+import LinkIcon from 'assets/svgs/linkLight.svg';
+import SendIcon from 'assets/svgs/send.svg';
+import ProfileIcon from 'assets/svgs/profileLight.svg';
 import BackIcon from 'assets/svgs/arrow-left-sec.svg';
+import ProfileQr from '../profile-qr';
+import ProfileReferral from '../profile-referral';
 
-
-function MyProfileScreen({ navigation, route }: MyProfileStackScreenProps<'Profile'>) {
-  const { top } = useSafeAreaInsets();
+function MyProfileScreen({
+  navigation,
+  route,
+}: MyProfileStackScreenProps<'Profile'>) {
+  const {top} = useSafeAreaInsets();
   const user = useUser(state => state.user);
-  const [selectedTabId, setSelectedTabId] = useState(PROFILE_TAB_BUTTONS[0]?.id!);
+  const [selectedTabId, setSelectedTabId] = useState(
+    PROFILE_TAB_BUTTONS[0]?.id!,
+  );
+  const [isActiveSendMenu, setIsActiveSendMenu] = useState<boolean>(false);
+  const sheetProfileRef = useRef<BottomSheetModal>(null);
+  const sheetReferralRef = useRef<BottomSheetModal>(null);
 
-  const { data } = useWalletBalance({
+  const {data} = useWalletBalance({
     asset_symbol: ALEMX_POINT_SYMBOL,
   });
 
-  const balanceData = data?.data?.[0];
-  const balance = balanceData?.funding_balance?.available_balance ?? 0;
-  
   const [successModalVisible, toggleSuccessModalVisible] = useToggle(false);
 
-  function handleNavigatePress(route: 'EditProfile' | 'MyFollowings' | 'MyFollowers' | 'Contact') {
+  function handleNavigatePress(
+    route: 'EditProfile' | 'MyFollowings' | 'MyFollowers' | 'Contact',
+  ) {
     if (route === 'Contact') {
       navigation.navigate('ContactSupport', {
         screen: 'ContactForm',
@@ -73,66 +83,89 @@ function MyProfileScreen({ navigation, route }: MyProfileStackScreenProps<'Profi
   }, [route.params]);
 
   return (
-    <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
-      <StatusBar
-        translucent
-        backgroundColor='transparent'
-      />
-      <ScrollView className='flex-1' bounces={false}>
+    <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
+      <StatusBar translucent backgroundColor="transparent" />
+      <ScrollView className="flex-1" bounces={false}>
         <StyledFastImage
-          className='w-full h-[290px] rounded-b-2xl'
-          source={user?.wallpaper ? { uri: user?.wallpaper} : require('assets/images/default-wallpaper.webp')}
+          className="w-full h-[198px] rounded-b-2xl"
+          source={
+            user?.wallpaper
+              ? {uri: user?.wallpaper}
+              : require('assets/images/default-wallpaper.webp')
+          }
         />
         <IconButton
           onPress={handleBack}
-          style={{ top: top + 10 }}
-          className='w-10 h-10 absolute left-4 bg-secondary-bg rounded-full'
-        >
+          style={{top: top + 10}}
+          className="w-10 h-10 absolute left-4 bg-secondary-bg rounded-full">
           <BackIcon />
         </IconButton>
-        <IconButton
-          onPress={() => handleNavigatePress('Contact')}
-          className='w-10 h-10 absolute top-[230px] left-4 bg-secondary-bg rounded-full z-50'
-        >
-          <EmailIcon />
-        </IconButton>
-        <IconButton
-          onPress={() => handleNavigatePress('EditProfile')}
-          className='w-10 h-10 absolute top-[230px] right-4 bg-secondary-bg rounded-full z-50'
-        >
-          <EditIcon />
-        </IconButton>
-        <View className='bottom-[43px]'>
+        <View className="absolute z-50 top-[78px] right-4 flex flex-col gap-5">
+          <IconButton
+            onPress={() => setIsActiveSendMenu(!isActiveSendMenu)}
+            className={`relative w-10 h-10 bg-dark-blue backdrop-blur-[10%] rounded-full z-50 
+            border ${isActiveSendMenu ? 'border-red' : 'border-transparent'}`}>
+            <SendIcon />
+            {isActiveSendMenu && (
+              <View
+                className={`w-[182px] h-[104px] rounded-md bg-blue-1 border border-blue-2 absolute top-[2px] right-[46px] py-4 px-3 flex flex-col gap-0 ${
+                  isActiveSendMenu ? 'flex' : 'hidden'
+                }`}>
+                <TouchableOpacity
+                  className="flex flex-row gap-2 items-center pt-0 pr-[23px] pb-1 mb-2 max-h-8 "
+                  onPress={() => {
+                    sheetReferralRef.current?.present();
+                    setIsActiveSendMenu(false);
+                  }}>
+                  <LinkIcon />
+                  <Text className="text-[12px] leading-[12px] font-light color text-lm-primary">
+                    Send referral link
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  className="flex flex-row gap-2 items-center pt-0 pr-[23px] pb-1 max-h-8 "
+                  onPress={() => {
+                    sheetProfileRef.current?.present();
+                    setIsActiveSendMenu(false);
+                  }}>
+                  <ProfileIcon />
+                  <Text className="text-[12px] leading-[12px] font-light color text-lm-primary">
+                    Send profile link
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </IconButton>
+          <IconButton
+            onPress={() => handleNavigatePress('EditProfile')}
+            className="w-10 h-10  bg-secondary-bg rounded-full z-50">
+            <EditIcon />
+          </IconButton>
+        </View>
+        <View className="bottom-[43px]">
           <ProfileScreenAvatar
             category={user?.category!}
             onPress={handleSeePhoto}
             imageUrl={user?.profile_photo}
           />
-          <Title className='text-2xl text-center mt-5'>
-            {user?.username}
-          </Title>
-          <TextPrimary className='text-center text-light-blue mt-2 mb-5'>
+          <Title className="text-2xl text-center mt-5">{user?.username}</Title>
+          <TextPrimary className="text-center text-light-blue mt-2 mb-5">
             @{user?.nickname}
           </TextPrimary>
-          <View className='flex-row items-center justify-center space-x-1'>
+          <View className="flex-row items-center justify-center space-x-1">
             <ProfileInfoItem
-              title='Followers'
+              title="Followers"
               info={`${user?.followers ?? 0}`}
               onPress={() => handleNavigatePress('MyFollowers')}
             />
             <ProfileInfoItem
-              title='Following'
+              title="Following"
               info={`${user?.followings ?? 0}`}
               onPress={() => handleNavigatePress('MyFollowings')}
             />
-            {/* <ProfileInfoItem
-              disabled
-              title='Balance'
-              info={`${balance || 0} ${ALEMX_REWARD_LABEL}`}
-            /> */}
           </View>
-          <View className='flex-row items-center justify-between mt-10 mb-5 px-5'>
-            {PROFILE_TAB_BUTTONS.map((tab) => (
+          <View className="flex-row items-center justify-between mt-10 mb-5 px-5">
+            {PROFILE_TAB_BUTTONS.map(tab => (
               <TabButton
                 key={tab.id}
                 text={tab.text}
@@ -143,15 +176,21 @@ function MyProfileScreen({ navigation, route }: MyProfileStackScreenProps<'Profi
             ))}
           </View>
           <ProfilePosts
-            imageUrl={selectedTabId == PROFILE_TAB_BUTTONS[1]?.id ? user?.profile_photo : undefined }
+            imageUrl={
+              selectedTabId == PROFILE_TAB_BUTTONS[1]?.id
+                ? user?.profile_photo
+                : undefined
+            }
           />
         </View>
       </ScrollView>
       <SuccessModal
         isVisible={successModalVisible}
         onClose={toggleSuccessModalVisible}
-        message='Message successfully sent'
+        message="Message successfully sent"
       />
+      <ProfileQr sheetRef={sheetProfileRef} />
+      <ProfileReferral sheetRef={sheetReferralRef} />
     </SafeAreaView>
   );
 }

@@ -5,23 +5,21 @@ import {showErrorToast} from 'lib/utils/toast';
 import Clipboard from '@react-native-clipboard/clipboard';
 import Share from 'react-native-share';
 
-import LinkIcon from 'assets/svgs/share/link.svg';
-import WhatsApp from 'assets/svgs/share/whatsApp.svg';
-import Facebook from 'assets/svgs/share/facebook.svg';
-import Instagram from 'assets/svgs/share/instagram.svg';
-import Discord from 'assets/svgs/share/discord.svg';
-import Viber from 'assets/svgs/share/viber.svg';
-import More from 'assets/svgs/share/more.svg';
+import LinkIcon from 'assets/svgs/link.svg';
+import WhatsApp from 'assets/svgs/whatsApp.svg';
+import Facebook from 'assets/svgs/facebook.svg';
+import Instagram from 'assets/svgs/instagram.svg';
+import Discord from 'assets/svgs/discord.svg';
+import Viber from 'assets/svgs/viber.svg';
+import More from 'assets/svgs/more.svg';
 
 const ShareLinks = ({
   referralLink,
   title,
-  gap,
   gapInside,
 }: {
   referralLink: string | undefined;
   title: string;
-  gap: number;
   gapInside: number;
 }) => {
   const platforms = [
@@ -100,7 +98,7 @@ const ShareLinks = ({
   return (
     <>
       <Text
-        className={`text-base font-normal leading-[19.36px] text-lm-primary mt-[${gap}px]`}>
+        className={`text-base font-normal leading-[19.36px] text-lm-primary`}>
         {title}
       </Text>
       <BottomSheetScrollView
@@ -110,6 +108,7 @@ const ShareLinks = ({
           flexDirection: 'row',
           gap: 20,
           marginTop: gapInside,
+          maxHeight: 90,
         }}>
         <TouchableOpacity onPress={handleCopy} className="flex flex-col">
           <LinkIcon />
