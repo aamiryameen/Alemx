@@ -1,91 +1,64 @@
-import React, {
-  useRef,
-  useState,
-  useCallback,
-} from 'react';
-import { Pressable, TouchableOpacity, View } from 'react-native';
-import QRCodeStyled from 'react-native-qrcode-styled';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import Clipboard from '@react-native-clipboard/clipboard';
+import React, {useRef, useState, useCallback} from 'react';
+import {Pressable, Text, TouchableOpacity, View} from 'react-native';
+import QRCode from 'react-native-qrcode-svg';
+import {BottomSheetModal} from '@gorhom/bottom-sheet';
 
 // import useUser from 'store/user';
-import { COLORS } from 'lib/colors';
-import { showErrorToast } from 'lib/utils/toast';
+import {COLORS} from 'lib/colors';
 import useQRLink from 'services/user/use-qr-link';
 import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
-import CopyIcon from 'assets/svgs/copy.svg';
-import CheckIcon from 'assets/svgs/check-small.svg';
-
+import UserAvatar from 'components/avatar/user';
+import useUser from 'store/user';
+import ShareLinks from 'components/shareLinks';
 
 function HomeQR() {
-  // const user = useUser(state => state.user);
   const sheetRef = useRef<BottomSheetModal>(null);
-  const [copiedText, setCopiedText] = useState('');
-
-  const { data, isLoading } = useQRLink();
+  const user = useUser(state => state.user);
+  const {data, isLoading} = useQRLink();
   const referralLink = data?.data?.link;
 
-  // const referralLink = `alemx://user/${user?.id}/${user?.ref_code}`;
-
-  const handleOpenSheet  = useCallback(() => {
+  const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
   }, []);
 
-  function handleCopy() {
-    if (!referralLink) {
-      showErrorToast();
-
-      return
-    }
-
-    Clipboard.setString(referralLink);
-    setCopiedText(referralLink);
-  }
-
   return (
-    <View className='flex-row items-center w-[97%] h-[54px] bg-secondary-bg rounded-[20px] border border-brdr-primary-lm mt-2 mb-3'>
-      <TextPrimary className='flex-1 ml-5 font-int-semibold'>
+    <View className="flex-row items-center w-[97%] h-[54px] bg-secondary-bg rounded-[20px] border border-brdr-primary-lm mt-2 mb-3">
+      <TextPrimary className="flex-1 ml-5 font-int-semibold">
         Share your referral
       </TextPrimary>
       <Pressable
         onPress={handleOpenSheet}
-        className='w-[70px] h-[70px] absolute right-[-8] rounded-3xl items-center justify-center bg-primary-bg border border-[#282B33]'
-      >
+        className="w-[70px] h-[70px] absolute right-[-8] rounded-3xl items-center justify-center bg-primary-bg border border-[#282B33]">
         <StyledFastImage
-          className='w-7 h-7'
+          className="w-7 h-7"
           source={require('assets/images/qr.png')}
         />
       </Pressable>
       {data?.data?.link && !isLoading && (
-        <ActionSheet
-          height={500}
-          ref={sheetRef}
-          title='Share'
-        >
-          <View className='self-center my-10'>
-            <QRCodeStyled
-              data={referralLink}
-              style={{backgroundColor: 'white' }}
-              padding={12}
-              pieceSize={5}
+        <ActionSheet height={580} ref={sheetRef} isLine>
+          <View className="self-center mt-[60px] pt-[77px] w-[258px] h-[297px] flex items-center bg-lm-primary rounded-[16px] relative">
+            <QRCode
+              value={referralLink ? referralLink : ''}
+              size={172}
               color={COLORS.red}
+              backgroundColor="white"
             />
+            <View className="w-[80px] h-[80px] self-center absolute top-[-40px]">
+              <UserAvatar
+                category={user?.category as any}
+                className="w-full h-full self-center"
+                source={{uri: user?.profile_photo}}
+              />
+            </View>
           </View>
-          <TextPrimary className='text-center self-center text-[14px] leading-[22px] mb-5 font-int-regular max-w-[300px]'>
-            {/* Share this QR code with your friends and get paid from all of their transactions made on Alemx */}
-            Share this QR code with your friends
-          </TextPrimary>
-          <TouchableOpacity
-            onPress={handleCopy}
-            className='flex-row items-center justify-between bg-secondary-bg border border-brdr-primary-dm rounded-2xl h-[60px] px-5 mt-5'
-          >
-            <TextPrimary numberOfLines={1}>
-              {!!copiedText ? 'Copied' : 'Copy your referral link'}
-            </TextPrimary>
-            {!!copiedText ? <CheckIcon width={24} height={24} stroke={COLORS.primary} /> : <CopyIcon />}
-          </TouchableOpacity>
+          <ShareLinks
+            referralLink={referralLink}
+            title="Share profile"
+            gap={36}
+            gapInside={25}
+          />
         </ActionSheet>
       )}
     </View>
