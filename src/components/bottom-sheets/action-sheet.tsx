@@ -1,17 +1,9 @@
-import React, {
-  useMemo,
-  forwardRef,
-  useCallback,
-  ForwardedRef,
-} from 'react';
-import { View } from 'react-native';
-import {
-  BottomSheetModal,
-  BottomSheetBackdropProps,
-} from '@gorhom/bottom-sheet';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import React, {useMemo, forwardRef, useCallback, ForwardedRef} from 'react';
+import {View} from 'react-native';
+import {BottomSheetModal, BottomSheetBackdropProps} from '@gorhom/bottom-sheet';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
-import { COLORS } from 'lib/colors';
+import {COLORS} from 'lib/colors';
 import IconButton from 'components/icon-button';
 import Headline from 'components/typography/headline';
 import StyledSheetModal from 'components/styled/bottom-sheet';
@@ -19,25 +11,30 @@ import SheetBackrop from 'components/bottom-sheets/sheet-backdrop';
 import useBottomSheetBackHandler from 'hooks/useBottomSheetBackHandler';
 import ArrowLeftIcon from 'assets/svgs/arrow-left.svg';
 
-
 interface Props {
   height: number | string;
   children: React.ReactNode;
-  title: string;
+  title?: string;
+  isLine?: boolean;
 }
 
-function ActionSheet({ children, height, title }: Props, ref: ForwardedRef<BottomSheetModal>) {
+function ActionSheet(
+  {children, height, title, isLine = false}: Props,
+  ref: ForwardedRef<BottomSheetModal>,
+) {
   const insets = useSafeAreaInsets();
-  const sheetHeight = typeof height === 'number' ? (height + insets.bottom) : height;
+  const sheetHeight =
+    typeof height === 'number' ? height + insets.bottom : height;
   const snapPoints = useMemo(() => [sheetHeight], [sheetHeight]);
 
-  const { handleSheetPositionChange } = useBottomSheetBackHandler(
-    ref as React.RefObject<BottomSheetModal | null>
+  const {handleSheetPositionChange} = useBottomSheetBackHandler(
+    ref as React.RefObject<BottomSheetModal | null>,
   );
 
-  const renderBackdrop = useCallback((props: BottomSheetBackdropProps) => (
-    <SheetBackrop {...props} />
-  ), []);
+  const renderBackdrop = useCallback(
+    (props: BottomSheetBackdropProps) => <SheetBackrop {...props} />,
+    [],
+  );
 
   const handleCloseSheet = useCallback(() => {
     (ref as React.RefObject<BottomSheetModal | null>).current?.dismiss();
@@ -52,15 +49,23 @@ function ActionSheet({ children, height, title }: Props, ref: ForwardedRef<Botto
       handleComponent={null}
       backdropComponent={renderBackdrop}
       onChange={handleSheetPositionChange}
-      className='rounded-3xl overflow-hidden'
-      backgroundStyle={{ backgroundColor: COLORS.primaryBg }}
-    >
-      <View className='flex-1 px-5 py-6'>
-        <View className='flex-row items-center relative py-1'>
-          <IconButton onPress={handleCloseSheet} className='absolute left-0 top-2 z-50'>
-            <ArrowLeftIcon />
-          </IconButton>
-          <Headline className='flex-1 text-center font-int-semibold'>
+      className="rounded-3xl overflow-hidden"
+      backgroundStyle={{backgroundColor: COLORS.primaryBg}}>
+      <View className={isLine ? 'flex-1 px-4 py-0' : 'flex-1 px-5 py-6'}>
+        <View className="flex-row items-center relative py-1">
+          {!isLine && (
+            <IconButton
+              onPress={handleCloseSheet}
+              className="absolute left-0 top-2 z-50">
+              <ArrowLeftIcon />
+            </IconButton>
+          )}
+          {isLine && (
+            <View className="flex justify-center items-center w-[100%]">
+              <View className="h-[4px] w-[100px] bg-gray-85 opacity-10" />
+            </View>
+          )}
+          <Headline className="flex-1 text-center font-int-semibold">
             {title}
           </Headline>
         </View>

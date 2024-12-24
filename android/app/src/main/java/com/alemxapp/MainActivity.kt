@@ -1,31 +1,41 @@
 package com.alemxapp
-import expo.modules.ReactActivityDelegateWrapper
 
 import android.os.Bundle
-import com.zoontek.rnbootsplash.RNBootSplash
-
+import com.facebook.FacebookSdk
+import com.facebook.appevents.AppEventsLogger
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
+import com.zoontek.rnbootsplash.RNBootSplash
+import expo.modules.ReactActivityDelegateWrapper
 
 class MainActivity : ReactActivity() {
 
-  override fun onCreate(savedInstanceState: Bundle?) {
-    RNBootSplash.init(this, R.style.BootTheme)
-    super.onCreate(null);
-  }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // Инициализация Facebook SDK
+        FacebookSdk.setApplicationId("1054857973079905") // Укажите ваш App ID
+        FacebookSdk.sdkInitialize(this) // Рекомендуется заменить на `fullyInitialize()`
+        AppEventsLogger.activateApp(application)
 
-  /**
-   * Returns the name of the main component registered from JavaScript. This is used to schedule
-   * rendering of the component.
-   */
-  override fun getMainComponentName(): String = "Alemx"
+        super.onCreate(null)
+        RNBootSplash.init(this, R.style.BootTheme)
+    }
 
-  /**
-   * Returns the instance of the [ReactActivityDelegate]. We use [DefaultReactActivityDelegate]
-   * which allows you to enable New Architecture with a single boolean flags [fabricEnabled]
-   */
-  override fun createReactActivityDelegate(): ReactActivityDelegate =
-      ReactActivityDelegateWrapper(this, BuildConfig.IS_NEW_ARCHITECTURE_ENABLED, DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled))
+    /**
+     * Возвращает имя главного компонента, зарегистрированного из JavaScript.
+     * Это используется для отрисовки компонента.
+     */
+    override fun getMainComponentName(): String = "Alemx"
+
+    /**
+     * Возвращает экземпляр [ReactActivityDelegate].
+     * Используется [DefaultReactActivityDelegate] для активации новой архитектуры.
+     */
+    override fun createReactActivityDelegate(): ReactActivityDelegate =
+        ReactActivityDelegateWrapper(
+            this,
+            BuildConfig.IS_NEW_ARCHITECTURE_ENABLED,
+            DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)
+        )
 }

@@ -1,14 +1,301 @@
-import React from 'react';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import TextPrimary from 'components/typography/text-primary';
+import DescriptionPost from 'components/description-post';
+import GalleryViewer from 'components/gallery-viewer';
+import HashtagsPost from 'components/hashtags-post';
+import ScreenHeader from 'components/screen-header';
+import ToggleSwitch from 'components/toggle-switch';
+import {useEffect, useRef, useState} from 'react';
+import {Text, View, TouchableOpacity, ScrollView} from 'react-native';
+import {launchImageLibrary} from 'react-native-image-picker';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import PostMediaBtns from 'components/post-media-btns';
+import TogglePrice from 'components/toggle-price';
+import {BottomSheetModal} from '@gorhom/bottom-sheet';
+import PostGallery from 'components/post-gallery';
 
+export interface MediaFile {
+  uri: string;
+  fileName?: string;
+  fileSize?: number;
+  type?: string;
+}
+
+interface FreeContentData {
+  descr: string;
+  hashtags: string[];
+  allowComments: boolean;
+  media: MediaFile[];
+}
+
+export interface PaidContentData {
+  descr: string;
+  media: MediaFile[];
+  price: number;
+}
 
 function AddPostScreen() {
-  return (
-    <SafeAreaView className='flex-1 items-center justify-center' edges={['bottom']}>
-      <TextPrimary>
-        Coming soon
-      </TextPrimary>
+  const [activePlan, setActivePlan] = useState<'free' | 'paid'>('free');
+  const sheetProfileRef = useRef<BottomSheetModal>(null);
+  const [isFilters, setIsFilters] = useState<boolean>(false);
+  const [freeContent, setFreeContent] = useState<FreeContentData>({
+    descr: '',
+    hashtags: ['facilisis1', '2facilisis', 'facilisis3'],
+    allowComments: true,
+    media: [],
+  });
+  const [paidContent, setPaidContent] = useState<PaidContentData>({
+    descr: '',
+    media: [],
+    price: 0,
+  });
+
+  const handleChangeDescr = (newValue: string, isFree: boolean) => {
+    if (isFree) {
+      setFreeContent(prevContent => ({
+        ...prevContent,
+        descr: newValue,
+      }));
+    } else {
+      setPaidContent(prevContent => ({
+        ...prevContent,
+        descr: newValue,
+      }));
+    }
+  };
+
+  const handleAddHashtag = (value: string) => {
+    setFreeContent(prevContent => ({
+      ...prevContent,
+      hashtags: [...freeContent.hashtags, value],
+    }));
+  };
+
+  const removeHashtagByIndex = (index: number) => {
+    setFreeContent(prevContent => {
+      const updatedHashtags = prevContent.hashtags.filter(
+        (_, idx) => idx !== index,
+      );
+      return {...prevContent, hashtags: updatedHashtags};
+    });
+  };
+
+  const toggleAllowComments = () => {
+    setFreeContent(prevState => ({
+      ...prevState,
+      allowComments: !prevState.allowComments,
+    }));
+  };
+
+  const handlePickImages = (isFree: boolean) => {
+    launchImageLibrary(
+      {
+        mediaType: 'photo',
+        selectionLimit: 0,
+      },
+      response => {
+        if (response.didCancel) {
+          console.log('User cancelled image picker');
+        } else if (response.errorCode) {
+          console.error('Image picker error: ', response.errorMessage);
+        } else {
+          const selectedFiles = response.assets
+            ? response.assets.map(asset => ({
+                uri: asset.uri,
+                fileName: asset.fileName,
+                fileSize: asset.fileSize,
+                type: asset.type,
+              }))
+            : [];
+
+          if (isFree) {
+            setFreeContent((prevContent: any) => ({
+              ...prevContent,
+              media: [...prevContent.media, ...selectedFiles],
+            }));
+          } else {
+            setPaidContent((prevContent: any) => ({
+              ...prevContent,
+              media: [...prevContent.media, ...selectedFiles],
+            }));
+          }
+        }
+      },
+    );
+  };
+
+  const handleChangePrice = (newValue: string) => {
+    const numericValue = parseFloat(newValue.replace(/[^0-9.]/g, ''));
+    if (!isNaN(numericValue)) {
+      setPaidContent(prevContent => ({
+        ...prevContent,
+        price: numericValue,
+      }));
+    } else {
+      setPaidContent(prevContent => ({
+        ...prevContent,
+        price: 0,
+      }));
+    }
+  };
+
+  const handlePlusOrMinus = (operation: '+' | '-') => {
+    setPaidContent(prevContent => ({
+      ...prevContent,
+      price:
+        operation === '+'
+          ? prevContent.price + 5
+          : operation === '-' && prevContent.price > 5
+          ? prevContent.price - 5
+          : prevContent.price,
+    }));
+  };
+
+  const handlePressLocation = () => {
+    sheetProfileRef.current?.present();
+  };
+
+  return !isFilters ? (
+    <SafeAreaView className="flex-1">
+      <ScreenHeader title="Create post" />
+      <View className="flex flex-row w-full px-4">
+        <TouchableOpacity
+          className={`flex-1 justify-center items-center border-b h-8 ${
+            activePlan === 'free' ? 'border-red-1' : 'border-transparent'
+          }`}
+          onPress={() => setActivePlan('free')}>
+          <Text
+            className={`text-xs font-normal  ${
+              activePlan === 'free' ? 'opacity-100' : 'opacity-30'
+            } text-white`}>
+            Free content
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          className={`flex-1 justify-center items-center border-b h-8 ${
+            activePlan === 'paid' ? 'border-red-1' : 'border-transparent'
+          }`}
+          onPress={() => setActivePlan('paid')}>
+          <Text
+            className={`text-xs font-normal ${
+              activePlan === 'paid' ? 'opacity-100' : 'opacity-30'
+            } text-white`}>
+            Paid content
+          </Text>
+        </TouchableOpacity>
+      </View>
+      <ScrollView contentContainerStyle={{flexGrow: 1}}>
+        {activePlan === 'paid' && (
+          <View className="mt-6 mx-4">
+            <Text className="text-sm font-inter font-normal text-lm-primary">
+              Available for everyone
+            </Text>
+            <Text className="text-sm font-inter font-normal text-gray-5 mt-3">
+              Content you populate in this block will be available for all users
+            </Text>
+          </View>
+        )}
+        <DescriptionPost
+          value={freeContent.descr}
+          handleChange={handleChangeDescr}
+          st={activePlan === 'paid' ? 'mt-4' : 'mt-6'}
+          isFree
+        />
+        <HashtagsPost
+          st="mt-6"
+          value={freeContent.hashtags}
+          handleAddHashtag={handleAddHashtag}
+          removeHashtagByIndex={removeHashtagByIndex}
+        />
+        {activePlan === 'free' && (
+          <View className="flex flex-row items-center justify-between my-6 mx-4 border-t border-b border-blue-2 py-5 px-4">
+            <Text className="text-sm font-inter font-normal text-gray-5">
+              Allow comments
+            </Text>
+            <ToggleSwitch
+              value={freeContent.allowComments}
+              onToggle={toggleAllowComments}
+            />
+          </View>
+        )}
+        <GalleryViewer
+          media={freeContent.media}
+          st={activePlan === 'paid' ? 'mt-6 mb-3' : 'mb-3'}
+        />
+        <PostMediaBtns
+          handlePickImages={handlePickImages}
+          isFree
+          handlePressLocation={handlePressLocation}
+        />
+        {activePlan === 'paid' && (
+          <View>
+            <View className="mt-14 mx-4">
+              <Text className="text-sm font-inter font-normal text-lm-primary">
+                Private content
+              </Text>
+              <Text className="text-sm font-inter font-normal text-gray-5 mt-3">
+                Content you populate in this block will be available for users
+                who paid for it
+              </Text>
+            </View>
+            <DescriptionPost
+              value={paidContent.descr}
+              handleChange={handleChangeDescr}
+              st={activePlan === 'paid' ? 'mt-4' : 'mt-6'}
+              isFree={false}
+            />
+            <GalleryViewer media={paidContent.media} st="mt-6 mb-1" />
+            <PostMediaBtns
+              handlePickImages={handlePickImages}
+              isFree={false}
+              handlePressLocation={handlePressLocation}
+            />
+            <View className="flex flex-row items-center justify-between mt-6 mx-4 border-t border-b border-blue-2 py-3 px-4">
+              <Text className="text-sm font-inter font-normal text-gray-5">
+                Set price
+              </Text>
+              <TogglePrice
+                value={paidContent.price}
+                handleChange={handleChangePrice}
+                handlePlusOrMinus={handlePlusOrMinus}
+              />
+            </View>
+            <View className="flex flex-row items-center justify-between mb-8 mx-4 border-t border-b border-blue-2 py-5 px-4">
+              <Text className="text-sm font-inter font-normal text-gray-5">
+                Set price
+              </Text>
+              <ToggleSwitch
+                value={freeContent.allowComments}
+                onToggle={toggleAllowComments}
+              />
+            </View>
+          </View>
+        )}
+      </ScrollView>
+      <View className="flex flex-row w-full px-4">
+        <TouchableOpacity
+          className={`flex-1 justify-center items-center h-23 `}
+          onPress={() => setIsFilters(true)}>
+          <Text className="font-inter text-sm font-normal text-lm-primary">
+            EDIT PHOTO
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          className={`flex-1 justify-center items-center h-12 bg-red-1 rounded`}>
+          <Text className="font-inter text-sm font-normal text-lm-primary">
+            NEXT
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </SafeAreaView>
+  ) : (
+    <SafeAreaView className="flex-1">
+      <ScreenHeader
+        title="Edit photo"
+        customHandle={() => setIsFilters(false)}
+      />
+      <PostGallery
+        freeMedia={freeContent.media}
+        paidMedia={activePlan === 'paid' ? paidContent.media : []}
+      />
     </SafeAreaView>
   );
 }

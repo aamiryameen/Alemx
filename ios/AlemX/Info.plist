@@ -95,5 +95,18 @@
     	<key>test</key>
     	<string>key_test_eCg5fZbnFiZPqRoJYZRKQpjhBtkjhr2Z</string>
     </dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+	<dict>
+		<key>CFBundleURLSchemes</key>
+		<array>
+		<string>fb1054857973079905</string>
+		</array>
+	</dict>
+	</array>
+	<key>FacebookAppID</key>
+	<string>1054857973079905</string>
+	<key>FacebookDisplayName</key>
+	<string>Alemx</string>
 </dict>
 </plist>
