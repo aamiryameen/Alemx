@@ -1,9 +1,8 @@
-import type { User } from 'types/base/User';
-import type { BaseEntity } from 'types/common/BaseEntity';
-import type { BaseApiResponse } from 'types/common/BaseApiResponse';
-import type { UserCategory } from 'types/common/UserCategorization';
-import type { ChangeIdentityFormData } from 'types/form/change-email';
-
+import type {User} from 'types/base/User';
+import type {BaseEntity} from 'types/common/BaseEntity';
+import type {BaseApiResponse} from 'types/common/BaseApiResponse';
+import type {UserCategory} from 'types/common/UserCategorization';
+import type {ChangeIdentityFormData} from 'types/form/change-email';
 
 export type RegisterRequestParams = {
   identity: string;
@@ -56,7 +55,7 @@ export type OauthRegisterReqData = OauthLoginReqData & {
   email: string;
   phone: string;
   photo: string;
-  referral_code: string
+  referral_code: string;
 };
 
 export type SearchedUserType = {
@@ -71,6 +70,20 @@ export type SearchedUserType = {
 export type SearchUsersResponse = BaseApiResponse<{
   users: SearchedUserType[];
 }>;
+
+export interface UserReferred {
+  user_id: string;
+  username: string;
+  nickname: string;
+  profile_photo: string;
+  register_date: number;
+  is_online: boolean;
+}
+
+export interface ReferredUsersResponse {
+  success: boolean;
+  data: UserReferred[];
+}
 
 export type UserPublicProfile = User & {
   total_earned: number;
@@ -88,7 +101,7 @@ export type FollowerUser = BaseEntity & {
   following_status: 'ACTIVE' | 'DEACTIVE';
   following_user: string;
   profile_photo: null | string;
-}
+};
 
 export type FollowingUser = BaseEntity & {
   user_id: string;

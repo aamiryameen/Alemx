@@ -15,4 +15,5 @@ export const QUERY_KEYS = {
   stickerPacks: 'sticker-packs',
   todayQuestions: 'today-questions',
   wlAvailability: 'w-learn-availability',
+  referredUsers: 'referred-users',
 } as const;

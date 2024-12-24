@@ -1,5 +1,4 @@
-import React, {RefObject, useCallback, useMemo, useState} from 'react';
-import useUser from 'store/user';
+import React, {RefObject, useCallback, useState} from 'react';
 import useQRLink from 'services/user/use-qr-link';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 import {Text, View, TextInput} from 'react-native';
@@ -12,12 +11,10 @@ import {showErrorToast} from 'lib/utils/toast';
 import SearchBar from 'components/ui/search-bar';
 import LoadingIndicator from 'components/loading-indicator';
 import {FlashList} from '@shopify/flash-list';
-import useSearchUsers from 'services/user/use-search-users';
-import useSavedSearchResults from 'services/user/use-saved-search';
-import {SAVED_SEARCH_USERS_LIMIT} from 'lib/constants/pagination';
-import SearchedUser from '../users-search/user';
-import {SearchedUserType} from 'types/services/user';
+import {UserReferred} from 'types/services/user';
 import ListEmpty from 'components/list-empty';
+import useReferredUsers from 'services/user/get-referred-users';
+import ReferredUser from '../user-referred';
 
 const ProfileReferral = ({
   sheetRef,
@@ -25,23 +22,9 @@ const ProfileReferral = ({
   sheetRef: RefObject<BottomSheetModalMethods>;
 }) => {
   const {data, isLoading} = useQRLink();
-  const user = useUser(state => state.user);
   const referralLink = data?.data?.link.match(/\/([^/]+)$/)?.[1];
   const [searchText, setSearchText] = useState<string>('');
-
-  const {data: savedUsersData, isLoading: savedUsersLoading} =
-    useSavedSearchResults();
-
-  const {data: searchedUsersData, isLoading: usersLoading} =
-    useSearchUsers(searchText);
-
-  const users = useMemo(() => {
-    if (!!searchText) {
-      return searchedUsersData?.pages?.map(i => i.data.users).flat();
-    } else {
-      return savedUsersData?.data.users.slice(0, SAVED_SEARCH_USERS_LIMIT);
-    }
-  }, [searchedUsersData, savedUsersData, searchText, SAVED_SEARCH_USERS_LIMIT]);
+  const {data: dataUsers, isLoading: isLoadingUsers} = useReferredUsers();
 
   const handleCopy = () => {
     if (!referralLink) {
@@ -63,8 +46,8 @@ const ProfileReferral = ({
   };
 
   const renderUser = useCallback(
-    ({item}: {item: SearchedUserType}) => (
-      <SearchedUser user={item} isRef handleClose={handleCloseWindow} />
+    ({item}: {item: UserReferred}) => (
+      <ReferredUser user={item} handleClose={handleCloseWindow} />
     ),
     [],
   );
@@ -92,17 +75,17 @@ const ProfileReferral = ({
             />
           </View>
           <View className="flex-1 min-w-[2px] min-h-[2px] mb-[61px]">
-            {isLoading && <LoadingIndicator />}
-            {users && (
+            {isLoadingUsers && <LoadingIndicator />}
+            {dataUsers?.data && (
               <FlashList
-                data={users}
+                data={dataUsers?.data as any}
                 renderItem={renderUser}
                 estimatedItemSize={69}
                 extraData={searchText}
                 bounces={false}
                 showsVerticalScrollIndicator={false}
                 ListFooterComponent={() =>
-                  isLoading ? <LoadingIndicator /> : undefined
+                  isLoadingUsers ? <LoadingIndicator /> : undefined
                 }
                 ListEmptyComponent={() =>
                   !!searchText ? <ListEmpty text="No users found" /> : undefined
