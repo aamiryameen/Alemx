@@ -34,6 +34,7 @@ import ProfileIcon from 'assets/svgs/profileLight.svg';
 import BackIcon from 'assets/svgs/arrow-left-sec.svg';
 import ProfileQr from '../profile-qr';
 import ProfileReferral from '../profile-referral';
+import PopupButtons from 'components/popup-buttons';
 
 function MyProfileScreen({
   navigation,
@@ -106,35 +107,32 @@ function MyProfileScreen({
             className={`relative w-10 h-10 bg-dark-blue backdrop-blur-[10%] rounded-full z-50 
             border ${isActiveSendMenu ? 'border-red' : 'border-transparent'}`}>
             <SendIcon />
-            {isActiveSendMenu && (
-              <View
-                className={`w-[182px] h-[104px] rounded-md bg-blue-1 border border-blue-2 absolute top-[2px] right-[46px] py-4 px-3 flex flex-col gap-0 ${
-                  isActiveSendMenu ? 'flex' : 'hidden'
-                }`}>
-                <TouchableOpacity
-                  className="flex flex-row gap-2 items-center pt-0 pr-[23px] pb-1 mb-2 max-h-8 "
-                  onPress={() => {
-                    sheetReferralRef.current?.present();
-                    setIsActiveSendMenu(false);
-                  }}>
-                  <LinkIcon />
-                  <Text className="text-[12px] leading-[12px] font-light color text-lm-primary">
-                    Send referral link
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  className="flex flex-row gap-2 items-center pt-0 pr-[23px] pb-1 max-h-8 "
-                  onPress={() => {
-                    sheetProfileRef.current?.present();
-                    setIsActiveSendMenu(false);
-                  }}>
-                  <ProfileIcon />
-                  <Text className="text-[12px] leading-[12px] font-light color text-lm-primary">
-                    Send profile link
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            )}
+            <PopupButtons
+              isOpen={isActiveSendMenu}
+              st="top-[2px] right-[46px] w-[182px] h-[104px]">
+              <TouchableOpacity
+                className="flex flex-row gap-2 items-center pt-0 pr-[23px] pb-1 mb-2 max-h-8 "
+                onPress={() => {
+                  sheetReferralRef.current?.present();
+                  setIsActiveSendMenu(false);
+                }}>
+                <LinkIcon />
+                <Text className="text-[12px] leading-[12px] font-light color text-lm-primary">
+                  Send referral link
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                className="flex flex-row gap-2 items-center pt-0 pr-[23px] pb-1 max-h-8 "
+                onPress={() => {
+                  sheetProfileRef.current?.present();
+                  setIsActiveSendMenu(false);
+                }}>
+                <ProfileIcon />
+                <Text className="text-[12px] leading-[12px] font-light color text-lm-primary">
+                  Send profile link
+                </Text>
+              </TouchableOpacity>
+            </PopupButtons>
           </IconButton>
           <IconButton
             onPress={() => handleNavigatePress('EditProfile')}
