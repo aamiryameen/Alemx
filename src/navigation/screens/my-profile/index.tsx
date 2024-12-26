@@ -5,6 +5,8 @@ import {
   ScrollView,
   TouchableOpacity,
   Text,
+  Dimensions,
+  Image,
 } from 'react-native';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import {
@@ -16,7 +18,6 @@ import useToggle from 'hooks/useToggle';
 import TabButton from 'components/tab-button';
 import IconButton from 'components/icon-button';
 import Title from 'components/typography/title';
-import ProfilePosts from 'components/profile-posts';
 import SuccessModal from 'components/modals/success-modal';
 import ProfileInfoItem from 'components/profile-info-item';
 import StyledFastImage from 'components/styled/fast-image';
@@ -35,6 +36,11 @@ import BackIcon from 'assets/svgs/arrow-left-sec.svg';
 import ProfileQr from '../profile-qr';
 import ProfileReferral from '../profile-referral';
 import PopupButtons from 'components/popup-buttons';
+import ProfilePictures from 'components/profile-pictures';
+import ProfilePosts from 'components/profile-posts';
+
+// @ts-ignore
+import Carousel from 'react-native-snap-carousel';
 
 function MyProfileScreen({
   navigation,
@@ -111,7 +117,7 @@ function MyProfileScreen({
               isOpen={isActiveSendMenu}
               st="top-[2px] right-[46px] w-[182px] h-[104px]">
               <TouchableOpacity
-                className="flex flex-row gap-2 items-center pt-0 pr-[23px] pb-1 mb-2 max-h-8 "
+                className="flex flex-row gap-2 items-center pt-0 pr-[23px] pb-1 mb-2 max-h-8 bg-blue-3 rounded"
                 onPress={() => {
                   sheetReferralRef.current?.present();
                   setIsActiveSendMenu(false);
@@ -122,7 +128,7 @@ function MyProfileScreen({
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
-                className="flex flex-row gap-2 items-center pt-0 pr-[23px] pb-1 max-h-8 "
+                className="flex flex-row gap-2 items-center pt-0 pr-[23px] pb-1 max-h-8 bg-blue-3 rounded"
                 onPress={() => {
                   sheetProfileRef.current?.present();
                   setIsActiveSendMenu(false);
@@ -173,13 +179,14 @@ function MyProfileScreen({
               />
             ))}
           </View>
-          <ProfilePosts
-            imageUrl={
-              selectedTabId == PROFILE_TAB_BUTTONS[1]?.id
-                ? user?.profile_photo
-                : undefined
-            }
-          />
+          {selectedTabId == PROFILE_TAB_BUTTONS[0]?.id && (
+            <View className="px-4">
+              <ProfilePosts user={user} />
+            </View>
+          )}
+          {selectedTabId == PROFILE_TAB_BUTTONS[1]?.id && (
+            <ProfilePictures imageUrl={user?.profile_photo} />
+          )}
         </View>
       </ScrollView>
       <SuccessModal
