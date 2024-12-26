@@ -42,7 +42,7 @@ export type ChangeIdentityRes = {
   };
 };
 
-export type OAUTH_PROVIDERTYPE = 'google' | 'apple';
+export type OAUTH_PROVIDERTYPE = 'google' | 'apple' | 'facebook';
 
 export type OauthLoginReqData = {
   provider: OAUTH_PROVIDERTYPE;
