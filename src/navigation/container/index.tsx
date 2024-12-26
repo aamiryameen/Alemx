@@ -1,9 +1,5 @@
-import React, {
-  useMemo,
-  useState,
-  useEffect,
-} from 'react';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import React, {useMemo, useState, useEffect} from 'react';
+import {createNativeStackNavigator} from '@react-navigation/native-stack';
 
 import {
   getFCMToken,
@@ -11,7 +7,7 @@ import {
   requestNotificationPermission,
 } from 'lib/utils/fcm-messaging';
 import useUser from 'store/user';
-import { COLORS } from 'lib/colors';
+import {COLORS} from 'lib/colors';
 import AuthStack from 'navigation/stacks/auth';
 import BottomTabs from 'navigation/bottom-tabs';
 import StoriesScreen from 'navigation/screens/stories';
@@ -23,24 +19,27 @@ import UsersSearchScreen from 'navigation/screens/users-search';
 import PublicProfileStack from 'navigation/stacks/public-profile';
 import WatchAndEarnScreen from 'navigation/screens/watch-and-earn';
 import NotificationsScreen from 'navigation/screens/notifications';
-import { ACCOUNT_STATUS_DATA } from 'lib/constants/account-status';
-import { sendFcmToken } from 'services/notification/send-fcm-token';
-import type { RootStackParamList } from 'types/navigation';
-  
+import {ACCOUNT_STATUS_DATA} from 'lib/constants/account-status';
+import {sendFcmToken} from 'services/notification/send-fcm-token';
+import type {RootStackParamList} from 'types/navigation';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 function RootContainer() {
   const user = useUser(state => state.user);
   const loggedIn = useUser(state => state.loggedIn);
-  const [hasNotificationPermission, setHasNotificationPermission] = useState(false);
+  const [hasNotificationPermission, setHasNotificationPermission] =
+    useState(false);
 
   const userStatusActive = useMemo(
-    () => user?.account_status === ACCOUNT_STATUS_DATA.active, [user]
+    () => user?.account_status === ACCOUNT_STATUS_DATA.active,
+    [user],
   );
 
   const initialRouteName = useMemo(
-    () => user ? (userStatusActive ? 'BottomTabs' : 'FillProfile') : 'AuthStack', []
+    () =>
+      user ? (userStatusActive ? 'BottomTabs' : 'FillProfile') : 'AuthStack',
+    [],
   );
 
   useEffect(() => {
@@ -55,13 +54,13 @@ function RootContainer() {
 
           const fcmToken = await getFCMToken();
 
-          if (!fcmToken) return
+          if (!fcmToken) return;
 
           await sendFcmToken(fcmToken);
         } catch (error) {
           // @ts-ignore
           console.log(error.response.data);
-        }      
+        }
       })();
     }
   }, [loggedIn]);
@@ -80,65 +79,37 @@ function RootContainer() {
       screenOptions={{
         headerShown: false,
         navigationBarColor: COLORS.primaryBg,
-      }}
-    >
+      }}>
       {/* <Stack.Screen
         name='FaceEnrollment'
         component={FaceEnrollmentScreen}
       /> */}
       {!user && (
         <>
-          <Stack.Screen
-            name='AuthStack'
-            component={AuthStack}
-          />
+          <Stack.Screen name="AuthStack" component={AuthStack} />
         </>
       )}
-      {(user && !userStatusActive) && (
-        <Stack.Screen
-          name='FillProfile'
-          component={FillProfileScreen}
-        />
+      {user && !userStatusActive && (
+        <Stack.Screen name="FillProfile" component={FillProfileScreen} />
       )}
       {user && userStatusActive && (
         <>
+          <Stack.Screen name="BottomTabs" component={BottomTabs} />
+          <Stack.Screen name="MyProfile" component={MyProfileStack} />
+          <Stack.Screen name="PublicProfile" component={PublicProfileStack} />
+          <Stack.Screen name="WatchAndEarn" component={WatchAndEarnScreen} />
+          <Stack.Screen name="AddPost" component={AddPostScreen as any} />
           <Stack.Screen
-            name='BottomTabs'
-            component={BottomTabs}
-          />
-          <Stack.Screen
-            name='MyProfile'
-            component={MyProfileStack}
-          />
-          <Stack.Screen
-            name='PublicProfile'
-            component={PublicProfileStack}
-          />
-          <Stack.Screen
-            name='WatchAndEarn'
-            component={WatchAndEarnScreen}
-          />
-          <Stack.Screen
-            name='AddPost'
-            component={AddPostScreen}
-          />
-          <Stack.Screen
-            name='Stories'
+            name="Stories"
             component={StoriesScreen}
             options={{
               animation: 'fade',
             }}
           />
+          <Stack.Screen name="UsersSearch" component={UsersSearchScreen} />
+          <Stack.Screen name="Notifications" component={NotificationsScreen} />
           <Stack.Screen
-            name='UsersSearch'
-            component={UsersSearchScreen}
-          />
-          <Stack.Screen
-            name='Notifications'
-            component={NotificationsScreen}
-          />
-          <Stack.Screen
-            name='ImageGallery'
+            name="ImageGallery"
             component={GalleryScreen}
             options={{
               animation: 'fade',

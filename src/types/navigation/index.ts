@@ -2,10 +2,7 @@ import type {
   CompositeScreenProps,
   NavigatorScreenParams,
 } from '@react-navigation/native';
-import type {
-  NativeStackScreenProps,
-} from '@react-navigation/native-stack';
-
+import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 
 export type AuthStackParamList = {
   Welcome: undefined;
@@ -66,7 +63,7 @@ export type ChangePasswordStackParamList = {
     email: string;
     new_password: string;
     current_password: string;
-  },
+  };
 };
 
 export type ChangeEmailStackParamList = {
@@ -132,13 +129,13 @@ export type RootStackParamList = {
     };
   };
   FaceEnrollment: {
-    navigateTo: 'WatchAndEarn' | 'Home',
+    navigateTo: 'WatchAndEarn' | 'Home';
   };
   BottomTabs: NavigatorScreenParams<BottomTabsParamList>;
   WatchAndEarn: undefined;
   AddPost: undefined;
   Stories: {
-    id: number
+    id: number;
     count: number;
   };
   MyProfile: NavigatorScreenParams<MyProfileStackParamList>;
@@ -162,11 +159,13 @@ export type TabsScreenProps<T extends keyof BottomTabsParamList> =
 export type MyProfileStackScreenProps<T extends keyof MyProfileStackParamList> =
   NativeStackScreenProps<MyProfileStackParamList, T>;
 
-export type PublicProfileStackScreenProps<T extends keyof PublicProfileStackParamList> =
-  NativeStackScreenProps<PublicProfileStackParamList, T>;
+export type PublicProfileStackScreenProps<
+  T extends keyof PublicProfileStackParamList,
+> = NativeStackScreenProps<PublicProfileStackParamList, T>;
 
-export type ContactSupportStackScreenProps<T extends keyof ContactSupportStackParamList> =
-  NativeStackScreenProps<ContactSupportStackParamList, T>;
+export type ContactSupportStackScreenProps<
+  T extends keyof ContactSupportStackParamList,
+> = NativeStackScreenProps<ContactSupportStackParamList, T>;
 
 export type WalletStackScreenProps<T extends keyof WalletStackParamList> =
   NativeStackScreenProps<WalletStackParamList, T>;
@@ -174,17 +173,19 @@ export type WalletStackScreenProps<T extends keyof WalletStackParamList> =
 export type ChatsStackScreenProps<T extends keyof ChatsStackParamList> =
   NativeStackScreenProps<ChatsStackParamList, T>;
 
-export type ChangePasswordStackScreenProps<T extends keyof ChangePasswordStackParamList> =
-  NativeStackScreenProps<ChangePasswordStackParamList, T>;
+export type ChangePasswordStackScreenProps<
+  T extends keyof ChangePasswordStackParamList,
+> = NativeStackScreenProps<ChangePasswordStackParamList, T>;
 
-export type ChangeEmailStackScreenProps<T extends keyof ChangeEmailStackParamList> =
-  NativeStackScreenProps<ChangeEmailStackParamList, T>;
+export type ChangeEmailStackScreenProps<
+  T extends keyof ChangeEmailStackParamList,
+> = NativeStackScreenProps<ChangeEmailStackParamList, T>;
 
 export type HomeStackScreenProps<T extends keyof HomeStackParamList> =
   NativeStackScreenProps<HomeStackParamList, T>;
 
 export type OTPScreenProps = CompositeScreenProps<
-  (AuthStackScreenProps<'OTP'> | ChangePasswordStackScreenProps<'OTP'>),
+  AuthStackScreenProps<'OTP'> | ChangePasswordStackScreenProps<'OTP'>,
   RootStackScreenProps<'AuthStack'>
 >;
 
