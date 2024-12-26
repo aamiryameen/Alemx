@@ -30,6 +30,8 @@ const FacebookButton = ({authType}: {authType: string}) => {
         `https://graph.facebook.com/me?access_token=${data.accessToken}&fields=id,name,email,picture.type(large)`,
       );
       const profile = await userInfo.json();
+      // console.log(JSON.stringify(profile, null, 2));
+      console.log(JSON.stringify(data, null, 2));
     } catch (error) {
       console.error('Ошибка авторизации:', error);
     } finally {
