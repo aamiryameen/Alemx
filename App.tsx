@@ -25,7 +25,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 // import { CoinbaseConnector } from '@web3modal/coinbase-wagmi-react-native';
 // import { WALLET_CONNECT_PROJECT_ID } from '@env';
 
-import useUser from 'store/user';
+import useUser from '@store/user';
 import { COLORS } from 'lib/colors';
 // import {
 //   COINBASE_ID,
@@ -51,6 +51,8 @@ import { NAVIGATION_THEME } from 'lib/nav-theme';
 import { StorageConfig } from 'lib/config/storage';
 import { queryClient } from 'lib/utils/query-client';
 import { navigationRef } from 'lib/utils/navigation';
+import { Provider } from 'react-redux';
+import store from 'store/redux/store';
 
 
 enableFreeze();
@@ -163,37 +165,39 @@ function App() {
   }, []);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <GestureHandlerRootView className='flex-1'>
-        <SafeAreaProvider>
-          <NavigationContainer
-            ref={navigationRef}
-            linking={APP_LINKING}
-            theme={NAVIGATION_THEME}
-            onReady={toggleNavigationReady}
-          >
-            <BottomSheetModalProvider>
-              <StatusBar
-                backgroundColor={COLORS.primaryBg}
-                barStyle='light-content'
-              />
-              {!initializing && (
-                <>
-                  {hasNetConnection && <RootContainer />}
-                  {!hasNetConnection && <Offline setHasNetConnection={setHasNetConnection} />}
-                  <ToastContainer />
-                </>
-                // <WagmiConfig config={wagmiConfig}>
-                //   <RootContainer />
-                //   <Web3Modal />
-                //   <ToastContainer />
-                // </WagmiConfig>
-              )}  
-            </BottomSheetModalProvider>
-          </NavigationContainer>
-        </SafeAreaProvider>
-      </GestureHandlerRootView>
-    </QueryClientProvider>
+    <Provider store={store}>
+      <QueryClientProvider client={queryClient}>
+        <GestureHandlerRootView className='flex-1'>
+          <SafeAreaProvider>
+            <NavigationContainer
+              ref={navigationRef}
+              linking={APP_LINKING}
+              theme={NAVIGATION_THEME}
+              onReady={toggleNavigationReady}
+            >
+              <BottomSheetModalProvider>
+                <StatusBar
+                  backgroundColor={COLORS.primaryBg}
+                  barStyle='light-content'
+                />
+                {!initializing && (
+                  <>
+                    {hasNetConnection && <RootContainer />}
+                    {!hasNetConnection && <Offline setHasNetConnection={setHasNetConnection} />}
+                    <ToastContainer />
+                  </>
+                  // <WagmiConfig config={wagmiConfig}>
+                  //   <RootContainer />
+                  //   <Web3Modal />
+                  //   <ToastContainer />
+                  // </WagmiConfig>
+                )}  
+              </BottomSheetModalProvider>
+            </NavigationContainer>
+          </SafeAreaProvider>
+        </GestureHandlerRootView>
+      </QueryClientProvider>
+    </Provider>
   );
 }
 
