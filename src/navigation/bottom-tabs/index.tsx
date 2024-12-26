@@ -1,30 +1,45 @@
-import React from 'react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import React, {useState} from 'react';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
+import {useNavigation} from '@react-navigation/native';
 
-import { COLORS } from 'lib/colors';
+import {COLORS} from 'lib/colors';
 import HomeStack from 'navigation/stacks/home';
-import { IS_IOS } from 'lib/constants/platform';
-// import ReelsStack from 'navigation/stacks/reels';
-// import ChatsStack from 'navigation/stacks/chats';
-// import EmptyTabScreen from 'components/empty-tab';
+import {IS_IOS} from 'lib/constants/platform';
 import WalletStack from 'navigation/stacks/wallet';
-import { checkShowTabBar } from 'lib/utils/show-tab-bar';
-import { showTabBarOnWallet } from 'lib/utils/bottom-tabs';
-// import TabActionButton from 'components/tab-action-button';
-// import TextPrimary from 'components/typography/text-primary';
-import type { BottomTabsParamList } from 'types/navigation';
+import {checkShowTabBar} from 'lib/utils/show-tab-bar';
+import {showTabBarOnWallet} from 'lib/utils/bottom-tabs';
+import type {BottomTabsParamList, RootStackScreenProps} from 'types/navigation';
 import HomeIcon from 'assets/svgs/home.svg';
-// import ChatIcon from 'assets/svgs/chat.svg';
-// import ReelsIcon from 'assets/svgs/reels.svg';
 import WalletIcon from 'assets/svgs/wallet.svg';
-
+import CopyIcon from 'assets/svgs/copyLight.svg';
+import ChatIcon from 'assets/svgs/postChat.svg';
+import BtnPlusIcon from 'assets/svgs/btnPlus.svg';
+import {StyleSheet, Text, TouchableOpacity, View, Modal} from 'react-native';
+import PopupButtons from 'components/popup-buttons';
 
 const Tab = createBottomTabNavigator<BottomTabsParamList>();
 
+const TabBarCircle = ({focused}: {focused: boolean}) => (
+  <View
+    className={`w-2 h-2 rounded-full mt-1 ${
+      focused ? 'bg-red' : 'bg-transparent'
+    }`}
+  />
+);
+
 function BottomTabs() {
-  const { bottom } = useSafeAreaInsets();
-  
+  const {bottom} = useSafeAreaInsets();
+  const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
+  const navigation =
+    useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
+
+  function handleAvatarPress() {
+    navigation.navigate('AddPost' as any, {
+      screen: 'AddPostScreen',
+    });
+  }
+
   return (
     <>
       <Tab.Navigator
@@ -39,8 +54,6 @@ function BottomTabs() {
             shadowOpacity: 0.1,
             shadowRadius: 0.1,
             elevation: 5,
-            borderTopLeftRadius: 16,
-            borderTopRightRadius: 16,
           },
           tabBarActiveTintColor: COLORS.lightBlue,
           tabBarInactiveTintColor: COLORS.txtDmPrimary,
@@ -51,109 +64,70 @@ function BottomTabs() {
             fontFamily: 'Inter-Medium',
           },
         }}
-        initialRouteName='HomeStack'
-      >
+        initialRouteName="HomeStack">
         <Tab.Screen
-          name='HomeStack'
+          name="HomeStack"
           component={HomeStack}
-          options={({ route }) => ({
-            title: 'Home',
-            tabBarIcon: ({ focused }) => (
-              <HomeIcon
-                fill={focused ? COLORS.lightBlue : COLORS.txtDmPrimary}
-              />
+          options={{
+            tabBarIcon: ({focused}) => (
+              <View className="justify-center items-center">
+                <HomeIcon color={focused ? 'white' : '#4E455A'} />
+                <TabBarCircle focused={focused} />
+              </View>
             ),
+            tabBarLabel: () => null,
             headerShown: false,
-            ...(checkShowTabBar(route)),        
-          })}
+          }}
         />
         <Tab.Screen
-          name='WalletStack'
+          name="ActionButton"
+          component={() => null}
+          options={{
+            tabBarButton: props => (
+              <TouchableOpacity
+                {...props}
+                className="justify-center items-center top-[-15px]"
+                onPress={() => setIsModalVisible(!isModalVisible)}>
+                <BtnPlusIcon color={isModalVisible ? 'white' : '#4E455A'} />
+              </TouchableOpacity>
+            ),
+          }}
+        />
+        <Tab.Screen
+          name="WalletStack"
           component={WalletStack}
-          options={({ route }) => ({
-            title: 'Balance',
-            tabBarIcon: ({ focused }) => (
-              <WalletIcon
-                fill={focused ? COLORS.lightBlue : COLORS.txtDmPrimary}
-              />
-            ),
-            headerShown: false,
-            ...(showTabBarOnWallet(route)), 
-          })}
-        />
-        {/* <Tab.Screen
-          name='ActionButton'
-          component={EmptyTabScreen}
           options={{
-            tabBarButton: () => <TabActionButton />,
+            tabBarIcon: ({focused}) => (
+              <View className="justify-center items-center">
+                <WalletIcon color={focused ? 'white' : '#4E455A'} />
+                <TabBarCircle focused={focused} />
+              </View>
+            ),
+            tabBarLabel: () => null,
+            headerShown: false,
           }}
         />
-        <Tab.Screen
-          name='ReelsStack'
-          component={ReelsStack}
-          options={{
-            title: 'Reels',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <ReelsIcon
-                fill={focused ? COLORS.lightBlue : COLORS.txtDmPrimary}
-              />
-            ),
-          }}
-          listeners={{
-            tabPress: (e) => {
-              e.preventDefault();
-              setShowSoonMessage(true);
-            }
-          }}
-        />
-        <Tab.Screen
-          name='ChatsStack'
-          component={ChatsStack}
-          options={{
-            title: 'Chats',
-            headerShown: false,
-            tabBarIcon: ({ focused }) => (
-              <ChatIcon
-                fill={focused ? COLORS.lightBlue : COLORS.txtDmPrimary}
-              />
-            ),
-          }}
-          listeners={{
-            tabPress: (e) => {
-              e.preventDefault();
-              setShowSoonMessage(true);
-            }
-          }}
-        /> */}
       </Tab.Navigator>
-      {/* <AnimatePresence exitBeforeEnter>
-        {showSoonMessage && (
-          <MotiView
-            from={{
-              opacity: 0,
-              bottom: -40
-            }}
-            animate={{
-              opacity: 1,
-              bottom: 80,
-            }}
-            exit={{
-              opacity: 0,
-              bottom: -40
-            }}
-            transition={{
-              type: 'timing',
-              duration: 1000
-            }}
-            className='absolute w-[90%] mx-5 z-50 py-4 border border-red rounded-md'
-          >
-            <TextPrimary className='font-int-semibold text-center'>
-              Will soon be available for you.
-            </TextPrimary>
-          </MotiView>
-        )}
-      </AnimatePresence> */}
+      <PopupButtons
+        isOpen={isModalVisible}
+        st="bottom-[66px] w-[208px] h-[64px]"
+        styles={{
+          left: '50%',
+          transform: [{translateX: -104}],
+        }}>
+        <TouchableOpacity
+          className="flex flex-row gap-2 items-center pt-0 pr-[23px] pb-1 mb-2 max-h-8 bg-blue-3 rounded"
+          onPress={e => {
+            e.preventDefault();
+            setIsModalVisible(false);
+            handleAvatarPress();
+          }}>
+          <ChatIcon />
+          <Text className="text-[12px] leading-[12px] font-light color text-lm-primary ">
+            Create Post
+          </Text>
+        </TouchableOpacity>
+      </PopupButtons>
     </>
   );
 }

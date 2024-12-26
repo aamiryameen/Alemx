@@ -1,0 +1,14 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="48" height="48" rx="24" fill="url(#paint0_linear_731_5415)"/>
+<path d="M24 28C25.0609 28 26.0783 27.5786 26.8284 26.8284C27.5786 26.0783 28 25.0609 28 24C28 22.9391 27.5786 21.9217 26.8284 21.1716C26.0783 20.4214 25.0609 20 24 20C22.9391 20 21.9217 20.4214 21.1716 21.1716C20.4214 21.9217 20 22.9391 20 24C20 25.0609 20.4214 26.0783 21.1716 26.8284C21.9217 27.5786 22.9391 28 24 28Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 28V20C15 18.6739 15.5268 17.4021 16.4645 16.4645C17.4021 15.5268 18.6739 15 20 15H28C29.3261 15 30.5979 15.5268 31.5355 16.4645C32.4732 17.4021 33 18.6739 33 20V28C33 29.3261 32.4732 30.5979 31.5355 31.5355C30.5979 32.4732 29.3261 33 28 33H20C18.6739 33 17.4021 32.4732 16.4645 31.5355C15.5268 30.5979 15 29.3261 15 28Z" stroke="white" stroke-width="1.5"/>
+<path d="M29.5 18.511L29.51 18.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<defs>
+<linearGradient id="paint0_linear_731_5415" x1="24" y1="0" x2="24" y2="48" gradientUnits="userSpaceOnUse">
+<stop stop-color="#6949C8"/>
+<stop offset="0.4375" stop-color="#EF485A"/>
+<stop offset="0.723958" stop-color="#FC8E43"/>
+<stop offset="1" stop-color="#FCA052"/>
+</linearGradient>
+</defs>
+</svg>

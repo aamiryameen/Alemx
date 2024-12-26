@@ -1,0 +1,40 @@
+import {PaidContentData} from 'navigation/screens/add-post';
+import React from 'react';
+import {Text, TextInput, TouchableOpacity, View} from 'react-native';
+import MinusLightIcon from 'assets/svgs/minusLight.svg';
+import PlusLightIcon from 'assets/svgs/plusLight.svg';
+
+const TogglePrice = ({
+  value,
+  handleChange,
+  handlePlusOrMinus,
+}: {
+  value: number;
+  handleChange: (value: string) => void;
+  handlePlusOrMinus: (value: '+' | '-') => void;
+}) => {
+  return (
+    <View className="h-10 rounded bg-primary-bg flex flex-row items-center px-2 border border-blue-2">
+      <TouchableOpacity className="w-6" onPress={() => handlePlusOrMinus('-')}>
+        <MinusLightIcon />
+      </TouchableOpacity>
+      <TextInput
+        value={`$${value.toFixed(0)}`}
+        onChangeText={handleChange}
+        placeholder="0"
+        keyboardType="numeric"
+        className="rounded-lg text-sm placeholder-gray-400 bg-primary-bg font-inter font-normal text-lm-primary max-w-[45px] items-center"
+        placeholderTextColor="#ffffff4d"
+        style={{
+          textAlign: 'center',
+          textAlignVertical: 'center',
+        }}
+      />
+      <TouchableOpacity className="w-6" onPress={() => handlePlusOrMinus('+')}>
+        <PlusLightIcon />
+      </TouchableOpacity>
+    </View>
+  );
+};
+
+export default TogglePrice;
