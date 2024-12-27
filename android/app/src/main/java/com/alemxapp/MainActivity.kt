@@ -11,7 +11,6 @@ import com.zoontek.rnbootsplash.RNBootSplash
 import expo.modules.ReactActivityDelegateWrapper
 
 class MainActivity : ReactActivity() {
-
     override fun onCreate(savedInstanceState: Bundle?) {
         FacebookSdk.setApplicationId("1054857973079905") 
         FacebookSdk.sdkInitialize(this)
@@ -20,6 +19,8 @@ class MainActivity : ReactActivity() {
         super.onCreate(null)
         RNBootSplash.init(this, R.style.BootTheme)
     }
+
+    override fun getMainComponentName(): String = "Alemx"
 
     override fun createReactActivityDelegate(): ReactActivityDelegate =
         ReactActivityDelegateWrapper(
