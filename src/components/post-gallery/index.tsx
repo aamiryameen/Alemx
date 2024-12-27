@@ -27,7 +27,7 @@ const PostGallery = ({
 
   return (
     <View className="flex-1">
-      <Carousel
+      {/* <Carousel
         data={combinedMedia}
         renderItem={renderItem}
         sliderWidth={width}
@@ -35,7 +35,7 @@ const PostGallery = ({
         inactiveSlideScale={1}
         inactiveSlideOpacity={1}
         enableSnap={true}
-      />
+      /> */}
     </View>
   );
 };

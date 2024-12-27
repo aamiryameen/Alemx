@@ -21,8 +21,6 @@ import DollarBtnIcon from 'assets/svgs/dollarBtn.svg';
 import Carousel from 'react-native-snap-carousel';
 import PostControllers from 'components/post-controllers';
 
-import {BlurView} from '@react-native-community/blur';
-
 const ProfilePosts = ({user}: {user: User | null}) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeSlide, setActiveSlide] = useState<number>(0);
@@ -95,7 +93,7 @@ const ProfilePosts = ({user}: {user: User | null}) => {
           </Text>
         </TouchableOpacity>
         <View className="flex-1 ml-[-15px] mt-5 relative">
-          <Carousel
+          {/* <Carousel
             data={combinedMedia}
             renderItem={renderItem}
             sliderWidth={width}
@@ -104,7 +102,7 @@ const ProfilePosts = ({user}: {user: User | null}) => {
             inactiveSlideOpacity={1}
             enableSnap={true}
             onSnapToItem={(index: number) => setActiveSlide(index)}
-          />
+          /> */}
           {combinedMedia.length > 1 && (
             <View className="w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[14px] left-[43px] justify-center items-center">
               <Text className="text-sm font-bold text-txt-dm-primary pb-[3px]">
