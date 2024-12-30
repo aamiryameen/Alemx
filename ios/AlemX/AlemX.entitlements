@@ -14,5 +14,7 @@
 		<string>applinks:gez5n.app.link</string>
 		<string>applinks:gez5n-alternate.app.link</string>
 	</array>
+	<key>keychain-access-groups</key>
+	<array/>
 </dict>
 </plist>

@@ -95,7 +95,7 @@
     	<key>test</key>
     	<string>key_test_eCg5fZbnFiZPqRoJYZRKQpjhBtkjhr2Z</string>
     </dict>
-	<key>CFBundleURLTypes</key>
+	<!-- <key>CFBundleURLTypes</key>
 	<array>
 	<dict>
 		<key>CFBundleURLSchemes</key>
@@ -107,6 +107,26 @@
 	<key>FacebookAppID</key>
 	<string>1054857973079905</string>
 	<key>FacebookDisplayName</key>
+	<string>Alemx</string> -->
+	<key>CFBundleURLTypes</key>
+	<array>
+	<dict>
+	<key>CFBundleURLSchemes</key>
+	<array>
+		<string>fb1054857973079905</string>
+	</array>
+	</dict>
+	</array>
+	<key>FacebookAppID</key>
+	<string>1054857973079905</string>
+	<key>FacebookClientToken</key>
+	<string>76f4593cd0001e045ed1f2303d598150</string>
+	<key>FacebookDisplayName</key>
 	<string>Alemx</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+	<string>fbapi</string>
+	<string>fb-messenger-share-api</string>
+	</array>
 </dict>
 </plist>

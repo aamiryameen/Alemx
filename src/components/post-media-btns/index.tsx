@@ -1,5 +1,5 @@
 import React from 'react';
-import {Text, TouchableOpacity, View} from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import GalleryIcon from 'assets/svgs/galleryLight.svg';
 import FileIcon from 'assets/svgs/file.svg';
 import LocationIcon from 'assets/svgs/location.svg';
@@ -20,15 +20,15 @@ const PostMediaBtns = ({
       className={`flex flex-row justify-between h-10 items-center bg-blue-3 mx-4 rounded px-4 ${
         st && st
       }`}>
-      <TouchableOpacity className="flex flex-row items-center justify-center w-[33%]">
+      <TouchableOpacity
+        className="flex flex-row items-center justify-center w-[33%]"
+        onPress={() => handlePickImages(isFree)}>
         <GalleryIcon />
         <Text className="text-sm font-inter font-normal text-gray-5 ml-1">
           Gallery
         </Text>
       </TouchableOpacity>
-      <TouchableOpacity
-        className="flex flex-row items-center justify-center w-[33%]"
-        onPress={() => handlePickImages(isFree)}>
+      <TouchableOpacity className="flex flex-row items-center justify-center w-[33%]">
         <FileIcon />
         <Text className="text-sm font-inter font-normal text-gray-5 ml-1">
           File

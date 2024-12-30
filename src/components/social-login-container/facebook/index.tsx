@@ -1,20 +1,20 @@
 import axios from 'axios';
 import LoadingModal from 'components/modals/loading';
 import SocialButton from 'components/social-button';
-import React, {useState} from 'react';
-import {LoginManager, AccessToken} from 'react-native-fbsdk-next';
+import React, { useState } from 'react';
+import { LoginManager, AccessToken } from 'react-native-fbsdk-next';
 import FBAccessToken from 'react-native-fbsdk-next/lib/typescript/src/FBAccessToken';
 import useUser from 'store/user';
-import {useFocusEffect, useNavigation} from '@react-navigation/native';
-import {RootStackScreenProps} from 'types/navigation';
-import {showErrorToast} from 'lib/utils/toast';
-import {LoginReqResponse, OauthRegisterReqData} from 'types/services/user';
-import {BASE_URL} from '@env';
-import {setUserCredentials} from 'lib/utils/user';
-import {UserConfig} from 'services/user/config';
-import {oauthRegister} from 'services/user';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { RootStackScreenProps } from 'types/navigation';
+import { showErrorToast } from 'lib/utils/toast';
+import { LoginReqResponse, OauthRegisterReqData } from 'types/services/user';
+import { BASE_URL } from '@env';
+import { setUserCredentials } from 'lib/utils/user';
+import { UserConfig } from 'services/user/config';
+import { oauthRegister } from 'services/user';
 
-const FacebookButton = ({authType}: {authType: string}) => {
+const FacebookButton = ({ authType }: { authType: string }) => {
   const [isLoading, setIsLoading] = useState(false);
   const setUser = useUser(state => state.setUser);
   const navigation =
@@ -153,7 +153,6 @@ const FacebookButton = ({authType}: {authType: string}) => {
       {isLoading && <LoadingModal />}
       <SocialButton
         onPress={loginWithFacebook}
-        className="mx-3"
         iconClassName="w-6 h-6"
         source={require('assets/images/facebook.png')}
       />
