@@ -21,6 +21,6 @@ export const UserConfig = {
   unfollow: '/user/unfollow',
   qrShare: '/user/qr-share',
   savedSearches: '/user/saved-searches',
-  referredUsers: '/user/referred-users?limit=10&page=1',
+  referredUsers: '/user/referred-users',
   onlinesStatus: '/user/online-status',
 } as const;

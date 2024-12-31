@@ -1,17 +1,17 @@
-import React, {RefObject, useCallback, useState} from 'react';
+import React, { RefObject, useCallback, useState } from 'react';
 import useQRLink from 'services/user/use-qr-link';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
-import {Text, View, TextInput} from 'react-native';
+import { Text, View } from 'react-native';
 import ShareLinks from 'components/shareLinks';
-import {BottomSheetModalMethods} from '@gorhom/bottom-sheet/lib/typescript/types';
+import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import CloneIcon from 'assets/svgs/clone.svg';
-import {TouchableOpacity} from 'react-native-gesture-handler';
+import { TouchableOpacity } from 'react-native-gesture-handler';
 import Clipboard from '@react-native-clipboard/clipboard';
-import {showErrorToast} from 'lib/utils/toast';
+import { showErrorToast } from 'lib/utils/toast';
 import SearchBar from 'components/ui/search-bar';
 import LoadingIndicator from 'components/loading-indicator';
-import {FlashList} from '@shopify/flash-list';
-import {UserReferred} from 'types/services/user';
+import { FlashList } from '@shopify/flash-list';
+import { UserReferred } from 'types/services/user';
 import ListEmpty from 'components/list-empty';
 import useReferredUsers from 'services/user/get-referred-users';
 import ReferredUser from '../user-referred';
@@ -21,17 +21,23 @@ const ProfileReferral = ({
 }: {
   sheetRef: RefObject<BottomSheetModalMethods>;
 }) => {
-  const {data, isLoading} = useQRLink();
+  const { data, isLoading } = useQRLink();
   const referralLink = data?.data?.link.match(/\/([^/]+)$/)?.[1];
   const [searchText, setSearchText] = useState<string>('');
-  const {data: dataUsers, isLoading: isLoadingUsers} = useReferredUsers();
+  const {
+    data: dataUsers,
+    isLoading: isLoadingUsers,
+    fetchNextPage,
+    hasNextPage,
+  } = useReferredUsers();
+
+  const users = dataUsers?.pages.flatMap(page => page.data) || [];
 
   const handleCopy = () => {
     if (!referralLink) {
       showErrorToast('Referral link is missing!');
       return;
     }
-
     Clipboard.setString(referralLink);
   };
 
@@ -46,11 +52,17 @@ const ProfileReferral = ({
   };
 
   const renderUser = useCallback(
-    ({item}: {item: UserReferred}) => (
+    ({ item }: { item: UserReferred }) => (
       <ReferredUser user={item} handleClose={handleCloseWindow} />
     ),
     [],
   );
+
+  const loadMoreUsers = useCallback(() => {
+    if (hasNextPage) {
+      fetchNextPage();
+    }
+  }, [hasNextPage, fetchNextPage]);
 
   return (
     data?.data?.link &&
@@ -76,14 +88,16 @@ const ProfileReferral = ({
           </View>
           <View className="flex-1 min-w-[2px] min-h-[2px] mb-[61px]">
             {isLoadingUsers && <LoadingIndicator />}
-            {dataUsers?.data && (
+            {users.length > 0 && (
               <FlashList
-                data={dataUsers?.data as any}
+                data={users}
                 renderItem={renderUser}
                 estimatedItemSize={69}
                 extraData={searchText}
                 bounces={false}
                 showsVerticalScrollIndicator={false}
+                onEndReached={loadMoreUsers}
+                onEndReachedThreshold={0.5}
                 ListFooterComponent={() =>
                   isLoadingUsers ? <LoadingIndicator /> : undefined
                 }
