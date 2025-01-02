@@ -2,7 +2,7 @@ import type {
   CompositeScreenProps,
   NavigatorScreenParams,
 } from '@react-navigation/native';
-import type {NativeStackScreenProps} from '@react-navigation/native-stack';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
 export type AuthStackParamList = {
   Welcome: undefined;
@@ -134,6 +134,7 @@ export type RootStackParamList = {
   BottomTabs: NavigatorScreenParams<BottomTabsParamList>;
   WatchAndEarn: undefined;
   AddPost: undefined;
+  AddStory: undefined;
   Stories: {
     id: number;
     count: number;

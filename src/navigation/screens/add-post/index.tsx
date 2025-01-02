@@ -3,20 +3,38 @@ import GalleryViewer from 'components/gallery-viewer';
 import HashtagsPost from 'components/hashtags-post';
 import ScreenHeader from 'components/screen-header';
 import ToggleSwitch from 'components/toggle-switch';
-import {useEffect, useRef, useState} from 'react';
-import {Text, View, TouchableOpacity, ScrollView} from 'react-native';
-import {launchImageLibrary} from 'react-native-image-picker';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Text,
+  View,
+  TouchableOpacity,
+  ScrollView,
+  Platform,
+  PermissionsAndroid,
+  StyleSheet,
+} from 'react-native';
+import { launchImageLibrary } from 'react-native-image-picker';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import PostMediaBtns from 'components/post-media-btns';
 import TogglePrice from 'components/toggle-price';
-import {BottomSheetModal} from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import PostGallery from 'components/post-gallery';
+import AddPostLocation from 'components/add-post-location';
 
 export interface MediaFile {
+  id: string;
   uri: string;
   fileName?: string;
   fileSize?: number;
   type?: string;
+  brightness?: number;
+  contrast?: number;
+  saturation?: number;
+  sharpness?: number;
+  blur?: number;
+  rotation?: number;
+  shadow?: number;
+  colorHue?: number;
 }
 
 interface FreeContentData {
@@ -34,8 +52,8 @@ export interface PaidContentData {
 
 function AddPostScreen() {
   const [activePlan, setActivePlan] = useState<'free' | 'paid'>('free');
-  const sheetProfileRef = useRef<BottomSheetModal>(null);
   const [isFilters, setIsFilters] = useState<boolean>(false);
+  const sheetRef = useRef<BottomSheetModal>(null);
   const [freeContent, setFreeContent] = useState<FreeContentData>({
     descr: '',
     hashtags: ['facilisis1', '2facilisis', 'facilisis3'],
@@ -47,6 +65,7 @@ function AddPostScreen() {
     media: [],
     price: 0,
   });
+  const [activePhoto, setActivePhoto] = useState<MediaFile | null>(null);
 
   const handleChangeDescr = (newValue: string, isFree: boolean) => {
     if (isFree) {
@@ -74,7 +93,7 @@ function AddPostScreen() {
       const updatedHashtags = prevContent.hashtags.filter(
         (_, idx) => idx !== index,
       );
-      return {...prevContent, hashtags: updatedHashtags};
+      return { ...prevContent, hashtags: updatedHashtags };
     });
   };
 
@@ -97,12 +116,22 @@ function AddPostScreen() {
         } else if (response.errorCode) {
           console.error('Image picker error: ', response.errorMessage);
         } else {
+          const generateUniqueId = () =>
+            Date.now().toString() + Math.random().toString(36).substring(2, 10);
+
           const selectedFiles = response.assets
             ? response.assets.map(asset => ({
+                id: generateUniqueId(),
                 uri: asset.uri,
                 fileName: asset.fileName,
                 fileSize: asset.fileSize,
                 type: asset.type,
+                brightness: 1,
+                contrast: 1,
+                saturation: 1,
+                sharpness: 0,
+                rotation: 0,
+                colorHue: 0,
               }))
             : [];
 
@@ -149,12 +178,41 @@ function AddPostScreen() {
     }));
   };
 
-  const handlePressLocation = () => {
-    sheetProfileRef.current?.present();
+  const handleOpenSheet = useCallback(() => {
+    sheetRef.current?.present();
+  }, []);
+
+  const handlePhotoCLick = (value: MediaFile) => {
+    if (value) {
+      if (value.id === activePhoto?.id) {
+        setActivePhoto(null);
+      } else {
+        setActivePhoto(value);
+      }
+    }
+  };
+
+  const updatePhoto = (updatedPhoto: MediaFile) => {
+    if (freeContent.media.some(item => item.id === updatedPhoto.id)) {
+      setFreeContent(prev => ({
+        ...prev,
+        media: prev.media.map(item =>
+          item.id === updatedPhoto.id ? updatedPhoto : item,
+        ),
+      }));
+    } else if (paidContent.media.some(item => item.id === updatedPhoto.id)) {
+      setPaidContent(prev => ({
+        ...prev,
+        media: prev.media.map(item =>
+          item.id === updatedPhoto.id ? updatedPhoto : item,
+        ),
+      }));
+    }
+    setActivePhoto(updatedPhoto);
   };
 
   return !isFilters ? (
-    <SafeAreaView className="flex-1">
+    <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
       <ScreenHeader title="Create post" />
       <View className="flex flex-row w-full px-4">
         <TouchableOpacity
@@ -182,7 +240,7 @@ function AddPostScreen() {
           </Text>
         </TouchableOpacity>
       </View>
-      <ScrollView contentContainerStyle={{flexGrow: 1}}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
         {activePlan === 'paid' && (
           <View className="mt-6 mx-4">
             <Text className="text-sm font-inter font-normal text-lm-primary">
@@ -219,11 +277,13 @@ function AddPostScreen() {
         <GalleryViewer
           media={freeContent.media}
           st={activePlan === 'paid' ? 'mt-6 mb-3' : 'mb-3'}
+          handle={handlePhotoCLick}
+          activePhoto={activePhoto}
         />
         <PostMediaBtns
           handlePickImages={handlePickImages}
           isFree
-          handlePressLocation={handlePressLocation}
+          handlePressLocation={handleOpenSheet}
         />
         {activePlan === 'paid' && (
           <View>
@@ -242,11 +302,16 @@ function AddPostScreen() {
               st={activePlan === 'paid' ? 'mt-4' : 'mt-6'}
               isFree={false}
             />
-            <GalleryViewer media={paidContent.media} st="mt-6 mb-1" />
+            <GalleryViewer
+              media={paidContent.media}
+              st="mt-6 mb-1"
+              handle={handlePhotoCLick}
+              activePhoto={activePhoto}
+            />
             <PostMediaBtns
               handlePickImages={handlePickImages}
               isFree={false}
-              handlePressLocation={handlePressLocation}
+              handlePressLocation={handleOpenSheet}
             />
             <View className="flex flex-row items-center justify-between mt-6 mx-4 border-t border-b border-blue-2 py-3 px-4">
               <Text className="text-sm font-inter font-normal text-gray-5">
@@ -273,7 +338,8 @@ function AddPostScreen() {
       <View className="flex flex-row w-full px-4">
         <TouchableOpacity
           className={`flex-1 justify-center items-center h-23 `}
-          onPress={() => setIsFilters(true)}>
+          onPress={() => setIsFilters(true)}
+          disabled={!activePhoto}>
           <Text className="font-inter text-sm font-normal text-lm-primary">
             EDIT PHOTO
           </Text>
@@ -285,17 +351,15 @@ function AddPostScreen() {
           </Text>
         </TouchableOpacity>
       </View>
+      <AddPostLocation sheetRef={sheetRef} />
     </SafeAreaView>
   ) : (
-    <SafeAreaView className="flex-1">
+    <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
       <ScreenHeader
         title="Edit photo"
         customHandle={() => setIsFilters(false)}
       />
-      <PostGallery
-        freeMedia={freeContent.media}
-        paidMedia={activePlan === 'paid' ? paidContent.media : []}
-      />
+      <PostGallery photo={activePhoto} onSave={updatePhoto} />
     </SafeAreaView>
   );
 }

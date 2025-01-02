@@ -1,8 +1,8 @@
-import type {User} from 'types/base/User';
-import type {BaseEntity} from 'types/common/BaseEntity';
-import type {BaseApiResponse} from 'types/common/BaseApiResponse';
-import type {UserCategory} from 'types/common/UserCategorization';
-import type {ChangeIdentityFormData} from 'types/form/change-email';
+import type { User } from 'types/base/User';
+import type { BaseEntity } from 'types/common/BaseEntity';
+import type { BaseApiResponse } from 'types/common/BaseApiResponse';
+import type { UserCategory } from 'types/common/UserCategorization';
+import type { ChangeIdentityFormData } from 'types/form/change-email';
 
 export type RegisterRequestParams = {
   identity: string;
@@ -42,7 +42,7 @@ export type ChangeIdentityRes = {
   };
 };
 
-export type OAUTH_PROVIDERTYPE = 'google' | 'apple';
+export type OAUTH_PROVIDERTYPE = 'google' | 'apple' | 'facebook';
 
 export type OauthLoginReqData = {
   provider: OAUTH_PROVIDERTYPE;
@@ -78,6 +78,11 @@ export interface UserReferred {
   profile_photo: string;
   register_date: number;
   is_online: boolean;
+}
+
+export interface ApiResponseReferredUsers {
+  pages: ReferredUsersResponse[];
+  pageParams: number[];
 }
 
 export interface ReferredUsersResponse {

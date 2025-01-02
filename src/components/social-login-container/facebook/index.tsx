@@ -1,10 +1,24 @@
+import axios from 'axios';
 import LoadingModal from 'components/modals/loading';
 import SocialButton from 'components/social-button';
-import React, {useState} from 'react';
-import {LoginManager, AccessToken} from 'react-native-fbsdk-next';
+import React, { useState } from 'react';
+import { LoginManager, AccessToken } from 'react-native-fbsdk-next';
+import FBAccessToken from 'react-native-fbsdk-next/lib/typescript/src/FBAccessToken';
+import useUser from 'store/user';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { RootStackScreenProps } from 'types/navigation';
+import { showErrorToast } from 'lib/utils/toast';
+import { LoginReqResponse, OauthRegisterReqData } from 'types/services/user';
+import { BASE_URL } from '@env';
+import { setUserCredentials } from 'lib/utils/user';
+import { UserConfig } from 'services/user/config';
+import { oauthRegister } from 'services/user';
 
-const FacebookButton = ({authType}: {authType: string}) => {
+const FacebookButton = ({ authType }: { authType: string }) => {
   const [isLoading, setIsLoading] = useState(false);
+  const setUser = useUser(state => state.setUser);
+  const navigation =
+    useNavigation<RootStackScreenProps<'AuthStack'>['navigation']>();
 
   const loginWithFacebook = async () => {
     setIsLoading(true);
@@ -19,23 +33,118 @@ const FacebookButton = ({authType}: {authType: string}) => {
         return;
       }
 
-      const data = await AccessToken.getCurrentAccessToken();
+      const data: FBAccessToken | null =
+        await AccessToken.getCurrentAccessToken();
       if (!data) {
         console.log('Не удалось получить токен');
         setIsLoading(false);
         return;
       }
 
-      const userInfo = await fetch(
-        `https://graph.facebook.com/me?access_token=${data.accessToken}&fields=id,name,email,picture.type(large)`,
-      );
-      const profile = await userInfo.json();
-      // console.log(JSON.stringify(profile, null, 2));
-      console.log(JSON.stringify(data, null, 2));
+      if (authType === 'register') {
+        if (!data) {
+          showErrorToast('Can not use Facebook Sign in now');
+          return;
+        }
+        await facebookRegister(data.userID, data.accessToken);
+      }
+      if (authType === 'login') {
+        if (!data) {
+          showErrorToast('Can not use Facebook Sign in now');
+          return;
+        }
+        await facebookLogin(data.userID, data.accessToken);
+      }
     } catch (error) {
-      console.error('Ошибка авторизации:', error);
+      showErrorToast('Unknown error');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const facebookRegister = async (user_id: string, access_token: string) => {
+    try {
+      const response = await axios.post<any>(
+        `${BASE_URL}${UserConfig.oauthRegister}`,
+        {
+          provider: 'facebook',
+          user_id: user_id,
+        },
+        {
+          headers: {
+            'f-access-token': access_token,
+          },
+        },
+      );
+
+      const res = response.data;
+      const newAccessToken = response.headers?.['x-token'];
+
+      if (newAccessToken) {
+        setUserCredentials({
+          access_token: newAccessToken,
+        });
+      }
+
+      if (res && res.success && res.data) {
+        setUser(res.data);
+
+        navigation.navigate('FillProfile', {
+          profileData: {
+            nickname: res.data?.nickname ?? '',
+            username: res.data?.username ?? '',
+            birthdate: res.data?.birthdate ?? '',
+            gender: res.data?.gender ?? '',
+            profile_photo: res.data?.profile_photo ?? '',
+          },
+        });
+      }
+
+      return response.data;
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        console.error('Axios error:', error.response?.data || error.message);
+      } else {
+        console.error('Unknown error:', error);
+      }
+      return null;
+    }
+  };
+
+  const facebookLogin = async (user_id: string, access_token: string) => {
+    try {
+      const response = await axios.post<any>(
+        `${BASE_URL}${UserConfig.oauthLogin}`,
+        {
+          provider: 'facebook',
+          user_id: user_id,
+        },
+        {
+          headers: {
+            'f-access-token': access_token,
+          },
+        },
+      );
+
+      const res = response.data;
+      const newAccessToken = response.headers?.['x-token'];
+
+      if (newAccessToken) {
+        setUserCredentials({
+          access_token: newAccessToken,
+        });
+      }
+
+      if (res && res.data && res.success) {
+        setUser(res.data);
+      } else {
+        showErrorToast('Unable to login right now');
+      }
+    } catch (error) {
+      // @ts-ignore
+      const errorMessage = error?.response?.data.error;
+
+      showErrorToast(errorMessage);
     }
   };
 
@@ -44,7 +153,6 @@ const FacebookButton = ({authType}: {authType: string}) => {
       {isLoading && <LoadingModal />}
       <SocialButton
         onPress={loginWithFacebook}
-        className="mx-3"
         iconClassName="w-6 h-6"
         source={require('assets/images/facebook.png')}
       />
