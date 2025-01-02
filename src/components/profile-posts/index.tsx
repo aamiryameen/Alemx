@@ -1,5 +1,5 @@
 import UserAvatar from 'components/avatar/user';
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   Button,
   Dimensions,
@@ -12,24 +12,23 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
 } from 'react-native';
-import {User} from 'types/base/User';
+import { User } from 'types/base/User';
 import PointsIcon from 'assets/svgs/points.svg';
 import DocumentIcon from 'assets/svgs/document.svg';
 import DollarBtnIcon from 'assets/svgs/dollarBtn.svg';
 
 // @ts-ignore
-import Carousel from 'react-native-snap-carousel';
 import PostControllers from 'components/post-controllers';
 
-import {BlurView} from '@react-native-community/blur';
+import ReanimatedCarousel from 'react-native-reanimated-carousel';
 
-const ProfilePosts = ({user}: {user: User | null}) => {
+const ProfilePosts = ({ user }: { user: User | null }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeSlide, setActiveSlide] = useState<number>(0);
   const quantity = 80;
   const [isLike, setIsLike] = useState<boolean>(false);
-  const {width} = Dimensions.get('window');
-  const itemWidth = width * 0.9;
+  const { width } = Dimensions.get('window');
+  const itemWidth = width * 0.875;
   const isPaid = true;
 
   const text =
@@ -43,12 +42,18 @@ const ProfilePosts = ({user}: {user: User | null}) => {
     'https://cdn.britannica.com/95/94195-050-FCBF777E/Golden-Gate-Bridge-San-Francisco.jpg',
   ];
 
-  const renderItem = ({item}: {item: any}) => (
-    <View className="justify-center items-center mx-[9px]">
-      <Image source={{uri: item}} className="w-full h-[236px] rounded-[16px]" />
+  const renderItem = ({ item }: { item: string }) => (
+    <View className="justify-center items-center mx-1">
+      <Image
+        source={{ uri: item }}
+        style={{
+          width: itemWidth,
+        }}
+        className={`h-[236px] rounded-2xl`}
+        resizeMode="cover"
+      />
     </View>
   );
-
   const [isModalVisible, setIsModalVisible] = useState(false);
 
   return (
@@ -59,7 +64,7 @@ const ProfilePosts = ({user}: {user: User | null}) => {
             <UserAvatar
               category={user?.category as any}
               className="w-11 h-11"
-              source={{uri: user?.profile_photo}}
+              source={{ uri: user?.profile_photo }}
             />
             <View className="ml-[10px]">
               <Text className="font-inter text-sm font-normal text-txt-dm-primary">
@@ -95,15 +100,13 @@ const ProfilePosts = ({user}: {user: User | null}) => {
           </Text>
         </TouchableOpacity>
         <View className="flex-1 ml-[-15px] mt-5 relative">
-          <Carousel
+          <ReanimatedCarousel
             data={combinedMedia}
             renderItem={renderItem}
-            sliderWidth={width}
-            itemWidth={itemWidth}
-            inactiveSlideScale={1}
-            inactiveSlideOpacity={1}
-            enableSnap={true}
-            onSnapToItem={(index: number) => setActiveSlide(index)}
+            width={width}
+            height={236}
+            onSnapToItem={index => setActiveSlide(index)}
+            scrollAnimationDuration={250}
           />
           {combinedMedia.length > 1 && (
             <View className="w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[14px] left-[43px] justify-center items-center">

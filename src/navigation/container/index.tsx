@@ -1,5 +1,5 @@
-import React, {useMemo, useState, useEffect} from 'react';
-import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import React, { useMemo, useState, useEffect } from 'react';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import {
   getFCMToken,
@@ -7,7 +7,7 @@ import {
   requestNotificationPermission,
 } from 'lib/utils/fcm-messaging';
 import useUser from 'store/user';
-import {COLORS} from 'lib/colors';
+import { COLORS } from 'lib/colors';
 import AuthStack from 'navigation/stacks/auth';
 import BottomTabs from 'navigation/bottom-tabs';
 import StoriesScreen from 'navigation/screens/stories';
@@ -19,9 +19,10 @@ import UsersSearchScreen from 'navigation/screens/users-search';
 import PublicProfileStack from 'navigation/stacks/public-profile';
 import WatchAndEarnScreen from 'navigation/screens/watch-and-earn';
 import NotificationsScreen from 'navigation/screens/notifications';
-import {ACCOUNT_STATUS_DATA} from 'lib/constants/account-status';
-import {sendFcmToken} from 'services/notification/send-fcm-token';
-import type {RootStackParamList} from 'types/navigation';
+import { ACCOUNT_STATUS_DATA } from 'lib/constants/account-status';
+import { sendFcmToken } from 'services/notification/send-fcm-token';
+import type { RootStackParamList } from 'types/navigation';
+import AddStoryScreen from 'navigation/screens/add-story';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -99,6 +100,7 @@ function RootContainer() {
           <Stack.Screen name="PublicProfile" component={PublicProfileStack} />
           <Stack.Screen name="WatchAndEarn" component={WatchAndEarnScreen} />
           <Stack.Screen name="AddPost" component={AddPostScreen as any} />
+          <Stack.Screen name="AddStory" component={AddStoryScreen} />
           <Stack.Screen
             name="Stories"
             component={StoriesScreen}

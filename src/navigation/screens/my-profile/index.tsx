@@ -39,9 +39,6 @@ import PopupButtons from 'components/popup-buttons';
 import ProfilePictures from 'components/profile-pictures';
 import ProfilePosts from 'components/profile-posts';
 
-// @ts-ignore
-import Carousel from 'react-native-snap-carousel';
-
 function MyProfileScreen({
   navigation,
   route,
