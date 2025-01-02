@@ -37,7 +37,7 @@ const PostMediaBtns = ({
       <TouchableOpacity
         className="flex flex-row items-center justify-center w-[33%]"
         onPress={handlePressLocation}>
-        <LocationIcon />
+        <LocationIcon color="#70727A" />
         <Text className="text-sm font-inter font-normal text-gray-5 ml-1">
           Location
         </Text>
