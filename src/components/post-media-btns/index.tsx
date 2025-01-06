@@ -9,8 +9,10 @@ const PostMediaBtns = ({
   st,
   isFree,
   handlePressLocation,
+  handlePickFile,
 }: {
   handlePickImages: (isFree: boolean) => void;
+  handlePickFile: (isFree: boolean) => void;
   st?: string;
   isFree: boolean;
   handlePressLocation: () => void;
@@ -28,8 +30,10 @@ const PostMediaBtns = ({
           Gallery
         </Text>
       </TouchableOpacity>
-      <TouchableOpacity className="flex flex-row items-center justify-center w-[33%]">
-        <FileIcon />
+      <TouchableOpacity
+        className="flex flex-row items-center justify-center w-[33%]"
+        onPress={() => handlePickFile(isFree)}>
+        <FileIcon color="#717171" />
         <Text className="text-sm font-inter font-normal text-gray-5 ml-1">
           File
         </Text>

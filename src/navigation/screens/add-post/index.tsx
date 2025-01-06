@@ -4,15 +4,7 @@ import HashtagsPost from 'components/hashtags-post';
 import ScreenHeader from 'components/screen-header';
 import ToggleSwitch from 'components/toggle-switch';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  Text,
-  View,
-  TouchableOpacity,
-  ScrollView,
-  Platform,
-  PermissionsAndroid,
-  StyleSheet,
-} from 'react-native';
+import { Text, View, TouchableOpacity, ScrollView } from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import PostMediaBtns from 'components/post-media-btns';
@@ -20,6 +12,7 @@ import TogglePrice from 'components/toggle-price';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import PostGallery from 'components/post-gallery';
 import AddPostLocation from 'components/add-post-location';
+import * as DocumentPicker from 'react-native-document-picker';
 
 export interface MediaFile {
   id: string;
@@ -37,17 +30,27 @@ export interface MediaFile {
   colorHue?: number;
 }
 
+export interface PostFileData {
+  fileCopyUri: any;
+  size: number;
+  name: string;
+  type: string;
+  uri: string;
+}
+
 interface FreeContentData {
   descr: string;
   hashtags: string[];
   allowComments: boolean;
   media: MediaFile[];
+  file: PostFileData[];
 }
 
 export interface PaidContentData {
   descr: string;
   media: MediaFile[];
   price: number;
+  file: PostFileData[];
 }
 
 function AddPostScreen() {
@@ -59,11 +62,13 @@ function AddPostScreen() {
     hashtags: ['facilisis1', '2facilisis', 'facilisis3'],
     allowComments: true,
     media: [],
+    file: [],
   });
   const [paidContent, setPaidContent] = useState<PaidContentData>({
     descr: '',
     media: [],
     price: 0,
+    file: [],
   });
   const [activePhoto, setActivePhoto] = useState<MediaFile | null>(null);
 
@@ -192,6 +197,47 @@ function AddPostScreen() {
     }
   };
 
+  const handlePickFiles = (isFree: boolean) => {
+    const handleFileSelection = async () => {
+      try {
+        const response = await DocumentPicker.pick({
+          type: [DocumentPicker.types.allFiles],
+          allowMultiSelection: true,
+        });
+
+        const fileData = response.map(
+          (file: DocumentPicker.DocumentPickerResponse) => ({
+            fileCopyUri: file.fileCopyUri,
+            size: file.size,
+            name: file.name,
+            type: file.type,
+            uri: file.uri,
+          }),
+        );
+
+        if (isFree) {
+          setFreeContent((prevContent: any) => ({
+            ...prevContent,
+            file: [...(prevContent.file ?? []), ...fileData],
+          }));
+        } else {
+          setPaidContent((prevContent: any) => ({
+            ...prevContent,
+            file: [...(prevContent.file ?? []), ...fileData],
+          }));
+        }
+      } catch (err) {
+        if (DocumentPicker.isCancel(err)) {
+          console.log('User cancelled file picker');
+        } else {
+          console.error('File picker error: ', err);
+        }
+      }
+    };
+
+    handleFileSelection();
+  };
+
   const updatePhoto = (updatedPhoto: MediaFile) => {
     if (freeContent.media.some(item => item.id === updatedPhoto.id)) {
       setFreeContent(prev => ({
@@ -209,6 +255,7 @@ function AddPostScreen() {
       }));
     }
     setActivePhoto(updatedPhoto);
+    setIsFilters(false);
   };
 
   return !isFilters ? (
@@ -282,6 +329,7 @@ function AddPostScreen() {
         />
         <PostMediaBtns
           handlePickImages={handlePickImages}
+          handlePickFile={handlePickFiles}
           isFree
           handlePressLocation={handleOpenSheet}
         />
@@ -310,6 +358,7 @@ function AddPostScreen() {
             />
             <PostMediaBtns
               handlePickImages={handlePickImages}
+              handlePickFile={handlePickFiles}
               isFree={false}
               handlePressLocation={handleOpenSheet}
             />
@@ -329,7 +378,7 @@ function AddPostScreen() {
               </Text>
               <ToggleSwitch
                 value={freeContent.allowComments}
-                onToggle={toggleAllowComments}
+                onToggle={() => {}}
               />
             </View>
           </View>

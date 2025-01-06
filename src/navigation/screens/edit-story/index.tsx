@@ -18,20 +18,25 @@ import { StoriesData } from '../add-story';
 import IconButton from 'components/icon-button';
 import AddPostLocation from 'components/add-post-location';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import axios from 'axios';
+import { showErrorToast } from 'lib/utils/toast';
 
 import PlusIcon from 'assets/svgs/plus.svg';
 import MusicIcon from 'assets/svgs/music.svg';
 import ArrowRightIcon from 'assets/svgs/arrow-right.svg';
 import LocationIcon from 'assets/svgs/location.svg';
+import FileIcon from 'assets/svgs/file.svg';
 
 const EditStory = ({
   handleBack,
   stories,
   setStories,
+  setStep,
 }: {
   handleBack: () => void;
   stories: StoriesData[];
   setStories: (stories: StoriesData[]) => void;
+  setStep: (step: number) => void;
 }) => {
   const [activeSlide, setActiveSlide] = useState<{
     index: number;
@@ -54,9 +59,9 @@ const EditStory = ({
     }
 
     const isVideo =
-      item.type === 'record' &&
-      (item.content.path.endsWith('.mp4') ||
-        item.content.path.endsWith('.mov'));
+      item.content.path.endsWith('.mp4') ||
+      item.content.path.endsWith('.mov') ||
+      item.content.path.endsWith('.avi');
 
     const uri = item.content.path.startsWith('/')
       ? `file://${item.content.path}`
@@ -107,7 +112,7 @@ const EditStory = ({
       if (story.id === activeSlide.slide.id) {
         const updatedStory = {
           ...story,
-          text: [...story.text, newTextValue],
+          text: [...story.text, { text: newTextValue, x: 0, y: 0 }],
         };
         setActiveSlide({ index: activeSlide.index, slide: updatedStory });
         return updatedStory;
@@ -141,7 +146,7 @@ const EditStory = ({
 
   const addMusicToStory = async () => {
     if (!activeSlide) {
-      Alert.alert('Error', 'No active story selected.');
+      showErrorToast('No active story selected.');
       return;
     }
 
@@ -165,15 +170,50 @@ const EditStory = ({
         return story;
       });
 
-      console.log('Music:', JSON.stringify(result, null, 2));
-
       setStories(updatedStories as StoriesData[]);
     } catch (err) {
       if (DocumentPicker.isCancel(err)) {
         console.log('User canceled the picker');
       } else {
-        console.error('Error picking document:', err);
-        Alert.alert('Error', 'Failed to pick a file.');
+        showErrorToast('Failed to pick a file.');
+      }
+    }
+  };
+
+  const addFileToStory = async () => {
+    if (!activeSlide) {
+      showErrorToast('No active story selected.');
+      return;
+    }
+
+    try {
+      const result = await DocumentPicker.pickSingle({
+        type: DocumentPicker.types.allFiles,
+      });
+
+      const updatedStories = stories.map(story => {
+        if (story.id === activeSlide.slide.id) {
+          const updatedStory = {
+            ...story,
+            file: result,
+          };
+          setActiveSlide({
+            index: activeSlide.index,
+            slide: updatedStory as StoriesData,
+          });
+          return updatedStory;
+        }
+        return story;
+      });
+
+      setStories(updatedStories as StoriesData[]);
+
+      console.log('File added to story:', result);
+    } catch (err) {
+      if (DocumentPicker.isCancel(err)) {
+        console.log('User canceled the picker');
+      } else {
+        showErrorToast('Failed to pick a file.');
       }
     }
   };
@@ -181,6 +221,58 @@ const EditStory = ({
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
   }, []);
+
+  const addLocationToStory = async (latitude: number, longitude: number) => {
+    if (!activeSlide) {
+      showErrorToast('No active story selected');
+      return;
+    }
+
+    try {
+      const response = await axios.get(
+        'https://nominatim.openstreetmap.org/reverse',
+        {
+          params: {
+            lat: latitude,
+            lon: longitude,
+            addressdetails: 1,
+            extratags: 1,
+            namedetails: 1,
+            'accept-language': 'en',
+            format: 'json',
+          },
+          headers: {
+            'User-Agent': 'YourAppName/1.0 (your-email@example.com)',
+          },
+        },
+      );
+
+      const data = response.data;
+
+      const updatedStories = stories.map(story => {
+        if (story.id === activeSlide.slide.id) {
+          const updatedStory = {
+            ...story,
+            location: { lat: latitude, lng: longitude },
+            locationName: data.display_name || 'Unknown location',
+          };
+          setActiveSlide({ index: activeSlide.index, slide: updatedStory });
+          return updatedStory;
+        }
+        return story;
+      });
+
+      setStories(updatedStories);
+
+      if (sheetRef.current) {
+        sheetRef.current.dismiss();
+      }
+
+      console.log('Location added successfully:', data.display_name);
+    } catch (error) {
+      showErrorToast('Failed to fetch location data');
+    }
+  };
 
   console.log('Active Slide:', JSON.stringify(activeSlide, null, 2));
   console.log('Stories:', JSON.stringify(stories, null, 2));
@@ -202,14 +294,14 @@ const EditStory = ({
             loop={false}
           />
         </View>
-        <View className="mx-4 mt-[34px]">
+        <View className="mx-4 mt-[34px] pb-6">
           <Text className="font-inter text-base font-normal text-lm-primary">
             Add text
           </Text>
           {activeSlide?.slide?.text?.map((item, index) => (
             <View key={index} className="flex-row items-center pr-[52px] mt-2">
               <Text className="bg-primary-bg py-[17px] h-[51px] border border-gray-2 w-full mr-4 rounded-lg font-inter text-sm font-normal text-lm-primary pl-5">
-                {item}
+                {item.text}
               </Text>
               <IconButton
                 onPress={() => deleteCommentFromStory(index)}
@@ -255,8 +347,24 @@ const EditStory = ({
                 <Text className="font-inter text-base font-normal text-lm-primary">
                   Add location
                 </Text>
+                <Text className="font-inter text-xs font-normal text-gray-5 max-w-[300px]">
+                  {activeSlide?.slide?.locationName || 'Location not selected'}
+                </Text>
+              </View>
+            </View>
+            <ArrowRightIcon width={16} height={16} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            className="flex-row items-center mt-6 justify-between"
+            onPress={addFileToStory}>
+            <View className="flex-row items-center">
+              <FileIcon color="white" width={32} height={32} />
+              <View className="flex-col ml-2">
+                <Text className="font-inter text-base font-normal text-lm-primary">
+                  Add file
+                </Text>
                 <Text className="font-inter text-xs font-normal text-gray-5">
-                  Location name
+                  {activeSlide?.slide?.file?.name || 'No file selected'}
                 </Text>
               </View>
             </View>
@@ -264,10 +372,23 @@ const EditStory = ({
           </TouchableOpacity>
         </View>
       </ScrollView>
-      <TouchableOpacity>
-        <Text>PREVIEW</Text>
+      <TouchableOpacity
+        className=" border border-red-1 rounded-lg justify-center items-center h-[49px] mx-4"
+        onPress={() => setStep(3)}>
+        <Text className="font-inter text-sm font-semibold text-lm-primary">
+          PREVIEW
+        </Text>
       </TouchableOpacity>
-      <AddPostLocation sheetRef={sheetRef} />
+      <TouchableOpacity className="bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-2">
+        <Text className="font-inter text-sm font-semibold text-lm-primary">
+          PUBLISH
+        </Text>
+      </TouchableOpacity>
+      <AddPostLocation
+        sheetRef={sheetRef}
+        isStory
+        handleSaveLocation={addLocationToStory}
+      />
     </SafeAreaView>
   );
 };
