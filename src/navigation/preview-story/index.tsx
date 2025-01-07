@@ -471,7 +471,7 @@ const PreviewStory = ({
       </View>
       <View className="absolute bottom-[216px] right-4">
         <IconButton>
-          <Sharecon />
+          <Sharecon color="white" />
         </IconButton>
         <TouchableOpacity
           className="flex-col items-center relative mt-[80px]"
@@ -507,7 +507,7 @@ const PreviewStory = ({
       <TouchableOpacity
         className="absolute bottom-[216px] left-4 flex-row items-center"
         onPress={() => setStep(2)}>
-        <PenIcon />
+        <PenIcon color="white" />
         <Text className="font-inter text-xs font-normal text-lm-primary">
           Edit Story
         </Text>

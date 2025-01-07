@@ -59,6 +59,7 @@ export type ContactSupportStackParamList = {
 
 export type ChangePasswordStackParamList = {
   Password: undefined;
+  ForgotPassword: undefined;
   OTP: {
     email: string;
     new_password: string;
@@ -90,6 +91,7 @@ export type MyProfileStackParamList = {
     images: string[];
   };
   ContactSupport: NavigatorScreenParams<ContactSupportStackParamList>;
+  BlackList: undefined;
 };
 
 export type PublicProfileStackParamList = {

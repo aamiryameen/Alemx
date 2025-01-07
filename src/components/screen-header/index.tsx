@@ -1,6 +1,6 @@
 import React from 'react';
-import {useNavigation} from '@react-navigation/native';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import IconButton from 'components/icon-button';
 import TextPrimary from 'components/typography/text-primary';
@@ -10,9 +10,17 @@ interface Props {
   title: string;
   rightElement?: React.ReactNode;
   customHandle?: () => void;
+  st?: string;
+  textStyles?: string;
 }
 
-function ScreenHeader({title, rightElement, customHandle}: Props) {
+function ScreenHeader({
+  title,
+  rightElement,
+  customHandle,
+  st,
+  textStyles,
+}: Props) {
   const navigation = useNavigation();
 
   function handleBack() {
@@ -22,11 +30,12 @@ function ScreenHeader({title, rightElement, customHandle}: Props) {
   return (
     <SafeAreaView
       edges={['top']}
-      className="flex-row items-center bg-primary-bg p-4">
+      className={`flex-row items-center bg-primary-bg p-4 ${st}`}>
       <IconButton onPress={customHandle ? customHandle : handleBack}>
         <ArrowIcon />
       </IconButton>
-      <TextPrimary className="flex-1 text-xl font-int-regular ml-3 bottom-[1px]">
+      <TextPrimary
+        className={`flex-1 text-xl font-int-regular ml-3 bottom-[1px] ${textStyles}`}>
         {title}
       </TextPrimary>
       {rightElement}

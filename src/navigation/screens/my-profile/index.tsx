@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   StatusBar,
@@ -8,7 +8,10 @@ import {
   Dimensions,
   Image,
 } from 'react-native';
-import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import {
   ALEMX_POINT_SYMBOL,
   ALEMX_REWARD_LABEL,
@@ -24,39 +27,88 @@ import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
 import useWalletBalance from 'services/wallet/use-wallet-balance';
 import ProfileScreenAvatar from 'components/profile-screen-avatar';
-import {PROFILE_TAB_BUTTONS} from 'lib/constants/profile-tab-buttons';
-import type {MyProfileStackScreenProps} from 'types/navigation';
-import {BottomSheetModal} from '@gorhom/bottom-sheet';
+import { PROFILE_TAB_BUTTONS } from 'lib/constants/profile-tab-buttons';
+import type { MyProfileStackScreenProps } from 'types/navigation';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { BlurView } from '@react-native-community/blur';
+import ProfileQr from '../profile-qr';
+import ProfileReferral from '../profile-referral';
+import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
+import ProfilePictures from 'components/profile-pictures';
+import ProfilePosts from 'components/profile-posts';
 
 import EditIcon from 'assets/svgs/edit.svg';
 import LinkIcon from 'assets/svgs/linkLight.svg';
 import SendIcon from 'assets/svgs/send.svg';
 import ProfileIcon from 'assets/svgs/profileLight.svg';
 import BackIcon from 'assets/svgs/arrow-left-sec.svg';
-import ProfileQr from '../profile-qr';
-import ProfileReferral from '../profile-referral';
-import PopupButtons from 'components/popup-buttons';
-import ProfilePictures from 'components/profile-pictures';
-import ProfilePosts from 'components/profile-posts';
+import PurchasedIcon from 'assets/svgs/purchased.svg';
+import SavedIcon from 'assets/svgs/saved.svg';
+import EmailIcon from 'assets/svgs/email-sec.svg';
+import PointsIcon from 'assets/svgs/points.svg';
 
 function MyProfileScreen({
   navigation,
   route,
 }: MyProfileStackScreenProps<'Profile'>) {
-  const {top} = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
   const user = useUser(state => state.user);
   const [selectedTabId, setSelectedTabId] = useState(
     PROFILE_TAB_BUTTONS[0]?.id!,
   );
   const [isActiveSendMenu, setIsActiveSendMenu] = useState<boolean>(false);
+  const [isActiveControllersMenu, setIsActiveControllersMenu] =
+    useState<boolean>(false);
   const sheetProfileRef = useRef<BottomSheetModal>(null);
   const sheetReferralRef = useRef<BottomSheetModal>(null);
 
-  const {data} = useWalletBalance({
+  const { data } = useWalletBalance({
     asset_symbol: ALEMX_POINT_SYMBOL,
   });
 
   const [successModalVisible, toggleSuccessModalVisible] = useToggle(false);
+
+  const referralBtns: PopupButtonsData[] = [
+    {
+      icon: <LinkIcon />,
+      text: 'Send referral link',
+      handleClick: () => {
+        sheetReferralRef.current?.present();
+        setIsActiveSendMenu(false);
+      },
+    },
+    {
+      icon: <ProfileIcon />,
+      text: 'Send profile link',
+      handleClick: () => {
+        sheetProfileRef.current?.present();
+        setIsActiveSendMenu(false);
+      },
+    },
+  ];
+
+  const controllersBtns: PopupButtonsData[] = [
+    {
+      icon: <EditIcon color="rgba(113, 113, 113, 1)" />,
+      text: 'Edit Profile',
+      handleClick: () => handleNavigatePress('EditProfile'),
+    },
+    {
+      icon: <PurchasedIcon color="#717171" />,
+      text: 'Purchased content',
+      handleClick: () => {},
+    },
+    {
+      icon: <SavedIcon />,
+      text: 'Saved posts',
+      handleClick: () => {},
+    },
+    {
+      icon: <EmailIcon />,
+      text: 'Contact support',
+      handleClick: () => {},
+    },
+  ];
 
   function handleNavigatePress(
     route: 'EditProfile' | 'MyFollowings' | 'MyFollowers' | 'Contact',
@@ -94,54 +146,53 @@ function MyProfileScreen({
           className="w-full h-[198px] rounded-b-2xl"
           source={
             user?.wallpaper
-              ? {uri: user?.wallpaper}
+              ? { uri: user?.wallpaper }
               : require('assets/images/default-wallpaper.webp')
           }
         />
         <IconButton
           onPress={handleBack}
-          style={{top: top + 10}}
-          className="w-10 h-10 absolute left-4 bg-secondary-bg rounded-full">
+          style={{ top: top + 10 }}
+          className="w-10 h-10 absolute left-4">
           <BackIcon />
         </IconButton>
         <View className="absolute z-50 top-[78px] right-4 flex flex-col gap-5">
-          <IconButton
-            onPress={() => setIsActiveSendMenu(!isActiveSendMenu)}
-            className={`relative w-10 h-10 bg-dark-blue backdrop-blur-[10%] rounded-full z-50 
+          <View className="relative">
+            <IconButton
+              onPress={() => {
+                setIsActiveSendMenu(!isActiveSendMenu);
+                setIsActiveControllersMenu(false);
+              }}
+              className={`w-10 h-10 bg-dark-blue backdrop-blur-[10%] rounded-full z-50 
             border ${isActiveSendMenu ? 'border-red' : 'border-transparent'}`}>
-            <SendIcon />
+              <SendIcon />
+            </IconButton>
             <PopupButtons
               isOpen={isActiveSendMenu}
-              st="top-[2px] right-[46px] w-[182px] h-[104px]">
-              <TouchableOpacity
-                className="flex flex-row gap-2 items-center pt-0 pr-[23px] pb-1 mb-2 max-h-8 bg-blue-3 rounded"
-                onPress={() => {
-                  sheetReferralRef.current?.present();
-                  setIsActiveSendMenu(false);
-                }}>
-                <LinkIcon />
-                <Text className="text-[12px] leading-[12px] font-light color text-lm-primary">
-                  Send referral link
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                className="flex flex-row gap-2 items-center pt-0 pr-[23px] pb-1 max-h-8 bg-blue-3 rounded"
-                onPress={() => {
-                  sheetProfileRef.current?.present();
-                  setIsActiveSendMenu(false);
-                }}>
-                <ProfileIcon />
-                <Text className="text-[12px] leading-[12px] font-light color text-lm-primary">
-                  Send profile link
-                </Text>
-              </TouchableOpacity>
-            </PopupButtons>
-          </IconButton>
-          <IconButton
-            onPress={() => handleNavigatePress('EditProfile')}
-            className="w-10 h-10  bg-secondary-bg rounded-full z-50">
-            <EditIcon />
-          </IconButton>
+              st="top-[2px] right-[46px] w-[182px] h-[104px]"
+              data={referralBtns}
+              styles={{ rowGap: 8 }}
+            />
+          </View>
+          <View className="relative">
+            <IconButton
+              onPress={() => {
+                setIsActiveControllersMenu(!isActiveControllersMenu);
+                setIsActiveSendMenu(false);
+              }}
+              className={`w-10 h-10 bg-dark-blue backdrop-blur-[10%] rounded-full z-50 
+                border ${
+                  isActiveControllersMenu ? 'border-red' : 'border-transparent'
+                } rotate-90`}>
+              <PointsIcon width={18} height={18} color="white" />
+            </IconButton>
+            <PopupButtons
+              isOpen={isActiveControllersMenu}
+              st="top-[2px] right-[46px] w-[182px] h-[184px]"
+              data={controllersBtns}
+              styles={{ rowGap: 8 }}
+            />
+          </View>
         </View>
         <View className="bottom-[43px]">
           <ProfileScreenAvatar

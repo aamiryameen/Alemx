@@ -1,5 +1,5 @@
 import UserAvatar from 'components/avatar/user';
-import React, { useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import {
   Button,
   Dimensions,
@@ -13,14 +13,25 @@ import {
   Keyboard,
 } from 'react-native';
 import { User } from 'types/base/User';
+// @ts-ignore
+import PostControllers from 'components/post-controllers';
+import ReanimatedCarousel from 'react-native-reanimated-carousel';
+import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
+import NoticeModal from 'components/NoticeModal';
+import ActionSheet from 'components/bottom-sheets/action-sheet';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+
 import PointsIcon from 'assets/svgs/points.svg';
 import DocumentIcon from 'assets/svgs/document.svg';
 import DollarBtnIcon from 'assets/svgs/dollarBtn.svg';
-
-// @ts-ignore
-import PostControllers from 'components/post-controllers';
-
-import ReanimatedCarousel from 'react-native-reanimated-carousel';
+import PinIcon from 'assets/svgs/pin.svg';
+import TrashIcon from 'assets/svgs/trash.svg';
+import MoneyIcon from 'assets/svgs/money.svg';
+import ShareIcon from 'assets/svgs/share-story.svg';
+import ArchiveIcon from 'assets/svgs/archive.svg';
+import DownloadIcon from 'assets/svgs/download.svg';
+import TextPrimary from 'components/typography/text-primary';
+import TogglePrice from 'components/toggle-price';
 
 const ProfilePosts = ({ user }: { user: User | null }) => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -30,6 +41,7 @@ const ProfilePosts = ({ user }: { user: User | null }) => {
   const { width } = Dimensions.get('window');
   const itemWidth = width * 0.875;
   const isPaid = true;
+  const [isActiveMenu, setIsActiveMenu] = useState<boolean>(false);
 
   const text =
     'A US district judge has declared Ryder Ripps and his business associate will pay Yuga Labs $1.57 million plus legal fees.';
@@ -41,6 +53,12 @@ const ProfilePosts = ({ user }: { user: User | null }) => {
     'https://cdn.britannica.com/95/94195-050-FCBF777E/Golden-Gate-Bridge-San-Francisco.jpg',
     'https://cdn.britannica.com/95/94195-050-FCBF777E/Golden-Gate-Bridge-San-Francisco.jpg',
   ];
+  const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
+  const [isVisibleNotice, setIsVisibleNotice] = useState<boolean>(false);
+  const [titleNotice, setTitleNotice] = useState<string>('');
+  const [btnNotice, setBtnNotice] = useState<string>('');
+  const sheetRef = useRef<BottomSheetModal>(null);
+  const [price, setPrice] = useState<number>(0);
 
   const renderItem = ({ item }: { item: string }) => (
     <View className="justify-center items-center mx-1">
@@ -54,11 +72,78 @@ const ProfilePosts = ({ user }: { user: User | null }) => {
       />
     </View>
   );
-  const [isModalVisible, setIsModalVisible] = useState(false);
+
+  const postBtns: PopupButtonsData[] = [
+    {
+      icon: <PinIcon />,
+      text: 'Unpin post',
+      handleClick: () => {},
+    },
+    {
+      icon: <TrashIcon color="rgba(113, 113, 113, 1)" />,
+      text: 'Remove',
+      handleClick: () => handleClickDeletePost(),
+    },
+    {
+      icon: <MoneyIcon />,
+      text: 'Set price',
+      handleClick: () => handleOpenSheet(),
+    },
+    {
+      icon: <ShareIcon color="rgba(113, 113, 113, 1)" width={24} height={24} />,
+      text: 'Share',
+      handleClick: () => {},
+    },
+    {
+      icon: <ArchiveIcon color="rgba(113, 113, 113, 1)" />,
+      text: 'Archive',
+      handleClick: () => {},
+    },
+    {
+      icon: <DownloadIcon color="rgba(113, 113, 113, 1)" />,
+      text: 'Download',
+      handleClick: () => {},
+    },
+  ];
+
+  const handleClickDeletePost = () => {
+    setTitleNotice('You are going to delete your post. Are you sure?');
+    setBtnNotice('DELETE');
+    setIsActiveMenu(false);
+    setIsVisibleNotice(true);
+  };
+
+  const handleOpenSheet = useCallback(() => {
+    sheetRef.current?.present();
+    setIsActiveMenu(false);
+  }, []);
+
+  const handleCloseSheet = useCallback(() => {
+    sheetRef.current?.dismiss();
+  }, []);
+
+  const handleChangePrice = (newValue: string) => {
+    const numericValue = parseFloat(newValue.replace(/[^0-9.]/g, ''));
+    if (!isNaN(numericValue)) {
+      setPrice(numericValue);
+    } else {
+      setPrice(0);
+    }
+  };
+
+  const handlePlusOrMinus = (operation: '+' | '-') => {
+    setPrice(
+      operation === '+'
+        ? price + 5
+        : operation === '-' && price > 5
+        ? price - 5
+        : price,
+    );
+  };
 
   return (
     <View>
-      <View className="py-4 bg-dm-primary border border-brdr-primary-dm rounded-2xl overflow-hidden">
+      <View className="relative py-4 bg-dm-primary border border-brdr-primary-dm rounded-2xl overflow-hidden">
         <View className="flex flex-row items-center justify-between px-3">
           <View className="flex flex-row items-center">
             <UserAvatar
@@ -81,8 +166,8 @@ const ProfilePosts = ({ user }: { user: User | null }) => {
                 <DollarBtnIcon color="rgba(113, 113, 113, 1)" />
               </TouchableOpacity>
             )}
-            <TouchableOpacity>
-              <PointsIcon />
+            <TouchableOpacity onPress={() => setIsActiveMenu(!isActiveMenu)}>
+              <PointsIcon color="rgba(205, 208, 219, 0.5)" />
             </TouchableOpacity>
           </View>
         </View>
@@ -140,6 +225,12 @@ const ProfilePosts = ({ user }: { user: User | null }) => {
           />
         </TouchableOpacity>
         <PostControllers st="mt-3" />
+        <PopupButtons
+          isOpen={isActiveMenu}
+          st="top-[30px] right-[50px] w-[182px] h-auto"
+          data={postBtns}
+          styles={{ rowGap: 8 }}
+        />
       </View>
       <Modal
         visible={isModalVisible}
@@ -177,6 +268,43 @@ const ProfilePosts = ({ user }: { user: User | null }) => {
           </View>
         </TouchableWithoutFeedback>
       </Modal>
+      <NoticeModal
+        isOpen={isVisibleNotice}
+        setIsOpen={setIsVisibleNotice}
+        title={titleNotice}
+        btnText={btnNotice}
+        handleBtnClick={() => setIsVisibleNotice(false)}
+        type="bad"
+      />
+      <ActionSheet ref={sheetRef} height={250} isLine>
+        <View className="flex-row items-center justify-between pt-6 px-4">
+          <View>
+            <Text className="font-inter text-base font-normal text-lm-primary">
+              Set price
+            </Text>
+            <Text className="font-inter text-xs font-normal text-gray-1">
+              Set a price to view your content
+            </Text>
+          </View>
+          <TogglePrice
+            value={price}
+            handleChange={handleChangePrice}
+            handlePlusOrMinus={handlePlusOrMinus}
+          />
+        </View>
+        <TouchableOpacity className="bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-[65px]">
+          <Text className="font-inter text-sm font-semibold text-lm-primary">
+            APPLY
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          className="rounded-lg justify-center items-center h-[49px] mx-4 mt-2"
+          onPress={handleCloseSheet}>
+          <Text className="font-inter text-sm font-semibold text-lm-primary">
+            Cancel
+          </Text>
+        </TouchableOpacity>
+      </ActionSheet>
     </View>
   );
 };

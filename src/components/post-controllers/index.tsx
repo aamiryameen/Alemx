@@ -1,5 +1,5 @@
 import React from 'react';
-import {Text, TouchableOpacity, View} from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import HeartIcon from 'assets/svgs/heart.svg';
 import HeartFullIcon from 'assets/svgs/heartFull.svg';
 import MessageIcon from 'assets/svgs/message.svg';
@@ -8,7 +8,7 @@ import DollarBtnIcon from 'assets/svgs/dollarBtn.svg';
 import BtcBtnIcon from 'assets/svgs/btcBtn.svg';
 import ScheduleBtnIcon from 'assets/svgs/scheduleBtn.svg';
 
-const PostControllers = ({st}: {st: string}) => {
+const PostControllers = ({ st }: { st: string }) => {
   return (
     <View className={`flex flex-row justify-between items-center mx-3 ${st}`}>
       <View className="flex flex-row items-center h-[41px] px-3 bg-gray-7 rounded-xl">
@@ -23,7 +23,7 @@ const PostControllers = ({st}: {st: string}) => {
         </View>
         <View className="flex flex-row items-center ml-3">
           <TouchableOpacity>
-            <MessageIcon />
+            <MessageIcon color="white" />
           </TouchableOpacity>
           <Text className="font-inter text-sm font-normal text-lm-primary ml-2">
             98
