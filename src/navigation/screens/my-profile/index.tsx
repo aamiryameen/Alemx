@@ -18,7 +18,6 @@ import {
 } from 'lib/constants/alemx-symbol';
 import useUser from 'store/user';
 import useToggle from 'hooks/useToggle';
-import TabButton from 'components/tab-button';
 import IconButton from 'components/icon-button';
 import Title from 'components/typography/title';
 import SuccessModal from 'components/modals/success-modal';
@@ -106,7 +105,8 @@ function MyProfileScreen({
     {
       icon: <EmailIcon />,
       text: 'Contact support',
-      handleClick: () => {},
+      //@ts-ignore
+      handleClick: () => handleNavigatePress('ContactSupport'),
     },
   ];
 
@@ -114,6 +114,7 @@ function MyProfileScreen({
     route: 'EditProfile' | 'MyFollowings' | 'MyFollowers' | 'Contact',
   ) {
     if (route === 'Contact') {
+      //@ts-ignore
       navigation.navigate('ContactSupport', {
         screen: 'ContactForm',
       });
@@ -143,7 +144,7 @@ function MyProfileScreen({
       <StatusBar translucent backgroundColor="transparent" />
       <ScrollView className="flex-1" bounces={false}>
         <StyledFastImage
-          className="w-full h-[198px] rounded-b-2xl"
+          className="w-full h-[198px] rounded-b-[32px]"
           source={
             user?.wallpaper
               ? { uri: user?.wallpaper }
@@ -200,31 +201,94 @@ function MyProfileScreen({
             onPress={handleSeePhoto}
             imageUrl={user?.profile_photo}
           />
-          <Title className="text-2xl text-center mt-5">{user?.username}</Title>
-          <TextPrimary className="text-center text-light-blue mt-2 mb-5">
-            @{user?.nickname}
-          </TextPrimary>
-          <View className="flex-row items-center justify-center space-x-1">
-            <ProfileInfoItem
-              title="Followers"
-              info={`${user?.followers ?? 0}`}
-              onPress={() => handleNavigatePress('MyFollowers')}
-            />
-            <ProfileInfoItem
-              title="Following"
-              info={`${user?.followings ?? 0}`}
-              onPress={() => handleNavigatePress('MyFollowings')}
-            />
+          <Title className="text-2xl text-center mt-4">{user?.username}</Title>
+          <Text className="font-inter text-xs font-medium text-center text-gray-5 mt-1">
+            Blender Art 3d Designer
+          </Text>
+          <View className="mx-4 bg-dark-blue-3 py-4 px-[10px] rounded-lg flex-row items-center justify-between mt-6">
+            <View className="w-1/3 items-center">
+              <Text className="font-inter text-2xl font-medium text-lm-primary">
+                *****
+              </Text>
+              <Text className="font-inter text-xs font-normal text-gray-1 mt-[-5px]">
+                Balance
+              </Text>
+            </View>
+            <View className="w-1/3 items-center">
+              <Text className="font-inter text-2xl font-medium text-lm-primary">
+                *****
+              </Text>
+              <Text className="font-inter text-xs font-normal text-gray-1 mt-[-5px]">
+                Last month profit
+              </Text>
+            </View>
+            <View className="w-1/3 items-center">
+              <Text className="font-inter text-2xl font-medium text-lm-primary">
+                *****
+              </Text>
+              <Text className="font-inter text-xs font-normal text-gray-1 mt-[-5px]">
+                Total earned
+              </Text>
+            </View>
           </View>
-          <View className="flex-row items-center justify-between mt-10 mb-5 px-5">
+          <View className="mx-8 rounded-lg flex-row items-center justify-between mt-6">
+            <TouchableOpacity className="items-center">
+              <Text className="font-inter text-base font-medium text-lm-primary">
+                149
+              </Text>
+              <Text className="font-inter text-xs font-normal text-gray-1">
+                Posts
+              </Text>
+            </TouchableOpacity>
+            <View className="h-9 w-[1px] bg-blue-2" />
+            <TouchableOpacity
+              className="items-center"
+              onPress={() => handleNavigatePress('MyFollowers')}>
+              <Text className="font-inter text-base font-medium text-lm-primary">
+                10.5K
+              </Text>
+              <Text className="font-inter text-xs font-normal text-gray-1">
+                Followers
+              </Text>
+            </TouchableOpacity>
+            <View className="h-9 w-[1px] bg-blue-2" />
+            <TouchableOpacity
+              className="items-center"
+              onPress={() => handleNavigatePress('MyFollowings')}>
+              <Text className="font-inter text-base font-medium text-lm-primary">
+                600
+              </Text>
+              <Text className="font-inter text-xs font-normal text-gray-1">
+                Following
+              </Text>
+            </TouchableOpacity>
+            <View className="h-9 w-[1px] bg-blue-2" />
+            <TouchableOpacity className="items-center">
+              <Text className="font-inter text-base font-medium text-lm-primary">
+                524
+              </Text>
+              <Text className="font-inter text-xs font-normal text-gray-1">
+                Likes
+              </Text>
+            </TouchableOpacity>
+          </View>
+          <View className="flex-row items-center justify-between mt-4 mb-5 px-5">
             {PROFILE_TAB_BUTTONS.map(tab => (
-              <TabButton
+              <TouchableOpacity
                 key={tab.id}
-                text={tab.text}
-                selected={selectedTabId == tab.id}
-                count={tab.id == PROFILE_TAB_BUTTONS[2]?.id ? 0 : 1}
-                onPress={() => setSelectedTabId(tab.id)}
-              />
+                className={`flex-1 justify-center items-center border-b h-8 ${
+                  tab.id === selectedTabId
+                    ? 'border-red-1'
+                    : 'border-transparent'
+                }`}
+                onPress={() => setSelectedTabId(tab.id)}>
+                <Text
+                  className={`text-xs font-normal ${
+                    tab.id === selectedTabId ? 'opacity-100' : 'opacity-30'
+                  } text-white`}>
+                  {tab.text}
+                </Text>
+              </TouchableOpacity>
             ))}
           </View>
           {selectedTabId == PROFILE_TAB_BUTTONS[0]?.id && (

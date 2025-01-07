@@ -90,8 +90,9 @@ export type MyProfileStackParamList = {
   ImageGallery: {
     images: string[];
   };
-  ContactSupport: NavigatorScreenParams<ContactSupportStackParamList>;
+  ContactSupport: undefined;
   BlackList: undefined;
+  FAQ: undefined;
 };
 
 export type PublicProfileStackParamList = {
