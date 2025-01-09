@@ -96,6 +96,7 @@ export type MyProfileStackParamList = {
     images: string[];
   };
   BlackList: undefined;
+  SavedPosts: undefined;
 };
 
 export type PublicProfileStackParamList = {

@@ -120,7 +120,7 @@ function MyProfileScreen({
     {
       icon: <SavedIcon />,
       text: 'Saved posts',
-      handleClick: () => {},
+      handleClick: () => navigation.navigate('SavedPosts'),
     },
     {
       icon: <EmailIcon />,
