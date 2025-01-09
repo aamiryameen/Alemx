@@ -1,0 +1,15 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="28" y="4" width="24" height="24" rx="4" transform="rotate(90 28 4)" stroke="currentColor" stroke-width="1.5"/>
+<rect x="28" y="10" width="12" height="24" transform="rotate(90 28 10)" stroke="currentColor" stroke-width="1.5"/>
+<path d="M25 25L23 25" stroke="currentColor" stroke-width="1.5"/>
+<path d="M25 7L23 7" stroke="currentColor" stroke-width="1.5"/>
+<path d="M21 25L19 25" stroke="currentColor" stroke-width="1.5"/>
+<path d="M21 7L19 7" stroke="currentColor" stroke-width="1.5"/>
+<path d="M17 25L15 25" stroke="currentColor" stroke-width="1.5"/>
+<path d="M17 7L15 7" stroke="currentColor" stroke-width="1.5"/>
+<path d="M13 25L11 25" stroke="currentColor" stroke-width="1.5"/>
+<path d="M13 7L11 7" stroke="currentColor" stroke-width="1.5"/>
+<path d="M9 25L7 25" stroke="currentColor" stroke-width="1.5"/>
+<path d="M9 7L7 7" stroke="currentColor" stroke-width="1.5"/>
+<path d="M13.5 17.8378V14.3217C13.5 13.5326 14.3711 13.0544 15.0369 13.478L18.0507 15.3959C18.6975 15.8075 18.6596 16.7638 17.9823 17.123L14.9685 18.7212C14.3025 19.0744 13.5 18.5917 13.5 17.8378Z" stroke="currentColor"/>
+</svg>

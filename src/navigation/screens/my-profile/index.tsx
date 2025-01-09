@@ -26,7 +26,6 @@ import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
 import useWalletBalance from 'services/wallet/use-wallet-balance';
 import ProfileScreenAvatar from 'components/profile-screen-avatar';
-import { PROFILE_TAB_BUTTONS } from 'lib/constants/profile-tab-buttons';
 import type { MyProfileStackScreenProps } from 'types/navigation';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { BlurView } from '@react-native-community/blur';
@@ -52,9 +51,30 @@ function MyProfileScreen({
 }: MyProfileStackScreenProps<'Profile'>) {
   const { top } = useSafeAreaInsets();
   const user = useUser(state => state.user);
-  const [selectedTabId, setSelectedTabId] = useState(
-    PROFILE_TAB_BUTTONS[0]?.id!,
-  );
+  const PROFILE_TAB_BTNS = [
+    {
+      id: 0,
+      text: 'All posts',
+    },
+    {
+      id: 1,
+      text: 'Stories',
+      handleClick: () =>
+        //@ts-ignore
+        navigation.navigate('MyStories', {
+          screen: 'MyStoriesScreen',
+        }),
+    },
+    {
+      id: 2,
+      text: 'Pictures',
+    },
+    {
+      id: 3,
+      text: 'Videos',
+    },
+  ];
+  const [selectedTabId, setSelectedTabId] = useState(PROFILE_TAB_BTNS[0]?.id!);
   const [isActiveSendMenu, setIsActiveSendMenu] = useState<boolean>(false);
   const [isActiveControllersMenu, setIsActiveControllersMenu] =
     useState<boolean>(false);
@@ -105,8 +125,11 @@ function MyProfileScreen({
     {
       icon: <EmailIcon />,
       text: 'Contact support',
-      //@ts-ignore
-      handleClick: () => handleNavigatePress('ContactSupport'),
+      // @ts-ignore
+      handleClick: () =>
+        navigation.navigate('ContactSupport' as any, {
+          screen: 'ContactSupportScreen',
+        }),
     },
   ];
 
@@ -273,7 +296,7 @@ function MyProfileScreen({
             </TouchableOpacity>
           </View>
           <View className="flex-row items-center justify-between mt-4 mb-5 px-5">
-            {PROFILE_TAB_BUTTONS.map(tab => (
+            {PROFILE_TAB_BTNS.map(tab => (
               <TouchableOpacity
                 key={tab.id}
                 className={`flex-1 justify-center items-center border-b h-8 ${
@@ -281,7 +304,9 @@ function MyProfileScreen({
                     ? 'border-red-1'
                     : 'border-transparent'
                 }`}
-                onPress={() => setSelectedTabId(tab.id)}>
+                onPress={() =>
+                  tab.handleClick ? tab.handleClick() : setSelectedTabId(tab.id)
+                }>
                 <Text
                   className={`text-xs font-normal ${
                     tab.id === selectedTabId ? 'opacity-100' : 'opacity-30'
@@ -291,12 +316,12 @@ function MyProfileScreen({
               </TouchableOpacity>
             ))}
           </View>
-          {selectedTabId == PROFILE_TAB_BUTTONS[0]?.id && (
+          {selectedTabId == PROFILE_TAB_BTNS[0]?.id && (
             <View className="px-4">
               <ProfilePosts user={user} />
             </View>
           )}
-          {selectedTabId == PROFILE_TAB_BUTTONS[1]?.id && (
+          {selectedTabId == PROFILE_TAB_BTNS[2]?.id && (
             <ProfilePictures imageUrl={user?.profile_photo} />
           )}
         </View>

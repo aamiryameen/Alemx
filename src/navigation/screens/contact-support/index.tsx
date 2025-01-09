@@ -15,6 +15,16 @@ type ScreenProps = CompositeScreenProps<
 >;
 
 function ContactSupportScreen({ navigation }: ScreenProps) {
+  const handleNavigateToFAQ = () => {
+    //@ts-ignore
+    navigation.navigate('FAQ');
+  };
+
+  const handleNavigateToContactForm = () => {
+    //@ts-ignore
+    navigation.navigate('ContactForm');
+  };
+
   return (
     <SafeAreaView className="flex-1" edges={['bottom']}>
       <ScreenHeader
@@ -50,14 +60,15 @@ function ContactSupportScreen({ navigation }: ScreenProps) {
       <View className="flex-row items-center mx-4 mb-1">
         <TouchableOpacity
           className="rounded-lg justify-center items-center flex-1 h-[49px] mt-2 border border-red-1"
-          onPress={() => {}}>
+          onPress={handleNavigateToContactForm}>
           <Text className="font-inter text-sm font-semibold text-lm-primary">
             CONTACT SUPPORT
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
           className="rounded-lg justify-center items-center w-[126px] h-[49px] ml-2 mt-2 border border-red-1"
-          onPress={() => navigation.navigate('FAQ')}>
+          // onPress={() => navigation.navigate('FAQ')}>
+          onPress={handleNavigateToFAQ}>
           <Text className="font-inter text-sm font-semibold text-lm-primary">
             FAQ
           </Text>

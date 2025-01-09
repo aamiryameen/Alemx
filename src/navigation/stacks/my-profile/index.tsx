@@ -13,6 +13,7 @@ import type { MyProfileStackParamList } from 'types/navigation';
 import BlackListScreen from 'navigation/screens/black-list';
 import ContactSupportScreen from 'navigation/screens/contact-support';
 import FAQScreen from 'navigation/screens/faq';
+import ContactSupportStack from '../contact-support';
 
 const Stack = createNativeStackNavigator<MyProfileStackParamList>();
 
@@ -30,9 +31,8 @@ function MyProfileStack() {
           component={ChangePasswordStack}
         />
         <Stack.Screen name="ChangeEmailStack" component={ChangeEmailStack} />
-        <Stack.Screen name="ContactSupport" component={ContactSupportScreen} />
+        <Stack.Screen name="ContactSupport" component={ContactSupportStack} />
         <Stack.Screen name="BlackList" component={BlackListScreen} />
-        <Stack.Screen name="FAQ" component={FAQScreen} />
       </Stack.Group>
       <Stack.Screen
         name="MyFollowings"

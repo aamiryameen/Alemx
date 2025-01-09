@@ -69,6 +69,7 @@ export interface StoriesData {
     type: string;
     uri: string;
   } | null;
+  date: Date;
 }
 
 const AddStoryScreen = () => {
@@ -133,6 +134,7 @@ const AddStoryScreen = () => {
             },
             locationName: '',
             file: null,
+            date: new Date(),
           },
         ]);
         setStep(2);
@@ -174,6 +176,7 @@ const AddStoryScreen = () => {
             },
             locationName: '',
             file: null,
+            date: new Date(),
           },
         ];
       });
@@ -208,6 +211,7 @@ const AddStoryScreen = () => {
               },
               locationName: '',
               file: null,
+              date: new Date(),
             },
           ]);
           setIsRecording(false);
@@ -379,7 +383,7 @@ const AddStoryScreen = () => {
         <PreviewStory
           stories={stories}
           setStories={setStories}
-          setStep={setStep}
+          handleClose={() => setStep(2)}
         />
       )}
     </>

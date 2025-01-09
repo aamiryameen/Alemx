@@ -93,11 +93,18 @@ function BlackListScreen({ navigation }: ScreenProps) {
                   }
                   className="flex-row items-center justify-between p-3 bg-secondary-bg rounded-lg mb-3 border border-gray-2">
                   <View className="flex-row items-center">
-                    <UserAvatar
-                      className="w-10 h-10"
-                      source={{ uri: item.avatar! }}
-                      category="GRAY"
-                    />
+                    <View className="relative">
+                      <UserAvatar
+                        className="w-10 h-10"
+                        source={{ uri: item.avatar! }}
+                        category="GRAY"
+                      />
+                      <View
+                        className={`w-[10px] h-[10px] rounded-full ${
+                          item.isOnline ? 'bg-green-1' : 'bg-gray-4'
+                        } absolute right-0 bottom-0`}
+                      />
+                    </View>
                     <Caption className="font-inter text-sm font-light text-white ml-3">
                       {item.username}
                     </Caption>

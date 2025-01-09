@@ -13,10 +13,12 @@ import {
   Text,
   TouchableOpacity,
   PanResponder,
+  Platform,
 } from 'react-native';
 import Video from 'react-native-video';
 import { TextInput } from 'react-native-gesture-handler';
 import FastImage from 'react-native-fast-image';
+import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
 
 import CloseIcon from 'assets/svgs/closeTiny.svg';
 import PlayIcon from 'assets/svgs/play.svg';
@@ -29,15 +31,24 @@ import ChatIcon from 'assets/svgs/chat-story.svg';
 import HeartIcon from 'assets/svgs/heart.svg';
 import HeartFullIcon from 'assets/svgs/heartFull.svg';
 import Sharecon from 'assets/svgs/share-story.svg';
+import DollarBtnIcon from 'assets/svgs/dollarBtn.svg';
+import BtcBtnIcon from 'assets/svgs/btcBtn.svg';
+import ScheduleBtnIcon from 'assets/svgs/scheduleBtn.svg';
+import PointsIcon from 'assets/svgs/points.svg';
+import SaveIcon from 'assets/svgs/saved.svg';
+import FlagIcon from 'assets/svgs/flag.svg';
+import OffEyeIcon from 'assets/svgs/off-eye.svg';
 
 const PreviewStory = ({
   stories,
   setStories,
-  setStep,
+  handleClose,
+  release = false,
 }: {
   stories: StoriesData[];
   setStories: (value: StoriesData[]) => void;
-  setStep: (step: number) => void;
+  handleClose: () => void;
+  release?: boolean;
 }) => {
   const MAX_PREVIEW_TIME = 10000;
   const [currentStoryIndex, setCurrentStoryIndex] = useState(0);
@@ -53,6 +64,7 @@ const PreviewStory = ({
   const [isLike, setIsLike] = useState<boolean>(false);
   const [isVisibleHearts, setIsVisibleHearts] = useState<boolean>(false);
   const [musicPlayer, setMusicPlayer] = useState<Sound | null>(null);
+  const [isActieMenuRelease, setIsActieMenuRelease] = useState<boolean>(false);
 
   const activeStory = stories[currentStoryIndex] || null;
 
@@ -89,6 +101,8 @@ const PreviewStory = ({
     }
     return uri;
   };
+
+  console.log(JSON.stringify(activeStory, null, 2));
 
   const playMusic = async (story: any) => {
     await stopAllMusic();
@@ -376,11 +390,31 @@ const PreviewStory = ({
     });
   };
 
+  const storyBtns: PopupButtonsData[] = [
+    {
+      icon: <SaveIcon />,
+      text: 'Save Story',
+      handleClick: () => {},
+    },
+    {
+      icon: <FlagIcon />,
+      text: 'Report',
+      handleClick: () => {},
+    },
+    {
+      icon: <OffEyeIcon color="rgba(113, 113, 113, 1)" />,
+      text: 'Hide',
+      handleClick: () => {},
+    },
+  ];
+
   return (
     <View className="relative flex-1">
       {renderStoryContent()}
       <View
-        className="absolute top-0 left-0 right-0 mx-4 flex-row justify-between mt-2"
+        className={`absolute ${
+          Platform.OS === 'ios' ? 'top-[50px]' : 'top-0'
+        } left-0 right-0 mx-4 flex-row justify-between mt-2`}
         style={{
           columnGap: 16,
         }}>
@@ -441,7 +475,9 @@ const PreviewStory = ({
         />
       </TouchableWithoutFeedback>
       <View
-        className="absolute top-[31px] right-4 flex-row items-center"
+        className={`absolute ${
+          Platform.OS === 'ios' ? 'top-[81px]' : 'top-[31px]'
+        } right-4 flex-row items-center`}
         style={{ columnGap: 16 }}>
         <IconButton onPress={() => setIsMuted(!isMuted)} className="">
           {isMuted ? <NoValumeIcon /> : <ValumeIcon />}
@@ -452,13 +488,16 @@ const PreviewStory = ({
         <IconButton
           onPress={() => {
             stopMusic();
-            setStep(2);
+            handleClose();
           }}
           className="">
           <CloseIcon />
         </IconButton>
       </View>
-      <View className="absolute top-[31px] left-4 flex-row items-center">
+      <View
+        className={`absolute ${
+          Platform.OS === 'ios' ? 'top-[81px]' : 'top-[31px]'
+        } left-4 flex-row items-center`}>
         <View className="w-12 h-12 bg-gray-4 rounded-full" />
         <View className="ml-2">
           <Text className="font-inter text-base font-medium text-lm-primary">
@@ -469,12 +508,19 @@ const PreviewStory = ({
           </Text>
         </View>
       </View>
-      <View className="absolute bottom-[216px] right-4">
+      <View
+        className={`absolute right-4 ${
+          release
+            ? Platform.OS === 'ios'
+              ? 'bottom-[180px]'
+              : 'bottom-[150px]'
+            : 'bottom-[216px]'
+        }`}>
         <IconButton>
           <Sharecon color="white" />
         </IconButton>
         <TouchableOpacity
-          className="flex-col items-center relative mt-[80px]"
+          className="flex-col items-center relative mt-5"
           onPress={handleLike}>
           {isVisibleHearts && (
             <View className="absolute bottom-[40px] flex-row items-center justify-center mt-2">
@@ -504,15 +550,20 @@ const PreviewStory = ({
           </Text>
         </TouchableOpacity>
       </View>
-      <TouchableOpacity
-        className="absolute bottom-[216px] left-4 flex-row items-center"
-        onPress={() => setStep(2)}>
-        <PenIcon color="white" />
-        <Text className="font-inter text-xs font-normal text-lm-primary">
-          Edit Story
-        </Text>
-      </TouchableOpacity>
-      <View className="absolute bottom-3 left-0 w-full">
+      {!release && (
+        <TouchableOpacity
+          className="absolute bottom-[216px] left-4 flex-row items-center"
+          onPress={handleClose}>
+          <PenIcon color="white" />
+          <Text className="font-inter text-xs font-normal text-lm-primary">
+            Edit Story
+          </Text>
+        </TouchableOpacity>
+      )}
+      <View
+        className={`absolute ${
+          Platform.OS === 'ios' ? 'bottom-[42px]' : 'bottom-3'
+        } left-0 w-full`}>
         <View className="flex-row items-center justify-between bg-primary-bg h-[51px] border border-gray-2 mx-4 px-5 rounded-lg">
           <TextInput
             placeholder="Type comment ..."
@@ -523,22 +574,61 @@ const PreviewStory = ({
             <TelegramIcon />
           </IconButton>
         </View>
-        <TouchableOpacity className="bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-4">
-          <Text className="font-inter text-sm font-semibold text-lm-primary">
-            PUBLISH
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          className=" border border-lm-primary rounded-lg justify-center items-center h-[49px] mx-4  mt-2"
-          onPress={() => {
-            stopMusic();
-            setStep(2);
-          }}>
-          <Text className="font-inter text-sm font-semibold text-lm-primary">
-            BACK
-          </Text>
-        </TouchableOpacity>
+        {!release && (
+          <TouchableOpacity className="bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-4">
+            <Text className="font-inter text-sm font-semibold text-lm-primary">
+              PUBLISH
+            </Text>
+          </TouchableOpacity>
+        )}
+        {!release && (
+          <TouchableOpacity
+            className=" border border-lm-primary rounded-lg justify-center items-center h-[49px] mx-4  mt-2"
+            onPress={() => {
+              stopMusic();
+              handleClose();
+            }}>
+            <Text className="font-inter text-sm font-semibold text-lm-primary">
+              BACK
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
+      {release && (
+        <View
+          className={`flex flex-row items-center h-[41px] px-3 bg-gray-7 rounded-xl absolute right-4 ${
+            Platform.OS === 'ios' ? 'bottom-[110px]' : 'bottom-[80px]'
+          }`}>
+          <TouchableOpacity>
+            <DollarBtnIcon color="rgba(255, 199, 0, 1)" />
+          </TouchableOpacity>
+          <View className="w-[1px] h-6 bg-blue-2 mx-3" />
+          <TouchableOpacity>
+            <BtcBtnIcon />
+          </TouchableOpacity>
+          <View className="w-[1px] h-6 bg-blue-2 mx-3" />
+          <TouchableOpacity>
+            <ScheduleBtnIcon />
+          </TouchableOpacity>
+        </View>
+      )}
+      {release && (
+        <IconButton
+          className={`absolute left-4 ${
+            Platform.OS === 'ios' ? 'bottom-[115px]' : 'bottom-[85px]'
+          } rotate-90`}
+          onPress={() => setIsActieMenuRelease(!isActieMenuRelease)}>
+          <PointsIcon color="white" />
+        </IconButton>
+      )}
+      {release && (
+        <PopupButtons
+          isOpen={isActieMenuRelease}
+          st="bottom-[85px] left-[50px] w-[182px] h-auto"
+          data={storyBtns}
+          styles={{ rowGap: 8 }}
+        />
+      )}
       {renderComments()}
     </View>
   );
