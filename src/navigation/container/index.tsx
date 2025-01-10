@@ -23,6 +23,7 @@ import { ACCOUNT_STATUS_DATA } from 'lib/constants/account-status';
 import { sendFcmToken } from 'services/notification/send-fcm-token';
 import type { RootStackParamList } from 'types/navigation';
 import AddStoryScreen from 'navigation/screens/add-story';
+import StoryStack from 'navigation/stacks/story';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -101,6 +102,7 @@ function RootContainer() {
           <Stack.Screen name="WatchAndEarn" component={WatchAndEarnScreen} />
           <Stack.Screen name="AddPost" component={AddPostScreen as any} />
           <Stack.Screen name="AddStory" component={AddStoryScreen} />
+          <Stack.Screen name="MyStories" component={StoryStack} />
           <Stack.Screen
             name="Stories"
             component={StoriesScreen}

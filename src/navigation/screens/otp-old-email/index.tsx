@@ -21,16 +21,13 @@ import TextSecondary from 'components/typography/text-secondary';
 import type { OTPFormData } from 'types/form/otp';
 import type { ChangeEmailStackScreenProps } from 'types/navigation';
 
-
-function OTPOldEmailScreen({ navigation }: ChangeEmailStackScreenProps<'OldEmailOTP'>) {
+function OTPOldEmailScreen({
+  navigation,
+}: ChangeEmailStackScreenProps<'OldEmailOTP'>) {
   const user = useUser(state => state.user);
   const [isSendingOTP, setIsSendingOTP] = useState(false);
 
-  const {
-    watch,
-    setFocus,
-    control,
-  } = useForm<OTPFormData>({
+  const { watch, setFocus, control } = useForm<OTPFormData>({
     resolver: zodResolver(otpCodeSchema),
     defaultValues: {
       codeArray: codeArrayDefaultValues,
@@ -43,7 +40,9 @@ function OTPOldEmailScreen({ navigation }: ChangeEmailStackScreenProps<'OldEmail
   });
 
   const codeArrayData = watch('codeArray');
-  const hasEmptyCodeField = codeArrayData?.some(field => field?.code?.trim() == '');
+  const hasEmptyCodeField = codeArrayData?.some(
+    field => field?.code?.trim() == '',
+  );
 
   function handleFocusNext(index: number) {
     if (index === 0) {
@@ -81,36 +80,36 @@ function OTPOldEmailScreen({ navigation }: ChangeEmailStackScreenProps<'OldEmail
       if (typeof error === 'string') {
         showErrorToast(error);
       }
- 
+
       if (error?.message && error?.expire) {
         const errorMessage = getLeftDateFromSeconds(error?.expire);
         showErrorToast(`${error?.message}, ${errorMessage}`);
       }
     }
   }
- 
+
   return (
-    <SafeAreaView className='flex-1'>
+    <SafeAreaView className="flex-1">
       {isSendingOTP && <LoadingModal />}
       <KeyboardAvoid>
-        <View className='items-center justify-center mt-10'>
+        <View className="items-center justify-center mt-10">
           <StyledFastImage
-            className='h-[26px] w-[95px]'
+            className="h-[26px] w-[95px]"
             source={require('assets/images/logo-primary.webp')}
           />
+          <StyledFastImage
+            className="h-[430px] w-[422px] absolute top-[130px] left-[30px]"
+            source={require('assets/images/Xbg.png')}
+          />
         </View>
-        <Title className='text-center mt-10 mb-3'>
-          OTP Verification
-        </Title>
-        <TextSecondary className='text-center'>
-          Enter 4-digit code that we sent to your email
+        <Title className="text-center mt-10 mb-3">OTP Verification</Title>
+        <TextSecondary className="text-center">
+          Enter 4-digit code that we sent to
         </TextSecondary>
-        <TextSecondary className='text-center'>
-          {user?.email}
-        </TextSecondary>
-        <View className='flex-row justify-center space-x-[18px] my-5'>
+        <TextSecondary className="text-center">{user?.email}</TextSecondary>
+        <View className="flex-row justify-center space-x-[18px] my-5">
           {fields.map((field, index) => (
-            <View className='flex' key={field.id}>
+            <View className="flex" key={field.id}>
               <OTPInput
                 error={false}
                 control={control}
@@ -121,18 +120,17 @@ function OTPOldEmailScreen({ navigation }: ChangeEmailStackScreenProps<'OldEmail
             </View>
           ))}
         </View>
-        <View className='flex-1'>
+        <View className="flex-1">
           <Button
             disabled={hasEmptyCodeField}
-            className='mt-3 w-[300px] self-center'
-            onPress={handleContinue}
-          >
+            className="mt-3 w-[300px] self-center"
+            onPress={handleContinue}>
             Continue
           </Button>
         </View>
         <OTPResend
           handleResend={handleResendOTP}
-          className='pb-10 pt-4 items-center'
+          className="pb-10 pt-4 items-center"
           disabled={isSendingOTP}
         />
       </KeyboardAvoid>

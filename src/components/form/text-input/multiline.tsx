@@ -1,15 +1,15 @@
 import React from 'react';
-import { TextInput, TextInputProps } from 'react-native';
+import { Text, TextInput, TextInputProps, View } from 'react-native';
 import { Control, useController } from 'react-hook-form';
 import { COLORS } from 'lib/colors';
 import TextSecondary from 'components/typography/text-secondary';
-
 
 /* eslint-disable  @typescript-eslint/no-explicit-any */
 interface Props extends TextInputProps {
   name: string;
   control: Control<any>;
   label?: string;
+  st?: string;
 }
 
 function TextInputMultiline({
@@ -17,6 +17,7 @@ function TextInputMultiline({
   control,
   label,
   className,
+  st,
   ...rest
 }: Props) {
   const { field } = useController({
@@ -25,29 +26,30 @@ function TextInputMultiline({
   });
 
   return (
-    <>
+    <View className={`${st}`}>
       {!!label && (
-        <TextSecondary className='mb-2'>
+        <Text className="mb-2 font-inter text-xs font-normal text-gray-5">
           {label}
-        </TextSecondary>
+        </Text>
       )}
       <TextInput
         multiline
         numberOfLines={5}
-        textAlignVertical='top'
+        textAlignVertical="top"
         value={field.value}
         onChangeText={field.onChange}
-        underlineColorAndroid='transparent'
-        placeholderTextColor={COLORS.txtDmSecondary}
+        underlineColorAndroid="transparent"
+        placeholderTextColor={COLORS.dartWhite}
+        placeholder="Your message"
         className={`
-          h-40 border border-brdr-primary-lm text-base leading-7 text-txt-dm-primary font-int-medium p-3 rounded-xl
+          h-[168px] font-inter text-sm font-normal border border-gray-2 rounded-lg bg-primary-bg py-4 px-5 text-lm-primary
           dark:bg-dark-bg-light dark:border-dark-bg-light dark:text-white 
           focus:border-primary
           ${className}
         `}
         {...rest}
       />
-    </>
+    </View>
   );
 }
 

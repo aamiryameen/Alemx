@@ -20,6 +20,8 @@ import CloseIcon from 'assets/svgs/closeTiny.svg';
 import ReverseIcon from 'assets/svgs/reverse.svg';
 import GalleryIcon from 'assets/svgs/gallery-story.svg';
 import EditStory from '../edit-story';
+import { showErrorToast } from 'lib/utils/toast';
+import PreviewStory from 'navigation/preview-story';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const MAX_RECORDING_TIME = 5000;
@@ -41,16 +43,33 @@ export interface UploadStoryData {
 
 export interface StoriesData {
   id: string;
-  text: string[];
+  text: {
+    text: string;
+    x: number;
+    y: number;
+  }[];
   music: {
-    fileCopyUri: string | null | number | boolean;
+    fileCopyUri: any;
     size: number;
     name: string;
     type: string;
     uri: string;
   } | null;
   type: 'upload' | 'record';
+  location: {
+    lat: null | number;
+    lng: null | number;
+  };
+  locationName: string;
   content: RecordStoryData | UploadStoryData;
+  file: {
+    fileCopyUri: any;
+    size: number;
+    name: string;
+    type: string;
+    uri: string;
+  } | null;
+  date: Date;
 }
 
 const AddStoryScreen = () => {
@@ -82,7 +101,7 @@ const AddStoryScreen = () => {
     const microphonePermission = await Camera.requestMicrophonePermission();
 
     if (cameraPermission === 'denied' || microphonePermission === 'denied') {
-      Alert.alert('Error', 'Camera or Microphone permission not granted.');
+      showErrorToast('Camera or Microphone permission not granted.');
     }
   };
 
@@ -109,13 +128,20 @@ const AddStoryScreen = () => {
               orientation: 'portrait',
               width: selectedMedia.width ?? 0,
             },
+            location: {
+              lat: null,
+              lng: null,
+            },
+            locationName: '',
+            file: null,
+            date: new Date(),
           },
         ]);
         setStep(2);
       }
     } catch (error) {
       console.error('Error opening gallery:', error);
-      Alert.alert('Error', 'Failed to open gallery.');
+      showErrorToast('Failed to open gallery.');
     }
   };
 
@@ -144,6 +170,13 @@ const AddStoryScreen = () => {
               orientation: 'portrait',
               width: photo.width,
             },
+            location: {
+              lat: null,
+              lng: null,
+            },
+            locationName: '',
+            file: null,
+            date: new Date(),
           },
         ];
       });
@@ -172,6 +205,13 @@ const AddStoryScreen = () => {
                 width: 1920,
                 duration: MAX_RECORDING_TIME / 1000,
               },
+              location: {
+                lat: null,
+                lng: null,
+              },
+              locationName: '',
+              file: null,
+              date: new Date(),
             },
           ]);
           setIsRecording(false);
@@ -336,6 +376,14 @@ const AddStoryScreen = () => {
           handleBack={() => setStep(1)}
           stories={stories}
           setStories={setStories}
+          setStep={setStep}
+        />
+      )}
+      {step === 3 && (
+        <PreviewStory
+          stories={stories}
+          setStories={setStories}
+          handleClose={() => setStep(2)}
         />
       )}
     </>

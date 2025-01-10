@@ -616,7 +616,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Alemx/Alemx.entitlements;
 				CURRENT_PROJECT_VERSION = 15;
-				DEVELOPMENT_TEAM = 7B457JY35G;
+				DEVELOPMENT_TEAM = UUA5GPAK6J;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Alemx/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Alemx;
@@ -653,7 +653,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Alemx/Alemx.entitlements;
 				CURRENT_PROJECT_VERSION = 15;
-				DEVELOPMENT_TEAM = 7B457JY35G;
+				DEVELOPMENT_TEAM = UUA5GPAK6J;
 				INFOPLIST_FILE = Alemx/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Alemx;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.social-networking";

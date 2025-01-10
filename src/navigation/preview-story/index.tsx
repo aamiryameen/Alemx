@@ -1,0 +1,637 @@
+import RNFS from 'react-native-fs';
+import Sound from 'react-native-sound';
+import IconButton from 'components/icon-button';
+import { StoriesData } from 'navigation/screens/add-story';
+import React, { useEffect, useState, useRef } from 'react';
+import {
+  Animated,
+  View,
+  Easing,
+  TouchableWithoutFeedback,
+  Dimensions,
+  Image,
+  Text,
+  TouchableOpacity,
+  PanResponder,
+  Platform,
+} from 'react-native';
+import Video from 'react-native-video';
+import { TextInput } from 'react-native-gesture-handler';
+import FastImage from 'react-native-fast-image';
+import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
+
+import CloseIcon from 'assets/svgs/closeTiny.svg';
+import PlayIcon from 'assets/svgs/play.svg';
+import PauseIcon from 'assets/svgs/pause.svg';
+import NoValumeIcon from 'assets/svgs/noValume.svg';
+import ValumeIcon from 'assets/svgs/valume.svg';
+import TelegramIcon from 'assets/svgs/telegram.svg';
+import PenIcon from 'assets/svgs/pen.svg';
+import ChatIcon from 'assets/svgs/chat-story.svg';
+import HeartIcon from 'assets/svgs/heart.svg';
+import HeartFullIcon from 'assets/svgs/heartFull.svg';
+import Sharecon from 'assets/svgs/share-story.svg';
+import DollarBtnIcon from 'assets/svgs/dollarBtn.svg';
+import BtcBtnIcon from 'assets/svgs/btcBtn.svg';
+import ScheduleBtnIcon from 'assets/svgs/scheduleBtn.svg';
+import PointsIcon from 'assets/svgs/points.svg';
+import SaveIcon from 'assets/svgs/saved.svg';
+import FlagIcon from 'assets/svgs/flag.svg';
+import OffEyeIcon from 'assets/svgs/off-eye.svg';
+
+const PreviewStory = ({
+  stories,
+  setStories,
+  handleClose,
+  release = false,
+}: {
+  stories: StoriesData[];
+  setStories: (value: StoriesData[]) => void;
+  handleClose: () => void;
+  release?: boolean;
+}) => {
+  const MAX_PREVIEW_TIME = 10000;
+  const [currentStoryIndex, setCurrentStoryIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [videoDuration, setVideoDuration] = useState<number | null>(null);
+  const [isLongPress, setIsLongPress] = useState(false);
+  const progressAnim = useRef(new Animated.Value(0)).current;
+  const remainingTime = useRef(MAX_PREVIEW_TIME);
+  const videoPlayerRef = useRef<any>(null);
+  let longPressTimer = useRef<NodeJS.Timeout | null>(null);
+  const { width, height } = Dimensions.get('window');
+  const [isMuted, setIsMuted] = useState(false);
+  const [isLike, setIsLike] = useState<boolean>(false);
+  const [isVisibleHearts, setIsVisibleHearts] = useState<boolean>(false);
+  const [musicPlayer, setMusicPlayer] = useState<Sound | null>(null);
+  const [isActieMenuRelease, setIsActieMenuRelease] = useState<boolean>(false);
+
+  const activeStory = stories[currentStoryIndex] || null;
+
+  const startAnimation = (duration: number) => {
+    remainingTime.current = duration;
+    Animated.timing(progressAnim, {
+      toValue: 1,
+      duration,
+      easing: Easing.linear,
+      useNativeDriver: false,
+    }).start(({ finished }) => {
+      if (finished) {
+        if (currentStoryIndex < stories.length - 1) {
+          stopMusic();
+          setCurrentStoryIndex(currentStoryIndex + 1);
+          progressAnim.setValue(0);
+          setVideoDuration(null);
+        } else {
+          console.log('Все истории просмотрены');
+          stopMusic();
+          progressAnim.setValue(1);
+        }
+      }
+    });
+  };
+
+  const getPathFromUri = async (uri: string) => {
+    if (uri.startsWith('content://')) {
+      const destPath = `${
+        RNFS.TemporaryDirectoryPath
+      }/${new Date().getTime()}.mp3`;
+      await RNFS.copyFile(uri, destPath);
+      return destPath;
+    }
+    return uri;
+  };
+
+  console.log(JSON.stringify(activeStory, null, 2));
+
+  const playMusic = async (story: any) => {
+    await stopAllMusic();
+
+    if (story.music) {
+      const filePath = await getPathFromUri(story.music.uri);
+
+      const sound = new Sound(filePath, '', error => {
+        if (error) {
+          console.error('Failed to load sound:', error);
+          return;
+        }
+        sound.setCurrentTime(0);
+        sound.setVolume(isMuted ? 0 : 1);
+        sound.play(() => {
+          sound.release();
+        });
+      });
+
+      setMusicPlayer(sound);
+    }
+  };
+
+  const syncMusicVolume = () => {
+    if (musicPlayer) {
+      musicPlayer.setVolume(isMuted ? 0 : 1);
+    }
+  };
+
+  useEffect(() => {
+    syncMusicVolume();
+  }, [isMuted]);
+
+  const stopMusic = async () => {
+    return new Promise<void>(resolve => {
+      if (musicPlayer) {
+        musicPlayer.stop(() => {
+          musicPlayer.release();
+          setMusicPlayer(null);
+          resolve();
+        });
+      } else {
+        resolve();
+      }
+    });
+  };
+
+  const stopAllMusic = async () => {
+    await stopMusic();
+  };
+
+  const syncMusicWithVideo = (isPlaying: boolean) => {
+    if (musicPlayer) {
+      if (isPlaying) {
+        musicPlayer.play();
+      } else {
+        musicPlayer.pause();
+      }
+    }
+  };
+
+  useEffect(() => {
+    const manageMusic = async () => {
+      if (!activeStory) return;
+
+      await playMusic(activeStory);
+
+      const isVideo =
+        activeStory.content.path.endsWith('.mp4') ||
+        activeStory.content.path.endsWith('.mov') ||
+        activeStory.content.path.endsWith('.avi');
+
+      const duration =
+        isVideo && videoDuration ? videoDuration * 1000 : MAX_PREVIEW_TIME;
+
+      startAnimation(duration);
+    };
+
+    manageMusic();
+
+    return () => {
+      stopMusic();
+      progressAnim.stopAnimation();
+    };
+  }, [currentStoryIndex, videoDuration, activeStory]);
+
+  useEffect(() => {
+    return () => {
+      stopMusic();
+    };
+  }, []);
+
+  const handlePressIn = () => {
+    longPressTimer.current = setTimeout(() => {
+      setIsPaused(true);
+      setIsLongPress(true);
+      progressAnim.stopAnimation();
+      syncMusicWithVideo(false);
+    }, 200);
+  };
+
+  const handlePressOut = () => {
+    if (longPressTimer.current) clearTimeout(longPressTimer.current);
+
+    if (isLongPress) {
+      setIsPaused(false);
+      setIsLongPress(false);
+      startAnimation(remainingTime.current);
+      syncMusicWithVideo(true);
+    }
+  };
+
+  const handleTapLeft = async () => {
+    if (!isLongPress) {
+      await stopMusic();
+      if (currentStoryIndex > 0) {
+        setCurrentStoryIndex(prevIndex => prevIndex - 1);
+        progressAnim.setValue(0);
+        setVideoDuration(null);
+        await playMusic(stories[currentStoryIndex - 1]);
+      } else {
+        progressAnim.setValue(0);
+        startAnimation(videoDuration ? videoDuration * 1000 : MAX_PREVIEW_TIME);
+        await playMusic(activeStory);
+      }
+      videoPlayerRef.current?.seek(0);
+    }
+  };
+
+  const handleTapRight = async () => {
+    if (!isLongPress) {
+      await stopMusic();
+      if (currentStoryIndex < stories.length - 1) {
+        setCurrentStoryIndex(prevIndex => prevIndex + 1);
+        progressAnim.setValue(0);
+        setVideoDuration(null);
+        await playMusic(stories[currentStoryIndex + 1]);
+      } else {
+        progressAnim.setValue(1);
+      }
+    }
+  };
+
+  const renderStoryContent = () => {
+    if (!activeStory || !activeStory.content) return null;
+
+    const isVideo =
+      activeStory.content.path.endsWith('.mp4') ||
+      activeStory.content.path.endsWith('.mov') ||
+      activeStory.content.path.endsWith('.avi');
+
+    const uri = activeStory.content.path.startsWith('/')
+      ? `file://${activeStory.content.path}`
+      : activeStory.content.path;
+
+    return isVideo ? (
+      <Video
+        ref={videoPlayerRef}
+        source={{ uri }}
+        style={{ width: width, height: height }}
+        resizeMode="cover"
+        repeat={false}
+        paused={isPaused}
+        onLoad={data => {
+          setVideoDuration(data.duration);
+          videoPlayerRef.current?.seek(0);
+        }}
+        onProgress={() => syncMusicWithVideo(!isPaused)}
+        volume={activeStory.music ? 0 : isMuted ? 0 : 1}
+        onError={error => console.error('Video error:', error)}
+      />
+    ) : (
+      <Image
+        source={{ uri }}
+        style={{ width: width, height: height, resizeMode: 'cover' }}
+      />
+    );
+  };
+
+  const togglePause = () => {
+    if (!isPaused) {
+      longPressTimer.current = setTimeout(() => {
+        setIsPaused(true);
+        setIsLongPress(true);
+        progressAnim.stopAnimation();
+        syncMusicWithVideo(false);
+      }, 200);
+    } else {
+      if (longPressTimer.current) clearTimeout(longPressTimer.current);
+
+      if (isLongPress) {
+        setIsPaused(false);
+        setIsLongPress(false);
+        startAnimation(remainingTime.current);
+        syncMusicWithVideo(true);
+      }
+    }
+  };
+
+  const handleLike = () => {
+    setIsLike(!isLike);
+
+    if (!isLike) {
+      setIsVisibleHearts(true);
+
+      setTimeout(() => {
+        setIsVisibleHearts(false);
+      }, 5000);
+    }
+  };
+
+  const renderComments = () => {
+    if (!activeStory || !activeStory.text) return null;
+
+    return activeStory.text.map((comment, index) => {
+      const panResponder = PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onPanResponderMove: (_, gestureState) => {
+          updateCommentPosition(index, gestureState.dx, gestureState.dy);
+        },
+        onPanResponderRelease: () => {
+          saveCommentPosition(index);
+        },
+      });
+
+      return (
+        <Text
+          key={index}
+          {...panResponder.panHandlers}
+          style={{
+            position: 'absolute',
+            left: `${comment.x}%`,
+            top: `${comment.y}%`,
+          }}
+          className="font-inter text-[24px] font-medium text-lm-primary">
+          {comment.text}
+        </Text>
+      );
+    });
+  };
+
+  const updateCommentPosition = (index: number, dx: number, dy: number) => {
+    const updatedStories = [...stories];
+    const story = updatedStories[currentStoryIndex];
+
+    if (!story || !story.text[index]) {
+      console.error('Invalid story or comment index');
+      return;
+    }
+
+    const comment = story.text[index];
+
+    const MIN_Y = 10;
+    const MAX_Y = 70;
+    const MAX_X = 75;
+
+    const newX = Math.min(MAX_X, Math.max(0, comment.x + (dx / width) * 100));
+    const newY = Math.min(
+      MAX_Y,
+      Math.max(MIN_Y, comment.y + (dy / height) * 100),
+    );
+
+    // @ts-ignore
+    updatedStories[currentStoryIndex].text[index] = {
+      ...comment,
+      x: newX,
+      y: newY,
+    };
+
+    setStories(updatedStories);
+  };
+
+  const saveCommentPosition = (index: number) => {
+    const story = stories[currentStoryIndex];
+
+    if (!story || !story.text[index]) {
+      console.error('Invalid story or comment index');
+      return;
+    }
+
+    const comment = story.text[index];
+    console.log(`Updated position of comment ${index}:`, {
+      x: comment.x,
+      y: comment.y,
+    });
+  };
+
+  const storyBtns: PopupButtonsData[] = [
+    {
+      icon: <SaveIcon />,
+      text: 'Save Story',
+      handleClick: () => {},
+    },
+    {
+      icon: <FlagIcon />,
+      text: 'Report',
+      handleClick: () => {},
+    },
+    {
+      icon: <OffEyeIcon color="rgba(113, 113, 113, 1)" />,
+      text: 'Hide',
+      handleClick: () => {},
+    },
+  ];
+
+  return (
+    <View className="relative flex-1">
+      {renderStoryContent()}
+      <View
+        className={`absolute ${
+          Platform.OS === 'ios' ? 'top-[50px]' : 'top-0'
+        } left-0 right-0 mx-4 flex-row justify-between mt-2`}
+        style={{
+          columnGap: 16,
+        }}>
+        {stories?.map((_, index) => (
+          <View
+            key={index}
+            className="bg-gray-8 h-1 rounded-[20px] overflow-hidden"
+            style={{
+              flex: 1,
+            }}>
+            <Animated.View
+              style={{
+                height: '100%',
+                width:
+                  index === currentStoryIndex
+                    ? progressAnim.interpolate({
+                        inputRange: [0, 1],
+                        outputRange: ['0%', '100%'],
+                      })
+                    : '100%',
+                backgroundColor:
+                  index === currentStoryIndex
+                    ? 'rgba(193, 27, 23, 1)'
+                    : index < currentStoryIndex
+                    ? 'rgba(193, 27, 23, 1)'
+                    : 'rgba(135, 136, 137, 1)',
+              }}
+            />
+          </View>
+        ))}
+      </View>
+      <TouchableWithoutFeedback
+        onPress={handleTapLeft}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}>
+        <View
+          style={{
+            position: 'absolute',
+            top: 0,
+            bottom: 0,
+            left: 0,
+            width: '50%',
+          }}
+        />
+      </TouchableWithoutFeedback>
+      <TouchableWithoutFeedback
+        onPress={handleTapRight}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}>
+        <View
+          style={{
+            position: 'absolute',
+            top: 0,
+            bottom: 0,
+            right: 0,
+            width: '50%',
+          }}
+        />
+      </TouchableWithoutFeedback>
+      <View
+        className={`absolute ${
+          Platform.OS === 'ios' ? 'top-[81px]' : 'top-[31px]'
+        } right-4 flex-row items-center`}
+        style={{ columnGap: 16 }}>
+        <IconButton onPress={() => setIsMuted(!isMuted)} className="">
+          {isMuted ? <NoValumeIcon /> : <ValumeIcon />}
+        </IconButton>
+        <IconButton onPress={togglePause} className="">
+          {!isPaused ? <PauseIcon /> : <PlayIcon />}
+        </IconButton>
+        <IconButton
+          onPress={() => {
+            stopMusic();
+            handleClose();
+          }}
+          className="">
+          <CloseIcon />
+        </IconButton>
+      </View>
+      <View
+        className={`absolute ${
+          Platform.OS === 'ios' ? 'top-[81px]' : 'top-[31px]'
+        } left-4 flex-row items-center`}>
+        <View className="w-12 h-12 bg-gray-4 rounded-full" />
+        <View className="ml-2">
+          <Text className="font-inter text-base font-medium text-lm-primary">
+            Esther Howard
+          </Text>
+          <Text className="font-inter text-xs font-normal text-gray-5">
+            1h ago
+          </Text>
+        </View>
+      </View>
+      <View
+        className={`absolute right-4 ${
+          release
+            ? Platform.OS === 'ios'
+              ? 'bottom-[180px]'
+              : 'bottom-[150px]'
+            : 'bottom-[216px]'
+        }`}>
+        <IconButton>
+          <Sharecon color="white" />
+        </IconButton>
+        <TouchableOpacity
+          className="flex-col items-center relative mt-5"
+          onPress={handleLike}>
+          {isVisibleHearts && (
+            <View className="absolute bottom-[40px] flex-row items-center justify-center mt-2">
+              <FastImage
+                style={{ width: 100, height: 100 }}
+                source={{
+                  uri: 'https://media.tenor.com/_I6ysFj9dn0AAAAi/heart.gif',
+                  priority: FastImage.priority.normal,
+                }}
+                resizeMode={FastImage.resizeMode.contain}
+              />
+            </View>
+          )}
+          {isLike ? (
+            <HeartFullIcon width={37} height={34} />
+          ) : (
+            <HeartIcon width={37} height={34} />
+          )}
+          <Text className="font-inter text-[13px] font-medium text-lm-primary mt-1">
+            12k
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity className="flex-col items-center mt-4">
+          <ChatIcon />
+          <Text className="font-inter text-[13px] font-medium text-lm-primary mt-1">
+            292
+          </Text>
+        </TouchableOpacity>
+      </View>
+      {!release && (
+        <TouchableOpacity
+          className="absolute bottom-[216px] left-4 flex-row items-center"
+          onPress={handleClose}>
+          <PenIcon color="white" />
+          <Text className="font-inter text-xs font-normal text-lm-primary">
+            Edit Story
+          </Text>
+        </TouchableOpacity>
+      )}
+      <View
+        className={`absolute ${
+          Platform.OS === 'ios' ? 'bottom-[42px]' : 'bottom-3'
+        } left-0 w-full`}>
+        <View className="flex-row items-center justify-between bg-primary-bg h-[51px] border border-gray-2 mx-4 px-5 rounded-lg">
+          <TextInput
+            placeholder="Type comment ..."
+            className="font-inter text-sm font-normal w-[200px] text-lm-primary"
+            placeholderTextColor="background: rgba(255, 255, 255, 0.3)"
+          />
+          <IconButton>
+            <TelegramIcon />
+          </IconButton>
+        </View>
+        {!release && (
+          <TouchableOpacity className="bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-4">
+            <Text className="font-inter text-sm font-semibold text-lm-primary">
+              PUBLISH
+            </Text>
+          </TouchableOpacity>
+        )}
+        {!release && (
+          <TouchableOpacity
+            className=" border border-lm-primary rounded-lg justify-center items-center h-[49px] mx-4  mt-2"
+            onPress={() => {
+              stopMusic();
+              handleClose();
+            }}>
+            <Text className="font-inter text-sm font-semibold text-lm-primary">
+              BACK
+            </Text>
+          </TouchableOpacity>
+        )}
+      </View>
+      {release && (
+        <View
+          className={`flex flex-row items-center h-[41px] px-3 bg-gray-7 rounded-xl absolute right-4 ${
+            Platform.OS === 'ios' ? 'bottom-[110px]' : 'bottom-[80px]'
+          }`}>
+          <TouchableOpacity>
+            <DollarBtnIcon color="rgba(255, 199, 0, 1)" />
+          </TouchableOpacity>
+          <View className="w-[1px] h-6 bg-blue-2 mx-3" />
+          <TouchableOpacity>
+            <BtcBtnIcon />
+          </TouchableOpacity>
+          <View className="w-[1px] h-6 bg-blue-2 mx-3" />
+          <TouchableOpacity>
+            <ScheduleBtnIcon />
+          </TouchableOpacity>
+        </View>
+      )}
+      {release && (
+        <IconButton
+          className={`absolute left-4 ${
+            Platform.OS === 'ios' ? 'bottom-[115px]' : 'bottom-[85px]'
+          } rotate-90`}
+          onPress={() => setIsActieMenuRelease(!isActieMenuRelease)}>
+          <PointsIcon color="white" />
+        </IconButton>
+      )}
+      {release && (
+        <PopupButtons
+          isOpen={isActieMenuRelease}
+          st="bottom-[85px] left-[50px] w-[182px] h-auto"
+          data={storyBtns}
+          styles={{ rowGap: 8 }}
+        />
+      )}
+      {renderComments()}
+    </View>
+  );
+};
+
+export default PreviewStory;

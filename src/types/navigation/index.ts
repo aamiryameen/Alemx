@@ -37,6 +37,17 @@ export type WalletStackParamList = {
   EarningHistory: undefined;
 };
 
+export type StoriesStackParamList = {
+  ContactSupport: undefined;
+  BlockAccessStory: { storyId: string };
+};
+
+export type ContactSupportStackParamList = {
+  ContactSupport: undefined;
+  FAQ: undefined;
+  ContactForm: undefined;
+};
+
 export type ReelsStackParamList = {
   Reels: undefined;
 };
@@ -50,15 +61,9 @@ export type ChatsStackParamList = {
   };
 };
 
-export type ContactSupportStackParamList = {
-  ContactForm: undefined;
-  ImageGallery: {
-    images: string[];
-  };
-};
-
 export type ChangePasswordStackParamList = {
   Password: undefined;
+  ForgotPassword: undefined;
   OTP: {
     email: string;
     new_password: string;
@@ -84,12 +89,14 @@ export type MyProfileStackParamList = {
   EditProfile: undefined;
   ChangePasswordStack: ChangePasswordStackParamList;
   ChangeEmailStack: ChangeEmailStackParamList;
+  ContactSupportStack: ContactSupportStackParamList;
   MyFollowings: undefined;
   MyFollowers: undefined;
   ImageGallery: {
     images: string[];
   };
-  ContactSupport: NavigatorScreenParams<ContactSupportStackParamList>;
+  BlackList: undefined;
+  SavedPosts: undefined;
 };
 
 export type PublicProfileStackParamList = {
@@ -115,6 +122,7 @@ export type BottomTabsParamList = {
   ActionButton: undefined;
   ReelsStack: NavigatorScreenParams<ReelsStackParamList>;
   ChatsStack: NavigatorScreenParams<ChatsStackParamList>;
+  StoryStack: NavigatorScreenParams<StoriesStackParamList>;
 };
 
 export type RootStackParamList = {
@@ -135,6 +143,7 @@ export type RootStackParamList = {
   WatchAndEarn: undefined;
   AddPost: undefined;
   AddStory: undefined;
+  MyStories: NavigatorScreenParams<StoriesStackParamList>;
   Stories: {
     id: number;
     count: number;
@@ -163,10 +172,6 @@ export type MyProfileStackScreenProps<T extends keyof MyProfileStackParamList> =
 export type PublicProfileStackScreenProps<
   T extends keyof PublicProfileStackParamList,
 > = NativeStackScreenProps<PublicProfileStackParamList, T>;
-
-export type ContactSupportStackScreenProps<
-  T extends keyof ContactSupportStackParamList,
-> = NativeStackScreenProps<ContactSupportStackParamList, T>;
 
 export type WalletStackScreenProps<T extends keyof WalletStackParamList> =
   NativeStackScreenProps<WalletStackParamList, T>;

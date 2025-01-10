@@ -19,7 +19,7 @@ import CopyIcon from 'assets/svgs/copyLight.svg';
 import ChatIcon from 'assets/svgs/postChat.svg';
 import BtnPlusIcon from 'assets/svgs/btnPlus.svg';
 import { StyleSheet, Text, TouchableOpacity, View, Modal } from 'react-native';
-import PopupButtons from 'components/popup-buttons';
+import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
 
 const Tab = createBottomTabNavigator<BottomTabsParamList>();
 
@@ -36,6 +36,31 @@ function BottomTabs() {
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
   const navigation =
     useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
+
+  const bottomBtns: PopupButtonsData[] = [
+    {
+      icon: <ChatIcon />,
+      text: 'Create Post',
+      handleEventClick: e => {
+        e.preventDefault();
+        setIsModalVisible(false);
+        navigation.navigate('AddPost' as any, {
+          screen: 'AddPostScreen',
+        });
+      },
+    },
+    {
+      icon: <CopyIcon />,
+      text: 'Create Story',
+      handleEventClick: e => {
+        e.preventDefault();
+        setIsModalVisible(false);
+        navigation.navigate('AddStory' as any, {
+          screen: 'AddStoryScreen',
+        });
+      },
+    },
+  ];
 
   return (
     <>
@@ -107,40 +132,14 @@ function BottomTabs() {
       </Tab.Navigator>
       <PopupButtons
         isOpen={isModalVisible}
-        st="bottom-[66px] w-[208px] h-[96px]"
+        st="bottom-[86px] w-[208px] h-auto"
         styles={{
           left: '50%',
           transform: [{ translateX: -104 }],
-        }}>
-        <TouchableOpacity
-          className="flex flex-row gap-2 items-center pt-0 pr-[23px] pb-1 mb-2 max-h-8 bg-blue-3 rounded"
-          onPress={e => {
-            e.preventDefault();
-            setIsModalVisible(false);
-            navigation.navigate('AddPost' as any, {
-              screen: 'AddPostScreen',
-            });
-          }}>
-          <ChatIcon />
-          <Text className="text-[12px] leading-[12px] font-light color text-lm-primary ">
-            Create Post
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          className="flex flex-row gap-2 items-center pt-0 pr-[23px] pb-1 mb-2 max-h-8 bg-blue-3 rounded"
-          onPress={e => {
-            e.preventDefault();
-            setIsModalVisible(false);
-            navigation.navigate('AddStory' as any, {
-              screen: 'AddStoryScreen',
-            });
-          }}>
-          <CopyIcon />
-          <Text className="text-[12px] leading-[12px] font-light color text-lm-primary ">
-            Create Story
-          </Text>
-        </TouchableOpacity>
-      </PopupButtons>
+          rowGap: 8,
+        }}
+        data={bottomBtns}
+      />
     </>
   );
 }

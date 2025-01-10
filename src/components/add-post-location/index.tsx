@@ -13,10 +13,17 @@ import MapView, { Marker } from 'react-native-maps';
 
 const AddPostLocation = ({
   sheetRef,
+  isStory = false,
+  handleSaveLocation,
 }: {
   sheetRef: RefObject<BottomSheetModalMethods>;
+  isStory?: boolean;
+  handleSaveLocation?: (latitude: number, longitude: number) => void;
 }) => {
-  const [location, setLocation] = useState(null);
+  const [location, setLocation] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
   const [activeBtn, setActiveBtn] = useState<'map' | 'saved'>('map');
 
   useEffect(() => {
@@ -55,7 +62,7 @@ const AddPostLocation = ({
   }, []);
 
   return (
-    <ActionSheet height={490} ref={sheetRef} isLine>
+    <ActionSheet height={isStory ? 560 : 490} ref={sheetRef} isLine>
       <View className="flex flex-row w-full mt-3">
         <TouchableOpacity
           className={`flex-1 justify-center items-center border-b h-8 ${
@@ -108,6 +115,27 @@ const AddPostLocation = ({
         </View>
       ) : (
         <></>
+      )}
+      {isStory && (
+        <View className="flex flex-row w-full items-center mt-6">
+          <TouchableOpacity
+            className={`flex-1 justify-center items-center bg-red-1 h-[49px] rounded-lg`}
+            onPress={() => {
+              if (handleSaveLocation && location) {
+                handleSaveLocation(location?.latitude, location?.longitude);
+              }
+            }}>
+            <Text className="font-inter text-sm font-semibold text-lm-primary">
+              SET LOCATION
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className={`flex-1 justify-center items-center border  border-red-1 h-[49px] rounded-lg ml-2`}>
+            <Text className="font-inter text-sm font-semibold text-lm-primary">
+              SAVE FOR LATER
+            </Text>
+          </TouchableOpacity>
+        </View>
       )}
     </ActionSheet>
   );

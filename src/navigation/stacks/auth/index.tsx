@@ -2,6 +2,8 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import LoginScreen from 'navigation/screens/login';
+import AddStoryScreen from 'navigation/screens/add-story';
+import AddPostScreen from 'navigation/screens/add-post';
 import SignUpScreen from 'navigation/screens/sign-up';
 import WelcomeScreen from 'navigation/screens/welcome';
 import OTPRegisterScreen from 'navigation/screens/otp-register';
@@ -12,53 +14,38 @@ import CheckResetPasswordScreen from 'navigation/screens/check-reset-password';
 import TermsAndConditionsScreen from 'navigation/screens/terms-and-conditions';
 import type { AuthStackParamList } from 'types/navigation';
 
-
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
 function AuthStack() {
   return (
     <Stack.Navigator
-      initialRouteName='Welcome'
+      initialRouteName="Welcome"
       screenOptions={{
         headerShown: false,
-      }}
-    >
+      }}>
       <Stack.Screen
-        name='Welcome'
+        name="Welcome"
         component={WelcomeScreen}
+        // component={AddStoryScreen}
+        // component={AddPostScreen}
       />
+      <Stack.Screen name="Login" component={LoginScreen} />
+      <Stack.Screen name="SignUp" component={SignUpScreen} />
+      <Stack.Screen name="OTP" component={OTPRegisterScreen} />
       <Stack.Screen
-        name='Login'
-        component={LoginScreen}
-      />
-      <Stack.Screen
-        name='SignUp'
-        component={SignUpScreen}
-      />
-      <Stack.Screen
-        name='OTP'
-        component={OTPRegisterScreen}
-      />
-      <Stack.Screen
-        name='CheckResetPassword'
+        name="CheckResetPassword"
         component={CheckResetPasswordScreen}
       />
       <Stack.Screen
-        name='OTPResetPassword'
+        name="OTPResetPassword"
         component={OTPResetPasswordScreen}
       />
+      <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
       <Stack.Screen
-        name='ResetPassword'
-        component={ResetPasswordScreen}
-      />
-      <Stack.Screen
-        name='TermsAndConditions'
+        name="TermsAndConditions"
         component={TermsAndConditionsScreen}
       />
-      <Stack.Screen
-        name='PrivacyPolicy'
-        component={PrivacyPolicyScreen}
-      />
+      <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
     </Stack.Navigator>
   );
 }
