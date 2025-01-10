@@ -19,6 +19,7 @@ import { setUserCredentials } from 'lib/utils/user';
 import { BASE_URL } from '@env';
 import { UserConfig } from 'services/user/config';
 import { showErrorToast } from 'lib/utils/toast';
+import { twitterLogin, twitterRegister } from 'services/user/twitter-auth';
 
 const TwitterSignInButton = ({ authType }: { authType: string }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -81,91 +82,6 @@ const TwitterSignInButton = ({ authType }: { authType: string }) => {
       } else {
         showErrorToast(`Unexpected URL format: ${url}`);
       }
-    }
-  };
-
-  const twitterRegister = async (user_id: string, access_token: string) => {
-    try {
-      const response = await axios.post<any>(
-        `${BASE_URL}${UserConfig.oauthRegister}`,
-        {
-          user_id: user_id,
-          provider: 'twitter',
-        },
-        {
-          headers: {
-            't-access-token': access_token,
-          },
-        },
-      );
-
-      const res = response.data;
-      const newAccessToken = response.headers?.['x-token'];
-
-      if (newAccessToken) {
-        setUserCredentials({
-          access_token: newAccessToken,
-        });
-      }
-
-      if (res && res.success && res.data) {
-        setUser(res.data);
-
-        navigation.navigate('FillProfile', {
-          profileData: {
-            nickname: res.data?.nickname ?? '',
-            username: res.data?.username ?? '',
-            birthdate: res.data?.birthdate ?? '',
-            gender: res.data?.gender ?? '',
-            profile_photo: res.data?.profile_photo ?? '',
-          },
-        });
-      }
-
-      return response.data;
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        console.error('Axios error:', error.response?.data || error.message);
-      } else {
-        console.error('Unknown error:', error);
-      }
-      return null;
-    }
-  };
-
-  const twitterLogin = async (user_id: string, access_token: string) => {
-    try {
-      const response = await axios.post<any>(
-        `${BASE_URL}${UserConfig.oauthLogin}`,
-        {
-          user_id: user_id,
-          provider: 'twitter',
-        },
-        {
-          headers: {
-            't-access-token': access_token,
-          },
-        },
-      );
-
-      const res = response.data;
-      const newAccessToken = response.headers?.['x-token'];
-
-      if (newAccessToken) {
-        setUserCredentials({
-          access_token: newAccessToken,
-        });
-      }
-
-      if (res && res.data && res.success) {
-        setUser(res.data);
-      } else {
-        showErrorToast('Unable to login right now');
-      }
-    } catch (error) {
-      // @ts-ignore
-      const errorMessage = error?.response?.data.error;
-      showErrorToast(errorMessage);
     }
   };
 
