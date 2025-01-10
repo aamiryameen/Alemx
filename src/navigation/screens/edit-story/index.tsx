@@ -26,6 +26,7 @@ import MusicIcon from 'assets/svgs/music.svg';
 import ArrowRightIcon from 'assets/svgs/arrow-right.svg';
 import LocationIcon from 'assets/svgs/location.svg';
 import FileIcon from 'assets/svgs/file.svg';
+import { fetchLocationData } from 'services/location';
 
 const EditStory = ({
   handleBack,
@@ -222,6 +223,58 @@ const EditStory = ({
     sheetRef.current?.present();
   }, []);
 
+  // const addLocationToStory = async (latitude: number, longitude: number) => {
+  //   if (!activeSlide) {
+  //     showErrorToast('No active story selected');
+  //     return;
+  //   }
+
+  //   try {
+  //     const response = await axios.get(
+  //       'https://nominatim.openstreetmap.org/reverse',
+  //       {
+  //         params: {
+  //           lat: latitude,
+  //           lon: longitude,
+  //           addressdetails: 1,
+  //           extratags: 1,
+  //           namedetails: 1,
+  //           'accept-language': 'en',
+  //           format: 'json',
+  //         },
+  //         headers: {
+  //           'User-Agent': 'YourAppName/1.0 (your-email@example.com)',
+  //         },
+  //       },
+  //     );
+
+  //     const data = response.data;
+
+  //     const updatedStories = stories.map(story => {
+  //       if (story.id === activeSlide.slide.id) {
+  //         const updatedStory = {
+  //           ...story,
+  //           location: { lat: latitude, lng: longitude },
+  //           locationName: data.display_name || 'Unknown location',
+  //         };
+  //         setActiveSlide({ index: activeSlide.index, slide: updatedStory });
+  //         return updatedStory;
+  //       }
+  //       return story;
+  //     });
+
+  //     setStories(updatedStories);
+
+  //     if (sheetRef.current) {
+  //       sheetRef.current.dismiss();
+  //     }
+
+  //     console.log('Location added successfully:', data.display_name);
+  //   } catch (error) {
+  //     showErrorToast('Failed to fetch location data');
+  //   }
+  // };
+
   const addLocationToStory = async (latitude: number, longitude: number) => {
     if (!activeSlide) {
       showErrorToast('No active story selected');
@@ -229,25 +282,7 @@ const EditStory = ({
     }
 
     try {
-      const response = await axios.get(
-        'https://nominatim.openstreetmap.org/reverse',
-        {
-          params: {
-            lat: latitude,
-            lon: longitude,
-            addressdetails: 1,
-            extratags: 1,
-            namedetails: 1,
-            'accept-language': 'en',
-            format: 'json',
-          },
-          headers: {
-            'User-Agent': 'YourAppName/1.0 (your-email@example.com)',
-          },
-        },
-      );
-
-      const data = response.data;
+      const data = await fetchLocationData(latitude, longitude);
 
       const updatedStories = stories.map(story => {
         if (story.id === activeSlide.slide.id) {
@@ -270,12 +305,10 @@ const EditStory = ({
 
       console.log('Location added successfully:', data.display_name);
     } catch (error) {
-      showErrorToast('Failed to fetch location data');
+      //@ts-ignore
+      showErrorToast(error.message || 'Failed to fetch location data');
     }
   };
-
-  console.log('Active Slide:', JSON.stringify(activeSlide, null, 2));
-  console.log('Stories:', JSON.stringify(stories, null, 2));
 
   return (
     <SafeAreaView

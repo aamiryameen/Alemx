@@ -1,5 +1,11 @@
 import React, { useRef, useState, useCallback } from 'react';
-import { View, StatusBar, TouchableOpacity, Text } from 'react-native';
+import {
+  View,
+  StatusBar,
+  TouchableOpacity,
+  Text,
+  StyleSheet,
+} from 'react-native';
 import {
   launchCamera,
   launchImageLibrary,
@@ -471,14 +477,22 @@ function EditProfileScreen({
             className="w-10 h-10 absolute left-4 ">
             <BackIcon />
           </IconButton>
-          <TouchableOpacity
-            onPress={() => handleImagePickerPress('wallpaper')}
-            className="flex-row items-center bg-secondary-bg absolute px-4 h-[49px] rounded-md">
-            <GalleryIcon />
-            <Caption className="ml-2 text-gray-9">Change wallpaper</Caption>
-          </TouchableOpacity>
+          <View className="absolute h-[42px] rounded-[10px] overflow-hidden">
+            <BlurView
+              style={{ ...StyleSheet.absoluteFillObject }}
+              blurType="dark"
+              blurAmount={24}
+              reducedTransparencyFallbackColor="white"
+            />
+            <TouchableOpacity
+              onPress={() => handleImagePickerPress('wallpaper')}
+              className="flex-row items-center px-4 h-[42px] rounded-[10px]">
+              <GalleryIcon />
+              <Caption className="ml-2 text-gray-9">Change wallpaper</Caption>
+            </TouchableOpacity>
+          </View>
         </View>
-        <View className="bottom-2">
+        <View className="bottom-2 mt-[-35px]">
           <View className="items-center">
             <ImagePickerContainer
               file={formData.avatar?.uri ?? user?.profile_photo}

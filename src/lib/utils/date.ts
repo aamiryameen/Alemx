@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 import en from 'dayjs/locale/en';
-import relativeTime from 'dayjs/plugin/relativeTime'
+import relativeTime from 'dayjs/plugin/relativeTime';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
 
@@ -21,7 +21,7 @@ export function createDateFromBirthdate(dateString: string) {
 
   const [day, month, year] = dateString.split('-');
 
-  const birthDate = new Date(Number(year), Number(month) - 1, Number(day));;
+  const birthDate = new Date(Number(year), Number(month) - 1, Number(day));
 
   return dayjs(birthDate).toDate();
 }
@@ -44,10 +44,19 @@ export function getLeftDateFromSeconds(seconds: number) {
   const minutes = Math.floor(seconds / 60);
   const remainingSeconds = seconds % 60;
 
-  return `check again in ${minutes && minutes > 0 ? `${minutes} min` : ''} ${remainingSeconds} sec`;
+  return `check again in ${
+    minutes && minutes > 0 ? `${minutes} min` : ''
+  } ${remainingSeconds} sec`;
 }
 
 export function getFormattedRecentChatDate(timestamp: number) {
   const date = dayjs(timestamp).format('YYYY-MM-DD HH:mm:ss');
   return dayjs(date).fromNow(true);
+}
+
+export function getDateInfoToStory(date: Date) {
+  const day = dayjs(date).date();
+  const month = dayjs(date).format('MMM').toUpperCase();
+
+  return { day, month };
 }

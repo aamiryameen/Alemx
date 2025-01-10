@@ -3,6 +3,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import GalleryIcon from 'assets/svgs/galleryLight.svg';
 import FileIcon from 'assets/svgs/file.svg';
 import LocationIcon from 'assets/svgs/location.svg';
+import { boolean } from 'zod';
 
 const PostMediaBtns = ({
   handlePickImages,
@@ -10,12 +11,14 @@ const PostMediaBtns = ({
   isFree,
   handlePressLocation,
   handlePickFile,
+  hiddenLoc = false,
 }: {
   handlePickImages: (isFree: boolean) => void;
   handlePickFile: (isFree: boolean) => void;
   st?: string;
   isFree: boolean;
   handlePressLocation: () => void;
+  hiddenLoc?: boolean;
 }) => {
   return (
     <View
@@ -23,7 +26,10 @@ const PostMediaBtns = ({
         st && st
       }`}>
       <TouchableOpacity
-        className="flex flex-row items-center justify-center w-[33%]"
+        // className="flex flex-row items-center justify-center w-[33%]"
+        className={`flex flex-row items-center justify-center ${
+          hiddenLoc ? 'w-[50%]' : 'w-[33%]'
+        }`}
         onPress={() => handlePickImages(isFree)}>
         <GalleryIcon />
         <Text className="text-sm font-inter font-normal text-gray-5 ml-1">
@@ -31,21 +37,27 @@ const PostMediaBtns = ({
         </Text>
       </TouchableOpacity>
       <TouchableOpacity
-        className="flex flex-row items-center justify-center w-[33%]"
+        // className="flex flex-row items-center justify-center w-[33%]"
+        className={`flex flex-row items-center justify-center ${
+          hiddenLoc ? 'w-[50%]' : 'w-[33%]'
+        }`}
         onPress={() => handlePickFile(isFree)}>
         <FileIcon color="#717171" />
         <Text className="text-sm font-inter font-normal text-gray-5 ml-1">
           File
         </Text>
       </TouchableOpacity>
-      <TouchableOpacity
-        className="flex flex-row items-center justify-center w-[33%]"
-        onPress={handlePressLocation}>
-        <LocationIcon color="#70727A" />
-        <Text className="text-sm font-inter font-normal text-gray-5 ml-1">
-          Location
-        </Text>
-      </TouchableOpacity>
+      {!hiddenLoc && (
+        <TouchableOpacity
+          // className="flex flex-row items-center justify-center w-[33%]"
+          className="flex flex-row items-center justify-center w-[33%]"
+          onPress={handlePressLocation}>
+          <LocationIcon color="#70727A" />
+          <Text className="text-sm font-inter font-normal text-gray-5 ml-1">
+            Location
+          </Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 };

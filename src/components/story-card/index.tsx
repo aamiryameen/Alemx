@@ -9,6 +9,7 @@ import LockIcon from 'assets/svgs/lock.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
 import { useNavigation } from '@react-navigation/native';
 import { StoriesData } from 'navigation/screens/add-story';
+import { getDateInfoToStory } from 'lib/utils/date';
 
 const StoryCard = ({
   item,
@@ -21,22 +22,12 @@ const StoryCard = ({
 }) => {
   const [isClickBtn, setIsClickBtn] = useState<boolean>(false);
   const navigation = useNavigation();
-  const { day, month } = getDateInfo();
+  const { day, month } = getDateInfoToStory(item.date);
 
   const handleNavigateToBlockAccessStory = (storyId: string) => {
     //@ts-ignore
     navigation.navigate('BlockAccessStory', { storyId });
   };
-
-  function getDateInfo() {
-    const day = item.date.getDate();
-
-    const month = item.date
-      .toLocaleString('en-US', { month: 'short' })
-      .toUpperCase();
-
-    return { day, month };
-  }
 
   return (
     <TouchableOpacity
