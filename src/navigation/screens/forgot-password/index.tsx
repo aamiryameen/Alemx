@@ -1,26 +1,23 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import useUser from 'store/user';
-import { sendOTP } from 'services/otp';
 import useToggle from 'hooks/useToggle';
 import IconButton from 'components/icon-button';
-import { showErrorToast } from 'lib/utils/toast';
 import TextInput from 'components/form/text-input';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
-import { getLeftDateFromSeconds } from 'lib/utils/date';
-import StyledFastImage from 'components/styled/fast-image';
 import { changePasswordSchema } from 'lib/validations/change-password';
 import useCheckCurrentPassword from 'services/user/use-check-current-password';
 import type { ChangePasswordStackScreenProps } from 'types/navigation';
 import type { ChangePasswordFormData } from 'types/form/change-password';
-import EyeIcon from 'assets/svgs/eye.svg';
-import { ScrollView } from 'react-native-gesture-handler';
 import ScreenHeader from 'components/screen-header';
+
+import EyeIcon from 'assets/svgs/eye.svg';
 
 function ForgotPasswordScreen({
   navigation,

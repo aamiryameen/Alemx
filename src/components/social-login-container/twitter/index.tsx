@@ -32,7 +32,7 @@ const TwitterSignInButton = ({ authType }: { authType: string }) => {
     setIsLoading(true);
     try {
       const response = await axios.get(
-        `https://api-dev.alemx.com/user/oauth-redirect-url`,
+        `${BASE_URL}${UserConfig.oauthRedirectUrl}`,
         { params: { provider: 'twitter', purpose: authType } },
       );
       const redirectUrl = response.data;
@@ -46,13 +46,6 @@ const TwitterSignInButton = ({ authType }: { authType: string }) => {
   };
 
   const handleWebViewNavigationStateChange = async (navState: any) => {
-    console.log(
-      JSON.stringify(
-        { message: `navState: ${JSON.stringify(navState)}` },
-        null,
-        2,
-      ),
-    );
     const { url } = navState;
     console.log('url: ' + url);
 

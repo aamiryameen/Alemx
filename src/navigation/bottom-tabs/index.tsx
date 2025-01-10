@@ -18,7 +18,14 @@ import WalletIcon from 'assets/svgs/wallet.svg';
 import CopyIcon from 'assets/svgs/copyLight.svg';
 import ChatIcon from 'assets/svgs/postChat.svg';
 import BtnPlusIcon from 'assets/svgs/btnPlus.svg';
-import { StyleSheet, Text, TouchableOpacity, View, Modal } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  Modal,
+  Platform,
+} from 'react-native';
 import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
 
 const Tab = createBottomTabNavigator<BottomTabsParamList>();
@@ -132,7 +139,9 @@ function BottomTabs() {
       </Tab.Navigator>
       <PopupButtons
         isOpen={isModalVisible}
-        st="bottom-[86px] w-[208px] h-auto"
+        st={`${
+          Platform.OS === 'ios' ? 'bottom-[86px]' : 'bottom-[56px]'
+        } w-[208px] h-auto`}
         styles={{
           left: '50%',
           transform: [{ translateX: -104 }],

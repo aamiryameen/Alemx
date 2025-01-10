@@ -4,7 +4,14 @@ import HashtagsPost from 'components/hashtags-post';
 import ScreenHeader from 'components/screen-header';
 import ToggleSwitch from 'components/toggle-switch';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Text, View, TouchableOpacity, ScrollView } from 'react-native';
+import {
+  Text,
+  View,
+  TouchableOpacity,
+  ScrollView,
+  Image,
+  Button,
+} from 'react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import PostMediaBtns from 'components/post-media-btns';
@@ -13,12 +20,23 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import PostGallery from 'components/post-gallery';
 import AddPostLocation from 'components/add-post-location';
 import * as DocumentPicker from 'react-native-document-picker';
+import axios from 'axios';
+import { getAccessToken } from 'lib/utils/user';
+import { BASE_URL } from '@env';
+import { UserConfig } from 'services/user/config';
+import LoadingModal from 'components/modals/loading';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
+import Toast from 'react-native-toast-message';
+import { fetchLocationData, LocationDataResponce } from 'services/location';
+import { useNavigation } from '@react-navigation/native';
 
 export interface MediaFile {
   id: string;
   uri: string;
   fileName?: string;
   fileSize?: number;
+  height: number;
+  width: number;
   type?: string;
   brightness?: number;
   contrast?: number;
@@ -59,7 +77,7 @@ function AddPostScreen() {
   const sheetRef = useRef<BottomSheetModal>(null);
   const [freeContent, setFreeContent] = useState<FreeContentData>({
     descr: '',
-    hashtags: ['facilisis1', '2facilisis', 'facilisis3'],
+    hashtags: [],
     allowComments: true,
     media: [],
     file: [],
@@ -70,7 +88,11 @@ function AddPostScreen() {
     price: 0,
     file: [],
   });
+  const [location, setLocation] = useState<LocationDataResponce | null>(null);
   const [activePhoto, setActivePhoto] = useState<MediaFile | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const uploadedImageIdsRef = useRef<number[]>([]);
+  const navigation = useNavigation();
 
   const handleChangeDescr = (newValue: string, isFree: boolean) => {
     if (isFree) {
@@ -131,6 +153,8 @@ function AddPostScreen() {
                 fileName: asset.fileName,
                 fileSize: asset.fileSize,
                 type: asset.type,
+                width: asset.width,
+                height: asset.height,
                 brightness: 1,
                 contrast: 1,
                 saturation: 1,
@@ -197,45 +221,41 @@ function AddPostScreen() {
     }
   };
 
-  const handlePickFiles = (isFree: boolean) => {
-    const handleFileSelection = async () => {
-      try {
-        const response = await DocumentPicker.pick({
-          type: [DocumentPicker.types.allFiles],
-          allowMultiSelection: true,
-        });
+  const handlePickFiles = async (isFree: boolean) => {
+    try {
+      const response = await DocumentPicker.pick({
+        type: [DocumentPicker.types.allFiles],
+        allowMultiSelection: true,
+      });
 
-        const fileData = response.map(
-          (file: DocumentPicker.DocumentPickerResponse) => ({
-            fileCopyUri: file.fileCopyUri,
-            size: file.size,
-            name: file.name,
-            type: file.type,
-            uri: file.uri,
-          }),
-        );
+      const fileData = response.map(
+        (file: DocumentPicker.DocumentPickerResponse) => ({
+          fileCopyUri: file.fileCopyUri,
+          size: file.size,
+          name: file.name,
+          type: file.type,
+          uri: file.uri,
+        }),
+      );
 
-        if (isFree) {
-          setFreeContent((prevContent: any) => ({
-            ...prevContent,
-            file: [...(prevContent.file ?? []), ...fileData],
-          }));
-        } else {
-          setPaidContent((prevContent: any) => ({
-            ...prevContent,
-            file: [...(prevContent.file ?? []), ...fileData],
-          }));
-        }
-      } catch (err) {
-        if (DocumentPicker.isCancel(err)) {
-          console.log('User cancelled file picker');
-        } else {
-          console.error('File picker error: ', err);
-        }
+      if (isFree) {
+        setFreeContent((prevContent: any) => ({
+          ...prevContent,
+          file: [...(prevContent.file ?? []), ...fileData],
+        }));
+      } else {
+        setPaidContent((prevContent: any) => ({
+          ...prevContent,
+          file: [...(prevContent.file ?? []), ...fileData],
+        }));
       }
-    };
-
-    handleFileSelection();
+    } catch (err) {
+      if (DocumentPicker.isCancel(err)) {
+        console.log('User cancelled file picker');
+      } else {
+        console.error('File picker error: ', err);
+      }
+    }
   };
 
   const updatePhoto = (updatedPhoto: MediaFile) => {
@@ -258,158 +278,313 @@ function AddPostScreen() {
     setIsFilters(false);
   };
 
-  return !isFilters ? (
-    <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
-      <ScreenHeader title="Create post" />
-      <View className="flex flex-row w-full px-4">
-        <TouchableOpacity
-          className={`flex-1 justify-center items-center border-b h-8 ${
-            activePlan === 'free' ? 'border-red-1' : 'border-transparent'
-          }`}
-          onPress={() => setActivePlan('free')}>
-          <Text
-            className={`text-xs font-normal  ${
-              activePlan === 'free' ? 'opacity-100' : 'opacity-30'
-            } text-white`}>
-            Free content
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          className={`flex-1 justify-center items-center border-b h-8 ${
-            activePlan === 'paid' ? 'border-red-1' : 'border-transparent'
-          }`}
-          onPress={() => setActivePlan('paid')}>
-          <Text
-            className={`text-xs font-normal ${
-              activePlan === 'paid' ? 'opacity-100' : 'opacity-30'
-            } text-white`}>
-            Paid content
-          </Text>
-        </TouchableOpacity>
-      </View>
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-        {activePlan === 'paid' && (
-          <View className="mt-6 mx-4">
-            <Text className="text-sm font-inter font-normal text-lm-primary">
-              Available for everyone
-            </Text>
-            <Text className="text-sm font-inter font-normal text-gray-5 mt-3">
-              Content you populate in this block will be available for all users
-            </Text>
-          </View>
-        )}
-        <DescriptionPost
-          value={freeContent.descr}
-          handleChange={handleChangeDescr}
-          st={activePlan === 'paid' ? 'mt-4' : 'mt-6'}
-          isFree
-        />
-        <HashtagsPost
-          st="mt-6"
-          value={freeContent.hashtags}
-          handleAddHashtag={handleAddHashtag}
-          removeHashtagByIndex={removeHashtagByIndex}
-        />
-        {activePlan === 'free' && (
-          <View className="flex flex-row items-center justify-between my-6 mx-4 border-t border-b border-blue-2 py-5 px-4">
-            <Text className="text-sm font-inter font-normal text-gray-5">
-              Allow comments
-            </Text>
-            <ToggleSwitch
-              value={freeContent.allowComments}
-              onToggle={toggleAllowComments}
-            />
-          </View>
-        )}
-        <GalleryViewer
-          media={freeContent.media}
-          st={activePlan === 'paid' ? 'mt-6 mb-3' : 'mb-3'}
-          handle={handlePhotoCLick}
-          activePhoto={activePhoto}
-        />
-        <PostMediaBtns
-          handlePickImages={handlePickImages}
-          handlePickFile={handlePickFiles}
-          isFree
-          handlePressLocation={handleOpenSheet}
-        />
-        {activePlan === 'paid' && (
-          <View>
-            <View className="mt-14 mx-4">
-              <Text className="text-sm font-inter font-normal text-lm-primary">
-                Private content
+  const addLocationToPost = async (latitude: number, longitude: number) => {
+    try {
+      const data = await fetchLocationData(latitude, longitude);
+      setLocation(data);
+
+      if (sheetRef.current) {
+        sheetRef.current.dismiss();
+      }
+
+      showSuccessToast('Location added successfully');
+    } catch (error) {
+      //@ts-ignore
+      showErrorToast(error.message || 'Failed to fetch location data');
+    }
+  };
+
+  const uploadFirstImageFromFreeContent = async () => {
+    if (activePlan === 'paid' && paidContent.price === 0) {
+      showErrorToast('Price for paid content is not specified');
+    } else {
+      try {
+        setIsLoading(true);
+        const token = getAccessToken();
+
+        const uploadImage = async (
+          image: any,
+          isPaid: boolean,
+          additionalData: any = {},
+        ) => {
+          const wallpaperFile = {
+            uri: image.uri,
+            fileName: image.fileName,
+            fileSize: image.fileSize,
+            type: image.type,
+            height: image.height,
+            width: image.width,
+          };
+
+          const formData = new FormData();
+          formData.append(
+            'data',
+            JSON.stringify({ is_paid: isPaid, ...additionalData }),
+          );
+
+          const fileWithName = {
+            ...wallpaperFile,
+            name: wallpaperFile.fileName,
+          };
+
+          formData.append('image', fileWithName);
+
+          const response = await axios.post(
+            `${BASE_URL}${UserConfig.uploadImage}`,
+            formData,
+            {
+              headers: {
+                'Content-Type': 'multipart/form-data',
+                'x-token': token,
+              },
+            },
+          );
+
+          if (response.data.success) {
+            uploadedImageIdsRef.current.push(response.data.data.id);
+          }
+        };
+
+        if (freeContent.media.length > 0) {
+          for (const image of freeContent.media) {
+            await uploadImage(image, false);
+          }
+        }
+
+        if (paidContent.media.length > 0) {
+          for (const image of paidContent.media) {
+            await uploadImage(image, true, {
+              price: paidContent.price,
+              asset: 'ALEM',
+            });
+          }
+        }
+
+        if (uploadedImageIdsRef.current.length > 0) {
+          const postData: any = {
+            is_paid: paidContent.price > 0,
+            images: uploadedImageIdsRef.current,
+          };
+
+          if (freeContent.descr) {
+            postData.caption = freeContent.descr;
+          }
+
+          if (freeContent.hashtags?.length > 0) {
+            postData.hashtags = freeContent.hashtags;
+          }
+
+          if (location) {
+            postData.location = {
+              name: location.display_name || '',
+              city: location.address?.city || '',
+              state: location.address?.state || '',
+              country: location.address?.country || '',
+              latitude: location.lat || '',
+              longitude: location.lon || '',
+            };
+          }
+
+          if (paidContent.price > 0) {
+            postData.price = paidContent.price;
+            postData.asset = 'ALEM';
+          }
+
+          const response = await axios.post(
+            `https://api-dev.alemx.com/posts`,
+            JSON.stringify(postData),
+            {
+              headers: {
+                'Content-Type': 'application/json',
+                'x-token': token,
+              },
+            },
+          );
+
+          if (response.data.success) {
+            navigation.goBack();
+          }
+        }
+
+        showSuccessToast('The post is successfully creating');
+      } catch (error: any) {
+        showErrorToast(
+          `Error when uploading images or create post: ${error.message}`,
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    }
+  };
+
+  return (
+    //@ts-ignore
+    <>
+      {isLoading && <LoadingModal />}
+      {!isFilters ? (
+        <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
+          <ScreenHeader title="Create post" />
+          <View className="flex flex-row w-full px-4">
+            <TouchableOpacity
+              className={`flex-1 justify-center items-center border-b h-8 ${
+                activePlan === 'free' ? 'border-red-1' : 'border-transparent'
+              }`}
+              onPress={() => setActivePlan('free')}>
+              <Text
+                className={`text-xs font-normal  ${
+                  activePlan === 'free' ? 'opacity-100' : 'opacity-30'
+                } text-white`}>
+                Free content
               </Text>
-              <Text className="text-sm font-inter font-normal text-gray-5 mt-3">
-                Content you populate in this block will be available for users
-                who paid for it
+            </TouchableOpacity>
+            <TouchableOpacity
+              className={`flex-1 justify-center items-center border-b h-8 ${
+                activePlan === 'paid' ? 'border-red-1' : 'border-transparent'
+              }`}
+              onPress={() => setActivePlan('paid')}>
+              <Text
+                className={`text-xs font-normal ${
+                  activePlan === 'paid' ? 'opacity-100' : 'opacity-30'
+                } text-white`}>
+                Paid content
               </Text>
-            </View>
+            </TouchableOpacity>
+          </View>
+          <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+            {activePlan === 'paid' && (
+              <View className="mt-6 mx-4">
+                <Text className="text-sm font-inter font-normal text-lm-primary">
+                  Available for everyone
+                </Text>
+                <Text className="text-sm font-inter font-normal text-gray-5 mt-3">
+                  Content you populate in this block will be available for all
+                  users
+                </Text>
+              </View>
+            )}
             <DescriptionPost
-              value={paidContent.descr}
+              value={freeContent.descr}
               handleChange={handleChangeDescr}
               st={activePlan === 'paid' ? 'mt-4' : 'mt-6'}
-              isFree={false}
+              isFree
             />
+            <HashtagsPost
+              st="mt-6"
+              value={freeContent.hashtags}
+              handleAddHashtag={handleAddHashtag}
+              removeHashtagByIndex={removeHashtagByIndex}
+            />
+            {activePlan === 'free' && (
+              <View className="flex flex-row items-center justify-between my-6 mx-4 border-t border-b border-blue-2 py-5 px-4">
+                <Text className="text-sm font-inter font-normal text-gray-5">
+                  Allow comments
+                </Text>
+                <ToggleSwitch
+                  value={freeContent.allowComments}
+                  onToggle={toggleAllowComments}
+                />
+              </View>
+            )}
             <GalleryViewer
-              media={paidContent.media}
-              st="mt-6 mb-1"
+              media={freeContent.media}
+              st={activePlan === 'paid' ? 'mt-6 mb-3' : 'mb-3'}
               handle={handlePhotoCLick}
               activePhoto={activePhoto}
             />
             <PostMediaBtns
               handlePickImages={handlePickImages}
               handlePickFile={handlePickFiles}
-              isFree={false}
+              isFree
               handlePressLocation={handleOpenSheet}
+              hiddenLoc
             />
-            <View className="flex flex-row items-center justify-between mt-6 mx-4 border-t border-b border-blue-2 py-3 px-4">
-              <Text className="text-sm font-inter font-normal text-gray-5">
-                Set price
+            {activePlan === 'paid' && (
+              <View>
+                <View className="mt-14 mx-4">
+                  <Text className="text-sm font-inter font-normal text-lm-primary">
+                    Private content
+                  </Text>
+                  <Text className="text-sm font-inter font-normal text-gray-5 mt-3">
+                    Content you populate in this block will be available for
+                    users who paid for it
+                  </Text>
+                </View>
+                {/* <DescriptionPost
+                  value={paidContent.descr}
+                  handleChange={handleChangeDescr}
+                  st={activePlan === 'paid' ? 'mt-4' : 'mt-6'}
+                  isFree={false}
+                /> */}
+                <GalleryViewer
+                  media={paidContent.media}
+                  st="mt-6 mb-1"
+                  handle={handlePhotoCLick}
+                  activePhoto={activePhoto}
+                />
+                <PostMediaBtns
+                  handlePickImages={handlePickImages}
+                  handlePickFile={handlePickFiles}
+                  isFree={false}
+                  handlePressLocation={handleOpenSheet}
+                />
+                <View className="flex flex-row items-center justify-between mt-6 mx-4 border-t border-b border-blue-2 py-3 px-4">
+                  <Text className="text-sm font-inter font-normal text-gray-5">
+                    Set price
+                  </Text>
+                  <TogglePrice
+                    value={paidContent.price}
+                    handleChange={handleChangePrice}
+                    handlePlusOrMinus={handlePlusOrMinus}
+                  />
+                </View>
+                <View className="flex flex-row items-center justify-between mb-8 mx-4 border-t border-b border-blue-2 py-5 px-4">
+                  <Text className="text-sm font-inter font-normal text-gray-5">
+                    Set price
+                  </Text>
+                  <ToggleSwitch
+                    value={freeContent.allowComments}
+                    onToggle={() => {}}
+                  />
+                </View>
+              </View>
+            )}
+          </ScrollView>
+          <View className="flex flex-row w-full px-4">
+            <TouchableOpacity
+              className={`flex-1 justify-center items-center h-23 `}
+              onPress={() => setIsFilters(true)}
+              disabled={!activePhoto}>
+              <Text className="font-inter text-sm font-normal text-lm-primary">
+                EDIT PHOTO
               </Text>
-              <TogglePrice
-                value={paidContent.price}
-                handleChange={handleChangePrice}
-                handlePlusOrMinus={handlePlusOrMinus}
-              />
-            </View>
-            <View className="flex flex-row items-center justify-between mb-8 mx-4 border-t border-b border-blue-2 py-5 px-4">
-              <Text className="text-sm font-inter font-normal text-gray-5">
-                Set price
+            </TouchableOpacity>
+            <TouchableOpacity
+              className={`flex-1 justify-center items-center h-12 bg-red-1 rounded`}>
+              <Text
+                className="font-inter text-sm font-normal text-lm-primary"
+                onPress={uploadFirstImageFromFreeContent}
+                // onPress={test}
+                disabled={isLoading}>
+                NEXT
               </Text>
-              <ToggleSwitch
-                value={freeContent.allowComments}
-                onToggle={() => {}}
-              />
-            </View>
+            </TouchableOpacity>
           </View>
-        )}
-      </ScrollView>
-      <View className="flex flex-row w-full px-4">
-        <TouchableOpacity
-          className={`flex-1 justify-center items-center h-23 `}
-          onPress={() => setIsFilters(true)}
-          disabled={!activePhoto}>
-          <Text className="font-inter text-sm font-normal text-lm-primary">
-            EDIT PHOTO
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          className={`flex-1 justify-center items-center h-12 bg-red-1 rounded`}>
-          <Text className="font-inter text-sm font-normal text-lm-primary">
-            NEXT
-          </Text>
-        </TouchableOpacity>
-      </View>
-      <AddPostLocation sheetRef={sheetRef} />
-    </SafeAreaView>
-  ) : (
-    <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
-      <ScreenHeader
-        title="Edit photo"
-        customHandle={() => setIsFilters(false)}
-      />
-      <PostGallery photo={activePhoto} onSave={updatePhoto} />
-    </SafeAreaView>
+          <AddPostLocation
+            sheetRef={sheetRef}
+            isStory
+            handleSaveLocation={addLocationToPost}
+          />
+        </SafeAreaView>
+      ) : (
+        <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
+          <ScreenHeader
+            title="Edit photo"
+            customHandle={() => setIsFilters(false)}
+          />
+          <PostGallery photo={activePhoto} onSave={updatePhoto} />
+        </SafeAreaView>
+      )}
+    </>
   );
 }
 

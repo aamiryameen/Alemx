@@ -23,4 +23,7 @@ export const UserConfig = {
   savedSearches: '/user/saved-searches',
   referredUsers: '/user/referred-users',
   onlinesStatus: '/user/online-status',
+  uploadImage: '/posts/upload-image',
+  createPost: '/posts',
+  oauthRedirectUrl: '/user/oauth-redirect-url',
 } as const;
