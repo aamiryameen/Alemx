@@ -59,9 +59,7 @@ function SavedPostsScreen({ navigation }: ScreenProps) {
           value={searchText}
           handleValueChange={handleSearchValueChange}
         />
-        <View className="mt-4">
-          <ProfilePosts user={user} />
-        </View>
+        <View className="mt-4">{/* <ProfilePosts /> */}</View>
       </ScrollView>
     </SafeAreaView>
   );

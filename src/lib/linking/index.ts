@@ -45,7 +45,7 @@ const APP_LINKING_CONFIG: LinkingOptions<RootStackParamList>['config'] = {
         ChatsStack: {
           screens: {
             Messages: {
-              path: `${APP_LINKS.messages}:userId`,
+              path: `${APP_LINKS.messages}:userId/:chatUser`,
             },
           },
         },

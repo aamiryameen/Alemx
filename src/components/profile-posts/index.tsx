@@ -11,6 +11,8 @@ import {
   View,
   TouchableWithoutFeedback,
   Keyboard,
+  findNodeHandle,
+  UIManager,
 } from 'react-native';
 import { User } from 'types/base/User';
 // @ts-ignore
@@ -33,33 +35,39 @@ import DownloadIcon from 'assets/svgs/download.svg';
 import TextPrimary from 'components/typography/text-primary';
 import TogglePrice from 'components/toggle-price';
 import { BlurView } from '@react-native-community/blur';
+import { PostData } from 'navigation/screens/my-profile';
 
-const ProfilePosts = ({ user }: { user: User | null }) => {
+import LocationIcon from 'assets/svgs/location.svg';
+import { Portal } from '@gorhom/portal';
+
+const ProfilePosts = ({
+  item,
+  activeMenuId,
+  setActiveMenuId,
+}: {
+  item: PostData;
+  activeMenuId: number | null;
+  setActiveMenuId: (value: number | null) => void;
+}) => {
   const [isExpanded, setIsExpanded] = useState(false);
-  const [activeSlide, setActiveSlide] = useState<number>(0);
+  const [activeFreeSlide, setActiveFreeSlide] = useState<number>(0);
+  const [activePaidSlide, setActivePaidSlide] = useState<number>(0);
   const quantity = 80;
   const [isLike, setIsLike] = useState<boolean>(false);
   const { width } = Dimensions.get('window');
   const itemWidth = width * 0.875;
   const isPaid = true;
-  const [isActiveMenu, setIsActiveMenu] = useState<boolean>(false);
-
-  const text =
-    'A US district judge has declared Ryder Ripps and his business associate will pay Yuga Labs $1.57 million plus legal fees.';
   const truncatedText =
-    text.length > quantity ? text.substring(0, quantity) + '...' : text;
-
-  const combinedMedia = [
-    'https://cdn.britannica.com/95/94195-050-FCBF777E/Golden-Gate-Bridge-San-Francisco.jpg',
-    'https://cdn.britannica.com/95/94195-050-FCBF777E/Golden-Gate-Bridge-San-Francisco.jpg',
-    'https://cdn.britannica.com/95/94195-050-FCBF777E/Golden-Gate-Bridge-San-Francisco.jpg',
-  ];
+    item.caption.length > quantity
+      ? item.caption.substring(0, quantity) + '...'
+      : item.caption;
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
   const [isVisibleNotice, setIsVisibleNotice] = useState<boolean>(false);
   const [titleNotice, setTitleNotice] = useState<string>('');
   const [btnNotice, setBtnNotice] = useState<string>('');
   const sheetRef = useRef<BottomSheetModal>(null);
   const [price, setPrice] = useState<number>(0);
+  const isBuy = false;
 
   const renderItem = ({ item }: { item: string }) => (
     <View className="justify-center items-center mx-1">
@@ -110,13 +118,13 @@ const ProfilePosts = ({ user }: { user: User | null }) => {
   const handleClickDeletePost = () => {
     setTitleNotice('You are going to delete your post. Are you sure?');
     setBtnNotice('DELETE');
-    setIsActiveMenu(false);
+    setActiveMenuId(null);
     setIsVisibleNotice(true);
   };
 
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
-    setIsActiveMenu(false);
+    setActiveMenuId(null);
   }, []);
 
   const handleCloseSheet = useCallback(() => {
@@ -142,93 +150,241 @@ const ProfilePosts = ({ user }: { user: User | null }) => {
     );
   };
 
+  const isImage = (url: string) => {
+    const imageExtensions = /\.(jpg|jpeg|png|gif|bmp|webp)$/i;
+    return imageExtensions.test(url);
+  };
+
+  const isFile = (url: string) => {
+    const fileExtensions = /\.(pdf|docx|xlsx|txt)$/i;
+    return fileExtensions.test(url);
+  };
+
+  const handleActiveMenu = (id: number) => {
+    setActiveMenuId(id === activeMenuId ? null : id);
+  };
+
   return (
     <View>
       <View className="relative py-4 bg-dm-primary border border-brdr-primary-dm rounded-2xl overflow-hidden">
         <View className="flex flex-row items-center justify-between px-3">
           <View className="flex flex-row items-center">
-            <UserAvatar
-              category={user?.category as any}
-              className="w-11 h-11"
-              source={{ uri: user?.profile_photo }}
-            />
+            {item?.profile_data?.profile_photo ? (
+              <UserAvatar
+                category={'GRAY'}
+                className="w-11 h-11"
+                source={{ uri: item?.profile_data?.profile_photo }}
+              />
+            ) : (
+              <View className="w-11 h-11 rounded-full bg-gray-3"></View>
+            )}
+
             <View className="ml-[10px]">
               <Text className="font-inter text-sm font-normal text-txt-dm-primary">
-                {user?.username}
+                {item?.profile_data?.username}
               </Text>
               <Text className="font-inter text-xs font-normal text-gray-6 mt-2">
-                10 min ago
+                10 min ago(+)
               </Text>
             </View>
           </View>
           <View className="relative flex flex-row items-center">
-            {isPaid && (
-              <TouchableOpacity className="mr-4">
-                <DollarBtnIcon color="rgba(113, 113, 113, 1)" />
-              </TouchableOpacity>
-            )}
-            <TouchableOpacity onPress={() => setIsActiveMenu(!isActiveMenu)}>
+            <View className="flex-row items-center max-w-[200px]">
+              <LocationIcon color="rgba(113, 113, 113, 1)" />
+              <Text className="font-inter text-xs font-normal text-gray-6 pr-4">
+                Баку, Азербайджан(+)
+              </Text>
+            </View>
+            {/* <TouchableOpacity onPress={() => setIsActiveMenu(!isActiveMenu)}> */}
+            <TouchableOpacity onPress={() => handleActiveMenu(item.id)}>
               <PointsIcon color="rgba(205, 208, 219, 0.5)" />
             </TouchableOpacity>
           </View>
         </View>
         <TouchableOpacity
           onPress={() => setIsExpanded(!isExpanded)}
-          disabled={text.length <= quantity}
+          disabled={item.caption.length <= quantity}
           className="mt-5 px-3">
           <Text className="items-center font-inter text-sm font-normal text-txt-dm-primary">
-            {isExpanded || text.length <= quantity ? text : truncatedText}
-            {text.length > quantity && (
+            {isExpanded || item.caption.length <= quantity
+              ? item.caption
+              : truncatedText}
+            {item.caption.length > quantity && (
               <Text className="items-center font-inter text-sm font-normal text-blue-4 whitespace-nowrap">
                 {isExpanded ? ' Hide Text' : ' Read More'}
               </Text>
             )}
           </Text>
         </TouchableOpacity>
-        <View className="flex-1 ml-[-15px] mt-5 relative">
-          <ReanimatedCarousel
-            data={combinedMedia}
-            renderItem={renderItem}
-            width={width}
-            height={236}
-            onSnapToItem={index => setActiveSlide(index)}
-            scrollAnimationDuration={250}
-          />
-          {combinedMedia.length > 1 && (
-            <View className="w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[14px] left-[43px] justify-center items-center">
+        <View className="flex-1 ml-[-15px] relative">
+          {item.post_images.filter(
+            image =>
+              !image.images.is_paid && image.images.payment_data.price === null,
+          ).length > 0 && (
+            <ReanimatedCarousel
+              data={item.post_images
+                .filter(
+                  image =>
+                    !image.images.is_paid &&
+                    image.images.payment_data.price === null &&
+                    isImage(image.images.image_url),
+                )
+                .map(image => image.images.image_url)}
+              renderItem={renderItem}
+              width={width}
+              height={236}
+              onSnapToItem={index => setActiveFreeSlide(index)}
+              scrollAnimationDuration={250}
+              loop={false}
+              style={{
+                marginTop: 20,
+              }}
+            />
+          )}
+          {item.post_images.filter(
+            image =>
+              !image.images.is_paid &&
+              image.images.payment_data.price === null &&
+              isImage(image.images.image_url),
+          ).length > 1 && (
+            <View className="w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[34px] left-[43px] justify-center items-center">
               <Text className="text-sm font-bold text-txt-dm-primary pb-[3px]">
-                {activeSlide + 1}/{combinedMedia.length}
+                {activeFreeSlide + 1}/
+                {
+                  item.post_images.filter(
+                    image =>
+                      !image.images.is_paid &&
+                      image.images.payment_data.price === null &&
+                      isImage(image.images.image_url),
+                  ).length
+                }
               </Text>
             </View>
           )}
         </View>
-        <View className="flex flex-row items-center mt-3 ml-4">
-          <DocumentIcon />
-          <View className="ml-3">
-            <Text className="font-inter text-sm font-normal text-txt-dm-primary">
-              Tortor Nullam
-            </Text>
-            <Text className="font-inter text-xs font-normal text-gray-6 mt-1">
-              PDF, 574 KB, 01.01.2024
-            </Text>
-          </View>
+        <View className="flex flex-row items-center ml-4">
+          {item.post_images
+            .filter(
+              image =>
+                !image.images.is_paid &&
+                image.images.payment_data.price === null &&
+                isFile(image.images.image_url),
+            )
+            .map((image, index) => (
+              <View
+                key={index}
+                className="flex flex-row items-center mt-6 ml-4">
+                <DocumentIcon />
+                <View className="ml-3">
+                  <Text className="font-inter text-sm font-normal text-txt-dm-primary">
+                    {`${
+                      image.images.image_url.split('/').pop()?.split('.')[0]
+                    }.${image.images.image_url.split('.').pop()}` ||
+                      'Unknown File'}
+                  </Text>
+                  <Text className="font-inter text-xs font-normal text-gray-6 mt-1">
+                    {`${image.images.image_url
+                      .split('.')
+                      .pop()
+                      ?.toUpperCase()} File, 574 KB(+), 01.01.2024(+)`}
+                  </Text>
+                </View>
+              </View>
+            ))}
         </View>
         <TouchableOpacity
-          className="px-4 mt-3"
-          onPress={() => setIsModalVisible(true)}>
-          <Image
-            source={require('assets/images/paidText.png')}
-            className="w-full h-[50px]"
-          />
-          <Image
-            source={require('assets/images/paidImage.png')}
-            className="w-full h-[236px] rounded-2xl mt-3"
-          />
+          onPress={() => (isBuy ? {} : setIsModalVisible(true))}
+          disabled={isBuy}>
+          {item.paid_caption && (
+            <View className="px-4">
+              {isBuy ? (
+                <Text className="text-sm font-bold text-txt-dm-primary mt-3">
+                  {item.paid_caption}
+                </Text>
+              ) : (
+                <Image
+                  source={require('assets/images/paidText.png')}
+                  className="w-full h-[50px] mt-3"
+                />
+              )}
+            </View>
+          )}
+          <View className="flex-1 ml-[-15px] relative">
+            {!isBuy &&
+              item.post_images.filter(
+                image =>
+                  image.images.is_paid &&
+                  image.images.payment_data.price !== null,
+              ).length > 0 && (
+                <BlurView
+                  style={{
+                    flex: 1,
+                    position: 'absolute',
+                    top: 0,
+                    right: 8,
+                    width: itemWidth + 1,
+                    height: 236,
+                    zIndex: 10,
+                    borderRadius: 16,
+                    marginTop: 20,
+                  }}
+                  blurType="light"
+                  blurAmount={24}
+                  reducedTransparencyFallbackColor="black"
+                />
+              )}
+            {item.post_images.filter(
+              image =>
+                image.images.is_paid &&
+                image.images.payment_data.price !== null,
+            ).length > 0 && (
+              <ReanimatedCarousel
+                data={item.post_images
+                  .filter(
+                    image =>
+                      image.images.is_paid &&
+                      image.images.payment_data.price !== null &&
+                      isImage(image.images.image_url),
+                  )
+                  .map(image => image.images.image_url)}
+                renderItem={renderItem}
+                width={width}
+                height={236}
+                onSnapToItem={index => setActivePaidSlide(index)}
+                scrollAnimationDuration={250}
+                loop={false}
+                style={{
+                  zIndex: -10,
+                  marginTop: 20,
+                }}
+              />
+            )}
+            {item.post_images.filter(
+              image =>
+                image.images.is_paid &&
+                image.images.payment_data.price !== null &&
+                isImage(image.images.image_url),
+            ).length > 1 && (
+              <View className="w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[34px] left-[43px] justify-center items-center">
+                <Text className="text-sm font-bold text-txt-dm-primary pb-[3px]">
+                  {activePaidSlide + 1}/
+                  {
+                    item.post_images.filter(
+                      image =>
+                        image.images.is_paid &&
+                        image.images.payment_data.price !== null &&
+                        isImage(image.images.image_url),
+                    ).length
+                  }
+                </Text>
+              </View>
+            )}
+          </View>
         </TouchableOpacity>
         <PostControllers st="mt-3" />
         <PopupButtons
-          isOpen={isActiveMenu}
-          st="top-[30px] right-[50px] w-[182px] h-auto"
+          isOpen={activeMenuId === item.id}
+          st={`top-[30px] right-[50px] w-[182px] h-auto z-10`}
           data={postBtns}
           styles={{ rowGap: 8 }}
         />
