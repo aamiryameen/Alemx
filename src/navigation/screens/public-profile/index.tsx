@@ -88,6 +88,7 @@ function PublicProfileScreen({
   ];
   const { data: dataQr } = useQRLink();
   const referralLink = dataQr?.data?.link;
+  const isPrivateProfile = true;
 
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
@@ -301,32 +302,38 @@ function PublicProfileScreen({
                 </Portal>
               </View>
             )}
-            <View className="flex-row items-center justify-between mt-6 mb-5 px-5">
-              {PROFILE_TAB_BUTTONS.map(tab => (
-                <TouchableOpacity
-                  key={tab.id}
-                  className={`flex-1 justify-center items-center border-b h-8 ${
-                    tab.id === selectedTabId
-                      ? 'border-red-1'
-                      : 'border-transparent'
-                  }`}
-                  onPress={() => setSelectedTabId(tab.id)}>
-                  <Text
-                    className={`text-xs font-normal ${
-                      tab.id === selectedTabId ? 'opacity-100' : 'opacity-30'
-                    } text-white`}>
-                    {tab.text}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-            <ProfilePictures
-              imageUrl={
-                selectedTabId == PROFILE_TAB_BUTTONS[1]?.id
-                  ? publicUser?.profile_photo
-                  : undefined
-              }
-            />
+            {!isPrivateProfile && (
+              <>
+                <View className="flex-row items-center justify-between mt-6 mb-5 px-5">
+                  {PROFILE_TAB_BUTTONS.map(tab => (
+                    <TouchableOpacity
+                      key={tab.id}
+                      className={`flex-1 justify-center items-center border-b h-8 ${
+                        tab.id === selectedTabId
+                          ? 'border-red-1'
+                          : 'border-transparent'
+                      }`}
+                      onPress={() => setSelectedTabId(tab.id)}>
+                      <Text
+                        className={`text-xs font-normal ${
+                          tab.id === selectedTabId
+                            ? 'opacity-100'
+                            : 'opacity-30'
+                        } text-white`}>
+                        {tab.text}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                <ProfilePictures
+                  imageUrl={
+                    selectedTabId == PROFILE_TAB_BUTTONS[1]?.id
+                      ? publicUser?.profile_photo
+                      : undefined
+                  }
+                />
+              </>
+            )}
           </View>
         </ScrollView>
       )}

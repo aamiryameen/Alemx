@@ -1,6 +1,12 @@
 import { PaidContentData } from 'navigation/screens/add-post';
 import React from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  Platform,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import MinusLightIcon from 'assets/svgs/minusLight.svg';
 import PlusLightIcon from 'assets/svgs/plusLight.svg';
 
@@ -25,7 +31,9 @@ const TogglePrice = ({
         onChangeText={handleChange}
         placeholder="0"
         keyboardType="numeric"
-        className="rounded-lg text-sm placeholder-gray-400 bg-primary-bg font-inter font-normal text-lm-primary max-w-[45px] items-center pb-[2px]"
+        className={`rounded-lg text-sm placeholder-gray-400 bg-primary-bg font-inter font-normal text-lm-primary max-w-[45px] items-center ${
+          Platform.OS === 'ios' ? 'pb-[2px]' : 'pb-[9px]'
+        }`}
         placeholderTextColor="#ffffff4d"
         style={{
           textAlign: 'center',

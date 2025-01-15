@@ -1,9 +1,9 @@
 import axios from 'axios';
-import {BASE_URL} from '@env';
+import { BASE_URL } from '@env';
 
 import client from 'lib/utils/client';
-import {UserConfig} from 'services/user/config';
-import {setUserCredentials} from 'lib/utils/user';
+import { UserConfig } from 'services/user/config';
+import { setUserCredentials } from 'lib/utils/user';
 import type {
   LoginReqResponse,
   VerifyRequestParams,
@@ -37,6 +37,10 @@ export async function oauthRegister({
       'a-token': idToken,
       authorization_code: data.authorization_code,
     }),
+    ...(data.provider === 'twitter' && {
+      't-access-token': idToken,
+      authorization_code: data.authorization_code,
+    }),
   };
 
   const res = await axios.post(`${BASE_URL}${UserConfig.oauthRegister}`, data, {
@@ -67,6 +71,10 @@ export async function oauthLogin({
     }),
     ...(data.provider === 'apple' && {
       'a-token': idToken,
+      authorization_code: data.authorization_code,
+    }),
+    ...(data.provider === 'twitter' && {
+      't-access-token': idToken,
       authorization_code: data.authorization_code,
     }),
   };
@@ -131,7 +139,7 @@ export async function editProfile(data: FormData) {
   return res.data as EditProfileReqResponse;
 }
 
-export async function checkResetPassword({identity}: {identity: string}) {
+export async function checkResetPassword({ identity }: { identity: string }) {
   const res = await axios.post(`${BASE_URL}${UserConfig.checkResetPassword}`, {
     identity,
   });

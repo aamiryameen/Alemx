@@ -1,11 +1,12 @@
-import {Linking} from 'react-native';
-import {secureStorage} from 'lib/storage/secure';
-import {StorageConfig} from 'lib/config/storage';
+import { Linking } from 'react-native';
+import { secureStorage } from 'lib/storage/secure';
+import { StorageConfig } from 'lib/config/storage';
 import messaging from '@react-native-firebase/messaging';
 // import { handleResponse } from '@coinbase/wallet-mobile-sdk';
-import {BASE_APP_URL_SCHEME} from '@env';
-import type {RootStackParamList} from 'types/navigation';
-import type {LinkingOptions} from '@react-navigation/native';
+import { BASE_APP_URL_SCHEME } from '@env';
+import type { RootStackParamList } from 'types/navigation';
+import type { LinkingOptions } from '@react-navigation/native';
+import useUser from 'store/user';
 
 function handleReferralCode(url: string) {
   if (url && url.includes('user')) {
@@ -23,6 +24,8 @@ export const APP_LINKS = {
   wallet: 'wallet/',
   watchAndEarn: 'watchearn/',
   messages: 'messages/',
+  login: 'login/',
+  register: 'register/',
 } as const;
 
 const APP_LINKING_CONFIG: LinkingOptions<RootStackParamList>['config'] = {
@@ -42,7 +45,7 @@ const APP_LINKING_CONFIG: LinkingOptions<RootStackParamList>['config'] = {
         ChatsStack: {
           screens: {
             Messages: {
-              path: `${APP_LINKS.messages}:userId/:chatUser`,
+              path: `${APP_LINKS.messages}:userId`,
             },
           },
         },
@@ -50,6 +53,16 @@ const APP_LINKING_CONFIG: LinkingOptions<RootStackParamList>['config'] = {
     },
     WatchAndEarn: {
       path: APP_LINKS.watchAndEarn,
+    },
+    AuthStack: {
+      screens: {
+        Login: {
+          path: `${APP_LINKS.login}:userId/:tempSession`,
+        },
+        SignUp: {
+          path: `${APP_LINKS.register}:userId/:tempSession`,
+        },
+      },
     },
   },
 };
@@ -71,8 +84,10 @@ export const APP_LINKING: LinkingOptions<RootStackParamList> = {
     return message?.data?.url as string;
   },
   subscribe(listener) {
-    const onReceiveURL = ({url}: {url: string}) => {
+    const onReceiveURL = ({ url }: { url: string }) => {
       // const handleByCoinbaseSdk = handleResponse(new URL(url));
+
+      useUser.getState().setFieldLinkAuth(url);
 
       handleReferralCode(url);
       listener(url);

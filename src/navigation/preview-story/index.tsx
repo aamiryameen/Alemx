@@ -83,7 +83,6 @@ const PreviewStory = ({
           progressAnim.setValue(0);
           setVideoDuration(null);
         } else {
-          console.log('Все истории просмотрены');
           stopMusic();
           progressAnim.setValue(1);
         }
@@ -101,8 +100,6 @@ const PreviewStory = ({
     }
     return uri;
   };
-
-  console.log(JSON.stringify(activeStory, null, 2));
 
   const playMusic = async (story: any) => {
     await stopAllMusic();

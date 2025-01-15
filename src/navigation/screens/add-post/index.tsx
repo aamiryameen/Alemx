@@ -94,6 +94,8 @@ function AddPostScreen() {
   const uploadedImageIdsRef = useRef<number[]>([]);
   const navigation = useNavigation();
 
+  console.log(JSON.stringify(freeContent.media, null, 2));
+
   const handleChangeDescr = (newValue: string, isFree: boolean) => {
     if (isFree) {
       setFreeContent(prevContent => ({
@@ -329,6 +331,10 @@ function AddPostScreen() {
 
           formData.append('image', fileWithName);
 
+          // formData.append('filters', JSON.stringify({ data: 'filter' }));
+
+          console.log(JSON.stringify(fileWithName, null, 2));
+
           const response = await axios.post(
             `${BASE_URL}${UserConfig.uploadImage}`,
             formData,
@@ -411,6 +417,7 @@ function AddPostScreen() {
         showErrorToast(
           `Error when uploading images or create post: ${error.message}`,
         );
+        console.log('error: ' + JSON.stringify(error, null, 2));
       } finally {
         setIsLoading(false);
       }
@@ -537,9 +544,9 @@ function AddPostScreen() {
                     handlePlusOrMinus={handlePlusOrMinus}
                   />
                 </View>
-                <View className="flex flex-row items-center justify-between mb-8 mx-4 border-t border-b border-blue-2 py-5 px-4">
+                <View className="flex flex-row items-center justify-between mb-8 mx-4 border-b border-blue-2 py-5 px-4">
                   <Text className="text-sm font-inter font-normal text-gray-5">
-                    Set price
+                    Allow comments
                   </Text>
                   <ToggleSwitch
                     value={freeContent.allowComments}
@@ -559,10 +566,10 @@ function AddPostScreen() {
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className={`flex-1 justify-center items-center h-12 bg-red-1 rounded`}>
+              className={`flex-1 justify-center items-center h-12 bg-red-1 rounded`}
+              onPress={uploadFirstImageFromFreeContent}>
               <Text
                 className="font-inter text-sm font-normal text-lm-primary"
-                onPress={uploadFirstImageFromFreeContent}
                 // onPress={test}
                 disabled={isLoading}>
                 NEXT

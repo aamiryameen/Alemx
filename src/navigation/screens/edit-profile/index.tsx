@@ -196,7 +196,7 @@ function EditProfileScreen({
     {
       icon: <SettingsIcon />,
       text: 'Notification settings',
-      handleClick: () => {},
+      handleClick: () => navigation.navigate('NotificationsSettings'),
     },
     {
       icon: <LogoutIcon />,

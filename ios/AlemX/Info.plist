@@ -2,11 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>branch_universal_link_domains</key>
-	<array>
-		<string>gez5n.app.link</string>
-		<string>gez5n-alternate.app.link</string>
-	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
@@ -28,14 +23,14 @@
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
-			<key>CFBundleTypeRole</key>
-			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.googleusercontent.apps.194655643375-abm8ogqafmt0g3php490939sc0gemt9h</string>
+				<string>fb1054857973079905</string>
 			</array>
 		</dict>
 		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>alemx</string>
@@ -44,18 +39,33 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>FacebookAppID</key>
+	<string>1054857973079905</string>
+	<key>FacebookClientToken</key>
+	<string>76f4593cd0001e045ed1f2303d598150</string>
+	<key>FacebookDisplayName</key>
+	<string>Alemx</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
-		<string>cbwallet</string>
+		<string>fbapi</string>
+		<string>fb-messenger-share-api</string>
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
-		<key>NSAllowsArbitraryLoads</key>
-		<false/>
-		<key>NSAllowsLocalNetworking</key>
-		<true/>
+		<key>NSExceptionDomains</key>
+		<dict>
+			<key>api-dev.alemx.com</key>
+			<dict>
+				<key>NSIncludesSubdomains</key>
+				<true/>
+				<key>NSTemporaryExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+				<key>NSTemporaryExceptionMinimumTLSVersion</key>
+				<string>TLSv1.0</string>
+			</dict>
+		</dict>
 	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>We need access to your camera to enable you to take photos for your profile and upload them. Your photos will be used for enhancing your profile experience and will not be shared without your consent.</string>
@@ -89,45 +99,17 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
-    <key>branch_key</key>
-    <dict>
-    	<key>live</key>
-    	<string>key_live_eCg5fZbnFiZPqRoJYZRKQpjhBtkjhr2Z</string>
-    	<key>test</key>
-    	<string>key_test_eCg5fZbnFiZPqRoJYZRKQpjhBtkjhr2Z</string>
-    </dict>
-	<!-- <key>CFBundleURLTypes</key>
-	<array>
+	<key>branch_key</key>
 	<dict>
-		<key>CFBundleURLSchemes</key>
-		<array>
-		<string>fb1054857973079905</string>
-		</array>
+		<key>live</key>
+		<string>key_live_eCg5fZbnFiZPqRoJYZRKQpjhBtkjhr2Z</string>
+		<key>test</key>
+		<string>key_test_eCg5fZbnFiZPqRoJYZRKQpjhBtkjhr2Z</string>
 	</dict>
-	</array>
-	<key>FacebookAppID</key>
-	<string>1054857973079905</string>
-	<key>FacebookDisplayName</key>
-	<string>Alemx</string> -->
-	<key>CFBundleURLTypes</key>
+	<key>branch_universal_link_domains</key>
 	<array>
-	<dict>
-	<key>CFBundleURLSchemes</key>
-	<array>
-		<string>fb1054857973079905</string>
-	</array>
-	</dict>
-	</array>
-	<key>FacebookAppID</key>
-	<string>1054857973079905</string>
-	<key>FacebookClientToken</key>
-	<string>76f4593cd0001e045ed1f2303d598150</string>
-	<key>FacebookDisplayName</key>
-	<string>Alemx</string>
-	<key>LSApplicationQueriesSchemes</key>
-	<array>
-	<string>fbapi</string>
-	<string>fb-messenger-share-api</string>
+		<string>gez5n.app.link</string>
+		<string>gez5n-alternate.app.link</string>
 	</array>
 </dict>
 </plist>

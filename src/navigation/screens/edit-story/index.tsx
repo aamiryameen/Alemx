@@ -82,6 +82,7 @@ const EditStory = ({
             repeat
             controls={false}
             className="rounded-3xl overflow-hidden"
+            volume={0}
           />
         ) : (
           <Image
@@ -407,7 +408,7 @@ const EditStory = ({
       </ScrollView>
       <TouchableOpacity
         className=" border border-red-1 rounded-lg justify-center items-center h-[49px] mx-4"
-        onPress={() => setStep(3)}>
+        onPress={() => setStep(2)}>
         <Text className="font-inter text-sm font-semibold text-lm-primary">
           PREVIEW
         </Text>
