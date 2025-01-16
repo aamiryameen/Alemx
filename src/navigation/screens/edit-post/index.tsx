@@ -1,0 +1,587 @@
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useRoute } from '@react-navigation/native';
+import ActionSheet from 'components/bottom-sheets/action-sheet';
+import DescriptionPost from 'components/description-post';
+import GalleryViewer from 'components/gallery-viewer';
+import HashtagsPost from 'components/hashtags-post';
+import LoadingModal from 'components/modals/loading';
+import PostMediaBtns from 'components/post-media-btns';
+import ScreenHeader from 'components/screen-header';
+import ToggleSwitch from 'components/toggle-switch';
+import TextPrimary from 'components/typography/text-primary';
+import { IS_ANDROID } from 'lib/constants/platform';
+import { requestCameraPermission } from 'lib/utils/camera';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import { RootStackScreenProps, StoriesStackParamList } from 'types/navigation';
+import * as DocumentPicker from 'react-native-document-picker';
+
+import CameraIcon from 'assets/svgs/camera.svg';
+import GalleryIcon from 'assets/svgs/gallery.svg';
+import { fetchLocationData, LocationDataResponce } from 'services/location';
+import { showSuccessToast } from 'lib/utils/toast';
+import AddPostLocation from 'components/add-post-location';
+import PostGallery from 'components/post-gallery';
+import { MediaFile, PostFileData } from '../add-post';
+
+interface PostData {
+  caption: string;
+  allow_comments: boolean;
+  hashtags: string[];
+  post_images: {
+    id: number;
+    image_id: number;
+    post_id: number;
+    images: {
+      id: number;
+      is_paid?: boolean;
+      filter?: string | null;
+      image_url?: string;
+      payment_data?: {
+        price: number | null;
+        asset: string | null;
+      };
+    };
+  }[];
+}
+
+interface PostCustomData {
+  caption: string;
+  allow_comments: boolean;
+  hashtags: string[];
+  file: PostFileData[];
+  post_images: MediaFile[];
+}
+
+function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
+  const route = useRoute();
+  //@ts-ignore
+  const { postId } = route.params;
+  const isLoading = false;
+  const isError = false;
+  const [activePhoto, setActivePhoto] = useState<MediaFile | null>(null);
+  const ref = useRef<BottomSheetModal>(null);
+  const sheetRef = useRef<BottomSheetModal>(null);
+  const [location, setLocation] = useState<LocationDataResponce | null>(null);
+  const [isFilters, setIsFilters] = useState<boolean>(false);
+
+  const tempPost: PostData = {
+    caption: 'qawsedrftgyuhij',
+    allow_comments: false,
+    hashtags: ['test1', 'test2', 'test3'],
+    post_images: [
+      {
+        id: 98,
+        image_id: 1,
+        post_id: 5,
+        images: {
+          id: 1,
+          is_paid: false,
+          filter: null,
+          image_url:
+            'https://dpgpxxmt6druy.cloudfront.net/photos/326319c54cd746f0bac3ff52532ff8d5/posts/unpaid/4e7eb990.png',
+          payment_data: {
+            price: null,
+            asset: null,
+          },
+        },
+      },
+      {
+        id: 99,
+        image_id: 2,
+        post_id: 5,
+        images: {
+          id: 2,
+          is_paid: false,
+          filter: null,
+          image_url:
+            'https://dpgpxxmt6druy.cloudfront.net/photos/326319c54cd746f0bac3ff52532ff8d5/posts/unpaid/e011e822.png',
+          payment_data: {
+            price: null,
+            asset: null,
+          },
+        },
+      },
+      {
+        id: 100,
+        image_id: 3,
+        post_id: 5,
+        images: {
+          id: 3,
+          is_paid: false,
+          filter: null,
+          image_url:
+            'https://dpgpxxmt6druy.cloudfront.net/photos/326319c54cd746f0bac3ff52532ff8d5/posts/unpaid/f30f5224.mp4',
+          payment_data: {
+            price: null,
+            asset: null,
+          },
+        },
+      },
+      {
+        id: 101,
+        image_id: 9,
+        post_id: 5,
+        images: {
+          id: 9,
+          is_paid: false,
+          filter: null,
+          image_url:
+            'https://dpgpxxmt6druy.cloudfront.net/photos/326319c54cd746f0bac3ff52532ff8d5/posts/unpaid/82b49ca5.png',
+          payment_data: {
+            price: null,
+            asset: null,
+          },
+        },
+      },
+      {
+        id: 102,
+        image_id: 10,
+        post_id: 5,
+        images: {
+          id: 10,
+          is_paid: false,
+          filter: null,
+          image_url:
+            'https://dpgpxxmt6druy.cloudfront.net/photos/326319c54cd746f0bac3ff52532ff8d5/posts/unpaid/7e4cabee.png',
+          payment_data: {
+            price: null,
+            asset: null,
+          },
+        },
+      },
+    ],
+  };
+
+  const [postData, setPostData] = useState<PostCustomData>({
+    caption: '',
+    allow_comments: true,
+    hashtags: [],
+    file: [],
+    post_images: [],
+  });
+
+  useEffect(() => {
+    if (tempPost) {
+      const transformedPost: PostCustomData = {
+        caption: tempPost.caption,
+        allow_comments: tempPost.allow_comments,
+        hashtags: tempPost.hashtags,
+        file: [],
+        //@ts-ignore
+        post_images: tempPost.post_images.map(image => ({
+          id: image.id,
+          uri: image.images.image_url,
+          fileName: '',
+          fileSize: 0,
+          type: '',
+          width: 0,
+          height: 0,
+          brightness: 1,
+          contrast: 1,
+          saturation: 1,
+          sharpness: 0,
+          rotation: 0,
+          colorHue: 0,
+        })),
+      };
+
+      setPostData(transformedPost);
+    }
+  }, []);
+
+  const handleChangeDescr = (value: string) => {
+    if (postData) {
+      setPostData({
+        ...postData,
+        caption: value,
+      });
+    }
+  };
+
+  const handleAddHashtag = (value: string) => {
+    setPostData(prevContent => ({
+      ...prevContent,
+      hashtags: [...postData.hashtags, value],
+    }));
+  };
+
+  const removeHashtagByIndex = (index: number) => {
+    setPostData(prevContent => {
+      const updatedHashtags = prevContent.hashtags.filter(
+        (_, idx) => idx !== index,
+      );
+      return { ...prevContent, hashtags: updatedHashtags };
+    });
+  };
+
+  const toggleAllowComments = () => {
+    setPostData(prevState => ({
+      ...prevState,
+      allow_comments: !prevState.allow_comments,
+    }));
+  };
+
+  const handleSheetPresent = useCallback(() => {
+    ref.current?.present();
+  }, []);
+
+  const handleSheetDismiss = useCallback(() => {
+    ref.current?.dismiss();
+  }, []);
+
+  const handlePickImages = () => {
+    launchImageLibrary(
+      {
+        mediaType: 'photo',
+        selectionLimit: 0,
+      },
+      response => {
+        if (response.didCancel) {
+          console.log('User cancelled image picker');
+        } else if (response.errorCode) {
+          console.error('Image picker error: ', response.errorMessage);
+        } else {
+          const generateUniqueId = () =>
+            Date.now().toString() + Math.random().toString(36).substring(2, 10);
+
+          const selectedFiles = response.assets
+            ? response.assets.map(asset => ({
+                id: generateUniqueId(),
+                uri: asset.uri,
+                fileName: asset.fileName,
+                fileSize: asset.fileSize,
+                type: asset.type,
+                width: asset.width,
+                height: asset.height,
+                brightness: 1,
+                contrast: 1,
+                saturation: 1,
+                sharpness: 0,
+                rotation: 0,
+                colorHue: 0,
+              }))
+            : [];
+
+          setPostData((prevContent: any) => ({
+            ...prevContent,
+            post_images: [...prevContent.post_images, ...selectedFiles],
+          }));
+        }
+      },
+    );
+  };
+
+  const handleChooseCamera = useCallback(async (type: 'photo' | 'video') => {
+    if (IS_ANDROID) {
+      await requestCameraPermission();
+    }
+
+    try {
+      const launchFunc = launchCamera;
+
+      const options = {
+        mediaType: type === 'photo' ? 'photo' : 'video',
+        presentationStyle: 'fullScreen',
+      };
+
+      const result = await launchFunc(options as any);
+      const generateUniqueId = () =>
+        Date.now().toString() + Math.random().toString(36).substring(2, 10);
+
+      const selectedFiles = result?.assets
+        ? result.assets.map(asset => ({
+            id: generateUniqueId(),
+            uri: asset.uri,
+            fileName: asset.fileName,
+            fileSize: asset.fileSize,
+            type: asset.type,
+            width: asset.width,
+            height: asset.height,
+            brightness: 1,
+            contrast: 1,
+            saturation: 1,
+            sharpness: 0,
+            rotation: 0,
+            colorHue: 0,
+          }))
+        : [];
+
+      if (selectedFiles.length > 0) {
+        setPostData((prevContent: any) => ({
+          ...prevContent,
+          post_images: [...prevContent.post_images, ...selectedFiles],
+        }));
+      } else {
+        if (!result.didCancel) {
+          Toast.show({
+            type: 'error',
+            text1:
+              type === 'photo'
+                ? 'This photo cannot be selected'
+                : 'This video cannot be selected',
+          });
+        }
+      }
+
+      if (result.errorCode) {
+        Toast.show({
+          type: 'error',
+          text1: 'Camera cannot be used on this device',
+        });
+      }
+    } catch (err) {
+      console.warn(err);
+    }
+  }, []);
+
+  function handleSheetItemPress(type: 'photo' | 'gallery' | 'video') {
+    handleSheetDismiss();
+
+    type === 'gallery' && handlePickImages();
+    type === 'photo' && handleChooseCamera('photo');
+    type === 'video' && handleChooseCamera('video');
+  }
+
+  const handlePhotoCLick = (value: MediaFile) => {
+    if (value) {
+      if (value.id === activePhoto?.id) {
+        setActivePhoto(null);
+      } else {
+        setActivePhoto(value);
+      }
+    }
+  };
+
+  const handlePickFiles = async (isFree: boolean) => {
+    try {
+      const response = await DocumentPicker.pick({
+        type: [DocumentPicker.types.allFiles],
+        allowMultiSelection: true,
+      });
+
+      const fileData = response.map(
+        (file: DocumentPicker.DocumentPickerResponse) => ({
+          fileCopyUri: file.fileCopyUri,
+          size: file.size,
+          name: file.name,
+          type: file.type,
+          uri: file.uri,
+        }),
+      );
+
+      setPostData((prevContent: any) => ({
+        ...prevContent,
+        file: [...(prevContent.file ?? []), ...fileData],
+      }));
+    } catch (err) {
+      if (DocumentPicker.isCancel(err)) {
+        console.log('User cancelled file picker');
+      } else {
+        console.error('File picker error: ', err);
+      }
+    }
+  };
+
+  const handleOpenSheet = useCallback(() => {
+    sheetRef.current?.present();
+  }, []);
+
+  const addLocationToPost = async (latitude: number, longitude: number) => {
+    try {
+      const data = await fetchLocationData(latitude, longitude);
+      setLocation(data);
+
+      if (sheetRef.current) {
+        sheetRef.current.dismiss();
+      }
+
+      showSuccessToast('Location added successfully');
+    } catch (error) {
+      //@ts-ignore
+      showErrorToast(error.message || 'Failed to fetch location data');
+    }
+  };
+
+  const updatePhoto = (updatedPhoto: MediaFile) => {
+    setPostData(prev => ({
+      ...prev,
+      post_images: prev.post_images.map(item =>
+        item.id === updatedPhoto.id ? updatedPhoto : item,
+      ),
+    }));
+    setActivePhoto(updatedPhoto);
+    setIsFilters(false);
+  };
+
+  function transformPostData() {
+    const newImages: MediaFile[] = [];
+
+    const postImages = postData.post_images.map(postImage => {
+      const matchingImage = tempPost.post_images.find(
+        tempImage => tempImage.id === parseFloat(postImage.id),
+      );
+
+      if (matchingImage) {
+        return {
+          id: matchingImage.id,
+          image_id: matchingImage.image_id,
+          post_id: matchingImage.post_id,
+          images: {
+            id: matchingImage.images.id,
+            is_paid: matchingImage.images.is_paid ?? false,
+            filter: matchingImage.images.filter ?? null,
+            image_url: matchingImage.images.image_url ?? '',
+            payment_data: {
+              price: matchingImage.images.payment_data?.price ?? null,
+              asset: matchingImage.images.payment_data?.asset ?? null,
+            },
+          },
+        };
+      } else {
+        newImages.push({
+          id: postImage.id,
+          uri: postImage.uri,
+          fileName: postImage.fileName,
+          fileSize: postImage.fileSize,
+          height: postImage.height,
+          width: postImage.width,
+          type: postImage.type,
+          brightness: postImage.brightness,
+          contrast: postImage.contrast,
+          saturation: postImage.saturation,
+          sharpness: postImage.sharpness,
+          blur: postImage.blur,
+          rotation: postImage.rotation,
+          shadow: postImage.shadow,
+          colorHue: postImage.colorHue,
+        });
+
+        return {
+          images: {
+            id: postImage.id,
+          },
+        };
+      }
+    });
+
+    const finalPost = {
+      caption: postData.caption,
+      allow_comments: postData.allow_comments,
+      hashtags: postData.hashtags,
+      post_images: postImages,
+    };
+
+    console.log('finalPost: ' + JSON.stringify(finalPost, null, 2));
+    console.log('newImages: ' + JSON.stringify(newImages, null, 2));
+  }
+
+  return isLoading || isError ? (
+    <LoadingModal />
+  ) : (
+    <>
+      {!isFilters ? (
+        <SafeAreaView className="flex-1" edges={['bottom']}>
+          <ScreenHeader title="Edit post" />
+          <ScrollView>
+            <DescriptionPost
+              value={postData?.caption}
+              handleChange={handleChangeDescr}
+              st={'mt-2'}
+              isFree
+            />
+            <HashtagsPost
+              st="mt-6"
+              value={postData?.hashtags || []}
+              handleAddHashtag={handleAddHashtag}
+              removeHashtagByIndex={removeHashtagByIndex}
+            />
+            <View className="flex flex-row items-center justify-between my-6 mx-4 border-t border-b border-blue-2 py-5 px-4">
+              <Text className="text-sm font-inter font-normal text-gray-5">
+                Allow comments
+              </Text>
+              <ToggleSwitch
+                value={postData?.allow_comments}
+                onToggle={toggleAllowComments}
+              />
+            </View>
+            <GalleryViewer
+              media={postData?.post_images as MediaFile[]}
+              st="mb-3"
+              handle={handlePhotoCLick}
+              activePhoto={activePhoto}
+            />
+            <PostMediaBtns
+              handlePickImages={handleSheetPresent}
+              handlePickFile={handlePickFiles}
+              isFree={false}
+              handlePressLocation={handleOpenSheet}
+              st="mb-8"
+            />
+          </ScrollView>
+          <View className="flex flex-row w-full px-4">
+            <TouchableOpacity
+              className={`flex-1 justify-center items-center h-23 `}
+              onPress={() => {
+                setIsFilters(true);
+                handleSheetDismiss();
+              }}
+              disabled={!activePhoto}>
+              <Text className="font-inter text-sm font-normal text-lm-primary">
+                EDIT PHOTO
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className={`flex-1 justify-center items-center h-12 bg-red-1 rounded`}
+              onPress={transformPostData}
+              disabled={isLoading}>
+              <Text className="font-inter text-sm font-normal text-lm-primary">
+                NEXT
+              </Text>
+            </TouchableOpacity>
+          </View>
+          <ActionSheet ref={ref} height={250} title="Choose">
+            <TouchableOpacity
+              className="flex-row items-center mt-5"
+              onPress={() => {
+                handleSheetItemPress('gallery');
+              }}>
+              <GalleryIcon width={20} height={20} />
+              <TextPrimary className="ml-3">Choose from gallery</TextPrimary>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="flex-row items-center mt-6"
+              onPress={() => handleSheetItemPress('photo')}>
+              <CameraIcon width={20} height={20} />
+              <TextPrimary className="ml-3">Take a shot</TextPrimary>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="flex-row items-center mt-6"
+              onPress={() => handleSheetItemPress('video')}>
+              <CameraIcon width={20} height={20} />
+              <TextPrimary className="ml-3">Capture Video</TextPrimary>
+            </TouchableOpacity>
+          </ActionSheet>
+          <AddPostLocation
+            sheetRef={sheetRef}
+            isStory
+            handleSaveLocation={addLocationToPost}
+          />
+        </SafeAreaView>
+      ) : (
+        <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
+          <ScreenHeader
+            title="Edit photo"
+            customHandle={() => setIsFilters(false)}
+          />
+          <PostGallery photo={activePhoto} onSave={updatePhoto} />
+        </SafeAreaView>
+      )}
+    </>
+  );
+}
+
+export default EdiePostScreen;

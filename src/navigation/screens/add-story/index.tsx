@@ -386,6 +386,7 @@ const AddStoryScreen = () => {
           stories={stories}
           setStories={setStories}
           handleClose={() => setStep(3)}
+          handleBack={() => setStep(1)}
         />
       )}
       {step === 3 && (

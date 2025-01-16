@@ -168,6 +168,16 @@ function PublicProfileScreen({
     setIsVisibleMenu(false);
   };
 
+  const formatNumber = (num: number): string => {
+    if (num >= 1000) {
+      const formatted = (num / 1000).toFixed(1);
+      return `${
+        formatted.endsWith('.0') ? formatted.slice(0, -2) : formatted
+      }K`;
+    }
+    return num.toString();
+  };
+
   return (
     <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
       <StatusBar translucent backgroundColor="transparent" />
@@ -240,7 +250,7 @@ function PublicProfileScreen({
                 className="items-center"
                 onPress={() => handleNavigatePress('Followers')}>
                 <Text className="font-inter text-base font-medium text-lm-primary">
-                  10.5K
+                  {formatNumber(user?.followers || 0)}
                 </Text>
                 <Text className="font-inter text-xs font-normal text-gray-1">
                   Followers
@@ -251,7 +261,7 @@ function PublicProfileScreen({
                 className="items-center"
                 onPress={() => handleNavigatePress('Followings')}>
                 <Text className="font-inter text-base font-medium text-lm-primary">
-                  600
+                  {formatNumber(user?.followings || 0)}
                 </Text>
                 <Text className="font-inter text-xs font-normal text-gray-1">
                   Following

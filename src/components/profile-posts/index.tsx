@@ -22,6 +22,11 @@ import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
 import NoticeModal from 'components/NoticeModal';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import TextPrimary from 'components/typography/text-primary';
+import TogglePrice from 'components/toggle-price';
+import { BlurView } from '@react-native-community/blur';
+import { PostData } from 'navigation/screens/my-profile';
+import { MyProfileStackScreenProps } from 'types/navigation';
 
 import PointsIcon from 'assets/svgs/points.svg';
 import DocumentIcon from 'assets/svgs/document.svg';
@@ -32,22 +37,19 @@ import MoneyIcon from 'assets/svgs/money.svg';
 import ShareIcon from 'assets/svgs/share-story.svg';
 import ArchiveIcon from 'assets/svgs/archive.svg';
 import DownloadIcon from 'assets/svgs/download.svg';
-import TextPrimary from 'components/typography/text-primary';
-import TogglePrice from 'components/toggle-price';
-import { BlurView } from '@react-native-community/blur';
-import { PostData } from 'navigation/screens/my-profile';
-
+import EditIcon from 'assets/svgs/edit.svg';
 import LocationIcon from 'assets/svgs/location.svg';
-import { Portal } from '@gorhom/portal';
 
 const ProfilePosts = ({
   item,
   activeMenuId,
   setActiveMenuId,
+  navigation,
 }: {
   item: PostData;
   activeMenuId: number | null;
   setActiveMenuId: (value: number | null) => void;
+  navigation: MyProfileStackScreenProps<'Profile'>;
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeFreeSlide, setActiveFreeSlide] = useState<number>(0);
@@ -83,6 +85,15 @@ const ProfilePosts = ({
   );
 
   const postBtns: PopupButtonsData[] = [
+    {
+      icon: <EditIcon color="rgba(113, 113, 113, 1)" width={24} />,
+      text: 'Edit',
+      handleClick: () => {
+        setActiveMenuId(null);
+        //@ts-ignore
+        navigation.navigate('EditPostScreen', { postId: item.id });
+      },
+    },
     {
       icon: <PinIcon />,
       text: 'Unpin post',

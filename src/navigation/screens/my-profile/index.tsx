@@ -333,6 +333,16 @@ function MyProfileScreen({
     }
   }, [route.params]);
 
+  const formatNumber = (num: number): string => {
+    if (num >= 1000) {
+      const formatted = (num / 1000).toFixed(1);
+      return `${
+        formatted.endsWith('.0') ? formatted.slice(0, -2) : formatted
+      }K`;
+    }
+    return num.toString();
+  };
+
   return (
     <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
       <StatusBar translucent backgroundColor="transparent" />
@@ -439,7 +449,7 @@ function MyProfileScreen({
               className="items-center"
               onPress={() => handleNavigatePress('MyFollowers')}>
               <Text className="font-inter text-base font-medium text-lm-primary">
-                10.5K
+                {formatNumber(user?.followers || 0)}
               </Text>
               <Text className="font-inter text-xs font-normal text-gray-1">
                 Followers
@@ -450,7 +460,7 @@ function MyProfileScreen({
               className="items-center"
               onPress={() => handleNavigatePress('MyFollowings')}>
               <Text className="font-inter text-base font-medium text-lm-primary">
-                600
+                {formatNumber(user?.followings || 0)}
               </Text>
               <Text className="font-inter text-xs font-normal text-gray-1">
                 Following
@@ -494,6 +504,8 @@ function MyProfileScreen({
                   item={item}
                   activeMenuId={activeMenuId}
                   setActiveMenuId={setActiveMenuId}
+                  //@ts-ignore
+                  navigation={navigation}
                 />
               ))}
             </View>
