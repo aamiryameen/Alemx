@@ -44,6 +44,7 @@ import { IS_ANDROID } from 'lib/constants/platform';
 import { deletePost } from 'services/posts/delete-post';
 import ImageWithFilters from 'components/photo-filters';
 import { MediaFile } from 'navigation/screens/add-post';
+import Video from 'react-native-video';
 
 const ProfilePosts = ({
   item,
@@ -105,16 +106,31 @@ const ProfilePosts = ({
 
     return (
       <View className={`${IS_ANDROID ? 'ml-[0px]' : 'ml-[27px] mr-[32px]'}`}>
-        <ImageWithFilters
-          photo={photo}
-          brightness={filters.brightness}
-          contrast={filters.contrast}
-          saturation={filters.saturation}
-          sharpness={filters.sharpness}
-          rotation={filters.rotation}
-          colorHue={filters.colorHue}
-          height={236}
-        />
+        {isVideo(item.images.image_url) ? (
+          <Video
+            source={{ uri: item.images.image_url }}
+            style={{
+              width: itemWidth,
+              height: '100%',
+            }}
+            resizeMode="cover"
+            repeat
+            controls={false}
+            className="rounded-2xl overflow-hidden"
+            volume={0}
+          />
+        ) : (
+          <ImageWithFilters
+            photo={photo}
+            brightness={filters.brightness}
+            contrast={filters.contrast}
+            saturation={filters.saturation}
+            sharpness={filters.sharpness}
+            rotation={filters.rotation}
+            colorHue={filters.colorHue}
+            height={236}
+          />
+        )}
       </View>
     );
   };
@@ -200,12 +216,12 @@ const ProfilePosts = ({
   };
 
   const isMedia = (url: string) => {
-    // const imageExtensions = /\.(jpg|jpeg|png|gif|bmp|webp)$/i;
-    // const videoExtensions = /\.(mp4|mov|avi|wmv|flv|mkv|webm|ogg)$/i;
-
-    // return imageExtensions.test(url) || videoExtensions.test(url);
     const imageExtensions = /\.(jpg|jpeg|png|gif|bmp|webp)$/i;
-    return imageExtensions.test(url);
+    const videoExtensions = /\.(mp4|mov|avi|wmv|flv|mkv|webm|ogg)$/i;
+
+    return imageExtensions.test(url) || videoExtensions.test(url);
+    // const imageExtensions = /\.(jpg|jpeg|png|gif|bmp|webp)$/i;
+    // return imageExtensions.test(url);
   };
 
   const isFile = (url: string) => {

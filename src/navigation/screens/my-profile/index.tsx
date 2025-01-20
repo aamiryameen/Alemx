@@ -84,15 +84,8 @@ function MyProfileScreen({
     isFetchingNextPage,
     refetchUserPosts,
   } = useUserPosts();
-  // const userPostData: any = [];
-  // const isLoadingUserPost = false;
-  // const fetchNextPage = () => {};
-  // const hasNextPage = false;
-  // const isFetchingNextPage = false;
-  // const refetchUserPosts = () => {};
   const scrollViewRef = useRef(null);
   const posts = userPostData?.pages.flatMap(page => page.data.posts) || [];
-  // const posts: any = [];
 
   const loadMoreUsers = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {

@@ -164,7 +164,7 @@ const ImageWithFilters: React.FC<ImageWithFiltersProps> = ({
 
   return (
     <View className="justify-center items-center overflow-hidden rounded-3xl">
-      {image ? (
+      {image && (
         <Canvas style={{ width: '100%', height: height, borderRadius: 24 }}>
           <SkiaImage
             image={image}
@@ -185,8 +185,6 @@ const ImageWithFilters: React.FC<ImageWithFiltersProps> = ({
           />
           <ColorMatrix matrix={applyColorFilters()} />
         </Canvas>
-      ) : (
-        <LoadingModal />
       )}
     </View>
   );
