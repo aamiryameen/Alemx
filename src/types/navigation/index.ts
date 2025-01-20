@@ -97,6 +97,8 @@ export type MyProfileStackParamList = {
   };
   BlackList: undefined;
   SavedPosts: undefined;
+  NotificationsSettings: undefined;
+  EditPostScreen: { postId: string };
 };
 
 export type PublicProfileStackParamList = {

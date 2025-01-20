@@ -44,11 +44,13 @@ const PreviewStory = ({
   setStories,
   handleClose,
   release = false,
+  handleBack,
 }: {
   stories: StoriesData[];
   setStories: (value: StoriesData[]) => void;
   handleClose: () => void;
   release?: boolean;
+  handleBack?: () => void;
 }) => {
   const MAX_PREVIEW_TIME = 10000;
   const [currentStoryIndex, setCurrentStoryIndex] = useState(0);
@@ -83,7 +85,6 @@ const PreviewStory = ({
           progressAnim.setValue(0);
           setVideoDuration(null);
         } else {
-          console.log('Все истории просмотрены');
           stopMusic();
           progressAnim.setValue(1);
         }
@@ -101,8 +102,6 @@ const PreviewStory = ({
     }
     return uri;
   };
-
-  console.log(JSON.stringify(activeStory, null, 2));
 
   const playMusic = async (story: any) => {
     await stopAllMusic();
@@ -488,7 +487,7 @@ const PreviewStory = ({
         <IconButton
           onPress={() => {
             stopMusic();
-            handleClose();
+            handleBack ? handleBack() : handleClose();
           }}
           className="">
           <CloseIcon />
@@ -586,7 +585,7 @@ const PreviewStory = ({
             className=" border border-lm-primary rounded-lg justify-center items-center h-[49px] mx-4  mt-2"
             onPress={() => {
               stopMusic();
-              handleClose();
+              handleBack ? handleBack() : handleClose();
             }}>
             <Text className="font-inter text-sm font-semibold text-lm-primary">
               BACK

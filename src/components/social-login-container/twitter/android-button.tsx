@@ -20,8 +20,11 @@ import { BASE_URL } from '@env';
 import { UserConfig } from 'services/user/config';
 import { showErrorToast } from 'lib/utils/toast';
 import { twitterLogin, twitterRegister } from 'services/user/twitter-auth';
+import IconButton from 'components/icon-button';
+import TwitterBtn from 'assets/svgs/twitter-btn.svg';
+// import { APP_LINKING, getStoredURL } from 'lib/linking';
 
-const TwitterSignInButton = ({ authType }: { authType: string }) => {
+const TwitterSignInButtonAndorid = ({ authType }: { authType: string }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [webViewVisible, setWebViewVisible] = useState(false);
   const [authUrl, setAuthUrl] = useState<string | null>(null);
@@ -48,7 +51,6 @@ const TwitterSignInButton = ({ authType }: { authType: string }) => {
 
   const handleWebViewNavigationStateChange = async (navState: any) => {
     const { url } = navState;
-    console.log('url: ' + url);
 
     if (url.startsWith('alemx://register')) {
       console.log('start reg');
@@ -60,9 +62,7 @@ const TwitterSignInButton = ({ authType }: { authType: string }) => {
       if (parts.length === 2) {
         const userId = parts[0];
         const tempSession = parts[1];
-        console.log('userId reg:' + userId);
-        console.log('tempSession reg:' + tempSession);
-        await twitterRegister(userId, tempSession);
+        await twitterRegister(userId, tempSession, setUser, navigation);
       } else {
         showErrorToast(`Unexpected URL format: ${url}`);
       }
@@ -76,9 +76,7 @@ const TwitterSignInButton = ({ authType }: { authType: string }) => {
       if (parts.length === 2) {
         const userId = parts[0];
         const tempSession = parts[1];
-        console.log('userId log:' + userId);
-        console.log('tempSession log:' + tempSession);
-        await twitterLogin(userId, tempSession);
+        await twitterLogin(userId, tempSession, setUser);
       } else {
         showErrorToast(`Unexpected URL format: ${url}`);
       }
@@ -88,11 +86,11 @@ const TwitterSignInButton = ({ authType }: { authType: string }) => {
   return (
     <View className="ml-3">
       {isLoading && <LoadingModal />}
-      <SocialButton
+      <IconButton
         onPress={handleRegister}
-        iconClassName="w-6 h-6"
-        source={require('assets/images/twitter.png')}
-      />
+        className="w-14 h-14 rounded-full items-center justify-center bg-dm-tertiary">
+        <TwitterBtn />
+      </IconButton>
       {webViewVisible && authUrl && (
         <Modal visible={webViewVisible} animationType="slide">
           <WebView
@@ -110,4 +108,4 @@ const TwitterSignInButton = ({ authType }: { authType: string }) => {
   );
 };
 
-export default TwitterSignInButton;
+export default TwitterSignInButtonAndorid;

@@ -5,16 +5,14 @@ import { setUserCredentials } from 'lib/utils/user';
 import { useNavigation } from '@react-navigation/native';
 import { RootStackScreenProps } from 'types/navigation';
 import { showErrorToast } from 'lib/utils/toast';
-import useUser from 'store/user';
+import { User } from 'types/base/User';
 
 export const twitterRegister = async (
   user_id: string,
   access_token: string,
+  setUser: (user: User | null) => void,
+  navigation: RootStackScreenProps<'AuthStack'>['navigation'],
 ) => {
-  const navigation =
-    useNavigation<RootStackScreenProps<'AuthStack'>['navigation']>();
-  const setUser = useUser(state => state.setUser);
-
   try {
     const response = await axios.post<any>(
       `${BASE_URL}${UserConfig.oauthRegister}`,
@@ -63,9 +61,11 @@ export const twitterRegister = async (
   }
 };
 
-export const twitterLogin = async (user_id: string, access_token: string) => {
-  const setUser = useUser(state => state.setUser);
-
+export const twitterLogin = async (
+  user_id: string,
+  access_token: string,
+  setUser: (user: User | null) => void,
+) => {
   try {
     const response = await axios.post<any>(
       `${BASE_URL}${UserConfig.oauthLogin}`,
@@ -98,5 +98,7 @@ export const twitterLogin = async (user_id: string, access_token: string) => {
     // @ts-ignore
     const errorMessage = error?.response?.data.error;
     showErrorToast(errorMessage);
+
+    console.log(JSON.stringify(errorMessage, null, 2));
   }
 };

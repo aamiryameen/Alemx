@@ -15,6 +15,8 @@ import ContactSupportScreen from 'navigation/screens/contact-support';
 import FAQScreen from 'navigation/screens/faq';
 import ContactSupportStack from '../contact-support';
 import SavedPostsScreen from 'navigation/screens/saved-posts';
+import NotificationsSettingsScreen from 'navigation/screens/notifications-settings';
+import EditPostScreen from 'navigation/screens/edit-post';
 
 const Stack = createNativeStackNavigator<MyProfileStackParamList>();
 
@@ -35,6 +37,15 @@ function MyProfileStack() {
         <Stack.Screen name="ContactSupport" component={ContactSupportStack} />
         <Stack.Screen name="BlackList" component={BlackListScreen} />
         <Stack.Screen name="SavedPosts" component={SavedPostsScreen} />
+        <Stack.Screen
+          name="NotificationsSettings"
+          component={NotificationsSettingsScreen}
+        />
+        <Stack.Screen
+          name="EditPostScreen"
+          //@ts-ignore
+          component={EditPostScreen}
+        />
       </Stack.Group>
       <Stack.Screen
         name="MyFollowings"

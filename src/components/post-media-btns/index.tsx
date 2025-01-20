@@ -13,7 +13,7 @@ const PostMediaBtns = ({
   handlePickFile,
   hiddenLoc = false,
 }: {
-  handlePickImages: (isFree: boolean) => void;
+  handlePickImages: () => void;
   handlePickFile: (isFree: boolean) => void;
   st?: string;
   isFree: boolean;
@@ -30,7 +30,7 @@ const PostMediaBtns = ({
         className={`flex flex-row items-center justify-center ${
           hiddenLoc ? 'w-[50%]' : 'w-[33%]'
         }`}
-        onPress={() => handlePickImages(isFree)}>
+        onPress={() => handlePickImages()}>
         <GalleryIcon />
         <Text className="text-sm font-inter font-normal text-gray-5 ml-1">
           Gallery

@@ -23,9 +23,6 @@ import EditStory from '../edit-story';
 import { showErrorToast } from 'lib/utils/toast';
 import PreviewStory from 'navigation/preview-story';
 
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-const MAX_RECORDING_TIME = 5000;
-
 export interface RecordStoryData {
   height: number;
   width: number;
@@ -73,6 +70,8 @@ export interface StoriesData {
 }
 
 const AddStoryScreen = () => {
+  const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+  const MAX_RECORDING_TIME = 5000;
   const cameraRef = useRef<Camera>(null);
   const devices = useCameraDevices();
   const [cameraPosition, setCameraPosition] = useState<'front' | 'back'>(
@@ -263,6 +262,17 @@ const AddStoryScreen = () => {
     requestPermissions();
   }, []);
 
+  useEffect(() => {
+    if (isRecording) {
+      const timeout = setTimeout(() => {
+        stopRecording();
+        setStep(2);
+      }, MAX_RECORDING_TIME);
+
+      return () => clearTimeout(timeout);
+    }
+  }, [isRecording]);
+
   return !device ? (
     <LoadingModal />
   ) : (
@@ -372,18 +382,19 @@ const AddStoryScreen = () => {
         </View>
       )}
       {step === 2 && (
+        <PreviewStory
+          stories={stories}
+          setStories={setStories}
+          handleClose={() => setStep(3)}
+          handleBack={() => setStep(1)}
+        />
+      )}
+      {step === 3 && (
         <EditStory
           handleBack={() => setStep(1)}
           stories={stories}
           setStories={setStories}
           setStep={setStep}
-        />
-      )}
-      {step === 3 && (
-        <PreviewStory
-          stories={stories}
-          setStories={setStories}
-          handleClose={() => setStep(2)}
         />
       )}
     </>

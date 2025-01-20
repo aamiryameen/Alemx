@@ -12,7 +12,7 @@ import {
   Image,
   Button,
 } from 'react-native';
-import { launchImageLibrary } from 'react-native-image-picker';
+import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import PostMediaBtns from 'components/post-media-btns';
 import TogglePrice from 'components/toggle-price';
@@ -29,6 +29,13 @@ import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import Toast from 'react-native-toast-message';
 import { fetchLocationData, LocationDataResponce } from 'services/location';
 import { useNavigation } from '@react-navigation/native';
+import { requestCameraPermission } from 'lib/utils/camera';
+import { IS_ANDROID } from 'lib/constants/platform';
+import ActionSheet from 'components/bottom-sheets/action-sheet';
+import TextPrimary from 'components/typography/text-primary';
+
+import CameraIcon from 'assets/svgs/camera.svg';
+import GalleryIcon from 'assets/svgs/gallery.svg';
 
 export interface MediaFile {
   id: string;
@@ -93,6 +100,7 @@ function AddPostScreen() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const uploadedImageIdsRef = useRef<number[]>([]);
   const navigation = useNavigation();
+  const ref = useRef<BottomSheetModal>(null);
 
   const handleChangeDescr = (newValue: string, isFree: boolean) => {
     if (isFree) {
@@ -329,6 +337,10 @@ function AddPostScreen() {
 
           formData.append('image', fileWithName);
 
+          // formData.append('filters', JSON.stringify({ data: 'filter' }));
+
+          console.log(JSON.stringify(fileWithName, null, 2));
+
           const response = await axios.post(
             `${BASE_URL}${UserConfig.uploadImage}`,
             formData,
@@ -411,11 +423,101 @@ function AddPostScreen() {
         showErrorToast(
           `Error when uploading images or create post: ${error.message}`,
         );
+        console.log('error: ' + JSON.stringify(error, null, 2));
       } finally {
         setIsLoading(false);
       }
     }
   };
+
+  const handleChooseCamera = useCallback(
+    async (type: 'photo' | 'video', isFree: boolean) => {
+      if (IS_ANDROID) {
+        await requestCameraPermission();
+      }
+
+      try {
+        const launchFunc = launchCamera;
+
+        const options = {
+          mediaType: type === 'photo' ? 'photo' : 'video',
+          presentationStyle: 'fullScreen',
+        };
+
+        const result = await launchFunc(options as any);
+        const generateUniqueId = () =>
+          Date.now().toString() + Math.random().toString(36).substring(2, 10);
+
+        const selectedFiles = result?.assets
+          ? result.assets.map(asset => ({
+              id: generateUniqueId(),
+              uri: asset.uri,
+              fileName: asset.fileName,
+              fileSize: asset.fileSize,
+              type: asset.type,
+              width: asset.width,
+              height: asset.height,
+              brightness: 1,
+              contrast: 1,
+              saturation: 1,
+              sharpness: 0,
+              rotation: 0,
+              colorHue: 0,
+            }))
+          : [];
+
+        if (selectedFiles.length > 0) {
+          if (isFree) {
+            setFreeContent((prevContent: any) => ({
+              ...prevContent,
+              media: [...prevContent.media, ...selectedFiles],
+            }));
+          } else {
+            setPaidContent((prevContent: any) => ({
+              ...prevContent,
+              media: [...prevContent.media, ...selectedFiles],
+            }));
+          }
+        } else {
+          if (!result.didCancel) {
+            Toast.show({
+              type: 'error',
+              text1:
+                type === 'photo'
+                  ? 'This photo cannot be selected'
+                  : 'This video cannot be selected',
+            });
+          }
+        }
+
+        if (result.errorCode) {
+          Toast.show({
+            type: 'error',
+            text1: 'Camera cannot be used on this device',
+          });
+        }
+      } catch (err) {
+        console.warn(err);
+      }
+    },
+    [],
+  );
+
+  const handleSheetPresent = useCallback(() => {
+    ref.current?.present();
+  }, []);
+
+  const handleSheetDismiss = useCallback(() => {
+    ref.current?.dismiss();
+  }, []);
+
+  function handleSheetItemPress(type: 'photo' | 'gallery' | 'video') {
+    handleSheetDismiss();
+
+    type === 'gallery' && handlePickImages(activePlan === 'free');
+    type === 'photo' && handleChooseCamera('photo', activePlan === 'free');
+    type === 'video' && handleChooseCamera('video', activePlan === 'free');
+  }
 
   return (
     //@ts-ignore
@@ -492,11 +594,12 @@ function AddPostScreen() {
               activePhoto={activePhoto}
             />
             <PostMediaBtns
-              handlePickImages={handlePickImages}
+              // handlePickImages={handlePickImages}
+              handlePickImages={handleSheetPresent}
               handlePickFile={handlePickFiles}
               isFree
               handlePressLocation={handleOpenSheet}
-              hiddenLoc
+              hiddenLoc={activePlan === 'paid'}
             />
             {activePlan === 'paid' && (
               <View>
@@ -522,7 +625,8 @@ function AddPostScreen() {
                   activePhoto={activePhoto}
                 />
                 <PostMediaBtns
-                  handlePickImages={handlePickImages}
+                  // handlePickImages={handlePickImages}
+                  handlePickImages={handleSheetPresent}
                   handlePickFile={handlePickFiles}
                   isFree={false}
                   handlePressLocation={handleOpenSheet}
@@ -537,9 +641,9 @@ function AddPostScreen() {
                     handlePlusOrMinus={handlePlusOrMinus}
                   />
                 </View>
-                <View className="flex flex-row items-center justify-between mb-8 mx-4 border-t border-b border-blue-2 py-5 px-4">
+                <View className="flex flex-row items-center justify-between mb-8 mx-4 border-b border-blue-2 py-5 px-4">
                   <Text className="text-sm font-inter font-normal text-gray-5">
-                    Set price
+                    Allow comments
                   </Text>
                   <ToggleSwitch
                     value={freeContent.allowComments}
@@ -552,19 +656,20 @@ function AddPostScreen() {
           <View className="flex flex-row w-full px-4">
             <TouchableOpacity
               className={`flex-1 justify-center items-center h-23 `}
-              onPress={() => setIsFilters(true)}
+              onPress={() => {
+                setIsFilters(true);
+                handleSheetDismiss();
+              }}
               disabled={!activePhoto}>
               <Text className="font-inter text-sm font-normal text-lm-primary">
                 EDIT PHOTO
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className={`flex-1 justify-center items-center h-12 bg-red-1 rounded`}>
-              <Text
-                className="font-inter text-sm font-normal text-lm-primary"
-                onPress={uploadFirstImageFromFreeContent}
-                // onPress={test}
-                disabled={isLoading}>
+              className={`flex-1 justify-center items-center h-12 bg-red-1 rounded`}
+              onPress={uploadFirstImageFromFreeContent}
+              disabled={isLoading}>
+              <Text className="font-inter text-sm font-normal text-lm-primary">
                 NEXT
               </Text>
             </TouchableOpacity>
@@ -574,6 +679,28 @@ function AddPostScreen() {
             isStory
             handleSaveLocation={addLocationToPost}
           />
+          <ActionSheet ref={ref} height={250} title="Choose">
+            <TouchableOpacity
+              className="flex-row items-center mt-5"
+              onPress={() => {
+                handleSheetItemPress('gallery');
+              }}>
+              <GalleryIcon width={20} height={20} />
+              <TextPrimary className="ml-3">Choose from gallery</TextPrimary>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="flex-row items-center mt-6"
+              onPress={() => handleSheetItemPress('photo')}>
+              <CameraIcon width={20} height={20} />
+              <TextPrimary className="ml-3">Take a shot</TextPrimary>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="flex-row items-center mt-6"
+              onPress={() => handleSheetItemPress('video')}>
+              <CameraIcon width={20} height={20} />
+              <TextPrimary className="ml-3">Capture Video</TextPrimary>
+            </TouchableOpacity>
+          </ActionSheet>
         </SafeAreaView>
       ) : (
         <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>

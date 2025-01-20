@@ -88,6 +88,7 @@ function PublicProfileScreen({
   ];
   const { data: dataQr } = useQRLink();
   const referralLink = dataQr?.data?.link;
+  const isPrivateProfile = true;
 
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
@@ -167,6 +168,16 @@ function PublicProfileScreen({
     setIsVisibleMenu(false);
   };
 
+  const formatNumber = (num: number): string => {
+    if (num >= 1000) {
+      const formatted = (num / 1000).toFixed(1);
+      return `${
+        formatted.endsWith('.0') ? formatted.slice(0, -2) : formatted
+      }K`;
+    }
+    return num.toString();
+  };
+
   return (
     <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
       <StatusBar translucent backgroundColor="transparent" />
@@ -239,7 +250,7 @@ function PublicProfileScreen({
                 className="items-center"
                 onPress={() => handleNavigatePress('Followers')}>
                 <Text className="font-inter text-base font-medium text-lm-primary">
-                  10.5K
+                  {formatNumber(user?.followers || 0)}
                 </Text>
                 <Text className="font-inter text-xs font-normal text-gray-1">
                   Followers
@@ -250,7 +261,7 @@ function PublicProfileScreen({
                 className="items-center"
                 onPress={() => handleNavigatePress('Followings')}>
                 <Text className="font-inter text-base font-medium text-lm-primary">
-                  600
+                  {formatNumber(user?.followings || 0)}
                 </Text>
                 <Text className="font-inter text-xs font-normal text-gray-1">
                   Following
@@ -301,32 +312,38 @@ function PublicProfileScreen({
                 </Portal>
               </View>
             )}
-            <View className="flex-row items-center justify-between mt-6 mb-5 px-5">
-              {PROFILE_TAB_BUTTONS.map(tab => (
-                <TouchableOpacity
-                  key={tab.id}
-                  className={`flex-1 justify-center items-center border-b h-8 ${
-                    tab.id === selectedTabId
-                      ? 'border-red-1'
-                      : 'border-transparent'
-                  }`}
-                  onPress={() => setSelectedTabId(tab.id)}>
-                  <Text
-                    className={`text-xs font-normal ${
-                      tab.id === selectedTabId ? 'opacity-100' : 'opacity-30'
-                    } text-white`}>
-                    {tab.text}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-            <ProfilePictures
-              imageUrl={
-                selectedTabId == PROFILE_TAB_BUTTONS[1]?.id
-                  ? publicUser?.profile_photo
-                  : undefined
-              }
-            />
+            {!isPrivateProfile && (
+              <>
+                <View className="flex-row items-center justify-between mt-6 mb-5 px-5">
+                  {PROFILE_TAB_BUTTONS.map(tab => (
+                    <TouchableOpacity
+                      key={tab.id}
+                      className={`flex-1 justify-center items-center border-b h-8 ${
+                        tab.id === selectedTabId
+                          ? 'border-red-1'
+                          : 'border-transparent'
+                      }`}
+                      onPress={() => setSelectedTabId(tab.id)}>
+                      <Text
+                        className={`text-xs font-normal ${
+                          tab.id === selectedTabId
+                            ? 'opacity-100'
+                            : 'opacity-30'
+                        } text-white`}>
+                        {tab.text}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                <ProfilePictures
+                  imageUrl={
+                    selectedTabId == PROFILE_TAB_BUTTONS[1]?.id
+                      ? publicUser?.profile_photo
+                      : undefined
+                  }
+                />
+              </>
+            )}
           </View>
         </ScrollView>
       )}

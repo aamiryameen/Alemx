@@ -1,11 +1,12 @@
 import React from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import AppleSignInButton from './apple';
 import GoogleSignInButton from './google';
 import FacebookSignInButton from './facebook';
 import { IS_IOS } from 'lib/constants/platform';
-import TwitterSignInButton from './twitter';
+import TwitterSignInButtonIOS from './twitter/ios-button';
+import TwitterSignInButtonAndorid from './twitter/android-button';
 
 interface Props {
   authType: 'login' | 'register';
@@ -17,8 +18,11 @@ function SocialLoginContainer({ authType }: Props) {
       {IS_IOS && <AppleSignInButton authType={authType} />}
       <GoogleSignInButton authType={authType} />
       <FacebookSignInButton authType={authType} />
-      <TwitterSignInButton authType={authType} />
-      {/* <TwitterSignInButton /> */}
+      {Platform.OS === 'ios' ? (
+        <TwitterSignInButtonIOS authType={authType} />
+      ) : (
+        <TwitterSignInButtonAndorid authType={authType} />
+      )}
     </View>
   );
 }

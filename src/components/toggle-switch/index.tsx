@@ -1,12 +1,14 @@
-import React, {useEffect, useRef} from 'react';
-import {TouchableOpacity, Animated} from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { TouchableOpacity, Animated } from 'react-native';
 
 const ToggleSwitch = ({
   value,
   onToggle,
+  isLight,
 }: {
   value: boolean;
   onToggle: () => void;
+  isLight?: boolean;
 }) => {
   const animatedValue = useRef(new Animated.Value(value ? 1 : 0)).current;
 
@@ -26,7 +28,7 @@ const ToggleSwitch = ({
     <TouchableOpacity
       onPress={toggleSwitch}
       className={`w-8 h-5 rounded-full p-0.5 ${
-        value ? 'bg-green-1' : 'bg-blue-3'
+        value ? 'bg-green-1' : isLight ? 'bg-blue-2' : 'bg-blue-3'
       }`}>
       <Animated.View
         style={{

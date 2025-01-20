@@ -1,6 +1,6 @@
 import axios from 'axios';
-import {BASE_URL} from '@env';
-import {getAccessToken} from 'lib/utils/user';
+import { BASE_URL } from '@env';
+import { getAccessToken } from 'lib/utils/user';
 
 const client = axios.create({
   baseURL: BASE_URL,

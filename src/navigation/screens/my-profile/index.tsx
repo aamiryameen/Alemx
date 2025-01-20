@@ -7,6 +7,8 @@ import {
   Text,
   Dimensions,
   Image,
+  findNodeHandle,
+  UIManager,
 } from 'react-native';
 import {
   SafeAreaView,
@@ -45,6 +47,46 @@ import SavedIcon from 'assets/svgs/saved.svg';
 import EmailIcon from 'assets/svgs/email-sec.svg';
 import PointsIcon from 'assets/svgs/points.svg';
 
+export interface PostData {
+  id: number;
+  caption: string;
+  paid_caption: string | null;
+  allow_comments: boolean;
+  created: string;
+  status: string;
+  post_id: string;
+  user_id: number;
+  view_count: number;
+  profile_data: {
+    username: string;
+    nickname: string;
+    profile_photo: string | null;
+  };
+  post_images: {
+    id: number;
+    image_id: number;
+    post_id: number;
+    images: {
+      id: number;
+      is_paid: boolean;
+      filter: string | null;
+      image_url: string;
+      payment_data: {
+        price: number | null;
+        asset: string | null;
+      };
+    };
+  }[];
+}
+
+interface TempPostData {
+  success: boolean;
+  data: {
+    posts: PostData[];
+    total_posts: number;
+  };
+}
+
 function MyProfileScreen({
   navigation,
   route,
@@ -80,10 +122,139 @@ function MyProfileScreen({
     useState<boolean>(false);
   const sheetProfileRef = useRef<BottomSheetModal>(null);
   const sheetReferralRef = useRef<BottomSheetModal>(null);
+  const [activeMenuId, setActiveMenuId] = useState<number | null>(null);
 
   const { data } = useWalletBalance({
     asset_symbol: ALEMX_POINT_SYMBOL,
   });
+
+  const tempPostData: TempPostData = {
+    success: true,
+    data: {
+      posts: [
+        {
+          id: 4,
+          caption:
+            'test2test2te st2test2test2test 2test2test2test2te st2test2test2te st2test2test2test2t est2test2 test2test2te st2test2t est2test2test2t est2test2t est2test2',
+          paid_caption: 'test3',
+          allow_comments: true,
+          created: '2025-01-13T11:52:04.683045',
+          status: 'PUBLISHED',
+          post_id: 'a6c166a2f2a6496ab9c596ffddc9eea4',
+          user_id: 2,
+          view_count: 0,
+          profile_data: {
+            username: 'abc',
+            nickname: 'abc',
+            profile_photo: null,
+          },
+          post_images: [
+            {
+              id: 2,
+              image_id: 1,
+              post_id: 4,
+              images: {
+                id: 1,
+                is_paid: false,
+                filter: null,
+                image_url:
+                  'https://dpgpxxmt6druy.cloudfront.net/photos/326319c54cd746f0bac3ff52532ff8d5/posts/unpaid/4e7eb990.png',
+                payment_data: {
+                  price: null,
+                  asset: null,
+                },
+              },
+            },
+            {
+              id: 1,
+              image_id: 1,
+              post_id: 4,
+              images: {
+                id: 1,
+                is_paid: false,
+                filter: null,
+                image_url:
+                  'https://dpgpxxmt6druy.cloudfront.net/photos/326319c54cd746f0bac3ff52532ff8d5/posts/unpaid/4e7eb990.png',
+                payment_data: {
+                  price: null,
+                  asset: null,
+                },
+              },
+            },
+
+            {
+              id: 2,
+              image_id: 1,
+              post_id: 4,
+              images: {
+                id: 1,
+                is_paid: false,
+                filter: null,
+                image_url:
+                  'https://dpgpxxmt6druy.cloudfront.net/photos/326319c54cd746f0bac3ff52532ff8d5/posts/unpaid/4e7eb990.pdf',
+                payment_data: {
+                  price: null,
+                  asset: null,
+                },
+              },
+            },
+          ],
+        },
+        {
+          id: 5,
+          caption: 'dfvgbhnj',
+          paid_caption: null,
+          allow_comments: false,
+          created: '2025-01-13T12:44:49.127800',
+          status: 'PUBLISHED',
+          post_id: '6fec6c75620d49aeb472a306499eb5c7',
+          user_id: 2,
+          view_count: 0,
+          profile_data: {
+            username: 'abc',
+            nickname: 'abc',
+            profile_photo:
+              'https://cdn.britannica.com/95/94195-050-FCBF777E/Golden-Gate-Bridge-San-Francisco.jpg',
+          },
+          post_images: [
+            {
+              id: 3,
+              image_id: 2,
+              post_id: 4,
+              images: {
+                id: 2,
+                is_paid: true,
+                filter: null,
+                image_url:
+                  'https://dpgpxxmt6druy.cloudfront.net/photos/326319c54cd746f0bac3ff52532ff8d5/posts/unpaid/e011e822.png',
+                payment_data: {
+                  price: 100.0,
+                  asset: 'ALEM',
+                },
+              },
+            },
+            {
+              id: 3,
+              image_id: 2,
+              post_id: 4,
+              images: {
+                id: 2,
+                is_paid: true,
+                filter: null,
+                image_url:
+                  'https://dpgpxxmt6druy.cloudfront.net/photos/326319c54cd746f0bac3ff52532ff8d5/posts/unpaid/e011e822.png',
+                payment_data: {
+                  price: 100.0,
+                  asset: 'ALEM',
+                },
+              },
+            },
+          ],
+        },
+      ],
+      total_posts: 2,
+    },
+  };
 
   const [successModalVisible, toggleSuccessModalVisible] = useToggle(false);
 
@@ -161,6 +332,16 @@ function MyProfileScreen({
       toggleSuccessModalVisible();
     }
   }, [route.params]);
+
+  const formatNumber = (num: number): string => {
+    if (num >= 1000) {
+      const formatted = (num / 1000).toFixed(1);
+      return `${
+        formatted.endsWith('.0') ? formatted.slice(0, -2) : formatted
+      }K`;
+    }
+    return num.toString();
+  };
 
   return (
     <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
@@ -268,7 +449,7 @@ function MyProfileScreen({
               className="items-center"
               onPress={() => handleNavigatePress('MyFollowers')}>
               <Text className="font-inter text-base font-medium text-lm-primary">
-                10.5K
+                {formatNumber(user?.followers || 0)}
               </Text>
               <Text className="font-inter text-xs font-normal text-gray-1">
                 Followers
@@ -279,7 +460,7 @@ function MyProfileScreen({
               className="items-center"
               onPress={() => handleNavigatePress('MyFollowings')}>
               <Text className="font-inter text-base font-medium text-lm-primary">
-                600
+                {formatNumber(user?.followings || 0)}
               </Text>
               <Text className="font-inter text-xs font-normal text-gray-1">
                 Following
@@ -317,8 +498,16 @@ function MyProfileScreen({
             ))}
           </View>
           {selectedTabId == PROFILE_TAB_BTNS[0]?.id && (
-            <View className="px-4">
-              <ProfilePosts user={user} />
+            <View className="px-4" style={{ rowGap: 16 }}>
+              {tempPostData.data.posts.map((item, index) => (
+                <ProfilePosts
+                  item={item}
+                  activeMenuId={activeMenuId}
+                  setActiveMenuId={setActiveMenuId}
+                  //@ts-ignore
+                  navigation={navigation}
+                />
+              ))}
             </View>
           )}
           {selectedTabId == PROFILE_TAB_BTNS[2]?.id && (
