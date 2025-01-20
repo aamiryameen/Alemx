@@ -18,7 +18,7 @@ function SocialLoginContainer({ authType }: Props) {
       {IS_IOS && <AppleSignInButton authType={authType} />}
       <GoogleSignInButton authType={authType} />
       <FacebookSignInButton authType={authType} />
-      {Platform.OS === 'ios' ? (
+      {IS_IOS ? (
         <TwitterSignInButtonIOS authType={authType} />
       ) : (
         <TwitterSignInButtonAndorid authType={authType} />

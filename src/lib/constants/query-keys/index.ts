@@ -16,4 +16,5 @@ export const QUERY_KEYS = {
   todayQuestions: 'today-questions',
   wlAvailability: 'w-learn-availability',
   referredUsers: 'referred-users',
+  userPosts: 'user-posts',
 } as const;

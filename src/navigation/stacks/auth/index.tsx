@@ -14,6 +14,7 @@ import CheckResetPasswordScreen from 'navigation/screens/check-reset-password';
 import TermsAndConditionsScreen from 'navigation/screens/terms-and-conditions';
 import type { AuthStackParamList } from 'types/navigation';
 import MyProfileScreen from 'navigation/screens/my-profile';
+import EditProfileScreen from 'navigation/screens/edit-profile';
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
@@ -24,13 +25,7 @@ function AuthStack() {
       screenOptions={{
         headerShown: false,
       }}>
-      <Stack.Screen
-        name="Welcome"
-        component={WelcomeScreen}
-        // component={MyProfileScreen}
-        // component={AddStoryScreen}
-        // component={AddPostScreen}
-      />
+      <Stack.Screen name="Welcome" component={WelcomeScreen} />
       <Stack.Screen name="Login" component={LoginScreen} />
       <Stack.Screen name="SignUp" component={SignUpScreen} />
       <Stack.Screen name="OTP" component={OTPRegisterScreen} />

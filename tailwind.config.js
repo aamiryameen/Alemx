@@ -50,6 +50,7 @@ module.exports = {
         'gray-10': '#ffffff33',
         'gray-11': '#ffffffb3',
         'gray-12': '#ffffff4d',
+        'gray-13': '#d2d2d2cc',
         'lm-primary': '#FFFFFF',
         'lm-secondary': 'F5F5F5',
         'dm-primary': '#20233A',

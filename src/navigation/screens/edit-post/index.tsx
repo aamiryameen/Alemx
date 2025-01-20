@@ -22,10 +22,15 @@ import * as DocumentPicker from 'react-native-document-picker';
 import CameraIcon from 'assets/svgs/camera.svg';
 import GalleryIcon from 'assets/svgs/gallery.svg';
 import { fetchLocationData, LocationDataResponce } from 'services/location';
-import { showSuccessToast } from 'lib/utils/toast';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import AddPostLocation from 'components/add-post-location';
 import PostGallery from 'components/post-gallery';
 import { MediaFile, PostFileData } from '../add-post';
+import { getOnePost } from 'services/posts/get-one-post';
+import axios from 'axios';
+import { BASE_URL } from '@env';
+import { UserConfig } from 'services/user/config';
+import { getAccessToken } from 'lib/utils/user';
 
 interface PostData {
   caption: string;
@@ -59,102 +64,17 @@ interface PostCustomData {
 function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
   const route = useRoute();
   //@ts-ignore
-  const { postId } = route.params;
-  const isLoading = false;
-  const isError = false;
+  const { postId, refetchUserPosts } = route.params;
+  const [isLoading, setIsLoading] = useState(true);
   const [activePhoto, setActivePhoto] = useState<MediaFile | null>(null);
   const ref = useRef<BottomSheetModal>(null);
   const sheetRef = useRef<BottomSheetModal>(null);
   const [location, setLocation] = useState<LocationDataResponce | null>(null);
   const [isFilters, setIsFilters] = useState<boolean>(false);
-
-  const tempPost: PostData = {
-    caption: 'qawsedrftgyuhij',
-    allow_comments: false,
-    hashtags: ['test1', 'test2', 'test3'],
-    post_images: [
-      {
-        id: 98,
-        image_id: 1,
-        post_id: 5,
-        images: {
-          id: 1,
-          is_paid: false,
-          filter: null,
-          image_url:
-            'https://dpgpxxmt6druy.cloudfront.net/photos/326319c54cd746f0bac3ff52532ff8d5/posts/unpaid/4e7eb990.png',
-          payment_data: {
-            price: null,
-            asset: null,
-          },
-        },
-      },
-      {
-        id: 99,
-        image_id: 2,
-        post_id: 5,
-        images: {
-          id: 2,
-          is_paid: false,
-          filter: null,
-          image_url:
-            'https://dpgpxxmt6druy.cloudfront.net/photos/326319c54cd746f0bac3ff52532ff8d5/posts/unpaid/e011e822.png',
-          payment_data: {
-            price: null,
-            asset: null,
-          },
-        },
-      },
-      {
-        id: 100,
-        image_id: 3,
-        post_id: 5,
-        images: {
-          id: 3,
-          is_paid: false,
-          filter: null,
-          image_url:
-            'https://dpgpxxmt6druy.cloudfront.net/photos/326319c54cd746f0bac3ff52532ff8d5/posts/unpaid/f30f5224.mp4',
-          payment_data: {
-            price: null,
-            asset: null,
-          },
-        },
-      },
-      {
-        id: 101,
-        image_id: 9,
-        post_id: 5,
-        images: {
-          id: 9,
-          is_paid: false,
-          filter: null,
-          image_url:
-            'https://dpgpxxmt6druy.cloudfront.net/photos/326319c54cd746f0bac3ff52532ff8d5/posts/unpaid/82b49ca5.png',
-          payment_data: {
-            price: null,
-            asset: null,
-          },
-        },
-      },
-      {
-        id: 102,
-        image_id: 10,
-        post_id: 5,
-        images: {
-          id: 10,
-          is_paid: false,
-          filter: null,
-          image_url:
-            'https://dpgpxxmt6druy.cloudfront.net/photos/326319c54cd746f0bac3ff52532ff8d5/posts/unpaid/7e4cabee.png',
-          payment_data: {
-            price: null,
-            asset: null,
-          },
-        },
-      },
-    ],
-  };
+  const uploadedImageIdsRef = useRef<number[]>([]);
+  const [post, setPost] = useState<PostData>();
+  const postIDS: number[] =
+    post?.post_images.map(postImage => postImage.id) || [];
 
   const [postData, setPostData] = useState<PostCustomData>({
     caption: '',
@@ -165,33 +85,51 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
   });
 
   useEffect(() => {
-    if (tempPost) {
-      const transformedPost: PostCustomData = {
-        caption: tempPost.caption,
-        allow_comments: tempPost.allow_comments,
-        hashtags: tempPost.hashtags,
-        file: [],
-        //@ts-ignore
-        post_images: tempPost.post_images.map(image => ({
-          id: image.id,
-          uri: image.images.image_url,
-          fileName: '',
-          fileSize: 0,
-          type: '',
-          width: 0,
-          height: 0,
-          brightness: 1,
-          contrast: 1,
-          saturation: 1,
-          sharpness: 0,
-          rotation: 0,
-          colorHue: 0,
-        })),
-      };
+    const fetchPost = async () => {
+      try {
+        const response = await getOnePost(postId);
 
-      setPostData(transformedPost);
-    }
-  }, []);
+        if (response?.data?.post) {
+          const post = response.data.post;
+
+          const transformedPost: PostCustomData = {
+            caption: post.caption || '',
+            allow_comments: post.allow_comments || true,
+            hashtags: [],
+            file: [],
+            post_images:
+              post.post_images?.map(image => ({
+                id: image.id.toString(),
+                uri: image.images?.image_url || '',
+                fileName: '',
+                fileSize: 0,
+                type: '',
+                width: 0,
+                height: 0,
+                brightness: 1,
+                contrast: 1,
+                saturation: 1,
+                sharpness: 0,
+                rotation: 0,
+                colorHue: 0,
+              })) || [],
+          };
+
+          setPostData(transformedPost);
+          //@ts-ignore
+          setPost(post);
+        } else {
+          console.error('Incorrect response structure:', response);
+        }
+      } catch (error) {
+        console.error('Error loading the post:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchPost();
+  }, [postId]);
 
   const handleChangeDescr = (value: string) => {
     if (postData) {
@@ -281,14 +219,12 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
     }
 
     try {
-      const launchFunc = launchCamera;
-
       const options = {
         mediaType: type === 'photo' ? 'photo' : 'video',
         presentationStyle: 'fullScreen',
       };
 
-      const result = await launchFunc(options as any);
+      const result = await launchCamera(options as any);
       const generateUniqueId = () =>
         Date.now().toString() + Math.random().toString(36).substring(2, 10);
 
@@ -317,13 +253,11 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
         }));
       } else {
         if (!result.didCancel) {
-          Toast.show({
-            type: 'error',
-            text1:
-              type === 'photo'
-                ? 'This photo cannot be selected'
-                : 'This video cannot be selected',
-          });
+          showErrorToast(
+            type === 'photo'
+              ? 'This photo cannot be selected'
+              : 'This video cannot be selected',
+          );
         }
       }
 
@@ -417,11 +351,19 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
     setIsFilters(false);
   };
 
-  function transformPostData() {
+  const handleRemoveImage = (id: string) => {
+    setPostData(prevData => ({
+      ...prevData,
+      post_images: prevData.post_images.filter(image => image.id !== id),
+    }));
+  };
+
+  async function transformPostData() {
     const newImages: MediaFile[] = [];
 
     const postImages = postData.post_images.map(postImage => {
-      const matchingImage = tempPost.post_images.find(
+      //@ts-ignore
+      const matchingImage = post.post_images.find(
         tempImage => tempImage.id === parseFloat(postImage.id),
       );
 
@@ -471,15 +413,112 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
     const finalPost = {
       caption: postData.caption,
       allow_comments: postData.allow_comments,
-      hashtags: postData.hashtags,
       post_images: postImages,
     };
 
-    console.log('finalPost: ' + JSON.stringify(finalPost, null, 2));
-    console.log('newImages: ' + JSON.stringify(newImages, null, 2));
+    try {
+      setIsLoading(true);
+      const token = getAccessToken();
+
+      const uploadImage = async (
+        image: any,
+        isPaid: boolean,
+        additionalData: any = {},
+      ) => {
+        const wallpaperFile = {
+          uri: image.uri,
+          fileName: image.fileName,
+          fileSize: image.fileSize,
+          type: image.type,
+          height: image.height,
+          width: image.width,
+        };
+
+        const filters = {
+          brightness: image.brightness ?? 1,
+          contrast: image.contrast ?? 1,
+          saturation: image.saturation ?? 1,
+          sharpness: image.sharpness ?? 0,
+          rotation: image.rotation ?? 0,
+          colorHue: image.colorHue ?? 0,
+        };
+
+        const formData = new FormData();
+        formData.append(
+          'data',
+          JSON.stringify({ is_paid: isPaid, ...additionalData }),
+        );
+
+        const fileWithName = {
+          ...wallpaperFile,
+          name: wallpaperFile.fileName,
+        };
+
+        formData.append('image', fileWithName);
+
+        formData.append('filters', JSON.stringify(filters));
+
+        const response = await axios.post(
+          `${BASE_URL}${UserConfig.uploadImage}`,
+          formData,
+          {
+            headers: {
+              'Content-Type': 'multipart/form-data',
+              'x-token': token,
+            },
+          },
+        );
+
+        if (response.data.success) {
+          uploadedImageIdsRef.current.push(response.data.data.id);
+        }
+      };
+
+      if (newImages.length > 0) {
+        for (const image of newImages) {
+          await uploadImage(image, false);
+        }
+      }
+
+      finalPost.post_images = finalPost.post_images.map(postImage => {
+        if (
+          postImage.images &&
+          newImages.find(image => image.id === postImage.images.id)
+        ) {
+          const newImageId = uploadedImageIdsRef.current.shift();
+          postImage.images.id = newImageId as number;
+        }
+        return postImage;
+      });
+
+      const response = await axios.patch(
+        `https://api-dev.alemx.com/posts/${postId}`,
+        JSON.stringify(finalPost),
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'x-token': token,
+          },
+        },
+      );
+
+      if (response.data.success) {
+        navigation.goBack();
+      }
+
+      refetchUserPosts();
+      showSuccessToast('The post is successfully edited');
+    } catch (error: any) {
+      showErrorToast(
+        `Error when uploading images or creating post: ${error.message}`,
+      );
+      console.log('error: ' + JSON.stringify(error, null, 2));
+    } finally {
+      setIsLoading(false);
+    }
   }
 
-  return isLoading || isError ? (
+  return isLoading ? (
     <LoadingModal />
   ) : (
     <>
@@ -513,6 +552,8 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
               st="mb-3"
               handle={handlePhotoCLick}
               activePhoto={activePhoto}
+              notTouchIds={postIDS}
+              handleDelete={handleRemoveImage}
             />
             <PostMediaBtns
               handlePickImages={handleSheetPresent}
@@ -537,7 +578,8 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
             <TouchableOpacity
               className={`flex-1 justify-center items-center h-12 bg-red-1 rounded`}
               onPress={transformPostData}
-              disabled={isLoading}>
+              // disabled={isLoading}>
+            >
               <Text className="font-inter text-sm font-normal text-lm-primary">
                 NEXT
               </Text>
