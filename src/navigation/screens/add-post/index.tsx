@@ -324,6 +324,15 @@ function AddPostScreen() {
             width: image.width,
           };
 
+          const filters = {
+            brightness: image.brightness ?? 1,
+            contrast: image.contrast ?? 1,
+            saturation: image.saturation ?? 1,
+            sharpness: image.sharpness ?? 0,
+            rotation: image.rotation ?? 0,
+            colorHue: image.colorHue ?? 0,
+          };
+
           const formData = new FormData();
           formData.append(
             'data',
@@ -337,9 +346,7 @@ function AddPostScreen() {
 
           formData.append('image', fileWithName);
 
-          // formData.append('filters', JSON.stringify({ data: 'filter' }));
-
-          console.log(JSON.stringify(fileWithName, null, 2));
+          formData.append('filters', JSON.stringify(filters));
 
           const response = await axios.post(
             `${BASE_URL}${UserConfig.uploadImage}`,
@@ -372,7 +379,7 @@ function AddPostScreen() {
           }
         }
 
-        if (uploadedImageIdsRef.current.length > 0) {
+        if (uploadedImageIdsRef.current.length > 0 && freeContent.descr) {
           const postData: any = {
             is_paid: paidContent.price > 0,
             images: uploadedImageIdsRef.current,
@@ -402,6 +409,10 @@ function AddPostScreen() {
             postData.asset = 'ALEM';
           }
 
+          if (paidContent.descr) {
+            postData.paid_caption = paidContent.descr;
+          }
+
           const response = await axios.post(
             `https://api-dev.alemx.com/posts`,
             JSON.stringify(postData),
@@ -416,13 +427,13 @@ function AddPostScreen() {
           if (response.data.success) {
             navigation.goBack();
           }
+        } else {
+          showErrorToast(`The post should include a picture and a caption`);
+          return;
         }
 
         showSuccessToast('The post is successfully creating');
       } catch (error: any) {
-        showErrorToast(
-          `Error when uploading images or create post: ${error.message}`,
-        );
         console.log('error: ' + JSON.stringify(error, null, 2));
       } finally {
         setIsLoading(false);
@@ -437,14 +448,12 @@ function AddPostScreen() {
       }
 
       try {
-        const launchFunc = launchCamera;
-
         const options = {
           mediaType: type === 'photo' ? 'photo' : 'video',
           presentationStyle: 'fullScreen',
         };
 
-        const result = await launchFunc(options as any);
+        const result = await launchCamera(options as any);
         const generateUniqueId = () =>
           Date.now().toString() + Math.random().toString(36).substring(2, 10);
 
@@ -480,13 +489,11 @@ function AddPostScreen() {
           }
         } else {
           if (!result.didCancel) {
-            Toast.show({
-              type: 'error',
-              text1:
-                type === 'photo'
-                  ? 'This photo cannot be selected'
-                  : 'This video cannot be selected',
-            });
+            showErrorToast(
+              type === 'photo'
+                ? 'This photo cannot be selected'
+                : 'This video cannot be selected',
+            );
           }
         }
 
@@ -518,6 +525,20 @@ function AddPostScreen() {
     type === 'photo' && handleChooseCamera('photo', activePlan === 'free');
     type === 'video' && handleChooseCamera('video', activePlan === 'free');
   }
+
+  const handleRemoveFreeImage = (id: string) => {
+    setFreeContent(prevData => ({
+      ...prevData,
+      media: prevData.media.filter(image => image.id !== id),
+    }));
+  };
+
+  const handleRemovePaidImage = (id: string) => {
+    setPaidContent(prevData => ({
+      ...prevData,
+      media: prevData.media.filter(image => image.id !== id),
+    }));
+  };
 
   return (
     //@ts-ignore
@@ -592,9 +613,9 @@ function AddPostScreen() {
               st={activePlan === 'paid' ? 'mt-6 mb-3' : 'mb-3'}
               handle={handlePhotoCLick}
               activePhoto={activePhoto}
+              handleDelete={handleRemoveFreeImage}
             />
             <PostMediaBtns
-              // handlePickImages={handlePickImages}
               handlePickImages={handleSheetPresent}
               handlePickFile={handlePickFiles}
               isFree
@@ -612,20 +633,20 @@ function AddPostScreen() {
                     users who paid for it
                   </Text>
                 </View>
-                {/* <DescriptionPost
+                <DescriptionPost
                   value={paidContent.descr}
                   handleChange={handleChangeDescr}
                   st={activePlan === 'paid' ? 'mt-4' : 'mt-6'}
                   isFree={false}
-                /> */}
+                />
                 <GalleryViewer
                   media={paidContent.media}
                   st="mt-6 mb-1"
                   handle={handlePhotoCLick}
                   activePhoto={activePhoto}
+                  handleDelete={handleRemovePaidImage}
                 />
                 <PostMediaBtns
-                  // handlePickImages={handlePickImages}
                   handlePickImages={handleSheetPresent}
                   handlePickFile={handlePickFiles}
                   isFree={false}

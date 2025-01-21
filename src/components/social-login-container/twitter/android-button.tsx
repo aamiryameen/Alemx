@@ -19,9 +19,9 @@ import { setUserCredentials } from 'lib/utils/user';
 import { BASE_URL } from '@env';
 import { UserConfig } from 'services/user/config';
 import { showErrorToast } from 'lib/utils/toast';
-import { twitterLogin, twitterRegister } from 'services/user/twitter-auth';
 import IconButton from 'components/icon-button';
 import TwitterBtn from 'assets/svgs/twitter-btn.svg';
+import { oauthLogin, oauthRegister } from 'services/user';
 // import { APP_LINKING, getStoredURL } from 'lib/linking';
 
 const TwitterSignInButtonAndorid = ({ authType }: { authType: string }) => {
@@ -62,7 +62,23 @@ const TwitterSignInButtonAndorid = ({ authType }: { authType: string }) => {
       if (parts.length === 2) {
         const userId = parts[0];
         const tempSession = parts[1];
-        await twitterRegister(userId, tempSession, setUser, navigation);
+
+        const data = {
+          provider: 'twitter',
+          user_id: userId,
+        } as const;
+
+        const res = await oauthRegister({
+          //@ts-ignore
+          data,
+          idToken: tempSession!,
+        });
+
+        if (res && res.data && res.success) {
+          setUser(res.data);
+        } else {
+          showErrorToast('Unable to login right now');
+        }
       } else {
         showErrorToast(`Unexpected URL format: ${url}`);
       }
@@ -76,7 +92,23 @@ const TwitterSignInButtonAndorid = ({ authType }: { authType: string }) => {
       if (parts.length === 2) {
         const userId = parts[0];
         const tempSession = parts[1];
-        await twitterLogin(userId, tempSession, setUser);
+
+        const data = {
+          provider: 'twitter',
+          user_id: userId,
+        } as const;
+
+        const res = await oauthLogin({
+          // @ts-ignore
+          data,
+          idToken: tempSession!,
+        });
+
+        if (res && res.data && res.success) {
+          setUser(res.data);
+        } else {
+          showErrorToast('Unable to login right now');
+        }
       } else {
         showErrorToast(`Unexpected URL format: ${url}`);
       }

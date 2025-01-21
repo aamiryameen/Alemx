@@ -139,9 +139,7 @@ function BottomTabs() {
       </Tab.Navigator>
       <PopupButtons
         isOpen={isModalVisible}
-        st={`${
-          Platform.OS === 'ios' ? 'bottom-[86px]' : 'bottom-[56px]'
-        } w-[208px] h-auto`}
+        st={`${IS_IOS ? 'bottom-[86px]' : 'bottom-[56px]'} w-[208px] h-auto`}
         styles={{
           left: '50%',
           transform: [{ translateX: -104 }],

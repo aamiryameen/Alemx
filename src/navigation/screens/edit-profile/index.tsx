@@ -1,4 +1,4 @@
-import React, { useRef, useState, useCallback } from 'react';
+import React, { useRef, useState, useCallback, useEffect } from 'react';
 import {
   View,
   StatusBar,
@@ -74,6 +74,7 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { clearGoogleCredentials } from 'lib/utils/google-auth';
 import { clearUserCredentials } from 'lib/utils/user';
 import NoticeModal from 'components/NoticeModal';
+import { useSwitchPrivateProfile } from 'services/user/switchers-funtions';
 
 interface UserData {
   avatar: string | null | any;
@@ -115,21 +116,7 @@ function EditProfileScreen({
   const pickerSheetRef = useRef<BottomSheetModal>(null);
   const [isSendingOTP, setIsSendingOTP] = useState(false);
   const [isChangeEmail, setIsChangeEmail] = useState<boolean>(false);
-  // const {
-  //   control,
-  //   setValue,
-  //   handleSubmit,
-  //   formState: { errors, isSubmitting },
-  // } = useForm<EditProfileFormData>({
-  //   resolver: zodResolver(editProfileSchema),
-  //   defaultValues: {
-  //     nickname: user?.nickname,
-  //     username: user?.username,
-  //     email: user?.email,
-  //     birthdate: user ? createDateFromBirthdate(user?.birthdate!) : new Date(),
-  //     gender: user?.gender as Gender,
-  //   },
-  // });
+
   const {
     control,
     handleSubmit,
@@ -138,14 +125,18 @@ function EditProfileScreen({
     formState: { errors, isSubmitting },
   } = useForm<UserData>({
     defaultValues: {
-      avatar: null,
-      name: '',
-      surname: '',
-      nickname: user?.nickname || '',
+      avatar: user?.profile_photo,
+      name: user?.username.split(' ')[0],
+      surname:
+        //@ts-ignore
+        user?.username.split(' ').length > 1
+          ? user?.username.split(' ')[1]
+          : '',
+      nickname: user?.nickname,
       email: user?.email || '',
       gender: user?.gender || '',
       birthdate: createDateFromBirthdate(user?.birthdate!) || new Date(),
-      info: 'Blender Art 3d Designer',
+      info: user?.description || '',
       link: {
         name: '',
         link: '',
@@ -171,6 +162,26 @@ function EditProfileScreen({
   const dateOfBirth = formData.birthdate;
   const isValid = editProfileSchema.safeParse(formData).success;
   const [isVisibleNotice, setIsVisibleNotive] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (user) {
+      const showOnline = user?.show_online;
+      const showNoOneSeesWhenYouWereLastOnline =
+        user?.show_no_one_sees_when_you_were_last_online;
+
+      setPermission({
+        privateProfile: user?.private_profile,
+        showMyStars: user?.show_my_stars,
+        showWhenIType: user?.show_when_i_type,
+        balance: user?.show_balance,
+        lastMonthProfit: user?.show_last_mounth_profit,
+        totalEarned: user?.show_total_earned,
+        onlineFirst: showOnline && showNoOneSeesWhenYouWereLastOnline,
+        onlineSecond: showOnline && !showNoOneSeesWhenYouWereLastOnline,
+        onlineThird: !showOnline && !showNoOneSeesWhenYouWereLastOnline,
+      });
+    }
+  }, []);
 
   const links: PopupButtonsData[] = [
     {
@@ -722,19 +733,29 @@ function EditProfileScreen({
               </Accordion>
               <Accordion title="Last Seen & Online" st="mx-4" hiddenLine>
                 <View className="px-8">
-                  <View className="flex-row items-center justify-between pb-5 pt-2">
-                    <Text className="font-inter text-sm font-normal text-gray-5">
-                      Online
-                    </Text>
+                  <View className="flex-row items-center justify-between pb-3 pt-2">
+                    <View>
+                      <Text className="font-inter text-sm font-normal text-gray-5">
+                        Online
+                      </Text>
+                      <Text className="font-inter text-[10px] font-normal text-gray-5">
+                        and everyone can see when you were last online
+                      </Text>
+                    </View>
                     <ToggleSwitch
                       value={permission.onlineFirst}
                       onToggle={() => togglePermission('onlineFirst')}
                     />
                   </View>
-                  <View className="flex-row items-center justify-between py-5">
-                    <Text className="font-inter text-sm font-normal text-gray-5">
-                      Online
-                    </Text>
+                  <View className="flex-row items-center justify-between py-2">
+                    <View>
+                      <Text className="font-inter text-sm font-normal text-gray-5">
+                        Online
+                      </Text>
+                      <Text className="font-inter text-[10px] font-normal text-gray-5">
+                        and no one sees when you were last online
+                      </Text>
+                    </View>
                     <ToggleSwitch
                       value={permission.onlineSecond}
                       onToggle={() => togglePermission('onlineSecond')}

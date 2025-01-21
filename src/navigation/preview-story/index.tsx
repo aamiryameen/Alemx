@@ -38,6 +38,7 @@ import PointsIcon from 'assets/svgs/points.svg';
 import SaveIcon from 'assets/svgs/saved.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
 import OffEyeIcon from 'assets/svgs/off-eye.svg';
+import { IS_IOS } from 'lib/constants/platform';
 
 const PreviewStory = ({
   stories,
@@ -412,7 +413,7 @@ const PreviewStory = ({
       {renderStoryContent()}
       <View
         className={`absolute ${
-          Platform.OS === 'ios' ? 'top-[50px]' : 'top-0'
+          IS_IOS ? 'top-[50px]' : 'top-0'
         } left-0 right-0 mx-4 flex-row justify-between mt-2`}
         style={{
           columnGap: 16,
@@ -475,7 +476,7 @@ const PreviewStory = ({
       </TouchableWithoutFeedback>
       <View
         className={`absolute ${
-          Platform.OS === 'ios' ? 'top-[81px]' : 'top-[31px]'
+          IS_IOS ? 'top-[81px]' : 'top-[31px]'
         } right-4 flex-row items-center`}
         style={{ columnGap: 16 }}>
         <IconButton onPress={() => setIsMuted(!isMuted)} className="">
@@ -495,7 +496,7 @@ const PreviewStory = ({
       </View>
       <View
         className={`absolute ${
-          Platform.OS === 'ios' ? 'top-[81px]' : 'top-[31px]'
+          IS_IOS ? 'top-[81px]' : 'top-[31px]'
         } left-4 flex-row items-center`}>
         <View className="w-12 h-12 bg-gray-4 rounded-full" />
         <View className="ml-2">
@@ -510,7 +511,7 @@ const PreviewStory = ({
       <View
         className={`absolute right-4 ${
           release
-            ? Platform.OS === 'ios'
+            ? IS_IOS
               ? 'bottom-[180px]'
               : 'bottom-[150px]'
             : 'bottom-[216px]'
@@ -561,7 +562,7 @@ const PreviewStory = ({
       )}
       <View
         className={`absolute ${
-          Platform.OS === 'ios' ? 'bottom-[42px]' : 'bottom-3'
+          IS_IOS ? 'bottom-[42px]' : 'bottom-3'
         } left-0 w-full`}>
         <View className="flex-row items-center justify-between bg-primary-bg h-[51px] border border-gray-2 mx-4 px-5 rounded-lg">
           <TextInput
@@ -596,7 +597,7 @@ const PreviewStory = ({
       {release && (
         <View
           className={`flex flex-row items-center h-[41px] px-3 bg-gray-7 rounded-xl absolute right-4 ${
-            Platform.OS === 'ios' ? 'bottom-[110px]' : 'bottom-[80px]'
+            IS_IOS ? 'bottom-[110px]' : 'bottom-[80px]'
           }`}>
           <TouchableOpacity>
             <DollarBtnIcon color="rgba(255, 199, 0, 1)" />
@@ -614,7 +615,7 @@ const PreviewStory = ({
       {release && (
         <IconButton
           className={`absolute left-4 ${
-            Platform.OS === 'ios' ? 'bottom-[115px]' : 'bottom-[85px]'
+            IS_IOS ? 'bottom-[115px]' : 'bottom-[85px]'
           } rotate-90`}
           onPress={() => setIsActieMenuRelease(!isActieMenuRelease)}>
           <PointsIcon color="white" />

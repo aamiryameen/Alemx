@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import Geolocation from '@react-native-community/geolocation';
 import MapView, { Marker } from 'react-native-maps';
+import { IS_ANDROID } from 'lib/constants/platform';
 
 const AddPostLocation = ({
   sheetRef,
@@ -29,7 +30,7 @@ const AddPostLocation = ({
   useEffect(() => {
     const requestLocationPermission = async () => {
       try {
-        if (Platform.OS === 'android') {
+        if (IS_ANDROID) {
           const granted = await PermissionsAndroid.request(
             PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION as any,
           );

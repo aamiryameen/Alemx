@@ -7,6 +7,7 @@ import { BASE_APP_URL_SCHEME } from '@env';
 import type { RootStackParamList } from 'types/navigation';
 import type { LinkingOptions } from '@react-navigation/native';
 import useUser from 'store/user';
+import useFieldLinkAuth from 'store/link';
 
 function handleReferralCode(url: string) {
   if (url && url.includes('user')) {
@@ -87,7 +88,7 @@ export const APP_LINKING: LinkingOptions<RootStackParamList> = {
     const onReceiveURL = ({ url }: { url: string }) => {
       // const handleByCoinbaseSdk = handleResponse(new URL(url));
 
-      useUser.getState().setFieldLinkAuth(url);
+      useFieldLinkAuth.getState().setFieldLinkAuth(url);
 
       handleReferralCode(url);
       listener(url);

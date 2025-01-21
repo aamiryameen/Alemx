@@ -1,0 +1,46 @@
+export interface PostData {
+  id: number;
+  caption: string;
+  paid_caption: string | null;
+  allow_comments: boolean;
+  created: string;
+  status: string;
+  post_id: string;
+  user_id: number;
+  view_count: number;
+  profile_data: {
+    username: string;
+    nickname: string;
+    profile_photo: string | null;
+  };
+  post_images: {
+    id: number;
+    image_id: number;
+    post_id: number;
+    images: {
+      id: number;
+      is_paid: boolean;
+      filter: string | null;
+      image_url: string;
+      payment_data: {
+        price: number | null;
+        asset: string | null;
+      };
+    };
+  }[];
+}
+
+export interface UserPostData {
+  success: boolean;
+  data: {
+    posts: PostData[];
+    total_posts: number;
+  };
+}
+
+export interface OnePostData {
+  success: boolean;
+  data: {
+    post: PostData;
+  };
+}

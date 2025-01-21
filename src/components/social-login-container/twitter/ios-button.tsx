@@ -12,8 +12,8 @@ import { UserConfig } from 'services/user/config';
 import { showErrorToast } from 'lib/utils/toast';
 import IconButton from 'components/icon-button';
 import TwitterBtn from 'assets/svgs/twitter-btn.svg';
-import { twitterLogin } from 'services/user/twitter-auth';
 import { oauthLogin, oauthRegister } from 'services/user';
+import useFieldLinkAuth from 'store/link';
 
 const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -22,8 +22,10 @@ const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
   const setUser = useUser(state => state.setUser);
   const navigation =
     useNavigation<RootStackScreenProps<'AuthStack'>['navigation']>();
-  const fieldLinkAuth = useUser(state => state.fieldLinkAuth);
-  const clearFieldLinkAuth = useUser(state => state.clearFieldLinkAuth);
+  const fieldLinkAuth = useFieldLinkAuth(state => state.fieldLinkAuth);
+  const clearFieldLinkAuth = useFieldLinkAuth(
+    state => state.clearFieldLinkAuth,
+  );
 
   useEffect(() => {
     if (fieldLinkAuth.startsWith('alemx://')) {
@@ -83,8 +85,6 @@ const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
         } finally {
           clearFieldLinkAuth();
         }
-      } else {
-        showErrorToast(`Unexpected URL format: ${fieldLinkAuth}`);
       }
     }
 
@@ -115,8 +115,6 @@ const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
         } else {
           showErrorToast('Unable to login right now');
         }
-      } else {
-        showErrorToast(`Unexpected URL format: ${fieldLinkAuth}`);
       }
     }
   };
@@ -133,7 +131,6 @@ const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
         <Modal visible={webViewVisible} animationType="slide">
           <WebView
             source={{ uri: authUrl }}
-            onNavigationStateChange={() => {}}
             onError={syntheticEvent => {
               const { nativeEvent } = syntheticEvent;
               console.error('WebView error:', nativeEvent);

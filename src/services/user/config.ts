@@ -26,4 +26,19 @@ export const UserConfig = {
   uploadImage: '/posts/upload-image',
   createPost: '/posts',
   oauthRedirectUrl: '/user/oauth-redirect-url',
+  userPosts: '/posts/user-posts',
+  deletePost: '/posts',
+  getOnePost: '/posts',
+  editPost: '/posts',
+
+  switcherPrivateProfile: '/user/update_private_profile',
+  switcherShowMyStars: '/user/show_my_stars',
+  switcherShowWhenIType: '/user/show_when_i_type',
+  switcherBalance: '/user/show_balance',
+  switcherLastMounthProfit: '/user/show_last_mounth_profit',
+  switcherTotalEarned: '/user/show_total_earned',
+  switcherOnlineAndAllSeeWhen: '/user/show_online_and_all_see_when',
+  switcherOnlineAndNoOneSeeWhen: '/user/show_online_and_no_one_see_when',
+  switchernoShowOnlineAndNoOneSeeWhen:
+    '/user/no_show_online_and_no_one_see_when',
 } as const;
