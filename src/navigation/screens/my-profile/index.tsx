@@ -5,6 +5,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Text,
+  Dimensions,
 } from 'react-native';
 import {
   SafeAreaView,
@@ -75,7 +76,6 @@ function MyProfileScreen({
   const sheetProfileRef = useRef<BottomSheetModal>(null);
   const sheetReferralRef = useRef<BottomSheetModal>(null);
   const [activeMenuId, setActiveMenuId] = useState<number | null>(null);
-
   const {
     data: userPostData,
     isLoading: isLoadingUserPost,
@@ -86,16 +86,13 @@ function MyProfileScreen({
   } = useUserPosts();
   const scrollViewRef = useRef(null);
   const posts = userPostData?.pages.flatMap(page => page.data.posts) || [];
+  const targetRef = useRef<View>(null);
 
   const loadMoreUsers = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
     }
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
-
-  const { data } = useWalletBalance({
-    asset_symbol: ALEMX_POINT_SYMBOL,
-  });
 
   const [successModalVisible, toggleSuccessModalVisible] = useToggle(false);
 
@@ -184,15 +181,15 @@ function MyProfileScreen({
     return num.toString();
   };
 
-  const handleScroll = (event: any) => {
-    // const contentHeight = event.nativeEvent.contentSize.height;
-    // const contentOffsetY = event.nativeEvent.contentOffset.y;
-    // const layoutHeight = event.nativeEvent.layoutMeasurement.height;
-    // if (contentHeight - contentOffsetY <= layoutHeight) {
-    //   if (selectedTabId === PROFILE_TAB_BTNS[0]?.id && hasNextPage) {
-    //     loadMoreUsers();
-    //   }
-    // }
+  const handleScroll = () => {
+    if (targetRef.current) {
+      targetRef.current.measure((x, y, width, height, pageX, pageY) => {
+        const windowHeight = Dimensions.get('window').height;
+        if (pageY >= 0 && pageY < windowHeight) {
+          loadMoreUsers();
+        }
+      });
+    }
   };
 
   return (
@@ -365,12 +362,19 @@ function MyProfileScreen({
                   item={item}
                   activeMenuId={activeMenuId}
                   setActiveMenuId={setActiveMenuId}
+                  refetch={refetchUserPosts}
                   //@ts-ignore
                   navigation={navigation}
-                  refetchUserPosts={refetchUserPosts}
                 />
               ))}
               {isLoadingUserPost && <LoadingModal />}
+              {isFetchingNextPage && <LoadingModal />}
+              <View
+                ref={targetRef}
+                style={{
+                  height: 5,
+                }}
+              />
             </View>
           )}
           {selectedTabId == PROFILE_TAB_BTNS[2]?.id && (

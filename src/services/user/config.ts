@@ -30,7 +30,10 @@ export const UserConfig = {
   deletePost: '/posts',
   getOnePost: '/posts',
   editPost: '/posts',
-
+  updateDescr: '/user/update_descriptions',
+  savePost: '/posts/save',
+  savePosts: '/posts/save/',
+  unSavePosts: '/posts/save',
   switcherPrivateProfile: '/user/update_private_profile',
   switcherShowMyStars: '/user/show_my_stars',
   switcherShowWhenIType: '/user/show_when_i_type',
@@ -41,4 +44,6 @@ export const UserConfig = {
   switcherOnlineAndNoOneSeeWhen: '/user/show_online_and_no_one_see_when',
   switchernoShowOnlineAndNoOneSeeWhen:
     '/user/no_show_online_and_no_one_see_when',
+  getCustomLink: '/user/get_links',
+  createCustomLink: '/user/create_link',
 } as const;

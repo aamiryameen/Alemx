@@ -1,7 +1,7 @@
 import React from 'react';
-import {Linking, Text, TouchableOpacity, View} from 'react-native';
-import {BottomSheetScrollView} from '@gorhom/bottom-sheet';
-import {showErrorToast} from 'lib/utils/toast';
+import { Linking, Text, TouchableOpacity, View } from 'react-native';
+import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import Clipboard from '@react-native-clipboard/clipboard';
 import Share from 'react-native-share';
 
@@ -17,10 +17,12 @@ const ShareLinks = ({
   referralLink,
   title,
   gapInside,
+  handleCloseSheet,
 }: {
   referralLink: string | undefined;
   title: string;
   gapInside: number;
+  handleCloseSheet: () => void;
 }) => {
   const platforms = [
     {
@@ -65,6 +67,8 @@ const ShareLinks = ({
     }
 
     Clipboard.setString(referralLink);
+    handleCloseSheet();
+    showSuccessToast('Referral link has been successfully copied');
   };
 
   const openLink = (url: string) => {

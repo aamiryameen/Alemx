@@ -1,30 +1,8 @@
 import React, { useMemo, useState, useCallback, useRef } from 'react';
-import {
-  TouchableOpacity,
-  View,
-  findNodeHandle,
-  UIManager,
-  Text,
-} from 'react-native';
-import { FlashList } from '@shopify/flash-list';
+import { View, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Portal } from '@gorhom/portal';
 
-import ListEmpty from 'components/list-empty';
-import UserAvatar from 'components/avatar/user';
 import SearchBar from 'components/ui/search-bar';
-import Caption from 'components/typography/caption';
-import useMyFollowers from 'services/user/use-my-followers';
-import LoadingIndicator from 'components/loading-indicator';
-import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
-import PointsIcon from 'assets/svgs/points.svg';
-import MoneyIcon from 'assets/svgs/money.svg';
-import MessageIcon from 'assets/svgs/message.svg';
-import FlagIcon from 'assets/svgs/flag.svg';
-import HideIcon from 'assets/svgs/hide.svg';
-import TrashIcon from 'assets/svgs/trash.svg';
-import ShareIcon from 'assets/svgs/share-story.svg';
-import BLockIcon from 'assets/svgs/cancel.svg';
 import { CompositeScreenProps } from '@react-navigation/native';
 import {
   MyProfileStackScreenProps,
@@ -33,7 +11,9 @@ import {
 import ScreenHeader from 'components/screen-header';
 import ProfilePosts from 'components/profile-posts';
 import useUser from 'store/user';
-import { ScrollView } from 'react-native-gesture-handler';
+import useSavePosts from 'services/posts/save-posts';
+import LoadingModal from 'components/modals/loading';
+import TextSecondary from 'components/typography/text-secondary';
 
 type ScreenProps = CompositeScreenProps<
   RootStackScreenProps<'MyProfile'>,
@@ -43,10 +23,26 @@ type ScreenProps = CompositeScreenProps<
 function SavedPostsScreen({ navigation }: ScreenProps) {
   const [searchText, setSearchText] = useState('');
   const user = useUser(state => state.user);
+  const {
+    data: userPostData,
+    isLoading: isLoadingUserPost,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    refetchSavePosts,
+  } = useSavePosts();
+  const posts = userPostData?.pages.flatMap(page => page.data.posts) || [];
+  const [activeMenuId, setActiveMenuId] = useState<number | null>(null);
 
   const handleSearchValueChange = useCallback((newValue: string) => {
     setSearchText(newValue);
   }, []);
+
+  const loadMoreUsers = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
     <SafeAreaView className="flex-1" edges={['bottom']}>
@@ -54,13 +50,42 @@ function SavedPostsScreen({ navigation }: ScreenProps) {
         title="Saved posts"
         customHandle={() => navigation.goBack()}
       />
-      <ScrollView className="mt-4 px-4">
-        <SearchBar
-          value={searchText}
-          handleValueChange={handleSearchValueChange}
-        />
-        <View className="mt-4">{/* <ProfilePosts /> */}</View>
-      </ScrollView>
+      <View className="mt-4">
+        <View className="mx-4">
+          <SearchBar
+            value={searchText}
+            handleValueChange={handleSearchValueChange}
+          />
+        </View>
+        {posts.length > 0 ? (
+          <View className="mt-2 pb-[220px]">
+            <FlatList
+              data={posts.map(item => item.post)}
+              keyExtractor={(item, index) => item.id.toString()}
+              renderItem={({ item }) => (
+                <ProfilePosts
+                  item={item}
+                  activeMenuId={activeMenuId}
+                  setActiveMenuId={setActiveMenuId}
+                  refetch={refetchSavePosts}
+                  isSave
+                  //@ts-ignore
+                  navigation={navigation}
+                />
+              )}
+              ListFooterComponent={isLoadingUserPost ? <LoadingModal /> : null}
+              onEndReached={loadMoreUsers}
+              onEndReachedThreshold={0.1}
+              contentContainerStyle={{ paddingHorizontal: 16 }}
+              showsVerticalScrollIndicator={false}
+            />
+          </View>
+        ) : (
+          <TextSecondary className="text-center mt-5">
+            No results found
+          </TextSecondary>
+        )}
+      </View>
     </SafeAreaView>
   );
 }

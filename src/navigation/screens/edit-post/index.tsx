@@ -12,7 +12,13 @@ import TextPrimary from 'components/typography/text-primary';
 import { IS_ANDROID } from 'lib/constants/platform';
 import { requestCameraPermission } from 'lib/utils/camera';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Dimensions,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
@@ -31,6 +37,11 @@ import axios from 'axios';
 import { BASE_URL } from '@env';
 import { UserConfig } from 'services/user/config';
 import { getAccessToken } from 'lib/utils/user';
+import { bytesToKB } from 'lib/utils/bytes-to-kb';
+import Caption from 'components/typography/caption';
+import IconButton from 'components/icon-button';
+import CloseIcon from 'assets/svgs/close.svg';
+import AttachIcon from 'assets/svgs/attachment.svg';
 
 interface PostData {
   caption: string;
@@ -57,7 +68,7 @@ interface PostCustomData {
   caption: string;
   allow_comments: boolean;
   hashtags: string[];
-  file: PostFileData[];
+  // file: PostFileData[];
   post_images: MediaFile[];
 }
 
@@ -75,12 +86,16 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
   const [post, setPost] = useState<PostData>();
   const postIDS: number[] =
     post?.post_images.map(postImage => postImage.id) || [];
+  const fileMargin = 12;
+  const screenHorizontalPadding = 20;
+  const width = Dimensions.get('screen').width;
+  const fileWidth = (width - screenHorizontalPadding * 2 - fileMargin) / 2;
 
   const [postData, setPostData] = useState<PostCustomData>({
     caption: '',
     allow_comments: true,
     hashtags: [],
-    file: [],
+    // file: [],
     post_images: [],
   });
 
@@ -96,23 +111,51 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
             caption: post.caption || '',
             allow_comments: post.allow_comments || true,
             hashtags: [],
-            file: [],
             post_images:
-              post.post_images?.map(image => ({
-                id: image.id.toString(),
-                uri: image.images?.image_url || '',
-                fileName: '',
-                fileSize: 0,
-                type: '',
-                width: 0,
-                height: 0,
-                brightness: 1,
-                contrast: 1,
-                saturation: 1,
-                sharpness: 0,
-                rotation: 0,
-                colorHue: 0,
-              })) || [],
+              post.post_images?.map(image => {
+                const isImage = isFile(image.images?.image_url);
+                const fileType = image.images.image_url
+                  .split('.')
+                  .pop()
+                  ?.toUpperCase();
+                const fileName = `${
+                  image.images.image_url.split('/').pop()?.split('.')[0]
+                }.${fileType?.toLowerCase()}`;
+
+                if (!isImage) {
+                  return {
+                    id: image.id.toString(),
+                    uri: image.images?.image_url || '',
+                    fileName: '',
+                    fileSize: 0,
+                    type: '',
+                    width: 0,
+                    height: 0,
+                    brightness: 1,
+                    contrast: 1,
+                    saturation: 1,
+                    sharpness: 0,
+                    rotation: 0,
+                    colorHue: 0,
+                  };
+                } else {
+                  return {
+                    id: image.id.toString(),
+                    uri: image.images?.image_url || '',
+                    fileName: fileName,
+                    fileSize: 0,
+                    type: fileType ? `image/${fileType.toLowerCase()}` : '',
+                    width: 0,
+                    height: 0,
+                    brightness: 1,
+                    contrast: 1,
+                    saturation: 1,
+                    sharpness: 0,
+                    rotation: 0,
+                    colorHue: 0,
+                  };
+                }
+              }) || [],
           };
 
           setPostData(transformedPost);
@@ -204,10 +247,16 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
               }))
             : [];
 
-          setPostData((prevContent: any) => ({
-            ...prevContent,
-            post_images: [...prevContent.post_images, ...selectedFiles],
-          }));
+          if (postData.post_images.length < 10) {
+            setPostData((prevContent: any) => ({
+              ...prevContent,
+              post_images: [...prevContent.post_images, ...selectedFiles],
+            }));
+          } else {
+            showErrorToast(
+              'You have already selected the maximum amount of media content',
+            );
+          }
         }
       },
     );
@@ -297,20 +346,38 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
         allowMultiSelection: true,
       });
 
+      const generateUniqueId = () =>
+        Date.now().toString() + Math.random().toString(36).substring(2, 10);
+
       const fileData = response.map(
         (file: DocumentPicker.DocumentPickerResponse) => ({
-          fileCopyUri: file.fileCopyUri,
-          size: file.size,
-          name: file.name,
+          id: generateUniqueId(),
+          fileSize: file.size,
+          fileName: file.name,
           type: file.type,
           uri: file.uri,
+          height: 0,
+          width: 0,
+
+          brightness: 1,
+          contrast: 1,
+          saturation: 1,
+          sharpness: 0,
+          rotation: 0,
+          colorHue: 0,
         }),
       );
 
-      setPostData((prevContent: any) => ({
-        ...prevContent,
-        file: [...(prevContent.file ?? []), ...fileData],
-      }));
+      if (postData.post_images.length < 10) {
+        setPostData((prevContent: any) => ({
+          ...prevContent,
+          post_images: [...(prevContent.post_images ?? []), ...fileData],
+        }));
+      } else {
+        showErrorToast(
+          'You have already selected the maximum amount of media content',
+        );
+      }
     } catch (err) {
       if (DocumentPicker.isCancel(err)) {
         console.log('User cancelled file picker');
@@ -355,6 +422,14 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
     setPostData(prevData => ({
       ...prevData,
       post_images: prevData.post_images.filter(image => image.id !== id),
+    }));
+  };
+
+  const handleRemoveFiles = (id: string) => {
+    setPostData(prevData => ({
+      ...prevData,
+      // file: prevData.file.filter(file => file.id !== id),
+      post_images: prevData.post_images.filter(file => file.id !== id),
     }));
   };
 
@@ -480,6 +555,12 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
         }
       }
 
+      // if (postData.file.length > 0) {
+      //   for (const file of postData.file) {
+      //     await uploadImage(file, false);
+      //   }
+      // }
+
       finalPost.post_images = finalPost.post_images.map(postImage => {
         if (
           postImage.images &&
@@ -490,6 +571,8 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
         }
         return postImage;
       });
+
+      console.log('finalPost: ' + JSON.stringify(finalPost, null, 2));
 
       const response = await axios.patch(
         `https://api-dev.alemx.com/posts/${postId}`,
@@ -517,6 +600,20 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
       setIsLoading(false);
     }
   }
+
+  const isFile = (url: string) => {
+    const fileExtensions = /\.(pdf|docx|xlsx|txt)$/i;
+    return fileExtensions.test(url);
+  };
+
+  const isMedia = (url: string) => {
+    const imageExtensions = /\.(jpg|jpeg|png|gif|bmp|webp)$/i;
+    const videoExtensions = /\.(mp4|mov|avi|wmv|flv|mkv|webm|ogg)$/i;
+
+    return imageExtensions.test(url) || videoExtensions.test(url);
+    // const imageExtensions = /\.(jpg|jpeg|png|gif|bmp|webp)$/i;
+    // return imageExtensions.test(url);
+  };
 
   return isLoading ? (
     <LoadingModal />
@@ -548,13 +645,44 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
               />
             </View>
             <GalleryViewer
-              media={postData?.post_images as MediaFile[]}
+              // media={postData?.post_images as MediaFile[]}
+              media={(postData?.post_images as MediaFile[]).filter(image =>
+                isMedia(image.uri),
+              )}
               st="mb-3"
               handle={handlePhotoCLick}
               activePhoto={activePhoto}
               notTouchIds={postIDS}
               handleDelete={handleRemoveImage}
             />
+            <View className="flex-row flex-wrap mx-4">
+              {postData.post_images
+                .filter(image => isFile(image.uri))
+                .map((file, index) => (
+                  <TouchableOpacity
+                    key={file.uri}
+                    style={{
+                      width: fileWidth,
+                      marginLeft: index === 1 ? fileMargin / 2 : 0,
+                      marginRight: index === 0 ? fileMargin / 2 : 0,
+                    }}
+                    onPress={() => {}}
+                    className="h-12 flex-row items-center px-2 mb-4 border rounded-md border-brdr-primary-lm">
+                    <AttachIcon width={20} height={20} />
+                    <View className="flex-1 px-1 pl-[10px]">
+                      <TextPrimary numberOfLines={1} className="text-xs">
+                        {file.fileName}
+                      </TextPrimary>
+                      <Caption className="uppercase text-[11px]">
+                        {file.type?.split('/')?.[1]}
+                      </Caption>
+                    </View>
+                    <IconButton onPress={() => handleRemoveFiles(file.id)}>
+                      <CloseIcon width={16} height={16} />
+                    </IconButton>
+                  </TouchableOpacity>
+                ))}
+            </View>
             <PostMediaBtns
               handlePickImages={handleSheetPresent}
               handlePickFile={handlePickFiles}

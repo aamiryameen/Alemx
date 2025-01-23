@@ -17,4 +17,6 @@ export const QUERY_KEYS = {
   wlAvailability: 'w-learn-availability',
   referredUsers: 'referred-users',
   userPosts: 'user-posts',
+  savePosts: 'save-posts',
+  customLink: 'custom-link',
 } as const;

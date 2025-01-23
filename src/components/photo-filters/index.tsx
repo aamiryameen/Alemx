@@ -18,6 +18,7 @@ interface ImageWithFiltersProps {
   rotation: number;
   colorHue: number;
   height: number;
+  minHeight?: number;
 }
 
 const ImageWithFilters: React.FC<ImageWithFiltersProps> = ({
@@ -29,9 +30,11 @@ const ImageWithFilters: React.FC<ImageWithFiltersProps> = ({
   rotation,
   colorHue,
   height,
+  minHeight,
 }) => {
   const { width } = Dimensions.get('window');
   const image = useImage(photo?.uri || '');
+  const finalHeight = minHeight ? Math.max(height, minHeight) : height;
 
   const applyColorFilters = () => {
     const brightnessMatrix = [
@@ -165,7 +168,8 @@ const ImageWithFilters: React.FC<ImageWithFiltersProps> = ({
   return (
     <View className="justify-center items-center overflow-hidden rounded-3xl">
       {image && (
-        <Canvas style={{ width: '100%', height: height, borderRadius: 24 }}>
+        <Canvas
+          style={{ width: '100%', height: finalHeight, borderRadius: 24 }}>
           <SkiaImage
             image={image}
             fit="cover"
@@ -173,14 +177,14 @@ const ImageWithFilters: React.FC<ImageWithFiltersProps> = ({
               x: 0,
               y: 0,
               width: width * 0.95,
-              height: height,
+              height: finalHeight,
             }}
             transform={[
               { translateX: (width * 0.95) / 2 },
-              { translateY: height / 2 },
+              { translateY: finalHeight / 2 },
               { rotate: (rotation * Math.PI) / 180 },
               { translateX: -(width * 0.95) / 2 },
-              { translateY: -height / 2 },
+              { translateY: -finalHeight / 2 },
             ]}
           />
           <ColorMatrix matrix={applyColorFilters()} />

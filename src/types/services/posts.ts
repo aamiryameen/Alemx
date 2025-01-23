@@ -20,7 +20,7 @@ export interface PostData {
     images: {
       id: number;
       is_paid: boolean;
-      filter: string | null;
+      filters: string | null;
       image_url: string;
       payment_data: {
         price: number | null;
@@ -34,6 +34,20 @@ export interface UserPostData {
   success: boolean;
   data: {
     posts: PostData[];
+    total_posts: number;
+  };
+}
+
+export interface SavedPostData {
+  success: boolean;
+  data: {
+    // posts: PostData[];
+    posts: {
+      id: number;
+      post_id: number;
+      profile_id: number;
+      post: PostData;
+    }[];
     total_posts: number;
   };
 }

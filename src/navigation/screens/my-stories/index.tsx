@@ -24,33 +24,33 @@ export interface MyStoriesData {
 function MyStoriesScreen() {
   const [activeTab, setActiveTab] = useState<'my' | 'saved'>('my');
   const [stories, SetStories] = useState<StoriesData[]>([
-    {
-      id: '1736341606404',
-      text: [],
-      music: null,
-      type: 'upload',
-      // content: {
-      //   path: 'file:///data/user/0/com.alemxapp/cache/rn_image_picker_lib_temp_e358275e-7ce3-4516-abc3-e56ec78815e5.jpg',
-      //   isRawPhoto: true,
-      //   height: 1200,
-      //   orientation: 'portrait',
-      //   width: 1920,
-      // },
-      content: {
-        path: 'file:///Users/admin/Library/Developer/CoreSimulator/Devices/69E1C44D-2A99-4FD7-9E7B-077E9752ACA4/data/Containers/Data/Application/26D51B92-BE0F-4A5B-AA1A-EB63B4E92287/tmp/DE464B13-B97F-4C1F-8092-57268FF62A41.jpg',
-        isRawPhoto: true,
-        height: 1200,
-        orientation: 'portrait',
-        width: 1920,
-      },
-      location: {
-        lat: null,
-        lng: null,
-      },
-      locationName: '',
-      file: null,
-      date: new Date(),
-    },
+    // {
+    //   id: '1736341606404',
+    //   text: [],
+    //   music: null,
+    //   type: 'upload',
+    //   // content: {
+    //   //   path: 'file:///data/user/0/com.alemxapp/cache/rn_image_picker_lib_temp_e358275e-7ce3-4516-abc3-e56ec78815e5.jpg',
+    //   //   isRawPhoto: true,
+    //   //   height: 1200,
+    //   //   orientation: 'portrait',
+    //   //   width: 1920,
+    //   // },
+    //   content: {
+    //     path: 'file:///Users/admin/Library/Developer/CoreSimulator/Devices/69E1C44D-2A99-4FD7-9E7B-077E9752ACA4/data/Containers/Data/Application/26D51B92-BE0F-4A5B-AA1A-EB63B4E92287/tmp/DE464B13-B97F-4C1F-8092-57268FF62A41.jpg',
+    //     isRawPhoto: true,
+    //     height: 1200,
+    //     orientation: 'portrait',
+    //     width: 1920,
+    //   },
+    //   location: {
+    //     lat: null,
+    //     lng: null,
+    //   },
+    //   locationName: '',
+    //   file: null,
+    //   date: new Date(),
+    // },
   ]);
   const sheetRef = useRef<BottomSheetModal>(null);
   const [dateOpen, toggleDateOpen] = useToggle(false);

@@ -29,11 +29,15 @@ import useUser from 'store/user';
 import Button from 'components/button';
 import { sendOTP } from 'services/otp';
 import useToggle from 'hooks/useToggle';
-import { deleteAccount, editProfile, logout } from 'services/user';
+import {
+  deleteAccount,
+  editDescriptionProfile,
+  editProfile,
+  logout,
+} from 'services/user';
 import Title from 'components/typography/title';
-import DeleteOrLogout from './delete-or-logout';
 import IconButton from 'components/icon-button';
-import { showErrorToast } from 'lib/utils/toast';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import TextInput from 'components/form/text-input';
 import DateInput from 'components/form/date-input';
 import { GENDER_DATA } from 'lib/constants/gender';
@@ -74,7 +78,19 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { clearGoogleCredentials } from 'lib/utils/google-auth';
 import { clearUserCredentials } from 'lib/utils/user';
 import NoticeModal from 'components/NoticeModal';
-import { useSwitchPrivateProfile } from 'services/user/switchers-funtions';
+import {
+  useSwitcherBalance,
+  useSwitcherLastMounthProfit,
+  useSwitchernoShowOnlineAndNoOneSeeWhen,
+  useSwitcherOnlineAndAllSeeWhen,
+  useSwitcherOnlineAndNoOneSeeWhen,
+  useSwitcherShowMyStars,
+  useSwitcherShowWhenIType,
+  useSwitcherTotalEarned,
+  useSwitchPrivateProfile,
+} from 'services/user/switchers-funtions';
+import useCustomLink from 'services/user/get-custom-link';
+import { createCustomLink } from 'services/user/create-custom-link';
 
 interface UserData {
   avatar: string | null | any;
@@ -116,6 +132,7 @@ function EditProfileScreen({
   const pickerSheetRef = useRef<BottomSheetModal>(null);
   const [isSendingOTP, setIsSendingOTP] = useState(false);
   const [isChangeEmail, setIsChangeEmail] = useState<boolean>(false);
+  const { data: dataCustomLink, isLoading } = useCustomLink();
 
   const {
     control,
@@ -138,8 +155,8 @@ function EditProfileScreen({
       birthdate: createDateFromBirthdate(user?.birthdate!) || new Date(),
       info: user?.description || '',
       link: {
-        name: '',
-        link: '',
+        name: dataCustomLink?.link_type || '',
+        link: dataCustomLink?.link_url || '',
       },
     },
   });
@@ -161,7 +178,16 @@ function EditProfileScreen({
   const gender = formData.gender;
   const dateOfBirth = formData.birthdate;
   const isValid = editProfileSchema.safeParse(formData).success;
-  const [isVisibleNotice, setIsVisibleNotive] = useState<boolean>(false);
+  const [isVisibleNotice, setIsVisibleNotice] = useState<boolean>(false);
+  const [description, setDescription] = useState<string>('');
+  const [isLoadingSwitchers, setIsLoadingSwitchers] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (dataCustomLink) {
+      setValue('link.name', dataCustomLink.link_type || '');
+      setValue('link.link', dataCustomLink.link_url || '');
+    }
+  }, [dataCustomLink]);
 
   useEffect(() => {
     if (user) {
@@ -180,6 +206,8 @@ function EditProfileScreen({
         onlineSecond: showOnline && !showNoOneSeesWhenYouWereLastOnline,
         onlineThird: !showOnline && !showNoOneSeesWhenYouWereLastOnline,
       });
+
+      setDescription(user.description || '');
     }
   }, []);
 
@@ -214,7 +242,7 @@ function EditProfileScreen({
       text: 'Logout',
       handleClick: () => {
         setSheetType('logout');
-        setIsVisibleNotive(true);
+        setIsVisibleNotice(true);
       },
     },
     {
@@ -222,17 +250,77 @@ function EditProfileScreen({
       text: 'Delete account',
       handleClick: () => {
         setSheetType('delete');
-        setIsVisibleNotive(true);
+        setIsVisibleNotice(true);
       },
     },
   ];
 
-  const togglePermission = (key: string) => {
-    setPermission(prevState => ({
-      ...prevState,
-      //@ts-ignore
-      [key]: !prevState[key],
-    }));
+  const togglePermission = async (
+    key:
+      | 'privateProfile'
+      | 'showMyStars'
+      | 'showWhenIType'
+      | 'balance'
+      | 'lastMonthProfit'
+      | 'totalEarned'
+      | 'onlineFirst'
+      | 'onlineSecond'
+      | 'onlineThird',
+  ) => {
+    try {
+      setIsLoadingSwitchers(true);
+
+      if (key === 'privateProfile' && !permission.privateProfile) {
+        setPermission({
+          privateProfile: true,
+          showMyStars: false,
+          showWhenIType: false,
+          balance: false,
+          lastMonthProfit: false,
+          totalEarned: false,
+          onlineFirst: false,
+          onlineSecond: false,
+          onlineThird: true,
+        });
+      } else {
+        setPermission(prevState => ({
+          ...prevState,
+          //@ts-ignore
+          [key]: !prevState[key],
+        }));
+      }
+
+      const switcherFunctions: Record<string, () => Promise<User>> = {
+        privateProfile: useSwitchPrivateProfile as any,
+        showMyStars: useSwitcherShowMyStars as any,
+        showWhenIType: useSwitcherShowWhenIType as any,
+        balance: useSwitcherBalance as any,
+        lastMonthProfit: useSwitcherLastMounthProfit as any,
+        totalEarned: useSwitcherTotalEarned as any,
+        onlineFirst: useSwitcherOnlineAndAllSeeWhen as any,
+        onlineSecond: useSwitcherOnlineAndNoOneSeeWhen as any,
+        onlineThird: useSwitchernoShowOnlineAndNoOneSeeWhen as any,
+      };
+
+      if (switcherFunctions[key]) {
+        const res = await switcherFunctions[key]();
+        if (res) {
+          setUser({
+            ...(user as User),
+            ...res,
+          });
+          showSuccessToast('Successfully updated');
+        } else {
+          showErrorToast('Failed to update');
+        }
+      } else {
+        console.error(`No function defined for key: ${key}`);
+      }
+    } catch (error) {
+      console.error('Error toggling permission:', error);
+    } finally {
+      setIsLoadingSwitchers(false);
+    }
   };
 
   const handleImagePickerPress = useCallback(
@@ -340,16 +428,17 @@ function EditProfileScreen({
     [gender],
   );
 
-  async function handleSaveChanges(data: EditProfileFormData) {
+  async function handleSaveChanges(data: UserData) {
     try {
       const formData = new FormData();
 
-      const { nickname, username, birthdate, gender, profile_photo } = data;
+      const { nickname, name, surname, birthdate, gender, avatar, info, link } =
+        data;
 
-      if (profile_photo) {
+      if (avatar) {
         const fileWithName = {
-          ...profile_photo,
-          name: profile_photo.fileName,
+          ...avatar,
+          name: avatar.fileName,
         };
 
         formData.append('profile_photo', fileWithName);
@@ -366,7 +455,7 @@ function EditProfileScreen({
 
       const requestData = {
         nickname,
-        username,
+        username: `${name}${' '}${surname}`,
         ...(gender ? { gender } : {}),
         ...(birthdate ? { birthdate: getDateForBirthdate(birthdate) } : {}),
       };
@@ -381,18 +470,39 @@ function EditProfileScreen({
           ...res.user,
         });
 
-        Toast.show({
-          type: 'success',
-          text1: 'Successfully updated',
-        });
+        showSuccessToast('Successfully updated');
       } else {
         showErrorToast();
       }
-    } catch (error) {
-      // @ts-ignore
-      const errorMessage = error?.response?.data?.error;
 
-      showErrorToast(errorMessage);
+      if (info !== description) {
+        const data = {
+          description: info,
+        };
+
+        const resDescr = await editDescriptionProfile(data);
+
+        if (resDescr) {
+          setUser({
+            ...(user as User),
+            ...resDescr,
+          });
+        }
+      }
+
+      if (
+        link.link !== dataCustomLink?.link_url ||
+        link.name !== dataCustomLink?.link_type
+      ) {
+        const data = {
+          link_type: link.name,
+          link_url: link.link,
+        };
+
+        await createCustomLink(data);
+      }
+    } catch (error) {
+      showErrorToast('Profile editing error ');
     }
   }
 
@@ -448,7 +558,7 @@ function EditProfileScreen({
     const actionFunc = sheetType === 'delete' ? deleteAccount : logout;
 
     try {
-      await actionFunc();
+      setIsVisibleNotice(false);
 
       const isSignedWithGoogle = await GoogleSignin.isSignedIn();
 
@@ -458,20 +568,21 @@ function EditProfileScreen({
 
       clearUserCredentials();
       toggleIsPending();
-      setIsVisibleNotive(false);
 
       setUser(null);
+
+      await actionFunc();
     } catch {
       showErrorToast();
       toggleIsPending();
-      setIsVisibleNotive(false);
+      setIsVisibleNotice(false);
     }
   }
 
   return (
     <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
       <StatusBar translucent backgroundColor="transparent" />
-      {(isSubmitting || isSendingOTP) && <LoadingModal />}
+      {(isSubmitting || isSendingOTP || isLoadingSwitchers) && <LoadingModal />}
       <KeyboardAvoid>
         <View className="w-full h-[198px] rounded-b-2xl overflow-hidden items-center justify-center">
           <StyledFastImage
@@ -795,8 +906,7 @@ function EditProfileScreen({
           </View>
           <TouchableOpacity
             className="bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-9"
-            // onPress={() => handleSubmit(handleSaveChanges)}
-          >
+            onPress={handleSubmit(handleSaveChanges)}>
             <Text className="font-inter text-sm font-semibold text-lm-primary">
               UPDATE PROFILE
             </Text>
@@ -828,7 +938,7 @@ function EditProfileScreen({
       </ActionSheet>
       <NoticeModal
         isOpen={isVisibleNotice}
-        setIsOpen={setIsVisibleNotive}
+        setIsOpen={setIsVisibleNotice}
         title={
           sheetType === 'delete'
             ? 'You are going to delete your account. Are you sure?'

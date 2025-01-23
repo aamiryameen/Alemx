@@ -88,7 +88,7 @@ function PublicProfileScreen({
   ];
   const { data: dataQr } = useQRLink();
   const referralLink = dataQr?.data?.link;
-  const isPrivateProfile = true;
+  // const isPrivateProfile = true;
 
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
@@ -178,6 +178,10 @@ function PublicProfileScreen({
     return num.toString();
   };
 
+  const handleCloseSheet = useCallback(() => {
+    sheetRef.current?.dismiss();
+  }, []);
+
   return (
     <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
       <StatusBar translucent backgroundColor="transparent" />
@@ -205,11 +209,11 @@ function PublicProfileScreen({
               imageUrl={publicUser?.profile_photo}
             />
             <Title className="text-2xl text-center mt-4">
-              {user?.username}
+              {publicUser?.username}
             </Title>
-            <Text className="font-inter text-xs font-medium text-center text-gray-5 mt-1">
+            {/* <Text className="font-inter text-xs font-medium text-center text-gray-5 mt-1">
               Blender Art 3d Designer
-            </Text>
+            </Text> */}
             <View className="mx-4 bg-dark-blue-3 py-4 px-[10px] rounded-lg flex-row items-center justify-between mt-6">
               <View className="w-1/3 items-center">
                 <Text className="font-inter text-2xl font-medium text-lm-primary">
@@ -250,7 +254,7 @@ function PublicProfileScreen({
                 className="items-center"
                 onPress={() => handleNavigatePress('Followers')}>
                 <Text className="font-inter text-base font-medium text-lm-primary">
-                  {formatNumber(user?.followers || 0)}
+                  {formatNumber(publicUser?.followers || 0)}
                 </Text>
                 <Text className="font-inter text-xs font-normal text-gray-1">
                   Followers
@@ -261,7 +265,7 @@ function PublicProfileScreen({
                 className="items-center"
                 onPress={() => handleNavigatePress('Followings')}>
                 <Text className="font-inter text-base font-medium text-lm-primary">
-                  {formatNumber(user?.followings || 0)}
+                  {formatNumber(publicUser?.followings || 0)}
                 </Text>
                 <Text className="font-inter text-xs font-normal text-gray-1">
                   Following
@@ -312,7 +316,7 @@ function PublicProfileScreen({
                 </Portal>
               </View>
             )}
-            {!isPrivateProfile && (
+            {!publicUser?.private_profile && (
               <>
                 <View className="flex-row items-center justify-between mt-6 mb-5 px-5">
                   {PROFILE_TAB_BUTTONS.map(tab => (
@@ -361,6 +365,7 @@ function PublicProfileScreen({
             referralLink={referralLink}
             title="Share profile"
             gapInside={25}
+            handleCloseSheet={handleCloseSheet}
           />
         </View>
       </ActionSheet>

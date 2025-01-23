@@ -1,4 +1,4 @@
-import React, { RefObject } from 'react';
+import React, { RefObject, useCallback } from 'react';
 import useUser from 'store/user';
 import useQRLink from 'services/user/use-qr-link';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
@@ -18,6 +18,10 @@ const ProfileQr = ({
   const { data, isLoading } = useQRLink();
   const user = useUser(state => state.user);
   const referralLink = data?.data?.link;
+
+  const handleCloseSheet = useCallback(() => {
+    sheetRef.current?.dismiss();
+  }, []);
 
   return (
     data?.data?.link &&
@@ -43,6 +47,7 @@ const ProfileQr = ({
           referralLink={referralLink}
           title="Share profile"
           gapInside={25}
+          handleCloseSheet={handleCloseSheet}
         />
       </ActionSheet>
     )

@@ -9,8 +9,7 @@ import {
   View,
   TouchableOpacity,
   ScrollView,
-  Image,
-  Button,
+  Dimensions,
 } from 'react-native';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -36,15 +35,22 @@ import TextPrimary from 'components/typography/text-primary';
 
 import CameraIcon from 'assets/svgs/camera.svg';
 import GalleryIcon from 'assets/svgs/gallery.svg';
+import Caption from 'components/typography/caption';
+import IconButton from 'components/icon-button';
+import CloseIcon from 'assets/svgs/close.svg';
+import AttachIcon from 'assets/svgs/attachment.svg';
+import { bytesToKB } from 'lib/utils/bytes-to-kb';
 
 export interface MediaFile {
   id: string;
+
   uri: string;
   fileName?: string;
   fileSize?: number;
   height: number;
   width: number;
   type?: string;
+
   brightness?: number;
   contrast?: number;
   saturation?: number;
@@ -56,11 +62,13 @@ export interface MediaFile {
 }
 
 export interface PostFileData {
-  fileCopyUri: any;
-  size: number;
-  name: string;
-  type: string;
+  id: string;
   uri: string;
+  fileName: string;
+  fileSize: number;
+  width: number;
+  height: number;
+  type: string;
 }
 
 interface FreeContentData {
@@ -101,6 +109,10 @@ function AddPostScreen() {
   const uploadedImageIdsRef = useRef<number[]>([]);
   const navigation = useNavigation();
   const ref = useRef<BottomSheetModal>(null);
+  const fileMargin = 12;
+  const screenHorizontalPadding = 20;
+  const width = Dimensions.get('screen').width;
+  const fileWidth = (width - screenHorizontalPadding * 2 - fileMargin) / 2;
 
   const handleChangeDescr = (newValue: string, isFree: boolean) => {
     if (isFree) {
@@ -173,15 +185,27 @@ function AddPostScreen() {
             : [];
 
           if (isFree) {
-            setFreeContent((prevContent: any) => ({
-              ...prevContent,
-              media: [...prevContent.media, ...selectedFiles],
-            }));
+            if (freeContent.media.length + freeContent.file.length + 1 <= 10) {
+              setFreeContent((prevContent: any) => ({
+                ...prevContent,
+                media: [...prevContent.media, ...selectedFiles],
+              }));
+            } else {
+              showErrorToast(
+                'You have already selected the maximum amount of media in free content',
+              );
+            }
           } else {
-            setPaidContent((prevContent: any) => ({
-              ...prevContent,
-              media: [...prevContent.media, ...selectedFiles],
-            }));
+            if (paidContent.media.length + paidContent.file.length + 1 <= 10) {
+              setPaidContent((prevContent: any) => ({
+                ...prevContent,
+                media: [...prevContent.media, ...selectedFiles],
+              }));
+            } else {
+              showErrorToast(
+                'You have already selected the maximum amount of media in paid content',
+              );
+            }
           }
         }
       },
@@ -236,26 +260,43 @@ function AddPostScreen() {
         allowMultiSelection: true,
       });
 
+      const generateUniqueId = () =>
+        Date.now().toString() + Math.random().toString(36).substring(2, 10);
+
       const fileData = response.map(
         (file: DocumentPicker.DocumentPickerResponse) => ({
-          fileCopyUri: file.fileCopyUri,
-          size: file.size,
-          name: file.name,
+          id: generateUniqueId(),
+          fileSize: file.size,
+          fileName: file.name,
           type: file.type,
           uri: file.uri,
+          height: 0,
+          width: 0,
         }),
       );
 
       if (isFree) {
-        setFreeContent((prevContent: any) => ({
-          ...prevContent,
-          file: [...(prevContent.file ?? []), ...fileData],
-        }));
+        if (freeContent.media.length + freeContent.file.length + 1 <= 10) {
+          setFreeContent((prevContent: any) => ({
+            ...prevContent,
+            file: [...(prevContent.file ?? []), ...fileData],
+          }));
+        } else {
+          showErrorToast(
+            'You have already selected the maximum amount of media in free content',
+          );
+        }
       } else {
-        setPaidContent((prevContent: any) => ({
-          ...prevContent,
-          file: [...(prevContent.file ?? []), ...fileData],
-        }));
+        if (paidContent.media.length + paidContent.file.length + 1 <= 10) {
+          setPaidContent((prevContent: any) => ({
+            ...prevContent,
+            file: [...(prevContent.file ?? []), ...fileData],
+          }));
+        } else {
+          showErrorToast(
+            'You have already selected the maximum amount of media in free content',
+          );
+        }
       }
     } catch (err) {
       if (DocumentPicker.isCancel(err)) {
@@ -302,7 +343,7 @@ function AddPostScreen() {
     }
   };
 
-  const uploadFirstImageFromFreeContent = async () => {
+  const createPost = async () => {
     if (activePlan === 'paid' && paidContent.price === 0) {
       showErrorToast('Price for paid content is not specified');
     } else {
@@ -364,6 +405,7 @@ function AddPostScreen() {
           }
         };
 
+        // images
         if (freeContent.media.length > 0) {
           for (const image of freeContent.media) {
             await uploadImage(image, false);
@@ -379,7 +421,23 @@ function AddPostScreen() {
           }
         }
 
-        if (uploadedImageIdsRef.current.length > 0 && freeContent.descr) {
+        // files
+        if (freeContent.file.length > 0) {
+          for (const file of freeContent.file) {
+            await uploadImage(file, false);
+          }
+        }
+
+        if (paidContent.file.length > 0) {
+          for (const file of paidContent.file) {
+            await uploadImage(file, true, {
+              price: paidContent.price,
+              asset: 'ALEM',
+            });
+          }
+        }
+
+        if (uploadedImageIdsRef.current.length > 0) {
           const postData: any = {
             is_paid: paidContent.price > 0,
             images: uploadedImageIdsRef.current,
@@ -387,6 +445,8 @@ function AddPostScreen() {
 
           if (freeContent.descr) {
             postData.caption = freeContent.descr;
+          } else {
+            postData.caption = '';
           }
 
           if (freeContent.hashtags?.length > 0) {
@@ -540,6 +600,20 @@ function AddPostScreen() {
     }));
   };
 
+  const handleRemoveFiles = (id: string, isFree: boolean) => {
+    if (isFree) {
+      setFreeContent(prevData => ({
+        ...prevData,
+        file: prevData.file.filter(file => file.id !== id),
+      }));
+    } else {
+      setPaidContent(prevData => ({
+        ...prevData,
+        file: prevData.file.filter(file => file.id !== id),
+      }));
+    }
+  };
+
   return (
     //@ts-ignore
     <>
@@ -573,7 +647,7 @@ function AddPostScreen() {
               </Text>
             </TouchableOpacity>
           </View>
-          <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+          <ScrollView contentContainerStyle={{ flexGrow: 1 }} className="mb-6">
             {activePlan === 'paid' && (
               <View className="mt-6 mx-4">
                 <Text className="text-sm font-inter font-normal text-lm-primary">
@@ -615,6 +689,33 @@ function AddPostScreen() {
               activePhoto={activePhoto}
               handleDelete={handleRemoveFreeImage}
             />
+            <View className="flex-row flex-wrap mx-4">
+              {freeContent.file.map((file, index) => (
+                <TouchableOpacity
+                  key={file.uri}
+                  style={{
+                    width: fileWidth,
+                    marginLeft: index === 1 ? fileMargin / 2 : 0,
+                    marginRight: index === 0 ? fileMargin / 2 : 0,
+                  }}
+                  onPress={() => {}}
+                  className="h-12 flex-row items-center px-2 mb-4 border rounded-md border-brdr-primary-lm">
+                  <AttachIcon width={20} height={20} />
+                  <View className="flex-1 px-1 pl-[10px]">
+                    <TextPrimary numberOfLines={1} className="text-xs">
+                      {file.fileName}
+                    </TextPrimary>
+                    <Caption className="uppercase text-[11px]">
+                      {file.type?.split('/')?.[1]}
+                      {`, ${bytesToKB(file.fileSize!)} KB`}
+                    </Caption>
+                  </View>
+                  <IconButton onPress={() => handleRemoveFiles(file.id, true)}>
+                    <CloseIcon width={16} height={16} />
+                  </IconButton>
+                </TouchableOpacity>
+              ))}
+            </View>
             <PostMediaBtns
               handlePickImages={handleSheetPresent}
               handlePickFile={handlePickFiles}
@@ -646,6 +747,34 @@ function AddPostScreen() {
                   activePhoto={activePhoto}
                   handleDelete={handleRemovePaidImage}
                 />
+                <View className="flex-row flex-wrap mx-4">
+                  {paidContent.file.map((file, index) => (
+                    <TouchableOpacity
+                      key={file.uri}
+                      style={{
+                        width: fileWidth,
+                        marginLeft: index === 1 ? fileMargin / 2 : 0,
+                        marginRight: index === 0 ? fileMargin / 2 : 0,
+                      }}
+                      onPress={() => {}}
+                      className="h-12 flex-row items-center px-2 mb-4 border rounded-md border-brdr-primary-lm">
+                      <AttachIcon width={20} height={20} />
+                      <View className="flex-1 px-1 pl-[10px]">
+                        <TextPrimary numberOfLines={1} className="text-xs">
+                          {file.fileName}
+                        </TextPrimary>
+                        <Caption className="uppercase text-[11px]">
+                          {file.type?.split('/')?.[1]}
+                          {`, ${bytesToKB(file.fileSize!)} KB`}
+                        </Caption>
+                      </View>
+                      <IconButton
+                        onPress={() => handleRemoveFiles(file.id, false)}>
+                        <CloseIcon width={16} height={16} />
+                      </IconButton>
+                    </TouchableOpacity>
+                  ))}
+                </View>
                 <PostMediaBtns
                   handlePickImages={handleSheetPresent}
                   handlePickFile={handlePickFiles}
@@ -676,7 +805,9 @@ function AddPostScreen() {
           </ScrollView>
           <View className="flex flex-row w-full px-4">
             <TouchableOpacity
-              className={`flex-1 justify-center items-center h-23 `}
+              className={`flex-1 justify-center items-center h-23 mr-4 rounded ${
+                activePhoto && 'border border-red-2'
+              }`}
               onPress={() => {
                 setIsFilters(true);
                 handleSheetDismiss();
@@ -688,7 +819,7 @@ function AddPostScreen() {
             </TouchableOpacity>
             <TouchableOpacity
               className={`flex-1 justify-center items-center h-12 bg-red-1 rounded`}
-              onPress={uploadFirstImageFromFreeContent}
+              onPress={createPost}
               disabled={isLoading}>
               <Text className="font-inter text-sm font-normal text-lm-primary">
                 NEXT

@@ -71,7 +71,7 @@ export interface StoriesData {
 
 const AddStoryScreen = () => {
   const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-  const MAX_RECORDING_TIME = 5000;
+  const MAX_RECORDING_TIME = 60000;
   const cameraRef = useRef<Camera>(null);
   const devices = useCameraDevices();
   const [cameraPosition, setCameraPosition] = useState<'front' | 'back'>(
@@ -84,7 +84,7 @@ const AddStoryScreen = () => {
   const navigation = useNavigation();
   const [flashOn, setFlashOn] = useState(false);
   const [zoom, setZoom] = useState(1);
-  const zoomLevels = [0.5, 1, 2, 3];
+  const zoomLevels = [1, 2, 3];
   let pressTimeout: NodeJS.Timeout;
   const [step, setStep] = useState<number>(1);
 
@@ -306,7 +306,7 @@ const AddStoryScreen = () => {
                   <Text
                     className={`font-sfcamera font-medium ${
                       zoom === level
-                        ? 'text-yellow-1 text-[13px]'
+                        ? 'text-yellow-1 text-[13px] pb-[1px] pr-[1px]'
                         : 'text-black-4 text-[11px]'
                     }`}>
                     {level}

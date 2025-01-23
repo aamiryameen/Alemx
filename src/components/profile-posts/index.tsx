@@ -1,35 +1,32 @@
 import UserAvatar from 'components/avatar/user';
 import React, { useCallback, useRef, useState } from 'react';
 import {
-  Button,
   Dimensions,
   Image,
   Modal,
-  StyleSheet,
   Text,
   TouchableOpacity,
   View,
   TouchableWithoutFeedback,
-  Keyboard,
-  findNodeHandle,
-  UIManager,
 } from 'react-native';
-import { User } from 'types/base/User';
-// @ts-ignore
 import PostControllers from 'components/post-controllers';
 import ReanimatedCarousel from 'react-native-reanimated-carousel';
 import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
 import NoticeModal from 'components/NoticeModal';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import TextPrimary from 'components/typography/text-primary';
 import TogglePrice from 'components/toggle-price';
 import { BlurView } from '@react-native-community/blur';
 import { MyProfileStackScreenProps } from 'types/navigation';
+import { PostData } from 'types/services/posts';
+import { IS_ANDROID } from 'lib/constants/platform';
+import { deletePost } from 'services/posts/delete-post';
+import ImageWithFilters from 'components/photo-filters';
+import { MediaFile } from 'navigation/screens/add-post';
+import Video from 'react-native-video';
 
 import PointsIcon from 'assets/svgs/points.svg';
 import DocumentIcon from 'assets/svgs/document.svg';
-import DollarBtnIcon from 'assets/svgs/dollarBtn.svg';
 import PinIcon from 'assets/svgs/pin.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
 import MoneyIcon from 'assets/svgs/money.svg';
@@ -38,35 +35,32 @@ import ArchiveIcon from 'assets/svgs/archive.svg';
 import DownloadIcon from 'assets/svgs/download.svg';
 import EditIcon from 'assets/svgs/edit.svg';
 import LocationIcon from 'assets/svgs/location.svg';
-import { PostData } from 'types/services/posts';
-
-import { IS_ANDROID } from 'lib/constants/platform';
-import { deletePost } from 'services/posts/delete-post';
-import ImageWithFilters from 'components/photo-filters';
-import { MediaFile } from 'navigation/screens/add-post';
-import Video from 'react-native-video';
+import SaveIcon from 'assets/svgs/saved.svg';
+import { savePost } from 'services/posts/save-post';
+import { unSavePost } from 'services/posts/unsave-post';
+import { formatDistanceToNow, parseISO } from 'date-fns';
 
 const ProfilePosts = ({
   item,
   activeMenuId,
   setActiveMenuId,
   navigation,
-  refetchUserPosts,
+  refetch,
+  isSave = false,
 }: {
   item: PostData;
   activeMenuId: number | null;
   setActiveMenuId: (value: number | null) => void;
   navigation: MyProfileStackScreenProps<'Profile'>;
-  refetchUserPosts: () => void;
+  refetch: () => void;
+  isSave?: boolean;
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeFreeSlide, setActiveFreeSlide] = useState<number>(0);
   const [activePaidSlide, setActivePaidSlide] = useState<number>(0);
   const quantity = 80;
-  const [isLike, setIsLike] = useState<boolean>(false);
   const { width } = Dimensions.get('window');
   const itemWidth = width * 0.875;
-  const isPaid = true;
   const truncatedText =
     item.caption.length > quantity
       ? item.caption.substring(0, quantity) + '...'
@@ -90,7 +84,7 @@ const ProfilePosts = ({
   };
 
   const renderItem = ({ item }: { item: PostData['post_images'][0] }) => {
-    const filters = parseFilters(item.images.filter);
+    const filters = parseFilters(item.images.filters);
     const photo: MediaFile = {
       id: item.id.toString(),
       uri: item.images.image_url,
@@ -105,7 +99,10 @@ const ProfilePosts = ({
     };
 
     return (
-      <View className={`${IS_ANDROID ? 'ml-[0px]' : 'ml-[27px] mr-[32px]'}`}>
+      <View
+        className={`${
+          IS_ANDROID ? 'ml-[0px] mr-[53px]' : 'ml-[27px] mr-[32px]'
+        } min-h-[236px] rounded-full`}>
         {isVideo(item.images.image_url) ? (
           <Video
             source={{ uri: item.images.image_url }}
@@ -129,56 +126,72 @@ const ProfilePosts = ({
             rotation={filters.rotation}
             colorHue={filters.colorHue}
             height={236}
+            minHeight={236}
           />
         )}
       </View>
     );
   };
 
-  const postBtns: PopupButtonsData[] = [
-    {
-      icon: <EditIcon color="rgba(113, 113, 113, 1)" width={24} />,
-      text: 'Edit',
-      handleClick: () => {
-        setActiveMenuId(null);
-        //@ts-ignore
-        navigation.navigate('EditPostScreen', {
-          postId: item.id,
-          refetchUserPosts,
-        });
-      },
-    },
-    {
-      icon: <PinIcon />,
-      text: 'Unpin post',
-      handleClick: () => {},
-    },
-    {
-      icon: <TrashIcon color="rgba(113, 113, 113, 1)" />,
-      text: 'Remove',
-      handleClick: () => handleClickDeletePost(),
-    },
-    {
-      icon: <MoneyIcon />,
-      text: 'Set price',
-      handleClick: () => handleOpenSheet(),
-    },
-    {
-      icon: <ShareIcon color="rgba(113, 113, 113, 1)" width={24} height={24} />,
-      text: 'Share',
-      handleClick: () => {},
-    },
-    {
-      icon: <ArchiveIcon color="rgba(113, 113, 113, 1)" />,
-      text: 'Archive',
-      handleClick: () => {},
-    },
-    {
-      icon: <DownloadIcon color="rgba(113, 113, 113, 1)" />,
-      text: 'Download',
-      handleClick: () => {},
-    },
-  ];
+  const postBtns: PopupButtonsData[] = isSave
+    ? [
+        {
+          icon: <TrashIcon color="rgba(113, 113, 113, 1)" />,
+          text: 'Remove post',
+          handleClick: () => handleUnSavePost(),
+        },
+      ]
+    : [
+        {
+          icon: <EditIcon color="rgba(113, 113, 113, 1)" width={24} />,
+          text: 'Edit',
+          handleClick: () => {
+            setActiveMenuId(null);
+            //@ts-ignore
+            navigation.navigate('EditPostScreen', {
+              postId: item.id,
+              refetch,
+            });
+          },
+        },
+        {
+          icon: <PinIcon />,
+          text: 'Unpin post',
+          handleClick: () => {},
+        },
+        {
+          icon: <TrashIcon color="rgba(113, 113, 113, 1)" />,
+          text: 'Remove',
+          handleClick: () => handleClickDeletePost(),
+        },
+        {
+          icon: <MoneyIcon />,
+          text: 'Set price',
+          handleClick: () => handleOpenSheet(),
+        },
+        {
+          icon: (
+            <ShareIcon color="rgba(113, 113, 113, 1)" width={24} height={24} />
+          ),
+          text: 'Share',
+          handleClick: () => {},
+        },
+        {
+          icon: <ArchiveIcon color="rgba(113, 113, 113, 1)" />,
+          text: 'Archive',
+          handleClick: () => {},
+        },
+        {
+          icon: <DownloadIcon color="rgba(113, 113, 113, 1)" />,
+          text: 'Download',
+          handleClick: () => {},
+        },
+        {
+          icon: <SaveIcon />,
+          text: 'Save post',
+          handleClick: () => handleSavePost(),
+        },
+      ];
 
   const handleClickDeletePost = () => {
     setTitleNotice('You are going to delete your post. Are you sure?');
@@ -236,15 +249,34 @@ const ProfilePosts = ({
   const handleDeletePost = async () => {
     try {
       const response = await deletePost(item.id);
-      console.log('Post deleted successfully:', response);
-
       setTitleNotice('');
       setBtnNotice('');
       setActiveMenuId(null);
       setIsVisibleNotice(false);
-      refetchUserPosts();
+      refetch();
     } catch (error) {
       console.error('Error deleting post:', error);
+    }
+  };
+
+  const handleSavePost = async () => {
+    try {
+      await savePost(item.id);
+      setActiveMenuId(null);
+      refetch();
+    } catch (error) {
+      console.error('Error save post:', error);
+    }
+  };
+
+  const handleUnSavePost = async () => {
+    try {
+      await unSavePost(item.id);
+
+      setActiveMenuId(null);
+      refetch && refetch();
+    } catch (error) {
+      console.error('Error remove post:', error);
     }
   };
 
@@ -261,7 +293,9 @@ const ProfilePosts = ({
     }
 
     try {
-      const filters = JSON.parse(filterString);
+      const validJsonString = filterString.replace(/'/g, '"');
+      const filters = JSON.parse(validJsonString);
+
       return {
         brightness: filters.brightness ?? 1,
         contrast: filters.contrast ?? 1,
@@ -271,7 +305,7 @@ const ProfilePosts = ({
         colorHue: filters.colorHue ?? 0,
       };
     } catch (error) {
-      console.error('Failed to parse filters:', error);
+      console.error('Failed to parse filters:', filterString, error);
       return {
         brightness: 1,
         contrast: 1,
@@ -282,6 +316,14 @@ const ProfilePosts = ({
       };
     }
   };
+
+  function timeAgo(dateString: string) {
+    const parsedDate = parseISO(dateString);
+    return formatDistanceToNow(parsedDate, {
+      addSuffix: true,
+      includeSeconds: true,
+    }).replace(/^about /, '');
+  }
 
   return (
     <View>
@@ -303,7 +345,7 @@ const ProfilePosts = ({
                 {item?.profile_data?.username}
               </Text>
               <Text className="font-inter text-xs font-normal text-gray-6 mt-2">
-                10 min ago(+)
+                {timeAgo(item.created)}
               </Text>
             </View>
           </View>
@@ -323,7 +365,9 @@ const ProfilePosts = ({
         <TouchableOpacity
           onPress={() => setIsExpanded(!isExpanded)}
           disabled={item.caption.length <= quantity}
-          className="mt-5 px-3">
+          className={`mt-5 px-3 ${
+            item.caption && (IS_ANDROID ? 'mb-3' : 'mb-5')
+          }`}>
           <Text className="items-center font-inter text-sm font-normal text-txt-dm-primary">
             {isExpanded || item.caption.length <= quantity
               ? item.caption
@@ -335,101 +379,110 @@ const ProfilePosts = ({
             )}
           </Text>
         </TouchableOpacity>
-        {IS_ANDROID ? (
-          <View className="flex-1 relative overflow-hidden mt-5 rounded-2xl mx-[10px]">
-            {item.post_images.filter(
-              image =>
-                !image.images.is_paid &&
-                image.images.payment_data.price === null,
-            ).length > 0 && (
-              <ReanimatedCarousel
-                data={item.post_images
-                  .filter(
-                    image =>
-                      !image.images.is_paid &&
-                      image.images.payment_data.price === null &&
-                      isMedia(image.images.image_url),
-                  )
-                  .map(image => image)}
-                renderItem={renderItem}
-                width={width}
-                height={236}
-                onSnapToItem={index => setActiveFreeSlide(index)}
-                scrollAnimationDuration={250}
-                loop={false}
-              />
-            )}
-            {item.post_images.filter(
-              image =>
-                !image.images.is_paid &&
-                image.images.payment_data.price === null &&
-                isMedia(image.images.image_url),
-            ).length > 1 && (
-              <View className="w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[14px] left-[14px] justify-center items-center">
-                <Text className="text-sm font-bold text-txt-dm-primary pb-[3px]">
-                  {activeFreeSlide + 1}/
-                  {
-                    item.post_images.filter(
+        <View
+          style={{
+            minHeight:
+              item.post_images.filter(
+                image =>
+                  !image.images.is_paid &&
+                  image.images.payment_data.price === null,
+              ).length > 0
+                ? 236
+                : 'auto',
+          }}>
+          {IS_ANDROID ? (
+            <View className="flex-1 relative overflow-hidden rounded-2xl mx-[10px]">
+              {item.post_images.filter(
+                image =>
+                  !image.images.is_paid &&
+                  image.images.payment_data.price === null,
+              ).length > 0 && (
+                <ReanimatedCarousel
+                  data={item.post_images
+                    .filter(
                       image =>
                         !image.images.is_paid &&
                         image.images.payment_data.price === null &&
                         isMedia(image.images.image_url),
-                    ).length
-                  }
-                </Text>
-              </View>
-            )}
-          </View>
-        ) : (
-          <View className="flex-1 ml-[-15px] relative">
-            {item.post_images.filter(
-              image =>
-                !image.images.is_paid &&
-                image.images.payment_data.price === null,
-            ).length > 0 && (
-              <ReanimatedCarousel
-                data={item.post_images
-                  .filter(
-                    image =>
-                      !image.images.is_paid &&
-                      image.images.payment_data.price === null &&
-                      isMedia(image.images.image_url),
-                  )
-                  .map(image => image)}
-                renderItem={renderItem}
-                width={width}
-                height={236}
-                onSnapToItem={index => setActiveFreeSlide(index)}
-                scrollAnimationDuration={250}
-                loop={false}
-                style={{
-                  marginTop: 20,
-                }}
-              />
-            )}
-            {item.post_images.filter(
-              image =>
-                !image.images.is_paid &&
-                image.images.payment_data.price === null &&
-                isMedia(image.images.image_url),
-            ).length > 1 && (
-              <View className="w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[34px] left-[43px] justify-center items-center">
-                <Text className="text-sm font-bold text-txt-dm-primary pb-[3px]">
-                  {activeFreeSlide + 1}/
-                  {
-                    item.post_images.filter(
+                    )
+                    .map(image => image)}
+                  renderItem={renderItem}
+                  width={width}
+                  height={236}
+                  onSnapToItem={index => setActiveFreeSlide(index)}
+                  scrollAnimationDuration={250}
+                  loop={false}
+                />
+              )}
+              {item.post_images.filter(
+                image =>
+                  !image.images.is_paid &&
+                  image.images.payment_data.price === null &&
+                  isMedia(image.images.image_url),
+              ).length > 1 && (
+                <View className="w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[14px] left-[14px] justify-center items-center">
+                  <Text className="text-sm font-bold text-txt-dm-primary pb-[3px]">
+                    {activeFreeSlide + 1}/
+                    {
+                      item.post_images.filter(
+                        image =>
+                          !image.images.is_paid &&
+                          image.images.payment_data.price === null &&
+                          isMedia(image.images.image_url),
+                      ).length
+                    }
+                  </Text>
+                </View>
+              )}
+            </View>
+          ) : (
+            <View className="flex-1 ml-[-15px] relative">
+              {item.post_images.filter(
+                image =>
+                  !image.images.is_paid &&
+                  image.images.payment_data.price === null,
+              ).length > 0 && (
+                <ReanimatedCarousel
+                  data={item.post_images
+                    .filter(
                       image =>
                         !image.images.is_paid &&
                         image.images.payment_data.price === null &&
                         isMedia(image.images.image_url),
-                    ).length
-                  }
-                </Text>
-              </View>
-            )}
-          </View>
-        )}
-        <View className="flex flex-row items-center ml-4">
+                    )
+                    .map(image => image)}
+                  renderItem={renderItem}
+                  width={width}
+                  height={236}
+                  onSnapToItem={index => setActiveFreeSlide(index)}
+                  scrollAnimationDuration={250}
+                  loop={false}
+                />
+              )}
+              {item.post_images.filter(
+                image =>
+                  !image.images.is_paid &&
+                  image.images.payment_data.price === null &&
+                  isMedia(image.images.image_url),
+              ).length > 1 && (
+                <View className="w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[14px] left-[43px] justify-center items-center">
+                  <Text className="text-sm font-bold text-txt-dm-primary pb-[3px]">
+                    {activeFreeSlide + 1}/
+                    {
+                      item.post_images.filter(
+                        image =>
+                          !image.images.is_paid &&
+                          image.images.payment_data.price === null &&
+                          isMedia(image.images.image_url),
+                      ).length
+                    }
+                  </Text>
+                </View>
+              )}
+            </View>
+          )}
+        </View>
+        <View className="flex flex-col ml-0 mt-[-10px]">
           {item.post_images
             .filter(
               image =>
@@ -453,193 +506,283 @@ const ProfilePosts = ({
                     {`${image.images.image_url
                       .split('.')
                       .pop()
-                      ?.toUpperCase()} File, 574 KB(+), 01.01.2024(+)`}
+                      ?.toUpperCase()} File, 01.01.2024(+)`}
                   </Text>
                 </View>
               </View>
             ))}
         </View>
-        {IS_ANDROID ? (
-          <TouchableOpacity
-            onPress={() => (isBuy ? {} : setIsModalVisible(true))}
-            disabled={isBuy}>
-            {item.paid_caption && (
-              <View className="px-4">
-                {isBuy ? (
-                  <Text className="text-sm font-bold text-txt-dm-primary mt-3">
-                    {item.paid_caption}
-                  </Text>
-                ) : (
-                  <Image
-                    source={require('assets/images/paidText.png')}
-                    className="w-full h-[50px] mt-3"
-                  />
-                )}
-              </View>
-            )}
-            <View className="flex-1 relative overflow-hidden rounded-2xl mx-[10px]">
-              {!isBuy &&
-                item.post_images.filter(
+        <View>
+          {IS_ANDROID ? (
+            <TouchableOpacity
+              onPress={() => (isBuy ? {} : setIsModalVisible(true))}
+              disabled={isBuy}>
+              {item.paid_caption && (
+                <View className="px-4">
+                  {isBuy ? (
+                    <Text className="text-sm font-bold text-txt-dm-primary mt-3">
+                      {item.paid_caption}
+                    </Text>
+                  ) : (
+                    <Image
+                      source={require('assets/images/paidText.png')}
+                      className="w-full h-[50px] mt-3"
+                    />
+                  )}
+                </View>
+              )}
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity
+              onPress={() => (isBuy ? {} : setIsModalVisible(true))}
+              disabled={isBuy}>
+              {item.paid_caption && (
+                <View className="px-4">
+                  {isBuy ? (
+                    <Text className="text-sm font-bold text-txt-dm-primary mt-3">
+                      {item.paid_caption}
+                    </Text>
+                  ) : (
+                    <Image
+                      source={require('assets/images/paidText.png')}
+                      className="w-full h-[50px] mt-3"
+                    />
+                  )}
+                </View>
+              )}
+            </TouchableOpacity>
+          )}
+        </View>
+        <View>
+          {IS_ANDROID ? (
+            <TouchableOpacity
+              onPress={() => (isBuy ? {} : setIsModalVisible(true))}
+              disabled={isBuy}
+              style={{
+                minHeight:
+                  item.post_images.filter(
+                    image =>
+                      image.images.is_paid &&
+                      image.images.payment_data.price !== null,
+                  ).length > 0
+                    ? 236
+                    : 'auto',
+              }}>
+              <View className="flex-1 relative overflow-hidden rounded-2xl mx-[10px]">
+                {!isBuy &&
+                  item.post_images.filter(
+                    image =>
+                      image.images.is_paid &&
+                      image.images.payment_data.price !== null,
+                  ).length > 0 && (
+                    <BlurView
+                      style={{
+                        flex: 1,
+                        position: 'absolute',
+                        top: -20,
+                        right: 0,
+                        width: itemWidth + 1,
+                        height: '100%',
+                        zIndex: 10,
+                        borderRadius: 16,
+                        marginTop: 20,
+                      }}
+                      blurType="light"
+                      blurAmount={24}
+                      reducedTransparencyFallbackColor="black"
+                    />
+                  )}
+                {item.post_images.filter(
                   image =>
                     image.images.is_paid &&
                     image.images.payment_data.price !== null,
                 ).length > 0 && (
-                  <BlurView
-                    style={{
-                      flex: 1,
-                      position: 'absolute',
-                      top: -20,
-                      right: 0,
-                      width: itemWidth + 1,
-                      height: '100%',
-                      zIndex: 10,
-                      borderRadius: 16,
-                      marginTop: 20,
-                    }}
-                    blurType="light"
-                    blurAmount={24}
-                    reducedTransparencyFallbackColor="black"
-                  />
-                )}
-              {item.post_images.filter(
-                image =>
-                  image.images.is_paid &&
-                  image.images.payment_data.price !== null,
-              ).length > 0 && (
-                <ReanimatedCarousel
-                  data={item.post_images
-                    .filter(
-                      image =>
-                        image.images.is_paid &&
-                        image.images.payment_data.price !== null &&
-                        isMedia(image.images.image_url),
-                    )
-                    .map(image => image)}
-                  renderItem={renderItem}
-                  width={width}
-                  height={236}
-                  onSnapToItem={index => setActivePaidSlide(index)}
-                  scrollAnimationDuration={250}
-                  loop={false}
-                  style={{
-                    zIndex: -10,
-                  }}
-                />
-              )}
-              {item.post_images.filter(
-                image =>
-                  image.images.is_paid &&
-                  image.images.payment_data.price !== null &&
-                  isMedia(image.images.image_url),
-              ).length > 1 && (
-                <View className="w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[14px] left-[14px] justify-center items-center">
-                  <Text className="text-sm font-bold text-txt-dm-primary pb-[3px]">
-                    {activePaidSlide + 1}/
-                    {
-                      item.post_images.filter(
+                  <ReanimatedCarousel
+                    data={item.post_images
+                      .filter(
                         image =>
                           image.images.is_paid &&
                           image.images.payment_data.price !== null &&
                           isMedia(image.images.image_url),
-                      ).length
-                    }
-                  </Text>
+                      )
+                      .map(image => image)}
+                    renderItem={renderItem}
+                    width={width}
+                    height={236}
+                    onSnapToItem={index => setActivePaidSlide(index)}
+                    scrollAnimationDuration={250}
+                    loop={false}
+                    style={{
+                      zIndex: -10,
+                    }}
+                  />
+                )}
+                {item.post_images.filter(
+                  image =>
+                    image.images.is_paid &&
+                    image.images.payment_data.price !== null &&
+                    isMedia(image.images.image_url),
+                ).length > 1 && (
+                  <View className="w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[14px] left-[14px] justify-center items-center">
+                    <Text className="text-sm font-bold text-txt-dm-primary pb-[3px]">
+                      {activePaidSlide + 1}/
+                      {
+                        item.post_images.filter(
+                          image =>
+                            image.images.is_paid &&
+                            image.images.payment_data.price !== null &&
+                            isMedia(image.images.image_url),
+                        ).length
+                      }
+                    </Text>
+                  </View>
+                )}
+              </View>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity
+              onPress={() => (isBuy ? {} : setIsModalVisible(true))}
+              disabled={isBuy}
+              style={{
+                minHeight:
+                  item.post_images.filter(
+                    image =>
+                      image.images.is_paid &&
+                      image.images.payment_data.price !== null,
+                  ).length > 0
+                    ? 236
+                    : 'auto',
+              }}>
+              <View className="flex-1 ml-[-15px] relative">
+                {!isBuy &&
+                  item.post_images.filter(
+                    image =>
+                      image.images.is_paid &&
+                      image.images.payment_data.price !== null,
+                  ).length > 0 && (
+                    <BlurView
+                      style={{
+                        flex: 1,
+                        position: 'absolute',
+                        top: 0,
+                        right: 8,
+                        width: itemWidth + 1,
+                        height: 236,
+                        zIndex: 10,
+                        borderRadius: 16,
+                        marginTop: 20,
+                      }}
+                      blurType="light"
+                      blurAmount={24}
+                      reducedTransparencyFallbackColor="black"
+                    />
+                  )}
+                {item.post_images.filter(
+                  image =>
+                    image.images.is_paid &&
+                    image.images.payment_data.price !== null,
+                ).length > 0 && (
+                  <ReanimatedCarousel
+                    data={item.post_images
+                      .filter(
+                        image =>
+                          image.images.is_paid &&
+                          image.images.payment_data.price !== null &&
+                          isMedia(image.images.image_url),
+                      )
+                      .map(image => image)}
+                    renderItem={renderItem}
+                    width={width}
+                    height={236}
+                    onSnapToItem={index => setActivePaidSlide(index)}
+                    scrollAnimationDuration={250}
+                    loop={false}
+                    style={{
+                      zIndex: -10,
+                      marginTop: 20,
+                    }}
+                  />
+                )}
+                {item.post_images.filter(
+                  image =>
+                    image.images.is_paid &&
+                    image.images.payment_data.price !== null &&
+                    isMedia(image.images.image_url),
+                ).length > 1 && (
+                  <View className="w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[34px] left-[43px] justify-center items-center">
+                    <Text className="text-sm font-bold text-txt-dm-primary pb-[3px]">
+                      {activePaidSlide + 1}/
+                      {
+                        item.post_images.filter(
+                          image =>
+                            image.images.is_paid &&
+                            image.images.payment_data.price !== null &&
+                            isMedia(image.images.image_url),
+                        ).length
+                      }
+                    </Text>
+                  </View>
+                )}
+              </View>
+            </TouchableOpacity>
+          )}
+        </View>
+        {isBuy ? (
+          <View className="flex flex-col ml-0">
+            {item.post_images
+              .filter(
+                image =>
+                  image.images.is_paid &&
+                  image.images.payment_data.price !== null &&
+                  isFile(image.images.image_url),
+              )
+              .map((image, index) => (
+                <View key={index} className="flex flex-col mt-6 ml-4">
+                  <DocumentIcon />
+                  <View className="ml-3">
+                    <Text className="font-inter text-sm font-normal text-txt-dm-primary">
+                      {`${
+                        image.images.image_url.split('/').pop()?.split('.')[0]
+                      }.${image.images.image_url.split('.').pop()}` ||
+                        'Unknown File'}
+                    </Text>
+                    <Text className="font-inter text-xs font-normal text-gray-6 mt-1">
+                      {`${image.images.image_url
+                        .split('.')
+                        .pop()
+                        ?.toUpperCase()} File, 01.01.2024(+)`}
+                    </Text>
+                  </View>
                 </View>
-              )}
-            </View>
-          </TouchableOpacity>
+              ))}
+          </View>
         ) : (
-          <TouchableOpacity
-            onPress={() => (isBuy ? {} : setIsModalVisible(true))}
-            disabled={isBuy}>
-            {item.paid_caption && (
-              <View className="px-4">
-                {isBuy ? (
-                  <Text className="text-sm font-bold text-txt-dm-primary mt-3">
-                    {item.paid_caption}
-                  </Text>
-                ) : (
-                  <Image
-                    source={require('assets/images/paidText.png')}
-                    className="w-full h-[50px] mt-3"
-                  />
-                )}
-              </View>
-            )}
-            <View className="flex-1 ml-[-15px] relative">
-              {!isBuy &&
-                item.post_images.filter(
-                  image =>
-                    image.images.is_paid &&
-                    image.images.payment_data.price !== null,
-                ).length > 0 && (
-                  <BlurView
-                    style={{
-                      flex: 1,
-                      position: 'absolute',
-                      top: 0,
-                      right: 8,
-                      width: itemWidth + 1,
-                      height: 236,
-                      zIndex: 10,
-                      borderRadius: 16,
-                      marginTop: 20,
-                    }}
-                    blurType="light"
-                    blurAmount={24}
-                    reducedTransparencyFallbackColor="black"
-                  />
-                )}
-              {item.post_images.filter(
-                image =>
-                  image.images.is_paid &&
-                  image.images.payment_data.price !== null,
-              ).length > 0 && (
-                <ReanimatedCarousel
-                  data={item.post_images
-                    .filter(
-                      image =>
-                        image.images.is_paid &&
-                        image.images.payment_data.price !== null &&
-                        isMedia(image.images.image_url),
-                    )
-                    .map(image => image)}
-                  renderItem={renderItem}
-                  width={width}
-                  height={236}
-                  onSnapToItem={index => setActivePaidSlide(index)}
-                  scrollAnimationDuration={250}
-                  loop={false}
-                  style={{
-                    zIndex: -10,
-                    marginTop: 20,
-                  }}
-                />
-              )}
-              {item.post_images.filter(
+          <View className="flex flex-row items-center ml-0">
+            {item.post_images
+              .filter(
                 image =>
                   image.images.is_paid &&
                   image.images.payment_data.price !== null &&
-                  isMedia(image.images.image_url),
-              ).length > 1 && (
-                <View className="w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[34px] left-[43px] justify-center items-center">
-                  <Text className="text-sm font-bold text-txt-dm-primary pb-[3px]">
-                    {activePaidSlide + 1}/
-                    {
-                      item.post_images.filter(
-                        image =>
-                          image.images.is_paid &&
-                          image.images.payment_data.price !== null &&
-                          isMedia(image.images.image_url),
-                      ).length
-                    }
-                  </Text>
-                </View>
-              )}
-            </View>
-          </TouchableOpacity>
+                  isFile(image.images.image_url),
+              )
+              .map((_, index) => (
+                <TouchableOpacity
+                  className="flex flex-row items-center mt-2 ml-2"
+                  key={index}
+                  onPress={() => (isBuy ? {} : setIsModalVisible(true))}>
+                  <Image
+                    source={require('assets/images/paid-file.png')}
+                    className="w-[47px] h-[47px]"
+                  />
+                  <Image
+                    source={require('assets/images/paid-text.png')}
+                    className="w-[128px] h-[47px]"
+                  />
+                </TouchableOpacity>
+              ))}
+          </View>
         )}
-        <PostControllers st="mt-3" />
+        <PostControllers st="mt-5" />
         <PopupButtons
           isOpen={activeMenuId === item.id}
           st={`top-[30px] right-[50px] w-[182px] h-auto z-10`}
