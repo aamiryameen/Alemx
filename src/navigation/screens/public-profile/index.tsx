@@ -243,7 +243,7 @@ function PublicProfileScreen({
             <View className="mx-8 rounded-lg flex-row items-center justify-between mt-6">
               <TouchableOpacity className="items-center">
                 <Text className="font-inter text-base font-medium text-lm-primary">
-                  149
+                  {publicUser?.total_posts}
                 </Text>
                 <Text className="font-inter text-xs font-normal text-gray-1">
                   Posts
@@ -274,7 +274,7 @@ function PublicProfileScreen({
               <View className="h-9 w-[1px] bg-blue-2" />
               <TouchableOpacity className="items-center">
                 <Text className="font-inter text-base font-medium text-lm-primary">
-                  524
+                  {publicUser?.total_likes}
                 </Text>
                 <Text className="font-inter text-xs font-normal text-gray-1">
                   Likes

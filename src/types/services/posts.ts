@@ -8,6 +8,18 @@ export interface PostData {
   post_id: string;
   user_id: number;
   view_count: number;
+  total_likes: number;
+  total_comments: number;
+  location: {
+    name: string;
+    city: string;
+    state: string;
+    country: string;
+    latitude: number;
+    longitude: number;
+  };
+  is_saved: boolean;
+  updated: string;
   profile_data: {
     username: string;
     nickname: string;

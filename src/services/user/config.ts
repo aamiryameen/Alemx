@@ -46,4 +46,7 @@ export const UserConfig = {
     '/user/no_show_online_and_no_one_see_when',
   getCustomLink: '/user/get_links',
   createCustomLink: '/user/create_link',
+  uploadStoriesContent: '/stories/upload-content',
+  blockUsers: '/user/block-user',
+  createStory: '/stories',
 } as const;

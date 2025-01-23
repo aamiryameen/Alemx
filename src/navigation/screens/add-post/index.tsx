@@ -614,6 +614,8 @@ function AddPostScreen() {
     }
   };
 
+  console.log('posts: ' + JSON.stringify(freeContent.media, null, 2));
+
   return (
     //@ts-ignore
     <>

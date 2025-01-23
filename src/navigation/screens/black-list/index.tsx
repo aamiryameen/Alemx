@@ -31,6 +31,8 @@ import {
   RootStackScreenProps,
 } from 'types/navigation';
 import ScreenHeader from 'components/screen-header';
+import useBlockUsers from 'services/user/block-users';
+import { unBlockUser } from 'services/user/block-user';
 
 type ScreenProps = CompositeScreenProps<
   RootStackScreenProps<'MyProfile'>,
@@ -40,20 +42,21 @@ type ScreenProps = CompositeScreenProps<
 function BlackListScreen({ navigation }: ScreenProps) {
   const [searchText, setSearchText] = useState('');
   const [activeMenuId, setActiveMenuId] = useState<any | null>(null);
-  const isLoading = false;
-  const tempUsers = [
-    {
-      id: '1',
-      avatar: 'https://dssdfsdfsdf.png',
-      username: 'Testen Testovich',
-      isOnline: false,
-    },
-  ];
+  const { data: dataBlockUsers, isLoading, refetch } = useBlockUsers();
   const searchValue = searchText;
 
   const handleSearchValueChange = useCallback((newValue: string) => {
     setSearchText(newValue);
   }, []);
+
+  const handleUnBlockUser = async (id: string) => {
+    try {
+      await unBlockUser(id);
+      await refetch();
+    } catch (error) {
+      console.error('Error deleting post:', error);
+    }
+  };
 
   return (
     <SafeAreaView className="flex-1" edges={['bottom']}>
@@ -80,7 +83,7 @@ function BlackListScreen({ navigation }: ScreenProps) {
           <LoadingIndicator />
         ) : (
           <>
-            {tempUsers?.map(item => (
+            {dataBlockUsers?.map(item => (
               <View key={item.id} className="relative">
                 <TouchableOpacity
                   onPress={() =>
@@ -96,20 +99,22 @@ function BlackListScreen({ navigation }: ScreenProps) {
                     <View className="relative">
                       <UserAvatar
                         className="w-10 h-10"
-                        source={{ uri: item.avatar! }}
+                        source={{ uri: item.profile_photo! }}
                         category="GRAY"
                       />
-                      <View
+                      {/* <View
                         className={`w-[10px] h-[10px] rounded-full ${
                           item.isOnline ? 'bg-green-1' : 'bg-gray-4'
                         } absolute right-0 bottom-0`}
-                      />
+                      /> */}
                     </View>
                     <Caption className="font-inter text-sm font-light text-white ml-3">
                       {item.username}
                     </Caption>
                   </View>
-                  <TouchableOpacity className="border border-red-1 py-[6px] px-[10px] rounded-[4px]">
+                  <TouchableOpacity
+                    className="border border-red-1 py-[6px] px-[10px] rounded-[4px]"
+                    onPress={() => handleUnBlockUser(item.id)}>
                     <Text className="font-inter text-xs font-medium text-gray-1">
                       Unblock
                     </Text>

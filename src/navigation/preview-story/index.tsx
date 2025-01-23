@@ -46,12 +46,14 @@ const PreviewStory = ({
   handleClose,
   release = false,
   handleBack,
+  createStory,
 }: {
   stories: StoriesData[];
   setStories: (value: StoriesData[]) => void;
   handleClose: () => void;
   release?: boolean;
   handleBack?: () => void;
+  createStory?: () => void;
 }) => {
   const MAX_PREVIEW_TIME = 10000;
   const [currentStoryIndex, setCurrentStoryIndex] = useState(0);
@@ -171,9 +173,9 @@ const PreviewStory = ({
       await playMusic(activeStory);
 
       const isVideo =
-        activeStory.content.path.endsWith('.mp4') ||
-        activeStory.content.path.endsWith('.mov') ||
-        activeStory.content.path.endsWith('.avi');
+        activeStory.content.uri.endsWith('.mp4') ||
+        activeStory.content.uri.endsWith('.mov') ||
+        activeStory.content.uri.endsWith('.avi');
 
       const duration =
         isVideo && videoDuration ? videoDuration * 1000 : MAX_PREVIEW_TIME;
@@ -250,13 +252,13 @@ const PreviewStory = ({
     if (!activeStory || !activeStory.content) return null;
 
     const isVideo =
-      activeStory.content.path.endsWith('.mp4') ||
-      activeStory.content.path.endsWith('.mov') ||
-      activeStory.content.path.endsWith('.avi');
+      activeStory.content.uri.endsWith('.mp4') ||
+      activeStory.content.uri.endsWith('.mov') ||
+      activeStory.content.uri.endsWith('.avi');
 
-    const uri = activeStory.content.path.startsWith('/')
-      ? `file://${activeStory.content.path}`
-      : activeStory.content.path;
+    const uri = activeStory.content.uri.startsWith('/')
+      ? `file://${activeStory.content.uri}`
+      : activeStory.content.uri;
 
     return isVideo ? (
       <Video
@@ -336,8 +338,9 @@ const PreviewStory = ({
             position: 'absolute',
             left: `${comment.x}%`,
             top: `${comment.y}%`,
+            zIndex: 1,
           }}
-          className="font-inter text-[24px] font-medium text-lm-primary">
+          className="font-inter text-[24px] font-medium text-lm-primary bg-gray-7 rounded px-1">
           {comment.text}
         </Text>
       );
@@ -357,7 +360,7 @@ const PreviewStory = ({
 
     const MIN_Y = 10;
     const MAX_Y = 70;
-    const MAX_X = 75;
+    const MAX_X = 85;
 
     const newX = Math.min(MAX_X, Math.max(0, comment.x + (dx / width) * 100));
     const newY = Math.min(
@@ -509,7 +512,7 @@ const PreviewStory = ({
         </View>
       </View>
       <View
-        className={`absolute right-4 ${
+        className={`absolute right-4 z-10 ${
           release
             ? IS_IOS
               ? 'bottom-[180px]'
@@ -575,7 +578,9 @@ const PreviewStory = ({
           </IconButton>
         </View>
         {!release && (
-          <TouchableOpacity className="bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-4">
+          <TouchableOpacity
+            className="bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-4"
+            onPress={createStory ? () => createStory() : () => {}}>
             <Text className="font-inter text-sm font-semibold text-lm-primary">
               PUBLISH
             </Text>

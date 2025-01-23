@@ -18,26 +18,31 @@ import { StoriesData } from '../add-story';
 import IconButton from 'components/icon-button';
 import AddPostLocation from 'components/add-post-location';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import axios from 'axios';
-import { showErrorToast } from 'lib/utils/toast';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 
 import PlusIcon from 'assets/svgs/plus.svg';
 import MusicIcon from 'assets/svgs/music.svg';
 import ArrowRightIcon from 'assets/svgs/arrow-right.svg';
 import LocationIcon from 'assets/svgs/location.svg';
 import FileIcon from 'assets/svgs/file.svg';
-import { fetchLocationData } from 'services/location';
+import { fetchLocationData, LocationDataResponce } from 'services/location';
 
 const EditStory = ({
   handleBack,
   stories,
   setStories,
   setStep,
+  createStory,
+  location,
+  setLocation,
 }: {
   handleBack: () => void;
   stories: StoriesData[];
   setStories: (stories: StoriesData[]) => void;
   setStep: (step: number) => void;
+  createStory: () => void;
+  location: LocationDataResponce | null;
+  setLocation: (value: LocationDataResponce | null) => void;
 }) => {
   const [activeSlide, setActiveSlide] = useState<{
     index: number;
@@ -54,19 +59,19 @@ const EditStory = ({
   }, [stories]);
 
   const renderItem = ({ item }: { item: StoriesData }) => {
-    if (!item || !item.content || !item.content.path) {
+    if (!item || !item.content || !item.content.uri) {
       console.warn('Invalid item:', item);
       return null;
     }
 
     const isVideo =
-      item.content.path.endsWith('.mp4') ||
-      item.content.path.endsWith('.mov') ||
-      item.content.path.endsWith('.avi');
+      item.content.uri.endsWith('.mp4') ||
+      item.content.uri.endsWith('.mov') ||
+      item.content.uri.endsWith('.avi');
 
-    const uri = item.content.path.startsWith('/')
-      ? `file://${item.content.path}`
-      : item.content.path;
+    const uri = item.content.uri.startsWith('/')
+      ? `file://${item.content.uri}`
+      : item.content.uri;
 
     return (
       <View className="justify-center items-center">
@@ -114,7 +119,7 @@ const EditStory = ({
       if (story.id === activeSlide.slide.id) {
         const updatedStory = {
           ...story,
-          text: [...story.text, { text: newTextValue, x: 0, y: 0 }],
+          text: [...story.text, { text: newTextValue, x: 30, y: 30 }],
         };
         setActiveSlide({ index: activeSlide.index, slide: updatedStory });
         return updatedStory;
@@ -224,87 +229,20 @@ const EditStory = ({
     sheetRef.current?.present();
   }, []);
 
-  // const addLocationToStory = async (latitude: number, longitude: number) => {
-  //   if (!activeSlide) {
-  //     showErrorToast('No active story selected');
-  //     return;
-  //   }
-
-  //   try {
-  //     const response = await axios.get(
-  //       'https://nominatim.openstreetmap.org/reverse',
-  //       {
-  //         params: {
-  //           lat: latitude,
-  //           lon: longitude,
-  //           addressdetails: 1,
-  //           extratags: 1,
-  //           namedetails: 1,
-  //           'accept-language': 'en',
-  //           format: 'json',
-  //         },
-  //         headers: {
-  //           'User-Agent': 'YourAppName/1.0 (your-email@example.com)',
-  //         },
-  //       },
-  //     );
-
-  //     const data = response.data;
-
-  //     const updatedStories = stories.map(story => {
-  //       if (story.id === activeSlide.slide.id) {
-  //         const updatedStory = {
-  //           ...story,
-  //           location: { lat: latitude, lng: longitude },
-  //           locationName: data.display_name || 'Unknown location',
-  //         };
-  //         setActiveSlide({ index: activeSlide.index, slide: updatedStory });
-  //         return updatedStory;
-  //       }
-  //       return story;
-  //     });
-
-  //     setStories(updatedStories);
-
-  //     if (sheetRef.current) {
-  //       sheetRef.current.dismiss();
-  //     }
-
-  //     console.log('Location added successfully:', data.display_name);
-  //   } catch (error) {
-  //     showErrorToast('Failed to fetch location data');
-  //   }
-  // };
-
   const addLocationToStory = async (latitude: number, longitude: number) => {
-    if (!activeSlide) {
-      showErrorToast('No active story selected');
-      return;
-    }
-
     try {
       const data = await fetchLocationData(latitude, longitude);
-
-      const updatedStories = stories.map(story => {
-        if (story.id === activeSlide.slide.id) {
-          const updatedStory = {
-            ...story,
-            location: { lat: latitude, lng: longitude },
-            locationName: data.display_name || 'Unknown location',
-          };
-          setActiveSlide({ index: activeSlide.index, slide: updatedStory });
-          return updatedStory;
-        }
-        return story;
-      });
-
-      setStories(updatedStories);
+      setLocation(data);
 
       if (sheetRef.current) {
         sheetRef.current.dismiss();
       }
 
-      console.log('Location added successfully:', data.display_name);
+      if (sheetRef.current) {
+        sheetRef.current.dismiss();
+      }
+
+      showSuccessToast('Location added successfully');
     } catch (error) {
       //@ts-ignore
       showErrorToast(error.message || 'Failed to fetch location data');
@@ -382,7 +320,7 @@ const EditStory = ({
                   Add location
                 </Text>
                 <Text className="font-inter text-xs font-normal text-gray-5 max-w-[300px]">
-                  {activeSlide?.slide?.locationName || 'Location not selected'}
+                  {location?.display_name || 'Location not selected'}
                 </Text>
               </View>
             </View>
@@ -413,7 +351,9 @@ const EditStory = ({
           PREVIEW
         </Text>
       </TouchableOpacity>
-      <TouchableOpacity className="bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-2">
+      <TouchableOpacity
+        className="bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-2"
+        onPress={createStory ? () => createStory() : () => {}}>
         <Text className="font-inter text-sm font-semibold text-lm-primary">
           PUBLISH
         </Text>

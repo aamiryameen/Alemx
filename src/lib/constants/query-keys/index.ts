@@ -19,4 +19,5 @@ export const QUERY_KEYS = {
   userPosts: 'user-posts',
   savePosts: 'save-posts',
   customLink: 'custom-link',
+  blockUsers: 'block-users',
 } as const;

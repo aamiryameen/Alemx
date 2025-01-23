@@ -345,17 +345,19 @@ const ProfilePosts = ({
                 {item?.profile_data?.username}
               </Text>
               <Text className="font-inter text-xs font-normal text-gray-6 mt-2">
-                {timeAgo(item.created)}
+                {timeAgo(item.updated)}
               </Text>
             </View>
           </View>
           <View className="relative flex flex-row items-center">
-            <View className="flex-row items-center max-w-[200px]">
-              <LocationIcon color="rgba(113, 113, 113, 1)" />
-              <Text className="font-inter text-xs font-normal text-gray-6 pr-4">
-                Баку, Азербайджан(+)
-              </Text>
-            </View>
+            {item.location && (
+              <View className="flex-row items-center max-w-[200px]">
+                <LocationIcon color="rgba(113, 113, 113, 1)" />
+                <Text className="font-inter text-xs font-normal text-gray-6 pr-4">
+                  Баку, Азербайджан(+)
+                </Text>
+              </View>
+            )}
             {/* <TouchableOpacity onPress={() => setIsActiveMenu(!isActiveMenu)}> */}
             <TouchableOpacity onPress={() => handleActiveMenu(item.id)}>
               <PointsIcon color="rgba(205, 208, 219, 0.5)" />
@@ -782,7 +784,7 @@ const ProfilePosts = ({
               ))}
           </View>
         )}
-        <PostControllers st="mt-5" />
+        <PostControllers st="mt-5" post={item} />
         <PopupButtons
           isOpen={activeMenuId === item.id}
           st={`top-[30px] right-[50px] w-[182px] h-auto z-10`}

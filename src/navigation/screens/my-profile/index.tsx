@@ -192,6 +192,8 @@ function MyProfileScreen({
     }
   };
 
+  console.log('posts: ' + JSON.stringify(posts, null, 2));
+
   return (
     <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
       <StatusBar translucent backgroundColor="transparent" />

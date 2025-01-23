@@ -558,6 +558,8 @@ function EditProfileScreen({
     const actionFunc = sheetType === 'delete' ? deleteAccount : logout;
 
     try {
+      await actionFunc();
+
       setIsVisibleNotice(false);
 
       const isSignedWithGoogle = await GoogleSignin.isSignedIn();
@@ -570,8 +572,6 @@ function EditProfileScreen({
       toggleIsPending();
 
       setUser(null);
-
-      await actionFunc();
     } catch {
       showErrorToast();
       toggleIsPending();
