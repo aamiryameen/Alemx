@@ -49,4 +49,10 @@ export const UserConfig = {
   uploadStoriesContent: '/stories/upload-content',
   blockUsers: '/user/block-user',
   createStory: '/stories',
+  photosPosts: '/posts/photos/',
+  videosPosts: '/posts/videos/',
+  createPinSection: '/posts/pin_section/',
+  getPinSection: '/posts/pin_section/',
+  deletePinSection: '/posts/pin_section/',
+  addToPinSection: '/posts/pin/',
 } as const;

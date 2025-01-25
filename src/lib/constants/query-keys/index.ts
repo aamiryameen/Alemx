@@ -20,4 +20,7 @@ export const QUERY_KEYS = {
   savePosts: 'save-posts',
   customLink: 'custom-link',
   blockUsers: 'block-users',
+  photosPosts: 'photos-posts',
+  videosPosts: 'videos-posts',
+  getPinSections: 'get-pin-sections',
 } as const;

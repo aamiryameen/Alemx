@@ -323,6 +323,9 @@ const PreviewStory = ({
       const panResponder = PanResponder.create({
         onStartShouldSetPanResponder: () => true,
         onPanResponderMove: (_, gestureState) => {
+          if (release) {
+            return;
+          }
           updateCommentPosition(index, gestureState.dx, gestureState.dy);
         },
         onPanResponderRelease: () => {

@@ -42,6 +42,8 @@ import ActionSheet from 'components/bottom-sheets/action-sheet';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import ShareLinks from 'components/shareLinks';
 import useQRLink from 'services/user/use-qr-link';
+import { blockUser } from 'services/user/block-user';
+import { showSuccessToast } from 'lib/utils/toast';
 
 function PublicProfileScreen({
   route,
@@ -63,7 +65,7 @@ function PublicProfileScreen({
     {
       icon: <BlockIcon />,
       text: 'Block User',
-      handleClick: () => handleBlockUser(),
+      handleClick: () => handleVisibleNotice(),
     },
     {
       icon: <MoneyIcon />,
@@ -163,7 +165,7 @@ function PublicProfileScreen({
     }, [navigation]),
   );
 
-  const handleBlockUser = () => {
+  const handleVisibleNotice = () => {
     setIsVisibleNotice(true);
     setIsVisibleMenu(false);
   };
@@ -181,6 +183,16 @@ function PublicProfileScreen({
   const handleCloseSheet = useCallback(() => {
     sheetRef.current?.dismiss();
   }, []);
+
+  const handleBlockUser = async () => {
+    try {
+      await blockUser(publicUser?.id as string);
+      setIsVisibleNotice(false);
+      showSuccessToast('User successfully blocked');
+    } catch (error) {
+      console.error('Error deleting post:', error);
+    }
+  };
 
   return (
     <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
@@ -211,9 +223,11 @@ function PublicProfileScreen({
             <Title className="text-2xl text-center mt-4">
               {publicUser?.username}
             </Title>
-            {/* <Text className="font-inter text-xs font-medium text-center text-gray-5 mt-1">
-              Blender Art 3d Designer
-            </Text> */}
+            {publicUser?.description && (
+              <Text className="font-inter text-xs font-medium text-center text-gray-5 mt-1">
+                {publicUser?.description}
+              </Text>
+            )}
             <View className="mx-4 bg-dark-blue-3 py-4 px-[10px] rounded-lg flex-row items-center justify-between mt-6">
               <View className="w-1/3 items-center">
                 <Text className="font-inter text-2xl font-medium text-lm-primary">
@@ -356,7 +370,7 @@ function PublicProfileScreen({
         setIsOpen={setIsVisibleNotice}
         title="Are you sure you want to block this user?"
         btnText="Yes, block"
-        handleBtnClick={() => setIsVisibleNotice(false)}
+        handleBtnClick={handleBlockUser}
         type="bad"
       />
       <ActionSheet ref={sheetRef} height={176} isLine>

@@ -23,40 +23,12 @@ export interface MyStoriesData {
 
 function MyStoriesScreen() {
   const [activeTab, setActiveTab] = useState<'my' | 'saved'>('my');
-  const [stories, SetStories] = useState<StoriesData[]>([
-    // {
-    //   id: '1736341606404',
-    //   text: [],
-    //   music: null,
-    //   type: 'upload',
-    //   // content: {
-    //   //   path: 'file:///data/user/0/com.alemxapp/cache/rn_image_picker_lib_temp_e358275e-7ce3-4516-abc3-e56ec78815e5.jpg',
-    //   //   isRawPhoto: true,
-    //   //   height: 1200,
-    //   //   orientation: 'portrait',
-    //   //   width: 1920,
-    //   // },
-    //   content: {
-    //     path: 'file:///Users/admin/Library/Developer/CoreSimulator/Devices/69E1C44D-2A99-4FD7-9E7B-077E9752ACA4/data/Containers/Data/Application/26D51B92-BE0F-4A5B-AA1A-EB63B4E92287/tmp/DE464B13-B97F-4C1F-8092-57268FF62A41.jpg',
-    //     isRawPhoto: true,
-    //     height: 1200,
-    //     orientation: 'portrait',
-    //     width: 1920,
-    //   },
-    //   location: {
-    //     lat: null,
-    //     lng: null,
-    //   },
-    //   locationName: '',
-    //   file: null,
-    //   date: new Date(),
-    // },
-  ]);
   const sheetRef = useRef<BottomSheetModal>(null);
   const [dateOpen, toggleDateOpen] = useToggle(false);
   const [searchText, setSearchText] = useState('');
   const [isPreview, setIsPreview] = useState<boolean>(false);
   const [previewStory, setPreviewStory] = useState<StoriesData[]>([]);
+  const [activeStoryMenu, setActiveStoryMenu] = useState<string>('');
 
   const handleCloseSheet = useCallback(() => {
     sheetRef.current?.dismiss();
@@ -79,6 +51,140 @@ function MyStoriesScreen() {
       setIsPreview(true);
     } else {
       console.error(`Story with id ${id} not found.`);
+    }
+  };
+
+  const tempData = {
+    success: true,
+    data: [
+      {
+        id: 2,
+        view_count: 0,
+        location_id: null,
+        updated: '2025-01-23T15:34:17.916698',
+        story_id: 'a97f309f676846a683470debdafc0fea',
+        user_id: 1,
+        created: '2025-01-23T15:34:17.916698',
+        status: 'PUBLISHED',
+        story_musics: [],
+        story_images: [
+          {
+            id: 2,
+            story_id: 2,
+            image_id: 12,
+            images: {
+              id: 12,
+              is_paid: false,
+              created: '2025-01-21T10:28:16.252344',
+              updated: '2025-01-21T10:28:16.252344',
+              image_url:
+                'https://dpgpxxmt6druy.cloudfront.net/photos/abf981cb08374ea0b244f1f852f9fda3/stories/25ac8f08.png',
+              filters: {},
+              payment_data: {},
+              image_texts: [
+                {
+                  text_id: 1,
+                  image_id: 12,
+                  id: 1,
+                  texts: {
+                    text: 'qwertyuiop',
+                    y_align: 50.0,
+                    x_align: 50.0,
+                    id: 1,
+                    status: 'ACTIVE',
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+      {
+        id: 1,
+        view_count: 0,
+        location_id: null,
+        updated: '2025-01-21T10:33:42.989048',
+        story_id: '6632be7a3a1e433fb6e172e3c73e18dc',
+        user_id: 1,
+        created: '2025-01-21T10:33:42.989048',
+        status: 'PUBLISHED',
+        story_musics: [],
+        story_images: [
+          {
+            id: 1,
+            story_id: 1,
+            image_id: 12,
+            images: {
+              id: 12,
+              is_paid: false,
+              created: '2025-01-21T10:28:16.252344',
+              updated: '2025-01-21T10:28:16.252344',
+              image_url:
+                'https://dpgpxxmt6druy.cloudfront.net/photos/abf981cb08374ea0b244f1f852f9fda3/stories/25ac8f08.png',
+              filters: {},
+              payment_data: {},
+              image_texts: [
+                {
+                  text_id: 1,
+                  image_id: 12,
+                  id: 1,
+                  texts: {
+                    text: 'qwertyuiop',
+                    y_align: 35.0,
+                    x_align: 35.0,
+                    id: 1,
+                    status: 'ACTIVE',
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    ],
+  };
+
+  const transformStories = (data: typeof tempData): StoriesData[] => {
+    return data.data.map(story => {
+      const firstImage = story.story_images[0]?.images;
+
+      return {
+        id: story.story_id,
+        text:
+          firstImage?.image_texts.map(textItem => ({
+            text: textItem.texts.text,
+            x: textItem.texts.x_align,
+            y: textItem.texts.y_align,
+          })) || [],
+        music: null,
+        type: 'upload',
+        content: {
+          path: firstImage?.image_url || '',
+          isRawPhoto: false,
+          height: 1200,
+          orientation: 'portrait',
+          width: 1920,
+          uri: firstImage?.image_url || '',
+          id: firstImage?.id.toString() || '0',
+          fileName: 'image.png',
+          fileSize: 0,
+          type: 'image',
+        },
+        file: null,
+        date: new Date(story.created),
+      };
+    });
+  };
+
+  const [stories, setStories] = useState<StoriesData[]>(
+    transformStories(tempData),
+  );
+
+  const handleOpenStoryMenu = (id: string) => {
+    if (activeStoryMenu === id) {
+      setActiveStoryMenu('');
+    } else {
+      setActiveStoryMenu(id);
     }
   };
 
@@ -127,6 +233,8 @@ function MyStoriesScreen() {
               item={item}
               key={item.id}
               handleClickStory={handleClickStory}
+              handleOpenMenu={handleOpenStoryMenu}
+              activeStoryMenu={activeStoryMenu}
             />
           ))}
         </View>
@@ -138,12 +246,14 @@ function MyStoriesScreen() {
               item={item}
               key={item.id}
               handleClickStory={handleClickStory}
+              handleOpenMenu={handleOpenStoryMenu}
+              activeStoryMenu={activeStoryMenu}
               isSaved
             />
           ))}
         </View>
       )}
-      <ActionSheet ref={sheetRef} height={440} isLine bg="rgba(36, 36, 57, 1)">
+      <ActionSheet ref={sheetRef} height={420} isLine bg="rgba(36, 36, 57, 1)">
         <Text className="font-inter text-lg font-normal text-lm-primary ml-4 mt-5">
           Filter
         </Text>
@@ -163,7 +273,7 @@ function MyStoriesScreen() {
             wrapperClassname="pr-4 border-primary-bg rounded-lg max-h-[48px] bg-primary-bg"
           />
         </View>
-        <View className="px-4 mt-[66px]">
+        <View className="px-4 mt-[66px] mb-[30px]">
           <Text className="font-inter text-sm font-normal text-gray-5 mb-2">
             User
           </Text>

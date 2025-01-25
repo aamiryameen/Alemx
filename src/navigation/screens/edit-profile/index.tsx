@@ -238,6 +238,11 @@ function EditProfileScreen({
       handleClick: () => navigation.navigate('NotificationsSettings'),
     },
     {
+      icon: <SettingsIcon />,
+      text: 'Attention Settings',
+      handleClick: () => navigation.navigate('AttentionSettings'),
+    },
+    {
       icon: <LogoutIcon />,
       text: 'Logout',
       handleClick: () => {

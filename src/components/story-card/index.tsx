@@ -15,12 +15,15 @@ const StoryCard = ({
   item,
   isSaved = false,
   handleClickStory,
+  handleOpenMenu,
+  activeStoryMenu,
 }: {
   item: StoriesData;
   isSaved?: boolean;
   handleClickStory: (value: string) => void;
+  handleOpenMenu: (value: string) => void;
+  activeStoryMenu: string;
 }) => {
-  const [isClickBtn, setIsClickBtn] = useState<boolean>(false);
   const navigation = useNavigation();
   const { day, month } = getDateInfoToStory(item.date);
 
@@ -34,12 +37,12 @@ const StoryCard = ({
       className="relative w-1/3 p-1 h-[200px]"
       onPress={() => handleClickStory(item.id)}>
       <Image
-        source={{ uri: item.content.path }}
+        source={{ uri: item.content.uri }}
         className="w-full h-full object-cover rounded"
       />
       {!isSaved ? (
         <>
-          {isClickBtn ? (
+          {activeStoryMenu === item?.id ? (
             <View
               className="absolute right-2 top-[14px] flex-col"
               style={{ rowGap: 4 }}>
@@ -58,7 +61,7 @@ const StoryCard = ({
           ) : (
             <IconButton
               className="absolute right-2 top-[14px]"
-              onPress={() => setIsClickBtn(true)}>
+              onPress={() => handleOpenMenu(item?.id)}>
               <PointsIcon />
             </IconButton>
           )}

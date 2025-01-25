@@ -96,8 +96,10 @@ export type MyProfileStackParamList = {
     images: string[];
   };
   BlackList: undefined;
+  AttentionSettings: undefined;
   SavedPosts: undefined;
   NotificationsSettings: undefined;
+  PinSections: undefined;
   EditPostScreen: { postId: string; refetchUserPosts: () => void };
 };
 
