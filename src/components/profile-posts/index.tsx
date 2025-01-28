@@ -29,6 +29,7 @@ import Video from 'react-native-video';
 import PointsIcon from 'assets/svgs/points.svg';
 import DocumentIcon from 'assets/svgs/document.svg';
 import PinIcon from 'assets/svgs/pin.svg';
+import UnPinIcon from 'assets/svgs/unpin.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
 import MoneyIcon from 'assets/svgs/money.svg';
 import ShareIcon from 'assets/svgs/share-story.svg';
@@ -49,6 +50,8 @@ const ProfilePosts = ({
   navigation,
   refetch,
   isSave = false,
+  isPin = false,
+  handleUnPinPost,
 }: {
   item: PostData;
   activeMenuId: number | null;
@@ -56,6 +59,8 @@ const ProfilePosts = ({
   navigation: MyProfileStackScreenProps<'Profile'>;
   refetch: () => void;
   isSave?: boolean;
+  isPin?: boolean;
+  handleUnPinPost?: (postId: number) => void;
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeFreeSlide, setActiveFreeSlide] = useState<number>(0);
@@ -175,6 +180,14 @@ const ProfilePosts = ({
           handleClick: () => handleUnSavePost(),
         },
       ]
+    : isPin
+    ? [
+        {
+          icon: <UnPinIcon color="rgba(113, 113, 113, 1)" />,
+          text: 'Unpin post',
+          handleClick: () => handleUnPinPost && handleUnPinPost(item.id),
+        },
+      ]
     : [
         {
           icon: <EditIcon color="rgba(113, 113, 113, 1)" width={24} />,
@@ -233,8 +246,6 @@ const ProfilePosts = ({
     setActiveMenuId(null);
     setIsVisibleNotice(true);
   };
-
-  const handlePinPost = () => {};
 
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();

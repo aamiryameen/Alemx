@@ -1,15 +1,14 @@
-import IconButton from 'components/icon-button';
-import React, { useState } from 'react';
+import React from 'react';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
-import { MyStoriesData } from 'navigation/screens/my-stories';
-
+import Video from 'react-native-video';
+import IconButton from 'components/icon-button';
+import { useNavigation } from '@react-navigation/native';
 import PointsIcon from 'assets/svgs/points-shadow.svg';
 import PenIcon from 'assets/svgs/pen.svg';
 import LockIcon from 'assets/svgs/lock.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
-import { useNavigation } from '@react-navigation/native';
-import { StoriesData } from 'navigation/screens/add-story';
 import { getDateInfoToStory } from 'lib/utils/date';
+import { StoriesData } from 'navigation/screens/add-story';
 
 const StoryCard = ({
   item,
@@ -17,11 +16,13 @@ const StoryCard = ({
   handleClickStory,
   handleOpenMenu,
   activeStoryMenu,
+  handleClickDelete,
 }: {
   item: StoriesData;
   isSaved?: boolean;
-  handleClickStory: (value: string) => void;
+  handleClickStory: (value: StoriesData) => void;
   handleOpenMenu: (value: string) => void;
+  handleClickDelete: (value: string) => void;
   activeStoryMenu: string;
 }) => {
   const navigation = useNavigation();
@@ -32,14 +33,40 @@ const StoryCard = ({
     navigation.navigate('BlockAccessStory', { storyId });
   };
 
+  const isVideo = (uri: string) => {
+    const isVideoExtension = uri
+      ? ['.mp4', '.mov', '.avi', '.mkv', '.webm', '.flv'].some(ext =>
+          uri.endsWith(ext),
+        )
+      : false;
+
+    return isVideoExtension;
+  };
+
+  const firstContent = item.content?.[0];
+  const contentUri = firstContent?.content.uri || '';
+
   return (
     <TouchableOpacity
       className="relative w-1/3 p-1 h-[200px]"
-      onPress={() => handleClickStory(item.id)}>
-      <Image
-        source={{ uri: item.content.uri }}
-        className="w-full h-full object-cover rounded"
-      />
+      onPress={() => handleClickStory(item)}>
+      {contentUri && !isVideo(contentUri) ? (
+        <Image
+          source={{ uri: contentUri }}
+          className="w-full h-full object-cover rounded"
+        />
+      ) : (
+        <View className="h-full w-full rounded overflow-hidden">
+          <Video
+            source={{ uri: contentUri }}
+            resizeMode="cover"
+            repeat
+            controls={false}
+            className="w-full h-full"
+            volume={0}
+          />
+        </View>
+      )}
       {!isSaved ? (
         <>
           {activeStoryMenu === item?.id ? (
@@ -54,7 +81,9 @@ const StoryCard = ({
                 onPress={() => handleNavigateToBlockAccessStory(item.id)}>
                 <LockIcon color="white" width={12} height={12} />
               </IconButton>
-              <IconButton className="rounded-full bg-gray-10 w-6 h-6 items-center justify-center">
+              <IconButton
+                className="rounded-full bg-gray-10 w-6 h-6 items-center justify-center"
+                onPress={() => handleClickDelete(item.id)}>
                 <TrashIcon color="white" width={16} height={16} />
               </IconButton>
             </View>

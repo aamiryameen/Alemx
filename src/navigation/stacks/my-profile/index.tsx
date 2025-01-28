@@ -18,7 +18,8 @@ import SavedPostsScreen from 'navigation/screens/saved-posts';
 import NotificationsSettingsScreen from 'navigation/screens/notifications-settings';
 import EditPostScreen from 'navigation/screens/edit-post';
 import AttentionSettingsScreen from 'navigation/screens/attention-settings';
-import PinSectionsScreen from 'navigation/pin-sections';
+import PinSectionScreen from 'navigation/screens/pin-section';
+import PinSectionsScreen from 'navigation/screens/pin-sections';
 
 const Stack = createNativeStackNavigator<MyProfileStackParamList>();
 
@@ -44,6 +45,7 @@ function MyProfileStack() {
         />
         <Stack.Screen name="SavedPosts" component={SavedPostsScreen} />
         <Stack.Screen name="PinSections" component={PinSectionsScreen} />
+        <Stack.Screen name="PinSection" component={PinSectionScreen} />
         <Stack.Screen
           name="NotificationsSettings"
           component={NotificationsSettingsScreen}

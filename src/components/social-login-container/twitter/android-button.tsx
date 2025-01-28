@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Linking,
@@ -22,7 +22,6 @@ import { showErrorToast } from 'lib/utils/toast';
 import IconButton from 'components/icon-button';
 import TwitterBtn from 'assets/svgs/twitter-btn.svg';
 import { oauthLogin, oauthRegister } from 'services/user';
-// import { APP_LINKING, getStoredURL } from 'lib/linking';
 
 const TwitterSignInButtonAndorid = ({ authType }: { authType: string }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -31,6 +30,7 @@ const TwitterSignInButtonAndorid = ({ authType }: { authType: string }) => {
   const setUser = useUser(state => state.setUser);
   const navigation =
     useNavigation<RootStackScreenProps<'AuthStack'>['navigation']>();
+  const webViewRef = useRef<WebView>(null);
 
   const handleRegister = async () => {
     setIsLoading(true);
@@ -115,6 +115,39 @@ const TwitterSignInButtonAndorid = ({ authType }: { authType: string }) => {
     }
   };
 
+  const injectCustomSVGButton = `
+  (function() {
+    setTimeout(function() {
+      // Создаем контейнер для кнопки
+      const buttonContainer = document.createElement('div');
+      buttonContainer.style.position = 'absolute';
+      buttonContainer.style.top = '-0.1px';
+      buttonContainer.style.left = '-0.5px';
+      buttonContainer.style.zIndex = 1000;
+      buttonContainer.style.width = '50px';
+      buttonContainer.style.height = '50px';
+      buttonContainer.style.borderRadius = '50%';
+      buttonContainer.style.display = 'flex';
+      buttonContainer.style.alignItems = 'center';
+      buttonContainer.style.justifyContent = 'center';
+      buttonContainer.style.cursor = 'pointer';
+
+      buttonContainer.innerHTML = \`
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 6L6 18" stroke="black" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+          <path d="M6 6L18 18" stroke="black" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+        </svg>
+      \`;
+
+      buttonContainer.addEventListener('click', function() {
+        window.ReactNativeWebView.postMessage('customSVGButtonClicked');
+      });
+
+      document.body.appendChild(buttonContainer);
+    }, 200);
+  })();
+`;
+
   return (
     <View className="ml-3">
       {isLoading && <LoadingModal />}
@@ -126,13 +159,24 @@ const TwitterSignInButtonAndorid = ({ authType }: { authType: string }) => {
       {webViewVisible && authUrl && (
         <Modal visible={webViewVisible} animationType="slide">
           <WebView
+            ref={webViewRef}
             source={{ uri: authUrl }}
             onNavigationStateChange={handleWebViewNavigationStateChange}
             onError={syntheticEvent => {
               const { nativeEvent } = syntheticEvent;
               console.error('WebView error:', nativeEvent);
             }}
+            onLoadEnd={() => {
+              webViewRef.current?.injectJavaScript(injectCustomSVGButton);
+            }}
+            onMessage={event => {
+              if (event.nativeEvent.data === 'customSVGButtonClicked') {
+                setWebViewVisible(false);
+              }
+            }}
             startInLoadingState
+            cacheMode="LOAD_NO_CACHE"
+            cacheEnabled={false}
           />
         </Modal>
       )}

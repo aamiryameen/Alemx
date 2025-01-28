@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,8 +8,9 @@ import {
   RootStackScreenProps,
 } from 'types/navigation';
 import ScreenHeader from 'components/screen-header';
-import useBlockUsers from 'services/user/block-users';
-import { unBlockUser } from 'services/user/block-user';
+import { changeInterestsUser } from 'services/user/change-interests';
+import { showSuccessToast } from 'lib/utils/toast';
+import useUser from 'store/user';
 
 type ScreenProps = CompositeScreenProps<
   RootStackScreenProps<'MyProfile'>,
@@ -31,6 +32,29 @@ function AttentionSettingsScreen({ navigation }: ScreenProps) {
     'Healthcare',
   ];
   const [activeAttions, setAttions] = useState<string[]>([]);
+  const user = useUser(state => state.user);
+  const { updateUserField } = useUser();
+
+  useEffect(() => {
+    if (user?.interests && user.interests !== 'None') {
+      try {
+        const validJsonString = user.interests.replace(/'/g, '"');
+
+        const parsedInterests = JSON.parse(validJsonString);
+
+        if (
+          parsedInterests?.interests &&
+          Array.isArray(parsedInterests.interests)
+        ) {
+          setAttions(parsedInterests.interests);
+        }
+      } catch (error) {
+        console.error('Ошибка парсинга interests:', error);
+      }
+    } else {
+      setAttions([]);
+    }
+  }, []);
 
   const handleCLickAttention = (action: string) => {
     setAttions(prevActions => {
@@ -40,6 +64,28 @@ function AttentionSettingsScreen({ navigation }: ScreenProps) {
         return [...prevActions, action];
       }
     });
+  };
+
+  const handleChangeAttentions = async () => {
+    try {
+      const data = {
+        interests: activeAttions,
+      };
+
+      await changeInterestsUser(data);
+      showSuccessToast('Interests successfully changed');
+
+      const formattedInterests =
+        activeAttions.length > 0
+          ? `{'interests': [${activeAttions
+              .map(att => `'${att}'`)
+              .join(', ')}]}`
+          : 'None';
+
+      updateUserField('interests', formattedInterests);
+    } catch (e) {
+      console.error('Error change interests: ' + e);
+    }
   };
 
   return (
@@ -82,14 +128,18 @@ function AttentionSettingsScreen({ navigation }: ScreenProps) {
           </View>
         </View>
         <View>
-          <TouchableOpacity className="bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-9">
+          <TouchableOpacity
+            className="bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-9"
+            onPress={handleChangeAttentions}>
             <Text className="font-inter text-sm font-semibold text-lm-primary">
-              CONTINUE
+              CHANGE ATTENTIONS
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity className="rounded-lg justify-center items-center h-[49px] mt-2">
+          <TouchableOpacity
+            className="rounded-lg justify-center items-center h-[49px] mt-2"
+            onPress={() => navigation.goBack()}>
             <Text className="font-inter text-sm font-semibold text-lm-primary">
-              Skip
+              Cancel
             </Text>
           </TouchableOpacity>
         </View>

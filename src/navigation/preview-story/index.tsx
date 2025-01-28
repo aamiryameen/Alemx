@@ -1,7 +1,7 @@
 import RNFS from 'react-native-fs';
 import Sound from 'react-native-sound';
 import IconButton from 'components/icon-button';
-import { StoriesData } from 'navigation/screens/add-story';
+import { StoriesData, StoryMusic } from 'navigation/screens/add-story';
 import React, { useEffect, useState, useRef } from 'react';
 import {
   Animated,
@@ -39,6 +39,8 @@ import SaveIcon from 'assets/svgs/saved.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
 import OffEyeIcon from 'assets/svgs/off-eye.svg';
 import { IS_IOS } from 'lib/constants/platform';
+import { User } from 'types/base/User';
+import UserAvatar from 'components/avatar/user';
 
 const PreviewStory = ({
   stories,
@@ -47,13 +49,19 @@ const PreviewStory = ({
   release = false,
   handleBack,
   createStory,
+  user,
+  music,
+  setMusic,
 }: {
-  stories: StoriesData[];
-  setStories: (value: StoriesData[]) => void;
+  stories: StoriesData;
+  setStories: (value: StoriesData) => void;
   handleClose: () => void;
   release?: boolean;
   handleBack?: () => void;
   createStory?: () => void;
+  user: User | null;
+  music: StoryMusic | null;
+  setMusic: (value: StoryMusic | null) => void;
 }) => {
   const MAX_PREVIEW_TIME = 10000;
   const [currentStoryIndex, setCurrentStoryIndex] = useState(0);
@@ -71,7 +79,7 @@ const PreviewStory = ({
   const [musicPlayer, setMusicPlayer] = useState<Sound | null>(null);
   const [isActieMenuRelease, setIsActieMenuRelease] = useState<boolean>(false);
 
-  const activeStory = stories[currentStoryIndex] || null;
+  const activeStory = stories.content[currentStoryIndex] || null;
 
   const startAnimation = (duration: number) => {
     remainingTime.current = duration;
@@ -82,7 +90,7 @@ const PreviewStory = ({
       useNativeDriver: false,
     }).start(({ finished }) => {
       if (finished) {
-        if (currentStoryIndex < stories.length - 1) {
+        if (currentStoryIndex < stories.content.length - 1) {
           stopMusic();
           setCurrentStoryIndex(currentStoryIndex + 1);
           progressAnim.setValue(0);
@@ -109,8 +117,8 @@ const PreviewStory = ({
   const playMusic = async (story: any) => {
     await stopAllMusic();
 
-    if (story.music) {
-      const filePath = await getPathFromUri(story.music.uri);
+    if (music) {
+      const filePath = await getPathFromUri(music.uri);
 
       const sound = new Sound(filePath, '', error => {
         if (error) {
@@ -224,7 +232,7 @@ const PreviewStory = ({
         setCurrentStoryIndex(prevIndex => prevIndex - 1);
         progressAnim.setValue(0);
         setVideoDuration(null);
-        await playMusic(stories[currentStoryIndex - 1]);
+        await playMusic(stories.content[currentStoryIndex - 1]);
       } else {
         progressAnim.setValue(0);
         startAnimation(videoDuration ? videoDuration * 1000 : MAX_PREVIEW_TIME);
@@ -237,11 +245,11 @@ const PreviewStory = ({
   const handleTapRight = async () => {
     if (!isLongPress) {
       await stopMusic();
-      if (currentStoryIndex < stories.length - 1) {
+      if (currentStoryIndex < stories.content.length - 1) {
         setCurrentStoryIndex(prevIndex => prevIndex + 1);
         progressAnim.setValue(0);
         setVideoDuration(null);
-        await playMusic(stories[currentStoryIndex + 1]);
+        await playMusic(stories.content[currentStoryIndex + 1]);
       } else {
         progressAnim.setValue(1);
       }
@@ -273,7 +281,7 @@ const PreviewStory = ({
           videoPlayerRef.current?.seek(0);
         }}
         onProgress={() => syncMusicWithVideo(!isPaused)}
-        volume={activeStory.music ? 0 : isMuted ? 0 : 1}
+        volume={music ? 0 : isMuted ? 0 : 1}
         onError={error => console.error('Video error:', error)}
       />
     ) : (
@@ -343,7 +351,7 @@ const PreviewStory = ({
             top: `${comment.y}%`,
             zIndex: 1,
           }}
-          className="font-inter text-[24px] font-medium text-lm-primary bg-gray-7 rounded px-1">
+          className="font-inter text-[24px] font-medium text-lm-primary">
           {comment.text}
         </Text>
       );
@@ -351,19 +359,25 @@ const PreviewStory = ({
   };
 
   const updateCommentPosition = (index: number, dx: number, dy: number) => {
-    const updatedStories = [...stories];
-    const story = updatedStories[currentStoryIndex];
-
-    if (!story || !story.text[index]) {
-      console.error('Invalid story or comment index');
+    if (!stories) {
+      console.error('Stories is undefined or null');
       return;
     }
 
-    const comment = story.text[index];
+    const updatedStories = { ...stories };
 
+    if (
+      !updatedStories.content[0]?.text ||
+      !updatedStories.content[0].text[index]
+    ) {
+      console.error('Invalid comment index');
+      return;
+    }
+
+    const comment = updatedStories.content[0].text[index];
     const MIN_Y = 10;
     const MAX_Y = 70;
-    const MAX_X = 85;
+    const MAX_X = 90;
 
     const newX = Math.min(MAX_X, Math.max(0, comment.x + (dx / width) * 100));
     const newY = Math.min(
@@ -371,25 +385,24 @@ const PreviewStory = ({
       Math.max(MIN_Y, comment.y + (dy / height) * 100),
     );
 
-    // @ts-ignore
-    updatedStories[currentStoryIndex].text[index] = {
-      ...comment,
-      x: newX,
-      y: newY,
-    };
+    const updatedComment = { ...comment, x: newX, y: newY };
+    updatedStories.content[0].text[index] = updatedComment;
 
     setStories(updatedStories);
   };
 
   const saveCommentPosition = (index: number) => {
-    const story = stories[currentStoryIndex];
-
-    if (!story || !story.text[index]) {
-      console.error('Invalid story or comment index');
+    if (!stories) {
+      console.error('Stories is undefined or null');
       return;
     }
 
-    const comment = story.text[index];
+    if (!stories.content[0]?.text || !stories.content[0].text[index]) {
+      console.error('Invalid comment index');
+      return;
+    }
+
+    const comment = stories.content[0].text[index];
     console.log(`Updated position of comment ${index}:`, {
       x: comment.x,
       y: comment.y,
@@ -419,12 +432,12 @@ const PreviewStory = ({
       {renderStoryContent()}
       <View
         className={`absolute ${
-          IS_IOS ? 'top-[50px]' : 'top-0'
+          IS_IOS ? 'top-[50px]' : release ? 'top-[40px]' : 'top-[0px]'
         } left-0 right-0 mx-4 flex-row justify-between mt-2`}
         style={{
           columnGap: 16,
         }}>
-        {stories?.map((_, index) => (
+        {stories?.content?.map((_, index) => (
           <View
             key={index}
             className="bg-gray-8 h-1 rounded-[20px] overflow-hidden"
@@ -482,7 +495,7 @@ const PreviewStory = ({
       </TouchableWithoutFeedback>
       <View
         className={`absolute ${
-          IS_IOS ? 'top-[81px]' : 'top-[31px]'
+          IS_IOS ? 'top-[81px]' : release ? 'top-[71px]' : 'top-[31px]'
         } right-4 flex-row items-center`}
         style={{ columnGap: 16 }}>
         <IconButton onPress={() => setIsMuted(!isMuted)} className="">
@@ -502,16 +515,20 @@ const PreviewStory = ({
       </View>
       <View
         className={`absolute ${
-          IS_IOS ? 'top-[81px]' : 'top-[31px]'
+          IS_IOS ? 'top-[81px]' : release ? 'top-[71px]' : 'top-[31px]'
         } left-4 flex-row items-center`}>
-        <View className="w-12 h-12 bg-gray-4 rounded-full" />
+        <UserAvatar
+          category={'GRAY'}
+          className="w-10 h-10"
+          source={{ uri: user?.profile_photo }}
+        />
         <View className="ml-2">
           <Text className="font-inter text-base font-medium text-lm-primary">
-            Esther Howard
+            {user?.username || ''}
           </Text>
-          <Text className="font-inter text-xs font-normal text-gray-5">
-            1h ago
-          </Text>
+          {/* <Text className="font-inter text-xs font-normal text-gray-5">
+            1h ago+
+          </Text> */}
         </View>
       </View>
       <View

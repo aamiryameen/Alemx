@@ -20,6 +20,7 @@ import FolderIcon from 'assets/svgs/folder.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
 import { deletePinSection } from 'services/posts/delete-pin-section';
 import NoticeModal from 'components/NoticeModal';
+import { IS_ANDROID } from 'lib/constants/platform';
 
 type ScreenProps = CompositeScreenProps<
   RootStackScreenProps<'MyProfile'>,
@@ -69,6 +70,10 @@ function PinSectionsScreen({ navigation }: ScreenProps) {
     }
   };
 
+  const handleNavigateToSection = (sectionId: string) => {
+    navigation.navigate('PinSection', { sectionId });
+  };
+
   return (
     <SafeAreaView className="flex-1" edges={['bottom']}>
       <ScreenHeader
@@ -86,6 +91,7 @@ function PinSectionsScreen({ navigation }: ScreenProps) {
         {data?.data?.map((item, index) => (
           <TouchableOpacity
             key={index}
+            onPress={() => handleNavigateToSection(item?.id)}
             className="flex-row items-center justify-between bg-secondary-bg rounded-lg mb-3 border border-gray-2 px-4 py-3">
             <View className="flex-row items-center">
               <FolderIcon width={24} height={24} />
@@ -103,7 +109,7 @@ function PinSectionsScreen({ navigation }: ScreenProps) {
           </TouchableOpacity>
         ))}
       </View>
-      <ActionSheet ref={sheetRef} height={260} isLine>
+      <ActionSheet ref={sheetRef} height={IS_ANDROID ? 290 : 260} isLine>
         <View className="flex-col">
           <Text className="font-inter text-sm font-normal text-gray-5 mt-6 mb-2">
             Section name

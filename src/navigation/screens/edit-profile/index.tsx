@@ -556,6 +556,14 @@ function EditProfileScreen({
     sheetRef.current?.dismiss();
   }, []);
 
+  function handleCloseNotice() {
+    return new Promise(resolve => {
+      setIsVisibleNotice(false);
+
+      setTimeout(resolve, 300);
+    });
+  }
+
   async function handleConfirm() {
     handleCloseSheet();
     toggleIsPending();
@@ -563,9 +571,9 @@ function EditProfileScreen({
     const actionFunc = sheetType === 'delete' ? deleteAccount : logout;
 
     try {
-      await actionFunc();
+      await handleCloseNotice();
 
-      setIsVisibleNotice(false);
+      await actionFunc();
 
       const isSignedWithGoogle = await GoogleSignin.isSignedIn();
 
@@ -575,7 +583,6 @@ function EditProfileScreen({
 
       clearUserCredentials();
       toggleIsPending();
-
       setUser(null);
     } catch {
       showErrorToast();

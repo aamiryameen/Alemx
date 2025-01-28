@@ -13,8 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ReanimatedCarousel from 'react-native-reanimated-carousel';
 import Video from 'react-native-video';
-import DocumentPicker from 'react-native-document-picker';
-import { StoriesData } from '../add-story';
+import { StoriesContentData, StoriesData, StoryMusic } from '../add-story';
 import IconButton from 'components/icon-button';
 import AddPostLocation from 'components/add-post-location';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -26,6 +25,7 @@ import ArrowRightIcon from 'assets/svgs/arrow-right.svg';
 import LocationIcon from 'assets/svgs/location.svg';
 import FileIcon from 'assets/svgs/file.svg';
 import { fetchLocationData, LocationDataResponce } from 'services/location';
+import * as DocumentPicker from 'react-native-document-picker';
 
 const EditStory = ({
   handleBack,
@@ -35,30 +35,37 @@ const EditStory = ({
   createStory,
   location,
   setLocation,
+  music,
+  setMusic,
 }: {
   handleBack: () => void;
-  stories: StoriesData[];
-  setStories: (stories: StoriesData[]) => void;
+  stories: StoriesData;
+  setStories: (stories: StoriesData) => void;
   setStep: (step: number) => void;
   createStory: () => void;
   location: LocationDataResponce | null;
   setLocation: (value: LocationDataResponce | null) => void;
+  music: StoryMusic | null;
+  setMusic: (value: StoryMusic | null) => void;
 }) => {
   const [activeSlide, setActiveSlide] = useState<{
     index: number;
-    slide: StoriesData;
+    slide: StoriesContentData;
   } | null>(null);
   const { width } = Dimensions.get('window');
   const [newTextValue, setNewTextValue] = useState<string>('');
   const sheetRef = useRef<BottomSheetModal>(null);
 
   useEffect(() => {
-    if (stories.length > 0) {
-      setActiveSlide({ index: 0, slide: stories[0] as StoriesData });
+    if (stories.content.length > 0) {
+      setActiveSlide({
+        index: 0,
+        slide: stories.content[0] as StoriesContentData,
+      });
     }
   }, [stories]);
 
-  const renderItem = ({ item }: { item: StoriesData }) => {
+  const renderItem = ({ item }: { item: StoriesContentData }) => {
     if (!item || !item.content || !item.content.uri) {
       console.warn('Invalid item:', item);
       return null;
@@ -106,8 +113,8 @@ const EditStory = ({
   };
 
   const handleSnapToItem = (index: number) => {
-    const selectedSlide = stories[index];
-    setActiveSlide({ index, slide: selectedSlide as StoriesData });
+    const selectedSlide = stories.content[index];
+    setActiveSlide({ index, slide: selectedSlide as StoriesContentData });
   };
 
   const addCommentToStory = () => {
@@ -115,11 +122,13 @@ const EditStory = ({
       return;
     }
 
-    const updatedStories = stories.map(story => {
-      if (story.id === activeSlide.slide.id) {
+    const updatedStories = stories.content.map(story => {
+      if (story.content.id === activeSlide.slide.content.id) {
         const updatedStory = {
           ...story,
-          text: [...story.text, { text: newTextValue, x: 30, y: 30 }],
+          text: story.text
+            ? [...story.text, { text: newTextValue, x: 30, y: 30 }]
+            : [{ text: newTextValue, x: 30, y: 30 }],
         };
         setActiveSlide({ index: activeSlide.index, slide: updatedStory });
         return updatedStory;
@@ -127,7 +136,10 @@ const EditStory = ({
       return story;
     });
 
-    setStories(updatedStories);
+    setStories({
+      ...stories,
+      content: updatedStories,
+    });
     setNewTextValue('');
   };
 
@@ -136,11 +148,13 @@ const EditStory = ({
       return;
     }
 
-    const updatedStories = stories.map(story => {
-      if (story.id === activeSlide.slide.id) {
+    const updatedStories = stories.content.map(story => {
+      if (story.content.id === activeSlide.slide.content.id) {
         const updatedStory = {
           ...story,
-          text: story.text.filter((_, index) => index !== commentIndex),
+          text: story.text
+            ? story.text.filter((_, index) => index !== commentIndex)
+            : null,
         };
         setActiveSlide({ index: activeSlide.index, slide: updatedStory });
         return updatedStory;
@@ -148,7 +162,10 @@ const EditStory = ({
       return story;
     });
 
-    setStories(updatedStories);
+    setStories({
+      ...stories,
+      content: updatedStories,
+    });
   };
 
   const addMusicToStory = async () => {
@@ -161,23 +178,21 @@ const EditStory = ({
       const result = await DocumentPicker.pickSingle({
         type: DocumentPicker.types.audio,
       });
+      const generateUniqueId = () =>
+        Date.now().toString() + Math.random().toString(36).substring(2, 10);
 
-      const updatedStories = stories.map(story => {
-        if (story.id === activeSlide.slide.id) {
-          const updatedStory = {
-            ...story,
-            music: result,
-          };
-          setActiveSlide({
-            index: activeSlide.index,
-            slide: updatedStory as StoriesData,
-          });
-          return updatedStory;
-        }
-        return story;
-      });
+      const newMusic: StoryMusic = {
+        id: generateUniqueId(),
+        fileCopyUri: result.fileCopyUri,
+        fileSize: result.size || 0,
+        fileName: result.name || 'unknown',
+        type: result.type || 'unknown',
+        uri: result.uri,
+        height: 1080,
+        width: 1920,
+      };
 
-      setStories(updatedStories as StoriesData[]);
+      setMusic(newMusic);
     } catch (err) {
       if (DocumentPicker.isCancel(err)) {
         console.log('User canceled the picker');
@@ -188,39 +203,51 @@ const EditStory = ({
   };
 
   const addFileToStory = async () => {
-    if (!activeSlide) {
-      showErrorToast('No active story selected.');
-      return;
-    }
-
     try {
-      const result = await DocumentPicker.pickSingle({
-        type: DocumentPicker.types.allFiles,
+      const response = await DocumentPicker.pick({
+        type: [DocumentPicker.types.allFiles],
+        allowMultiSelection: true,
       });
 
-      const updatedStories = stories.map(story => {
-        if (story.id === activeSlide.slide.id) {
-          const updatedStory = {
-            ...story,
-            file: result,
-          };
-          setActiveSlide({
-            index: activeSlide.index,
-            slide: updatedStory as StoriesData,
-          });
-          return updatedStory;
-        }
-        return story;
+      const generateUniqueId = () =>
+        Date.now().toString() + Math.random().toString(36).substring(2, 10);
+
+      const fileData =
+        response.length === 1
+          ? {
+              //@ts-ignore
+              id: generateUniqueId(),
+              //@ts-ignore
+              fileSize: response[0].size,
+              //@ts-ignore
+              fileName: response[0].name,
+              //@ts-ignore
+              type: response[0].type,
+              //@ts-ignore
+              uri: response[0].uri,
+              height: 0,
+              width: 0,
+            }
+          : response.map((file: DocumentPicker.DocumentPickerResponse) => ({
+              id: generateUniqueId(),
+              fileSize: file.size,
+              fileName: file.name,
+              type: file.type,
+              uri: file.uri,
+              height: 0,
+              width: 0,
+            }));
+
+      setStories({
+        ...stories,
+        //@ts-ignore
+        file: fileData,
       });
-
-      setStories(updatedStories as StoriesData[]);
-
-      console.log('File added to story:', result);
     } catch (err) {
       if (DocumentPicker.isCancel(err)) {
-        console.log('User canceled the picker');
+        console.log('User cancelled file picker');
       } else {
-        showErrorToast('Failed to pick a file.');
+        console.error('File picker error: ', err);
       }
     }
   };
@@ -249,6 +276,8 @@ const EditStory = ({
     }
   };
 
+  console.log('activeSlide: ' + JSON.stringify(activeSlide, null, 2));
+
   return (
     <SafeAreaView
       className="flex-1 mx-[-4px]"
@@ -257,7 +286,7 @@ const EditStory = ({
       <ScrollView>
         <View className="px-[5px]">
           <ReanimatedCarousel
-            data={stories}
+            data={stories.content}
             renderItem={renderItem as any}
             width={width}
             height={324}
@@ -304,7 +333,7 @@ const EditStory = ({
                   Add music
                 </Text>
                 <Text className="font-inter text-xs font-normal text-gray-5">
-                  {activeSlide?.slide?.music?.name || 'No music selected'}
+                  {music?.fileName || 'No music selected'}
                 </Text>
               </View>
             </View>
@@ -336,7 +365,7 @@ const EditStory = ({
                   Add file
                 </Text>
                 <Text className="font-inter text-xs font-normal text-gray-5">
-                  {activeSlide?.slide?.file?.name || 'No file selected'}
+                  {stories?.file?.fileName || 'No file selected'}
                 </Text>
               </View>
             </View>

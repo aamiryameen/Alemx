@@ -23,4 +23,5 @@ export const QUERY_KEYS = {
   photosPosts: 'photos-posts',
   videosPosts: 'videos-posts',
   getPinSections: 'get-pin-sections',
+  getStories: 'get-stories',
 } as const;

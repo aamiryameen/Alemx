@@ -55,4 +55,12 @@ export const UserConfig = {
   getPinSection: '/posts/pin_section/',
   deletePinSection: '/posts/pin_section/',
   addToPinSection: '/posts/pin/',
+  getPostsPinSection: '/posts/section-pin/',
+  unPinPost: '/posts/pin/',
+  changeInterests: '/user/interests',
+  getStories: '/stories',
+  deleteStory: '/stories/remove',
+  getUserBlockStories: '/stories/get-story-users/',
+  blockAccessUser: '/stories/block-user',
+  unBlockAccessUser: '/stories/unblock-user',
 } as const;

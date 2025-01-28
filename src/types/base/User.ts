@@ -35,4 +35,5 @@ export type User = BaseEntity & {
   show_no_one_sees_when_you_were_last_online: boolean;
   total_posts: number;
   total_likes: number;
+  interests: string;
 };
