@@ -21,7 +21,7 @@ interface ImageWithFiltersProps {
   minHeight?: number;
 }
 
-const ImageWithFilters: React.FC<ImageWithFiltersProps> = ({
+const ImageWithFilters = ({
   photo,
   brightness,
   contrast,
@@ -31,7 +31,7 @@ const ImageWithFilters: React.FC<ImageWithFiltersProps> = ({
   colorHue,
   height,
   minHeight,
-}) => {
+}: ImageWithFiltersProps) => {
   const { width } = Dimensions.get('window');
   const image = useImage(photo?.uri || '');
   const finalHeight = minHeight ? Math.max(height, minHeight) : height;

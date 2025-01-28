@@ -40,8 +40,9 @@ import LocationIcon from 'assets/svgs/location.svg';
 import SaveIcon from 'assets/svgs/saved.svg';
 import { savePost } from 'services/posts/save-post';
 import { unSavePost } from 'services/posts/unsave-post';
-import { formatDistanceToNow, parseISO } from 'date-fns';
 import SelectPinSections from 'components/select-pin-sections';
+import dayjs from 'dayjs';
+import relativeTime from 'dayjs/plugin/relativeTime';
 
 const ProfilePosts = ({
   item,
@@ -369,12 +370,10 @@ const ProfilePosts = ({
     }
   };
 
+  dayjs.extend(relativeTime);
+
   function timeAgo(dateString: string) {
-    const parsedDate = parseISO(dateString);
-    return formatDistanceToNow(parsedDate, {
-      addSuffix: true,
-      includeSeconds: true,
-    }).replace(/^about /, '');
+    return dayjs(dateString).fromNow(false);
   }
 
   return (
@@ -402,7 +401,7 @@ const ProfilePosts = ({
           </View>
           <View className="relative flex flex-row items-center">
             {item.location && (
-              <View className="flex-row items-center max-w-[200px]">
+              <View className="flex-row items-center max-w-[155px]">
                 <LocationIcon color="rgba(113, 113, 113, 1)" />
                 <Text className="font-inter text-xs font-normal text-gray-6 pr-4 whitespace-normal">
                   {`${item?.location?.city}, ${item?.location?.country}`}

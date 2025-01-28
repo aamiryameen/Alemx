@@ -427,6 +427,12 @@ const PreviewStory = ({
     },
   ];
 
+  const handlePressPublish = () => {
+    if (createStory) {
+      createStory();
+    }
+  };
+
   return (
     <View className="relative flex-1">
       {renderStoryContent()}
@@ -600,7 +606,7 @@ const PreviewStory = ({
         {!release && (
           <TouchableOpacity
             className="bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-4"
-            onPress={createStory ? () => createStory() : () => {}}>
+            onPress={handlePressPublish}>
             <Text className="font-inter text-sm font-semibold text-lm-primary">
               PUBLISH
             </Text>

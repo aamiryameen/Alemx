@@ -79,15 +79,15 @@ import { clearGoogleCredentials } from 'lib/utils/google-auth';
 import { clearUserCredentials } from 'lib/utils/user';
 import NoticeModal from 'components/NoticeModal';
 import {
-  useSwitcherBalance,
-  useSwitcherLastMounthProfit,
-  useSwitchernoShowOnlineAndNoOneSeeWhen,
-  useSwitcherOnlineAndAllSeeWhen,
-  useSwitcherOnlineAndNoOneSeeWhen,
-  useSwitcherShowMyStars,
-  useSwitcherShowWhenIType,
-  useSwitcherTotalEarned,
-  useSwitchPrivateProfile,
+  switcherBalance,
+  switcherLastMounthProfit,
+  switchernoShowOnlineAndNoOneSeeWhen,
+  switcherOnlineAndAllSeeWhen,
+  switcherOnlineAndNoOneSeeWhen,
+  switcherShowMyStars,
+  switcherShowWhenIType,
+  switcherTotalEarned,
+  switchPrivateProfile,
 } from 'services/user/switchers-funtions';
 import useCustomLink from 'services/user/get-custom-link';
 import { createCustomLink } from 'services/user/create-custom-link';
@@ -296,15 +296,15 @@ function EditProfileScreen({
       }
 
       const switcherFunctions: Record<string, () => Promise<User>> = {
-        privateProfile: useSwitchPrivateProfile as any,
-        showMyStars: useSwitcherShowMyStars as any,
-        showWhenIType: useSwitcherShowWhenIType as any,
-        balance: useSwitcherBalance as any,
-        lastMonthProfit: useSwitcherLastMounthProfit as any,
-        totalEarned: useSwitcherTotalEarned as any,
-        onlineFirst: useSwitcherOnlineAndAllSeeWhen as any,
-        onlineSecond: useSwitcherOnlineAndNoOneSeeWhen as any,
-        onlineThird: useSwitchernoShowOnlineAndNoOneSeeWhen as any,
+        privateProfile: switchPrivateProfile as any,
+        showMyStars: switcherShowMyStars as any,
+        showWhenIType: switcherShowWhenIType as any,
+        balance: switcherBalance as any,
+        lastMonthProfit: switcherLastMounthProfit as any,
+        totalEarned: switcherTotalEarned as any,
+        onlineFirst: switcherOnlineAndAllSeeWhen as any,
+        onlineSecond: switcherOnlineAndNoOneSeeWhen as any,
+        onlineThird: switchernoShowOnlineAndNoOneSeeWhen as any,
       };
 
       if (switcherFunctions[key]) {

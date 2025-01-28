@@ -26,6 +26,7 @@ import LocationIcon from 'assets/svgs/location.svg';
 import FileIcon from 'assets/svgs/file.svg';
 import { fetchLocationData, LocationDataResponce } from 'services/location';
 import * as DocumentPicker from 'react-native-document-picker';
+import { generateUniqueId } from 'lib/utils/generateUniqueId';
 
 const EditStory = ({
   handleBack,
@@ -178,8 +179,6 @@ const EditStory = ({
       const result = await DocumentPicker.pickSingle({
         type: DocumentPicker.types.audio,
       });
-      const generateUniqueId = () =>
-        Date.now().toString() + Math.random().toString(36).substring(2, 10);
 
       const newMusic: StoryMusic = {
         id: generateUniqueId(),
@@ -208,9 +207,6 @@ const EditStory = ({
         type: [DocumentPicker.types.allFiles],
         allowMultiSelection: true,
       });
-
-      const generateUniqueId = () =>
-        Date.now().toString() + Math.random().toString(36).substring(2, 10);
 
       const fileData =
         response.length === 1
@@ -276,7 +272,11 @@ const EditStory = ({
     }
   };
 
-  console.log('activeSlide: ' + JSON.stringify(activeSlide, null, 2));
+  const handlePressPublish = () => {
+    if (createStory) {
+      createStory();
+    }
+  };
 
   return (
     <SafeAreaView
@@ -382,7 +382,7 @@ const EditStory = ({
       </TouchableOpacity>
       <TouchableOpacity
         className="bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-2"
-        onPress={createStory ? () => createStory() : () => {}}>
+        onPress={handlePressPublish}>
         <Text className="font-inter text-sm font-semibold text-lm-primary">
           PUBLISH
         </Text>

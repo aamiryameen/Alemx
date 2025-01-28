@@ -29,6 +29,7 @@ import axios from 'axios';
 import { UserConfig } from 'services/user/config';
 import { LocationDataResponce } from 'services/location';
 import useUser from 'store/user';
+import { generateUniqueId } from 'lib/utils/generateUniqueId';
 
 export interface RecordStoryData {
   uri: string;
@@ -151,9 +152,6 @@ const AddStoryScreen = () => {
         selectionLimit: 10,
       });
 
-      const generateUniqueId = () =>
-        Date.now().toString() + Math.random().toString(36).substring(2, 10);
-
       if (result.assets && result.assets.length > 0) {
         const newContents = result.assets.map(selectedMedia => ({
           content: {
@@ -211,9 +209,6 @@ const AddStoryScreen = () => {
         flash: flashOn ? 'on' : 'off',
       });
 
-      const generateUniqueId = () =>
-        Date.now().toString() + Math.random().toString(36).substring(2, 10);
-
       const newContent: StoriesContentData = {
         content: {
           id: generateUniqueId(),
@@ -262,9 +257,6 @@ const AddStoryScreen = () => {
 
       await cameraRef.current.startRecording({
         onRecordingFinished: (video: { path: string }) => {
-          const generateUniqueId = () =>
-            Date.now().toString() + Math.random().toString(36).substring(2, 10);
-
           const newContent: StoriesContentData = {
             content: {
               id: generateUniqueId(),

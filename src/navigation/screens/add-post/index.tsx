@@ -40,6 +40,7 @@ import IconButton from 'components/icon-button';
 import CloseIcon from 'assets/svgs/close.svg';
 import AttachIcon from 'assets/svgs/attachment.svg';
 import { bytesToKB } from 'lib/utils/bytes-to-kb';
+import { generateUniqueId } from 'lib/utils/generateUniqueId';
 
 export interface MediaFile {
   id: string;
@@ -163,9 +164,6 @@ function AddPostScreen() {
         } else if (response.errorCode) {
           console.error('Image picker error: ', response.errorMessage);
         } else {
-          const generateUniqueId = () =>
-            Date.now().toString() + Math.random().toString(36).substring(2, 10);
-
           const selectedFiles = response.assets
             ? response.assets.map(asset => ({
                 id: generateUniqueId(),
@@ -259,9 +257,6 @@ function AddPostScreen() {
         type: [DocumentPicker.types.allFiles],
         allowMultiSelection: true,
       });
-
-      const generateUniqueId = () =>
-        Date.now().toString() + Math.random().toString(36).substring(2, 10);
 
       const fileData = response.map(
         (file: DocumentPicker.DocumentPickerResponse) => ({
@@ -514,8 +509,6 @@ function AddPostScreen() {
         };
 
         const result = await launchCamera(options as any);
-        const generateUniqueId = () =>
-          Date.now().toString() + Math.random().toString(36).substring(2, 10);
 
         const selectedFiles = result?.assets
           ? result.assets.map(asset => ({
@@ -600,7 +593,7 @@ function AddPostScreen() {
     }));
   };
 
-  const handleRemoveFiles = (id: string, isFree: boolean) => {
+  function handleRemoveFiles(id: string, isFree: boolean) {
     if (isFree) {
       setFreeContent(prevData => ({
         ...prevData,
@@ -612,9 +605,7 @@ function AddPostScreen() {
         file: prevData.file.filter(file => file.id !== id),
       }));
     }
-  };
-
-  console.log('posts: ' + JSON.stringify(freeContent.media, null, 2));
+  }
 
   return (
     //@ts-ignore

@@ -42,6 +42,7 @@ import Caption from 'components/typography/caption';
 import IconButton from 'components/icon-button';
 import CloseIcon from 'assets/svgs/close.svg';
 import AttachIcon from 'assets/svgs/attachment.svg';
+import { generateUniqueId } from 'lib/utils/generateUniqueId';
 
 interface PostData {
   caption: string;
@@ -122,39 +123,24 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
                   image.images.image_url.split('/').pop()?.split('.')[0]
                 }.${fileType?.toLowerCase()}`;
 
-                if (!isImage) {
-                  return {
-                    id: image.id.toString(),
-                    uri: image.images?.image_url || '',
-                    fileName: '',
-                    fileSize: 0,
-                    type: '',
-                    width: 0,
-                    height: 0,
-                    brightness: 1,
-                    contrast: 1,
-                    saturation: 1,
-                    sharpness: 0,
-                    rotation: 0,
-                    colorHue: 0,
-                  };
-                } else {
-                  return {
-                    id: image.id.toString(),
-                    uri: image.images?.image_url || '',
-                    fileName: fileName,
-                    fileSize: 0,
-                    type: fileType ? `image/${fileType.toLowerCase()}` : '',
-                    width: 0,
-                    height: 0,
-                    brightness: 1,
-                    contrast: 1,
-                    saturation: 1,
-                    sharpness: 0,
-                    rotation: 0,
-                    colorHue: 0,
-                  };
-                }
+                return {
+                  id: image.id.toString(),
+                  uri: image.images?.image_url || '',
+                  fileName: isImage ? fileName : '',
+                  fileSize: 0,
+                  type:
+                    isImage && fileType
+                      ? `image/${fileType.toLowerCase()}`
+                      : '',
+                  width: 0,
+                  height: 0,
+                  brightness: 1,
+                  contrast: 1,
+                  saturation: 1,
+                  sharpness: 0,
+                  rotation: 0,
+                  colorHue: 0,
+                };
               }) || [],
           };
 
@@ -226,9 +212,6 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
         } else if (response.errorCode) {
           console.error('Image picker error: ', response.errorMessage);
         } else {
-          const generateUniqueId = () =>
-            Date.now().toString() + Math.random().toString(36).substring(2, 10);
-
           const selectedFiles = response.assets
             ? response.assets.map(asset => ({
                 id: generateUniqueId(),
@@ -274,9 +257,6 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
       };
 
       const result = await launchCamera(options as any);
-      const generateUniqueId = () =>
-        Date.now().toString() + Math.random().toString(36).substring(2, 10);
-
       const selectedFiles = result?.assets
         ? result.assets.map(asset => ({
             id: generateUniqueId(),
@@ -345,9 +325,6 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
         type: [DocumentPicker.types.allFiles],
         allowMultiSelection: true,
       });
-
-      const generateUniqueId = () =>
-        Date.now().toString() + Math.random().toString(36).substring(2, 10);
 
       const fileData = response.map(
         (file: DocumentPicker.DocumentPickerResponse) => ({
@@ -555,12 +532,6 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
         }
       }
 
-      // if (postData.file.length > 0) {
-      //   for (const file of postData.file) {
-      //     await uploadImage(file, false);
-      //   }
-      // }
-
       finalPost.post_images = finalPost.post_images.map(postImage => {
         if (
           postImage.images &&
@@ -571,8 +542,6 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
         }
         return postImage;
       });
-
-      console.log('finalPost: ' + JSON.stringify(finalPost, null, 2));
 
       const response = await axios.patch(
         `https://api-dev.alemx.com/posts/${postId}`,
@@ -592,10 +561,8 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
       refetchUserPosts();
       showSuccessToast('The post is successfully edited');
     } catch (error: any) {
-      showErrorToast(
-        `Error when uploading images or creating post: ${error.message}`,
-      );
-      console.log('error: ' + JSON.stringify(error, null, 2));
+      showErrorToast(`Error when uploading images or creating post`);
+      console.log('error123: ' + JSON.stringify(error, null, 2));
     } finally {
       setIsLoading(false);
     }
@@ -693,7 +660,9 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
           </ScrollView>
           <View className="flex flex-row w-full px-4">
             <TouchableOpacity
-              className={`flex-1 justify-center items-center h-23 `}
+              className={`flex-1 justify-center items-center h-23 mr-4 rounded ${
+                activePhoto && 'border border-red-2'
+              }`}
               onPress={() => {
                 setIsFilters(true);
                 handleSheetDismiss();
