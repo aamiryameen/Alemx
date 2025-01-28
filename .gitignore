@@ -87,3 +87,6 @@ web-build/
 
 # Yarn yml
 .yarnrc.yml
+
+# Branch
+branch.json
