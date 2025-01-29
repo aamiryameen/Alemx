@@ -32,7 +32,10 @@ const Accordion = ({
         <Text className="font-inter text-sm font-normal text-lm-primary">
           {title}
         </Text>
-        <ArrowIcon className={isOpen ? 'rotate-180' : 'rotate-270'} />
+        <ArrowIcon
+          className={isOpen ? 'rotate-180' : 'rotate-270'}
+          color="#CDD0DB"
+        />
       </TouchableOpacity>
       {isOpen && <View>{children}</View>}
       {!hiddenLine && <View className="border-b border-blue-2" />}

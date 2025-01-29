@@ -214,7 +214,7 @@ function ContactFormScreen({
                 {!selectedPlaceholder ? 'Select ...' : selectedPlaceholder}
               </Text>
               <View className={`${isOpen ? 'rotate-180' : 'rotate-270'}`}>
-                <ArrowIcon />
+                <ArrowIcon color="#CDD0DB" />
               </View>
             </TouchableOpacity>
             <Animated.View
