@@ -1,32 +1,46 @@
-import React, {useState} from 'react';
-import {TouchableOpacity, View} from 'react-native';
-import {useNavigation} from '@react-navigation/native';
+import React from 'react';
+import { TouchableOpacity } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 
 import useUser from 'store/user';
+import SDK from 'lib/mirrorfly-sdk';
 import UserAvatar from 'components/avatar/user';
 import FadedView from 'components/moti/faded-view';
 import TextPrimary from 'components/typography/text-primary';
-import type {SearchedUserType} from 'types/services/user';
-import type {RootStackScreenProps} from 'types/navigation';
-import TextSecondary from 'components/typography/text-secondary';
+import type { SearchedUserType } from 'types/services/user';
+import type { RootStackScreenProps } from 'types/navigation';
+
 
 interface Props {
   user: SearchedUserType;
-  handleClose?: () => void;
+  isChatScreen?: boolean;
 }
 
-function SearchedUser({user, handleClose}: Props) {
+function SearchedUser({ user, isChatScreen = false }: Props) {
   const ownerUser = useUser(state => state.user);
-  const [isOnline, setIsOnline] = useState<boolean>(false);
-  const navigation =
-    useNavigation<RootStackScreenProps<'UsersSearch'>['navigation']>();
+  const navigation = useNavigation<RootStackScreenProps<'UsersSearch'>['navigation']>();
 
   function handleNavigateToUser() {
     const userIsOwner = ownerUser?.id == user.id;
 
     if (userIsOwner) {
+      // @ts-ignore
       navigation.navigate('MyProfile', {
         screen: 'Profile',
+      });
+
+      return;
+    }
+
+    if (!userIsOwner && isChatScreen) {
+      const userJidData = SDK.getJid(user.id);
+
+      const userJid = userJidData?.userJid || '';
+  
+      // @ts-ignore
+      navigation.navigate('Messages', {
+        userId: user.id,
+        chatUser: userJid,
       });
     } else {
       navigation.navigate('PublicProfile', {
@@ -37,23 +51,26 @@ function SearchedUser({user, handleClose}: Props) {
         },
       });
     }
-    handleClose && handleClose();
   }
 
   return (
     <FadedView>
       <TouchableOpacity
         onPress={handleNavigateToUser}
-        className="flex-row items-center py-3">
+        className='flex-row items-center py-3'
+      >
         <UserAvatar
-          className="w-10 h-10"
-          source={{uri: user.profile_photo!}}
+          className='w-10 h-10'
+          source={{ uri: user.profile_photo! }}
           category={user?.category!}
         />
-        <TextPrimary className="ml-3">{user.username}</TextPrimary>
+        <TextPrimary className='ml-3'>
+          {user.username}
+        </TextPrimary>
       </TouchableOpacity>
     </FadedView>
   );
 }
 
 export default SearchedUser;
+

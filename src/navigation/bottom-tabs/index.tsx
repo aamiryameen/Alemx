@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useNavigation } from '@react-navigation/native';
@@ -7,26 +8,21 @@ import { COLORS } from 'lib/colors';
 import HomeStack from 'navigation/stacks/home';
 import { IS_IOS } from 'lib/constants/platform';
 import WalletStack from 'navigation/stacks/wallet';
-import { checkShowTabBar } from 'lib/utils/show-tab-bar';
-import { showTabBarOnWallet } from 'lib/utils/bottom-tabs';
+import { navigationRef } from 'lib/utils/navigation';
+import { showTabBarOnChats, showTabBarOnWallet } from 'lib/utils/bottom-tabs';
+import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
 import type {
   BottomTabsParamList,
   RootStackScreenProps,
 } from 'types/navigation';
 import HomeIcon from 'assets/svgs/home.svg';
+import ChatIcon from 'assets/svgs/chat.svg';
 import WalletIcon from 'assets/svgs/wallet.svg';
+import PostIcon from 'assets/svgs/postChat.svg';
 import CopyIcon from 'assets/svgs/copyLight.svg';
-import ChatIcon from 'assets/svgs/postChat.svg';
 import BtnPlusIcon from 'assets/svgs/btnPlus.svg';
-import {
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  Modal,
-  Platform,
-} from 'react-native';
-import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
+import ChatsStack from 'navigation/stacks/chats';
+
 
 const Tab = createBottomTabNavigator<BottomTabsParamList>();
 
@@ -46,7 +42,7 @@ function BottomTabs() {
 
   const bottomBtns: PopupButtonsData[] = [
     {
-      icon: <ChatIcon />,
+      icon: <PostIcon />,
       text: 'Create Post',
       handleEventClick: e => {
         e.preventDefault();
@@ -125,15 +121,52 @@ function BottomTabs() {
         <Tab.Screen
           name="WalletStack"
           component={WalletStack}
-          options={{
-            tabBarIcon: ({ focused }) => (
-              <View className="justify-center items-center">
-                <WalletIcon color={focused ? 'white' : '#4E455A'} />
-                <TabBarCircle focused={focused} />
-              </View>
-            ),
-            tabBarLabel: () => null,
-            headerShown: false,
+          options={({ route }) => {
+            return {
+              tabBarIcon: ({ focused }) => (
+                <View className="justify-center items-center">
+                  <WalletIcon color={focused ? 'white' : '#4E455A'} />
+                  <TabBarCircle focused={focused} />
+                </View>
+              ),
+              tabBarLabel: () => null,
+              headerShown: false,
+              ...(showTabBarOnWallet(route))
+            };
+          }}
+        />
+        <Tab.Screen
+          name="ChatsStack"
+          component={ChatsStack}
+          options={({ route }) => {
+            return {
+              tabBarIcon: ({ focused }) => (
+                <View className='justify-center items-center'>
+                  <ChatIcon color={focused ? 'white' : '#4E455A'} />
+                  <TabBarCircle focused={focused} />
+                </View>
+              ),
+              tabBarLabel: () => null,
+              headerShown: false,
+              ...(showTabBarOnChats(route))
+            };
+          }}
+          listeners={{
+            tabPress: (e) => {
+              e.preventDefault();
+
+              navigationRef.reset({
+                index: 0,
+                routes: [
+                  {
+                    name: 'ChatsStack',
+                    params: {
+                      screen: 'Chats',
+                    },
+                  },
+                ],
+              });
+            },
           }}
         />
       </Tab.Navigator>

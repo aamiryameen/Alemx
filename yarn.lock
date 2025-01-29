@@ -3490,6 +3490,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@react-native-async-storage/async-storage@npm:1.21.0":
+  version: 1.21.0
+  resolution: "@react-native-async-storage/async-storage@npm:1.21.0"
+  dependencies:
+    merge-options: ^3.0.4
+  peerDependencies:
+    react-native: ^0.0.0-0 || >=0.60 <1.0
+  checksum: 969cdeb444a037087b1897553082e148e25c8331055dd0dc142f76deeb4aadd9ed5ec26926ae990b3e9ff088396e74ab557148a2dd2a7db86058051b774f2619
+  languageName: node
+  linkType: hard
+
 "@react-native-clipboard/clipboard@npm:^1.13.2":
   version: 1.15.0
   resolution: "@react-native-clipboard/clipboard@npm:1.15.0"
@@ -4235,6 +4246,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@realm/fetch@npm:^0.1.1":
+  version: 0.1.1
+  resolution: "@realm/fetch@npm:0.1.1"
+  checksum: 4922bd005aed959c49ba41fb173e00c4b37e0859a91138cf5e07db1e8165fccf9c77840b4bde7d1a28e4c231a29f5ee13efa9e150ae511dff67c320f35c3802c
+  languageName: node
+  linkType: hard
+
 "@reduxjs/toolkit@npm:^2.3.0":
   version: 2.5.0
   resolution: "@reduxjs/toolkit@npm:2.5.0"
@@ -4334,6 +4352,18 @@ __metadata:
   version: 2.0.0
   resolution: "@sideway/pinpoint@npm:2.0.0"
   checksum: 0f4491e5897fcf5bf02c46f5c359c56a314e90ba243f42f0c100437935daa2488f20482f0f77186bd6bf43345095a95d8143ecf8b1f4d876a7bc0806aba9c3d2
+  languageName: node
+  linkType: hard
+
+"@simform_solutions/react-native-audio-waveform@npm:^2.1.2":
+  version: 2.1.2
+  resolution: "@simform_solutions/react-native-audio-waveform@npm:2.1.2"
+  dependencies:
+    lodash: ^4.17.21
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+  checksum: 58ed07eb4a81132315de8c071b7cbe59f9a2be470c3a7ce360c525f70f3a1e356425ff58530266c12ca2a36a2145614abab1372d9c3ae30257c1ab3fe964b234
   languageName: node
   linkType: hard
 
@@ -5083,6 +5113,7 @@ __metadata:
     "@hookform/resolvers": ^3.3.4
     "@invertase/react-native-apple-authentication": ^2.3.0
     "@notifee/react-native": ^7.8.2
+    "@react-native-async-storage/async-storage": 1.21.0
     "@react-native-clipboard/clipboard": ^1.13.2
     "@react-native-community/blur": ^4.4.1
     "@react-native-community/geolocation": ^3.4.0
@@ -5103,6 +5134,7 @@ __metadata:
     "@reduxjs/toolkit": ^2.3.0
     "@shopify/flash-list": 1.6.3
     "@shopify/react-native-skia": ^1.7.6
+    "@simform_solutions/react-native-audio-waveform": ^2.1.2
     "@tanstack/react-query": ^5.32.1
     "@types/qrcode": ^1.5.5
     "@types/react": ~18.2.79
@@ -5116,6 +5148,8 @@ __metadata:
     expo: 51.0.26
     jest: ^29.6.3
     lodash-es: ^4.17.21
+    mirrorfly-reactnative-sdk: ^1.0.20
+    moment: 2.29.4
     moti: ^0.28.1
     nativewind: ^2.0.11
     patch-package: ^8.0.0
@@ -5123,10 +5157,14 @@ __metadata:
     react: 18.2.0
     react-hook-form: ^7.51.2
     react-native: 0.74.6
-    react-native-avoid-softinput: ^5.0.0
+    react-native-audio-recorder-player: ^3.6.12
+    react-native-avoid-softinput: 7.0.0
     react-native-awesome-gallery: ^0.4.2
+    react-native-background-timer: 2.4.1
     react-native-bootsplash: ^5.5.1
     react-native-branch: ^6.4.0
+    react-native-compressor: 1.6.1
+    react-native-convert-ph-asset: 1.0.3
     react-native-date-picker: ^5.0.0
     react-native-device-info: ^11.1.0
     react-native-document-picker: ^9.3.1
@@ -5144,6 +5182,7 @@ __metadata:
     react-native-mmkv: ^2.12.2
     react-native-modal: ^13.0.1
     react-native-pager-view: ^6.4.1
+    react-native-permissions: 5.0.0
     react-native-progress: ^5.0.1
     react-native-qrcode-styled: ^0.3.2
     react-native-reanimated: ^3.16.6
@@ -5160,9 +5199,11 @@ __metadata:
     react-native-toast-message: ^2.2.0
     react-native-video: ^6.8.2
     react-native-vision-camera: ^4.6.3
+    react-native-webrtc: 118.0.5
     react-native-webview: ^13.12.5
     react-redux: ^9.1.2
     react-test-renderer: 18.2.0
+    realm: 20.1.0
     rn-fetch-blob: ^0.12.0
     tailwindcss: 3.3.2
     typescript: ~5.3.3
@@ -5716,7 +5757,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"base64-js@npm:^1.2.3, base64-js@npm:^1.3.1, base64-js@npm:^1.5.1":
+"base64-js@npm:1.5.1, base64-js@npm:^1.2.3, base64-js@npm:^1.3.1, base64-js@npm:^1.5.1":
   version: 1.5.1
   resolution: "base64-js@npm:1.5.1"
   checksum: 669632eb3745404c2f822a18fc3a0122d2f9a7a13f7fb8b5823ee19d1d2ff9ee5b52c53367176ea4ad093c332fd5ab4bd0ebae5a8e27917a4105a4cfc86b1005
@@ -5851,6 +5892,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"bson@npm:^4.7.2":
+  version: 4.7.2
+  resolution: "bson@npm:4.7.2"
+  dependencies:
+    buffer: ^5.6.0
+  checksum: f357d12c5679c8eb029a62e410ad40fb862b7b91f0fc12a3399fb3668e14aecaa63205ffeeee48735a01d393171743607dcd527eb8c058b6f2bd294079ee4125
+  languageName: node
+  linkType: hard
+
 "buffer-alloc-unsafe@npm:^1.1.0":
   version: 1.1.0
   resolution: "buffer-alloc-unsafe@npm:1.1.0"
@@ -5882,7 +5932,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"buffer@npm:^5.4.3, buffer@npm:^5.5.0":
+"buffer@npm:^5.4.3, buffer@npm:^5.5.0, buffer@npm:^5.6.0":
   version: 5.7.1
   resolution: "buffer@npm:5.7.1"
   dependencies:
@@ -6731,6 +6781,18 @@ __metadata:
     supports-color:
       optional: true
   checksum: fb42df878dd0e22816fc56e1fdca9da73caa85212fbe40c868b1295a6878f9101ae684f4eeef516c13acfc700f5ea07f1136954f43d4cd2d477a811144136479
+  languageName: node
+  linkType: hard
+
+"debug@npm:4.3.4":
+  version: 4.3.4
+  resolution: "debug@npm:4.3.4"
+  dependencies:
+    ms: 2.1.2
+  peerDependenciesMeta:
+    supports-color:
+      optional: true
+  checksum: 3dbad3f94ea64f34431a9cbf0bafb61853eda57bff2880036153438f50fb5a84f27683ba0d8e5426bf41a8c6ff03879488120cf5b3a761e77953169c0600a708
   languageName: node
   linkType: hard
 
@@ -7645,6 +7707,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"event-target-shim@npm:6.0.2":
+  version: 6.0.2
+  resolution: "event-target-shim@npm:6.0.2"
+  checksum: 9be93437e5b84056a7dc70af8b8962f4ef7f6fd41a988efcd39dfa2853e33242a4058e0dac9cc589cb16ed7409010590ac8cbcc2e3f823100cd337e13be953a0
+  languageName: node
+  linkType: hard
+
 "event-target-shim@npm:^5.0.0, event-target-shim@npm:^5.0.1":
   version: 5.0.1
   resolution: "event-target-shim@npm:5.0.1"
@@ -8377,7 +8446,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"fsevents@npm:^2.3.2, fsevents@npm:~2.3.2":
+"fsevents@npm:^2.2.1, fsevents@npm:^2.3.2, fsevents@npm:~2.3.2":
   version: 2.3.3
   resolution: "fsevents@npm:2.3.3"
   dependencies:
@@ -8387,7 +8456,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"fsevents@patch:fsevents@^2.3.2#~builtin<compat/fsevents>, fsevents@patch:fsevents@~2.3.2#~builtin<compat/fsevents>":
+"fsevents@patch:fsevents@^2.2.1#~builtin<compat/fsevents>, fsevents@patch:fsevents@^2.3.2#~builtin<compat/fsevents>, fsevents@patch:fsevents@~2.3.2#~builtin<compat/fsevents>":
   version: 2.3.3
   resolution: "fsevents@patch:fsevents@npm%3A2.3.3#~builtin<compat/fsevents>::version=2.3.3&hash=df0bf1"
   dependencies:
@@ -8906,6 +8975,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"hyochan-welcome@npm:^1.0.0":
+  version: 1.0.1
+  resolution: "hyochan-welcome@npm:1.0.1"
+  bin:
+    hyochan-welcome: bin/hello.js
+  checksum: 2ea7093b54eefcde4c65e4a8ffd3f3926a55ff0bce20a3f5142fe1108e76c0dfcb98517b47714c536f9de8302b92ae02bf240891d3114d527ccd497e2ea9478e
+  languageName: node
+  linkType: hard
+
 "iconv-lite@npm:^0.6.2":
   version: 0.6.3
   resolution: "iconv-lite@npm:0.6.3"
@@ -9336,6 +9414,13 @@ __metadata:
   version: 3.0.3
   resolution: "is-path-inside@npm:3.0.3"
   checksum: abd50f06186a052b349c15e55b182326f1936c89a78bf6c8f2b707412517c097ce04bc49a0ca221787bc44e1049f51f09a2ffb63d22899051988d3a618ba13e9
+  languageName: node
+  linkType: hard
+
+"is-plain-obj@npm:^2.1.0":
+  version: 2.1.0
+  resolution: "is-plain-obj@npm:2.1.0"
+  checksum: cec9100678b0a9fe0248a81743041ed990c2d4c99f893d935545cfbc42876cbe86d207f3b895700c690ad2fa520e568c44afc1605044b535a7820c1d40e38daa
   languageName: node
   linkType: hard
 
@@ -10783,6 +10868,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"merge-options@npm:^3.0.4":
+  version: 3.0.4
+  resolution: "merge-options@npm:3.0.4"
+  dependencies:
+    is-plain-obj: ^2.1.0
+  checksum: d86ddb3dd6e85d558dbf25dc944f3527b6bacb944db3fdda6e84a3f59c4e4b85231095f58b835758b9a57708342dee0f8de0dffa352974a48221487fe9f4584f
+  languageName: node
+  linkType: hard
+
 "merge-stream@npm:^2.0.0":
   version: 2.0.0
   resolution: "merge-stream@npm:2.0.0"
@@ -11229,6 +11323,25 @@ __metadata:
   languageName: node
   linkType: hard
 
+"mirrorfly-reactnative-sdk@npm:^1.0.20":
+  version: 1.0.20
+  resolution: "mirrorfly-reactnative-sdk@npm:1.0.20"
+  dependencies:
+    fsevents: ^2.2.1
+  peerDependencies:
+    "@react-native-community/netinfo": ">=9.4.1"
+    moment: 2.29.4
+    react-native: "*"
+    react-native-background-timer: ^2.4.1
+    react-native-get-random-values: ">=1.7.1"
+    react-native-webrtc: ^111.0.3
+  dependenciesMeta:
+    fsevents:
+      optional: true
+  checksum: d3569fb6dfd7dd35fdf002258ed0aab22fa54c375c51657e133ed6ecff683d17695a0d5815f72748564558157f9ec779c61b1eb101058bdd6338877086bd4556
+  languageName: node
+  linkType: hard
+
 "mixin-object@npm:^2.0.1":
   version: 2.0.1
   resolution: "mixin-object@npm:2.0.1"
@@ -11275,6 +11388,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"moment@npm:2.29.4":
+  version: 2.29.4
+  resolution: "moment@npm:2.29.4"
+  checksum: 0ec3f9c2bcba38dc2451b1daed5daded747f17610b92427bebe1d08d48d8b7bdd8d9197500b072d14e326dd0ccf3e326b9e3d07c5895d3d49e39b6803b76e80e
+  languageName: node
+  linkType: hard
+
 "moti@npm:^0.28.1":
   version: 0.28.1
   resolution: "moti@npm:0.28.1"
@@ -11290,6 +11410,13 @@ __metadata:
   version: 2.0.0
   resolution: "ms@npm:2.0.0"
   checksum: 0e6a22b8b746d2e0b65a430519934fefd41b6db0682e3477c10f60c76e947c4c0ad06f63ffdf1d78d335f83edee8c0aa928aa66a36c7cd95b69b26f468d527f4
+  languageName: node
+  linkType: hard
+
+"ms@npm:2.1.2":
+  version: 2.1.2
+  resolution: "ms@npm:2.1.2"
+  checksum: 673cdb2c3133eb050c745908d8ce632ed2c02d85640e2edb3ace856a2266a813b30c613569bf3354fdf4ea7d1a1494add3bfa95e2713baa27d0c2c71fc44f58f
   languageName: node
   linkType: hard
 
@@ -11324,6 +11451,13 @@ __metadata:
   version: 1.0.2
   resolution: "napi-build-utils@npm:1.0.2"
   checksum: 06c14271ee966e108d55ae109f340976a9556c8603e888037145d6522726aebe89dd0c861b4b83947feaf6d39e79e08817559e8693deedc2c94e82c5cbd090c7
+  languageName: node
+  linkType: hard
+
+"napi-build-utils@npm:^2.0.0":
+  version: 2.0.0
+  resolution: "napi-build-utils@npm:2.0.0"
+  checksum: 532121efd2dd2272595580bca48859e404bdd4ed455a72a28432ba44868c38d0e64fac3026a8f82bf8563d2a18b32eb9a1d59e601a9da4e84ba4d45b922297f5
   languageName: node
   linkType: hard
 
@@ -11515,6 +11649,13 @@ __metadata:
   version: 0.4.0
   resolution: "node-int64@npm:0.4.0"
   checksum: d0b30b1ee6d961851c60d5eaa745d30b5c95d94bc0e74b81e5292f7c42a49e3af87f1eb9e89f59456f80645d679202537de751b7d72e9e40ceea40c5e449057e
+  languageName: node
+  linkType: hard
+
+"node-machine-id@npm:^1.1.12":
+  version: 1.1.12
+  resolution: "node-machine-id@npm:1.1.12"
+  checksum: e23088a0fb4a77a1d6484b7f09a22992fd3e0054d4f2e427692b4c7081e6cf30118ba07b6113b6c89f1ce46fd26ec5ab1d76dcaf6c10317717889124511283a5
   languageName: node
   linkType: hard
 
@@ -12006,6 +12147,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"path-browserify@npm:^1.0.1":
+  version: 1.0.1
+  resolution: "path-browserify@npm:1.0.1"
+  checksum: c6d7fa376423fe35b95b2d67990060c3ee304fc815ff0a2dc1c6c3cfaff2bd0d572ee67e18f19d0ea3bbe32e8add2a05021132ac40509416459fffee35200699
+  languageName: node
+  linkType: hard
+
 "path-dirname@npm:^1.0.2":
   version: 1.0.2
   resolution: "path-dirname@npm:1.0.2"
@@ -12332,6 +12480,28 @@ __metadata:
   bin:
     prebuild-install: bin.js
   checksum: 543dadf8c60e004ae9529e6013ca0cbeac8ef38b5f5ba5518cb0b622fe7f8758b34e4b5cb1a791db3cdc9d2281766302df6088bd1a225f206925d6fee17d6c5c
+  languageName: node
+  linkType: hard
+
+"prebuild-install@npm:^7.1.2":
+  version: 7.1.3
+  resolution: "prebuild-install@npm:7.1.3"
+  dependencies:
+    detect-libc: ^2.0.0
+    expand-template: ^2.0.3
+    github-from-package: 0.0.0
+    minimist: ^1.2.3
+    mkdirp-classic: ^0.5.3
+    napi-build-utils: ^2.0.0
+    node-abi: ^3.3.0
+    pump: ^3.0.0
+    rc: ^1.2.7
+    simple-get: ^4.0.0
+    tar-fs: ^2.0.0
+    tunnel-agent: ^0.6.0
+  bin:
+    prebuild-install: bin.js
+  checksum: 300740ca415e9ddbf2bd363f1a6d2673cc11dd0665c5ec431bbb5bf024c2f13c56791fb939ce2b2a2c12f2d2a09c91316169e8063a80eb4482a44b8fe5b265e1
   languageName: node
   linkType: hard
 
@@ -12715,13 +12885,27 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-avoid-softinput@npm:^5.0.0":
-  version: 5.0.0
-  resolution: "react-native-avoid-softinput@npm:5.0.0"
+"react-native-audio-recorder-player@npm:^3.6.12":
+  version: 3.6.12
+  resolution: "react-native-audio-recorder-player@npm:3.6.12"
+  dependencies:
+    hyochan-welcome: ^1.0.0
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+  checksum: a0c74694fe54eacd8f705b38d77d8ee35ddb9e964243ac0a727483d001e7ad24178b5ed3edcb0b4ddccf87d65af3233a823d5dd73fc98099ddbe0602134586e7
+  languageName: node
+  linkType: hard
+
+"react-native-avoid-softinput@npm:7.0.0":
+  version: 7.0.0
+  resolution: "react-native-avoid-softinput@npm:7.0.0"
+  dependencies:
+    react-native-is-edge-to-edge: ^1.1.6
   peerDependencies:
     react: ">=18.2.0"
-    react-native: ">=0.71.0"
-  checksum: 2bc798d27d94f1864dce7ef521c9a5233f64f3172691261ac5a4a3176a0b36741d2e30708048c9cbbf4197e884bec080820d2c7a2b7943cdf11c2aa6769efaf8
+    react-native: ">=0.73.0"
+  checksum: 68cde2880148a9890fcb8b9cd2446f3ae6ed7cceeffb467c03393611132f9afa1a92fd23a70b263ac83c75b4a94b61226c321077369f895b29b9abdd480fdb23
   languageName: node
   linkType: hard
 
@@ -12734,6 +12918,15 @@ __metadata:
     react-native-gesture-handler: ^2.0.0
     react-native-reanimated: ^3.2.0
   checksum: 039152f554e587e391791b0a3a8ad2d0f8d2e98acc7c658e2b8850ccd48759b125077621ecad48ab48e7286a6d2084f6c3364d0f4b5308b0d8bb25a112bbf75b
+  languageName: node
+  linkType: hard
+
+"react-native-background-timer@npm:2.4.1":
+  version: 2.4.1
+  resolution: "react-native-background-timer@npm:2.4.1"
+  peerDependencies:
+    react-native: ">=0.47.0"
+  checksum: 635feb23bfdc8c43b8ee85dc85a5eb83f85aa9c285ce92ac329946ac83864121ae66bfb64fefa21e2a10462d094e03c17ff87eeb5d7e6349bc8e72d941f12754
   languageName: node
   linkType: hard
 
@@ -12763,6 +12956,25 @@ __metadata:
   peerDependencies:
     react-native: ">= 0.60"
   checksum: 5b32494ac0430e683bd6d40a936f99abf2678f49938b35b4177167634b4aec83d6fafc66c373990798868affea545c79d95c27c18fa80df97cfe88ddc95954a4
+  languageName: node
+  linkType: hard
+
+"react-native-compressor@npm:1.6.1":
+  version: 1.6.1
+  resolution: "react-native-compressor@npm:1.6.1"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+  checksum: 386ed063f3f3e3d0d2af10e61d8b740689a37fc465d58828760cdc57075dcac6e68054e5e0020e30bc0be2179a81ff8a6ded61d12f156b439d93e2e0569a36a3
+  languageName: node
+  linkType: hard
+
+"react-native-convert-ph-asset@npm:1.0.3":
+  version: 1.0.3
+  resolution: "react-native-convert-ph-asset@npm:1.0.3"
+  peerDependencies:
+    react-native: ^0.41.2
+  checksum: 2dadef6fbc899f8240491eea1e4ce2eb1921951e7b71c56bb5817c2dcd2828a6776f741c1125b3e202349ea43cdd75d27d47fd91d8d0c9e51bb3660d330958bf
   languageName: node
   linkType: hard
 
@@ -12905,6 +13117,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-native-is-edge-to-edge@npm:^1.1.6":
+  version: 1.1.6
+  resolution: "react-native-is-edge-to-edge@npm:1.1.6"
+  peerDependencies:
+    react: ">=18.2.0"
+    react-native: ">=0.73.0"
+  checksum: 4e07c1e34c01c8d50fd7c1d0460db06f6f0515197405230386a8ffb950cb724b10743af032310d1384df0a90059bfb8992ba2d93344ce86315315f0493feccc2
+  languageName: node
+  linkType: hard
+
 "react-native-linear-gradient@npm:^2.8.3":
   version: 2.8.3
   resolution: "react-native-linear-gradient@npm:2.8.3"
@@ -12970,6 +13192,20 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: 85488c464c58fc4420ac626169754f50aeaa6f9a4d4964c4d8a73352057827540a5108914f9b031c737e6d83e35223a353c7e3b0557a6151c4a48bf6f7a8b395
+  languageName: node
+  linkType: hard
+
+"react-native-permissions@npm:5.0.0":
+  version: 5.0.0
+  resolution: "react-native-permissions@npm:5.0.0"
+  peerDependencies:
+    react: ">=18.1.0"
+    react-native: ">=0.70.0"
+    react-native-windows: ">=0.70.0"
+  peerDependenciesMeta:
+    react-native-windows:
+      optional: true
+  checksum: 8674d7f276ad678c36f855e85a2f63d75abf88633fce31fa344ee983a4fa1571dea56eaf3e7949778eb0c971aad67092da5dc08dace67ccde84ddbe4b6e19d63
   languageName: node
   linkType: hard
 
@@ -13175,6 +13411,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-native-webrtc@npm:118.0.5":
+  version: 118.0.5
+  resolution: "react-native-webrtc@npm:118.0.5"
+  dependencies:
+    base64-js: 1.5.1
+    debug: 4.3.4
+    event-target-shim: 6.0.2
+  peerDependencies:
+    react-native: ">=0.60.0"
+  checksum: 1ee931a96d384598346121c3ae2e5c233a55a5cfaa2161d00a2bdf1a8f17fcff03f048f7ad85313ecd444a8964b44ad0781370aae9b1c3f69ff1dcc0c7b165d2
+  languageName: node
+  linkType: hard
+
 "react-native-webview@npm:^13.12.5":
   version: 13.12.5
   resolution: "react-native-webview@npm:13.12.5"
@@ -13362,6 +13611,26 @@ __metadata:
   version: 1.3.0
   resolution: "readline@npm:1.3.0"
   checksum: dfaf8e6ac20408ea00d650e95f7bb47f77c4c62dd12ed7fb51731ee84532a2f3675fcdc4cab4923dc1eef227520a2e082a093215190907758bea9f585b19438e
+  languageName: node
+  linkType: hard
+
+"realm@npm:20.1.0":
+  version: 20.1.0
+  resolution: "realm@npm:20.1.0"
+  dependencies:
+    "@realm/fetch": ^0.1.1
+    bson: ^4.7.2
+    debug: ^4.3.4
+    node-gyp: latest
+    node-machine-id: ^1.1.12
+    path-browserify: ^1.0.1
+    prebuild-install: ^7.1.2
+  peerDependencies:
+    react-native: ">=0.71.0"
+  peerDependenciesMeta:
+    react-native:
+      optional: true
+  checksum: 84e0c79dcf0852660a7b0f492e4ffef124c2d295b1905519f500c5efe86523ec0ecee5609b2c98fdb7010a5b2ee0a1dd843956c3bb4eb89c83d1f55f70cad026
   languageName: node
   linkType: hard
 

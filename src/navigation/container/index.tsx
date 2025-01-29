@@ -24,6 +24,7 @@ import { sendFcmToken } from 'services/notification/send-fcm-token';
 import type { RootStackParamList } from 'types/navigation';
 import AddStoryScreen from 'navigation/screens/add-story';
 import StoryStack from 'navigation/stacks/story';
+import { registerMirrorFlyUser, setMirrorFlyProfileData } from 'services/mirrorfly';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -34,16 +35,13 @@ function RootContainer() {
     useState(false);
 
   const userStatusActive = useMemo(
-    () => user?.account_status === ACCOUNT_STATUS_DATA.active,
-    [user],
+    () => user?.account_status === ACCOUNT_STATUS_DATA.active, [user]
   );
 
   const initialRouteName = useMemo(
-    () =>
-      user ? (userStatusActive ? 'BottomTabs' : 'FillProfile') : 'AuthStack',
-    [],
+    () => user ? (userStatusActive ? 'BottomTabs' : 'FillProfile') : 'AuthStack', []
   );
-
+  
   useEffect(() => {
     if (loggedIn) {
       (async () => {
@@ -51,12 +49,12 @@ function RootContainer() {
           const granted = await requestNotificationPermission();
 
           if (!granted) return;
-
+  
           setHasNotificationPermission(true);
-
+  
           const fcmToken = await getFCMToken();
-
-          if (!fcmToken) return;
+  
+          if (!fcmToken) return
 
           await sendFcmToken(fcmToken);
         } catch (error) {
@@ -74,6 +72,28 @@ function RootContainer() {
       return () => unsubscribe;
     }
   }, [loggedIn, hasNotificationPermission]);
+  
+  useEffect(() => {
+    if (user) {
+      async function registerUser() {
+        try {
+          const res = await registerMirrorFlyUser(user?.id!);
+
+          if (res) {
+            await setMirrorFlyProfileData({
+              nickName: user?.nickname || '',
+              email: user?.email || '',
+              image: user?.profile_photo || '',
+            })
+          }
+        } catch (error) {
+          console.log(error)
+        }
+      }
+
+      registerUser();
+    }
+  }, [user]);
 
   return (
     <Stack.Navigator
@@ -82,10 +102,6 @@ function RootContainer() {
         headerShown: false,
         navigationBarColor: COLORS.primaryBg,
       }}>
-      {/* <Stack.Screen
-        name='FaceEnrollment'
-        component={FaceEnrollmentScreen}
-      /> */}
       {!user && (
         <>
           <Stack.Screen name="AuthStack" component={AuthStack} />
