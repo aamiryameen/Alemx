@@ -92,6 +92,9 @@ export interface ReferredUsersResponse {
 
 export type UserPublicProfile = User & {
   total_earned: number;
+  is_following: boolean;
+  total_posts: number;
+  total_likes: number;
 };
 
 export type GetPublicProfileResponse = {

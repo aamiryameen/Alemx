@@ -8,6 +8,7 @@ type UserState = {
 
 type UserActions = {
   setUser: (user: User | null) => void;
+  updateUserField: <K extends keyof User>(field: K, value: User[K]) => void;
 };
 
 type UserStore = UserState & UserActions;
@@ -20,6 +21,11 @@ const useUser = create<UserStore>()(set => ({
     set(() => ({
       user: userData,
       loggedIn: !!userData,
+    })),
+
+  updateUserField: (field, value) =>
+    set(state => ({
+      user: state.user ? { ...state.user, [field]: value } : null,
     })),
 }));
 

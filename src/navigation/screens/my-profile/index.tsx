@@ -5,6 +5,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Text,
+  Dimensions,
 } from 'react-native';
 import {
   SafeAreaView,
@@ -36,15 +37,19 @@ import PurchasedIcon from 'assets/svgs/purchased.svg';
 import SavedIcon from 'assets/svgs/saved.svg';
 import EmailIcon from 'assets/svgs/email-sec.svg';
 import PointsIcon from 'assets/svgs/points.svg';
+import PinIcon from 'assets/svgs/pin.svg';
 import useUserPosts from 'services/posts/get-user-posts';
+import usePhotosPosts from 'services/posts/get-photos-posts';
 import LoadingModal from 'components/modals/loading';
+import { skipToken } from '@tanstack/react-query';
+import useRefetchPhotosPosts from 'services/posts/get-photos-posts';
+import { PROFILE_TAB_BUTTONS } from 'lib/constants/profile-tab-buttons';
+import useRefetchVideosPosts from 'services/posts/get-videos-posts';
 
 function MyProfileScreen({
   navigation,
   route,
 }: MyProfileStackScreenProps<'Profile'>) {
-  const { top } = useSafeAreaInsets();
-  const user = useUser(state => state.user);
   const PROFILE_TAB_BTNS = [
     {
       id: 0,
@@ -68,6 +73,8 @@ function MyProfileScreen({
       text: 'Videos',
     },
   ];
+  const { top } = useSafeAreaInsets();
+  const user = useUser(state => state.user);
   const [selectedTabId, setSelectedTabId] = useState(PROFILE_TAB_BTNS[0]?.id!);
   const [isActiveSendMenu, setIsActiveSendMenu] = useState<boolean>(false);
   const [isActiveControllersMenu, setIsActiveControllersMenu] =
@@ -75,7 +82,6 @@ function MyProfileScreen({
   const sheetProfileRef = useRef<BottomSheetModal>(null);
   const sheetReferralRef = useRef<BottomSheetModal>(null);
   const [activeMenuId, setActiveMenuId] = useState<number | null>(null);
-
   const {
     data: userPostData,
     isLoading: isLoadingUserPost,
@@ -84,8 +90,27 @@ function MyProfileScreen({
     isFetchingNextPage,
     refetchUserPosts,
   } = useUserPosts();
+  const {
+    data: photosPostData,
+    isLoading: isLoadingPhotosPost,
+    fetchNextPage: fetchNextPagePhotos,
+    hasNextPage: hasNextPagePhotos,
+    isFetchingNextPage: isFetchingNextPagePhotos,
+    refetchPhotosPosts,
+  } = useRefetchPhotosPosts(selectedTabId, PROFILE_TAB_BTNS);
+  const {
+    data: videosPostData,
+    isLoading: isLoadingVideosPost,
+    fetchNextPage: fetchNextPageVideos,
+    hasNextPage: hasNextPageVideos,
+    isFetchingNextPage: isFetchingNextPageVideos,
+    refetchVideosPosts,
+  } = useRefetchVideosPosts(selectedTabId, PROFILE_TAB_BTNS);
   const scrollViewRef = useRef(null);
   const posts = userPostData?.pages.flatMap(page => page.data.posts) || [];
+  const photosPosts = photosPostData?.pages.flatMap(page => page) || [];
+  const photosVideos = videosPostData?.pages.flatMap(page => page) || [];
+  const targetRef = useRef<View>(null);
 
   const loadMoreUsers = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -93,9 +118,17 @@ function MyProfileScreen({
     }
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  const { data } = useWalletBalance({
-    asset_symbol: ALEMX_POINT_SYMBOL,
-  });
+  const loadMorePhotos = useCallback(() => {
+    if (hasNextPagePhotos && !isFetchingNextPagePhotos) {
+      fetchNextPagePhotos();
+    }
+  }, [hasNextPagePhotos, isFetchingNextPagePhotos, fetchNextPagePhotos]);
+
+  const loadMoreVideos = useCallback(() => {
+    if (hasNextPageVideos && !isFetchingNextPageVideos) {
+      fetchNextPageVideos();
+    }
+  }, [hasNextPageVideos, isFetchingNextPageVideos, fetchNextPageVideos]);
 
   const [successModalVisible, toggleSuccessModalVisible] = useToggle(false);
 
@@ -133,6 +166,11 @@ function MyProfileScreen({
       icon: <SavedIcon />,
       text: 'Saved posts',
       handleClick: () => navigation.navigate('SavedPosts'),
+    },
+    {
+      icon: <PinIcon color="rgba(113, 113, 113, 1)" />,
+      text: 'Pin sections',
+      handleClick: () => navigation.navigate('PinSections'),
     },
     {
       icon: <EmailIcon />,
@@ -184,15 +222,31 @@ function MyProfileScreen({
     return num.toString();
   };
 
-  const handleScroll = (event: any) => {
-    // const contentHeight = event.nativeEvent.contentSize.height;
-    // const contentOffsetY = event.nativeEvent.contentOffset.y;
-    // const layoutHeight = event.nativeEvent.layoutMeasurement.height;
-    // if (contentHeight - contentOffsetY <= layoutHeight) {
-    //   if (selectedTabId === PROFILE_TAB_BTNS[0]?.id && hasNextPage) {
-    //     loadMoreUsers();
-    //   }
-    // }
+  console.log('user: ' + JSON.stringify(user, null, 2));
+
+  const handleScroll = () => {
+    if (targetRef.current) {
+      targetRef.current.measure((x, y, width, height, pageX, pageY) => {
+        const windowHeight = Dimensions.get('window').height;
+        if (pageY >= 0 && pageY < windowHeight) {
+          if (selectedTabId === PROFILE_TAB_BTNS[0]?.id) {
+            loadMoreUsers();
+          }
+          if (selectedTabId === PROFILE_TAB_BTNS[2]?.id) {
+            loadMorePhotos();
+          }
+          if (selectedTabId === PROFILE_TAB_BTNS[3]?.id) {
+            loadMoreVideos();
+          }
+        }
+      });
+    }
+  };
+
+  const allRefetch = () => {
+    refetchUserPosts();
+    refetchPhotosPosts();
+    refetchVideosPosts();
   };
 
   return (
@@ -251,7 +305,7 @@ function MyProfileScreen({
             </IconButton>
             <PopupButtons
               isOpen={isActiveControllersMenu}
-              st="top-[2px] right-[46px] w-[182px] h-[184px]"
+              st="top-[2px] right-[46px] w-[182px] h-auto"
               data={controllersBtns}
               styles={{ rowGap: 8 }}
             />
@@ -298,7 +352,7 @@ function MyProfileScreen({
           <View className="mx-8 rounded-lg flex-row items-center justify-between mt-6">
             <TouchableOpacity className="items-center">
               <Text className="font-inter text-base font-medium text-lm-primary">
-                149
+                {user?.total_posts}
               </Text>
               <Text className="font-inter text-xs font-normal text-gray-1">
                 Posts
@@ -329,7 +383,7 @@ function MyProfileScreen({
             <View className="h-9 w-[1px] bg-blue-2" />
             <TouchableOpacity className="items-center">
               <Text className="font-inter text-base font-medium text-lm-primary">
-                524
+                {user?.total_likes}
               </Text>
               <Text className="font-inter text-xs font-normal text-gray-1">
                 Likes
@@ -365,17 +419,55 @@ function MyProfileScreen({
                   item={item}
                   activeMenuId={activeMenuId}
                   setActiveMenuId={setActiveMenuId}
+                  refetch={allRefetch}
                   //@ts-ignore
                   navigation={navigation}
-                  refetchUserPosts={refetchUserPosts}
                 />
               ))}
-              {isLoadingUserPost && <LoadingModal />}
             </View>
           )}
           {selectedTabId == PROFILE_TAB_BTNS[2]?.id && (
-            <ProfilePictures imageUrl={user?.profile_photo} />
+            <View className="px-4">
+              {photosPosts?.map((item, index) => (
+                <ProfilePosts
+                  key={index}
+                  item={item}
+                  activeMenuId={activeMenuId}
+                  setActiveMenuId={setActiveMenuId}
+                  refetch={allRefetch}
+                  //@ts-ignore
+                  navigation={navigation}
+                />
+              ))}
+            </View>
           )}
+          {selectedTabId == PROFILE_TAB_BTNS[3]?.id && (
+            <View className="px-4">
+              {photosVideos?.map((item, index) => (
+                <ProfilePosts
+                  key={index}
+                  item={item}
+                  activeMenuId={activeMenuId}
+                  setActiveMenuId={setActiveMenuId}
+                  refetch={allRefetch}
+                  //@ts-ignore
+                  navigation={navigation}
+                />
+              ))}
+            </View>
+          )}
+          <View
+            ref={targetRef}
+            style={{
+              height: 5,
+            }}
+          />
+          {(isLoadingUserPost ||
+            isFetchingNextPage ||
+            isFetchingNextPagePhotos ||
+            isFetchingNextPageVideos ||
+            isLoadingVideosPost ||
+            isLoadingPhotosPost) && <LoadingModal />}
         </View>
       </ScrollView>
       <SuccessModal

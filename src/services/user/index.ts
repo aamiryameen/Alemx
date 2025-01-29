@@ -15,6 +15,7 @@ import type {
   OauthRegisterReqData,
   OauthLoginReqData,
 } from 'types/services/user';
+import { User } from 'types/base/User';
 
 export async function register(data: RegisterRequestParams) {
   const res = await axios.post(`${BASE_URL}${UserConfig.register}`, data);
@@ -137,6 +138,12 @@ export async function editProfile(data: FormData) {
   });
 
   return res.data as EditProfileReqResponse;
+}
+
+export async function editDescriptionProfile(data: { description: string }) {
+  const res = await client.patch(UserConfig.updateDescr, data, {});
+
+  return res.data as User;
 }
 
 export async function checkResetPassword({ identity }: { identity: string }) {

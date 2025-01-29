@@ -17,4 +17,11 @@ export const QUERY_KEYS = {
   wlAvailability: 'w-learn-availability',
   referredUsers: 'referred-users',
   userPosts: 'user-posts',
+  savePosts: 'save-posts',
+  customLink: 'custom-link',
+  blockUsers: 'block-users',
+  photosPosts: 'photos-posts',
+  videosPosts: 'videos-posts',
+  getPinSections: 'get-pin-sections',
+  getStories: 'get-stories',
 } as const;

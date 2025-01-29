@@ -13,6 +13,7 @@ import Animated, {
 import LoadingModal from 'components/modals/loading';
 import { useNavigation } from '@react-navigation/native';
 import IconButton from 'components/icon-button';
+import RNFS from 'react-native-fs';
 
 import RecordIcon from 'assets/svgs/record.svg';
 import FlashIcon from 'assets/svgs/flash.svg';
@@ -20,58 +21,82 @@ import CloseIcon from 'assets/svgs/closeTiny.svg';
 import ReverseIcon from 'assets/svgs/reverse.svg';
 import GalleryIcon from 'assets/svgs/gallery-story.svg';
 import EditStory from '../edit-story';
-import { showErrorToast } from 'lib/utils/toast';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import PreviewStory from 'navigation/preview-story';
+import { getAccessToken } from 'lib/utils/user';
+import { BASE_URL } from '@env';
+import axios from 'axios';
+import { UserConfig } from 'services/user/config';
+import { LocationDataResponce } from 'services/location';
+import useUser from 'store/user';
+import { generateUniqueId } from 'lib/utils/generateUniqueId';
 
 export interface RecordStoryData {
+  uri: string;
   height: number;
   width: number;
   duration: number;
-  path: string;
+
+  id: string;
+  fileName: string;
+  fileSize: number;
+  type: string;
 }
 
 export interface UploadStoryData {
-  path: string;
+  uri: string;
   isRawPhoto: boolean;
   height: number;
   orientation: string;
   width: number;
+
+  id: string;
+  fileName: string;
+  fileSize: number;
+  type: string;
+}
+
+export interface StoriesContentData {
+  content: RecordStoryData | UploadStoryData;
+  text:
+    | {
+        text: string;
+        x: number;
+        y: number;
+      }[]
+    | null;
+  type: 'upload' | 'record';
 }
 
 export interface StoriesData {
   id: string;
-  text: {
-    text: string;
-    x: number;
-    y: number;
-  }[];
-  music: {
-    fileCopyUri: any;
-    size: number;
-    name: string;
-    type: string;
-    uri: string;
-  } | null;
-  type: 'upload' | 'record';
-  location: {
-    lat: null | number;
-    lng: null | number;
-  };
-  locationName: string;
-  content: RecordStoryData | UploadStoryData;
-  file: {
-    fileCopyUri: any;
-    size: number;
-    name: string;
-    type: string;
-    uri: string;
-  } | null;
+  content: StoriesContentData[];
   date: Date;
+  file: {
+    id: string;
+    uri: string;
+    height: number;
+    width: number;
+    fileName: string;
+    fileSize: number;
+    type: string;
+  } | null;
+}
+
+export interface StoryMusic {
+  id: string;
+  fileCopyUri: any;
+  fileSize: number;
+  fileName: string;
+  type: string;
+  uri: string;
+  height: number;
+  width: number;
 }
 
 const AddStoryScreen = () => {
   const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-  const MAX_RECORDING_TIME = 5000;
+  const MAX_RECORDING_TIME = 60000;
   const cameraRef = useRef<Camera>(null);
   const devices = useCameraDevices();
   const [cameraPosition, setCameraPosition] = useState<'front' | 'back'>(
@@ -79,14 +104,19 @@ const AddStoryScreen = () => {
   );
   const device = devices.find(d => d.position === cameraPosition);
   const [isRecording, setIsRecording] = useState(false);
-  const [stories, setStories] = useState<StoriesData[]>([]);
+  const [stories, setStories] = useState<StoriesData>();
   const progress = useSharedValue(0);
   const navigation = useNavigation();
   const [flashOn, setFlashOn] = useState(false);
   const [zoom, setZoom] = useState(1);
-  const zoomLevels = [0.5, 1, 2, 3];
+  const zoomLevels = [1, 2, 3];
   let pressTimeout: NodeJS.Timeout;
   const [step, setStep] = useState<number>(1);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const uploadedImageIdsRef = useRef<number[]>([]);
+  const [location, setLocation] = useState<LocationDataResponce | null>(null);
+  const user = useUser(state => state.user);
+  const [music, setMusic] = useState<StoryMusic | null>(null);
 
   const animatedProps = useAnimatedProps(() => {
     const strokeDashoffset = 2 * Math.PI * 75 * (1 - progress.value);
@@ -94,6 +124,17 @@ const AddStoryScreen = () => {
       strokeDashoffset,
     };
   });
+
+  const getImageFormat = (uri: string): string => {
+    const extension = uri.split('.').pop();
+    return extension ? extension.toLowerCase() : '';
+  };
+
+  const getFileNameWithType = (uri: string): string => {
+    const segments = uri.split('/');
+    const fileName = segments.pop();
+    return fileName ? fileName : '';
+  };
 
   const requestPermissions = async () => {
     const cameraPermission = await Camera.requestCameraPermission();
@@ -108,34 +149,50 @@ const AddStoryScreen = () => {
     try {
       const result = await launchImageLibrary({
         mediaType: 'mixed',
-        selectionLimit: 1,
+        selectionLimit: 10,
       });
 
-      if (result.assets && result.assets[0]) {
-        const selectedMedia = result.assets[0];
-        setStories(prevStories => [
-          ...prevStories,
-          {
-            id: Date.now().toString(),
-            text: [],
-            music: null,
-            type: 'upload',
-            content: {
-              path: selectedMedia.uri ?? '',
-              isRawPhoto: selectedMedia.type?.startsWith('image') ?? false,
-              height: selectedMedia.height ?? 0,
-              orientation: 'portrait',
-              width: selectedMedia.width ?? 0,
-            },
-            location: {
-              lat: null,
-              lng: null,
-            },
-            locationName: '',
-            file: null,
-            date: new Date(),
+      if (result.assets && result.assets.length > 0) {
+        const newContents = result.assets.map(selectedMedia => ({
+          content: {
+            id: generateUniqueId(),
+            uri: selectedMedia.uri ?? '',
+            isRawPhoto: selectedMedia.type?.startsWith('image') ?? false,
+            height: selectedMedia.height ?? 0,
+            orientation: 'portrait',
+            width: selectedMedia.width ?? 0,
+            fileName: selectedMedia.fileName ?? '',
+            fileSize: selectedMedia.fileSize ?? 0,
+            type: selectedMedia.type ?? '',
           },
-        ]);
+          text: null,
+          type: 'upload',
+        }));
+
+        const newStories = newContents.map(content => ({
+          id: generateUniqueId(),
+          content: [content],
+          date: new Date(),
+          file: null,
+        }));
+
+        //@ts-ignore
+        setStories(prevStories => {
+          if (prevStories) {
+            return {
+              ...prevStories,
+              content: [...prevStories.content, ...newContents],
+            };
+          } else {
+            return {
+              id: generateUniqueId(),
+              content: newContents,
+              date: new Date(),
+              file: null,
+            };
+          }
+        });
+
         setStep(2);
       }
     } catch (error) {
@@ -146,39 +203,46 @@ const AddStoryScreen = () => {
 
   const takePhoto = async () => {
     if (!cameraRef.current) return;
+
     try {
       const photo = await cameraRef.current.takePhoto({
         flash: flashOn ? 'on' : 'off',
       });
 
+      const newContent: StoriesContentData = {
+        content: {
+          id: generateUniqueId(),
+          uri: photo.path,
+          isRawPhoto: true,
+          height: photo.height,
+          orientation: 'portrait',
+          width: photo.width,
+          fileSize: 0,
+          fileName: getFileNameWithType(photo.path),
+          type: `video/${getImageFormat(photo.path)}`,
+        },
+        text: null,
+        type: 'record',
+      };
+
+      const newStory: StoriesData = {
+        id: Date.now().toString(),
+        content: [newContent],
+        date: new Date(),
+        file: null,
+      };
+
       setStories(prevStories => {
-        const filteredStories = prevStories.filter(
-          story => story.type !== 'record',
-        );
-        return [
-          ...filteredStories,
-          {
-            id: Date.now().toString(),
-            text: [],
-            music: null,
-            type: 'record',
-            content: {
-              path: photo.path,
-              isRawPhoto: true,
-              height: photo.height,
-              orientation: 'portrait',
-              width: photo.width,
-            },
-            location: {
-              lat: null,
-              lng: null,
-            },
-            locationName: '',
-            file: null,
-            date: new Date(),
-          },
-        ];
+        if (prevStories) {
+          return {
+            ...prevStories,
+            content: [...prevStories.content, newContent],
+          };
+        } else {
+          return newStory;
+        }
       });
+
       setStep(2);
     } catch (error) {
       console.error('Photo capture error:', error);
@@ -187,32 +251,45 @@ const AddStoryScreen = () => {
 
   const startRecording = async () => {
     if (!cameraRef.current) return;
+
     try {
       setIsRecording(true);
+
       await cameraRef.current.startRecording({
         onRecordingFinished: (video: { path: string }) => {
-          setStories(prevStories => [
-            ...prevStories.filter(story => story.type !== 'record'),
-            {
-              id: Date.now().toString(),
-              text: [],
-              music: null,
-              type: 'record',
-              content: {
-                path: video.path,
-                height: 1080,
-                width: 1920,
-                duration: MAX_RECORDING_TIME / 1000,
-              },
-              location: {
-                lat: null,
-                lng: null,
-              },
-              locationName: '',
-              file: null,
-              date: new Date(),
+          const newContent: StoriesContentData = {
+            content: {
+              id: generateUniqueId(),
+              uri: video.path,
+              height: 1080,
+              width: 1920,
+              duration: MAX_RECORDING_TIME / 1000,
+              fileSize: 0,
+              fileName: getFileNameWithType(video.path),
+              type: `image/${getImageFormat(video.path)}`,
             },
-          ]);
+            text: null,
+            type: 'record',
+          };
+
+          const newStory: StoriesData = {
+            id: Date.now().toString(),
+            content: [newContent],
+            date: new Date(),
+            file: null,
+          };
+
+          setStories(prevStories => {
+            if (prevStories) {
+              return {
+                ...prevStories,
+                content: [...prevStories.content, newContent],
+              };
+            } else {
+              return newStory;
+            }
+          });
+
           setIsRecording(false);
           progress.value = withTiming(0, { duration: 300 });
           setStep(2);
@@ -273,10 +350,152 @@ const AddStoryScreen = () => {
     }
   }, [isRecording]);
 
-  return !device ? (
+  const getPathFromUri = async (uri: string) => {
+    if (uri.startsWith('content://')) {
+      const destPath = `${
+        RNFS.TemporaryDirectoryPath
+      }/${new Date().getTime()}.mp3`;
+      await RNFS.copyFile(uri, destPath);
+      return destPath;
+    }
+    return uri;
+  };
+
+  const createStory = async () => {
+    try {
+      setIsLoading(true);
+      const token = getAccessToken();
+
+      const uploadImage = async (
+        image: {
+          uri: string;
+          fileName: string;
+          fileSize: number;
+          type: string;
+          height: number;
+          width: number;
+        },
+        texts: { text: string; x: number; y: number }[] | null,
+      ) => {
+        const contentFile = {
+          uri: image.uri.startsWith('/') ? `file://${image.uri}` : image.uri,
+          fileName: image.fileName,
+          fileSize: image.fileSize,
+          type: image.type,
+          height: image.height,
+          width: image.width,
+        };
+
+        const formData = new FormData();
+        const fileWithName = {
+          ...contentFile,
+          name: contentFile.fileName,
+        };
+        formData.append('content', fileWithName);
+        formData.append('filters', JSON.stringify({}));
+
+        if (texts) {
+          const formattedTexts = texts.map(textItem => ({
+            text: textItem.text,
+            x_align: parseFloat(textItem.x.toFixed(1)),
+            y_align: parseFloat(textItem.y.toFixed(1)),
+          }));
+          formData.append('data', JSON.stringify({ texts: formattedTexts }));
+        } else {
+          formData.append('data', JSON.stringify({ texts: [] }));
+        }
+
+        const response = await axios.post(
+          `${BASE_URL}${UserConfig.uploadStoriesContent}`,
+          formData,
+          {
+            headers: {
+              'Content-Type': 'multipart/form-data',
+              'x-token': token,
+            },
+          },
+        );
+
+        if (response.data.success) {
+          uploadedImageIdsRef.current.push(response.data.data.id);
+        }
+      };
+
+      if (stories && stories?.content.length > 0) {
+        for (const story of stories.content) {
+          if (story.content) {
+            await uploadImage(story.content, story.text);
+          }
+        }
+      }
+
+      if (uploadedImageIdsRef.current.length > 0) {
+        const formData = new FormData();
+        const dataToSend = {
+          contents: uploadedImageIdsRef.current.map(id => id.toString()),
+          location: location
+            ? {
+                name: location.name,
+                city: location.address.city,
+                state: location.address.state,
+                country: location.address.country,
+                latitude: location.lat,
+                longitude: location.lon,
+              }
+            : null,
+        };
+        formData.append('data', JSON.stringify(dataToSend));
+
+        // if (music) {
+        //   const filePath = await getPathFromUri(music.uri);
+        //   const musicFile = {
+        //     uri: `content://${filePath}`,
+        //     fileName: music.fileName,
+        //     fileSize: music.fileSize,
+        //     type: music.type,
+        //     height: music.height,
+        //     width: music.width,
+        //   };
+        //   const musicWithName = {
+        //     ...musicFile,
+        //     name: musicFile.fileName,
+        //   };
+        //   formData.append('music_file', musicWithName);
+        // }
+
+        const response = await axios.post(
+          `${BASE_URL}${UserConfig.createStory}`,
+          formData,
+          {
+            headers: {
+              'Content-Type': 'multipart/form-data',
+              'x-token': token,
+            },
+          },
+        );
+
+        if (response.data.success) {
+          navigation.goBack();
+        }
+      } else {
+        showErrorToast(`The story should include a content`);
+        return;
+      }
+
+      showSuccessToast('The story is successfully created');
+    } catch (error: any) {
+      console.log('error: ' + JSON.stringify(error, null, 2));
+      showErrorToast('Failed to create the story');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return !device || isLoading ? (
     <LoadingModal />
   ) : (
     <>
+      {!device || (isLoading && <LoadingModal />)}
       {step === 1 && (
         <View className="relatie flex-1 justify-center items-cente">
           <Camera
@@ -306,7 +525,7 @@ const AddStoryScreen = () => {
                   <Text
                     className={`font-sfcamera font-medium ${
                       zoom === level
-                        ? 'text-yellow-1 text-[13px]'
+                        ? 'text-yellow-1 text-[13px] pb-[1px] pr-[1px]'
                         : 'text-black-4 text-[11px]'
                     }`}>
                     {level}
@@ -383,18 +602,27 @@ const AddStoryScreen = () => {
       )}
       {step === 2 && (
         <PreviewStory
-          stories={stories}
+          stories={stories as StoriesData}
           setStories={setStories}
           handleClose={() => setStep(3)}
           handleBack={() => setStep(1)}
+          createStory={createStory}
+          user={user}
+          music={music}
+          setMusic={setMusic}
         />
       )}
       {step === 3 && (
         <EditStory
           handleBack={() => setStep(1)}
-          stories={stories}
+          stories={stories as StoriesData}
           setStories={setStories}
           setStep={setStep}
+          createStory={createStory}
+          location={location}
+          setLocation={setLocation}
+          music={music}
+          setMusic={setMusic}
         />
       )}
     </>

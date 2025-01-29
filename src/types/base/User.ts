@@ -2,25 +2,6 @@ import type { BaseEntity } from 'types/common/BaseEntity';
 import type { AccountStatus } from 'types/base/AccountStatus';
 import type { UserCategory } from 'types/common/UserCategorization';
 
-// export type User = BaseEntity & {
-//   id: string;
-//   nickname: string;
-//   username: string;
-//   birthdate: string;
-//   email: string;
-//   gender: string,
-//   profile_photo: string;
-//   wallpaper: string | null;
-//   ref_code: string,
-//   user_group: string,
-//   followers: number;
-//   followings: number;
-//   is_following: boolean;
-//   total_earned: number;
-//   account_status: AccountStatus;
-//   auth_type: 'internal' | 'apple' | 'google';
-//   category: UserCategory;
-// };
 export type User = BaseEntity & {
   id: string;
   username: string;
@@ -52,4 +33,7 @@ export type User = BaseEntity & {
   show_total_earned: boolean;
   show_online: boolean;
   show_no_one_sees_when_you_were_last_online: boolean;
+  total_posts: number;
+  total_likes: number;
+  interests: string;
 };

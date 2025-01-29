@@ -8,6 +8,18 @@ export interface PostData {
   post_id: string;
   user_id: number;
   view_count: number;
+  total_likes: number;
+  total_comments: number;
+  location: {
+    name: string;
+    city: string;
+    state: string;
+    country: string;
+    latitude: number;
+    longitude: number;
+  };
+  is_saved: boolean;
+  updated: string;
   profile_data: {
     username: string;
     nickname: string;
@@ -20,7 +32,7 @@ export interface PostData {
     images: {
       id: number;
       is_paid: boolean;
-      filter: string | null;
+      filters: string | null;
       image_url: string;
       payment_data: {
         price: number | null;
@@ -34,6 +46,20 @@ export interface UserPostData {
   success: boolean;
   data: {
     posts: PostData[];
+    total_posts: number;
+  };
+}
+
+export interface SavedPostData {
+  success: boolean;
+  data: {
+    // posts: PostData[];
+    posts: {
+      id: number;
+      post_id: number;
+      profile_id: number;
+      post: PostData;
+    }[];
     total_posts: number;
   };
 }

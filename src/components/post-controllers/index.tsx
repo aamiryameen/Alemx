@@ -1,14 +1,19 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import HeartIcon from 'assets/svgs/heart.svg';
 import HeartFullIcon from 'assets/svgs/heartFull.svg';
 import MessageIcon from 'assets/svgs/message.svg';
 import RepostIcon from 'assets/svgs/repost.svg';
 import DollarBtnIcon from 'assets/svgs/dollarBtn.svg';
 import BtcBtnIcon from 'assets/svgs/btcBtn.svg';
 import ScheduleBtnIcon from 'assets/svgs/scheduleBtn.svg';
+import { PostData } from 'types/services/posts';
 
-const PostControllers = ({ st }: { st: string }) => {
+interface PostControllersData {
+  st: string;
+  post: PostData;
+}
+
+function PostControllers({ st, post }: PostControllersData) {
   return (
     <View className={`flex flex-row justify-between items-center mx-3 ${st}`}>
       <View className="flex flex-row items-center h-[41px] px-3 bg-gray-7 rounded-xl">
@@ -18,7 +23,7 @@ const PostControllers = ({ st }: { st: string }) => {
             <HeartFullIcon />
           </TouchableOpacity>
           <Text className="font-inter text-sm font-normal text-lm-primary ml-2">
-            325
+            {post?.total_likes}
           </Text>
         </View>
         <View className="flex flex-row items-center ml-3">
@@ -26,7 +31,7 @@ const PostControllers = ({ st }: { st: string }) => {
             <MessageIcon color="white" />
           </TouchableOpacity>
           <Text className="font-inter text-sm font-normal text-lm-primary ml-2">
-            98
+            {post?.total_comments}
           </Text>
         </View>
         <View className="flex flex-row items-center ml-3">
@@ -34,7 +39,7 @@ const PostControllers = ({ st }: { st: string }) => {
             <RepostIcon />
           </TouchableOpacity>
           <Text className="font-inter text-sm font-normal text-lm-primary ml-2">
-            12
+            12+
           </Text>
         </View>
       </View>
@@ -53,6 +58,6 @@ const PostControllers = ({ st }: { st: string }) => {
       </View>
     </View>
   );
-};
+}
 
 export default PostControllers;

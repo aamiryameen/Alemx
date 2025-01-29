@@ -42,6 +42,8 @@ import ActionSheet from 'components/bottom-sheets/action-sheet';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import ShareLinks from 'components/shareLinks';
 import useQRLink from 'services/user/use-qr-link';
+import { blockUser } from 'services/user/block-user';
+import { showSuccessToast } from 'lib/utils/toast';
 
 function PublicProfileScreen({
   route,
@@ -63,7 +65,7 @@ function PublicProfileScreen({
     {
       icon: <BlockIcon />,
       text: 'Block User',
-      handleClick: () => handleBlockUser(),
+      handleClick: () => handleVisibleNotice(),
     },
     {
       icon: <MoneyIcon />,
@@ -88,7 +90,7 @@ function PublicProfileScreen({
   ];
   const { data: dataQr } = useQRLink();
   const referralLink = dataQr?.data?.link;
-  const isPrivateProfile = true;
+  // const isPrivateProfile = true;
 
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
@@ -163,7 +165,7 @@ function PublicProfileScreen({
     }, [navigation]),
   );
 
-  const handleBlockUser = () => {
+  const handleVisibleNotice = () => {
     setIsVisibleNotice(true);
     setIsVisibleMenu(false);
   };
@@ -176,6 +178,20 @@ function PublicProfileScreen({
       }K`;
     }
     return num.toString();
+  };
+
+  const handleCloseSheet = useCallback(() => {
+    sheetRef.current?.dismiss();
+  }, []);
+
+  const handleBlockUser = async () => {
+    try {
+      await blockUser(publicUser?.id as string);
+      setIsVisibleNotice(false);
+      showSuccessToast('User successfully blocked');
+    } catch (error) {
+      console.error('Error deleting post:', error);
+    }
   };
 
   return (
@@ -205,11 +221,13 @@ function PublicProfileScreen({
               imageUrl={publicUser?.profile_photo}
             />
             <Title className="text-2xl text-center mt-4">
-              {user?.username}
+              {publicUser?.username}
             </Title>
-            <Text className="font-inter text-xs font-medium text-center text-gray-5 mt-1">
-              Blender Art 3d Designer
-            </Text>
+            {publicUser?.description && (
+              <Text className="font-inter text-xs font-medium text-center text-gray-5 mt-1">
+                {publicUser?.description}
+              </Text>
+            )}
             <View className="mx-4 bg-dark-blue-3 py-4 px-[10px] rounded-lg flex-row items-center justify-between mt-6">
               <View className="w-1/3 items-center">
                 <Text className="font-inter text-2xl font-medium text-lm-primary">
@@ -239,7 +257,7 @@ function PublicProfileScreen({
             <View className="mx-8 rounded-lg flex-row items-center justify-between mt-6">
               <TouchableOpacity className="items-center">
                 <Text className="font-inter text-base font-medium text-lm-primary">
-                  149
+                  {publicUser?.total_posts}
                 </Text>
                 <Text className="font-inter text-xs font-normal text-gray-1">
                   Posts
@@ -250,7 +268,7 @@ function PublicProfileScreen({
                 className="items-center"
                 onPress={() => handleNavigatePress('Followers')}>
                 <Text className="font-inter text-base font-medium text-lm-primary">
-                  {formatNumber(user?.followers || 0)}
+                  {formatNumber(publicUser?.followers || 0)}
                 </Text>
                 <Text className="font-inter text-xs font-normal text-gray-1">
                   Followers
@@ -261,7 +279,7 @@ function PublicProfileScreen({
                 className="items-center"
                 onPress={() => handleNavigatePress('Followings')}>
                 <Text className="font-inter text-base font-medium text-lm-primary">
-                  {formatNumber(user?.followings || 0)}
+                  {formatNumber(publicUser?.followings || 0)}
                 </Text>
                 <Text className="font-inter text-xs font-normal text-gray-1">
                   Following
@@ -270,7 +288,7 @@ function PublicProfileScreen({
               <View className="h-9 w-[1px] bg-blue-2" />
               <TouchableOpacity className="items-center">
                 <Text className="font-inter text-base font-medium text-lm-primary">
-                  524
+                  {publicUser?.total_likes}
                 </Text>
                 <Text className="font-inter text-xs font-normal text-gray-1">
                   Likes
@@ -312,7 +330,7 @@ function PublicProfileScreen({
                 </Portal>
               </View>
             )}
-            {!isPrivateProfile && (
+            {!publicUser?.private_profile && (
               <>
                 <View className="flex-row items-center justify-between mt-6 mb-5 px-5">
                   {PROFILE_TAB_BUTTONS.map(tab => (
@@ -352,7 +370,7 @@ function PublicProfileScreen({
         setIsOpen={setIsVisibleNotice}
         title="Are you sure you want to block this user?"
         btnText="Yes, block"
-        handleBtnClick={() => setIsVisibleNotice(false)}
+        handleBtnClick={handleBlockUser}
         type="bad"
       />
       <ActionSheet ref={sheetRef} height={176} isLine>
@@ -361,6 +379,7 @@ function PublicProfileScreen({
             referralLink={referralLink}
             title="Share profile"
             gapInside={25}
+            handleCloseSheet={handleCloseSheet}
           />
         </View>
       </ActionSheet>

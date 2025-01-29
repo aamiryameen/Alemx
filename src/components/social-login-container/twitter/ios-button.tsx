@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Modal, Text, TouchableOpacity, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import axios from 'axios';
@@ -26,6 +26,7 @@ const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
   const clearFieldLinkAuth = useFieldLinkAuth(
     state => state.clearFieldLinkAuth,
   );
+  const webViewRef = useRef<WebView>(null);
 
   useEffect(() => {
     if (fieldLinkAuth.startsWith('alemx://')) {
@@ -80,7 +81,6 @@ const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
           // @ts-ignore
           const errorMessage = error?.response?.data.error;
 
-          // setLoading(false);
           showErrorToast(errorMessage);
         } finally {
           clearFieldLinkAuth();
@@ -98,7 +98,6 @@ const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
         const tempSession = parts[1];
 
         // @ts-ignore
-        // await twitterLogin(userId, tempSession, setUser);
         const data = {
           provider: 'twitter',
           user_id: userId,
@@ -119,6 +118,39 @@ const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
     }
   };
 
+  const injectCustomSVGButton = `
+  (function() {
+    setTimeout(function() {
+      // Создаем контейнер для кнопки
+      const buttonContainer = document.createElement('div');
+      buttonContainer.style.position = 'absolute';
+      buttonContainer.style.top = '2.1px';
+      buttonContainer.style.left = '1px';
+      buttonContainer.style.zIndex = 1000;
+      buttonContainer.style.width = '50px';
+      buttonContainer.style.height = '50px';
+      buttonContainer.style.borderRadius = '50%';
+      buttonContainer.style.display = 'flex';
+      buttonContainer.style.alignItems = 'center';
+      buttonContainer.style.justifyContent = 'center';
+      buttonContainer.style.cursor = 'pointer';
+
+      buttonContainer.innerHTML = \`
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 6L6 18" stroke="black" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M6 6L18 18" stroke="black" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      \`;
+
+      buttonContainer.addEventListener('click', function() {
+        window.ReactNativeWebView.postMessage('customSVGButtonClicked');
+      });
+
+      document.body.appendChild(buttonContainer);
+    }, 200);
+  })();
+`;
+
   return (
     <View className="ml-3 flex-row">
       {isLoading && <LoadingModal />}
@@ -130,12 +162,23 @@ const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
       {webViewVisible && authUrl && (
         <Modal visible={webViewVisible} animationType="slide">
           <WebView
+            ref={webViewRef}
             source={{ uri: authUrl }}
             onError={syntheticEvent => {
               const { nativeEvent } = syntheticEvent;
               console.error('WebView error:', nativeEvent);
             }}
+            onLoadEnd={() => {
+              webViewRef.current?.injectJavaScript(injectCustomSVGButton);
+            }}
+            onMessage={event => {
+              if (event.nativeEvent.data === 'customSVGButtonClicked') {
+                setWebViewVisible(false);
+              }
+            }}
             startInLoadingState
+            cacheMode="LOAD_NO_CACHE"
+            cacheEnabled={false}
           />
         </Modal>
       )}
