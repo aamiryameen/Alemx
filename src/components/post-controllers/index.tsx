@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useRef } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import HeartFullIcon from 'assets/svgs/heartFull.svg';
 import MessageIcon from 'assets/svgs/message.svg';
@@ -7,6 +7,8 @@ import DollarBtnIcon from 'assets/svgs/dollarBtn.svg';
 import BtcBtnIcon from 'assets/svgs/btcBtn.svg';
 import ScheduleBtnIcon from 'assets/svgs/scheduleBtn.svg';
 import { PostData } from 'types/services/posts';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import Comments from 'components/comments';
 
 interface PostControllersData {
   st: string;
@@ -14,6 +16,16 @@ interface PostControllersData {
 }
 
 function PostControllers({ st, post }: PostControllersData) {
+  const sheetRef = useRef<BottomSheetModal>(null);
+
+  const handleOpenSheet = useCallback(() => {
+    sheetRef.current?.present();
+  }, []);
+
+  const handleCloseSheet = useCallback(() => {
+    sheetRef.current?.dismiss();
+  }, []);
+
   return (
     <View className={`flex flex-row justify-between items-center mx-3 ${st}`}>
       <View className="flex flex-row items-center h-[41px] px-3 bg-gray-7 rounded-xl">
@@ -26,14 +38,14 @@ function PostControllers({ st, post }: PostControllersData) {
             {post?.total_likes}
           </Text>
         </View>
-        <View className="flex flex-row items-center ml-3">
-          <TouchableOpacity>
-            <MessageIcon color="white" />
-          </TouchableOpacity>
+        <TouchableOpacity
+          className="flex flex-row items-center ml-3"
+          onPress={handleOpenSheet}>
+          <MessageIcon color="white" />
           <Text className="font-inter text-sm font-normal text-lm-primary ml-2">
             {post?.total_comments}
           </Text>
-        </View>
+        </TouchableOpacity>
         <View className="flex flex-row items-center ml-3">
           <TouchableOpacity>
             <RepostIcon />
@@ -56,6 +68,7 @@ function PostControllers({ st, post }: PostControllersData) {
           <ScheduleBtnIcon />
         </TouchableOpacity>
       </View>
+      <Comments sheetRef={sheetRef} handleClose={handleCloseSheet} />
     </View>
   );
 }
