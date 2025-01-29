@@ -1,95 +1,161 @@
-import React from 'react';
-import { Pressable, StatusBar, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
+import React, {
+  useRef,
+  useState,
+} from 'react';
+import {
+  Animated,
+  StyleSheet,
+  ScrollView,
+  Dimensions,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+} from 'react-native';
 
-import Avatar from 'components/avatar';
-import useToggle from 'hooks/useToggle';
-import StoryProgressBar from './progress-bar';
+import Story from 'components/story';
 import { STORIES } from 'lib/constants/stories';
-import IconButton from 'components/icon-button';
-import StyledFastImage from 'components/styled/fast-image';
-import TextPrimary from 'components/typography/text-primary';
+import { IS_IOS } from 'lib/constants/platform';
 import type { RootStackScreenProps } from 'types/navigation';
-import CloseIcon from 'assets/svgs/close.svg';
 
+
+const { width, height } = Dimensions.get('window');
+const perspective = width;
+const angle = Math.atan(perspective / (width / 2));
+const ratio = IS_IOS ? 2 : 1.19
 
 function StoriesScreen({ navigation, route }: RootStackScreenProps<'Stories'>) {
   const id = route.params.id;
-  const source = STORIES.find(story => story.id == id)?.source!;
-  const [imagePress, toggleImagePress] = useToggle(false);
+  const scrollViewRef = useRef<ScrollView>(null);
+  const x = useRef(new Animated.Value(0)).current;
 
-  // const count = route.params.count;
-  // const IMAGES = Array(count).fill({
-  //   source: require('assets/images/story.png'),
-  // });
+  const [activeIndex, setActiveIndex] = useState(id - 1);
+  const [isScrolling, setIsScrolling] = useState(false);
 
-  // const [selectedTile, setSelectedTile] = useState(0);
+  const getStyle = (index: number) => {
+    const offset = index * width;
 
-  // const handleSetSelectedTile = useCallback((index: number) => {
-  //   setSelectedTile(index);
-  // }, []);
+    const inputRange = [offset - width, offset + width];
+
+    const translateX = x.interpolate({
+      inputRange,
+      outputRange: [width / ratio, -width / ratio],
+      extrapolate: 'clamp',
+    });
+
+    const rotateY = x.interpolate({
+      inputRange,
+      outputRange: [`${angle}rad`, `-${angle}rad`],
+      extrapolate: 'clamp',
+    });
+
+    const translateX1 = x.interpolate({
+      inputRange,
+      outputRange: [width / 2, -width / 2],
+      extrapolate: 'clamp',
+    });
+
+    const extra = (width / ratio) / Math.cos(angle / 2) - width / ratio;
+
+    const translateX2 = x.interpolate({
+      inputRange,
+      outputRange: [-extra, extra,],
+      extrapolate: 'clamp',
+    });
+
+    return {
+      ...StyleSheet.absoluteFillObject,
+      transform: [
+        { perspective },
+        { translateX },
+        { rotateY },
+        { translateX: translateX1 },
+        { translateX: translateX2 },
+      ],
+    };
+  };
+
+  function handleStoryNext(index: number) {
+    setActiveIndex(index + 1);
+   
+    scrollViewRef.current?.scrollTo({
+      x: (index + 1) * width,
+      animated: true,
+    });
+  }
+
+  function handleStoryPrevious(index: number, id: number) {
+    if (index === 0) return
+
+    setActiveIndex(index - 1);
+   
+    scrollViewRef.current?.scrollTo({
+      x: (index - 1) * width,
+      animated: true,
+    });
+  }
 
   function handleClose() {
     navigation.goBack();
   }
 
+  function handleScrollBeginDrag() {
+    setIsScrolling(true);
+  }
+
+  function handleMomentumScrollEnd(event: NativeSyntheticEvent<NativeScrollEvent>) {
+    const offsetX = event.nativeEvent.contentOffset.x;
+    const currentIndex = Math.round(offsetX / width);
+    setActiveIndex(currentIndex);
+    setIsScrolling(false);
+  }
+
   return (
     <>
-      <StatusBar
-        translucent
-        backgroundColor='transparent'
-      />
-      <View className='flex-1 w-full h-full relative'>
-        <Pressable
-          className='w-full h-full'
-          onPressIn={toggleImagePress}
-          onPressOut={toggleImagePress}
-        >
-          <StyledFastImage
-            className='w-full h-full mt-16'
-            source={source}
-            resizeMode={FastImage.resizeMode.contain}
-          /> 
-        </Pressable>
-        {/* <LinearGradient
-          colors={['#1F2024', '#24252B',]}
-          className='absolute top-0 right-0 left-0 h-[200px]'
-        /> */}
-        <View className='absolute top-10 left-5 right-5 z-50'>
-          <View className='flex-row items-center'>
-            <Avatar
-              className='w-10 h-10'
-              source={require('assets/images/logo-token.jpeg')}
-            />
-            <View className='ml-4 flex-1'>
-              <TextPrimary>
-                Alemx
-              </TextPrimary>
-            </View>
-            <IconButton onPress={handleClose}>
-              <CloseIcon />
-            </IconButton>
-          </View>
-          <View className='mt-6'>
-            <StoryProgressBar
-              id={id}
-              key={id}
-              storyOnHold={imagePress}
-            />
-          </View>
-          {/* <View className='flex-row space-x-2 mt-5'>
-            {IMAGES.map((_, index) => (
-              <View className='flex-1' key={index}>
-                <StoryProgressBar
-                  key={index}
-                  selected={selectedTile === index}
-                  handleSetSelectedTile={() => handleSetSelectedTile(index + 1)}
-                />
-              </View>
-            ))}
-          </View> */}
-        </View>
-      </View>
+      <Animated.ScrollView
+        ref={scrollViewRef}
+        style={StyleSheet.absoluteFillObject}
+        showsHorizontalScrollIndicator={false}
+        // scrollEventThrottle={16}
+        snapToInterval={width}
+        contentContainerStyle={{ width: width * STORIES.length }}
+        onScroll={Animated.event(
+          [
+            {
+              nativeEvent: {
+                contentOffset: { x },
+              },
+            },
+          ],
+          { useNativeDriver: true },
+        )}
+        decelerationRate={0.9}
+        horizontal
+        onMomentumScrollEnd={handleMomentumScrollEnd}
+        onScrollBeginDrag={handleScrollBeginDrag}
+        onLayout={() => {
+          scrollViewRef.current?.scrollTo({
+            x: activeIndex * width,
+            animated: false,
+          });
+        }}
+      >
+        <Animated.View style={{ height, width, transform: [{translateX: x}]}}>
+          {STORIES.map((storyItem, i) => (
+            <Animated.View style={getStyle(i)} key={storyItem.id}>
+              <Story
+                key={i}
+                stories={storyItem.children}
+                isActive={activeIndex == i}
+                onStoryNext={() => handleStoryNext(i)}
+                onStoryPrevious={() => handleStoryPrevious(i, storyItem.id)}
+                hasNextStory={!!STORIES[storyItem.id]}
+                hasPreviousStory={i != 0}
+                onClose={handleClose}
+                isScrolling={isScrolling}
+              />
+            </Animated.View>
+          ))}
+        </Animated.View>
+      </Animated.ScrollView>
     </>
   );
 }

@@ -5,8 +5,7 @@ import {
   TouchableOpacity,
   TouchableOpacityProps,
 } from 'react-native';
-import { Source } from 'react-native-fast-image';
-import { useNavigation } from '@react-navigation/native';
+import type { Source } from 'react-native-fast-image';
 
 import Avatar from 'components/avatar';
 import { isTablet } from 'lib/utils/is-tablet';
@@ -14,28 +13,20 @@ import StyledFastImage from 'components/styled/fast-image';
 
 
 interface Props extends TouchableOpacityProps {
-  count: number;
   source: Source;
 }
 
-function HomeStoryCard({ count, id, source }: Props) {
-  const navigation = useNavigation();
+function HomeStoryCard({ id, source, className, ...rest }: Props) {
   const isTabletDevice = useMemo(() => isTablet(), []);
-
-  function handleStoryPress() {
-    navigation.navigate('Stories', {
-      id: Number(id),
-      count,
-    });
-  }
 
   return (
     <TouchableOpacity
-      onPress={handleStoryPress}
       className={`
         ${isTabletDevice ? 'h-[448px]' : 'h-[224px]'}
         w-full rounded-xl overflow-hidden relative
+        ${className}
       `}
+      {...rest}
     >
       <StyledFastImage
         source={source}

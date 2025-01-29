@@ -4,6 +4,8 @@ import relativeTime from 'dayjs/plugin/relativeTime';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
 
+import type { MFChatMessage } from 'types/mf-sdk';
+
 dayjs.extend(relativeTime);
 dayjs.extend(timezone);
 dayjs.extend(utc).locale(en);
@@ -51,6 +53,7 @@ export function getLeftDateFromSeconds(seconds: number) {
 
 export function getFormattedRecentChatDate(timestamp: number) {
   const date = dayjs(timestamp).format('YYYY-MM-DD HH:mm:ss');
+
   return dayjs(date).fromNow(true);
 }
 
@@ -59,4 +62,85 @@ export function getDateInfoToStory(date: Date) {
   const month = dayjs(date).format('MMM').toUpperCase();
 
   return { day, month };
+}
+
+export function checkIfSameDay(currentDate: string, previousDate: string) {
+  return dayjs(currentDate).isSame(dayjs(previousDate), 'day');
+}
+
+export function getDateForSectionHeader(date: string) {
+  const currentDate = dayjs();
+  const targetDate = dayjs(date, { format: 'YYYY-MM-DD' });
+  const isPast7Days = currentDate.diff(targetDate, 'day') <= 6;
+
+  if (!isPast7Days) {
+    return targetDate.format('DD MMM YYYY');
+  }
+
+  if (currentDate.isSame(targetDate, 'day')) {
+    return 'today';
+  } else if (currentDate.subtract(1, 'day').isSame(targetDate, 'day')) {
+    return 'yesterday';
+  } else {
+    return targetDate.format('dddd');
+  }
+}
+
+export function modifyAsSectionData(messages: MFChatMessage[]) {
+  const modifiedData: (MFChatMessage | string)[] = [];
+  let lastAddedDate: string | undefined = undefined;
+
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const current = messages[i];
+    const currentDate = current?.createdAt;
+
+    if (!lastAddedDate || !checkIfSameDay(lastAddedDate, currentDate!)) {
+      modifiedData.push(currentDate!);
+      lastAddedDate = currentDate;
+    }
+
+    modifiedData.push(current!);
+  }
+
+  return modifiedData.reverse();
+}
+
+export function getUserLastSeen(seconds: number) {
+  const lastOnlineDate = dayjs().subtract(seconds, 'seconds');
+
+  const currentDate = dayjs();
+  const targetDate = dayjs(seconds == 0 ? currentDate : lastOnlineDate, { format: 'YYYY-MM-DD' });
+
+  if (currentDate.isSame(targetDate, 'day')) {
+    return lastOnlineDate.format('h:mm A');
+  } else {
+    return lastOnlineDate.format('MMM D [at] h:mm A');
+  }
+}
+
+export function millisToMinutesAndSeconds(milliseconds: number) {
+  let minutes = Math.floor(milliseconds / 60000);
+
+  // @ts-ignore
+  let seconds = parseInt((milliseconds % 60000) / 1000, 10);
+  return (minutes < 10 ? '0' : '') + minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
+}
+
+
+export function getConversationHistoryTime(UTCTime: string) {
+  let offset = dayjs().utcOffset();
+
+  return dayjs.utc(UTCTime).utcOffset(offset).format('LT');
+}
+
+export function changeTimeFormat(time: number) {
+  if (!time) {
+    return '';
+  } else if (time.toString().length === 16) {
+    return dayjs((time / 1000000) * 1000)
+      .utc()
+      .format('YYYY-MM-DD HH:mm:ss.SSS');
+  } else {
+    return dayjs(time).utc().format('YYYY-MM-DD HH:mm:ss.SSS');
+  }
 }

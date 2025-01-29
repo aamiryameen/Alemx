@@ -1,14 +1,16 @@
 import React, { useCallback } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { FlashList } from '@shopify/flash-list';
 
+import useUser from 'store/user';
 import Button from 'components/button';
 import useToggle from 'hooks/useToggle';
 import { showErrorToast } from 'lib/utils/toast';
 import LoadingModal from 'components/modals/loading';
 import useStickers from 'services/stickers/use-stickers';
 import StyledFastImage from 'components/styled/fast-image';
+import { handleSendTextMessage } from 'lib/mirrorfly-utils';
 import LoadingIndicator from 'components/loading-indicator';
 import useStickerPackById from 'services/stickers/use-pack';
 import TextPrimary from 'components/typography/text-primary';
@@ -21,9 +23,13 @@ import CheckIcon from 'assets/svgs/check-green.svg';
 
 interface Props {
   selectedPackid: number;
+  image: string;
+  nickName: string;
+  userId: string;
 }
 
-function Stickers({ selectedPackid }: Props) {
+function Stickers({ selectedPackid, image, nickName, userId }: Props) {
+  const user = useUser(state => state.user);
   const [showBuyModal, toggleBuyModal] = useToggle(false);
 
   const { refetch: refetchStickers } = useStickers();
@@ -31,13 +37,28 @@ function Stickers({ selectedPackid }: Props) {
   const { data, isLoading, refetch: refetchPack } = useStickerPackById(selectedPackid);
 
   const renderSticker = useCallback(({ item }: { item: Sticker }) => (
-    <View className={`${data?.bought ? 'opacity-100' : 'opacity-30'}`}>
+    <Pressable
+      onPress={() => handleSendSticker(item.stickerImg)}
+      disabled={!data?.bought}
+      className={`${data?.bought ? 'opacity-100' : 'opacity-30'}`}
+    >
       <StyledFastImage
         source={{ uri: item.stickerImg }}
         className={`w-16 h-16 mb-4 ${data?.bought ? 'opacity-100' : 'opacity-50'}`}
       />
-    </View>
+    </Pressable>
   ), [data?.bought]);
+
+  function handleSendSticker(url: string) {
+    handleSendTextMessage({
+      message: `stck/${url}`,
+      metadata: {
+        images: `${user?.profile_photo}-p-${image}`,
+        nickNames: `${user?.nickname}-n-${nickName}`,
+        userIds: `${user?.id}-u-${userId}`,
+      },
+    });  
+  }
 
   function handleBuy() {
     toggleBuyModal();

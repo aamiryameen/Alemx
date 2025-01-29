@@ -2,6 +2,7 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import ChatsScreen from 'navigation/screens/chats';
+import MessagesScreen from 'navigation/screens/messages';
 import type { ChatsStackParamList } from 'types/navigation';
 
 
@@ -18,6 +19,10 @@ function ChatsStack() {
       <Stack.Screen
         name='Chats'
         component={ChatsScreen}
+      />
+      <Stack.Screen
+        name='Messages'
+        component={MessagesScreen}
       />
     </Stack.Navigator>
   );

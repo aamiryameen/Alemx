@@ -151,7 +151,6 @@ export type RootStackParamList = {
   MyStories: NavigatorScreenParams<StoriesStackParamList>;
   Stories: {
     id: number;
-    count: number;
   };
   MyProfile: NavigatorScreenParams<MyProfileStackParamList>;
   PublicProfile: NavigatorScreenParams<PublicProfileStackParamList>;
