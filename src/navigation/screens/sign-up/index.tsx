@@ -1,5 +1,15 @@
 import React, { useCallback } from 'react';
-import { View, AppState, AppStateStatus, TouchableOpacity } from 'react-native';
+import {
+  View,
+  AppState,
+  Keyboard,
+  Platform,
+  ScrollView,
+  AppStateStatus,
+  TouchableOpacity,
+  KeyboardAvoidingView,
+  TouchableWithoutFeedback,
+} from 'react-native';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useFocusEffect } from '@react-navigation/native';
@@ -18,7 +28,6 @@ import TextInput from 'components/form/text-input';
 import { StorageConfig } from 'lib/config/storage';
 import { secureStorage } from 'lib/storage/secure';
 import LoadingModal from 'components/modals/loading';
-import KeyboardAvoid from 'components/keyboard-avoid';
 import { clearUserCredentials } from 'lib/utils/user';
 import { signUpSchema } from 'lib/validations/sign-up';
 import { getLeftDateFromSeconds } from 'lib/utils/date';
@@ -32,6 +41,7 @@ import EmailIcon from 'assets/svgs/email.svg';
 import LockIcon from 'assets/svgs/lock.svg';
 import EyeIcon from 'assets/svgs/eye.svg';
 import ShareIcon from 'assets/svgs/share-p.svg';
+
 
 function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
   const [secureText, toggleSecureText] = useToggle(true);
@@ -87,11 +97,14 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
       const error = err?.response?.data?.error;
 
       if (typeof error === 'string') {
+        // @ts-ignore
         showErrorToast(error);
       }
 
       if (error?.message && error?.expire) {
         const errorMessage = getLeftDateFromSeconds(error?.expire);
+
+        // @ts-ignore
         showErrorToast(`${error?.message}, ${errorMessage}`);
       }
     }
@@ -108,98 +121,112 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
   useFocusEffect(
     useCallback(() => {
       const handleAppStateChange = (nextAppState: AppStateStatus) => {
-        if (
-          nextAppState === 'active' &&
-          referralCode &&
-          getValues('referral_code') !== referralCode
-        ) {
-          setValue('referral_code', referralCode);
+        const referralCodeFromStorage = secureStorage.getString(StorageConfig.installReferrer)
+       
+        if (nextAppState === 'active' && getValues('referral_code') !== referralCodeFromStorage) {
+          setValue('referral_code', referralCodeFromStorage);
         }
       };
-
-      const subscription = AppState.addEventListener(
-        'change',
-        handleAppStateChange,
-      );
-
+  
+      const subscription = AppState.addEventListener('change', handleAppStateChange);
+  
       return () => {
         subscription.remove();
       };
-    }, [referralCode, setValue, getValues]),
+    }, [setValue, getValues])
   );
 
   return (
-    <SafeAreaView className="flex-1">
+    <SafeAreaView className='flex-1'>
       {isSubmitting && <LoadingModal />}
-      <KeyboardAvoid>
-        <View className="items-center justify-center mt-10">
-          <StyledFastImage
-            className="h-[26px] w-[95px]"
-            source={require('assets/images/logo-primary.webp')}
-          />
-        </View>
-        <Title className="text-center mt-10 mb-3">Create Account</Title>
-        <TextSecondary className="text-center mx-16 mb-10">
-          Sign up now and start exploring how your attention will be paid
-        </TextSecondary>
-        <SocialLoginContainer authType="register" />
-        <View className="flex-row items-center mt-8 mx-10">
-          <View className="flex-1 w-full h-[1px] bg-black" />
-          <TextTertiary className="font-int-medium text-center mx-3 bottom-0.5">
-            or sign up with email
-          </TextTertiary>
-          <View className="flex-1 w-full h-[1px] bg-black" />
-        </View>
-        <View className="mx-5 mt-10">
-          <TextInput
-            control={control}
-            name="email"
-            startIcon={<EmailIcon />}
-            error={errors.email}
-            placeholder="Enter email"
-            autoCapitalize="none"
-            keyboardType="email-address"
-          />
-          <TextInput
-            control={control}
-            name="password"
-            startIcon={<LockIcon color="#cdd0db33" />}
-            endIcon={
-              <IconButton className="w-10 pr-2" onPress={toggleSecureText}>
-                <EyeIcon />
-              </IconButton>
-            }
-            error={errors.password}
-            placeholder="Enter password"
-            secureTextEntry={secureText}
-            autoCapitalize="none"
-          />
-          <TextInput
-            control={control}
-            name="referral_code"
-            error={errors.referral_code}
-            placeholder="Enter referral code"
-            startIcon={<ShareIcon stroke={COLORS.gray30} />}
-          />
-          <Button
-            className="mt-3"
-            disabled={!isValid}
-            onPress={handleSubmit(onSubmit)}>
-            Continue with email
-          </Button>
-        </View>
-        <TouchableOpacity
-          onPress={handleLoginPress}
-          className="flex-row items-center justify-center mt-10">
-          <TextSecondary className="text-base mr-1">
-            Already have an account?
-          </TextSecondary>
-          <TextSecondary className="text-base text-primary">
-            Log in
-          </TextSecondary>
-        </TouchableOpacity>
-        <AuthFooter />
-      </KeyboardAvoid>
+      <KeyboardAvoidingView
+        className='flex-1'
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={0}
+      >
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+          <ScrollView
+            contentContainerStyle={{
+              flexGrow: 1,
+              justifyContent: 'center',
+            }}
+            showsVerticalScrollIndicator={false}
+          >
+            <View className='items-center justify-center mt-10'>
+              <StyledFastImage
+                className='h-[26px] w-[95px]'
+                source={require('assets/images/logo-primary.webp')}
+              />
+            </View>
+            <Title className='text-center mt-10 mb-3'>
+              Create Account
+            </Title>
+            <TextSecondary className='text-center mx-16 mb-10'>
+              Sign up now and start exploring how your attention will be paid
+            </TextSecondary>
+            <SocialLoginContainer authType='register' />
+            <View className='flex-row items-center mt-8 mx-10'>
+              <View className='flex-1 w-full h-[1px] bg-black' />
+              <TextTertiary className='font-int-medium text-center mx-3 bottom-0.5'>
+                or sign up with email
+              </TextTertiary>
+              <View className='flex-1 w-full h-[1px] bg-black' />
+            </View>
+            <View className='mx-5 mt-10'>
+              <TextInput
+                control={control}
+                name='email'
+                startIcon={<EmailIcon />}
+                error={errors.email}
+                placeholder='Enter email'
+                autoCapitalize='none'
+                keyboardType='email-address'
+              />
+              <TextInput
+                control={control}
+                name='password'
+                startIcon={<LockIcon />}
+                endIcon={
+                  <IconButton className='w-10 pr-2' onPress={toggleSecureText}>
+                    <EyeIcon />
+                  </IconButton>
+                }
+                error={errors.password}
+                placeholder='Enter password'
+                secureTextEntry={secureText}
+                autoCapitalize='none'
+                
+              />
+              <TextInput
+                control={control}
+                name='referral_code'
+                error={errors.referral_code}
+                placeholder='Enter referral code'
+                startIcon={<ShareIcon stroke={COLORS.gray30} />}
+              />
+              <Button
+                className='mt-3'
+                disabled={!isValid}
+                onPress={handleSubmit(onSubmit)}
+              >
+                Continue with email
+              </Button>
+            </View>
+            <TouchableOpacity
+              onPress={handleLoginPress}
+              className='flex-row items-center justify-center mt-10'
+            >
+              <TextSecondary className='text-base mr-1'>
+                Already have an account?
+              </TextSecondary>
+              <TextSecondary className='text-base text-primary'>
+                Log in
+              </TextSecondary>
+            </TouchableOpacity>
+            <AuthFooter />
+          </ScrollView>
+        </TouchableWithoutFeedback>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
