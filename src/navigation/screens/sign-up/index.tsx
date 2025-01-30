@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   View,
   AppState,
@@ -45,7 +45,7 @@ import ShareIcon from 'assets/svgs/share-p.svg';
 
 function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
   const [secureText, toggleSecureText] = useToggle(true);
-  const [isSubmitting, toggleIsSubmitting] = useToggle(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const referralCode = secureStorage.getString(StorageConfig.installReferrer);
 
   const {
@@ -66,7 +66,7 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
   }
 
   async function onSubmit({ email, password, referral_code }: SignUpFormData) {
-    toggleIsSubmitting();
+    setIsSubmitting(true);
     clearUserCredentials();
 
     try {
@@ -78,20 +78,21 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
 
       const registerData = await register(reqData);
 
-      toggleIsSubmitting();
-
       await sendOTP({
         identity: email,
         purpose: 'VERIFY_IDENTITY',
         user_id: registerData.user_id,
+        contact_type: 'email'
       });
+
+      setIsSubmitting(false);
 
       navigation.navigate('OTP', {
         email,
         user_id: registerData.user_id,
       });
     } catch (err) {
-      toggleIsSubmitting();
+      setIsSubmitting(false)
 
       // @ts-ignore
       const error = err?.response?.data?.error;
