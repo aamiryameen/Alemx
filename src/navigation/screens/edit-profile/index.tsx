@@ -25,6 +25,7 @@ import {
   getDateForBirthdate,
   getLeftDateFromSeconds,
   createDateFromBirthdate,
+  getBirthdateAge,
 } from 'lib/utils/date';
 import useUser from 'store/user';
 import Button from 'components/button';
@@ -141,6 +142,8 @@ function EditProfileScreen({
     handleSubmit,
     watch,
     setValue,
+    setError,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<UserData>({
     defaultValues: {
@@ -416,9 +419,14 @@ function EditProfileScreen({
   );
 
   const handleDateConfirm = useCallback((date: Date) => {
-    setValue('birthdate', date);
+    setValue('birthdate', date, { shouldValidate: true });
+
+    if (errors.birthdate) {
+      clearErrors('birthdate');
+    }
+
     toggleDateOpen();
-  }, []);
+  }, [errors]);
 
   const handlePresentPickerSheet = useCallback(() => {
     pickerSheetRef.current?.present();
@@ -436,6 +444,16 @@ function EditProfileScreen({
   );
 
   async function handleSaveChanges(data: UserData) {
+    if (data.birthdate) {
+      const age = getBirthdateAge(data.birthdate);
+
+      if (age < 18) {
+        setError('birthdate', { message: 'Age must be 18 or older' });
+
+        return;
+      }
+    }
+
     try {
       const formData = new FormData();
 

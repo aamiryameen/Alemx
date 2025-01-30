@@ -13,7 +13,7 @@ export const fillProfileSchema = z.object({
     .union([z.literal('male'), z.literal('female'), z.null()])
     .optional(),
   birthdate: z
-    .date()
+    .union([z.date(), z.null()])
     .optional(),
   profile_photo: z
     .custom<Asset>()
