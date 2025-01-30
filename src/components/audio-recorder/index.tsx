@@ -282,7 +282,7 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
         metadata: {
           images: `${user?.profile_photo}-p-${image}`,
           nickNames: `${user?.nickname}-n-${nickName}`,
-          userIds: `${user?.id}-u-${userId}`,
+          userIds: `${user?.user_id}-u-${userId}`,
         },
       };
 

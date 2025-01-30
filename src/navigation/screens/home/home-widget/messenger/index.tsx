@@ -45,7 +45,7 @@ function MessengerWidget() {
   const renderRecentChat = useCallback(({ item }: { item: MFRecentChat }) => {
     const splittedUserIds = item.metadata?.userIds?.split('-u-');
 
-    const lastIsFromMe = user?.id == splittedUserIds?.[0];
+    const lastIsFromMe = user?.user_id == splittedUserIds?.[0];
 
     const splittedImages = item?.metadata?.images?.split('-p-');
     const splittedNickNames = item?.metadata?.nickNames?.split('-n-');
@@ -66,7 +66,7 @@ function MessengerWidget() {
         type={item.msgBody.message_type}
       />
     )
-  }, [filteredRecentChatData, user?.id]);
+  }, [filteredRecentChatData, user?.user_id]);
 
   useEffect(() => {
     if ((filteredRecentChatData && filteredRecentChatData.length > 0) || dataIsFetched) return;

@@ -22,7 +22,7 @@ function ReferredUser({
     useNavigation<RootStackScreenProps<'UsersSearch'>['navigation']>();
 
   function handleNavigateToUser() {
-    const userIsOwner = ownerUser?.id == user.user_id;
+    const userIsOwner = ownerUser?.user_id == user.user_id;
 
     if (userIsOwner) {
       navigation.navigate('MyProfile', {
