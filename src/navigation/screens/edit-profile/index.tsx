@@ -18,6 +18,7 @@ import {
 import Toast from 'react-native-toast-message';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import messaging from '@react-native-firebase/messaging';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import {
@@ -91,6 +92,7 @@ import {
 } from 'services/user/switchers-funtions';
 import useCustomLink from 'services/user/get-custom-link';
 import { createCustomLink } from 'services/user/create-custom-link';
+import { logoutClearVariables, mirrorflyLogout } from 'services/mirrorfly';
 
 interface UserData {
   avatar: string | null | any;
@@ -525,7 +527,7 @@ function EditProfileScreen({
       await sendOTP({
         identity: user?.email!,
         purpose: 'CHANGE_IDENTITY_OLD',
-        user_id: user?.id!,
+        user_id: user?.user_id!,
       });
 
       setIsSendingOTP(false);
@@ -582,6 +584,17 @@ function EditProfileScreen({
       }
 
       clearUserCredentials();
+
+      await messaging().deleteToken();
+
+      const res = await mirrorflyLogout();
+
+      if (res === 200) {
+         setTimeout(() => {
+          logoutClearVariables();
+         }, 1000);
+      }
+
       toggleIsPending();
       setUser(null);
     } catch {
