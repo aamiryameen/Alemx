@@ -14,6 +14,7 @@ import {
 import { CommonActions, useFocusEffect } from '@react-navigation/native';
 
 import useUser from 'store/user';
+import PublicProfileChatButton from './chat';
 import Title from 'components/typography/title';
 import IconButton from 'components/icon-button';
 import PublicProfileFollowButton from './follow';
@@ -58,7 +59,7 @@ function PublicProfileScreen({
   const user = useUser(state => state.user);
   const { data: publicUser, isLoading } = useProfileById({ id, save });
   const { top } = useSafeAreaInsets();
-  const isOwner = user?.id == id;
+  const isOwner = user?.user_id == id;
   const [isVisibleNotice, setIsVisibleNotice] = useState<boolean>(false);
   const sheetRef = useRef<BottomSheetModal>(null);
   const profileBtns: PopupButtonsData[] = [
@@ -302,11 +303,9 @@ function PublicProfileScreen({
                   username={publicUser?.username}
                   isFollowing={publicUser?.is_following}
                 />
-                <TouchableOpacity className="rounded-lg justify-center items-center h-12 border border-red-2 flex-1 ml-4">
-                  <Text className="font-inter text-sm font-semibold text-lm-primary">
-                    MESSAGE
-                  </Text>
-                </TouchableOpacity>
+                <PublicProfileChatButton
+                  userId={id}
+                />
                 <IconButton
                   className="relative border border-red-3 h-12 w-12 rounded-lg ml-4"
                   onPress={() => setIsVisibleMenu(!isVisibleMenu)}>
