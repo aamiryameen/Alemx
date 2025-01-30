@@ -47,10 +47,6 @@ function useMediaProgress({ uploadStatus = 0, downloadStatus = 0, msgId }: Props
         is_downloaded: 1,
       };
 
-      console.log({ msgId })
-
-      console.log({ mediaStatusObj })
-
       dispatch(updateMediaStatus(mediaStatusObj));
       const response = await SDK.downloadMedia(msgId);
 
@@ -78,10 +74,10 @@ function useMediaProgress({ uploadStatus = 0, downloadStatus = 0, msgId }: Props
       is_uploading: 1,
     };
 
-    const { msgId: _msgId, msgBody: { media = {}, media: { file = {} } = {} } = {} } = chatMessage;
+    const { metadata, msgId: _msgId, msgBody: { media = {}, media: { file = {} } = {} } = {} } = chatMessage;
 
     dispatch(updateMediaStatus(retryObj));
-    uploadFileToSDK(file, currentChatUser, _msgId, media);
+    uploadFileToSDK(file, currentChatUser, _msgId, media, metadata);
   }
 
    const cancelProgress = () => {
