@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import HeartFullIcon from 'assets/svgs/heartFull.svg';
 import MessageIcon from 'assets/svgs/message.svg';
@@ -17,13 +17,11 @@ interface PostControllersData {
 
 function PostControllers({ st, post }: PostControllersData) {
   const sheetRef = useRef<BottomSheetModal>(null);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
 
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
-  }, []);
-
-  const handleCloseSheet = useCallback(() => {
-    sheetRef.current?.dismiss();
+    setIsSheetOpen(true);
   }, []);
 
   return (
@@ -68,7 +66,11 @@ function PostControllers({ st, post }: PostControllersData) {
           <ScheduleBtnIcon />
         </TouchableOpacity>
       </View>
-      <Comments sheetRef={sheetRef} handleClose={handleCloseSheet} />
+      <Comments
+        sheetRef={sheetRef}
+        postId={post?.id}
+        isSheetOpen={isSheetOpen}
+      />
     </View>
   );
 }

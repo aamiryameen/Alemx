@@ -222,8 +222,6 @@ function MyProfileScreen({
     return num.toString();
   };
 
-  console.log('user: ' + JSON.stringify(user, null, 2));
-
   const handleScroll = () => {
     if (targetRef.current) {
       targetRef.current.measure((x, y, width, height, pageX, pageY) => {
@@ -248,6 +246,8 @@ function MyProfileScreen({
     refetchPhotosPosts();
     refetchVideosPosts();
   };
+
+  console.log('123: ' + JSON.stringify(posts, null, 2));
 
   return (
     <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
