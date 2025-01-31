@@ -254,7 +254,12 @@ function AddPostScreen() {
   const handlePickFiles = async (isFree: boolean) => {
     try {
       const response = await DocumentPicker.pick({
-        type: [DocumentPicker.types.allFiles],
+        type: [
+          DocumentPicker.types.doc,
+          DocumentPicker.types.pdf,
+          DocumentPicker.types.xls,
+          DocumentPicker.types.ppt,
+        ],
         allowMultiSelection: true,
       });
 
@@ -289,7 +294,7 @@ function AddPostScreen() {
           }));
         } else {
           showErrorToast(
-            'You have already selected the maximum amount of media in free content',
+            'You have already selected the maximum amount of media in paid content',
           );
         }
       }

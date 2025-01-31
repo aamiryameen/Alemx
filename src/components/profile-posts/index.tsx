@@ -557,7 +557,7 @@ const ProfilePosts = ({
                     {`${image.images.image_url
                       .split('.')
                       .pop()
-                      ?.toUpperCase()} File, 01.01.2024(+)`}
+                      ?.toUpperCase()} File`}
                   </Text>
                 </View>
               </View>
@@ -718,7 +718,7 @@ const ProfilePosts = ({
                       {`${image.images.image_url
                         .split('.')
                         .pop()
-                        ?.toUpperCase()} File, 01.01.2024(+)`}
+                        ?.toUpperCase()} File`}
                     </Text>
                   </View>
                 </View>
