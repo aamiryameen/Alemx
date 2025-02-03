@@ -18,6 +18,7 @@ import {
   type IWaveformRef,
 } from '@simform_solutions/react-native-audio-waveform';
 
+import { COLORS } from 'lib/colors';
 import IconButton from 'components/icon-button';
 import { useAppState } from 'hooks/useAppState';
 import { formatMillisecondsToTime } from 'lib/utils/chat';
@@ -133,10 +134,10 @@ function AudioPlayer({ media, msgId, uri, mediaStatus, children }: Props) {
   return (
     <>
       <View className='flex-1 relative'>
-        <Text className='absolute left-[56px] top-2 text-xs text-white font-int-regular pr-1.5 pl-0.5'>
+        <Text className='absolute left-[50px] top-2 text-xs text-white font-int-regular'>
           {(playMs !== 0 && playMs > 0) ? currentTimeString : durationString}
         </Text>
-        <View className='flex-row items-center px-2'>
+        <View className='flex-row items-center'>
           <TouchableOpacity
             activeOpacity={0.5}
             onPress={onSpeedChange}
@@ -162,7 +163,7 @@ function AudioPlayer({ media, msgId, uri, mediaStatus, children }: Props) {
               candleSpace={2}
               candleWidth={2}
               candleHeightScale={10}
-              waveColor='#4D4F61'
+              waveColor={COLORS.dartWhite}
               scrubColor='#FFFFFF'
               playbackSpeed={speed}
               containerStyle={{ height: 32, width: '100%', flex: 1 }}

@@ -36,14 +36,13 @@ function AudioCard({ item, isSender }: Props) {
   });
 
   return (
-    <>
-    {!isSender && (
-        <MessageSentCaption
-          createdAt={createdAt}
-          className='pl-2 mb-0.5'
-        />
-      )}
-      <View className='bg-secondary-bg flex-row items-center rounded-xl w-full h-14'>
+    <View
+      className={`
+        w-full px-2.5 py-1.5 rounded-b-xl
+        ${isSender ? 'bg-[#333968] rounded-tr-sm rounded-tl-xl' : 'bg-secondary-bg rounded-tl-sm rounded-tr-xl'}
+      `}
+    >
+      <View className='flex-row items-center w-full'>
         <AudioPlayer msgId={msgId} uri={uri} media={media} mediaStatus={mediaStatus} key={mediaStatus}>
           <AttachmentProgressLoader
             // @ts-ignore
@@ -55,15 +54,12 @@ function AudioCard({ item, isSender }: Props) {
           />
         </AudioPlayer>
       </View>
-      {isSender && (
-        <MessageSentCaption
-          msgStatus={msgStatus}
-          isSender={isSender}
-          createdAt={createdAt}
-          className='pr-2 self-end mt-0.5'
-        />
-      )}
-    </>
+      <MessageSentCaption
+        msgStatus={msgStatus}
+        isSender={isSender}
+        createdAt={createdAt}
+      />
+    </View>
   );
 }
 
