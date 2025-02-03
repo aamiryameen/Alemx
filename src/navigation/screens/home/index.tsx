@@ -39,8 +39,6 @@ function HomeScreen() {
               setActiveMenuId={setActiveMenuId}
               refetch={handleAllRefetch}
               isFeed
-              //@ts-ignore
-              navigation={navigation}
             />
           ))}
         </View>

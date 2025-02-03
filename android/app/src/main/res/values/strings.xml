@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Alemx</string>
-    <string name="facebook_app_id">1054857973079905</string>
-    <string name="fb_login_protocol_scheme">fb1054857973079905</string>
-    <string name="facebook_client_token">76f4593cd0001e045ed1f2303d598150</string>
+    <string name="facebook_app_id">1177885057033674</string>
+    <string name="fb_login_protocol_scheme">fb1177885057033674</string>
+    <string name="facebook_client_token">f1d98491b486258b1c30d73b313c0de0</string>
 </resources>

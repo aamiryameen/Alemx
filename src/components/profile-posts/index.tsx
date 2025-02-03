@@ -28,8 +28,6 @@ import Video from 'react-native-video';
 import { savePost } from 'services/posts/save-post';
 import { unSavePost } from 'services/posts/unsave-post';
 import SelectPinSections from 'components/select-pin-sections';
-import dayjs from 'dayjs';
-import relativeTime from 'dayjs/plugin/relativeTime';
 
 import PointsIcon from 'assets/svgs/points.svg';
 import DocumentIcon from 'assets/svgs/document.svg';
@@ -45,12 +43,13 @@ import LocationIcon from 'assets/svgs/location.svg';
 import SaveIcon from 'assets/svgs/saved.svg';
 import GroupPeopleIcon from 'assets/svgs/group-people.svg';
 import FollowIcon from 'assets/svgs/follow.svg';
+import { timeAgo } from 'lib/utils/date';
+import { useNavigation } from '@react-navigation/native';
 
 const ProfilePosts = ({
   item,
   activeMenuId,
   setActiveMenuId,
-  navigation,
   refetch,
   isSave = false,
   isPin = false,
@@ -61,7 +60,6 @@ const ProfilePosts = ({
   item: PostData;
   activeMenuId: number | null;
   setActiveMenuId: (value: number | null) => void;
-  navigation: MyProfileStackScreenProps<'Profile'>;
   refetch: () => void;
   isSave?: boolean;
   isPin?: boolean;
@@ -87,6 +85,7 @@ const ProfilePosts = ({
   const pinRef = useRef<BottomSheetModal>(null);
   const [price, setPrice] = useState<number>(0);
   const isBuy = false;
+  const navigation = useNavigation();
 
   const isVideo = (item: string) => {
     const isVideoExtension = item
@@ -416,12 +415,6 @@ const ProfilePosts = ({
       };
     }
   };
-
-  dayjs.extend(relativeTime);
-
-  function timeAgo(dateString: string) {
-    return dayjs(dateString).fromNow(false);
-  }
 
   return (
     <View>

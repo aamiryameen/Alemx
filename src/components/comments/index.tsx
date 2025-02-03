@@ -16,7 +16,6 @@ import UserAvatar from 'components/avatar/user';
 import TextSecondary from 'components/typography/text-secondary';
 import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
 import NoticeModal from 'components/NoticeModal';
-import { timeAgo } from 'lib/utils/timeAgo';
 import useRefetchPostComments from 'services/posts/get-comments';
 
 import TelegramIcon from 'assets/svgs/telegram.svg';
@@ -47,6 +46,7 @@ import {
 import { REPLY_COMMENTS_LIMIT } from 'lib/constants/pagination';
 import client from 'lib/utils/client';
 import { UserConfig } from 'services/user/config';
+import { timeAgo } from 'lib/utils/date';
 
 interface CommentsData {
   sheetRef: LegacyRef<BottomSheetModal>;

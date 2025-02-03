@@ -63,8 +63,6 @@ function PinSectionScreen({ navigation }: ScreenProps) {
               activeMenuId={activeMenuId}
               setActiveMenuId={setActiveMenuId}
               refetch={() => {}}
-              //@ts-ignore
-              navigation={navigation}
               isPin
               handleUnPinPost={handleUnPinPost}
               sectionId={sectionId}

@@ -69,8 +69,6 @@ function SavedPostsScreen({ navigation }: ScreenProps) {
                   setActiveMenuId={setActiveMenuId}
                   refetch={refetchSavePosts}
                   isSave
-                  //@ts-ignore
-                  navigation={navigation}
                 />
               )}
               ListFooterComponent={isLoadingUserPost ? <LoadingModal /> : null}

@@ -420,8 +420,6 @@ function MyProfileScreen({
                   activeMenuId={activeMenuId}
                   setActiveMenuId={setActiveMenuId}
                   refetch={allRefetch}
-                  //@ts-ignore
-                  navigation={navigation}
                 />
               ))}
             </View>
@@ -435,8 +433,6 @@ function MyProfileScreen({
                   activeMenuId={activeMenuId}
                   setActiveMenuId={setActiveMenuId}
                   refetch={allRefetch}
-                  //@ts-ignore
-                  navigation={navigation}
                 />
               ))}
             </View>
@@ -450,8 +446,6 @@ function MyProfileScreen({
                   activeMenuId={activeMenuId}
                   setActiveMenuId={setActiveMenuId}
                   refetch={allRefetch}
-                  //@ts-ignore
-                  navigation={navigation}
                 />
               ))}
             </View>

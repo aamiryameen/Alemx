@@ -109,7 +109,9 @@ export function getUserLastSeen(seconds: number) {
   const lastOnlineDate = dayjs().subtract(seconds, 'seconds');
 
   const currentDate = dayjs();
-  const targetDate = dayjs(seconds == 0 ? currentDate : lastOnlineDate, { format: 'YYYY-MM-DD' });
+  const targetDate = dayjs(seconds == 0 ? currentDate : lastOnlineDate, {
+    format: 'YYYY-MM-DD',
+  });
 
   if (currentDate.isSame(targetDate, 'day')) {
     return lastOnlineDate.format('h:mm A');
@@ -123,9 +125,14 @@ export function millisToMinutesAndSeconds(milliseconds: number) {
 
   // @ts-ignore
   let seconds = parseInt((milliseconds % 60000) / 1000, 10);
-  return (minutes < 10 ? '0' : '') + minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
+  return (
+    (minutes < 10 ? '0' : '') +
+    minutes +
+    ':' +
+    (seconds < 10 ? '0' : '') +
+    seconds
+  );
 }
-
 
 export function getConversationHistoryTime(UTCTime: string) {
   let offset = dayjs().utcOffset();
@@ -143,4 +150,8 @@ export function changeTimeFormat(time: number) {
   } else {
     return dayjs(time).utc().format('YYYY-MM-DD HH:mm:ss.SSS');
   }
+}
+
+export function timeAgo(dateString: string) {
+  return dayjs(dateString).fromNow(false);
 }

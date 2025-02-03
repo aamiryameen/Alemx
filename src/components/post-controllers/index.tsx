@@ -13,6 +13,7 @@ import BtcBtnIcon from 'assets/svgs/btcBtn.svg';
 import SmileIcon from 'assets/svgs/smile.svg';
 import ScheduleBtnIcon from 'assets/svgs/scheduleBtn.svg';
 import MoneyIcon from 'assets/svgs/money.svg';
+import { smileData } from './smile-data';
 
 interface PostControllersData {
   st: string;
@@ -39,27 +40,6 @@ function PostControllers({ st, post, isFeed = false }: PostControllersData) {
       setVisibleMenu(value);
     }
   };
-
-  const smileData: string[] = [
-    '😀',
-    '😅',
-    '🥰',
-    '😇',
-    '🙂',
-    '😋',
-    '🤪',
-    '🤐',
-    '😏',
-    '🤗',
-    '😪',
-    '🙄',
-    '🤫',
-    '😴',
-    '🥵',
-    '😫',
-    '😭',
-    '😱',
-  ];
 
   return (
     <View className={`flex flex-row justify-between items-center mx-3 ${st}`}>
@@ -94,13 +74,13 @@ function PostControllers({ st, post, isFeed = false }: PostControllersData) {
         <View className="relative">
           {visibleMenu === 'smile' && (
             <View
-              className="flex-row items-center flex-wrap overflow-hidden w-[249px] bottom-[48px] right-[-30px] border border-gray-2 rounded-lg px-3 py-4 bg-dm-primary justify-between"
+              className="flex-row items-center flex-wrap overflow-hidden w-[200px] bottom-[48px] right-[-30px] border border-gray-2 rounded-lg px-3 py-4 bg-dm-primary justify-between"
               style={{
                 position: 'absolute',
               }}>
               {smileData.map((item, index) => (
                 <TouchableOpacity key={index}>
-                  <Text className="text-[28px]">{item}</Text>
+                  <Text className="text-[22px]">{item}</Text>
                 </TouchableOpacity>
               ))}
             </View>
