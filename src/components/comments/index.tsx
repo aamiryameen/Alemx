@@ -421,8 +421,6 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
     );
   };
 
-  console.log('replyComments: ' + JSON.stringify(replyComments, null, 2));
-
   return (
     <ActionSheet
       ref={sheetRef}
@@ -619,7 +617,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
           className={`flex-row items-center justify-between bg-primary-bg h-[48px] border border-gray-2 px-5 mb-[35px] rounded-lg`}>
           <View className="flex-row items-center">
             <IconButton>
-              <SmileIcon />
+              <SmileIcon color="#717171" />
             </IconButton>
             <TextInput
               value={valueComment}

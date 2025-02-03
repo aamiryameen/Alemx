@@ -26,4 +26,5 @@ export const QUERY_KEYS = {
   getStories: 'get-stories',
   getPostComments: 'get-post-comments',
   getReplyComments: 'get-reply-comments',
+  getFeedPosts: 'get-feed-posts',
 } as const;

@@ -104,7 +104,7 @@ function PublicFollowersScreen({
 
   const shareBtns: PopupButtonsData[] = [
     {
-      icon: <MoneyIcon />,
+      icon: <MoneyIcon color="#717171" />,
       text: 'Send money',
       handleClick: () => {},
     },
@@ -132,7 +132,7 @@ function PublicFollowersScreen({
       handleClick: () => {},
     },
     {
-      icon: <MoneyIcon />,
+      icon: <MoneyIcon color="#717171" />,
       text: 'Send money',
       handleClick: () => {},
     },

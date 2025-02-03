@@ -1,28 +1,65 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
+import { PostData } from 'types/services/posts';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import Comments from 'components/comments';
+import IconButton from 'components/icon-button';
+
 import HeartFullIcon from 'assets/svgs/heartFull.svg';
 import MessageIcon from 'assets/svgs/message.svg';
 import RepostIcon from 'assets/svgs/repost.svg';
 import DollarBtnIcon from 'assets/svgs/dollarBtn.svg';
 import BtcBtnIcon from 'assets/svgs/btcBtn.svg';
+import SmileIcon from 'assets/svgs/smile.svg';
 import ScheduleBtnIcon from 'assets/svgs/scheduleBtn.svg';
-import { PostData } from 'types/services/posts';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import Comments from 'components/comments';
+import MoneyIcon from 'assets/svgs/money.svg';
 
 interface PostControllersData {
   st: string;
   post: PostData;
+  isFeed?: boolean;
 }
 
-function PostControllers({ st, post }: PostControllersData) {
+function PostControllers({ st, post, isFeed = false }: PostControllersData) {
   const sheetRef = useRef<BottomSheetModal>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [visibleMenu, setVisibleMenu] = useState<'smile' | 'money' | null>(
+    null,
+  );
 
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
     setIsSheetOpen(true);
   }, []);
+
+  const handleCLickMenu = (value: 'money' | 'smile') => {
+    if (visibleMenu === value) {
+      setVisibleMenu(null);
+    } else {
+      setVisibleMenu(value);
+    }
+  };
+
+  const smileData: string[] = [
+    '😀',
+    '😅',
+    '🥰',
+    '😇',
+    '🙂',
+    '😋',
+    '🤪',
+    '🤐',
+    '😏',
+    '🤗',
+    '😪',
+    '🙄',
+    '🤫',
+    '😴',
+    '🥵',
+    '😫',
+    '😭',
+    '😱',
+  ];
 
   return (
     <View className={`flex flex-row justify-between items-center mx-3 ${st}`}>
@@ -53,19 +90,86 @@ function PostControllers({ st, post }: PostControllersData) {
           </Text>
         </View>
       </View>
-      <View className="flex flex-row items-center h-[41px] px-3 bg-gray-7 rounded-xl">
-        <TouchableOpacity>
-          <DollarBtnIcon color="rgba(255, 199, 0, 1)" />
-        </TouchableOpacity>
-        <View className="w-[1px] h-6 bg-blue-2 mx-3" />
-        <TouchableOpacity>
-          <BtcBtnIcon />
-        </TouchableOpacity>
-        <View className="w-[1px] h-6 bg-blue-2 mx-3" />
-        <TouchableOpacity>
-          <ScheduleBtnIcon />
-        </TouchableOpacity>
-      </View>
+      {isFeed && (
+        <View className="relative">
+          {visibleMenu === 'smile' && (
+            <View
+              className="flex-row items-center flex-wrap overflow-hidden w-[249px] bottom-[48px] right-[-30px] border border-gray-2 rounded-lg px-3 py-4 bg-dm-primary justify-between"
+              style={{
+                position: 'absolute',
+              }}>
+              {smileData.map((item, index) => (
+                <TouchableOpacity key={index}>
+                  <Text className="text-[28px]">{item}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
+          <IconButton
+            className={`${
+              visibleMenu === 'smile'
+                ? 'px-3 border border-red-1 rounded-xl h-[41px]'
+                : 'px-3 bg-gray-7 rounded-xl h-[41px]'
+            }`}
+            onPress={() => handleCLickMenu('smile')}>
+            <SmileIcon color="white" />
+          </IconButton>
+        </View>
+      )}
+      {isFeed && (
+        <View className="relative">
+          {visibleMenu === 'money' && (
+            <View
+              className=" w-[144px] h-auto bg-dm-primary bottom-[48px] right-0 border border-gray-2 rounded-lg px-3 py-4"
+              style={{
+                position: 'absolute',
+              }}>
+              <TouchableOpacity className="flex-row items-center mb-3">
+                <DollarBtnIcon color="rgba(255, 199, 0, 1)" />
+                <Text className="font-inter text-xs font-light text-lm-primary ml-2">
+                  Money
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity className="flex-row items-center mb-3">
+                <BtcBtnIcon />
+                <Text className="font-inter text-xs font-light text-lm-primary ml-2">
+                  Crypto
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity className="flex-row items-center">
+                <ScheduleBtnIcon />
+                <Text className="font-inter text-xs font-light text-lm-primary ml-2">
+                  Stocks
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
+          <IconButton
+            className={`${
+              visibleMenu === 'money'
+                ? 'px-3 border border-red-1 rounded-xl h-[41px]'
+                : 'px-3 bg-gray-7 rounded-xl h-[41px]'
+            }`}
+            onPress={() => handleCLickMenu('money')}>
+            <MoneyIcon color="white" />
+          </IconButton>
+        </View>
+      )}
+      {!isFeed && (
+        <View className="flex flex-row items-center h-[41px] px-3 bg-gray-7 rounded-xl">
+          <TouchableOpacity>
+            <DollarBtnIcon color="rgba(255, 199, 0, 1)" />
+          </TouchableOpacity>
+          <View className="w-[1px] h-6 bg-blue-2 mx-3" />
+          <TouchableOpacity>
+            <BtcBtnIcon />
+          </TouchableOpacity>
+          <View className="w-[1px] h-6 bg-blue-2 mx-3" />
+          <TouchableOpacity>
+            <ScheduleBtnIcon />
+          </TouchableOpacity>
+        </View>
+      )}
       <Comments
         sheetRef={sheetRef}
         postId={post?.id}

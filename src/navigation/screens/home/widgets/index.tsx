@@ -1,5 +1,5 @@
-import React, { memo, useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 import HomeWidget from '../home-widget';
@@ -19,6 +19,8 @@ import MessageIcon from 'assets/svgs/message.svg';
 import { COLORS } from 'lib/colors';
 import useUser from 'store/user';
 import useQRLink from 'services/user/use-qr-link';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import ProfileQr from 'navigation/screens/profile-qr';
 
 interface Coin {
   id: string;
@@ -39,16 +41,17 @@ function HomeWidgets() {
   const navigation =
     useNavigation<TabsScreenProps<'HomeStack'>['navigation']>();
   const [coins, setCoins] = useState<Coin[] | null>(null);
-
   const { data, isLoading } = useWalletBalance({
     asset_symbol: ALEMX_POINT_SYMBOL,
   });
-
   const balanceData = data?.data?.[0];
   const balance = balanceData?.funding_balance?.available_balance ?? 0;
-
   const { data: dataQr } = useQRLink();
   const referralLink = dataQr?.data?.link;
+  const sheetRef = useRef<BottomSheetModal>(null);
+  const handleOpenSheet = useCallback(() => {
+    sheetRef.current?.present();
+  }, []);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -242,9 +245,10 @@ function HomeWidgets() {
             </ScrollView>
           </View>
         </View>
-        <View
+        <TouchableOpacity
           className="absolute w-[70px] h-[70px] top-[135px] left-[50%] bg-black-7 rounded-3xl justify-center items-center"
-          style={{ transform: [{ translateX: -35 }] }}>
+          style={{ transform: [{ translateX: -35 }] }}
+          onPress={handleOpenSheet}>
           <QRCodeStyled
             data={referralLink}
             style={{ backgroundColor: 'transparent' }}
@@ -252,8 +256,9 @@ function HomeWidgets() {
             pieceSize={1.4}
             color="#474969"
           />
-        </View>
+        </TouchableOpacity>
       </View>
+      <ProfileQr sheetRef={sheetRef} />
     </>
   );
 }

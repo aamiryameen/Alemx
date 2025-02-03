@@ -21,7 +21,7 @@ import AudioRecorderPlayer, {
   AudioSourceAndroidType,
   AudioEncoderAndroidType,
   AVEncoderAudioQualityIOSType,
-  RecordBackType
+  RecordBackType,
 } from 'react-native-audio-recorder-player';
 import {
   Waveform,
@@ -31,10 +31,7 @@ import {
 } from '@simform_solutions/react-native-audio-waveform';
 import { useFocusEffect } from '@react-navigation/native';
 
-import {
-  setAudioRecording,
-  setAudioRecordTime,
-} from 'store/redux/draftSlice';
+import { setAudioRecording, setAudioRecordTime } from 'store/redux/draftSlice';
 import {
   getAudioRecording,
   useAudioRecording,
@@ -64,7 +61,6 @@ import PlayIcon from 'assets/svgs/voice-play.svg';
 import AudioStop from 'assets/svgs/audio-stop.svg';
 import DoubleRightIcon from 'assets/svgs/double-right.svg';
 
-
 interface Props {
   userId: string;
   image: string;
@@ -90,15 +86,19 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
   const appState = useAppState();
   const user = useUser(state => state.user);
   const liveWaveRef = useRef<IWaveformRef>(null);
-  const [liveRecorderState, setLiveRecorderState] = useState<RecorderState | ''>();
+  const [liveRecorderState, setLiveRecorderState] = useState<
+    RecorderState | ''
+  >();
   const isAudioRecording = useAudioRecording(userId);
   const recordSecs = useAudioRecordTime(userId) || 0;
-  const [recordTime, setRecordTime] = useState(formatMillisecondsToTime(recordSecs) || '00:00');
+  const [recordTime, setRecordTime] = useState(
+    formatMillisecondsToTime(recordSecs) || '00:00',
+  );
 
   const [slidedUp, setSlidedUp] = useState(false);
 
   const jumpAnim = useRef(new Animated.Value(0)).current;
-  const growAnim = useRef(new Animated.Value(1)).current; 
+  const growAnim = useRef(new Animated.Value(1)).current;
   const panRef = useRef(new Animated.ValueXY({ x: 0.1, y: 0 })).current;
 
   const panResponder = useRef(
@@ -111,7 +111,7 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
       onPanResponderMove: (_, gesture) => {
         panRef.x.setValue(gesture.dx);
         panRef.y.setValue(gesture.dy);
-  
+
         if (gesture.dx < -cancelXThreshold) {
           onCancelRecord();
         }
@@ -125,12 +125,15 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
           onStopRecord();
         }
 
-        Animated.spring(panRef, { toValue: { x: 0, y: 0 }, useNativeDriver: false }).start();
+        Animated.spring(panRef, {
+          toValue: { x: 0, y: 0 },
+          useNativeDriver: false,
+        }).start();
 
         panRef.x.setValue(0);
         panRef.y.setValue(0);
       },
-    })
+    }),
   ).current;
 
   const startLiveRecording = async () => {
@@ -174,7 +177,7 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
         await audioRecorderPlayer.startRecorder(path, audioSet);
 
         dispatch(setAudioRecording({ userId, message: audioRecord.RECORDING }));
-       }
+      }
     } catch (error) {
       console.error('Failed to start recording:', error);
     }
@@ -196,7 +199,6 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
       dispatch(setAudioRecording({ userId, message: audioRecord.STOPPED }));
 
       if (uriPattern.test(result)) {
-
         fileInfo[userId] = await RNFS.stat(result);
         fileInfo[userId].fileCopyUri = result;
         fileInfo[userId].duration = getAudioRecordTime(userId);
@@ -205,8 +207,8 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
         fileInfo[userId] = mediaObjContructor('AUDIO_RECORD', fileInfo[userId]);
         fileInfo[userId].audioType = 'recording';
         fileInfo[userId].type = 'audio/mp3';
-        
-        sendAudioMessage()
+
+        sendAudioMessage();
       }
     } catch (error) {
       console.log('Failed to stop audio recording:', error);
@@ -215,11 +217,11 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
 
   const onPauseResumePress = () => {
     if (isAudioRecording === audioRecord.PAUSED) {
-      onResumeRecord()
+      onResumeRecord();
     } else {
       onPauseRecord();
     }
-  }
+  };
 
   const onPauseRecord = useCallback(async () => {
     try {
@@ -246,18 +248,17 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
   const onCancelRecord = useCallback(async () => {
     try {
       await audioRecorderPlayer.stopRecorder();
-      await liveWaveRef?.current?.stopRecord()
-      
+      await liveWaveRef?.current?.stopRecord();
     } catch (error) {
-      console.log({ error })
+      console.log({ error });
     }
-  
-      // @ts-ignore
+
+    // @ts-ignore
     if (fileInfo[userId]?.fileCopyUri) {
       // @ts-ignore
       RNFS.unlink(fileInfo[userId].fileCopyUri);
     }
-  
+
     onResetRecord();
   }, [fileInfo]);
 
@@ -350,11 +351,11 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
             useNativeDriver: true,
           }),
         ]),
-      ])
+      ]),
     );
-  
+
     animation.start();
-  
+
     return () => animation.stop();
   }, [jumpAnim, growAnim]);
 
@@ -387,89 +388,101 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
     <>
       <View
         className={`absolute bottom-8 left-0 right-0 bg-dm-primary rounded-[64px] px-2 overflow-hidden z-50
-          ${((isAudioRecording === audioRecord.RECORDING || isAudioRecording === audioRecord.PAUSED) && slidedUp) ? 'opacity-100' : 'opacity-0'}
-        `}
-      >
-          <Waveform
-            mode='live'
-            ref={liveWaveRef}
-            candleSpace={2}
-            candleWidth={2}
-            candleHeightScale={10}
-            waveColor='#4D4F61'
-            containerStyle={{ maxHeight: 40, height: 40, width: '90%' }}
-            onRecorderStateChange={(sta) => setLiveRecorderState(sta)}
-          />
-          <View className='absolute top-2.5 right-2 bg-dm-primary'>
-            <Caption className='text-sm text-txt-dm-primary w-12 ml-2'>
-              {recordTime}
-            </Caption>
-          </View>
-          <View className='absolute bottom-0.5 left-0 right-0 bg-dm-primary w-full h-2' />
+          ${
+            (isAudioRecording === audioRecord.RECORDING ||
+              isAudioRecording === audioRecord.PAUSED) &&
+            slidedUp
+              ? 'opacity-100'
+              : 'opacity-0'
+          }
+        `}>
+        <Waveform
+          mode="live"
+          ref={liveWaveRef}
+          candleSpace={2}
+          candleWidth={2}
+          candleHeightScale={10}
+          waveColor="#4D4F61"
+          containerStyle={{ maxHeight: 40, height: 40, width: '90%' }}
+          onRecorderStateChange={sta => setLiveRecorderState(sta)}
+        />
+        <View className="absolute top-2.5 right-2 bg-dm-primary">
+          <Caption className="text-sm text-txt-dm-primary w-12 ml-2">
+            {recordTime}
+          </Caption>
+        </View>
+        <View className="absolute bottom-0.5 left-0 right-0 bg-dm-primary w-full h-2" />
       </View>
       {!slidedUp && (
         <View
-          className={`${isAudioRecording === audioRecord.RECORDING ? 'w-full absolute top-0 left-0 right-[-50px] bottom-0 h-[50px] rounded-[64px] flex-row items-center bg-dm-primary' : 'ml-1'}`}
-        >
+          className={`${
+            isAudioRecording === audioRecord.RECORDING
+              ? 'w-full absolute top-0 left-0 right-[-50px] bottom-0 h-[50px] rounded-[64px] flex-row items-center bg-dm-primary'
+              : 'ml-1'
+          }`}>
           <Animated.View
-            className={`${isAudioRecording === audioRecord.RECORDING ? 'bg-[#0C88EF] w-[88px] h-[88px] rounded-full items-center justify-center absolute -right-10 bottom-[-16px] z-50' : ''}`}
+            className={`${
+              isAudioRecording === audioRecord.RECORDING
+                ? 'bg-[#0C88EF] w-[88px] h-[88px] rounded-full items-center justify-center absolute -right-10 bottom-[-16px] z-50'
+                : ''
+            }`}
             {...panResponder.panHandlers}
             style={{
-              transform: [
-                { translateX: panRef.x },
-                { translateY: panRef.y },
-              ],
-            }}
-          >
-            <RecordIcon stroke={isAudioRecording === audioRecord.RECORDING ? '#FFFFFF': '#717171'} />
+              transform: [{ translateX: panRef.x }, { translateY: panRef.y }],
+            }}>
+            <RecordIcon
+              stroke={
+                isAudioRecording === audioRecord.RECORDING
+                  ? '#FFFFFF'
+                  : '#717171'
+              }
+            />
           </Animated.View>
           {isAudioRecording === audioRecord.RECORDING && (
             <>
-               <RippleAnimation
-                animateToValue={1}
-              >
-                <MicIcon stroke='#C11B17' className='ml-2' />
+              <RippleAnimation animateToValue={1}>
+                <MicIcon stroke="#C11B17" className="ml-2" />
               </RippleAnimation>
-              <Caption className='ml-0.5 text-sm text-txt-dm-primary flex-1'>
+              <Caption className="ml-0.5 text-sm text-txt-dm-primary flex-1">
                 {recordTime}
               </Caption>
-              <View className='flex-row items-center mr-16'>
+              <View className="flex-row items-center mr-16">
                 <DoubleRightIcon />
-                <Caption className='ml-1'>
-                  Slide to cancel
-                </Caption>
+                <Caption className="ml-1">Slide to cancel</Caption>
               </View>
-            <Animated.View
-              className='absolute top-[-95px] right-[-20px] rounded-[64px] bg-[#20233A] w-[50px] h-[148px] flex items-center pt-3'
-              style={{
-                transform: [
-                  { translateY: jumpAnim },
-                  { scale: growAnim },
-                ],
-              }}
-            >
-              <UnlockIcon className='mb-2' />
-              <DoubleRightIcon className='rotate-[90deg]' />
-            </Animated.View>
+              <Animated.View
+                className="absolute top-[-95px] right-[-20px] rounded-[64px] bg-[#20233A] w-[50px] h-[148px] flex items-center pt-3"
+                style={{
+                  transform: [{ translateY: jumpAnim }, { scale: growAnim }],
+                }}>
+                <UnlockIcon className="mb-2" />
+                <DoubleRightIcon className="rotate-[90deg]" />
+              </Animated.View>
             </>
           )}
         </View>
       )}
-      {((isAudioRecording === audioRecord.RECORDING || isAudioRecording === audioRecord.PAUSED) && slidedUp) && (
-        <View className='absolute w-full'>
-          <View className='w-full absolute -top-2 left-0 right-0 bottom-0 z-50 h-[50px] px-1 rounded-[64px] flex-row items-center justify-between'>
-            <IconButton onPress={onCancelRecord}>
-              <TrashIcon />
-            </IconButton>
-            <IconButton onPress={onPauseResumePress}>
-              {isAudioRecording === audioRecord.PAUSED ? <PlayIcon fill={COLORS.red} /> : <AudioStop />}
-            </IconButton>
-            <IconButton onPress={onStopRecord}>
-              <SendIcon />
-            </IconButton>
+      {(isAudioRecording === audioRecord.RECORDING ||
+        isAudioRecording === audioRecord.PAUSED) &&
+        slidedUp && (
+          <View className="absolute w-full">
+            <View className="w-full absolute -top-2 left-0 right-0 bottom-0 z-50 h-[50px] px-1 rounded-[64px] flex-row items-center justify-between">
+              <IconButton onPress={onCancelRecord}>
+                <TrashIcon color="white" />
+              </IconButton>
+              <IconButton onPress={onPauseResumePress}>
+                {isAudioRecording === audioRecord.PAUSED ? (
+                  <PlayIcon fill={COLORS.red} />
+                ) : (
+                  <AudioStop />
+                )}
+              </IconButton>
+              <IconButton onPress={onStopRecord}>
+                <SendIcon />
+              </IconButton>
+            </View>
           </View>
-        </View>
-      )}
+        )}
     </>
   );
 }
