@@ -110,7 +110,7 @@ function OTPNewEmailScreen({ navigation, route }: ChangeEmailStackScreenProps<'N
       await sendOTP({
         identity: new_identity,
         purpose: 'CHANGE_IDENTITY_NEW',
-        user_id: user?.id!,
+        user_id: user?.user_id!,
       });
 
       setIsSendingOTP(false);

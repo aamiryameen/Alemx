@@ -21,7 +21,7 @@ function SearchedUser({ user, isChatScreen = false }: Props) {
   const navigation = useNavigation<RootStackScreenProps<'UsersSearch'>['navigation']>();
 
   function handleNavigateToUser() {
-    const userIsOwner = ownerUser?.id == user.id;
+    const userIsOwner = ownerUser?.user_id == user.id;
 
     if (userIsOwner) {
       // @ts-ignore

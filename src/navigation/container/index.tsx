@@ -77,7 +77,7 @@ function RootContainer() {
     if (user) {
       async function registerUser() {
         try {
-          const res = await registerMirrorFlyUser(user?.id!);
+          const res = await registerMirrorFlyUser(user?.user_id!);
 
           if (res) {
             await setMirrorFlyProfileData({

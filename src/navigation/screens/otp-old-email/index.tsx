@@ -67,7 +67,7 @@ function OTPOldEmailScreen({
       await sendOTP({
         identity: user?.email!,
         purpose: 'CHANGE_IDENTITY_OLD',
-        user_id: user?.id!,
+        user_id: user?.user_id!,
       });
 
       setIsSendingOTP(false);

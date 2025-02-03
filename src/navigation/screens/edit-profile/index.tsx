@@ -18,12 +18,14 @@ import {
 import Toast from 'react-native-toast-message';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import messaging from '@react-native-firebase/messaging';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import {
   getDateForBirthdate,
   getLeftDateFromSeconds,
   createDateFromBirthdate,
+  getBirthdateAge,
 } from 'lib/utils/date';
 import useUser from 'store/user';
 import Button from 'components/button';
@@ -91,6 +93,7 @@ import {
 } from 'services/user/switchers-funtions';
 import useCustomLink from 'services/user/get-custom-link';
 import { createCustomLink } from 'services/user/create-custom-link';
+import { logoutClearVariables, mirrorflyLogout } from 'services/mirrorfly';
 
 interface UserData {
   avatar: string | null | any;
@@ -139,6 +142,8 @@ function EditProfileScreen({
     handleSubmit,
     watch,
     setValue,
+    setError,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<UserData>({
     defaultValues: {
@@ -414,9 +419,14 @@ function EditProfileScreen({
   );
 
   const handleDateConfirm = useCallback((date: Date) => {
-    setValue('birthdate', date);
+    setValue('birthdate', date, { shouldValidate: true });
+
+    if (errors.birthdate) {
+      clearErrors('birthdate');
+    }
+
     toggleDateOpen();
-  }, []);
+  }, [errors]);
 
   const handlePresentPickerSheet = useCallback(() => {
     pickerSheetRef.current?.present();
@@ -434,6 +444,16 @@ function EditProfileScreen({
   );
 
   async function handleSaveChanges(data: UserData) {
+    if (data.birthdate) {
+      const age = getBirthdateAge(data.birthdate);
+
+      if (age < 18) {
+        setError('birthdate', { message: 'Age must be 18 or older' });
+
+        return;
+      }
+    }
+
     try {
       const formData = new FormData();
 
@@ -525,7 +545,7 @@ function EditProfileScreen({
       await sendOTP({
         identity: user?.email!,
         purpose: 'CHANGE_IDENTITY_OLD',
-        user_id: user?.id!,
+        user_id: user?.user_id!,
       });
 
       setIsSendingOTP(false);
@@ -582,6 +602,17 @@ function EditProfileScreen({
       }
 
       clearUserCredentials();
+
+      await messaging().deleteToken();
+
+      const res = await mirrorflyLogout();
+
+      if (res === 200) {
+         setTimeout(() => {
+          logoutClearVariables();
+         }, 1000);
+      }
+
       toggleIsPending();
       setUser(null);
     } catch {

@@ -4,6 +4,7 @@ import type { UserCategory } from 'types/common/UserCategorization';
 
 export type User = BaseEntity & {
   id: string;
+  user_id: string;
   username: string;
   nickname: string;
   birthdate: string | null;

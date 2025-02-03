@@ -40,7 +40,7 @@ function ChatsScreen() {
   const renderRecentChat = useCallback(({ item }: { item: MFRecentChat }) => {
     const splittedUserIds = item.metadata?.userIds?.split('-u-');
 
-    const lastIsFromMe = user?.id == splittedUserIds?.[0];
+    const lastIsFromMe = user?.user_id == splittedUserIds?.[0];
 
     const splittedImages = item?.metadata?.images?.split('-p-');
     const splittedNickNames = item?.metadata?.nickNames?.split('-n-');
@@ -59,7 +59,7 @@ function ChatsScreen() {
         type={item.msgBody.message_type}
       />
     )
-  }, [filteredRecentChatData, user?.id]);
+  }, [filteredRecentChatData, user?.user_id]);
 
   const handleSearchValueChange = useCallback((newValue: string) => {
     setSearchText(newValue);
@@ -74,7 +74,7 @@ function ChatsScreen() {
 
   useEffect(() => {
     initGetChats();
-  }, [user?.id]);
+  }, [user?.user_id]);
 
   return (
     <View className='flex-1'>
