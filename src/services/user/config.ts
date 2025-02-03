@@ -69,4 +69,5 @@ export const UserConfig = {
   likePostComment: '/posts/comment-like',
   unlikePostComment: '/posts/comment-unlike',
   replyComments: '/posts/reply-comments/',
+  feedPosts: '/feed/',
 } as const;

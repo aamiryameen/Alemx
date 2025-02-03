@@ -69,7 +69,7 @@ function PublicProfileScreen({
       handleClick: () => handleVisibleNotice(),
     },
     {
-      icon: <MoneyIcon />,
+      icon: <MoneyIcon color="#717171" />,
       text: 'Attention Price',
       handleClick: () => {},
     },

@@ -1,5 +1,5 @@
 import UserAvatar from 'components/avatar/user';
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Dimensions,
   Image,
@@ -25,6 +25,9 @@ import { deletePost } from 'services/posts/delete-post';
 import ImageWithFilters from 'components/photo-filters';
 import { MediaFile } from 'navigation/screens/add-post';
 import Video from 'react-native-video';
+import { savePost } from 'services/posts/save-post';
+import { unSavePost } from 'services/posts/unsave-post';
+import SelectPinSections from 'components/select-pin-sections';
 
 import PointsIcon from 'assets/svgs/points.svg';
 import DocumentIcon from 'assets/svgs/document.svg';
@@ -38,30 +41,31 @@ import DownloadIcon from 'assets/svgs/download.svg';
 import EditIcon from 'assets/svgs/edit.svg';
 import LocationIcon from 'assets/svgs/location.svg';
 import SaveIcon from 'assets/svgs/saved.svg';
-import { savePost } from 'services/posts/save-post';
-import { unSavePost } from 'services/posts/unsave-post';
-import SelectPinSections from 'components/select-pin-sections';
-import dayjs from 'dayjs';
-import relativeTime from 'dayjs/plugin/relativeTime';
+import GroupPeopleIcon from 'assets/svgs/group-people.svg';
+import FollowIcon from 'assets/svgs/follow.svg';
+import { timeAgo } from 'lib/utils/date';
+import { useNavigation } from '@react-navigation/native';
 
 const ProfilePosts = ({
   item,
   activeMenuId,
   setActiveMenuId,
-  navigation,
   refetch,
   isSave = false,
   isPin = false,
+  isFeed = false,
   handleUnPinPost,
+  sectionId,
 }: {
   item: PostData;
   activeMenuId: number | null;
   setActiveMenuId: (value: number | null) => void;
-  navigation: MyProfileStackScreenProps<'Profile'>;
   refetch: () => void;
   isSave?: boolean;
   isPin?: boolean;
-  handleUnPinPost?: (postId: number) => void;
+  isFeed?: boolean;
+  handleUnPinPost?: (postId: number, section_id: number) => void;
+  sectionId?: number;
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeFreeSlide, setActiveFreeSlide] = useState<number>(0);
@@ -81,6 +85,7 @@ const ProfilePosts = ({
   const pinRef = useRef<BottomSheetModal>(null);
   const [price, setPrice] = useState<number>(0);
   const isBuy = false;
+  const navigation = useNavigation();
 
   const isVideo = (item: string) => {
     const isVideoExtension = item
@@ -173,23 +178,58 @@ const ProfilePosts = ({
     );
   };
 
-  const postBtns: PopupButtonsData[] = isSave
-    ? [
+  const [postBtns, setPostBtns] = useState<PopupButtonsData[]>([]);
+
+  useEffect(() => {
+    let newBtns: PopupButtonsData[] = [];
+
+    if (isSave) {
+      newBtns = [
         {
           icon: <TrashIcon color="rgba(113, 113, 113, 1)" />,
           text: 'Remove post',
           handleClick: () => handleUnSavePost(),
         },
-      ]
-    : isPin
-    ? [
+      ];
+    } else if (isPin) {
+      newBtns = [
         {
           icon: <UnPinIcon color="rgba(113, 113, 113, 1)" />,
           text: 'Unpin post',
-          handleClick: () => handleUnPinPost && handleUnPinPost(item.id),
+          handleClick: () =>
+            handleUnPinPost && handleUnPinPost(item.id, sectionId as number),
         },
-      ]
-    : [
+      ];
+    } else if (isFeed) {
+      newBtns = [
+        {
+          icon: <GroupPeopleIcon color="rgba(113, 113, 113, 1)" />,
+          text: 'Add to my network',
+          handleClick: () => {},
+        },
+        {
+          icon: <FollowIcon color="rgba(113, 113, 113, 1)" />,
+          text: 'Follow',
+          handleClick: () => {},
+        },
+        {
+          icon: <SaveIcon color="rgba(113, 113, 113, 1)" />,
+          text: 'Save post',
+          handleClick: () => handleSavePost(),
+        },
+        {
+          icon: <PinIcon color="rgba(113, 113, 113, 1)" />,
+          text: 'Pin post',
+          handleClick: () => handleOpenPinSheet(),
+        },
+        {
+          icon: <DownloadIcon color="rgba(113, 113, 113, 1)" />,
+          text: 'Download',
+          handleClick: () => {},
+        },
+      ];
+    } else {
+      newBtns = [
         {
           icon: <EditIcon color="rgba(113, 113, 113, 1)" width={24} />,
           text: 'Edit',
@@ -208,38 +248,44 @@ const ProfilePosts = ({
           handleClick: () => handleOpenPinSheet(),
         },
         {
-          icon: <TrashIcon color="rgba(113, 113, 113, 1)" />,
+          icon: (
+            <TrashIcon color="rgba(113, 113, 113, 1)" width={22} height={22} />
+          ),
           text: 'Remove',
           handleClick: () => handleClickDeletePost(),
         },
         {
-          icon: <MoneyIcon />,
+          icon: <MoneyIcon color="#717171" />,
           text: 'Set price',
           handleClick: () => handleOpenSheet(),
         },
-        {
-          icon: (
-            <ShareIcon color="rgba(113, 113, 113, 1)" width={24} height={24} />
-          ),
-          text: 'Share',
-          handleClick: () => {},
-        },
-        {
-          icon: <ArchiveIcon color="rgba(113, 113, 113, 1)" />,
-          text: 'Archive',
-          handleClick: () => {},
-        },
-        {
-          icon: <DownloadIcon color="rgba(113, 113, 113, 1)" />,
-          text: 'Download',
-          handleClick: () => {},
-        },
+        // {
+        //   icon: (
+        //     <ShareIcon color="rgba(113, 113, 113, 1)" width={24} height={24} />
+        //   ),
+        //   text: 'Share',
+        //   handleClick: () => {},
+        // },
+        // {
+        //   icon: <ArchiveIcon color="rgba(113, 113, 113, 1)" />,
+        //   text: 'Archive',
+        //   handleClick: () => {},
+        // },
+        // {
+        //   icon: <DownloadIcon color="rgba(113, 113, 113, 1)" />,
+        //   text: 'Download',
+        //   handleClick: () => {},
+        // },
         {
           icon: <SaveIcon />,
           text: 'Save post',
           handleClick: () => handleSavePost(),
         },
       ];
+    }
+
+    setPostBtns(newBtns);
+  }, [isSave, isPin, isFeed, item]);
 
   const handleClickDeletePost = () => {
     setTitleNotice('You are going to delete your post. Are you sure?');
@@ -369,12 +415,6 @@ const ProfilePosts = ({
       };
     }
   };
-
-  dayjs.extend(relativeTime);
-
-  function timeAgo(dateString: string) {
-    return dayjs(dateString).fromNow(false);
-  }
 
   return (
     <View>
@@ -750,7 +790,7 @@ const ProfilePosts = ({
               ))}
           </View>
         )}
-        <PostControllers st="mt-5" post={item} />
+        <PostControllers st="mt-5" post={item} isFeed={isFeed} />
         <PopupButtons
           isOpen={activeMenuId === item.id}
           st={`top-[30px] right-[50px] w-[182px] h-auto z-10`}

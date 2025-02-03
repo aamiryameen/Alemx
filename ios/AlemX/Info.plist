@@ -25,7 +25,7 @@
 		<dict>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>fb1054857973079905</string>
+				<string>fb1177885057033674</string>
 			</array>
 		</dict>
 		<dict>
@@ -40,9 +40,9 @@
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>FacebookAppID</key>
-	<string>1054857973079905</string>
+	<string>1177885057033674</string>
 	<key>FacebookClientToken</key>
-	<string>76f4593cd0001e045ed1f2303d598150</string>
+	<string>f1d98491b486258b1c30d73b313c0de0</string>
 	<key>FacebookDisplayName</key>
 	<string>Alemx</string>
 	<key>LSApplicationQueriesSchemes</key>

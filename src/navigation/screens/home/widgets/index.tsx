@@ -1,5 +1,5 @@
-import React, { memo, useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 import HomeWidget from '../home-widget';
@@ -19,6 +19,8 @@ import MessageIcon from 'assets/svgs/message.svg';
 import { COLORS } from 'lib/colors';
 import useUser from 'store/user';
 import useQRLink from 'services/user/use-qr-link';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import ProfileQr from 'navigation/screens/profile-qr';
 
 interface Coin {
   id: string;
@@ -39,22 +41,23 @@ function HomeWidgets() {
   const navigation =
     useNavigation<TabsScreenProps<'HomeStack'>['navigation']>();
   const [coins, setCoins] = useState<Coin[] | null>(null);
-
   const { data, isLoading } = useWalletBalance({
     asset_symbol: ALEMX_POINT_SYMBOL,
   });
-
   const balanceData = data?.data?.[0];
   const balance = balanceData?.funding_balance?.available_balance ?? 0;
-
   const { data: dataQr } = useQRLink();
   const referralLink = dataQr?.data?.link;
+  const sheetRef = useRef<BottomSheetModal>(null);
+  const handleOpenSheet = useCallback(() => {
+    sheetRef.current?.present();
+  }, []);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         const response = await fetch(
-          'https://api.coincap.io/v2/assets?ids=bitcoin,ethereum',
+          'https://api.coincap.io/v2/assets?ids=bitcoin,ethereum,tether,ripple,solana,cardano',
         );
         const data = await response.json();
 
@@ -102,76 +105,90 @@ function HomeWidgets() {
   };
 
   return (
-    <>
-      <View className="flex-1 relative my-5 flex-row flex-wrap">
-        <View className="w-1/2 h-[175px] pr-1 pb-2">
-          <View className="bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4 pt-12">
-            <View className="absolute top-4 left-4 flex-row items-center">
-              <Text className="mr-2 font-inter text-xs font-normal text-gray-5">
-                PAYMENT
-              </Text>
-              <CardIcon />
-            </View>
-            <ScrollView className="flex-col">
-              <View className="flex-row items-center mb-4">
-                <View className="w-8 h-8 rounded-full bg-gray-50" />
-                <View className="ml-2">
-                  <Text className="font-inter text-xs font-light text-lm-primary">
-                    Starbucks
-                  </Text>
-                  <Text className="font-inter text-sm font-medium text-lm-primary">
-                    - $17.00
-                  </Text>
-                </View>
-              </View>
-              <View className="flex-row items-center">
-                <View className="w-8 h-8 rounded-full bg-gray-50" />
-                <View className="ml-2">
-                  <Text className="font-inter text-xs font-light text-lm-primary">
-                    Transfer to card
-                  </Text>
-                  <Text className="font-inter text-sm font-medium text-lm-primary">
-                    - $125.00
-                  </Text>
-                </View>
-              </View>
-            </ScrollView>
+    <View className="flex-1 relative my-5 flex-row flex-wrap">
+      <View className="w-1/2 h-[175px] pr-1 pb-2">
+        <View className="bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4 pt-12">
+          <View className="absolute top-4 left-4 flex-row items-center">
+            <Text className="mr-2 font-inter text-xs font-normal text-gray-5">
+              PAYMENT
+            </Text>
+            <CardIcon />
           </View>
-        </View>
-        <View className="w-1/2 h-[175px] pl-1 pb-2">
-          <View className="bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4">
-            <View className="flex-row items-center justify-end">
-              <ExchangeIcon />
-              <Text className="ml-2 font-inter text-xs font-normal text-gray-5">
-                EXCHANGE
-              </Text>
+          <ScrollView className="flex-col">
+            <View className="flex-row items-center mb-4">
+              <View className="w-8 h-8 rounded-full bg-gray-50" />
+              <View className="ml-2">
+                <Text className="font-inter text-xs font-light text-lm-primary">
+                  Starbucks
+                </Text>
+                <Text className="font-inter text-sm font-medium text-lm-primary">
+                  - $17.00
+                </Text>
+              </View>
             </View>
-            <ScrollView className="flex-col mt-2">
-              {coins?.map(item => (
-                <View
-                  className="flex-row items-center justify-between mb-4"
-                  key={item.id}>
-                  <View className="flex-row items-center">
-                    <View className="w-6 h-6 rounded-full border border-lm-primary justify-center items-center">
-                      <Text className="font-inter text-xs font-semibold text-lm-primary">
-                        {item.symbol[0]?.toUpperCase()}
-                      </Text>
-                    </View>
-                    <View className="ml-2">
-                      <Text className="font-inter text-[10px] font-light text-lm-primary">
-                        {item.name}
-                      </Text>
-                      <Text className="font-inter text-xs font-semibold text-lm-primary">
-                        {item.symbol}
-                      </Text>
-                    </View>
-                  </View>
-                  <View>
-                    <Text className="font-inter text-xs font-medium text-lm-primary">
-                      {formatPrice(parseFloat(item?.priceUsd))}
+            <View className="flex-row items-center">
+              <View className="w-8 h-8 rounded-full bg-gray-50" />
+              <View className="ml-2">
+                <Text className="font-inter text-xs font-light text-lm-primary">
+                  Transfer to card
+                </Text>
+                <Text className="font-inter text-sm font-medium text-lm-primary">
+                  - $125.00
+                </Text>
+              </View>
+            </View>
+          </ScrollView>
+        </View>
+      </View>
+      <View className="w-1/2 h-[175px] pl-1 pb-2">
+        <View className="bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4">
+          <View className="flex-row items-center justify-end">
+            <ExchangeIcon />
+            <Text className="ml-2 font-inter text-xs font-normal text-gray-5">
+              EXCHANGE
+            </Text>
+          </View>
+          <ScrollView className="flex-col mt-2">
+            {coins?.map(item => (
+              <View
+                className="flex-row items-center justify-between mb-4"
+                key={item.id}>
+                <View className="flex-row items-center">
+                  <View className="w-6 h-6 rounded-full border border-lm-primary justify-center items-center">
+                    <Text className="font-inter text-xs font-semibold text-lm-primary">
+                      {item.symbol[0]?.toUpperCase()}
                     </Text>
+                  </View>
+                  <View className="ml-2">
+                    <Text className="font-inter text-[10px] font-light text-lm-primary">
+                      {item.name}
+                    </Text>
+                    <Text className="font-inter text-xs font-semibold text-lm-primary">
+                      {item.symbol}
+                    </Text>
+                  </View>
+                </View>
+                <View>
+                  <Text className="font-inter text-xs font-medium text-lm-primary">
+                    {formatPrice(parseFloat(item?.priceUsd))}
+                  </Text>
+                  <View className="flex-row items-center text-right justify-end mt-1">
+                    <View
+                      className={`${
+                        parseFloat(item?.changePercent24Hr) < 0 && 'rotate-180'
+                      }`}>
+                      <ArrowLineIcon
+                        color={
+                          parseFloat(item?.changePercent24Hr) > 0
+                            ? '#00AB6D'
+                            : '#E3423F'
+                        }
+                        width={10}
+                        height={10}
+                      />
+                    </View>
                     <Text
-                      className={`font-inter text-[10px] font-semibold text-right ${
+                      className={`font-inter text-[10px] font-semibold  ${
                         parseFloat(item?.changePercent24Hr) > 0
                           ? 'text-green-1'
                           : 'text-red-5'
@@ -180,81 +197,83 @@ function HomeWidgets() {
                     </Text>
                   </View>
                 </View>
-              ))}
-            </ScrollView>
-          </View>
+              </View>
+            ))}
+          </ScrollView>
         </View>
-        <View className="w-1/2 h-[175px] pr-1 pb-2">
-          <View className="bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4">
-            <View className="flex-row items-center absolute top-4 left-4">
-              <WalletIcon color="#4E455A" width={22} height={22} />
-              <Text className="ml-2 font-inter text-xs font-normal text-gray-5">
-                WALLET
+      </View>
+      <View className="w-1/2 h-[175px] pr-1 pb-2">
+        <View className="bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4">
+          <View className="flex-row items-center absolute top-4 left-4">
+            <WalletIcon color="#4E455A" width={22} height={22} />
+            <Text className="ml-2 font-inter text-xs font-normal text-gray-5">
+              WALLET
+            </Text>
+          </View>
+          <View>
+            <Text className="font-inter text-xs font-light text-lm-primary mt-2">
+              Total balance
+            </Text>
+            <Text className="font-inter text-base font-semibold text-lm-primary mt-2">
+              {balance} ALEM
+            </Text>
+            <View className="flex-row items-center mt-2">
+              <ArrowLineIcon color="#00AB6D" width={16} height={16} />
+              <Text className="font-inter text-xs font-semibold text text-green-1">
+                -4,21 (0,24%)
               </Text>
             </View>
-            <View>
-              <Text className="font-inter text-xs font-light text-lm-primary mt-2">
-                Total balance
-              </Text>
-              <Text className="font-inter text-base font-semibold text-lm-primary mt-2">
-                {balance} ALEM
-              </Text>
-              <View className="flex-row items-center mt-2">
-                <ArrowLineIcon color="#00AB6D" width={16} height={16} />
-                <Text className="font-inter text-xs font-semibold text text-green-1">
-                  -4,21 (0,24%)
+          </View>
+        </View>
+      </View>
+      <View className="w-1/2 h-[175px] pl-1 pb-2">
+        <View className="bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4">
+          <View className="flex-row items-center justify-end">
+            <MessageIcon color="#4E455A" />
+            <Text className="ml-2 font-inter text-xs font-normal text-gray-5">
+              MESSENGER
+            </Text>
+          </View>
+          <ScrollView className="flex-col mt-2">
+            <View className="flex-row items-center mb-2">
+              <View className="w-6 h-6 rounded-full bg-gray-50" />
+              <View className="ml-2">
+                <Text className="font-inter text-sm font-medium text-lm-primary">
+                  Ralph Edwards
+                </Text>
+                <Text className="font-inter text-sm font-medium text-gray-5">
+                  Please call me!
                 </Text>
               </View>
             </View>
-          </View>
-        </View>
-        <View className="w-1/2 h-[175px] pl-1 pb-2">
-          <View className="bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4">
-            <View className="flex-row items-center justify-end">
-              <MessageIcon color="#4E455A" />
-              <Text className="ml-2 font-inter text-xs font-normal text-gray-5">
-                MESSENGER
-              </Text>
+            <View className="flex-row items-center mb-2">
+              <View className="w-6 h-6 rounded-full bg-gray-50" />
+              <View className="ml-2">
+                <Text className="font-inter text-sm font-medium text-lm-primary">
+                  Ralph Edwards
+                </Text>
+                <Text className="font-inter text-sm font-medium text-gray-5">
+                  Please call me!
+                </Text>
+              </View>
             </View>
-            <ScrollView className="flex-col mt-2">
-              <View className="flex-row items-center mb-2">
-                <View className="w-6 h-6 rounded-full bg-gray-50" />
-                <View className="ml-2">
-                  <Text className="font-inter text-sm font-medium text-lm-primary">
-                    Ralph Edwards
-                  </Text>
-                  <Text className="font-inter text-sm font-medium text-gray-5">
-                    Please call me!
-                  </Text>
-                </View>
-              </View>
-              <View className="flex-row items-center mb-2">
-                <View className="w-6 h-6 rounded-full bg-gray-50" />
-                <View className="ml-2">
-                  <Text className="font-inter text-sm font-medium text-lm-primary">
-                    Ralph Edwards
-                  </Text>
-                  <Text className="font-inter text-sm font-medium text-gray-5">
-                    Please call me!
-                  </Text>
-                </View>
-              </View>
-            </ScrollView>
-          </View>
-        </View>
-        <View
-          className="absolute w-[70px] h-[70px] top-[135px] left-[50%] bg-black-7 rounded-3xl justify-center items-center"
-          style={{ transform: [{ translateX: -35 }] }}>
-          <QRCodeStyled
-            data={referralLink}
-            style={{ backgroundColor: 'transparent' }}
-            padding={12}
-            pieceSize={1.4}
-            color="#474969"
-          />
+          </ScrollView>
         </View>
       </View>
-    </>
+      <TouchableOpacity
+        className="absolute w-[70px] h-[70px] top-[135px] left-[50%] bg-black-7 rounded-3xl justify-center items-center"
+        style={{ transform: [{ translateX: -35 }] }}
+        onPress={handleOpenSheet}>
+        <QRCodeStyled
+          data={referralLink}
+          style={{ backgroundColor: 'transparent' }}
+          padding={12}
+          pieceSize={1.4}
+          color="#474969"
+        />
+      </TouchableOpacity>
+      <ProfileQr sheetRef={sheetRef} />
+    </View>
   );
 }
 

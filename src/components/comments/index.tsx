@@ -16,7 +16,6 @@ import UserAvatar from 'components/avatar/user';
 import TextSecondary from 'components/typography/text-secondary';
 import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
 import NoticeModal from 'components/NoticeModal';
-import { timeAgo } from 'lib/utils/timeAgo';
 import useRefetchPostComments from 'services/posts/get-comments';
 
 import TelegramIcon from 'assets/svgs/telegram.svg';
@@ -47,6 +46,7 @@ import {
 import { REPLY_COMMENTS_LIMIT } from 'lib/constants/pagination';
 import client from 'lib/utils/client';
 import { UserConfig } from 'services/user/config';
+import { timeAgo } from 'lib/utils/date';
 
 interface CommentsData {
   sheetRef: LegacyRef<BottomSheetModal>;
@@ -421,8 +421,6 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
     );
   };
 
-  console.log('replyComments: ' + JSON.stringify(replyComments, null, 2));
-
   return (
     <ActionSheet
       ref={sheetRef}
@@ -619,7 +617,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
           className={`flex-row items-center justify-between bg-primary-bg h-[48px] border border-gray-2 px-5 mb-[35px] rounded-lg`}>
           <View className="flex-row items-center">
             <IconButton>
-              <SmileIcon />
+              <SmileIcon color="#717171" />
             </IconButton>
             <TextInput
               value={valueComment}
