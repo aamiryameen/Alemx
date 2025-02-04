@@ -608,9 +608,9 @@ function EditProfileScreen({
       const res = await mirrorflyLogout();
 
       if (res === 200) {
-         setTimeout(() => {
+        setTimeout(() => {
           logoutClearVariables();
-         }, 1000);
+        }, 1000);
       }
 
       toggleIsPending();

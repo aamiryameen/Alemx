@@ -29,8 +29,6 @@ function useMediaProgress({ uploadStatus = 0, downloadStatus = 0, msgId }: Props
   const [mediaStatus, setMediaStatus] = useState('');
 
   async function handleDownload() {
-    console.log('download called');
-
     if (!networkState) {
        showErrorToast()
       return;
