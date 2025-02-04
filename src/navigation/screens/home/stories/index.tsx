@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, Text, TouchableOpacity, View } from 'react-native';
+import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 import HomeStoryCard from './story';
 import { STORIES } from 'lib/constants/stories';
@@ -8,6 +8,33 @@ import UserAvatar from 'components/avatar/user';
 import PlusIcon from 'assets/svgs/plus.svg';
 import { RootStackScreenProps } from 'types/navigation';
 import { useNavigation } from '@react-navigation/native';
+
+export interface StoryHomeData {
+  success: boolean;
+  data: StoryItemData[];
+}
+
+export interface StoryItemData {
+  profile: {
+    id: number;
+    user_id: string;
+    username: string;
+    nickname: string;
+    profile_photo: string | null;
+  };
+  id: number;
+  story_id: string;
+  story_images: {
+    story_id: number;
+    image_id: number;
+    images: {
+      id: number;
+      is_paid: boolean;
+      filters: string;
+      image_url: string;
+    };
+  }[];
+}
 
 function HomePageStories() {
   const user = useUser(state => state.user);
@@ -20,9 +47,114 @@ function HomePageStories() {
     });
   };
 
+  const stories = {
+    success: true,
+    data: [
+      {
+        profile: {
+          id: 2,
+          user_id: '326319c54cd746f0bac3ff52532ff8d5',
+          username: 'abcs abc',
+          nickname: 'abc',
+          profile_photo: null,
+        },
+        id: 2,
+        story_id: 'a97f309f676846a683470debdafc0fea',
+        story_images: [
+          {
+            story_id: 2,
+            image_id: 12,
+            images: {
+              id: 12,
+              is_paid: false,
+              filters: '{}',
+              image_url:
+                'https://dpgpxxmt6druy.cloudfront.net/photos/abf981cb08374ea0b244f1f852f9fda3/stories/25ac8f08.png',
+            },
+          },
+        ],
+      },
+      {
+        profile: {
+          id: 3,
+          user_id: 'dd8c251d26474485afffbeb832260d0a',
+          username: '123',
+          nickname: '123',
+          profile_photo: null,
+        },
+        id: 3,
+        story_id: '18734c50f1d54814bbddc094a69fb00f',
+        story_images: [
+          {
+            story_id: 3,
+            image_id: 14,
+            images: {
+              id: 14,
+              is_paid: false,
+              filters: "{'ba;a;a': 1.002, 'shotatam': 0.11}",
+              image_url:
+                'https://dpgpxxmt6druy.cloudfront.net/photos/abf981cb08374ea0b244f1f852f9fda3/stories/21e22413.png',
+            },
+          },
+        ],
+      },
+      {
+        profile: {
+          id: 2,
+          user_id: '326319c54cd746f0bac3ff52532ff8d5',
+          username: 'abc',
+          nickname: 'abc',
+          profile_photo: null,
+        },
+        id: 2,
+        story_id: 'a97f309f676846a683470debdafc0fea',
+        story_images: [
+          {
+            story_id: 2,
+            image_id: 12,
+            images: {
+              id: 12,
+              is_paid: false,
+              filters: '{}',
+              image_url:
+                'https://dpgpxxmt6druy.cloudfront.net/photos/abf981cb08374ea0b244f1f852f9fda3/stories/25ac8f08.png',
+            },
+          },
+        ],
+      },
+      {
+        profile: {
+          id: 3,
+          user_id: 'dd8c251d26474485afffbeb832260d0a',
+          username: '123',
+          nickname: '123',
+          profile_photo: null,
+        },
+        id: 3,
+        story_id: '18734c50f1d54814bbddc094a69fb00f',
+        story_images: [
+          {
+            story_id: 3,
+            image_id: 14,
+            images: {
+              id: 14,
+              is_paid: false,
+              filters: "{'ba;a;a': 1.002, 'shotatam': 0.11}",
+              image_url:
+                'https://dpgpxxmt6druy.cloudfront.net/photos/abf981cb08374ea0b244f1f852f9fda3/stories/21e22413.png',
+            },
+          },
+        ],
+      },
+    ],
+  };
+
   return (
-    <View className="flex-row w-full ">
-      <View className="pr-1 w-1/3">
+    <ScrollView
+      className="flex-row w-full"
+      horizontal
+      showsHorizontalScrollIndicator={false}>
+      <View className="pr-1 w-[134px]">
         <TouchableOpacity
           className="w-full h-[224px] border border-blue-9 border-dashed rounded-2xl relative pt-3 px-3 pb-6"
           onPress={handleNavigateToAddStory}>
@@ -51,18 +183,12 @@ function HomePageStories() {
           </View>
         </TouchableOpacity>
       </View>
-      {STORIES.map(story => (
-        <View className=" w-1/3 px-1">
-          <View key={story.id}>
-            <HomeStoryCard
-              count={story.count}
-              id={`${story.id}`}
-              source={story.source}
-            />
-          </View>
+      {stories.data.map(item => (
+        <View className=" w-[134px] px-1">
+          <HomeStoryCard item={item} key={item.id} />
         </View>
       ))}
-    </View>
+    </ScrollView>
   );
 }
 

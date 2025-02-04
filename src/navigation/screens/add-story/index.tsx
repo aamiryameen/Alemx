@@ -609,7 +609,6 @@ const AddStoryScreen = () => {
           createStory={createStory}
           user={user}
           music={music}
-          setMusic={setMusic}
         />
       )}
       {step === 3 && (

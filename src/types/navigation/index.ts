@@ -159,6 +159,7 @@ export type RootStackParamList = {
   ImageGallery: {
     images: string[];
   };
+  PreviewStory: undefined;
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =

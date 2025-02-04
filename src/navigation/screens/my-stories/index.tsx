@@ -42,6 +42,7 @@ function MyStoriesScreen() {
   const [selectedDeleteId, setSelectedDeleteId] = useState<string | null>(null);
   const user = useUser(state => state.user);
   const [music, setMusic] = useState<StoryMusic | null>(null);
+  const [stories, setStories] = useState<StoriesData[]>([]);
 
   const handleCloseSheet = useCallback(() => {
     sheetRef.current?.dismiss();
@@ -104,8 +105,6 @@ function MyStoriesScreen() {
       };
     });
   };
-
-  const [stories, setStories] = useState<StoriesData[]>([]);
 
   useEffect(() => {
     //@ts-ignore
@@ -289,7 +288,6 @@ function MyStoriesScreen() {
       release
       user={user}
       music={music}
-      setMusic={setMusic}
     />
   );
 }

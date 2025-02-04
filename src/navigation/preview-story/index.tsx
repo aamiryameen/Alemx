@@ -51,7 +51,6 @@ const PreviewStory = ({
   createStory,
   user,
   music,
-  setMusic,
 }: {
   stories: StoriesData;
   setStories: (value: StoriesData) => void;
@@ -61,7 +60,6 @@ const PreviewStory = ({
   createStory?: () => void;
   user: User | null;
   music: StoryMusic | null;
-  setMusic: (value: StoryMusic | null) => void;
 }) => {
   const MAX_PREVIEW_TIME = 10000;
   const [currentStoryIndex, setCurrentStoryIndex] = useState(0);
