@@ -57,7 +57,7 @@ function HomeWidgets() {
     const fetchData = async () => {
       try {
         const response = await fetch(
-          'https://api.coincap.io/v2/assets?ids=bitcoin,ethereum,tether,ripple,solana,cardano',
+          'https://api.coincap.io/v2/assets?ids=bitcoin,ethereum',
         );
         const data = await response.json();
 

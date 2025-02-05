@@ -12,6 +12,9 @@ type Comment = {
   created_at: string;
   likes_count: number;
   reply_count: number;
+  user_name: string;
+  nickname: string;
+  is_liked: boolean;
 };
 
 type PostCommentsResponse = {

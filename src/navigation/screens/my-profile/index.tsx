@@ -222,22 +222,19 @@ function MyProfileScreen({
     return num.toString();
   };
 
-  const handleScroll = () => {
-    if (targetRef.current) {
-      targetRef.current.measure((x, y, width, height, pageX, pageY) => {
-        const windowHeight = Dimensions.get('window').height;
-        if (pageY >= 0 && pageY < windowHeight) {
-          if (selectedTabId === PROFILE_TAB_BTNS[0]?.id) {
-            loadMoreUsers();
-          }
-          if (selectedTabId === PROFILE_TAB_BTNS[2]?.id) {
-            loadMorePhotos();
-          }
-          if (selectedTabId === PROFILE_TAB_BTNS[3]?.id) {
-            loadMoreVideos();
-          }
-        }
-      });
+  const handleScroll = (event: any) => {
+    const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
+
+    if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 20) {
+      if (selectedTabId === PROFILE_TAB_BTNS[0]?.id) {
+        loadMoreUsers();
+      }
+      if (selectedTabId === PROFILE_TAB_BTNS[2]?.id) {
+        loadMorePhotos();
+      }
+      if (selectedTabId === PROFILE_TAB_BTNS[3]?.id) {
+        loadMoreVideos();
+      }
     }
   };
 
@@ -246,8 +243,6 @@ function MyProfileScreen({
     refetchPhotosPosts();
     refetchVideosPosts();
   };
-
-  console.log('123: ' + JSON.stringify(posts, null, 2));
 
   return (
     <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
@@ -258,7 +253,7 @@ function MyProfileScreen({
         ref={scrollViewRef}
         contentContainerStyle={{ paddingBottom: 0, marginBottom: 0 }}
         onScroll={handleScroll}
-        scrollEventThrottle={400}>
+        scrollEventThrottle={16}>
         <StyledFastImage
           className="w-full h-[198px] rounded-b-[32px]"
           source={
@@ -450,12 +445,7 @@ function MyProfileScreen({
               ))}
             </View>
           )}
-          <View
-            ref={targetRef}
-            style={{
-              height: 5,
-            }}
-          />
+          <View ref={targetRef} className="h-[5px]" />
           {(isLoadingUserPost ||
             isFetchingNextPage ||
             isFetchingNextPagePhotos ||

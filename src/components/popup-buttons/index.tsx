@@ -35,6 +35,7 @@ const PopupButtons = ({
         } ${st} `}>
         {data?.map((item, index) => (
           <TouchableOpacity
+            key={index}
             className="flex flex-row gap-2 items-center pt-0 pr-[23px] pb-1 max-h-8 bg-blue-3 rounded"
             onPress={
               item.handleEventClick ? item.handleEventClick : item.handleClick

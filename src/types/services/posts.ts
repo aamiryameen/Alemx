@@ -64,6 +64,13 @@ export interface SavedPostData {
   };
 }
 
+export interface FeedPostsData {
+  success: boolean;
+  posts: {
+    data: PostData[];
+  };
+}
+
 export interface OnePostData {
   success: boolean;
   data: {

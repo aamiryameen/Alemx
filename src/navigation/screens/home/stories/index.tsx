@@ -1,18 +1,35 @@
-import React from 'react';
-import { Image, Text, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+
+import useUser from 'store/user';
+import useFeedStories from 'services/stories/get-feed-stories';
+import { RootStackScreenProps } from 'types/navigation';
 
 import HomeStoryCard from './story';
-import { STORIES } from 'lib/constants/stories';
-import useUser from 'store/user';
 import UserAvatar from 'components/avatar/user';
+
 import PlusIcon from 'assets/svgs/plus.svg';
-import { RootStackScreenProps } from 'types/navigation';
-import { useNavigation } from '@react-navigation/native';
 
 function HomePageStories() {
   const user = useUser(state => state.user);
   const navigation =
     useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
+  const { data } = useFeedStories();
+  const [profileIds, setProfileIds] = useState<number[]>([]);
+  const [cachedData, setCachedData] = useState<any[]>([]);
+
+  useEffect(() => {
+    //@ts-ignore
+    if (data?.data && Array.isArray(data.data)) {
+      //@ts-ignore
+      const ids = data.data.map(item => item.profile.id);
+      setProfileIds(ids);
+
+      //@ts-ignore
+      setCachedData(data.data);
+    }
+  }, [data]);
 
   const handleNavigateToAddStory = () => {
     navigation.navigate('AddStory' as any, {
@@ -20,9 +37,15 @@ function HomePageStories() {
     });
   };
 
+  //@ts-ignore
+  const displayData = cachedData.length > 0 ? cachedData : data?.data;
+
   return (
-    <View className="flex-row w-full ">
-      <View className="pr-1 w-1/3">
+    <ScrollView
+      className="flex-row w-full"
+      horizontal
+      showsHorizontalScrollIndicator={false}>
+      <View className="pr-1 w-[134px]">
         <TouchableOpacity
           className="w-full h-[224px] border border-blue-9 border-dashed rounded-2xl relative pt-3 px-3 pb-6"
           onPress={handleNavigateToAddStory}>
@@ -51,18 +74,14 @@ function HomePageStories() {
           </View>
         </TouchableOpacity>
       </View>
-      {STORIES.map(story => (
-        <View className=" w-1/3 px-1">
-          <View key={story.id}>
-            <HomeStoryCard
-              count={story.count}
-              id={`${story.id}`}
-              source={story.source}
-            />
+      {Array.isArray(displayData) &&
+        displayData.length > 0 &&
+        displayData.map(item => (
+          <View className=" w-[134px] px-1" key={item.id}>
+            <HomeStoryCard item={item} profileIds={profileIds} />
           </View>
-        </View>
-      ))}
-    </View>
+        ))}
+    </ScrollView>
   );
 }
 

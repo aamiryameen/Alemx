@@ -1,7 +1,4 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import ActionSheet from 'components/bottom-sheets/action-sheet';
-import IconButton from 'components/icon-button';
-import { LegacyRef, useCallback, useEffect, useRef, useState } from 'react';
+import { createRef, LegacyRef, useCallback, useEffect, useState } from 'react';
 import {
   View,
   Dimensions,
@@ -9,14 +6,36 @@ import {
   TouchableOpacity,
   Text,
   FlatList,
-  Animated,
-  Easing,
+  Keyboard
 } from 'react-native';
+import { launchImageLibrary } from 'react-native-image-picker';
+
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+
+import ActionSheet from 'components/bottom-sheets/action-sheet';
+import IconButton from 'components/icon-button';
 import UserAvatar from 'components/avatar/user';
 import TextSecondary from 'components/typography/text-secondary';
 import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
 import NoticeModal from 'components/NoticeModal';
+import LoadingModal from 'components/modals/loading';
+import DropdownUsers from 'components/dropdown-users';
+import EmojiOverlay from 'components/chat/emoji-overlay';
+import AnimatedReplies from './replies-wrapper';
+
 import useRefetchPostComments from 'services/posts/get-comments';
+import { createPostComment } from 'services/posts/create-comment';
+import { createReplyPostComment } from 'services/posts/create-reply-comment';
+import { likePostComment } from 'services/posts/like-comment';
+import { unlikePostComment } from 'services/posts/unlike-comment';
+import { fetchReplyComments } from 'services/posts/get-reply-comments';
+import { UserConfig } from 'services/user/config';
+
+import { REPLY_COMMENTS_LIMIT } from 'lib/constants/pagination';
+import client from 'lib/utils/client';
+import { timeAgo } from 'lib/utils/date';
+import { generateUniqueId } from 'lib/utils/generateUniqueId';
+import { COLORS } from 'lib/colors';
 
 import TelegramIcon from 'assets/svgs/telegram.svg';
 import MicrophoneIcon from 'assets/svgs/microphone.svg';
@@ -35,18 +54,6 @@ import ArrowLineIcon from 'assets/svgs/arrow-line.svg';
 import StarIcon from 'assets/svgs/star.svg';
 import ShuffleIcon from 'assets/svgs/shuffle.svg';
 import FilterIcon from 'assets/svgs/filter-type-2.svg';
-import LoadingModal from 'components/modals/loading';
-import { createPostComment } from 'services/posts/create-comment';
-import { createReplyPostComment } from 'services/posts/create-reply-comment';
-import { likePostComment } from 'services/posts/like-comment';
-import {
-  fetchReplyComments,
-  refetchComments,
-} from 'services/posts/get-reply-comments';
-import { REPLY_COMMENTS_LIMIT } from 'lib/constants/pagination';
-import client from 'lib/utils/client';
-import { UserConfig } from 'services/user/config';
-import { timeAgo } from 'lib/utils/date';
 
 interface CommentsData {
   sheetRef: LegacyRef<BottomSheetModal>;
@@ -64,21 +71,38 @@ interface CommentsItemData {
     user_id: string;
     likes_count: number;
     user_photo: null | string;
+    user_name: string;
+    nickname: string;
+    is_liked: boolean;
   }[];
 }
 
-interface ReplyCommentItemData {
+export interface ReplyCommentItemData {
+  id: number;
   user_id: string;
   user_photo: string;
   reply_text: string;
   created_at: string;
   likes_count: number;
+  user_name: string;
+  nickname: string;
+  is_liked: boolean;
 }
 
-interface ReplyCommentsData {
+export interface ReplyCommentsData {
   comment_id: number;
   currentPage: number;
   replies: ReplyCommentItemData[];
+}
+
+export interface CommentMediaSendData {
+  id: string;
+  uri: string;
+  fileName: string;
+  fileSize: number;
+  type: string;
+  width: number;
+  height: number;
 }
 
 function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
@@ -90,10 +114,10 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
   } | null>(null);
   const [valueComment, setValueComment] = useState<string>('');
   const [activeCommentMenu, setActiveCommentMenu] = useState<number | null>(
-    null,
+    null
   );
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
-  const isYou = false;
+  const isYou = true;
   const [expandedComments, setExpandedComments] = useState<number[]>([]);
   const [visibleRepliesCount, setVisibleRepliesCount] = useState<{
     [key: number]: number;
@@ -108,10 +132,14 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
     hasNextPage,
     refetchPostComments,
     isLoading,
-    isFetchingNextPage,
+    isFetchingNextPage
   } = useRefetchPostComments(postId, sort, isSheetOpen);
   const [comments, setComments] = useState<CommentsItemData | null>(null);
   const [replyComments, setReplyComments] = useState<ReplyCommentsData[]>([]);
+  const [selectedUser, setSelectedUser] = useState<string | null>(null);
+  const chatInputRef = createRef<TextInput>();
+  const [mediaFileSend, setMediaFileSend] =
+    useState<CommentMediaSendData | null>(null);
 
   const loadMoreComments = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -122,34 +150,34 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
   const handleReply = (id: number, name: string) => {
     setActiveReplyUser({
       id,
-      name,
+      name
     });
   };
 
   const commentsBtns: PopupButtonsData[] = isYou
     ? [
         {
-          icon: <EditIcon color="#717171" />,
+          icon: <EditIcon color='#717171' />,
           text: 'Edit',
-          handleClick: () => {},
+          handleClick: () => {}
         },
         {
-          icon: <TrashIcon color="#717171" />,
+          icon: <TrashIcon color='#717171' />,
           text: 'Delete',
-          handleClick: () => setIsVisibleNotice(true),
-        },
+          handleClick: () => setIsVisibleNotice(true)
+        }
       ]
     : [
         {
-          icon: <FlagIcon color="#717171" />,
+          icon: <FlagIcon color='#717171' />,
           text: 'Report',
-          handleClick: () => {},
+          handleClick: () => {}
         },
         {
-          icon: <BlockIcon color="#717171" />,
+          icon: <BlockIcon color='#717171' />,
           text: 'Block',
-          handleClick: () => setIsVisibleNotice(true),
-        },
+          handleClick: () => setIsVisibleNotice(true)
+        }
       ];
 
   const filtersBtns: PopupButtonsData[] = [
@@ -165,7 +193,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
       handleClick: () => {
         setSort('hybrid');
         setIsOpenFilterMenu(false);
-      },
+      }
     },
     {
       icon: (
@@ -179,11 +207,11 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
       handleClick: () => {
         setSort('newest');
         setIsOpenFilterMenu(false);
-      },
+      }
     },
     {
       icon: (
-        <View className="rotate-180">
+        <View className='rotate-180'>
           <ArrowLineIcon
             color={sort === 'oldest' ? '#9A2337' : '#717171'}
             width={16}
@@ -195,11 +223,11 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
       handleClick: () => {
         setSort('oldest');
         setIsOpenFilterMenu(false);
-      },
+      }
     },
     {
       icon: (
-        <View className="pb-[2px]">
+        <View className='pb-[2px]'>
           <StarIcon
             color={sort === 'popularity' ? '#9A2337' : '#717171'}
             width={16}
@@ -211,15 +239,15 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
       handleClick: () => {
         setSort('popularity');
         setIsOpenFilterMenu(false);
-      },
-    },
+      }
+    }
   ];
 
   const toggleExpandComment = (commentId: number) => {
     setExpandedComments(prev =>
       prev.includes(commentId)
         ? prev.filter(id => id !== commentId)
-        : [...prev, commentId],
+        : [...prev, commentId]
     );
   };
 
@@ -240,17 +268,20 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
           user_id: comment.user_id,
           likes_count: comment.likes_count,
           user_photo: comment.user_photo || null,
-        })),
+          user_name: comment.user_name,
+          nickname: comment.nickname,
+          is_liked: comment.is_liked
+        }))
       );
 
       const totalComments = data.pages.reduce(
         (total, page) => total + page.total_comments,
-        0,
+        0
       );
 
       setComments({
         total_comments: totalComments,
-        comments: commentsData,
+        comments: commentsData
       });
     }
   }, [data]);
@@ -260,7 +291,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
       if (valueComment) {
         const data = {
           post_id: postId,
-          content: valueComment,
+          content: valueComment
         };
 
         await createPostComment(data);
@@ -278,7 +309,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
         const data = {
           post_id: postId,
           content: valueComment,
-          comment_id: activeReplyUser?.id,
+          comment_id: activeReplyUser?.id
         };
 
         await createReplyPostComment(data);
@@ -291,14 +322,125 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
     }
   };
 
-  const handleLikeComment = async (id: number) => {
+  const handleLikeReplyCommentsToggle = async (id: number) => {
     try {
-      if (id) {
-        await likePostComment(id);
+      setReplyComments(prevComments => {
+        return prevComments.map(comment => ({
+          ...comment,
+          replies: comment.replies.map(reply => {
+            if (reply.id === id) {
+              return {
+                ...reply,
+                is_liked: !reply.is_liked,
+                likes_count: reply.is_liked
+                  ? reply.likes_count - 1
+                  : reply.likes_count + 1
+              };
+            }
+            return reply;
+          })
+        }));
+      });
+
+      const reply = replyComments
+        .flatMap(comment => comment.replies)
+        .find(reply => reply.id === id);
+
+      if (reply) {
+        if (reply.is_liked) {
+          await unlikePostComment(id);
+        } else {
+          await likePostComment(id);
+        }
         refetchPostComments();
       }
     } catch (e) {
-      console.error('Error like comment: ' + e);
+      console.error('Error toggling like: ' + e);
+    }
+  };
+
+  const handlePickImages = () => {
+    launchImageLibrary(
+      {
+        mediaType: 'mixed', // Разрешаем и фото, и видео
+        selectionLimit: 1
+      },
+      response => {
+        if (response.didCancel) {
+          console.log('User cancelled image picker');
+          return;
+        }
+        if (response.errorCode) {
+          console.error('Image picker error: ', response.errorMessage);
+          return;
+        }
+
+        const asset = response.assets?.[0];
+        if (!asset) return;
+
+        // Разрешенные форматы
+        const allowedTypes = [
+          'image/jpeg',
+          'image/png',
+          'image/gif',
+          'video/mp4',
+          'video/quicktime'
+        ];
+
+        if (!allowedTypes.includes(asset.type || '')) {
+          console.warn('Unsupported file type:', asset.type);
+          return;
+        }
+
+        const selectedFile = {
+          id: generateUniqueId(),
+          uri: asset.uri || '',
+          fileName: asset.fileName || '',
+          fileSize: asset.fileSize || 0,
+          type: asset.type || '',
+          width: asset.width || 0,
+          height: asset.height || 0
+        };
+
+        setMediaFileSend(selectedFile);
+      }
+    );
+  };
+
+  const handleLikeCommentsToggle = async (id: number) => {
+    try {
+      setComments(prevComments => {
+        if (!prevComments) return null;
+
+        return {
+          ...prevComments,
+          comments: prevComments.comments.map(comment => {
+            if (comment.id === id) {
+              return {
+                ...comment,
+                is_liked: !comment.is_liked,
+                likes_count: comment.is_liked
+                  ? comment.likes_count - 1
+                  : comment.likes_count + 1
+              };
+            }
+            return comment;
+          })
+        };
+      });
+
+      const comment = comments?.comments.find(comment => comment.id === id);
+
+      if (comment) {
+        if (comment.is_liked) {
+          await unlikePostComment(id);
+        } else {
+          await likePostComment(id);
+        }
+        // refetchPostComments();
+      }
+    } catch (e) {
+      console.error('Error toggling like: ' + e);
     }
   };
 
@@ -312,7 +454,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
       if (newReplies.length > 0) {
         setReplyComments(prevComments => {
           const commentIndex = prevComments.findIndex(
-            c => c.comment_id === comment_id,
+            c => c.comment_id === comment_id
           );
 
           if (commentIndex !== -1) {
@@ -323,15 +465,15 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
               replies: [
                 //@ts-ignore
                 ...updatedComments[commentIndex].replies,
-                ...newReplies,
+                ...newReplies
               ],
-              currentPage: page + 1,
+              currentPage: page + 1
             };
             return updatedComments;
           } else {
             return [
               ...prevComments,
-              { comment_id, replies: newReplies, currentPage: 1 },
+              { comment_id, replies: newReplies, currentPage: 1 }
             ];
           }
         });
@@ -345,7 +487,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
     setVisibleRepliesCount(prev => ({
       ...prev,
       [comment_id]:
-        (prev[comment_id] || REPLY_COMMENTS_LIMIT) + REPLY_COMMENTS_LIMIT,
+        (prev[comment_id] || REPLY_COMMENTS_LIMIT) + REPLY_COMMENTS_LIMIT
     }));
 
     try {
@@ -364,22 +506,22 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
         {
           params: {
             page: page,
-            limit: REPLY_COMMENTS_LIMIT,
-          },
-        },
+            limit: REPLY_COMMENTS_LIMIT
+          }
+        }
       );
 
       const newReplies = res.data;
 
       if (Array.isArray(newReplies)) {
         console.log(
-          `Loaded ${newReplies.length} replies for comment ${comment_id}`,
+          `Loaded ${newReplies.length} replies for comment ${comment_id}`
         );
 
         if (newReplies.length > 0) {
           setReplyComments(prevComments => {
             const commentIndex = prevComments.findIndex(
-              c => c.comment_id === comment_id,
+              c => c.comment_id === comment_id
             );
 
             if (commentIndex !== -1) {
@@ -390,15 +532,15 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
                 replies: [
                   //@ts-ignore
                   ...updatedComments[commentIndex].replies,
-                  ...newReplies,
+                  ...newReplies
                 ],
-                currentPage: page + 1,
+                currentPage: page + 1
               };
               return updatedComments;
             } else {
               return [
                 ...prevComments,
-                { comment_id, replies: newReplies, currentPage: 2 },
+                { comment_id, replies: newReplies, currentPage: 2 }
               ];
             }
           });
@@ -417,26 +559,58 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
     toggleExpandComment(comment_id);
 
     setReplyComments(prevComments =>
-      prevComments.filter(comment => comment.comment_id !== comment_id),
+      prevComments.filter(comment => comment.comment_id !== comment_id)
     );
   };
+
+  const handleTextChange = (text: string) => {
+    if (selectedUser && !text.includes(`@${selectedUser}`)) {
+      setSelectedUser(null);
+    }
+    setValueComment(text);
+  };
+
+  const handleUserSelect = (user: string) => {
+    setSelectedUser(user);
+    setValueComment(prev => prev.replace(/@\w*$/, `@${user} `));
+  };
+
+  const [isEmojiPickerShowing, setIsEmojiPickerShowing] = useState(false);
+
+  function handleEmojiPicker() {
+    setIsEmojiPickerShowing(!isEmojiPickerShowing);
+
+    if (isEmojiPickerShowing) {
+      chatInputRef?.current?.focus();
+    } else {
+      Keyboard.dismiss();
+    }
+  }
+
+  function handleCloseEmojiWindow() {
+    setIsEmojiPickerShowing(false);
+  }
+
+  function handleEmojiSelect(...emojis: [string]) {
+    setValueComment(valueComment + emojis);
+  }
 
   return (
     <ActionSheet
       ref={sheetRef}
       height={sheetHeight}
       isLine
-      bg="rgba(36, 36, 57, 1)">
+      bg='rgba(36, 36, 57, 1)'>
       {isLoading && <LoadingModal />}
       <TouchableOpacity
-        className="flex-1"
+        className={`flex-1 ${isEmojiPickerShowing && 'mb-[30px]'}`}
         onPress={() => {
           setIsOpenFilterMenu(false);
           setActiveCommentMenu(null);
         }}
         activeOpacity={1}>
-        <View className="flex-row items-center justify-between relative">
-          <Text className="font-sans text-lg font-normal text-lm-primary mt-1">
+        <View className='flex-row items-center justify-between relative'>
+          <Text className='font-sans text-lg font-normal text-lm-primary mt-1'>
             {comments?.total_comments} Comments
           </Text>
           <IconButton
@@ -454,12 +628,12 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
           />
         </View>
         <FlatList
-          className="mt-8 mx-[-8px] -z-10"
+          className='mt-8 mx-[-8px] -z-10'
           data={comments?.comments}
           showsVerticalScrollIndicator={false}
           keyExtractor={(item, index) => index.toString()}
           ListEmptyComponent={
-            <TextSecondary className="text-center">
+            <TextSecondary className='text-center'>
               No results found
             </TextSecondary>
           }
@@ -467,7 +641,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
           renderItem={({ item }) => {
             const visibleCount = visibleRepliesCount[item.id] || 5;
             const foundReply = replyComments.find(
-              reply => reply.comment_id === item.id,
+              reply => reply.comment_id === item.id
             );
             const repliesLength = foundReply ? foundReply.replies.length : 0;
 
@@ -477,7 +651,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
                   activeCommentMenu === item.id && 'bg-gray-2'
                 }`}>
                 <TouchableOpacity
-                  className="flex-row justify-between items-start relative"
+                  className='flex-row justify-between items-start relative'
                   activeOpacity={1}
                   onLongPress={() => {
                     setActiveCommentMenu(item?.id);
@@ -489,17 +663,17 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
                   }}>
                   <View className={`py-4`}>
                     <View>
-                      <View className="flex-row items-center">
+                      <View className='flex-row items-center'>
                         <UserAvatar
                           category={'GRAY'}
-                          className="w-11 h-11"
+                          className='w-11 h-11'
                           source={{ uri: item?.user_photo as string }}
                         />
-                        <View className="ml-3">
-                          <Text className="font-sans text-[12px] font-semibold text-lm-primary">
-                            Mock Data
+                        <View className='ml-3'>
+                          <Text className='font-sans text-[12px] font-semibold text-lm-primary'>
+                            {item.nickname}
                           </Text>
-                          <Text className="font-sans text-[11px] font-normal text-gray-5 mt-[2px]">
+                          <Text className='font-sans text-[11px] font-normal text-gray-5 mt-[2px]'>
                             {timeAgo(item.created_at)}
                           </Text>
                         </View>
@@ -514,38 +688,40 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
                       expandedComments={expandedComments}
                       visibleRepliesCount={visibleRepliesCount}
                       replyComments={replyComments}
-                      handleLikeComment={handleLikeComment}
+                      handleLikeReplyCommentsToggle={
+                        handleLikeReplyCommentsToggle
+                      }
                     />
-                    <View className="mt-3 flex-row items-center">
+                    <View className='mt-3 flex-row items-center'>
                       {expandedComments.includes(item.id) ? (
-                        <View className="flex-row items-center">
+                        <View className='flex-row items-center'>
                           {foundReply && item.reply_count > repliesLength && (
                             <TouchableOpacity
-                              className="flex-row items-center mr-4"
+                              className='flex-row items-center mr-4'
                               onPress={() => handleLoadMoreReplies(item.id)}>
-                              <Text className="text-gray-16 font-sans text-[11px] font-normal mr-1">
+                              <Text className='text-gray-16 font-sans text-[11px] font-normal mr-1'>
                                 View other {item.reply_count - repliesLength}{' '}
                                 replies
                               </Text>
                               <ArrowDownIcon
                                 width={14}
                                 height={14}
-                                color="#717171"
+                                color='#717171'
                               />
                             </TouchableOpacity>
                           )}
                           <TouchableOpacity
-                            className="flex-row items-center mr-4"
+                            className='flex-row items-center mr-4'
                             onPress={() => {
                               handleCloseReplyComments(item.id);
                             }}>
-                            <Text className="text-gray-16 font-sans text-[11px] font-normal mr-1">
+                            <Text className='text-gray-16 font-sans text-[11px] font-normal mr-1'>
                               Hide replies
                             </Text>
                             <ArrowDownIcon
                               width={14}
                               height={14}
-                              color="#717171"
+                              color='#717171'
                             />
                           </TouchableOpacity>
                         </View>
@@ -553,42 +729,50 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
                         <View>
                           {item.reply_count !== 0 && (
                             <TouchableOpacity
-                              className="flex-row items-center mr-4"
+                              className='flex-row items-center mr-4'
                               onPress={() => {
                                 toggleExpandComment(item.id);
                                 setVisibleRepliesCount(prev => ({
                                   ...prev,
-                                  [item.id]: REPLY_COMMENTS_LIMIT,
+                                  [item.id]: REPLY_COMMENTS_LIMIT
                                 }));
                                 handleFetchReplyComments(item?.id);
                               }}>
-                              <Text className="text-gray-16 font-sans text-[11px] font-normal mr-1">
+                              <Text className='text-gray-16 font-sans text-[11px] font-normal mr-1'>
                                 See replies ({item.reply_count})
                               </Text>
                               <ArrowDownIcon
                                 width={14}
                                 height={14}
-                                color="#717171"
+                                color='#717171'
                               />
                             </TouchableOpacity>
                           )}
                         </View>
                       )}
                       <TouchableOpacity
-                        className="flex-row items-center"
+                        className='flex-row items-center'
                         onPress={() => handleReply(item.id, 'Mock Data')}>
                         <ReplyIcon />
-                        <Text className="text-gray-16 font-sans text-[11px] font-normal ml-1">
+                        <Text className='text-gray-16 font-sans text-[11px] font-normal ml-1'>
                           Reply
                         </Text>
                       </TouchableOpacity>
                     </View>
                   </View>
-                  <View className="flex-col mt-6 absolute top-0 right-1">
-                    <IconButton onPress={() => handleLikeComment(item?.id)}>
-                      <HeartIcon />
-                    </IconButton>
-                    <Text className="font-sans text-[14px] font-medium text-lm-primary mt-1 text-center">
+                  <View className='flex-col mt-6 absolute top-0 right-1'>
+                    {item?.is_liked ? (
+                      <IconButton
+                        onPress={() => handleLikeCommentsToggle(item?.id)}>
+                        <HeartFullIcon />
+                      </IconButton>
+                    ) : (
+                      <IconButton
+                        onPress={() => handleLikeCommentsToggle(item?.id)}>
+                        <HeartIcon />
+                      </IconButton>
+                    )}
+                    <Text className='font-sans text-[14px] font-medium text-lm-primary mt-1 text-center'>
                       {item?.likes_count}
                     </Text>
                   </View>
@@ -604,8 +788,8 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
           }}
         />
         {activeReplyUser && (
-          <View className="h-[34px] bg-blue-8 w-full rounded-lg flex-row items-center justify-between px-3 mb-1">
-            <Text className="font-inter text-[14px] font-normal text-gray-5">
+          <View className='h-[34px] bg-blue-8 w-full rounded-lg flex-row items-center justify-between px-3 mb-1'>
+            <Text className='font-inter text-[14px] font-normal text-gray-5'>
               Reply to {activeReplyUser?.name}
             </Text>
             <IconButton onPress={() => setActiveReplyUser(null)}>
@@ -613,18 +797,30 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
             </IconButton>
           </View>
         )}
+        <View className='relative w-full'>
+          <DropdownUsers
+            st='bottom-1 left-0'
+            valueSearch={valueComment}
+            onSelectUser={handleUserSelect}
+          />
+        </View>
         <View
-          className={`flex-row items-center justify-between bg-primary-bg h-[48px] border border-gray-2 px-5 mb-[35px] rounded-lg`}>
-          <View className="flex-row items-center">
-            <IconButton>
-              <SmileIcon color="#717171" />
+          className={`flex-row items-center justify-between bg-primary-bg h-[48px] border border-gray-2 px-5 rounded-lg ${
+            !isEmojiPickerShowing ? 'mb-[35px]' : 'mb-[15px]'
+          }`}>
+          <View className='flex-row items-center'>
+            <IconButton onPress={handleEmojiPicker}>
+              <SmileIcon
+                color={isEmojiPickerShowing ? COLORS.lightBlue : '#717171'}
+              />
             </IconButton>
             <TextInput
               value={valueComment}
-              onChangeText={value => setValueComment(value)}
-              placeholder="Type comment ..."
-              className="font-inter text-sm font-normal w-[200px] text-lm-primary ml-4 mb-1"
-              placeholderTextColor="background: rgba(255, 255, 255, 0.3)"
+              onChangeText={handleTextChange}
+              placeholder='Type comment ...'
+              className='font-inter text-sm font-normal w-[200px] text-lm-primary ml-4 mb-1'
+              placeholderTextColor='rgba(255, 255, 255, 0.3)'
+              onFocus={handleCloseEmojiWindow}
             />
           </View>
           {valueComment ? (
@@ -635,11 +831,11 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
               <TelegramIcon />
             </IconButton>
           ) : (
-            <View className="flex-row items-center">
-              <IconButton>
+            <View className='flex-row items-center'>
+              <IconButton onPress={handlePickImages}>
                 <ClipIcon />
               </IconButton>
-              <IconButton className="ml-4">
+              <IconButton className='ml-4'>
                 <MicrophoneIcon />
               </IconButton>
             </View>
@@ -648,122 +844,24 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
         <NoticeModal
           isOpen={isVisibleNotice}
           setIsOpen={setIsVisibleNotice}
-          title="Are you sure you want to delete your comment?"
-          btnText="Delete comment"
+          title='Are you sure you want to delete your comment?'
+          btnText='Delete comment'
           handleBtnClick={() => {}}
-          type="bad"
+          type='bad'
+        />
+        <EmojiOverlay
+          state={valueComment}
+          setState={setValueComment}
+          visible={isEmojiPickerShowing}
+          onClose={handleCloseEmojiWindow}
+          onSelect={handleEmojiSelect}
+          image={''}
+          nickName={''}
+          userId={''}
         />
       </TouchableOpacity>
     </ActionSheet>
   );
 }
-
-const AnimatedReplies = ({
-  item,
-  expandedComments,
-  visibleRepliesCount,
-  replyComments,
-  handleLikeComment,
-}: {
-  item: any;
-  visibleRepliesCount: any;
-  expandedComments: any;
-  replyComments: ReplyCommentsData[];
-  handleLikeComment: (value: number) => void;
-}) => {
-  const heightAnim = useRef(new Animated.Value(0)).current;
-  const [contentHeight, setContentHeight] = useState(0);
-
-  const isVisible = expandedComments.includes(item.id);
-  const visibleCount = visibleRepliesCount[item.id] || 5;
-
-  const replies =
-    item?.reply_count > 0
-      ? replyComments.find(rc => rc.comment_id === item.id)?.replies || []
-      : [];
-
-  useEffect(() => {
-    Animated.timing(heightAnim, {
-      toValue: isVisible ? contentHeight : 0,
-      duration: 200,
-      easing: Easing.ease,
-      useNativeDriver: false,
-    }).start();
-  }, [isVisible, contentHeight]);
-
-  return (
-    <Animated.View
-      style={{
-        opacity: heightAnim.interpolate({
-          inputRange: [0, contentHeight],
-          outputRange: [0, 1],
-        }),
-        height: heightAnim,
-        overflow: 'hidden',
-      }}
-      className={`${isVisible && 'mt-3'}`}>
-      <View
-        className="absolute opacity-0 top-"
-        style={{ rowGap: 15 }}
-        onLayout={event => setContentHeight(event.nativeEvent.layout.height)}>
-        {replies.slice(0, visibleCount).map((reply, index) => (
-          <ReplyItem
-            key={index}
-            reply={reply}
-            handleLikeComment={handleLikeComment}
-          />
-        ))}
-      </View>
-      <View style={{ rowGap: 15 }}>
-        {replies.slice(0, visibleCount).map((reply, index) => (
-          <ReplyItem
-            key={index}
-            reply={reply}
-            handleLikeComment={handleLikeComment}
-          />
-        ))}
-      </View>
-    </Animated.View>
-  );
-};
-
-const ReplyItem = ({
-  reply,
-  handleLikeComment,
-}: {
-  reply: ReplyCommentItemData;
-  handleLikeComment: (value: number) => void;
-}) => (
-  <View className="ml-5 flex-row items-start justify-between w-full pr-[43px]">
-    <View>
-      <View className="flex-row items-center">
-        <UserAvatar
-          category={'GRAY'}
-          className="w-8 h-8"
-          source={{ uri: reply?.user_photo }}
-        />
-        <View className="ml-5">
-          <Text className="font-sans text-[12px] font-semibold text-lm-primary">
-            {reply.user_id}
-          </Text>
-          <Text className="font-sans text-[11px] font-normal text-gray-5 mt-[2px]">
-            {timeAgo(reply.created_at)}
-          </Text>
-        </View>
-      </View>
-      <Text className="font-sans text-[14px] font-normal text-gray-5 whitespace-normal mt-3">
-        {reply.reply_text}
-      </Text>
-    </View>
-    <View className="flex-col">
-      <IconButton onPress={() => {}}>
-        <HeartIcon />
-      </IconButton>
-      <Text className="font-sans text-[14px] font-medium text-lm-primary mt-1 text-center">
-        {reply.likes_count}
-      </Text>
-    </View>
-  </View>
-);
 
 export default Comments;

@@ -17,9 +17,9 @@ export const STORIES: Story[] = [
     count: 1,
     source: require('assets/images/story-8.png'),
   },
-  // {
-  //   id: 2,
-  //   count: 1,
-  //   source: require('assets/images/story-8.png'),
-  // },
+  {
+    id: 2,
+    count: 1,
+    source: require('assets/images/story-8.png'),
+  },
 ];
