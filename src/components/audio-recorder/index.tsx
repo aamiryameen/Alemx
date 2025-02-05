@@ -1,10 +1,4 @@
-import React, {
-  useRef,
-  useState,
-  useEffect,
-  createRef,
-  useCallback,
-} from 'react';
+import React from 'react';
 import {
   View,
   Platform,
@@ -25,7 +19,6 @@ import AudioRecorderPlayer, {
 } from 'react-native-audio-recorder-player';
 import {
   Waveform,
-  RecorderState,
   UpdateFrequency,
   type IWaveformRef,
 } from '@simform_solutions/react-native-audio-waveform';
@@ -43,26 +36,23 @@ import {
 } from 'store/redux/reduxHook';
 import {
   mediaObjContructor,
-  handleSendMediaMessage,
   updateTypingGoneStatus,
 } from 'lib/mirrorfly-utils';
 import useUser from 'store/user';
 import { COLORS } from 'lib/colors';
 import IconButton from 'components/icon-button';
 import { useAppState } from 'hooks/useAppState';
+import { sendAudioMessage } from './send-message';
 import Caption from 'components/typography/caption';
-import RippleAnimation from 'components/ripple-animation';
 import { formatMillisecondsToTime } from 'lib/utils/chat';
 import { audioRecord, uriPattern } from 'lib/constants/chat';
 import { audioRecordPermission } from 'lib/utils/permissions';
-import MicIcon from 'assets/svgs/mic.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
 import RecordIcon from 'assets/svgs/record-a.svg';
-import UnlockIcon from 'assets/svgs/unlock.svg';
 import SendIcon from 'assets/svgs/send-btn.svg';
 import PlayIcon from 'assets/svgs/voice-play.svg';
 import AudioStop from 'assets/svgs/audio-stop.svg';
-import DoubleRightIcon from 'assets/svgs/double-right.svg';
+import AnimatedRecord from './animated-record';
 
 
 interface Props {
@@ -72,46 +62,82 @@ interface Props {
   chatUser: string;
 }
 
-let audioRecordClick = 0;
-let fileName = {};
-let fileInfo = {} as unknown as any;
+let currentUserId = '',
+audioRecordClick = 0,
+fileName = {},
+fileInfo = {} as unknown as any;
 
 const screenWidth = Dimensions.get('window').width;
-const cancelXThreshold = screenWidth / 3;
+const cancelXThreshold = screenWidth / 4;
 const cancelYThreshold = -50;
 
 const audioRecorderPlayer = new AudioRecorderPlayer();
-const audioRecordRef = createRef();
+const audioRecordRef = React.createRef();
+const liveWaveRef = React.createRef<IWaveformRef>();
 // @ts-ignore
 audioRecordRef.current = {};
 
+
+const stopAudioRecord = () => {
+  if (getAudioRecording(currentUserId)) {
+    // @ts-ignore
+    audioRecordRef.current.onStopRecord?.();
+    liveWaveRef?.current?.stopRecord();
+    // liveWaveRef?.current?.stopRecord().then((res) => console.log('live stop')).catch((err) => 'live err');
+  }
+};
+
 function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
+  currentUserId = userId;
+
   const dispatch = useDispatch();
+  const touchStartTime = React.useRef(0);
   const appState = useAppState();
   const user = useUser(state => state.user);
-  const liveWaveRef = useRef<IWaveformRef>(null);
-  const [liveRecorderState, setLiveRecorderState] = useState<RecorderState | ''>();
+  const liveWaveRef = React.useRef<IWaveformRef>(null);
   const isAudioRecording = useAudioRecording(userId);
   const recordSecs = useAudioRecordTime(userId) || 0;
-  const [recordTime, setRecordTime] = useState(formatMillisecondsToTime(recordSecs) || '00:00');
+  const recordingTimeout = React.useRef<NodeJS.Timeout | null>(null);
 
-  const [slidedUp, setSlidedUp] = useState(false);
+  const [recordTime, setRecordTime] = React.useState(formatMillisecondsToTime(recordSecs) || '00:00');
 
-  const jumpAnim = useRef(new Animated.Value(0)).current;
-  const growAnim = useRef(new Animated.Value(1)).current; 
-  const panRef = useRef(new Animated.ValueXY({ x: 0.1, y: 0 })).current;
+  const [slidedUp, setSlidedUp] = React.useState(false);
+  const panRef = React.useRef(new Animated.ValueXY({ x: 0.1, y: 0 })).current;
 
-  const panResponder = useRef(
+  const panResponder = React.useRef(
     PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
+      onStartShouldSetPanResponder: () => {
+        touchStartTime.current = Date.now();
+
+        return true;
+      },
       onMoveShouldSetPanResponder: () => true,
       onPanResponderGrant: () => {
-        onStartRecord();
+        recordingTimeout.current = setTimeout(() => {
+          if (Date.now() - (touchStartTime.current || 0) >= 300) {
+            onStartRecord();
+          }
+        }, 300);
       },
       onPanResponderMove: (_, gesture) => {
-        panRef.x.setValue(gesture.dx);
-        panRef.y.setValue(gesture.dy);
-  
+        const { dx, dy } = gesture;
+
+        let newX = 0;
+        let newY = 0;
+
+        if (Math.abs(dx) > Math.abs(dy)) {
+          newX = dx < 0 ? dx : 0;
+        } else {
+          newY = dy < 0 ? dy : 0;
+        }
+      
+        panRef.x.setValue(newX);
+        panRef.y.setValue(newY);
+
+        if (recordingTimeout.current) {
+          clearTimeout(recordingTimeout.current);
+        }
+
         if (gesture.dx < -cancelXThreshold) {
           onCancelRecord();
         }
@@ -121,8 +147,12 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
         }
       },
       onPanResponderRelease: (_, gesture) => {
+        if (recordingTimeout.current) {
+          clearTimeout(recordingTimeout.current);
+        }
+
         if (gesture.dx > -50 && gesture.dy > -50) {
-          onStopRecord();
+          onStopRecord(true);
         }
 
         Animated.spring(panRef, { toValue: { x: 0, y: 0 }, useNativeDriver: false }).start();
@@ -142,8 +172,8 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
       .catch();
   };
 
-  const onStartRecord = useCallback(async () => {
-    Vibration.vibrate(100);
+  const onStartRecord = React.useCallback(async () => {
+    Vibration.vibrate();
 
     try {
       audioRecordClick += 1;
@@ -151,7 +181,7 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
 
       if (res === 'granted') {
         // @ts-ignore
-        fileName[userId] = `MFRN_${Date.now() + audioRecordClick}`;
+        fileName[userId] = `ALEMX_${Date.now() + audioRecordClick}`;
 
         const path = Platform.select({
           // @ts-ignore
@@ -180,8 +210,10 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
     }
   }, []);
 
-  const onStopRecord = useCallback(async () => {
-    Vibration.vibrate(50);
+  const onStopRecord = async (hasSend: boolean) => {
+    if (hasSend) {
+      Vibration.vibrate(50);
+    }
 
     try {
       if (!getAudioRecording(userId)) {
@@ -205,34 +237,41 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
         fileInfo[userId] = mediaObjContructor('AUDIO_RECORD', fileInfo[userId]);
         fileInfo[userId].audioType = 'recording';
         fileInfo[userId].type = 'audio/mp3';
-        
-        sendAudioMessage()
+
+        if (hasSend) {
+          await sendAudioMessage({
+            chatUser,
+            metadata: {
+              images: `${user?.profile_photo}-p-${image}`,
+              nickNames: `${user?.nickname}-n-${nickName}`,
+              userIds: `${user?.user_id}-u-${userId}`,
+            },
+            fileDetails: fileInfo[userId],
+          });
+        }
       }
     } catch (error) {
       console.log('Failed to stop audio recording:', error);
     }
-  }, []);
+  };
 
-  const onPauseResumePress = () => {
+  const onPauseResumePress = async () => {
     if (isAudioRecording === audioRecord.PAUSED) {
-      onResumeRecord()
+      await onResumeRecord()
     } else {
-      onPauseRecord();
+      await onPauseRecord();
     }
-  }
+  };
 
-  const onPauseRecord = useCallback(async () => {
-    try {
-      audioRecorderPlayer.pauseRecorder();
-      liveWaveRef?.current?.pauseRecord();
+  const onPauseRecord = () => {
+    audioRecorderPlayer.pauseRecorder();
 
-      dispatch(setAudioRecording({ userId, message: audioRecord.PAUSED }));
-    } catch (error) {
-      console.log(error);
-    }
-  }, []);
+    liveWaveRef?.current?.pauseRecord();
 
-  const onResumeRecord = useCallback(async () => {
+    dispatch(setAudioRecording({ userId, message: audioRecord.PAUSED }));
+  };
+
+  const onResumeRecord = React.useCallback(async () => {
     try {
       await audioRecorderPlayer.resumeRecorder();
       await liveWaveRef?.current?.resumeRecord();
@@ -241,13 +280,14 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
     } catch (error) {
       console.log(error);
     }
-  }, []);
+  }, [userId, dispatch, setAudioRecording]);
 
-  const onCancelRecord = useCallback(async () => {
+  const onCancelRecord = React.useCallback(async () => {
     try {
       await audioRecorderPlayer.stopRecorder();
-      await liveWaveRef?.current?.stopRecord()
-      
+      await liveWaveRef?.current?.stopRecord();
+
+      touchStartTime.current = 0;
     } catch (error) {
       console.log({ error })
     }
@@ -255,42 +295,11 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
       // @ts-ignore
     if (fileInfo[userId]?.fileCopyUri) {
       // @ts-ignore
-      RNFS.unlink(fileInfo[userId].fileCopyUri);
+      await RNFS.unlink(fileInfo[userId].fileCopyUri);
     }
   
     onResetRecord();
-  }, [fileInfo]);
-
-  const stopAudioRecord = useCallback(() => {
-    if (getAudioRecording(userId)) {
-      // @ts-ignore
-      audioRecordRef.current.onStopRecord?.();
-      liveWaveRef?.current?.stopRecord();
-    }
-  }, []);
-
-  async function sendAudioMessage() {
-    try {
-      const updatedFile = {
-        fileDetails: fileInfo[userId],
-      };
-
-      const messageData = {
-        messageType: 'media',
-        content: [updatedFile],
-        chatUser,
-        metadata: {
-          images: `${user?.profile_photo}-p-${image}`,
-          nickNames: `${user?.nickname}-n-${nickName}`,
-          userIds: `${user?.user_id}-u-${userId}`,
-        },
-      };
-
-      await handleSendMediaMessage(messageData);
-    } catch (error) {
-      console.log({ error });
-    }
-  }
+  }, [fileInfo?.[userId]?.fileCopyUri, userId]);
 
   function setRecordSecs(time: number) {
     dispatch(setAudioRecordTime({ userId, time }));
@@ -300,7 +309,7 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
     const secs = millsec / 1000;
 
     if (secs > 300) {
-      onStopRecord();
+      onStopRecord(true);
     }
   }
 
@@ -315,64 +324,29 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
   }
 
   useFocusEffect(
-    useCallback(() => {
-      return () => {
-        updateTypingGoneStatus(chatUser);
-        stopAudioRecord();
-      };
+    React.useCallback(() => {
+       return () => {
+          updateTypingGoneStatus(chatUser);
+          stopAudioRecord();
+       };
     }, [appState]),
-  );
+ );
 
-  useEffect(() => {
-    const animation = Animated.loop(
-      Animated.parallel([
-        Animated.sequence([
-          Animated.timing(jumpAnim, {
-            toValue: -10,
-            duration: 1000,
-            useNativeDriver: true,
-          }),
-          Animated.timing(jumpAnim, {
-            toValue: 0,
-            duration: 1000,
-            useNativeDriver: true,
-          }),
-        ]),
-        Animated.sequence([
-          Animated.timing(growAnim, {
-            toValue: 1,
-            duration: 1000,
-            useNativeDriver: true,
-          }),
-          Animated.timing(growAnim, {
-            toValue: 1,
-            duration: 1000,
-            useNativeDriver: true,
-          }),
-        ]),
-      ])
-    );
-  
-    animation.start();
-  
-    return () => animation.stop();
-  }, [jumpAnim, growAnim]);
-
-  useEffect(() => {
+  React.useEffect(() => {
     return () => stopAudioRecord();
   }, []);
 
-  useEffect(() => {
+  React.useEffect(() => {
     // @ts-ignore
     audioRecordRef.current.onStopRecord = onStopRecord;
 
     function onRecordBackListener(e: RecordBackType) {
       setRecordSecs(e.currentPosition);
-      timeValidate(e.currentPosition);
       setRecordTime(formatMillisecondsToTime(e.currentPosition));
+      timeValidate(e.currentPosition);
     }
 
-    if (isAudioRecording) {
+    if (isAudioRecording === audioRecord.RECORDING) {
       audioRecorderPlayer.addRecordBackListener(onRecordBackListener);
     } else {
       audioRecorderPlayer.removeRecordBackListener();
@@ -398,7 +372,6 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
             candleHeightScale={10}
             waveColor='#4D4F61'
             containerStyle={{ maxHeight: 40, height: 40, width: '90%' }}
-            onRecorderStateChange={(sta) => setLiveRecorderState(sta)}
           />
           <View className='absolute top-2.5 right-2 bg-dm-primary'>
             <Caption className='text-sm text-txt-dm-primary w-12 ml-2'>
@@ -423,36 +396,7 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
           >
             <RecordIcon stroke={isAudioRecording === audioRecord.RECORDING ? '#FFFFFF': '#717171'} />
           </Animated.View>
-          {isAudioRecording === audioRecord.RECORDING && (
-            <>
-               <RippleAnimation
-                animateToValue={1}
-              >
-                <MicIcon stroke='#C11B17' className='ml-2' />
-              </RippleAnimation>
-              <Caption className='ml-0.5 text-sm text-txt-dm-primary flex-1'>
-                {recordTime}
-              </Caption>
-              <View className='flex-row items-center mr-16'>
-                <DoubleRightIcon />
-                <Caption className='ml-1'>
-                  Slide to cancel
-                </Caption>
-              </View>
-            <Animated.View
-              className='absolute top-[-95px] right-[-20px] rounded-[64px] bg-[#20233A] w-[50px] h-[148px] flex items-center pt-3'
-              style={{
-                transform: [
-                  { translateY: jumpAnim },
-                  { scale: growAnim },
-                ],
-              }}
-            >
-              <UnlockIcon className='mb-2' />
-              <DoubleRightIcon className='rotate-[90deg]' />
-            </Animated.View>
-            </>
-          )}
+          {isAudioRecording === audioRecord.RECORDING && <AnimatedRecord recordTime={recordTime} />}
         </View>
       )}
       {((isAudioRecording === audioRecord.RECORDING || isAudioRecording === audioRecord.PAUSED) && slidedUp) && (
@@ -464,7 +408,7 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
             <IconButton onPress={onPauseResumePress}>
               {isAudioRecording === audioRecord.PAUSED ? <PlayIcon fill={COLORS.red} /> : <AudioStop />}
             </IconButton>
-            <IconButton onPress={onStopRecord}>
+            <IconButton onPress={() => onStopRecord(true)}>
               <SendIcon />
             </IconButton>
           </View>

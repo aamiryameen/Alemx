@@ -2,7 +2,6 @@ import React, {
   useRef,
   useMemo,
   useState,
-  useEffect,
   useCallback,
 } from 'react';
 import {
@@ -17,6 +16,7 @@ import {
   PlaybackSpeedType,
   type IWaveformRef,
 } from '@simform_solutions/react-native-audio-waveform';
+import { useFocusEffect } from '@react-navigation/native';
 
 import { COLORS } from 'lib/colors';
 import IconButton from 'components/icon-button';
@@ -121,15 +121,28 @@ function AudioPlayer({ media, msgId, uri, mediaStatus, children }: Props) {
   }, [])
 
   const currentTimeString = formatMillisecondsToTime(playMs);
-  const durationString = millisToMinutesAndSeconds(media.duration);
+  const durationString = useMemo(
+    () => millisToMinutesAndSeconds(media?.duration),
+    [media?.duration, millisToMinutesAndSeconds]
+  );
 
-  useEffect(() => {
-    if (!appState) {
-     if (playerState === PlayerState.playing) {
-       handleStopAction();
-     }
-    }
-  }, [appState]);
+  // useEffect(() => {
+  //   if (!appState) {
+  //    if (playerState === PlayerState.playing) {
+  //      handleStopAction();
+  //    }
+  //   }
+  // }, [appState, playerState]);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      return () => {
+        if (playerState === PlayerState.playing && !appState) {
+          handleStopAction();
+        }
+      };
+    }, [appState, playerState]),
+  );
 
   return (
     <>
