@@ -70,4 +70,6 @@ export const UserConfig = {
   unlikePostComment: '/posts/comment-unlike',
   replyComments: '/posts/reply-comments/',
   feedPosts: '/feed/',
+  feedStories: '/stories/get-following-stories-baners/',
+  currentStory: '/stories/current/'
 } as const;

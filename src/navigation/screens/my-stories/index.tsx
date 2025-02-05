@@ -1,27 +1,34 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { useNavigation } from '@react-navigation/native';
-import ActionSheet from 'components/bottom-sheets/action-sheet';
-import IconButton from 'components/icon-button';
-import ScreenHeader from 'components/screen-header';
-import StoryCard from 'components/story-card';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import FilterIcon from 'assets/svgs/filter-type-2.svg';
-import DateInput from 'components/form/date-input';
+import { useNavigation } from '@react-navigation/native';
+
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+
 import useToggle from 'hooks/useToggle';
-import CalendarIcon from 'assets/svgs/calendar.svg';
-import SearchBar from 'components/ui/search-bar';
-import { StoriesData, StoryMusic } from '../add-story';
-import PreviewStory from 'navigation/preview-story';
-import useMyStories, {
-  StoryResponceData,
-} from 'services/stories/get-my-stories';
-import NoticeModal from 'components/NoticeModal';
-import { deleteStory } from 'services/stories/delete-story';
-import { showSuccessToast } from 'lib/utils/toast';
-import TextSecondary from 'components/typography/text-secondary';
 import useUser from 'store/user';
+
+import useMyStories, {
+  StoryResponceData
+} from 'services/stories/get-my-stories';
+import { deleteStory } from 'services/stories/delete-story';
+
+import { showSuccessToast } from 'lib/utils/toast';
+
+import SearchBar from 'components/ui/search-bar';
+import DateInput from 'components/form/date-input';
+import ActionSheet from 'components/bottom-sheets/action-sheet';
+import NoticeModal from 'components/NoticeModal';
+import IconButton from 'components/icon-button';
+import ScreenHeader from 'components/screen-header';
+import StoryCard from 'components/story-card';
+import PreviewStory from 'navigation/preview-story';
+import TextSecondary from 'components/typography/text-secondary';
+
+import { StoriesData, StoryMusic } from '../add-story';
+
+import FilterIcon from 'assets/svgs/filter-type-2.svg';
+import CalendarIcon from 'assets/svgs/calendar.svg';
 
 export interface MyStoriesData {
   id: string;
@@ -68,7 +75,6 @@ function MyStoriesScreen() {
     data: StoryResponceData[];
   }) => {
     if (!data || !data.data || !Array.isArray(data.data)) {
-      console.warn('Некорректный формат данных:', data);
       return [];
     }
 
@@ -86,22 +92,22 @@ function MyStoriesScreen() {
           id: image.images.id?.toString() || '0',
           fileName: 'image.png',
           fileSize: 0,
-          type: 'image',
+          type: 'image'
         },
         text:
           image.images.image_texts?.map(textItem => ({
             text: textItem.texts?.text || '',
             x: textItem.texts?.x_align || 0,
-            y: textItem.texts?.y_align || 0,
+            y: textItem.texts?.y_align || 0
           })) || null,
-        type: 'upload',
+        type: 'upload'
       }));
 
       return {
         id: story.story_id,
         content,
         file: null,
-        date: new Date(story.created),
+        date: new Date(story.created)
       };
     });
   };
@@ -151,10 +157,15 @@ function MyStoriesScreen() {
     }
   };
 
+  const handleClose = () => {
+    setPreviewStory(null);
+    setIsPreview(false);
+  };
+
   return !isPreview ? (
-    <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
+    <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <ScreenHeader
-        title="Stories"
+        title='Stories'
         rightElement={
           activeTab === 'saved' && (
             <IconButton onPress={handleOpenSheet}>
@@ -163,7 +174,7 @@ function MyStoriesScreen() {
           )
         }
       />
-      <View className="flex flex-row w-full px-4 mt-1">
+      <View className='flex flex-row w-full px-4 mt-1'>
         <TouchableOpacity
           className={`flex-1 justify-center items-center border-b h-8 ${
             activeTab === 'my' ? 'border-red-1' : 'border-transparent'
@@ -192,7 +203,7 @@ function MyStoriesScreen() {
       {activeTab === 'my' && (
         <View>
           {stories.length > 0 ? (
-            <View className="flex-1 flex-row items-center flex-wrap mx-3 mt-[21px]">
+            <View className='flex-1 flex-row items-center flex-wrap mx-3 mt-[21px]'>
               {stories.map(item => (
                 <StoryCard
                   item={item}
@@ -205,14 +216,14 @@ function MyStoriesScreen() {
               ))}
             </View>
           ) : (
-            <TextSecondary className="text-center mt-5">
+            <TextSecondary className='text-center mt-5'>
               No results found
             </TextSecondary>
           )}
         </View>
       )}
       {activeTab === 'saved' && (
-        <View className="flex-1 flex-row items-center flex-wrap mx-3 mt-[21px]">
+        <View className='flex-1 flex-row items-center flex-wrap mx-3 mt-[21px]'>
           {/* {stories.map(item => (
             <StoryCard
               item={item}
@@ -225,12 +236,12 @@ function MyStoriesScreen() {
           ))} */}
         </View>
       )}
-      <ActionSheet ref={sheetRef} height={420} isLine bg="rgba(36, 36, 57, 1)">
-        <Text className="font-inter text-lg font-normal text-lm-primary ml-4 mt-5">
+      <ActionSheet ref={sheetRef} height={420} isLine bg='rgba(36, 36, 57, 1)'>
+        <Text className='font-inter text-lg font-normal text-lm-primary ml-4 mt-5'>
           Filter
         </Text>
-        <View className="flex-1 mx-4 mt-8">
-          <Text className="font-inter text-sm font-normal text-gray-5 mb-2">
+        <View className='flex-1 mx-4 mt-8'>
+          <Text className='font-inter text-sm font-normal text-gray-5 mb-2'>
             Date
           </Text>
           <DateInput
@@ -241,28 +252,28 @@ function MyStoriesScreen() {
             onConfirm={() => {}}
             togglePicker={toggleDateOpen}
             error={false as any}
-            endIcon={<CalendarIcon color="red" />}
-            wrapperClassname="pr-4 border-primary-bg rounded-lg max-h-[48px] bg-primary-bg"
+            endIcon={<CalendarIcon color='red' />}
+            wrapperClassname='pr-4 border-primary-bg rounded-lg max-h-[48px] bg-primary-bg'
           />
         </View>
-        <View className="px-4 mt-[66px] mb-[30px]">
-          <Text className="font-inter text-sm font-normal text-gray-5 mb-2">
+        <View className='px-4 mt-[66px] mb-[30px]'>
+          <Text className='font-inter text-sm font-normal text-gray-5 mb-2'>
             User
           </Text>
           <SearchBar
             value={searchText}
             handleValueChange={handleSearchValueChange}
-            className="border-primary-bg"
+            className='border-primary-bg'
           />
-          <TouchableOpacity className="bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-12">
-            <Text className="font-inter text-sm font-semibold text-lm-primary">
+          <TouchableOpacity className='bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-12'>
+            <Text className='font-inter text-sm font-semibold text-lm-primary'>
               APPLY
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            className="rounded-lg justify-center items-center h-[49px] mx-4 mt-2"
+            className='rounded-lg justify-center items-center h-[49px] mx-4 mt-2'
             onPress={handleCloseSheet}>
-            <Text className="font-inter text-sm font-semibold text-lm-primary">
+            <Text className='font-inter text-sm font-semibold text-lm-primary'>
               Cancel
             </Text>
           </TouchableOpacity>
@@ -271,20 +282,17 @@ function MyStoriesScreen() {
       <NoticeModal
         isOpen={isVisibleNotice}
         setIsOpen={setIsVisibleNotice}
-        title="You are going to delete your story. Are you sure?"
-        btnText="DELETE"
+        title='You are going to delete your story. Are you sure?'
+        btnText='DELETE'
         handleBtnClick={handleDeleteStory}
-        type="bad"
+        type='bad'
       />
     </SafeAreaView>
   ) : (
     <PreviewStory
       stories={previewStory as StoriesData}
       setStories={setPreviewStory}
-      handleClose={() => {
-        setPreviewStory(null);
-        setIsPreview(false);
-      }}
+      handleClose={handleClose}
       release
       user={user}
       music={music}

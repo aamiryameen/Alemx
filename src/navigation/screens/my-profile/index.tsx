@@ -445,12 +445,7 @@ function MyProfileScreen({
               ))}
             </View>
           )}
-          <View
-            ref={targetRef}
-            style={{
-              height: 5,
-            }}
-          />
+          <View ref={targetRef} className="h-[5px]" />
           {(isLoadingUserPost ||
             isFetchingNextPage ||
             isFetchingNextPagePhotos ||

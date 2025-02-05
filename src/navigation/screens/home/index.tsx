@@ -16,7 +16,7 @@ function HomeScreen() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-    refetchFeedPosts,
+    refetchFeedPosts
   } = useFeedPosts();
   const posts = data?.pages.flatMap(page => page.posts.data) || [];
   const [activeMenuId, setActiveMenuId] = useState<number | null>(null);
@@ -42,23 +42,23 @@ function HomeScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1" edges={['left', 'right']}>
+    <SafeAreaView className='flex-1' edges={['left', 'right']}>
       {(isLoading || isFetchingNextPage) && <LoadingModal />}
       <ScrollView
-        className="flex-1"
+        className='flex-1'
         bounces={false}
         ref={scrollViewRef}
         contentContainerStyle={{ paddingBottom: 0, marginBottom: 0 }}
         onScroll={handleScroll}
         scrollEventThrottle={16}>
-        <View className="flex-1 mx-3">
+        <View className='flex-1 mx-3'>
           <HomePageStories />
           <HomeWidgets />
         </View>
-        <View className="mx-3 mt-[-10px]">
+        <View className='mx-3 mt-[-10px]'>
           <AttentionButton />
         </View>
-        <View className="px-4 mb-2 mt-4">
+        <View className='px-4 mb-2 mt-4'>
           {posts?.map((item, index) => (
             <ProfilePosts
               key={index}
@@ -69,12 +69,7 @@ function HomeScreen() {
               isFeed
             />
           ))}
-          <View
-            ref={targetRef}
-            style={{
-              height: 5,
-            }}
-          />
+          <View ref={targetRef} className='h-[5px]' />
         </View>
       </ScrollView>
     </SafeAreaView>

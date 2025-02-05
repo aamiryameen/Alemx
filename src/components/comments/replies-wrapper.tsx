@@ -3,19 +3,21 @@ import { Animated, Easing, View } from 'react-native';
 import { ReplyCommentsData } from '.';
 import ReplyItem from './reply-item';
 
-const AnimatedReplies = ({
-  item,
-  expandedComments,
-  visibleRepliesCount,
-  replyComments,
-  handleLikeReplyCommentsToggle,
-}: {
+interface AnimatedRepliesProps {
   item: any;
   visibleRepliesCount: any;
   expandedComments: any;
   replyComments: ReplyCommentsData[];
   handleLikeReplyCommentsToggle: (value: number) => void;
-}) => {
+}
+
+function AnimatedReplies({
+  item,
+  expandedComments,
+  visibleRepliesCount,
+  replyComments,
+  handleLikeReplyCommentsToggle
+}: AnimatedRepliesProps) {
   const heightAnim = useRef(new Animated.Value(0)).current;
   const [contentHeight, setContentHeight] = useState(0);
 
@@ -32,7 +34,7 @@ const AnimatedReplies = ({
       toValue: isVisible ? contentHeight : 0,
       duration: 200,
       easing: Easing.ease,
-      useNativeDriver: false,
+      useNativeDriver: false
     }).start();
   }, [isVisible, contentHeight]);
 
@@ -41,14 +43,14 @@ const AnimatedReplies = ({
       style={{
         opacity: heightAnim.interpolate({
           inputRange: [0, contentHeight],
-          outputRange: [0, 1],
+          outputRange: [0, 1]
         }),
         height: heightAnim,
-        overflow: 'hidden',
+        overflow: 'hidden'
       }}
       className={`${isVisible && 'mt-3'}`}>
       <View
-        className="absolute opacity-0 top-"
+        className='absolute opacity-0 top-'
         style={{ rowGap: 15 }}
         onLayout={event => setContentHeight(event.nativeEvent.layout.height)}>
         {replies.slice(0, visibleCount).map((reply, index) => (
@@ -70,6 +72,6 @@ const AnimatedReplies = ({
       </View>
     </Animated.View>
   );
-};
+}
 
 export default AnimatedReplies;

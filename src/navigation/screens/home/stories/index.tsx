@@ -1,45 +1,35 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-
-import HomeStoryCard from './story';
-import { STORIES } from 'lib/constants/stories';
-import useUser from 'store/user';
-import UserAvatar from 'components/avatar/user';
-import PlusIcon from 'assets/svgs/plus.svg';
-import { RootStackScreenProps } from 'types/navigation';
 import { useNavigation } from '@react-navigation/native';
 
-export interface StoryHomeData {
-  success: boolean;
-  data: StoryItemData[];
-}
+import useUser from 'store/user';
+import useFeedStories from 'services/stories/get-feed-stories';
+import { RootStackScreenProps } from 'types/navigation';
 
-export interface StoryItemData {
-  profile: {
-    id: number;
-    user_id: string;
-    username: string;
-    nickname: string;
-    profile_photo: string | null;
-  };
-  id: number;
-  story_id: string;
-  story_images: {
-    story_id: number;
-    image_id: number;
-    images: {
-      id: number;
-      is_paid: boolean;
-      filters: string;
-      image_url: string;
-    };
-  }[];
-}
+import HomeStoryCard from './story';
+import UserAvatar from 'components/avatar/user';
+
+import PlusIcon from 'assets/svgs/plus.svg';
 
 function HomePageStories() {
   const user = useUser(state => state.user);
   const navigation =
     useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
+  const { data } = useFeedStories();
+  const [profileIds, setProfileIds] = useState<number[]>([]);
+  const [cachedData, setCachedData] = useState<any[]>([]);
+
+  useEffect(() => {
+    //@ts-ignore
+    if (data?.data && Array.isArray(data.data)) {
+      //@ts-ignore
+      const ids = data.data.map(item => item.profile.id);
+      setProfileIds(ids);
+
+      //@ts-ignore
+      setCachedData(data.data);
+    }
+  }, [data]);
 
   const handleNavigateToAddStory = () => {
     navigation.navigate('AddStory' as any, {
@@ -47,107 +37,8 @@ function HomePageStories() {
     });
   };
 
-  const stories = {
-    success: true,
-    data: [
-      {
-        profile: {
-          id: 2,
-          user_id: '326319c54cd746f0bac3ff52532ff8d5',
-          username: 'abcs abc',
-          nickname: 'abc',
-          profile_photo: null,
-        },
-        id: 2,
-        story_id: 'a97f309f676846a683470debdafc0fea',
-        story_images: [
-          {
-            story_id: 2,
-            image_id: 12,
-            images: {
-              id: 12,
-              is_paid: false,
-              filters: '{}',
-              image_url:
-                'https://dpgpxxmt6druy.cloudfront.net/photos/abf981cb08374ea0b244f1f852f9fda3/stories/25ac8f08.png',
-            },
-          },
-        ],
-      },
-      {
-        profile: {
-          id: 3,
-          user_id: 'dd8c251d26474485afffbeb832260d0a',
-          username: '123',
-          nickname: '123',
-          profile_photo: null,
-        },
-        id: 3,
-        story_id: '18734c50f1d54814bbddc094a69fb00f',
-        story_images: [
-          {
-            story_id: 3,
-            image_id: 14,
-            images: {
-              id: 14,
-              is_paid: false,
-              filters: "{'ba;a;a': 1.002, 'shotatam': 0.11}",
-              image_url:
-                'https://dpgpxxmt6druy.cloudfront.net/photos/abf981cb08374ea0b244f1f852f9fda3/stories/21e22413.png',
-            },
-          },
-        ],
-      },
-      {
-        profile: {
-          id: 2,
-          user_id: '326319c54cd746f0bac3ff52532ff8d5',
-          username: 'abc',
-          nickname: 'abc',
-          profile_photo: null,
-        },
-        id: 2,
-        story_id: 'a97f309f676846a683470debdafc0fea',
-        story_images: [
-          {
-            story_id: 2,
-            image_id: 12,
-            images: {
-              id: 12,
-              is_paid: false,
-              filters: '{}',
-              image_url:
-                'https://dpgpxxmt6druy.cloudfront.net/photos/abf981cb08374ea0b244f1f852f9fda3/stories/25ac8f08.png',
-            },
-          },
-        ],
-      },
-      {
-        profile: {
-          id: 3,
-          user_id: 'dd8c251d26474485afffbeb832260d0a',
-          username: '123',
-          nickname: '123',
-          profile_photo: null,
-        },
-        id: 3,
-        story_id: '18734c50f1d54814bbddc094a69fb00f',
-        story_images: [
-          {
-            story_id: 3,
-            image_id: 14,
-            images: {
-              id: 14,
-              is_paid: false,
-              filters: "{'ba;a;a': 1.002, 'shotatam': 0.11}",
-              image_url:
-                'https://dpgpxxmt6druy.cloudfront.net/photos/abf981cb08374ea0b244f1f852f9fda3/stories/21e22413.png',
-            },
-          },
-        ],
-      },
-    ],
-  };
+  //@ts-ignore
+  const displayData = cachedData.length > 0 ? cachedData : data?.data;
 
   return (
     <ScrollView
@@ -183,11 +74,13 @@ function HomePageStories() {
           </View>
         </TouchableOpacity>
       </View>
-      {stories.data.map(item => (
-        <View className=" w-[134px] px-1">
-          <HomeStoryCard item={item} key={item.id} />
-        </View>
-      ))}
+      {Array.isArray(displayData) &&
+        displayData.length > 0 &&
+        displayData.map(item => (
+          <View className=" w-[134px] px-1" key={item.id}>
+            <HomeStoryCard item={item} profileIds={profileIds} />
+          </View>
+        ))}
     </ScrollView>
   );
 }

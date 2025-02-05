@@ -1,11 +1,11 @@
+import { useCallback } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect } from '@react-navigation/native';
 import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
+import { IS_IOS } from 'lib/constants/platform';
+import { RootStackScreenProps } from 'types/navigation';
 import PostIcon from 'assets/svgs/postChat.svg';
 import CopyIcon from 'assets/svgs/copyLight.svg';
-import { RootStackScreenProps } from 'types/navigation';
-import { useNavigation } from '@react-navigation/native';
-import { IS_IOS } from 'lib/constants/platform';
-import { useFocusEffect } from '@react-navigation/native';
-import { useCallback } from 'react';
 
 interface BottomBtnsProps {
   isModalVisible: boolean;
@@ -19,7 +19,7 @@ function BottomBtns({ isModalVisible, setIsModalVisible }: BottomBtnsProps) {
   useFocusEffect(
     useCallback(() => {
       setIsModalVisible(false);
-    }, []),
+    }, [])
   );
 
   const bottomBtns: PopupButtonsData[] = [
@@ -30,9 +30,9 @@ function BottomBtns({ isModalVisible, setIsModalVisible }: BottomBtnsProps) {
         e.preventDefault();
         setIsModalVisible(false);
         navigation.navigate('AddPost' as any, {
-          screen: 'AddPostScreen',
+          screen: 'AddPostScreen'
         });
-      },
+      }
     },
     {
       icon: <CopyIcon />,
@@ -41,10 +41,10 @@ function BottomBtns({ isModalVisible, setIsModalVisible }: BottomBtnsProps) {
         e.preventDefault();
         setIsModalVisible(false);
         navigation.navigate('AddStory' as any, {
-          screen: 'AddStoryScreen',
+          screen: 'AddStoryScreen'
         });
-      },
-    },
+      }
+    }
   ];
 
   return (
@@ -54,7 +54,7 @@ function BottomBtns({ isModalVisible, setIsModalVisible }: BottomBtnsProps) {
       styles={{
         left: '50%',
         transform: [{ translateX: -104 }],
-        rowGap: 8,
+        rowGap: 8
       }}
       data={bottomBtns}
     />

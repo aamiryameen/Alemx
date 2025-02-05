@@ -1,7 +1,7 @@
-import UserAvatar from 'components/avatar/user';
-import TextSecondary from 'components/typography/text-secondary';
 import React, { useEffect, useRef, useState } from 'react';
 import { Text, Animated, ScrollView, TouchableOpacity } from 'react-native';
+import TextSecondary from 'components/typography/text-secondary';
+import UserAvatar from 'components/avatar/user';
 
 interface DropdownUsersProps {
   st: string;
@@ -17,7 +17,7 @@ interface UserDropDownData {
 const DropdownUsers = ({
   st,
   valueSearch,
-  onSelectUser,
+  onSelectUser
 }: DropdownUsersProps) => {
   const translateY = useRef(new Animated.Value(224)).current;
   const opacity = useRef(new Animated.Value(0)).current;
@@ -28,14 +28,14 @@ const DropdownUsers = ({
     Animated.parallel([
       Animated.timing(translateY, {
         toValue: !isOpenDropdown ? 224 : 0,
-        duration: 100,
-        useNativeDriver: true,
+        duration: 200,
+        useNativeDriver: true
       }),
       Animated.timing(opacity, {
         toValue: !isOpenDropdown ? 0 : 1,
-        duration: 100,
-        useNativeDriver: true,
-      }),
+        duration: 200,
+        useNativeDriver: true
+      })
     ]).start();
   };
 
@@ -47,28 +47,28 @@ const DropdownUsers = ({
     {
       avatar:
         'https://cdn.britannica.com/95/94195-050-FCBF777E/Golden-Gate-Bridge-San-Francisco.jpg',
-      nickname: 'janetDawson',
+      nickname: 'janetDawson'
     },
     {
       avatar:
         'https://cdn.britannica.com/95/94195-050-FCBF777E/Golden-Gate-Bridge-San-Francisco.jpg',
-      nickname: 'johndoe',
+      nickname: 'johndoe'
     },
     {
       avatar:
         'https://cdn.britannica.com/95/94195-050-FCBF777E/Golden-Gate-Bridge-San-Francisco.jpg',
-      nickname: 'janesmith',
+      nickname: 'janesmith'
     },
     {
       avatar:
         'https://cdn.britannica.com/95/94195-050-FCBF777E/Golden-Gate-Bridge-San-Francisco.jpg',
-      nickname: 'mikejohnson',
+      nickname: 'mikejohnson'
     },
     {
       avatar:
         'https://cdn.britannica.com/95/94195-050-FCBF777E/Golden-Gate-Bridge-San-Francisco.jpg',
-      nickname: 'emilydavis',
-    },
+      nickname: 'emilydavis'
+    }
   ];
 
   useEffect(() => {
@@ -77,8 +77,8 @@ const DropdownUsers = ({
       const searchTerm = match[1]?.toLowerCase();
       setFilteredUsers(
         users.filter(user =>
-          user.nickname.toLowerCase().includes(searchTerm as string),
-        ),
+          user.nickname.toLowerCase().includes(searchTerm as string)
+        )
       );
       setIsOpenDropdown(true);
     } else {
@@ -91,19 +91,19 @@ const DropdownUsers = ({
       style={[
         {
           transform: [{ translateY }],
-          opacity,
-        },
+          opacity
+        }
       ]}
       className={`absolute w-full ${st}`}>
       {isOpenDropdown && (
         <Animated.View
           style={[
             {
-              opacity,
-            },
+              opacity
+            }
           ]}
-          className="w-full overflow-hidden">
-          <ScrollView className="bg-blue-10 h-full max-h-[224px] px-4 rounded-lg border border-blue-2">
+          className='w-full overflow-hidden'>
+          <ScrollView className='bg-blue-10 h-full max-h-[224px] px-4 rounded-lg border border-blue-2'>
             {filteredUsers.length > 0 ? (
               filteredUsers.map((item, index) => (
                 <TouchableOpacity
@@ -115,16 +115,16 @@ const DropdownUsers = ({
                   onPress={() => onSelectUser(item.nickname)}>
                   <UserAvatar
                     category={'GRAY'}
-                    className="w-10 h-10"
+                    className='w-10 h-10'
                     source={{ uri: item.avatar }}
                   />
-                  <Text className="ml-2 font-inter text-sm font-light text-gray-17">
+                  <Text className='ml-2 font-inter text-sm font-light text-gray-17'>
                     {item.nickname}
                   </Text>
                 </TouchableOpacity>
               ))
             ) : (
-              <TextSecondary className="text-center py-3">
+              <TextSecondary className='text-center py-3'>
                 No results found
               </TextSecondary>
             )}
