@@ -63,4 +63,13 @@ export const UserConfig = {
   getUserBlockStories: '/stories/get-story-users/',
   blockAccessUser: '/stories/block-user',
   unBlockAccessUser: '/stories/unblock-user',
+  postComments: '/posts/comments/',
+  postCreateComment: '/posts/comment-create',
+  postCreateReplyComment: '/posts/reply-comment',
+  likePostComment: '/posts/comment-like',
+  unlikePostComment: '/posts/comment-unlike',
+  replyComments: '/posts/reply-comments/',
+  feedPosts: '/feed/',
+  feedStories: '/stories/get-following-stories-baners/',
+  currentStory: '/stories/current/'
 } as const;

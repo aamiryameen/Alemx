@@ -1,30 +1,40 @@
-import UserAvatar from 'components/avatar/user';
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Dimensions,
   Image,
   Modal,
+  StyleSheet,
   Text,
   TouchableOpacity,
-  View,
   TouchableWithoutFeedback,
-  StyleSheet,
+  View
 } from 'react-native';
-import PostControllers from 'components/post-controllers';
+import Video from 'react-native-video';
+import { BlurView } from '@react-native-community/blur';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import ReanimatedCarousel from 'react-native-reanimated-carousel';
+import { useNavigation } from '@react-navigation/native';
+
+import { MyProfileStackScreenProps } from 'types/navigation';
+import { PostData } from 'types/services/posts';
+
+import UserAvatar from 'components/avatar/user';
+import PostControllers from 'components/post-controllers';
 import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
 import NoticeModal from 'components/NoticeModal';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import TogglePrice from 'components/toggle-price';
-import { BlurView } from '@react-native-community/blur';
-import { MyProfileStackScreenProps } from 'types/navigation';
-import { PostData } from 'types/services/posts';
-import { IS_ANDROID } from 'lib/constants/platform';
-import { deletePost } from 'services/posts/delete-post';
 import ImageWithFilters from 'components/photo-filters';
+import SelectPinSections from 'components/select-pin-sections';
+
+import { deletePost } from 'services/posts/delete-post';
+import { savePost } from 'services/posts/save-post';
+import { unSavePost } from 'services/posts/unsave-post';
+
+import { IS_ANDROID } from 'lib/constants/platform';
+import { timeAgo } from 'lib/utils/date';
+
 import { MediaFile } from 'navigation/screens/add-post';
-import Video from 'react-native-video';
 
 import PointsIcon from 'assets/svgs/points.svg';
 import DocumentIcon from 'assets/svgs/document.svg';
@@ -38,30 +48,29 @@ import DownloadIcon from 'assets/svgs/download.svg';
 import EditIcon from 'assets/svgs/edit.svg';
 import LocationIcon from 'assets/svgs/location.svg';
 import SaveIcon from 'assets/svgs/saved.svg';
-import { savePost } from 'services/posts/save-post';
-import { unSavePost } from 'services/posts/unsave-post';
-import SelectPinSections from 'components/select-pin-sections';
-import dayjs from 'dayjs';
-import relativeTime from 'dayjs/plugin/relativeTime';
+import GroupPeopleIcon from 'assets/svgs/group-people.svg';
+import FollowIcon from 'assets/svgs/follow.svg';
 
 const ProfilePosts = ({
   item,
   activeMenuId,
   setActiveMenuId,
-  navigation,
   refetch,
   isSave = false,
   isPin = false,
+  isFeed = false,
   handleUnPinPost,
+  sectionId
 }: {
   item: PostData;
   activeMenuId: number | null;
   setActiveMenuId: (value: number | null) => void;
-  navigation: MyProfileStackScreenProps<'Profile'>;
   refetch: () => void;
   isSave?: boolean;
   isPin?: boolean;
-  handleUnPinPost?: (postId: number) => void;
+  isFeed?: boolean;
+  handleUnPinPost?: (postId: number, section_id: number) => void;
+  sectionId?: number;
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeFreeSlide, setActiveFreeSlide] = useState<number>(0);
@@ -81,11 +90,12 @@ const ProfilePosts = ({
   const pinRef = useRef<BottomSheetModal>(null);
   const [price, setPrice] = useState<number>(0);
   const isBuy = false;
+  const navigation = useNavigation();
 
   const isVideo = (item: string) => {
     const isVideoExtension = item
       ? ['.mp4', '.mov', '.avi', '.mkv', '.webm', '.flv'].some(ext =>
-          item.endsWith(ext),
+          item.endsWith(ext)
         )
       : false;
 
@@ -104,7 +114,7 @@ const ProfilePosts = ({
       rotation: filters.rotation,
       colorHue: filters.colorHue,
       height: 0,
-      width: 0,
+      width: 0
     };
 
     return (
@@ -117,12 +127,12 @@ const ProfilePosts = ({
             source={{ uri: item.images.image_url }}
             style={{
               width: itemWidth,
-              height: '100%',
+              height: '100%'
             }}
-            resizeMode="cover"
+            resizeMode='cover'
             repeat
             controls={false}
-            className="rounded-2xl overflow-hidden"
+            className='rounded-2xl overflow-hidden'
             volume={0}
           />
         ) : (
@@ -152,9 +162,9 @@ const ProfilePosts = ({
           <Image
             source={require('assets/images/pause-video.webp')}
             className={`h-[236px] rounded-2xl`}
-            resizeMode="cover"
+            resizeMode='cover'
             style={{
-              width: itemWidth,
+              width: itemWidth
             }}
             blurRadius={8}
           />
@@ -162,10 +172,10 @@ const ProfilePosts = ({
           <Image
             source={{ uri: item.images.image_url }}
             style={{
-              width: itemWidth,
+              width: itemWidth
             }}
             className={`h-[236px] rounded-2xl`}
-            resizeMode="cover"
+            resizeMode='cover'
             blurRadius={50}
           />
         )}
@@ -173,73 +183,114 @@ const ProfilePosts = ({
     );
   };
 
-  const postBtns: PopupButtonsData[] = isSave
-    ? [
+  const [postBtns, setPostBtns] = useState<PopupButtonsData[]>([]);
+
+  useEffect(() => {
+    let newBtns: PopupButtonsData[] = [];
+
+    if (isSave) {
+      newBtns = [
         {
-          icon: <TrashIcon color="rgba(113, 113, 113, 1)" />,
+          icon: <TrashIcon color='rgba(113, 113, 113, 1)' />,
           text: 'Remove post',
-          handleClick: () => handleUnSavePost(),
-        },
-      ]
-    : isPin
-    ? [
+          handleClick: () => handleUnSavePost()
+        }
+      ];
+    } else if (isPin) {
+      newBtns = [
         {
-          icon: <UnPinIcon color="rgba(113, 113, 113, 1)" />,
+          icon: <UnPinIcon color='rgba(113, 113, 113, 1)' />,
           text: 'Unpin post',
-          handleClick: () => handleUnPinPost && handleUnPinPost(item.id),
-        },
-      ]
-    : [
+          handleClick: () =>
+            handleUnPinPost && handleUnPinPost(item.id, sectionId as number)
+        }
+      ];
+    } else if (isFeed) {
+      newBtns = [
         {
-          icon: <EditIcon color="rgba(113, 113, 113, 1)" width={24} />,
+          icon: <GroupPeopleIcon color='rgba(113, 113, 113, 1)' />,
+          text: 'Add to my network',
+          handleClick: () => {}
+        },
+        {
+          icon: <FollowIcon color='rgba(113, 113, 113, 1)' />,
+          text: 'Follow',
+          handleClick: () => {}
+        },
+        {
+          icon: <SaveIcon color='rgba(113, 113, 113, 1)' />,
+          text: 'Save post',
+          handleClick: () => handleSavePost()
+        },
+        {
+          icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
+          text: 'Pin post',
+          handleClick: () => handleOpenPinSheet()
+        },
+        {
+          icon: <DownloadIcon color='rgba(113, 113, 113, 1)' />,
+          text: 'Download',
+          handleClick: () => {}
+        }
+      ];
+    } else {
+      newBtns = [
+        {
+          icon: <EditIcon color='rgba(113, 113, 113, 1)' width={24} />,
           text: 'Edit',
           handleClick: () => {
             setActiveMenuId(null);
             //@ts-ignore
             navigation.navigate('EditPostScreen', {
               postId: item.id,
-              refetch,
+              refetch
             });
-          },
+          }
         },
         {
-          icon: <PinIcon color="rgba(113, 113, 113, 1)" />,
+          icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
           text: 'Pin post',
-          handleClick: () => handleOpenPinSheet(),
-        },
-        {
-          icon: <TrashIcon color="rgba(113, 113, 113, 1)" />,
-          text: 'Remove',
-          handleClick: () => handleClickDeletePost(),
-        },
-        {
-          icon: <MoneyIcon />,
-          text: 'Set price',
-          handleClick: () => handleOpenSheet(),
+          handleClick: () => handleOpenPinSheet()
         },
         {
           icon: (
-            <ShareIcon color="rgba(113, 113, 113, 1)" width={24} height={24} />
+            <TrashIcon color='rgba(113, 113, 113, 1)' width={22} height={22} />
           ),
-          text: 'Share',
-          handleClick: () => {},
+          text: 'Remove',
+          handleClick: () => handleClickDeletePost()
         },
         {
-          icon: <ArchiveIcon color="rgba(113, 113, 113, 1)" />,
-          text: 'Archive',
-          handleClick: () => {},
+          icon: <MoneyIcon color='#717171' />,
+          text: 'Set price',
+          handleClick: () => handleOpenSheet()
         },
-        {
-          icon: <DownloadIcon color="rgba(113, 113, 113, 1)" />,
-          text: 'Download',
-          handleClick: () => {},
-        },
+        // {
+        //   icon: (
+        //     <ShareIcon color="rgba(113, 113, 113, 1)" width={24} height={24} />
+        //   ),
+        //   text: 'Share',
+        //   handleClick: () => {},
+        // },
+        // {
+        //   icon: <ArchiveIcon color="rgba(113, 113, 113, 1)" />,
+        //   text: 'Archive',
+        //   handleClick: () => {},
+        // },
+        // {
+        //   icon: <DownloadIcon color="rgba(113, 113, 113, 1)" />,
+        //   text: 'Download',
+        //   handleClick: () => {},
+        // },
         {
           icon: <SaveIcon />,
           text: 'Save post',
-          handleClick: () => handleSavePost(),
-        },
+          handleClick: () => handleSavePost()
+        }
       ];
+    }
+
+    setPostBtns(newBtns);
+  }, [isSave, isPin, isFeed, item]);
 
   const handleClickDeletePost = () => {
     setTitleNotice('You are going to delete your post. Are you sure?');
@@ -277,7 +328,7 @@ const ProfilePosts = ({
         ? price + 5
         : operation === '-' && price > 5
         ? price - 5
-        : price,
+        : price
     );
   };
 
@@ -341,7 +392,7 @@ const ProfilePosts = ({
         saturation: 1,
         sharpness: 0,
         rotation: 0,
-        colorHue: 0,
+        colorHue: 0
       };
     }
 
@@ -355,7 +406,7 @@ const ProfilePosts = ({
         saturation: filters.saturation ?? 1,
         sharpness: filters.sharpness ?? 0,
         rotation: filters.rotation ?? 0,
-        colorHue: filters.colorHue ?? 0,
+        colorHue: filters.colorHue ?? 0
       };
     } catch (error) {
       console.error('Failed to parse filters:', filterString, error);
@@ -365,51 +416,45 @@ const ProfilePosts = ({
         saturation: 1,
         sharpness: 0,
         rotation: 0,
-        colorHue: 0,
+        colorHue: 0
       };
     }
   };
 
-  dayjs.extend(relativeTime);
-
-  function timeAgo(dateString: string) {
-    return dayjs(dateString).fromNow(false);
-  }
-
   return (
     <View>
-      <View className="relative py-4 bg-dm-primary border border-brdr-primary-dm rounded-2xl overflow-hidden my-2">
-        <View className="flex flex-row items-center justify-between px-3">
-          <View className="flex flex-row items-center">
+      <View className='relative py-4 bg-dm-primary border border-brdr-primary-dm rounded-2xl overflow-hidden my-2'>
+        <View className='flex flex-row items-center justify-between px-3'>
+          <View className='flex flex-row items-center'>
             {item?.profile_data?.profile_photo ? (
               <UserAvatar
                 category={'GRAY'}
-                className="w-11 h-11"
+                className='w-11 h-11'
                 source={{ uri: item?.profile_data?.profile_photo }}
               />
             ) : (
-              <View className="w-11 h-11 rounded-full bg-gray-3"></View>
+              <View className='w-11 h-11 rounded-full bg-gray-3'></View>
             )}
-            <View className="ml-[10px]">
-              <Text className="font-inter text-sm font-normal text-txt-dm-primary">
+            <View className='ml-[10px]'>
+              <Text className='font-inter text-sm font-normal text-txt-dm-primary'>
                 {item?.profile_data?.username}
               </Text>
-              <Text className="font-inter text-xs font-normal text-gray-6 mt-2">
+              <Text className='font-inter text-xs font-normal text-gray-6 mt-2'>
                 {timeAgo(item.updated)}
               </Text>
             </View>
           </View>
-          <View className="relative flex flex-row items-center">
+          <View className='relative flex flex-row items-center'>
             {item.location && (
-              <View className="flex-row items-center max-w-[155px]">
-                <LocationIcon color="rgba(113, 113, 113, 1)" />
-                <Text className="font-inter text-xs font-normal text-gray-6 pr-4 whitespace-normal">
+              <View className='flex-row items-center max-w-[155px]'>
+                <LocationIcon color='rgba(113, 113, 113, 1)' />
+                <Text className='font-inter text-xs font-normal text-gray-6 pr-4 whitespace-normal'>
                   {`${item?.location?.city}, ${item?.location?.country}`}
                 </Text>
               </View>
             )}
             <TouchableOpacity onPress={() => handleActiveMenu(item.id)}>
-              <PointsIcon color="rgba(205, 208, 219, 0.5)" />
+              <PointsIcon color='rgba(205, 208, 219, 0.5)' />
             </TouchableOpacity>
           </View>
         </View>
@@ -419,12 +464,12 @@ const ProfilePosts = ({
           className={`mt-5 px-3 ${
             item.caption && (IS_ANDROID ? 'mb-3' : 'mb-5')
           }`}>
-          <Text className="items-center font-inter text-sm font-normal text-txt-dm-primary">
+          <Text className='items-center font-inter text-sm font-normal text-txt-dm-primary'>
             {isExpanded || item.caption.length <= quantity
               ? item.caption
               : truncatedText}
             {item.caption.length > quantity && (
-              <Text className="items-center font-inter text-sm font-normal text-blue-4 whitespace-nowrap">
+              <Text className='items-center font-inter text-sm font-normal text-blue-4 whitespace-nowrap'>
                 {isExpanded ? ' Hide Text' : ' Read More'}
               </Text>
             )}
@@ -436,17 +481,17 @@ const ProfilePosts = ({
               item.post_images.filter(
                 image =>
                   !image.images.is_paid &&
-                  image.images.payment_data.price === null,
+                  image.images.payment_data.price === null
               ).length > 0
                 ? 236
-                : 'auto',
+                : 'auto'
           }}>
           {IS_ANDROID ? (
-            <View className="flex-1 relative overflow-hidden rounded-2xl mx-[10px]">
+            <View className='flex-1 relative overflow-hidden rounded-2xl mx-[10px]'>
               {item.post_images.filter(
                 image =>
                   !image.images.is_paid &&
-                  image.images.payment_data.price === null,
+                  image.images.payment_data.price === null
               ).length > 0 && (
                 <ReanimatedCarousel
                   data={item.post_images
@@ -454,7 +499,7 @@ const ProfilePosts = ({
                       image =>
                         !image.images.is_paid &&
                         image.images.payment_data.price === null &&
-                        isMedia(image.images.image_url),
+                        isMedia(image.images.image_url)
                     )
                     .map(image => image)}
                   renderItem={renderItem}
@@ -469,17 +514,17 @@ const ProfilePosts = ({
                 image =>
                   !image.images.is_paid &&
                   image.images.payment_data.price === null &&
-                  isMedia(image.images.image_url),
+                  isMedia(image.images.image_url)
               ).length > 1 && (
-                <View className="w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[14px] left-[14px] justify-center items-center">
-                  <Text className="text-sm font-bold text-txt-dm-primary pb-[3px]">
+                <View className='w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[14px] left-[14px] justify-center items-center'>
+                  <Text className='text-sm font-bold text-txt-dm-primary pb-[3px]'>
                     {activeFreeSlide + 1}/
                     {
                       item.post_images.filter(
                         image =>
                           !image.images.is_paid &&
                           image.images.payment_data.price === null &&
-                          isMedia(image.images.image_url),
+                          isMedia(image.images.image_url)
                       ).length
                     }
                   </Text>
@@ -487,11 +532,11 @@ const ProfilePosts = ({
               )}
             </View>
           ) : (
-            <View className="flex-1 ml-[-15px] relative">
+            <View className='flex-1 ml-[-15px] relative'>
               {item.post_images.filter(
                 image =>
                   !image.images.is_paid &&
-                  image.images.payment_data.price === null,
+                  image.images.payment_data.price === null
               ).length > 0 && (
                 <ReanimatedCarousel
                   data={item.post_images
@@ -499,7 +544,7 @@ const ProfilePosts = ({
                       image =>
                         !image.images.is_paid &&
                         image.images.payment_data.price === null &&
-                        isMedia(image.images.image_url),
+                        isMedia(image.images.image_url)
                     )
                     .map(image => image)}
                   renderItem={renderItem}
@@ -514,17 +559,17 @@ const ProfilePosts = ({
                 image =>
                   !image.images.is_paid &&
                   image.images.payment_data.price === null &&
-                  isMedia(image.images.image_url),
+                  isMedia(image.images.image_url)
               ).length > 1 && (
-                <View className="w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[14px] left-[43px] justify-center items-center">
-                  <Text className="text-sm font-bold text-txt-dm-primary pb-[3px]">
+                <View className='w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[14px] left-[43px] justify-center items-center'>
+                  <Text className='text-sm font-bold text-txt-dm-primary pb-[3px]'>
                     {activeFreeSlide + 1}/
                     {
                       item.post_images.filter(
                         image =>
                           !image.images.is_paid &&
                           image.images.payment_data.price === null &&
-                          isMedia(image.images.image_url),
+                          isMedia(image.images.image_url)
                       ).length
                     }
                   </Text>
@@ -533,31 +578,31 @@ const ProfilePosts = ({
             </View>
           )}
         </View>
-        <View className="flex flex-col ml-0 mt-[-10px]">
+        <View className='flex flex-col ml-0 mt-[-10px]'>
           {item.post_images
             .filter(
               image =>
                 !image.images.is_paid &&
                 image.images.payment_data.price === null &&
-                isFile(image.images.image_url),
+                isFile(image.images.image_url)
             )
             .map((image, index) => (
               <View
                 key={index}
-                className="flex flex-row items-center mt-6 ml-4">
+                className='flex flex-row items-center mt-6 ml-4'>
                 <DocumentIcon />
-                <View className="ml-3">
-                  <Text className="font-inter text-sm font-normal text-txt-dm-primary">
+                <View className='ml-3'>
+                  <Text className='font-inter text-sm font-normal text-txt-dm-primary'>
                     {`${
                       image.images.image_url.split('/').pop()?.split('.')[0]
                     }.${image.images.image_url.split('.').pop()}` ||
                       'Unknown File'}
                   </Text>
-                  <Text className="font-inter text-xs font-normal text-gray-6 mt-1">
+                  <Text className='font-inter text-xs font-normal text-gray-6 mt-1'>
                     {`${image.images.image_url
                       .split('.')
                       .pop()
-                      ?.toUpperCase()} File, 01.01.2024(+)`}
+                      ?.toUpperCase()} File`}
                   </Text>
                 </View>
               </View>
@@ -569,15 +614,15 @@ const ProfilePosts = ({
               onPress={() => (isBuy ? {} : setIsModalVisible(true))}
               disabled={isBuy}>
               {item.paid_caption && (
-                <View className="px-4">
+                <View className='px-4'>
                   {isBuy ? (
-                    <Text className="text-sm font-bold text-txt-dm-primary mt-3">
+                    <Text className='text-sm font-bold text-txt-dm-primary mt-3'>
                       {item.paid_caption}
                     </Text>
                   ) : (
                     <Image
                       source={require('assets/images/paidText.png')}
-                      className="w-full h-[50px] mt-3"
+                      className='w-full h-[50px] mt-3'
                     />
                   )}
                 </View>
@@ -588,15 +633,15 @@ const ProfilePosts = ({
               onPress={() => (isBuy ? {} : setIsModalVisible(true))}
               disabled={isBuy}>
               {item.paid_caption && (
-                <View className="px-4">
+                <View className='px-4'>
                   {isBuy ? (
-                    <Text className="text-sm font-bold text-txt-dm-primary mt-3">
+                    <Text className='text-sm font-bold text-txt-dm-primary mt-3'>
                       {item.paid_caption}
                     </Text>
                   ) : (
                     <Image
                       source={require('assets/images/paidText.png')}
-                      className="w-full h-[50px] mt-3"
+                      className='w-full h-[50px] mt-3'
                     />
                   )}
                 </View>
@@ -615,16 +660,16 @@ const ProfilePosts = ({
                   item.post_images.filter(
                     image =>
                       image.images.is_paid &&
-                      image.images.payment_data.price !== null,
+                      image.images.payment_data.price !== null
                   ).length > 0
                     ? 236
-                    : 'auto',
+                    : 'auto'
               }}>
-              <View className="flex-1 relative overflow-hidden rounded-2xl mx-[10px]">
+              <View className='flex-1 relative overflow-hidden rounded-2xl mx-[10px]'>
                 {item.post_images.filter(
                   image =>
                     image.images.is_paid &&
-                    image.images.payment_data.price !== null,
+                    image.images.payment_data.price !== null
                 ).length > 0 && (
                   <ReanimatedCarousel
                     data={item.post_images
@@ -632,7 +677,7 @@ const ProfilePosts = ({
                         image =>
                           image.images.is_paid &&
                           image.images.payment_data.price !== null &&
-                          isMedia(image.images.image_url),
+                          isMedia(image.images.image_url)
                       )
                       .map(image => image)}
                     renderItem={renderBlurItem}
@@ -643,7 +688,7 @@ const ProfilePosts = ({
                     loop={false}
                     style={{
                       zIndex: -10,
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                   />
                 )}
@@ -659,16 +704,16 @@ const ProfilePosts = ({
                   item.post_images.filter(
                     image =>
                       image.images.is_paid &&
-                      image.images.payment_data.price !== null,
+                      image.images.payment_data.price !== null
                   ).length > 0
                     ? 236
-                    : 'auto',
+                    : 'auto'
               }}>
-              <View className="flex-1 ml-[-15px] relative">
+              <View className='flex-1 ml-[-15px] relative'>
                 {item.post_images.filter(
                   image =>
                     image.images.is_paid &&
-                    image.images.payment_data.price !== null,
+                    image.images.payment_data.price !== null
                 ).length > 0 && (
                   <ReanimatedCarousel
                     data={item.post_images
@@ -676,7 +721,7 @@ const ProfilePosts = ({
                         image =>
                           image.images.is_paid &&
                           image.images.payment_data.price !== null &&
-                          isMedia(image.images.image_url),
+                          isMedia(image.images.image_url)
                       )
                       .map(image => image)}
                     renderItem={renderBlurItem}
@@ -687,7 +732,7 @@ const ProfilePosts = ({
                     loop={false}
                     style={{
                       zIndex: -10,
-                      marginTop: 20,
+                      marginTop: 20
                     }}
                   />
                 )}
@@ -696,76 +741,97 @@ const ProfilePosts = ({
           )}
         </View>
         {isBuy ? (
-          <View className="flex flex-col ml-0">
+          <View className='flex flex-col ml-0'>
             {item.post_images
               .filter(
                 image =>
                   image.images.is_paid &&
                   image.images.payment_data.price !== null &&
-                  isFile(image.images.image_url),
+                  isFile(image.images.image_url)
               )
               .map((image, index) => (
-                <View key={index} className="flex flex-col mt-6 ml-4">
+                <View key={index} className='flex flex-col mt-6 ml-4'>
                   <DocumentIcon />
-                  <View className="ml-3">
-                    <Text className="font-inter text-sm font-normal text-txt-dm-primary">
+                  <View className='ml-3'>
+                    <Text className='font-inter text-sm font-normal text-txt-dm-primary'>
                       {`${
                         image.images.image_url.split('/').pop()?.split('.')[0]
                       }.${image.images.image_url.split('.').pop()}` ||
                         'Unknown File'}
                     </Text>
-                    <Text className="font-inter text-xs font-normal text-gray-6 mt-1">
+                    <Text className='font-inter text-xs font-normal text-gray-6 mt-1'>
                       {`${image.images.image_url
                         .split('.')
                         .pop()
-                        ?.toUpperCase()} File, 01.01.2024(+)`}
+                        ?.toUpperCase()} File`}
                     </Text>
                   </View>
                 </View>
               ))}
           </View>
         ) : (
-          <View className="flex flex-row items-center ml-0">
+          <View className='flex flex-row items-center ml-0'>
             {item.post_images
               .filter(
                 image =>
                   image.images.is_paid &&
                   image.images.payment_data.price !== null &&
-                  isFile(image.images.image_url),
+                  isFile(image.images.image_url)
               )
               .map((_, index) => (
                 <TouchableOpacity
-                  className="flex flex-row items-center mt-2 ml-2"
+                  className='flex flex-row items-center mt-2 ml-2'
                   key={index}
                   onPress={() => (isBuy ? {} : setIsModalVisible(true))}>
                   <Image
                     source={require('assets/images/paid-file.png')}
-                    className="w-[47px] h-[47px]"
+                    className='w-[47px] h-[47px]'
                   />
                   <Image
                     source={require('assets/images/paid-text.png')}
-                    className="w-[128px] h-[47px]"
+                    className='w-[128px] h-[47px]'
                   />
                 </TouchableOpacity>
               ))}
           </View>
         )}
-        <PostControllers st="mt-5" post={item} />
+        <PostControllers st='mt-5' post={item} isFeed={isFeed} />
         <PopupButtons
           isOpen={activeMenuId === item.id}
           st={`top-[30px] right-[50px] w-[182px] h-auto z-10`}
           data={postBtns}
           styles={{ rowGap: 8 }}
         />
+        <View
+          className='flex-row items-center mt-3 mx-4'
+          style={{
+            gap: 16
+          }}>
+          <TouchableOpacity>
+            <Text className='font-inter text-sm font-normal text-lm-primary'>
+              😅 12
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity>
+            <Text className='font-inter text-sm font-normal text-lm-primary'>
+              😱 12
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity>
+            <Text className='font-inter text-sm font-normal text-lm-primary'>
+              🥰 12
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
       {isModalVisible && (
         <Modal
           visible={isModalVisible}
-          animationType="none"
+          animationType='none'
           transparent={true}
           onRequestClose={() => setIsModalVisible(false)}>
           <TouchableWithoutFeedback onPress={() => setIsModalVisible(false)}>
-            <View className="flex-1">
+            <View className='flex-1'>
               <BlurView
                 style={{
                   flex: 1,
@@ -773,33 +839,33 @@ const ProfilePosts = ({
                   top: 0,
                   left: 0,
                   width: '100%',
-                  height: '100%',
+                  height: '100%'
                 }}
-                blurType="dark"
+                blurType='dark'
                 blurAmount={24}
-                reducedTransparencyFallbackColor="black"
+                reducedTransparencyFallbackColor='black'
               />
-              <View className="flex-1 justify-center items-center bg-black-1">
+              <View className='flex-1 justify-center items-center bg-black-1'>
                 <TouchableWithoutFeedback>
-                  <View className="bg-blue-1 px-[34px] py-6 rounded-lg w-[262px] h-[232px] border border-blue-2 flex flex-col justify-between">
+                  <View className='bg-blue-1 px-[34px] py-6 rounded-lg w-[262px] h-[232px] border border-blue-2 flex flex-col justify-between'>
                     <View>
-                      <Text className="font-inter text-base font-normal text-center text-lm-primary">
+                      <Text className='font-inter text-base font-normal text-center text-lm-primary'>
                         To view or download this document you have to pay
                       </Text>
-                      <Text className="font-inter text-2xl font-semibold text-center text-lm-primary mt-3">
+                      <Text className='font-inter text-2xl font-semibold text-center text-lm-primary mt-3'>
                         $10.00
                       </Text>
                     </View>
-                    <View className="items-center">
-                      <TouchableOpacity className="h-8 w-[164px] bg-red-1 justify-center rounded-lg">
-                        <Text className="text-lm-primary text-center font-inter text-sm font-semibold">
+                    <View className='items-center'>
+                      <TouchableOpacity className='h-8 w-[164px] bg-red-1 justify-center rounded-lg'>
+                        <Text className='text-lm-primary text-center font-inter text-sm font-semibold'>
                           SEND
                         </Text>
                       </TouchableOpacity>
                       <TouchableOpacity
-                        className="h-8 w-[164px] mt-1 justify-center"
+                        className='h-8 w-[164px] mt-1 justify-center'
                         onPress={() => setIsModalVisible(false)}>
-                        <Text className="text-lm-primary font-inter text-sm font-medium text-center">
+                        <Text className='text-lm-primary font-inter text-sm font-medium text-center'>
                           Cancel
                         </Text>
                       </TouchableOpacity>
@@ -817,15 +883,15 @@ const ProfilePosts = ({
         title={titleNotice}
         btnText={btnNotice}
         handleBtnClick={handleDeletePost}
-        type="bad"
+        type='bad'
       />
       <ActionSheet ref={sheetRef} height={250} isLine>
-        <View className="flex-row items-center justify-between pt-6 px-4">
+        <View className='flex-row items-center justify-between pt-6 px-4'>
           <View>
-            <Text className="font-inter text-base font-normal text-lm-primary">
+            <Text className='font-inter text-base font-normal text-lm-primary'>
               Set price
             </Text>
-            <Text className="font-inter text-xs font-normal text-gray-1">
+            <Text className='font-inter text-xs font-normal text-gray-1'>
               Set a price to view your content
             </Text>
           </View>
@@ -835,15 +901,15 @@ const ProfilePosts = ({
             handlePlusOrMinus={handlePlusOrMinus}
           />
         </View>
-        <TouchableOpacity className="bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-[65px]">
-          <Text className="font-inter text-sm font-semibold text-lm-primary">
+        <TouchableOpacity className='bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-[65px]'>
+          <Text className='font-inter text-sm font-semibold text-lm-primary'>
             APPLY
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          className="rounded-lg justify-center items-center h-[49px] mx-4 mt-2"
+          className='rounded-lg justify-center items-center h-[49px] mx-4 mt-2'
           onPress={handleCloseSheet}>
-          <Text className="font-inter text-sm font-semibold text-lm-primary">
+          <Text className='font-inter text-sm font-semibold text-lm-primary'>
             Cancel
           </Text>
         </TouchableOpacity>

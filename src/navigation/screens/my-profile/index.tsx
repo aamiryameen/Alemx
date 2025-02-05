@@ -222,24 +222,19 @@ function MyProfileScreen({
     return num.toString();
   };
 
-  console.log('user: ' + JSON.stringify(user, null, 2));
+  const handleScroll = (event: any) => {
+    const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
 
-  const handleScroll = () => {
-    if (targetRef.current) {
-      targetRef.current.measure((x, y, width, height, pageX, pageY) => {
-        const windowHeight = Dimensions.get('window').height;
-        if (pageY >= 0 && pageY < windowHeight) {
-          if (selectedTabId === PROFILE_TAB_BTNS[0]?.id) {
-            loadMoreUsers();
-          }
-          if (selectedTabId === PROFILE_TAB_BTNS[2]?.id) {
-            loadMorePhotos();
-          }
-          if (selectedTabId === PROFILE_TAB_BTNS[3]?.id) {
-            loadMoreVideos();
-          }
-        }
-      });
+    if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 20) {
+      if (selectedTabId === PROFILE_TAB_BTNS[0]?.id) {
+        loadMoreUsers();
+      }
+      if (selectedTabId === PROFILE_TAB_BTNS[2]?.id) {
+        loadMorePhotos();
+      }
+      if (selectedTabId === PROFILE_TAB_BTNS[3]?.id) {
+        loadMoreVideos();
+      }
     }
   };
 
@@ -258,7 +253,7 @@ function MyProfileScreen({
         ref={scrollViewRef}
         contentContainerStyle={{ paddingBottom: 0, marginBottom: 0 }}
         onScroll={handleScroll}
-        scrollEventThrottle={400}>
+        scrollEventThrottle={16}>
         <StyledFastImage
           className="w-full h-[198px] rounded-b-[32px]"
           source={
@@ -420,8 +415,6 @@ function MyProfileScreen({
                   activeMenuId={activeMenuId}
                   setActiveMenuId={setActiveMenuId}
                   refetch={allRefetch}
-                  //@ts-ignore
-                  navigation={navigation}
                 />
               ))}
             </View>
@@ -435,8 +428,6 @@ function MyProfileScreen({
                   activeMenuId={activeMenuId}
                   setActiveMenuId={setActiveMenuId}
                   refetch={allRefetch}
-                  //@ts-ignore
-                  navigation={navigation}
                 />
               ))}
             </View>
@@ -450,18 +441,11 @@ function MyProfileScreen({
                   activeMenuId={activeMenuId}
                   setActiveMenuId={setActiveMenuId}
                   refetch={allRefetch}
-                  //@ts-ignore
-                  navigation={navigation}
                 />
               ))}
             </View>
           )}
-          <View
-            ref={targetRef}
-            style={{
-              height: 5,
-            }}
-          />
+          <View ref={targetRef} className="h-[5px]" />
           {(isLoadingUserPost ||
             isFetchingNextPage ||
             isFetchingNextPagePhotos ||

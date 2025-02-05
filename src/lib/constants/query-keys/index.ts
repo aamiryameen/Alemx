@@ -24,4 +24,9 @@ export const QUERY_KEYS = {
   videosPosts: 'videos-posts',
   getPinSections: 'get-pin-sections',
   getStories: 'get-stories',
+  getPostComments: 'get-post-comments',
+  getReplyComments: 'get-reply-comments',
+  getFeedPosts: 'get-feed-posts',
+  feedPosts: 'feed-posts',
+  feedStories: 'feed-stories'
 } as const;

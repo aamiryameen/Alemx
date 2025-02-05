@@ -18,11 +18,10 @@ import type {
 import HomeIcon from 'assets/svgs/home.svg';
 import ChatIcon from 'assets/svgs/chat.svg';
 import WalletIcon from 'assets/svgs/wallet.svg';
-import PostIcon from 'assets/svgs/postChat.svg';
-import CopyIcon from 'assets/svgs/copyLight.svg';
+
 import BtnPlusIcon from 'assets/svgs/btnPlus.svg';
 import ChatsStack from 'navigation/stacks/chats';
-
+import BottomBtns from 'components/bottom-btns';
 
 const Tab = createBottomTabNavigator<BottomTabsParamList>();
 
@@ -37,33 +36,6 @@ const TabBarCircle = ({ focused }: { focused: boolean }) => (
 function BottomTabs() {
   const { bottom } = useSafeAreaInsets();
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
-  const navigation =
-    useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
-
-  const bottomBtns: PopupButtonsData[] = [
-    {
-      icon: <PostIcon />,
-      text: 'Create Post',
-      handleEventClick: e => {
-        e.preventDefault();
-        setIsModalVisible(false);
-        navigation.navigate('AddPost' as any, {
-          screen: 'AddPostScreen',
-        });
-      },
-    },
-    {
-      icon: <CopyIcon />,
-      text: 'Create Story',
-      handleEventClick: e => {
-        e.preventDefault();
-        setIsModalVisible(false);
-        navigation.navigate('AddStory' as any, {
-          screen: 'AddStoryScreen',
-        });
-      },
-    },
-  ];
 
   return (
     <>
@@ -131,7 +103,7 @@ function BottomTabs() {
               ),
               tabBarLabel: () => null,
               headerShown: false,
-              ...(showTabBarOnWallet(route))
+              ...showTabBarOnWallet(route),
             };
           }}
         />
@@ -141,18 +113,18 @@ function BottomTabs() {
           options={({ route }) => {
             return {
               tabBarIcon: ({ focused }) => (
-                <View className='justify-center items-center'>
+                <View className="justify-center items-center">
                   <ChatIcon color={focused ? 'white' : '#4E455A'} />
                   <TabBarCircle focused={focused} />
                 </View>
               ),
               tabBarLabel: () => null,
               headerShown: false,
-              ...(showTabBarOnChats(route))
+              ...showTabBarOnChats(route),
             };
           }}
           listeners={{
-            tabPress: (e) => {
+            tabPress: e => {
               e.preventDefault();
 
               navigationRef.reset({
@@ -170,15 +142,9 @@ function BottomTabs() {
           }}
         />
       </Tab.Navigator>
-      <PopupButtons
-        isOpen={isModalVisible}
-        st={`${IS_IOS ? 'bottom-[86px]' : 'bottom-[56px]'} w-[208px] h-auto`}
-        styles={{
-          left: '50%',
-          transform: [{ translateX: -104 }],
-          rowGap: 8,
-        }}
-        data={bottomBtns}
+      <BottomBtns
+        isModalVisible={isModalVisible}
+        setIsModalVisible={setIsModalVisible}
       />
     </>
   );

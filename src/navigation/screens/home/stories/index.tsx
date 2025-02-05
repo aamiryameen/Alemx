@@ -1,43 +1,87 @@
-import React, { useMemo } from 'react';
-import { View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
-import HomeStoryCard from './story';
-import { STORIES } from 'lib/constants/stories';
-import type { RootStackScreenProps } from 'types/navigation';
+import useUser from 'store/user';
+import useFeedStories from 'services/stories/get-feed-stories';
+import { RootStackScreenProps } from 'types/navigation';
 
+import HomeStoryCard from './story';
+import UserAvatar from 'components/avatar/user';
+
+import PlusIcon from 'assets/svgs/plus.svg';
 
 function HomePageStories() {
-  const navigation = useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
+  const user = useUser(state => state.user);
+  const navigation =
+    useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
+  const { data } = useFeedStories();
+  const [profileIds, setProfileIds] = useState<number[]>([]);
+  const [cachedData, setCachedData] = useState<any[]>([]);
 
-  const stories = useMemo(() => {
-    return STORIES.map(storyItem => ({
-      id: storyItem.children[0]?.id,
-      source: storyItem.children[0]?.source!,
-      parentId: storyItem.id,
-    }));
-  }, []);
+  useEffect(() => {
+    //@ts-ignore
+    if (data?.data && Array.isArray(data.data)) {
+      //@ts-ignore
+      const ids = data.data.map(item => item.profile.id);
+      setProfileIds(ids);
 
-  function handleStoryPress(id: number) {
-    navigation.navigate('Stories', {
-      id,
+      //@ts-ignore
+      setCachedData(data.data);
+    }
+  }, [data]);
+
+  const handleNavigateToAddStory = () => {
+    navigation.navigate('AddStory' as any, {
+      screen: 'AddStoryScreen',
     });
-  }
+  };
+
+  //@ts-ignore
+  const displayData = cachedData.length > 0 ? cachedData : data?.data;
 
   return (
-    <>
-      <View className='flex-row w-full space-x-3'>
-        {stories.map((story) => (
-          <View key={story.id} className='flex-1 w-1/3'>
-            <HomeStoryCard
-              id={`${story.id}`}
-              source={story.source}
-              onPress={() => handleStoryPress(story.parentId)}
+    <ScrollView
+      className="flex-row w-full"
+      horizontal
+      showsHorizontalScrollIndicator={false}>
+      <View className="pr-1 w-[134px]">
+        <TouchableOpacity
+          className="w-full h-[224px] border border-blue-9 border-dashed rounded-2xl relative pt-3 px-3 pb-6"
+          onPress={handleNavigateToAddStory}>
+          <View className="flex-row items-center">
+            <UserAvatar
+              category={'GRAY'}
+              className="w-8 h-8"
+              source={{ uri: user?.profile_photo }}
+            />
+            <Text className="ml-2 font-[AristaProAlternate] text-[11px] font-semibold text-lm-primary">
+              Me
+            </Text>
+          </View>
+          <View className="flex-1 justify-start items-center relative">
+            <Image
+              className="absolute w-[100px] h-[100px] top-[10px] left-[50%]"
+              style={{ transform: [{ translateX: -50 }] }}
+              source={require('assets/images/Xbg.png')}
             />
           </View>
-        ))}
+          <View className="flex-col justify-center items-center text-center">
+            <PlusIcon width={16} height={16} />
+            <Text className="font-inter text-[12px] font-normal text-gray-5 mt-2">
+              Add story
+            </Text>
+          </View>
+        </TouchableOpacity>
       </View>
-    </>
+      {Array.isArray(displayData) &&
+        displayData.length > 0 &&
+        displayData.map(item => (
+          <View className=" w-[134px] px-1" key={item.id}>
+            <HomeStoryCard item={item} profileIds={profileIds} />
+          </View>
+        ))}
+    </ScrollView>
   );
 }
 

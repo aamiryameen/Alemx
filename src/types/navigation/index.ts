@@ -1,6 +1,6 @@
 import type {
   CompositeScreenProps,
-  NavigatorScreenParams,
+  NavigatorScreenParams
 } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
@@ -159,6 +159,7 @@ export type RootStackParamList = {
   ImageGallery: {
     images: string[];
   };
+  PreviewStory: { userId: number; profileIds: number[] };
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =
@@ -174,7 +175,7 @@ export type MyProfileStackScreenProps<T extends keyof MyProfileStackParamList> =
   NativeStackScreenProps<MyProfileStackParamList, T>;
 
 export type PublicProfileStackScreenProps<
-  T extends keyof PublicProfileStackParamList,
+  T extends keyof PublicProfileStackParamList
 > = NativeStackScreenProps<PublicProfileStackParamList, T>;
 
 export type WalletStackScreenProps<T extends keyof WalletStackParamList> =
@@ -184,11 +185,11 @@ export type ChatsStackScreenProps<T extends keyof ChatsStackParamList> =
   NativeStackScreenProps<ChatsStackParamList, T>;
 
 export type ChangePasswordStackScreenProps<
-  T extends keyof ChangePasswordStackParamList,
+  T extends keyof ChangePasswordStackParamList
 > = NativeStackScreenProps<ChangePasswordStackParamList, T>;
 
 export type ChangeEmailStackScreenProps<
-  T extends keyof ChangeEmailStackParamList,
+  T extends keyof ChangeEmailStackParamList
 > = NativeStackScreenProps<ChangeEmailStackParamList, T>;
 
 export type HomeStackScreenProps<T extends keyof HomeStackParamList> =

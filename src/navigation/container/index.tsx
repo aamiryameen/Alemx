@@ -24,7 +24,11 @@ import { sendFcmToken } from 'services/notification/send-fcm-token';
 import type { RootStackParamList } from 'types/navigation';
 import AddStoryScreen from 'navigation/screens/add-story';
 import StoryStack from 'navigation/stacks/story';
-import { registerMirrorFlyUser, setMirrorFlyProfileData } from 'services/mirrorfly';
+import {
+  registerMirrorFlyUser,
+  setMirrorFlyProfileData,
+} from 'services/mirrorfly';
+import PreviewStoryScreen from 'navigation/screens/preview-story';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -35,13 +39,16 @@ function RootContainer() {
     useState(false);
 
   const userStatusActive = useMemo(
-    () => user?.account_status === ACCOUNT_STATUS_DATA.active, [user]
+    () => user?.account_status === ACCOUNT_STATUS_DATA.active,
+    [user],
   );
 
   const initialRouteName = useMemo(
-    () => user ? (userStatusActive ? 'BottomTabs' : 'FillProfile') : 'AuthStack', []
+    () =>
+      user ? (userStatusActive ? 'BottomTabs' : 'FillProfile') : 'AuthStack',
+    [],
   );
-  
+
   useEffect(() => {
     if (loggedIn) {
       (async () => {
@@ -49,12 +56,12 @@ function RootContainer() {
           const granted = await requestNotificationPermission();
 
           if (!granted) return;
-  
+
           setHasNotificationPermission(true);
-  
+
           const fcmToken = await getFCMToken();
-  
-          if (!fcmToken) return
+
+          if (!fcmToken) return;
 
           await sendFcmToken(fcmToken);
         } catch (error) {
@@ -72,7 +79,7 @@ function RootContainer() {
       return () => unsubscribe;
     }
   }, [loggedIn, hasNotificationPermission]);
-  
+
   useEffect(() => {
     if (user) {
       async function registerUser() {
@@ -84,10 +91,10 @@ function RootContainer() {
               nickName: user?.nickname || '',
               email: user?.email || '',
               image: user?.profile_photo || '',
-            })
+            });
           }
         } catch (error) {
-          console.log(error)
+          console.log(error);
         }
       }
 
@@ -116,7 +123,8 @@ function RootContainer() {
           <Stack.Screen name="MyProfile" component={MyProfileStack} />
           <Stack.Screen name="PublicProfile" component={PublicProfileStack} />
           <Stack.Screen name="WatchAndEarn" component={WatchAndEarnScreen} />
-          <Stack.Screen name="AddPost" component={AddPostScreen as any} />
+          <Stack.Screen name="AddPost" component={AddPostScreen} />
+          <Stack.Screen name="PreviewStory" component={PreviewStoryScreen} />
           <Stack.Screen name="AddStory" component={AddStoryScreen} />
           <Stack.Screen name="MyStories" component={StoryStack} />
           <Stack.Screen

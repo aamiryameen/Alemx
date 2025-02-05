@@ -58,7 +58,7 @@ function MyFollowersScreen({ navigation }: ScreenProps) {
 
   const followersBtns: PopupButtonsData[] = [
     {
-      icon: <MoneyIcon />,
+      icon: <MoneyIcon color="#717171" />,
       text: 'Send money',
       handleClick: () => {},
     },

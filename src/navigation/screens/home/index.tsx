@@ -1,81 +1,77 @@
-import React from 'react';
-import { View } from 'react-native';
+import React, { useCallback, useRef, useState } from 'react';
+import { Dimensions, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import HomeQR from './home-qr';
 import HomeWidgets from './widgets';
 import HomePageStories from './stories';
 import AttentionButton from 'components/attention-button';
-
+import useFeedPosts from 'services/posts/get-feed-posts';
+import ProfilePosts from 'components/profile-posts';
+import LoadingModal from 'components/modals/loading';
 
 function HomeScreen() {
-  // const tabBarHeight = useBottomTabBarHeight();
+  const {
+    data,
+    isLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    refetchFeedPosts
+  } = useFeedPosts();
+  const posts = data?.pages.flatMap(page => page.posts.data) || [];
+  const [activeMenuId, setActiveMenuId] = useState<number | null>(null);
+  const targetRef = useRef<View>(null);
+  const scrollViewRef = useRef(null);
 
-  // const listHeaderHeight = useMemo(() => {
-  //   return windowHeight - (HOME_LIST_HEADER_VERTICAL_MARGIN * 2) - HOME_HEADER_HEIGHT - 30 - tabBarHeight;
-  // }, [windowHeight, tabBarHeight]);
+  const handleAllRefetch = async () => {
+    await refetchFeedPosts();
+  };
 
-  // const renderPost = useCallback(({ item }: { item: PostType }) => {
-  //   return (
-  //     <HomePost
-  //       post={item}
-  //       inView={visibleItems.includes(item.id)}
-  //     />
-  //   );
-  // }, [visibleItems]);
+  const loadMorePosts = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  // const onViewableItemsChanged = useRef(
-  //   ({ viewableItems }: { viewableItems: ViewToken[] }) => {
-  //     const visibleItemIds = viewableItems
-  //       .filter(({ isViewable }) => isViewable)
-  //       .map(({ item }) => item.id);
-      
-  //     setVisibleItems(visibleItemIds);
-  //   }
-  // ).current;
+  const handleScroll = (event: any) => {
+    const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
+
+    if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 20) {
+      loadMorePosts();
+    }
+  };
 
   return (
     <SafeAreaView className='flex-1' edges={['left', 'right']}>
-      <View className='flex-1 mx-3'>
-        <HomePageStories />
-        <HomeWidgets />
-        <HomeQR />
-      </View>
-      <View className='m-3'>
-        <AttentionButton />
-      </View>
-        {/* <FlashList
-          data={POSTS_DATA}
-          renderItem={renderPost}
-          estimatedItemSize={508}
-          bounces={false}
-          showsVerticalScrollIndicator={false}
-          viewabilityConfig={{
-            itemVisiblePercentThreshold: 80,
-            minimumViewTime: 1000,
-          }}
-          extraData={visibleItems}
-          onViewableItemsChanged={onViewableItemsChanged}
-          contentContainerStyle={{ paddingBottom: 20 }}
-          ListHeaderComponent={() => (
-            <View style={{ height: listHeaderHeight }}>
-              <View style={{ height: HOME_STORY_CARD_HEIGHT }}>
-                <HomePageStories />
-              </View>
-              <View className='flex-1'>
-                <HomeWidgets />
-              </View>
-              <View className='mx-3'>
-                <AttentionButton />
-              </View>
-            </View>
-          )}
-          ListHeaderComponentStyle={{
-            flex: 1,
-            marginVertical: HOME_LIST_HEADER_VERTICAL_MARGIN,
-          }}
-          ItemSeparatorComponent={() => <View className='w-full h-5' />}
-        /> */}
+      {(isLoading || isFetchingNextPage) && <LoadingModal />}
+      <ScrollView
+        className='flex-1'
+        bounces={false}
+        ref={scrollViewRef}
+        contentContainerStyle={{ paddingBottom: 0, marginBottom: 0 }}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}>
+        <View className='flex-1 mx-3'>
+          <HomePageStories />
+          <HomeWidgets />
+        </View>
+        <View className='mx-3 mt-[-10px]'>
+          <AttentionButton />
+        </View>
+        <View className='px-4 mb-2 mt-4'>
+          {posts?.map((item, index) => (
+            <ProfilePosts
+              key={index}
+              item={item}
+              activeMenuId={activeMenuId}
+              setActiveMenuId={setActiveMenuId}
+              refetch={handleAllRefetch}
+              isFeed
+            />
+          ))}
+          <View ref={targetRef} className='h-[5px]' />
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }

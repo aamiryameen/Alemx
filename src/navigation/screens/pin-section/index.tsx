@@ -13,6 +13,7 @@ import ProfilePosts from 'components/profile-posts';
 import TextSecondary from 'components/typography/text-secondary';
 import { unPinPost } from 'services/posts/unpin-post';
 import { refresh } from '@react-native-community/netinfo';
+import { showSuccessToast } from 'lib/utils/toast';
 
 type ScreenProps = CompositeScreenProps<
   RootStackScreenProps<'MyProfile'>,
@@ -24,13 +25,20 @@ function PinSectionScreen({ navigation }: ScreenProps) {
   //@ts-ignore
   const { sectionId } = route.params;
 
-  const { data, isLoading, error } = usePinSectionPosts(sectionId);
+  const {
+    data,
+    isLoading,
+    error,
+    refetch: refetchPinSection,
+  } = usePinSectionPosts(sectionId);
   const [activeMenuId, setActiveMenuId] = useState<number | null>(null);
 
-  const handleUnPinPost = async (postId: number) => {
+  const handleUnPinPost = async (postId: number, section_id: number) => {
     try {
-      await unPinPost(postId);
+      await unPinPost(postId, section_id);
       await refresh();
+      await refetchPinSection();
+      showSuccessToast('The post has been successfully unpin');
     } catch (e) {
       console.error('Error unpin post: ' + JSON.stringify(e, null, 2));
     }
@@ -55,10 +63,9 @@ function PinSectionScreen({ navigation }: ScreenProps) {
               activeMenuId={activeMenuId}
               setActiveMenuId={setActiveMenuId}
               refetch={() => {}}
-              //@ts-ignore
-              navigation={navigation}
               isPin
               handleUnPinPost={handleUnPinPost}
+              sectionId={sectionId}
             />
           )}
           contentContainerStyle={{ paddingHorizontal: 16 }}
