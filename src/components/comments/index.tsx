@@ -19,7 +19,7 @@ import TextSecondary from 'components/typography/text-secondary';
 import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
 import NoticeModal from 'components/NoticeModal';
 import LoadingModal from 'components/modals/loading';
-import DropdownUsers from 'components/dropdown-users';
+import DropdownTagUsers from 'components/dropdown-tag-users';
 import EmojiOverlay from 'components/chat/emoji-overlay';
 import AnimatedReplies from './replies-wrapper';
 
@@ -798,7 +798,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
           </View>
         )}
         <View className='relative w-full'>
-          <DropdownUsers
+          <DropdownTagUsers
             st='bottom-1 left-0'
             valueSearch={valueComment}
             onSelectUser={handleUserSelect}

@@ -26,6 +26,7 @@ import ActionSheet from 'components/bottom-sheets/action-sheet';
 import TogglePrice from 'components/toggle-price';
 import ImageWithFilters from 'components/photo-filters';
 import SelectPinSections from 'components/select-pin-sections';
+import SharePostActionSheet from 'components/share-post-action-sheet';
 
 import { deletePost } from 'services/posts/delete-post';
 import { savePost } from 'services/posts/save-post';
@@ -88,9 +89,12 @@ const ProfilePosts = ({
   const [btnNotice, setBtnNotice] = useState<string>('');
   const sheetRef = useRef<BottomSheetModal>(null);
   const pinRef = useRef<BottomSheetModal>(null);
+  const shareRef = useRef<BottomSheetModal>(null);
   const [price, setPrice] = useState<number>(0);
   const isBuy = false;
   const navigation = useNavigation();
+  const [postShareId, setPostShareId] = useState<number | null>(null);
+  const [isOpenShare, setIsOpenShare] = useState(false);
 
   const isVideo = (item: string) => {
     const isVideoExtension = item
@@ -231,6 +235,15 @@ const ProfilePosts = ({
           icon: <DownloadIcon color='rgba(113, 113, 113, 1)' />,
           text: 'Download',
           handleClick: () => {}
+        },
+        {
+          icon: (
+            <ShareIcon color='rgba(113, 113, 113, 1)' width={24} height={24} />
+          ),
+          text: 'Share',
+          handleClick: () => {
+            handleOpenShareSheet(item?.id);
+          }
         }
       ];
     } else {
@@ -306,6 +319,13 @@ const ProfilePosts = ({
 
   const handleOpenPinSheet = useCallback(() => {
     pinRef.current?.present();
+    setActiveMenuId(null);
+  }, []);
+
+  const handleOpenShareSheet = useCallback((id: number) => {
+    setPostShareId(id);
+    setIsOpenShare(true);
+    shareRef.current?.present();
     setActiveMenuId(null);
   }, []);
 
@@ -915,6 +935,11 @@ const ProfilePosts = ({
         </TouchableOpacity>
       </ActionSheet>
       <SelectPinSections pinRef={pinRef} postId={item?.id} />
+      <SharePostActionSheet
+        sheetRef={shareRef}
+        id={postShareId}
+        isOpen={isOpenShare}
+      />
     </View>
   );
 };

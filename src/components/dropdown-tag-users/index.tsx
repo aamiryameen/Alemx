@@ -14,7 +14,7 @@ interface UserDropDownData {
   nickname: string;
 }
 
-const DropdownUsers = ({
+const DropdownTagUsers = ({
   st,
   valueSearch,
   onSelectUser
@@ -135,4 +135,4 @@ const DropdownUsers = ({
   );
 };
 
-export default DropdownUsers;
+export default DropdownTagUsers;
