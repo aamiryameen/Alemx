@@ -2,16 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Text, Animated, ScrollView, TouchableOpacity } from 'react-native';
 import TextSecondary from 'components/typography/text-secondary';
 import UserAvatar from 'components/avatar/user';
+import useCommentsUsers from 'services/posts/get-comments-users';
+import LoadingModal from 'components/modals/loading';
 
 interface DropdownUsersProps {
   st: string;
   valueSearch: string;
   onSelectUser: (value: string) => void;
-}
-
-interface UserDropDownData {
-  avatar: string;
-  nickname: string;
 }
 
 const DropdownTagUsers = ({
@@ -22,7 +19,9 @@ const DropdownTagUsers = ({
   const translateY = useRef(new Animated.Value(224)).current;
   const opacity = useRef(new Animated.Value(0)).current;
   const [isOpenDropdown, setIsOpenDropdown] = useState(false);
-  const [filteredUsers, setFilteredUsers] = useState<UserDropDownData[]>([]);
+  const [searchTerm, setSearchTerm] = useState<string>('');
+
+  const { data, refetch, isLoading } = useCommentsUsers(searchTerm);
 
   const toggleAnimation = () => {
     Animated.parallel([
@@ -43,95 +42,71 @@ const DropdownTagUsers = ({
     toggleAnimation();
   }, [isOpenDropdown]);
 
-  const users: UserDropDownData[] = [
-    {
-      avatar:
-        'https://cdn.britannica.com/95/94195-050-FCBF777E/Golden-Gate-Bridge-San-Francisco.jpg',
-      nickname: 'janetDawson'
-    },
-    {
-      avatar:
-        'https://cdn.britannica.com/95/94195-050-FCBF777E/Golden-Gate-Bridge-San-Francisco.jpg',
-      nickname: 'johndoe'
-    },
-    {
-      avatar:
-        'https://cdn.britannica.com/95/94195-050-FCBF777E/Golden-Gate-Bridge-San-Francisco.jpg',
-      nickname: 'janesmith'
-    },
-    {
-      avatar:
-        'https://cdn.britannica.com/95/94195-050-FCBF777E/Golden-Gate-Bridge-San-Francisco.jpg',
-      nickname: 'mikejohnson'
-    },
-    {
-      avatar:
-        'https://cdn.britannica.com/95/94195-050-FCBF777E/Golden-Gate-Bridge-San-Francisco.jpg',
-      nickname: 'emilydavis'
-    }
-  ];
-
   useEffect(() => {
-    const match = valueSearch.match(/@(\w*)$/);
+    const match = valueSearch.match(/@(\w+)$/);
     if (match) {
-      const searchTerm = match[1]?.toLowerCase();
-      setFilteredUsers(
-        users.filter(user =>
-          user.nickname.toLowerCase().includes(searchTerm as string)
-        )
-      );
-      setIsOpenDropdown(true);
+      const extractedTerm = match[1]?.toLowerCase();
+
+      if (extractedTerm) {
+        setSearchTerm(extractedTerm);
+        refetch();
+        setIsOpenDropdown(true);
+      } else {
+        setIsOpenDropdown(false);
+      }
     } else {
       setIsOpenDropdown(false);
     }
-  }, [valueSearch]);
+  }, [valueSearch, refetch]);
 
   return (
-    <Animated.View
-      style={[
-        {
-          transform: [{ translateY }],
-          opacity
-        }
-      ]}
-      className={`absolute w-full ${st}`}>
-      {isOpenDropdown && (
-        <Animated.View
-          style={[
-            {
-              opacity
-            }
-          ]}
-          className='w-full overflow-hidden'>
-          <ScrollView className='bg-blue-10 h-full max-h-[224px] px-4 rounded-lg border border-blue-2'>
-            {filteredUsers.length > 0 ? (
-              filteredUsers.map((item, index) => (
-                <TouchableOpacity
-                  key={index}
-                  className={`flex-row items-center py-2 ${
-                    index !== filteredUsers.length - 1 &&
-                    'border-b border-blue-2'
-                  }`}
-                  onPress={() => onSelectUser(item.nickname)}>
-                  <UserAvatar
-                    category={'GRAY'}
-                    className='w-10 h-10'
-                    source={{ uri: item.avatar }}
-                  />
-                  <Text className='ml-2 font-inter text-sm font-light text-gray-17'>
-                    {item.nickname}
-                  </Text>
-                </TouchableOpacity>
-              ))
-            ) : (
-              <TextSecondary className='text-center py-3'>
-                No results found
-              </TextSecondary>
-            )}
-          </ScrollView>
-        </Animated.View>
-      )}
-    </Animated.View>
+    <>
+      {isLoading && <LoadingModal />}
+      <Animated.View
+        style={[
+          {
+            transform: [{ translateY }],
+            opacity
+          }
+        ]}
+        className={`absolute w-full ${st}`}>
+        {isOpenDropdown && (
+          <Animated.View
+            style={[
+              {
+                opacity
+              }
+            ]}
+            className='w-full overflow-hidden'>
+            <ScrollView className='bg-blue-10 h-full max-h-[224px] px-4 rounded-lg border border-blue-2'>
+              {data && data.length > 0 ? (
+                data.map((item, index) => (
+                  <TouchableOpacity
+                    key={index}
+                    className={`flex-row items-center py-2 ${
+                      index !== data.length - 1 && 'border-b border-blue-2'
+                    }`}
+                    onPress={() => onSelectUser(item.nickname)}>
+                    <UserAvatar
+                      category={'GRAY'}
+                      className='w-10 h-10'
+                      source={{ uri: item.user_photo }}
+                    />
+                    <Text className='ml-2 font-inter text-sm font-light text-gray-17'>
+                      {item.nickname}
+                    </Text>
+                  </TouchableOpacity>
+                ))
+              ) : (
+                <TextSecondary className='text-center py-3'>
+                  No results found
+                </TextSecondary>
+              )}
+            </ScrollView>
+          </Animated.View>
+        )}
+      </Animated.View>
+    </>
   );
 };
 

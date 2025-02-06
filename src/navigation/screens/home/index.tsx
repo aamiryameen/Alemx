@@ -43,7 +43,6 @@ function HomeScreen() {
 
   return (
     <SafeAreaView className='flex-1' edges={['left', 'right']}>
-      {(isLoading || isFetchingNextPage) && <LoadingModal />}
       <ScrollView
         className='flex-1'
         bounces={false}

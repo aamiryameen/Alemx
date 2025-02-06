@@ -71,5 +71,8 @@ export const UserConfig = {
   replyComments: '/posts/reply-comments/',
   feedPosts: '/feed/',
   feedStories: '/stories/get-following-stories-baners/',
-  currentStory: '/stories/current/'
+  currentStory: '/stories/current/',
+  deleteComment: '/posts/delete-comment/',
+  commentUploadImage: '/posts/upload-comment-image',
+  getUsersComments: '/posts/comments-users/'
 } as const;

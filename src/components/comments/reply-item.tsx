@@ -1,6 +1,6 @@
 import UserAvatar from 'components/avatar/user';
 import { timeAgo } from 'lib/utils/date';
-import { Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 import { ReplyCommentItemData } from '.';
 import IconButton from 'components/icon-button';
 import HeartIcon from 'assets/svgs/heart.svg';
@@ -32,9 +32,17 @@ const ReplyItem = ({
           </Text>
         </View>
       </View>
-      <Text className='font-sans text-[14px] font-normal text-gray-5 whitespace-normal mt-3'>
-        {reply.reply_text}
-      </Text>
+      {reply.reply_media && (
+        <Image
+          source={{ uri: reply.reply_media }}
+          className='w-[140px] h-[115px] object-cover mt-3 rounded-2xl'
+        />
+      )}
+      {reply.reply_text && (
+        <Text className='font-sans text-[14px] font-normal text-gray-5 whitespace-normal mt-3'>
+          {reply.reply_text}
+        </Text>
+      )}
     </View>
     <View className='flex-col'>
       {reply?.is_liked ? (
