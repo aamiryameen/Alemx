@@ -1,6 +1,5 @@
-import { useNavigation } from '@react-navigation/native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { CommentsItemData } from 'components/comments';
-import { Text, TouchableOpacity } from 'react-native';
 
 interface CommentTagText {
   item: CommentsItemData;
@@ -8,8 +7,6 @@ interface CommentTagText {
 }
 
 function CommentTagText({ item, handleRedirectToProfileUser }: CommentTagText) {
-  const navigation = useNavigation();
-
   const renderTextWithMentions = (
     text: string,
     mentions?: Record<
@@ -25,7 +22,7 @@ function CommentTagText({ item, handleRedirectToProfileUser }: CommentTagText) {
     const parts = text.split(/(\@\w+)/g);
 
     return (
-      <Text>
+      <Text className='font-sans text-[14px] font-normal text-gray-5 whitespace-normal mt-3'>
         {parts.map((part, index) => {
           if (part.startsWith('@') && mentions[part]) {
             const mention = mentions[part];
@@ -44,11 +41,7 @@ function CommentTagText({ item, handleRedirectToProfileUser }: CommentTagText) {
     );
   };
 
-  return (
-    <Text className='font-sans text-[14px] font-normal text-gray-5 whitespace-normal mt-3'>
-      {renderTextWithMentions(item.comment_text, item.mentions)}
-    </Text>
-  );
+  return renderTextWithMentions(item.comment_text, item.mentions);
 }
 
 export default CommentTagText;

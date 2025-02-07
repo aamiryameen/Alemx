@@ -8,7 +8,7 @@ import { useNavigation } from '@react-navigation/native';
 import { RootStackScreenProps } from 'types/navigation';
 import { getAccessToken, setUserCredentials } from 'lib/utils/user';
 import { BASE_URL } from '@env';
-import { UserConfig } from 'services/user/config';
+import { PostConfig } from 'services/posts/config';
 import { showErrorToast } from 'lib/utils/toast';
 import IconButton from 'components/icon-button';
 import TwitterBtn from 'assets/svgs/twitter-btn.svg';
@@ -24,7 +24,7 @@ const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
     useNavigation<RootStackScreenProps<'AuthStack'>['navigation']>();
   const fieldLinkAuth = useFieldLinkAuth(state => state.fieldLinkAuth);
   const clearFieldLinkAuth = useFieldLinkAuth(
-    state => state.clearFieldLinkAuth,
+    state => state.clearFieldLinkAuth
   );
   const webViewRef = useRef<WebView>(null);
 
@@ -39,8 +39,8 @@ const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
     setIsLoading(true);
     try {
       const response = await axios.get(
-        `${BASE_URL}${UserConfig.oauthRedirectUrl}`,
-        { params: { provider: 'twitter', purpose: authType } },
+        `${BASE_URL}${PostConfig.oauthRedirectUrl}`,
+        { params: { provider: 'twitter', purpose: authType } }
       );
       const redirectUrl = response.data;
       setAuthUrl(redirectUrl);
@@ -63,13 +63,13 @@ const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
         try {
           const data = {
             provider: 'twitter',
-            user_id: userId,
+            user_id: userId
           } as const;
 
           const res = await oauthRegister({
             //@ts-ignore
             data,
-            idToken: tempSession!,
+            idToken: tempSession!
           });
 
           if (res && res.data && res.success) {
@@ -100,13 +100,13 @@ const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
         // @ts-ignore
         const data = {
           provider: 'twitter',
-          user_id: userId,
+          user_id: userId
         } as const;
 
         const res = await oauthLogin({
           // @ts-ignore
           data,
-          idToken: tempSession!,
+          idToken: tempSession!
         });
 
         if (res && res.data && res.success) {
@@ -152,15 +152,15 @@ const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
 `;
 
   return (
-    <View className="ml-3 flex-row">
+    <View className='ml-3 flex-row'>
       {isLoading && <LoadingModal />}
       <IconButton
         onPress={handleRegister}
-        className="w-14 h-14 rounded-full items-center justify-center bg-dm-tertiary">
+        className='w-14 h-14 rounded-full items-center justify-center bg-dm-tertiary'>
         <TwitterBtn />
       </IconButton>
       {webViewVisible && authUrl && (
-        <Modal visible={webViewVisible} animationType="slide">
+        <Modal visible={webViewVisible} animationType='slide'>
           <WebView
             ref={webViewRef}
             source={{ uri: authUrl }}
@@ -177,7 +177,7 @@ const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
               }
             }}
             startInLoadingState
-            cacheMode="LOAD_NO_CACHE"
+            cacheMode='LOAD_NO_CACHE'
             cacheEnabled={false}
           />
         </Modal>

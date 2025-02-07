@@ -1,11 +1,14 @@
-import UserAvatar from 'components/avatar/user';
-import { timeAgo } from 'lib/utils/date';
 import { Image, Text, View } from 'react-native';
+
 import { ReplyCommentItemData } from '.';
 import IconButton from 'components/icon-button';
+import ReplyCommentTagText from 'components/ReplyCommentTagText';
+import UserAvatar from 'components/avatar/user';
+
+import { timeAgo } from 'lib/utils/date';
+
 import HeartIcon from 'assets/svgs/heart.svg';
 import HeartFullIcon from 'assets/svgs/heartFull.svg';
-import ReplyCommentTagText from 'components/ReplyCommentTagText';
 
 interface ReplyItemProps {
   reply: ReplyCommentItemData;

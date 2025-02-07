@@ -1,7 +1,7 @@
 import client from 'lib/utils/client';
-import { UserConfig } from 'services/user/config';
+import { PostConfig } from './config';
 
 export async function unSavePost(post_id: number) {
-  const res = await client.delete(`${UserConfig.unSavePosts}/${post_id}`);
+  const res = await client.delete(`${PostConfig.unSavePosts}/${post_id}`);
   return res.data;
 }

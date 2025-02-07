@@ -3,10 +3,11 @@ import { useQuery } from '@tanstack/react-query';
 import client from 'lib/utils/client';
 import { UserConfig } from 'services/user/config';
 import { QUERY_KEYS } from 'lib/constants/query-keys';
+import { PostConfig } from './config';
 
 async function getCommentsUsers(keyword: string) {
   const res = await client.get(
-    `${UserConfig.getUsersComments}${keyword}?page=1&limit=20`
+    `${PostConfig.getUsersComments}${keyword}?page=1&limit=20`
   );
 
   if (res.data.success === false) {

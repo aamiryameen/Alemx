@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import client from 'lib/utils/client';
 import { UserConfig } from 'services/user/config';
 import { QUERY_KEYS } from 'lib/constants/query-keys';
+import { StoryConfig } from './config';
 
 export interface BlockAccessUserList {
   followers: {
@@ -15,7 +16,7 @@ export interface BlockAccessUserList {
 }
 
 async function getUserBlockAccess(storyId: string) {
-  const res = await client.get(`${UserConfig.getUserBlockStories}${storyId}`);
+  const res = await client.get(`${StoryConfig.getUserBlockStories}${storyId}`);
 
   if (res.data.success === false) {
     return [];
@@ -30,7 +31,7 @@ async function getUserBlockAccess(storyId: string) {
 function useUserBlockAccess(storyId: string) {
   return useQuery({
     queryKey: [QUERY_KEYS.getStories],
-    queryFn: () => getUserBlockAccess(storyId),
+    queryFn: () => getUserBlockAccess(storyId)
   });
 }
 

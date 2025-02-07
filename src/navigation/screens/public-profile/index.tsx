@@ -1,60 +1,68 @@
 import React, { useCallback, useRef, useState } from 'react';
+
 import {
   View,
   StatusBar,
   ScrollView,
   BackHandler,
   Text,
-  TouchableOpacity,
+  TouchableOpacity
 } from 'react-native';
 import {
   SafeAreaView,
-  useSafeAreaInsets,
+  useSafeAreaInsets
 } from 'react-native-safe-area-context';
+
 import { CommonActions, useFocusEffect } from '@react-navigation/native';
+import { Portal } from '@gorhom/portal';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 import useUser from 'store/user';
+import useProfileById from 'services/user/use-profile-by-id';
+import useQRLink from 'services/user/use-qr-link';
+import { blockUser } from 'services/user/block-user';
+import useUserPosts from 'services/posts/get-user-posts';
+
 import PublicProfileChatButton from './chat';
+import PublicProfileFollowButton from './follow';
+import ProfileScreenAvatar from 'components/profile-screen-avatar';
 import Title from 'components/typography/title';
 import IconButton from 'components/icon-button';
-import PublicProfileFollowButton from './follow';
-import { IS_ANDROID } from 'lib/constants/platform';
-import LoadingModal from 'components/modals/loading';
-import ProfileInfoItem from 'components/profile-info-item';
-import StyledFastImage from 'components/styled/fast-image';
-import { ALEMX_REWARD_LABEL } from 'lib/constants/alemx-symbol';
-import TextPrimary from 'components/typography/text-primary';
-import useProfileById from 'services/user/use-profile-by-id';
-import ProfileScreenAvatar from 'components/profile-screen-avatar';
-import { PROFILE_TAB_BUTTONS } from 'lib/constants/profile-tab-buttons';
-import type { PublicProfileStackScreenProps } from 'types/navigation';
-import BackIcon from 'assets/svgs/arrow-left-sec.svg';
-import ProfilePictures from 'components/profile-pictures';
-import PointsIcon from 'assets/svgs/points.svg';
 import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
+import NoticeModal from 'components/NoticeModal';
+import LoadingModal from 'components/modals/loading';
+import ActionSheet from 'components/bottom-sheets/action-sheet';
+import ShareLinks from 'components/shareLinks';
+import StyledFastImage from 'components/styled/fast-image';
+
+import type { PublicProfileStackScreenProps } from 'types/navigation';
+
+import BackIcon from 'assets/svgs/arrow-left-sec.svg';
+import PointsIcon from 'assets/svgs/points.svg';
 import BlockIcon from 'assets/svgs/block.svg';
 import MoneyIcon from 'assets/svgs/money.svg';
 import ShareIcon from 'assets/svgs/share-story.svg';
 import SendMoneyIcon from 'assets/svgs/send-money.svg';
 import ReceiveMoneyIcon from 'assets/svgs/receive-money.svg';
-import { Portal } from '@gorhom/portal';
-import NoticeModal from 'components/NoticeModal';
-import ActionSheet from 'components/bottom-sheets/action-sheet';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import ShareLinks from 'components/shareLinks';
-import useQRLink from 'services/user/use-qr-link';
-import { blockUser } from 'services/user/block-user';
+
+import { IS_ANDROID } from 'lib/constants/platform';
+import { ALEMX_REWARD_LABEL } from 'lib/constants/alemx-symbol';
+import { PROFILE_TAB_BUTTONS } from 'lib/constants/profile-tab-buttons';
 import { showSuccessToast } from 'lib/utils/toast';
+import ProfilePosts from 'components/profile-posts';
+import TextSecondary from 'components/typography/text-secondary';
+import useRefetchPhotosPosts from 'services/posts/get-photos-posts';
+import useRefetchVideosPosts from 'services/posts/get-videos-posts';
 
 function PublicProfileScreen({
   route,
-  navigation,
+  navigation
 }: PublicProfileStackScreenProps<'Profile'>) {
   const id = route.params?.id;
   const save = route.params?.save;
   const [isVisibleMenu, setIsVisibleMenu] = useState<boolean>(false);
   const [selectedTabId, setSelectedTabId] = useState(
-    PROFILE_TAB_BUTTONS[0]?.id!,
+    PROFILE_TAB_BUTTONS[0]?.id!
   );
   const user = useUser(state => state.user);
   const { data: publicUser, isLoading } = useProfileById({ id, save });
@@ -66,32 +74,89 @@ function PublicProfileScreen({
     {
       icon: <BlockIcon />,
       text: 'Block User',
-      handleClick: () => handleVisibleNotice(),
+      handleClick: () => handleVisibleNotice()
     },
     {
-      icon: <MoneyIcon color="#717171" />,
+      icon: <MoneyIcon color='#717171' />,
       text: 'Attention Price',
-      handleClick: () => {},
+      handleClick: () => {}
     },
     {
-      icon: <ShareIcon color="rgba(113, 113, 113, 1)" width={24} height={24} />,
+      icon: <ShareIcon color='rgba(113, 113, 113, 1)' width={24} height={24} />,
       text: 'Share Profile',
-      handleClick: () => handleOpenSheet(),
+      handleClick: () => handleOpenSheet()
     },
     {
       icon: <SendMoneyIcon />,
       text: 'Send Money',
-      handleClick: () => {},
+      handleClick: () => {}
     },
     {
       icon: <ReceiveMoneyIcon />,
       text: 'Receive Money',
-      handleClick: () => {},
-    },
+      handleClick: () => {}
+    }
   ];
   const { data: dataQr } = useQRLink();
   const referralLink = dataQr?.data?.link;
-  // const isPrivateProfile = true;
+  const [activeMenuId, setActiveMenuId] = useState<number | null>(null);
+  const scrollViewRef = useRef(null);
+  const targetRef = useRef<View>(null);
+  const {
+    data: userPostData,
+    isLoading: isLoadingUserPost,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    refetchUserPosts
+  } = useUserPosts(publicUser?.user_id);
+  const {
+    data: photosPostData,
+    isLoading: isLoadingPhotosPost,
+    fetchNextPage: fetchNextPagePhotos,
+    hasNextPage: hasNextPagePhotos,
+    isFetchingNextPage: isFetchingNextPagePhotos,
+    refetchPhotosPosts
+  } = useRefetchPhotosPosts(
+    selectedTabId,
+    PROFILE_TAB_BUTTONS,
+    publicUser?.user_id,
+    true
+  );
+  const {
+    data: videosPostData,
+    isLoading: isLoadingVideosPost,
+    fetchNextPage: fetchNextPageVideos,
+    hasNextPage: hasNextPageVideos,
+    isFetchingNextPage: isFetchingNextPageVideos,
+    refetchVideosPosts
+  } = useRefetchVideosPosts(
+    selectedTabId,
+    PROFILE_TAB_BUTTONS,
+    publicUser?.user_id,
+    true
+  );
+  const posts = userPostData?.pages.flatMap(page => page.data.posts) || [];
+  const photosPosts = photosPostData?.pages.flatMap(page => page) || [];
+  const photosVideos = videosPostData?.pages.flatMap(page => page) || [];
+
+  const loadMoreUsers = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  const loadMorePhotos = useCallback(() => {
+    if (hasNextPagePhotos && !isFetchingNextPagePhotos) {
+      fetchNextPagePhotos();
+    }
+  }, [hasNextPagePhotos, isFetchingNextPagePhotos, fetchNextPagePhotos]);
+
+  const loadMoreVideos = useCallback(() => {
+    if (hasNextPageVideos && !isFetchingNextPageVideos) {
+      fetchNextPageVideos();
+    }
+  }, [hasNextPageVideos, isFetchingNextPageVideos, fetchNextPageVideos]);
 
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
@@ -100,7 +165,7 @@ function PublicProfileScreen({
 
   function handleAvatarPress() {
     navigation.navigate('ImageGallery', {
-      images: [publicUser?.profile_photo!],
+      images: [publicUser?.profile_photo!]
     });
   }
 
@@ -115,7 +180,7 @@ function PublicProfileScreen({
   }
   function handleNavigatePress(route: 'Followings' | 'Followers') {
     navigation.navigate(route, {
-      user_id: id,
+      user_id: id
     });
   }
 
@@ -133,14 +198,14 @@ function PublicProfileScreen({
                   name: 'HomeStack',
                   state: {
                     index: 0,
-                    routes: [{ name: 'Home' }],
-                  },
-                },
-              ],
-            },
-          },
-        ],
-      }),
+                    routes: [{ name: 'Home' }]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      })
     );
   }
 
@@ -159,11 +224,11 @@ function PublicProfileScreen({
 
       const subscription = BackHandler.addEventListener(
         'hardwareBackPress',
-        onBackPress,
+        onBackPress
       );
 
       return () => subscription.remove();
-    }, [navigation]),
+    }, [navigation])
   );
 
   const handleVisibleNotice = () => {
@@ -195,14 +260,39 @@ function PublicProfileScreen({
     }
   };
 
+  const handleScroll = (event: any) => {
+    const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
+
+    if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 20) {
+      if (selectedTabId === PROFILE_TAB_BUTTONS[0]?.id) {
+        loadMoreUsers();
+      }
+      if (selectedTabId === PROFILE_TAB_BUTTONS[1]?.id) {
+        loadMorePhotos();
+      }
+      if (selectedTabId === PROFILE_TAB_BUTTONS[2]?.id) {
+        loadMoreVideos();
+      }
+    }
+  };
+
+  console.log('photosPosts: ' + JSON.stringify(photosPosts, null, 2));
+
   return (
-    <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
-      <StatusBar translucent backgroundColor="transparent" />
+    <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
+      <StatusBar translucent backgroundColor='transparent' />
       {isLoading && <LoadingModal />}
       {!isLoading && publicUser && (
-        <ScrollView className="flex-1" bounces={false}>
+        // <ScrollView className='flex-1' bounces={false}>
+        <ScrollView
+          className='flex-1'
+          bounces={false}
+          ref={scrollViewRef}
+          contentContainerStyle={{ paddingBottom: 0, marginBottom: 0 }}
+          onScroll={handleScroll}
+          scrollEventThrottle={16}>
           <StyledFastImage
-            className="w-full h-[198px] rounded-b-[32px]"
+            className='w-full h-[198px] rounded-b-[32px]'
             source={
               publicUser?.wallpaper
                 ? { uri: publicUser?.wallpaper }
@@ -212,104 +302,102 @@ function PublicProfileScreen({
           <IconButton
             onPress={handleBack}
             style={{ top: top + (IS_ANDROID ? 10 : 0) }}
-            className="w-10 h-10 absolute left-4 ">
+            className='w-10 h-10 absolute left-4 '>
             <BackIcon />
           </IconButton>
-          <View className="bottom-[43px]">
+          <View className='bottom-[43px]'>
             <ProfileScreenAvatar
               onPress={handleAvatarPress}
               category={publicUser?.category}
               imageUrl={publicUser?.profile_photo}
             />
-            <Title className="text-2xl text-center mt-4">
+            <Title className='text-2xl text-center mt-4'>
               {publicUser?.username}
             </Title>
             {publicUser?.description && (
-              <Text className="font-inter text-xs font-medium text-center text-gray-5 mt-1">
+              <Text className='font-inter text-xs font-medium text-center text-gray-5 mt-1'>
                 {publicUser?.description}
               </Text>
             )}
-            <View className="mx-4 bg-dark-blue-3 py-4 px-[10px] rounded-lg flex-row items-center justify-between mt-6">
-              <View className="w-1/3 items-center">
-                <Text className="font-inter text-2xl font-medium text-lm-primary">
+            <View className='mx-4 bg-dark-blue-3 py-4 px-[10px] rounded-lg flex-row items-center justify-between mt-6'>
+              <View className='w-1/3 items-center'>
+                <Text className='font-inter text-2xl font-medium text-lm-primary'>
                   *****
                 </Text>
-                <Text className="font-inter text-xs font-normal text-gray-1 mt-[-5px]">
+                <Text className='font-inter text-xs font-normal text-gray-1 mt-[-5px]'>
                   Balance
                 </Text>
               </View>
-              <View className="w-1/3 items-center">
-                <Text className="font-inter text-2xl font-medium text-lm-primary">
+              <View className='w-1/3 items-center'>
+                <Text className='font-inter text-2xl font-medium text-lm-primary'>
                   *****
                 </Text>
-                <Text className="font-inter text-xs font-normal text-gray-1 mt-[-5px]">
+                <Text className='font-inter text-xs font-normal text-gray-1 mt-[-5px]'>
                   Last month profit
                 </Text>
               </View>
-              <View className="w-1/3 items-center">
-                <Text className="font-inter text-2xl font-medium text-lm-primary">
+              <View className='w-1/3 items-center'>
+                <Text className='font-inter text-2xl font-medium text-lm-primary'>
                   *****
                 </Text>
-                <Text className="font-inter text-xs font-normal text-gray-1 mt-[-5px]">
+                <Text className='font-inter text-xs font-normal text-gray-1 mt-[-5px]'>
                   Total earned
                 </Text>
               </View>
             </View>
-            <View className="mx-8 rounded-lg flex-row items-center justify-between mt-6">
-              <TouchableOpacity className="items-center">
-                <Text className="font-inter text-base font-medium text-lm-primary">
-                  {publicUser?.total_posts}
+            <View className='mx-8 rounded-lg flex-row items-center justify-between mt-6'>
+              <TouchableOpacity className='items-center'>
+                <Text className='font-inter text-base font-medium text-lm-primary'>
+                  {publicUser?.total_posts || 0}
                 </Text>
-                <Text className="font-inter text-xs font-normal text-gray-1">
+                <Text className='font-inter text-xs font-normal text-gray-1'>
                   Posts
                 </Text>
               </TouchableOpacity>
-              <View className="h-9 w-[1px] bg-blue-2" />
+              <View className='h-9 w-[1px] bg-blue-2' />
               <TouchableOpacity
-                className="items-center"
+                className='items-center'
                 onPress={() => handleNavigatePress('Followers')}>
-                <Text className="font-inter text-base font-medium text-lm-primary">
+                <Text className='font-inter text-base font-medium text-lm-primary'>
                   {formatNumber(publicUser?.followers || 0)}
                 </Text>
-                <Text className="font-inter text-xs font-normal text-gray-1">
+                <Text className='font-inter text-xs font-normal text-gray-1'>
                   Followers
                 </Text>
               </TouchableOpacity>
-              <View className="h-9 w-[1px] bg-blue-2" />
+              <View className='h-9 w-[1px] bg-blue-2' />
               <TouchableOpacity
-                className="items-center"
+                className='items-center'
                 onPress={() => handleNavigatePress('Followings')}>
-                <Text className="font-inter text-base font-medium text-lm-primary">
+                <Text className='font-inter text-base font-medium text-lm-primary'>
                   {formatNumber(publicUser?.followings || 0)}
                 </Text>
-                <Text className="font-inter text-xs font-normal text-gray-1">
+                <Text className='font-inter text-xs font-normal text-gray-1'>
                   Following
                 </Text>
               </TouchableOpacity>
-              <View className="h-9 w-[1px] bg-blue-2" />
-              <TouchableOpacity className="items-center">
-                <Text className="font-inter text-base font-medium text-lm-primary">
-                  {publicUser?.total_likes}
+              <View className='h-9 w-[1px] bg-blue-2' />
+              <TouchableOpacity className='items-center'>
+                <Text className='font-inter text-base font-medium text-lm-primary'>
+                  {publicUser?.total_likes || 0}
                 </Text>
-                <Text className="font-inter text-xs font-normal text-gray-1">
+                <Text className='font-inter text-xs font-normal text-gray-1'>
                   Likes
                 </Text>
               </TouchableOpacity>
             </View>
             {!isOwner && (
-              <View className="flex-row items-center mx-4 mt-6">
+              <View className='flex-row items-center mx-4 mt-6'>
                 <PublicProfileFollowButton
                   userId={id}
                   username={publicUser?.username}
                   isFollowing={publicUser?.is_following}
                 />
-                <PublicProfileChatButton
-                  userId={id}
-                />
+                <PublicProfileChatButton userId={id} />
                 <IconButton
-                  className="relative border border-red-3 h-12 w-12 rounded-lg ml-4"
+                  className='relative border border-red-3 h-12 w-12 rounded-lg ml-4'
                   onPress={() => setIsVisibleMenu(!isVisibleMenu)}>
-                  <PointsIcon color="white" width={24} height={24} />
+                  <PointsIcon color='white' width={24} height={24} />
                 </IconButton>
                 <Portal>
                   <View
@@ -317,13 +405,13 @@ function PublicProfileScreen({
                       position: 'absolute',
                       top: 350,
                       right: 250,
-                      zIndex: 50,
+                      zIndex: 50
                     }}>
                     <PopupButtons
                       isOpen={isVisibleMenu}
                       data={profileBtns}
                       styles={{ rowGap: 8 }}
-                      st=""
+                      st=''
                     />
                   </View>
                 </Portal>
@@ -331,7 +419,7 @@ function PublicProfileScreen({
             )}
             {!publicUser?.private_profile && (
               <>
-                <View className="flex-row items-center justify-between mt-6 mb-5 px-5">
+                <View className='flex-row items-center justify-between my-3 px-5'>
                   {PROFILE_TAB_BUTTONS.map(tab => (
                     <TouchableOpacity
                       key={tab.id}
@@ -352,13 +440,73 @@ function PublicProfileScreen({
                     </TouchableOpacity>
                   ))}
                 </View>
-                <ProfilePictures
-                  imageUrl={
-                    selectedTabId == PROFILE_TAB_BUTTONS[1]?.id
-                      ? publicUser?.profile_photo
-                      : undefined
-                  }
-                />
+                {selectedTabId === PROFILE_TAB_BUTTONS[0]?.id && (
+                  <>
+                    {posts.length > 0 ? (
+                      <View className='px-4'>
+                        {posts?.map((item, index) => (
+                          <ProfilePosts
+                            key={index}
+                            item={item}
+                            activeMenuId={activeMenuId}
+                            setActiveMenuId={setActiveMenuId}
+                            refetch={() => {}}
+                            isPublic
+                          />
+                        ))}
+                      </View>
+                    ) : (
+                      <TextSecondary className='text-center flex-1 mt-2'>
+                        No results found
+                      </TextSecondary>
+                    )}
+                  </>
+                )}
+                {selectedTabId === PROFILE_TAB_BUTTONS[1]?.id && (
+                  <>
+                    {photosPosts.length > 0 ? (
+                      <View className='px-4'>
+                        {photosPosts?.map((item, index) => (
+                          <ProfilePosts
+                            key={index}
+                            item={item}
+                            activeMenuId={activeMenuId}
+                            setActiveMenuId={setActiveMenuId}
+                            refetch={() => {}}
+                            isPublic
+                          />
+                        ))}
+                      </View>
+                    ) : (
+                      <TextSecondary className='text-center flex-1 mt-2'>
+                        No results found
+                      </TextSecondary>
+                    )}
+                  </>
+                )}
+                {selectedTabId === PROFILE_TAB_BUTTONS[2]?.id && (
+                  <>
+                    {photosVideos.length > 0 ? (
+                      <View className='px-4'>
+                        {photosVideos?.map((item, index) => (
+                          <ProfilePosts
+                            key={index}
+                            item={item}
+                            activeMenuId={activeMenuId}
+                            setActiveMenuId={setActiveMenuId}
+                            refetch={() => {}}
+                            isPublic
+                          />
+                        ))}
+                      </View>
+                    ) : (
+                      <TextSecondary className='text-center flex-1 mt-2'>
+                        No results found
+                      </TextSecondary>
+                    )}
+                  </>
+                )}
+                <View ref={targetRef} className='h-[5px]' />
               </>
             )}
           </View>
@@ -367,16 +515,16 @@ function PublicProfileScreen({
       <NoticeModal
         isOpen={isVisibleNotice}
         setIsOpen={setIsVisibleNotice}
-        title="Are you sure you want to block this user?"
-        btnText="Yes, block"
+        title='Are you sure you want to block this user?'
+        btnText='Yes, block'
         handleBtnClick={handleBlockUser}
-        type="bad"
+        type='bad'
       />
       <ActionSheet ref={sheetRef} height={176} isLine>
-        <View className="flex-1 max-h-[155px] pt-4">
+        <View className='flex-1 max-h-[155px] pt-4'>
           <ShareLinks
             referralLink={referralLink}
-            title="Share profile"
+            title='Share profile'
             gapInside={25}
             handleCloseSheet={handleCloseSheet}
           />

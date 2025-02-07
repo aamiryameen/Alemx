@@ -1,7 +1,7 @@
 import client from 'lib/utils/client';
-import { UserConfig } from 'services/user/config';
+import { PostConfig } from './config';
 
 export async function savePost(post_id: number) {
-  const res = await client.post(`${UserConfig.savePost}/${post_id}`);
+  const res = await client.post(`${PostConfig.savePost}/${post_id}`);
   return res.data;
 }

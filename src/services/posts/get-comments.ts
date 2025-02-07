@@ -1,8 +1,8 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import client from 'lib/utils/client';
-import { UserConfig } from 'services/user/config';
 import { QUERY_KEYS } from 'lib/constants/query-keys';
 import { COMMENTS_LIMIT } from 'lib/constants/pagination';
+import { PostConfig } from './config';
 
 interface Comment {
   id: number;
@@ -45,7 +45,7 @@ async function fetchPostComments({
   postId,
   sortBy
 }: FetchPostCommentsParams): Promise<PostCommentsResponse> {
-  const res = await client.get(`${UserConfig.postComments}${postId}/`, {
+  const res = await client.get(`${PostConfig.postComments}${postId}/`, {
     params: {
       limit: COMMENTS_LIMIT,
       page: pageParam || 1,
