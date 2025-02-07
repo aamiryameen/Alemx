@@ -16,31 +16,20 @@ const TextCard = ({ item, isSender, msgStatus }: Props) => {
   const { createdAt = '', msgBody: { message = '', } = {} } = item;
 
   return (
-    <>
-      {!isSender && (
-        <MessageSentCaption
-          createdAt={createdAt}
-          className='pl-2 mb-0.5'
-        />
-      )}
-      <View
-        className={`p-2 rounded-b-xl
-          ${isSender ? 'bg-[#333968] rounded-tr-sm rounded-tl-xl' : 'bg-secondary-bg rounded-tl-sm rounded-tr-xl'}
-        `}
-      >
-        <TextPrimary className='text-sm'>
-          {message}
-        </TextPrimary>
-      </View>
-      {isSender && (
-        <MessageSentCaption
-          msgStatus={msgStatus}
-          isSender={isSender}
-          createdAt={createdAt}
-          className='pr-2 self-end mt-0.5'
-        />
-      )}
-    </>
+    <View
+      className={`px-2.5 py-1 rounded-b-xl
+        ${isSender ? 'bg-[#333968] rounded-tr-sm rounded-tl-xl' : 'bg-secondary-bg rounded-tl-sm rounded-tr-xl'}
+      `}
+    >
+      <TextPrimary className='text-sm'>
+        {message}
+      </TextPrimary>
+      <MessageSentCaption
+        msgStatus={msgStatus}
+        isSender={isSender}
+        createdAt={createdAt}
+      />
+    </View>
   );
 };
 export default TextCard;

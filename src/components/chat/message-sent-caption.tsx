@@ -22,10 +22,10 @@ function MessageSentCaption({
 }: Props) {
   return (
     <View
-      className={`flex-row items-center ${className}`}
+      className={`flex-row items-center self-end ${className}`}
       {...rest}
     >
-      <Caption className='text-[10px] font-int-light text-txt-dm-primary mr-1.5'>
+      <Caption className='text-[10px] font-int-light text-txt-dm-primary mr-0.5'>
         {getConversationHistoryTime(createdAt)}
       </Caption>
       {isSender && getMessageStatusIcon(msgStatus)}

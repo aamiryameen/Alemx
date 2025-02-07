@@ -29,7 +29,7 @@ function ChatMessage({ chatUser, item }: Props) {
   );
 
   return (
-    <View className='mb-1.5'>
+    <View className='mb-2'>
       <View className={`px-3 ${isSender ? 'self-end' : 'self-start'}`}>
          <View className={`min-w-[30%] max-w-[80%] ${item.msgBody.message_type === 'audio' && 'max-w-[90%] w-[90%]'}`}>
             <Message

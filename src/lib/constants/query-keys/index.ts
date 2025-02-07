@@ -5,6 +5,7 @@ export const QUERY_KEYS = {
   transactions: 'transactions',
   myFollowers: 'my-followers',
   myFollowings: 'my-followings',
+  myReferralLink: 'my-referral-link',
   followers: 'followers',
   followings: 'followings',
   searchUsers: 'search-users',
@@ -30,5 +31,5 @@ export const QUERY_KEYS = {
   feedPosts: 'feed-posts',
   feedStories: 'feed-stories',
   commentsUsers: 'comments-users',
-  getReactionsPost: 'get-reactions-post'
+  getReactionsPost: 'get-reactions-post',
 } as const;
