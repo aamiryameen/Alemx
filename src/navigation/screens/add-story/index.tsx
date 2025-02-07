@@ -8,7 +8,7 @@ import Animated, {
   useSharedValue,
   useAnimatedProps,
   withTiming,
-  runOnJS,
+  runOnJS
 } from 'react-native-reanimated';
 import LoadingModal from 'components/modals/loading';
 import { useNavigation } from '@react-navigation/native';
@@ -30,6 +30,7 @@ import { UserConfig } from 'services/user/config';
 import { LocationDataResponce } from 'services/location';
 import useUser from 'store/user';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
+import { StoryConfig } from 'services/stories/config';
 
 export interface RecordStoryData {
   uri: string;
@@ -100,7 +101,7 @@ const AddStoryScreen = () => {
   const cameraRef = useRef<Camera>(null);
   const devices = useCameraDevices();
   const [cameraPosition, setCameraPosition] = useState<'front' | 'back'>(
-    'back',
+    'back'
   );
   const device = devices.find(d => d.position === cameraPosition);
   const [isRecording, setIsRecording] = useState(false);
@@ -121,7 +122,7 @@ const AddStoryScreen = () => {
   const animatedProps = useAnimatedProps(() => {
     const strokeDashoffset = 2 * Math.PI * 75 * (1 - progress.value);
     return {
-      strokeDashoffset,
+      strokeDashoffset
     };
   });
 
@@ -149,7 +150,7 @@ const AddStoryScreen = () => {
     try {
       const result = await launchImageLibrary({
         mediaType: 'mixed',
-        selectionLimit: 10,
+        selectionLimit: 10
       });
 
       if (result.assets && result.assets.length > 0) {
@@ -163,17 +164,17 @@ const AddStoryScreen = () => {
             width: selectedMedia.width ?? 0,
             fileName: selectedMedia.fileName ?? '',
             fileSize: selectedMedia.fileSize ?? 0,
-            type: selectedMedia.type ?? '',
+            type: selectedMedia.type ?? ''
           },
           text: null,
-          type: 'upload',
+          type: 'upload'
         }));
 
         const newStories = newContents.map(content => ({
           id: generateUniqueId(),
           content: [content],
           date: new Date(),
-          file: null,
+          file: null
         }));
 
         //@ts-ignore
@@ -181,14 +182,14 @@ const AddStoryScreen = () => {
           if (prevStories) {
             return {
               ...prevStories,
-              content: [...prevStories.content, ...newContents],
+              content: [...prevStories.content, ...newContents]
             };
           } else {
             return {
               id: generateUniqueId(),
               content: newContents,
               date: new Date(),
-              file: null,
+              file: null
             };
           }
         });
@@ -206,7 +207,7 @@ const AddStoryScreen = () => {
 
     try {
       const photo = await cameraRef.current.takePhoto({
-        flash: flashOn ? 'on' : 'off',
+        flash: flashOn ? 'on' : 'off'
       });
 
       const newContent: StoriesContentData = {
@@ -219,24 +220,24 @@ const AddStoryScreen = () => {
           width: photo.width,
           fileSize: 0,
           fileName: getFileNameWithType(photo.path),
-          type: `video/${getImageFormat(photo.path)}`,
+          type: `video/${getImageFormat(photo.path)}`
         },
         text: null,
-        type: 'record',
+        type: 'record'
       };
 
       const newStory: StoriesData = {
         id: Date.now().toString(),
         content: [newContent],
         date: new Date(),
-        file: null,
+        file: null
       };
 
       setStories(prevStories => {
         if (prevStories) {
           return {
             ...prevStories,
-            content: [...prevStories.content, newContent],
+            content: [...prevStories.content, newContent]
           };
         } else {
           return newStory;
@@ -266,24 +267,24 @@ const AddStoryScreen = () => {
               duration: MAX_RECORDING_TIME / 1000,
               fileSize: 0,
               fileName: getFileNameWithType(video.path),
-              type: `image/${getImageFormat(video.path)}`,
+              type: `image/${getImageFormat(video.path)}`
             },
             text: null,
-            type: 'record',
+            type: 'record'
           };
 
           const newStory: StoriesData = {
             id: Date.now().toString(),
             content: [newContent],
             date: new Date(),
-            file: null,
+            file: null
           };
 
           setStories(prevStories => {
             if (prevStories) {
               return {
                 ...prevStories,
-                content: [...prevStories.content, newContent],
+                content: [...prevStories.content, newContent]
               };
             } else {
               return newStory;
@@ -298,7 +299,7 @@ const AddStoryScreen = () => {
           console.error('Recording error:', error);
           setIsRecording(false);
           progress.value = withTiming(0, { duration: 300 });
-        },
+        }
       });
     } catch (error) {
       console.error('Start recording error:', error);
@@ -375,7 +376,7 @@ const AddStoryScreen = () => {
           height: number;
           width: number;
         },
-        texts: { text: string; x: number; y: number }[] | null,
+        texts: { text: string; x: number; y: number }[] | null
       ) => {
         const contentFile = {
           uri: image.uri.startsWith('/') ? `file://${image.uri}` : image.uri,
@@ -383,13 +384,13 @@ const AddStoryScreen = () => {
           fileSize: image.fileSize,
           type: image.type,
           height: image.height,
-          width: image.width,
+          width: image.width
         };
 
         const formData = new FormData();
         const fileWithName = {
           ...contentFile,
-          name: contentFile.fileName,
+          name: contentFile.fileName
         };
         formData.append('content', fileWithName);
         formData.append('filters', JSON.stringify({}));
@@ -398,7 +399,7 @@ const AddStoryScreen = () => {
           const formattedTexts = texts.map(textItem => ({
             text: textItem.text,
             x_align: parseFloat(textItem.x.toFixed(1)),
-            y_align: parseFloat(textItem.y.toFixed(1)),
+            y_align: parseFloat(textItem.y.toFixed(1))
           }));
           formData.append('data', JSON.stringify({ texts: formattedTexts }));
         } else {
@@ -406,14 +407,14 @@ const AddStoryScreen = () => {
         }
 
         const response = await axios.post(
-          `${BASE_URL}${UserConfig.uploadStoriesContent}`,
+          `${BASE_URL}${StoryConfig.uploadStoriesContent}`,
           formData,
           {
             headers: {
               'Content-Type': 'multipart/form-data',
-              'x-token': token,
-            },
-          },
+              'x-token': token
+            }
+          }
         );
 
         if (response.data.success) {
@@ -440,9 +441,9 @@ const AddStoryScreen = () => {
                 state: location.address.state,
                 country: location.address.country,
                 latitude: location.lat,
-                longitude: location.lon,
+                longitude: location.lon
               }
-            : null,
+            : null
         };
         formData.append('data', JSON.stringify(dataToSend));
 
@@ -464,14 +465,14 @@ const AddStoryScreen = () => {
         // }
 
         const response = await axios.post(
-          `${BASE_URL}${UserConfig.createStory}`,
+          `${BASE_URL}${StoryConfig.createStory}`,
           formData,
           {
             headers: {
               'Content-Type': 'multipart/form-data',
-              'x-token': token,
-            },
-          },
+              'x-token': token
+            }
+          }
         );
 
         if (response.data.success) {
@@ -497,7 +498,7 @@ const AddStoryScreen = () => {
     <>
       {!device || (isLoading && <LoadingModal />)}
       {step === 1 && (
-        <View className="relatie flex-1 justify-center items-cente">
+        <View className='relatie flex-1 justify-center items-cente'>
           <Camera
             ref={cameraRef}
             device={device}
@@ -507,13 +508,13 @@ const AddStoryScreen = () => {
             audio={true}
             zoom={zoom}
             torch={flashOn ? 'on' : 'off'}
-            className="flex-1 w-full"
+            className='flex-1 w-full'
           />
-          <View className="absolute bottom-[200px] flex-row justify-center items-center w-full">
+          <View className='absolute bottom-[200px] flex-row justify-center items-center w-full'>
             <View
-              className="flex-row bg-[#00000066] rounded-[32px] p-[9px] items-center max-h-[42px]"
+              className='flex-row bg-[#00000066] rounded-[32px] p-[9px] items-center max-h-[42px]'
               style={{
-                columnGap: 8,
+                columnGap: 8
               }}>
               {zoomLevels.map((level, index) => (
                 <TouchableOpacity
@@ -535,34 +536,34 @@ const AddStoryScreen = () => {
               ))}
             </View>
           </View>
-          <View className="bg-black-2 absolute w-full h-[168px] bottom-[0px]">
-            <View className="items-center mt-[55px]">
-              <View className="flex-1 justify-center items-center">
-                <Svg height="95" width="95" viewBox="0 0 200 200">
+          <View className='bg-black-2 absolute w-full h-[168px] bottom-[0px]'>
+            <View className='items-center mt-[55px]'>
+              <View className='flex-1 justify-center items-center'>
+                <Svg height='95' width='95' viewBox='0 0 200 200'>
                   <Circle
-                    cx="100"
-                    cy="100"
-                    r="75"
-                    stroke="white"
-                    strokeWidth="6.5"
-                    fill="none"
+                    cx='100'
+                    cy='100'
+                    r='75'
+                    stroke='white'
+                    strokeWidth='6.5'
+                    fill='none'
                   />
                   <AnimatedCircle
-                    cx="100"
-                    cy="100"
-                    r="75"
-                    stroke="red"
-                    strokeWidth="6.5"
-                    fill="none"
+                    cx='100'
+                    cy='100'
+                    r='75'
+                    stroke='red'
+                    strokeWidth='6.5'
+                    fill='none'
                     strokeDasharray={2 * Math.PI * 75}
                     animatedProps={animatedProps}
-                    strokeLinecap="round"
-                    transform="rotate(-90 100 100)"
+                    strokeLinecap='round'
+                    transform='rotate(-90 100 100)'
                   />
                 </Svg>
-                <View className="absolute justify-center items-center w-[60px] h-[60px]">
+                <View className='absolute justify-center items-center w-[60px] h-[60px]'>
                   <TouchableOpacity
-                    className="w-[60px] h-[60px] bg-lm-primary justify-center items-center rounded-full m-1"
+                    className='w-[60px] h-[60px] bg-lm-primary justify-center items-center rounded-full m-1'
                     onPressIn={handlePressIn}
                     onPressOut={handlePressOut}>
                     <RecordIcon />
@@ -571,14 +572,14 @@ const AddStoryScreen = () => {
               </View>
             </View>
           </View>
-          <View className="absolute w-full bottom-[40px] items-center">
-            <Text className="font-inter text-[13px] font-normal text-yellow-1">
+          <View className='absolute w-full bottom-[40px] items-center'>
+            <Text className='font-inter text-[13px] font-normal text-yellow-1'>
               LIVE
             </Text>
           </View>
           <IconButton
             onPress={() => navigation.goBack()}
-            className="absolute top-5 right-[18px]">
+            className='absolute top-5 right-[18px]'>
             <CloseIcon />
           </IconButton>
           <IconButton

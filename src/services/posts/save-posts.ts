@@ -1,21 +1,21 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 
 import client from 'lib/utils/client';
-import { UserConfig } from 'services/user/config';
 import { QUERY_KEYS } from 'lib/constants/query-keys';
 import { POSTS_USERS_LIMIT } from 'lib/constants/pagination';
 import { SavedPostData } from 'types/services/posts';
+import { PostConfig } from './config';
 
 async function fetchSavePosts({
-  pageParam,
+  pageParam
 }: {
   pageParam: number;
 }): Promise<SavedPostData> {
-  const res = await client.get(UserConfig.savePosts, {
+  const res = await client.get(PostConfig.savePosts, {
     params: {
       limit: POSTS_USERS_LIMIT,
-      page: pageParam || 1,
-    },
+      page: pageParam || 1
+    }
   });
 
   return res.data as SavedPostData;
@@ -31,7 +31,7 @@ function useSavePosts() {
         return undefined;
       return allPages.length + 1;
     },
-    initialPageParam: 1,
+    initialPageParam: 1
   });
 }
 
@@ -48,7 +48,7 @@ function useRefetchSavePosts() {
 
   return {
     ...query,
-    refetchSavePosts,
+    refetchSavePosts
   };
 }
 

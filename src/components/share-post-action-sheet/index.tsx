@@ -1,22 +1,26 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import ActionSheet from 'components/bottom-sheets/action-sheet';
-import IconButton from 'components/icon-button';
 import {
   LegacyRef,
   useCallback,
   useDeferredValue,
   useMemo,
-  useState,
-  useEffect
+  useState
 } from 'react';
+
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
-import SearchIcon from 'assets/svgs/search.svg';
 import { ScrollView } from 'react-native-gesture-handler';
+
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+
+import ActionSheet from 'components/bottom-sheets/action-sheet';
+import IconButton from 'components/icon-button';
 import UserAvatar from 'components/avatar/user';
 import ShareLinks from 'components/shareLinks';
-import TextSecondary from 'components/typography/text-secondary';
+
+import SearchIcon from 'assets/svgs/search.svg';
+
 import useSavedSearchResults from 'services/user/use-saved-search';
 import useSearchUsers from 'services/user/use-search-users';
+
 import { SAVED_SEARCH_USERS_LIMIT } from 'lib/constants/pagination';
 
 interface SharePostActionSheetProps {
@@ -83,46 +87,7 @@ function SharePostActionSheet({
               <SearchIcon />
             </IconButton>
           </View>
-          {searchText && (
-            <View className='absolute top-12 left-0 h-auto max-h-[224px] overflow-hidden w-full'>
-              <ScrollView className='bg-blue-10 h-full max-h-[224px] px-4 rounded-lg border border-blue-2'>
-                {users &&
-                  users.filter(user =>
-                    user.nickname
-                      .toLowerCase()
-                      .includes(searchText.toLowerCase())
-                  ).length > 0 &&
-                  users
-                    .filter(user =>
-                      user.nickname
-                        .toLowerCase()
-                        .includes(searchText.toLowerCase())
-                    )
-                    .map((item, index) => (
-                      <TouchableOpacity
-                        key={index}
-                        className={`flex-row items-center py-2 ${
-                          index !==
-                            users.filter(user =>
-                              user.nickname
-                                .toLowerCase()
-                                .includes(searchText.toLowerCase())
-                            ).length -
-                              1 && 'border-b border-blue-2'
-                        }`}>
-                        <UserAvatar
-                          category={'GRAY'}
-                          className='w-10 h-10'
-                          source={{ uri: item.profile_photo as string }}
-                        />
-                        <Text className='ml-2 font-inter text-sm font-light text-gray-17'>
-                          {item.nickname}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-              </ScrollView>
-            </View>
-          )}
+          <UserSearch users={users} searchText={searchText} />
         </View>
       ) : (
         <View className='flex-row justify-between items-center h-[40px]'>
@@ -165,5 +130,40 @@ function SharePostActionSheet({
     </ActionSheet>
   );
 }
+
+const UserSearch = ({ users, searchText }: any) => {
+  const filteredUsers = useMemo(() => {
+    return users?.filter((user: any) =>
+      user.nickname.toLowerCase().includes(searchText.toLowerCase())
+    );
+  }, [searchText, users]);
+
+  return (
+    searchText &&
+    Array.isArray(filteredUsers) &&
+    filteredUsers.length > 0 && (
+      <View className='absolute top-12 left-0 h-auto max-h-[224px] overflow-hidden w-full'>
+        <ScrollView className='bg-blue-10 h-full max-h-[224px] px-4 rounded-lg border border-blue-2'>
+          {filteredUsers.map((item: any, index: number) => (
+            <TouchableOpacity
+              key={index}
+              className={`flex-row items-center py-2 ${
+                index !== filteredUsers.length - 1 && 'border-b border-blue-2'
+              }`}>
+              <UserAvatar
+                category={'GRAY'}
+                className='w-10 h-10'
+                source={{ uri: item.profile_photo as string }}
+              />
+              <Text className='ml-2 font-inter text-sm font-light text-gray-17'>
+                {item.nickname}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </View>
+    )
+  );
+};
 
 export default SharePostActionSheet;

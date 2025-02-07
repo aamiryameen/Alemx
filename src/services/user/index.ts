@@ -13,9 +13,10 @@ import type {
   ChangeIdentityReqParams,
   ChangeIdentityRes,
   OauthRegisterReqData,
-  OauthLoginReqData,
+  OauthLoginReqData
 } from 'types/services/user';
 import { User } from 'types/base/User';
+import { PostConfig } from 'services/posts/config';
 
 export async function register(data: RegisterRequestParams) {
   const res = await axios.post(`${BASE_URL}${UserConfig.register}`, data);
@@ -25,34 +26,34 @@ export async function register(data: RegisterRequestParams) {
 
 export async function oauthRegister({
   data,
-  idToken,
+  idToken
 }: {
   data: OauthRegisterReqData;
   idToken: string;
 }) {
   const headers = {
     ...(data.provider === 'google' && {
-      'g-token': idToken,
+      'g-token': idToken
     }),
     ...(data.provider === 'apple' && {
       'a-token': idToken,
-      authorization_code: data.authorization_code,
+      authorization_code: data.authorization_code
     }),
     ...(data.provider === 'twitter' && {
       't-access-token': idToken,
-      authorization_code: data.authorization_code,
-    }),
+      authorization_code: data.authorization_code
+    })
   };
 
   const res = await axios.post(`${BASE_URL}${UserConfig.oauthRegister}`, data, {
-    headers,
+    headers
   });
 
   const access_token = res.headers?.['x-token'];
 
   if (access_token) {
     setUserCredentials({
-      access_token,
+      access_token
     });
   }
 
@@ -61,34 +62,34 @@ export async function oauthRegister({
 
 export async function oauthLogin({
   data,
-  idToken,
+  idToken
 }: {
   data: OauthLoginReqData;
   idToken: string;
 }) {
   const headers = {
     ...(data.provider === 'google' && {
-      'g-token': idToken,
+      'g-token': idToken
     }),
     ...(data.provider === 'apple' && {
       'a-token': idToken,
-      authorization_code: data.authorization_code,
+      authorization_code: data.authorization_code
     }),
     ...(data.provider === 'twitter' && {
       't-access-token': idToken,
-      authorization_code: data.authorization_code,
-    }),
+      authorization_code: data.authorization_code
+    })
   };
 
   const res = await axios.post(`${BASE_URL}${UserConfig.oauthLogin}`, data, {
-    headers,
+    headers
   });
 
   const access_token = res.headers?.['x-token'];
 
   if (access_token) {
     setUserCredentials({
-      access_token,
+      access_token
     });
   }
 
@@ -101,7 +102,7 @@ export async function login(data: RegisterRequestParams) {
 
   if (access_token) {
     setUserCredentials({
-      access_token,
+      access_token
     });
   }
 
@@ -123,8 +124,8 @@ export async function getProfile() {
 export async function fillProfile(data: FormData) {
   const res = await client.post(UserConfig.profile, data, {
     headers: {
-      'Content-Type': 'multipart/form-data',
-    },
+      'Content-Type': 'multipart/form-data'
+    }
   });
 
   return res.data as EditProfileReqResponse;
@@ -133,22 +134,22 @@ export async function fillProfile(data: FormData) {
 export async function editProfile(data: FormData) {
   const res = await client.post(UserConfig.editProfile, data, {
     headers: {
-      'Content-Type': 'multipart/form-data',
-    },
+      'Content-Type': 'multipart/form-data'
+    }
   });
 
   return res.data as EditProfileReqResponse;
 }
 
 export async function editDescriptionProfile(data: { description: string }) {
-  const res = await client.patch(UserConfig.updateDescr, data, {});
+  const res = await client.patch(PostConfig.updateDescr, data, {});
 
   return res.data as User;
 }
 
 export async function checkResetPassword({ identity }: { identity: string }) {
   const res = await axios.post(`${BASE_URL}${UserConfig.checkResetPassword}`, {
-    identity,
+    identity
   });
 
   return res.data;
@@ -157,7 +158,7 @@ export async function checkResetPassword({ identity }: { identity: string }) {
 export async function verifyResetPassword({
   user_id,
   otp_code,
-  identity,
+  identity
 }: {
   user_id: string;
   otp_code: string;
@@ -166,7 +167,7 @@ export async function verifyResetPassword({
   const res = await axios.post(`${BASE_URL}${UserConfig.verifyResetPassword}`, {
     user_id,
     otp_code,
-    identity,
+    identity
   });
 
   return res.data;
@@ -175,7 +176,7 @@ export async function verifyResetPassword({
 export async function resetPassword({
   user_id,
   reset_token,
-  new_password,
+  new_password
 }: {
   user_id: string;
   reset_token: string;
@@ -184,7 +185,7 @@ export async function resetPassword({
   const res = await axios.post(`${BASE_URL}${UserConfig.resetPassword}`, {
     user_id,
     reset_token,
-    new_password,
+    new_password
   });
 
   return res.data;

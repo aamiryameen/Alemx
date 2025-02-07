@@ -1,5 +1,5 @@
-import { ReplyCommentItemData } from 'components/comments';
 import { Text, TouchableOpacity } from 'react-native';
+import { ReplyCommentItemData } from 'components/comments';
 
 interface ReplyCommentTagTextData {
   item: ReplyCommentItemData;
@@ -25,7 +25,7 @@ function ReplyCommentTagText({
     const parts = text.split(/(\@\w+)/g);
 
     return (
-      <Text>
+      <Text className='font-sans text-[14px] font-normal text-gray-5 whitespace-normal mt-3 max-w-[350px]'>
         {parts.map((part, index) => {
           if (part.startsWith('@') && mentions[part]) {
             const mention = mentions[part];
@@ -44,11 +44,7 @@ function ReplyCommentTagText({
     );
   };
 
-  return (
-    <Text className='font-sans text-[14px] font-normal text-gray-5 whitespace-normal mt-3 max-w-[350px]'>
-      {renderTextWithMentions(item.reply_text, item.mentions)}
-    </Text>
-  );
+  return renderTextWithMentions(item.reply_text, item.mentions);
 }
 
 export default ReplyCommentTagText;

@@ -76,6 +76,7 @@ import AttachIcon from 'assets/svgs/attachment.svg';
 import CommentTagText from 'components/CommentTagText';
 import { useNavigation } from '@react-navigation/native';
 import useUser from 'store/user';
+import { PostConfig } from 'services/posts/config';
 
 interface CommentsData {
   sheetRef: LegacyRef<BottomSheetModal>;
@@ -372,7 +373,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
           formData.append('image', fileWithName);
 
           const response = await axios.post(
-            `${BASE_URL}${UserConfig.commentUploadImage}`,
+            `${BASE_URL}${PostConfig.commentUploadImage}`,
             formData,
             {
               headers: {
@@ -444,7 +445,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
           formData.append('image', fileWithName);
 
           const response = await axios.post(
-            `${BASE_URL}${UserConfig.commentUploadImage}`,
+            `${BASE_URL}${PostConfig.commentUploadImage}`,
             formData,
             {
               headers: {
@@ -675,7 +676,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
       console.log(`Loading page ${page} for comment ${comment_id}`);
 
       const res = await client.get(
-        `${UserConfig.replyComments}${comment_id}/`,
+        `${PostConfig.replyComments}${comment_id}/`,
         {
           params: {
             page: page,

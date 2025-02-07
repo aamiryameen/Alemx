@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import client from 'lib/utils/client';
 import { UserConfig } from 'services/user/config';
 import { QUERY_KEYS } from 'lib/constants/query-keys';
+import { StoryConfig } from './config';
 
 export interface StoryResponceData {
   id: number;
@@ -43,7 +44,7 @@ export interface StoryResponceData {
 }
 
 async function getMyStories() {
-  const res = await client.get(`${UserConfig.getStories}`);
+  const res = await client.get(`${StoryConfig.getStories}`);
 
   if (res.data.success === false) {
     return [];
@@ -58,7 +59,7 @@ async function getMyStories() {
 function useMyStories() {
   return useQuery({
     queryKey: [QUERY_KEYS.getStories],
-    queryFn: getMyStories,
+    queryFn: getMyStories
   });
 }
 

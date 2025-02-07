@@ -1,21 +1,21 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 
 import client from 'lib/utils/client';
-import { UserConfig } from 'services/user/config';
 import { QUERY_KEYS } from 'lib/constants/query-keys';
 import { POSTS_USERS_LIMIT } from 'lib/constants/pagination';
 import { UserPostData } from 'types/services/posts';
+import { PostConfig } from './config';
 
 async function fetchUserPosts({
-  pageParam,
+  pageParam
 }: {
   pageParam: number;
 }): Promise<UserPostData> {
-  const res = await client.get(UserConfig.userPosts, {
+  const res = await client.get(PostConfig.userPosts, {
     params: {
       limit: POSTS_USERS_LIMIT,
-      page: pageParam || 1,
-    },
+      page: pageParam || 1
+    }
   });
 
   return res.data as UserPostData;
@@ -31,7 +31,7 @@ function useUserPosts() {
         return undefined;
       return allPages.length + 1;
     },
-    initialPageParam: 1,
+    initialPageParam: 1
   });
 }
 
@@ -48,7 +48,7 @@ function useRefetchUserPosts() {
 
   return {
     ...query,
-    refetchUserPosts,
+    refetchUserPosts
   };
 }
 

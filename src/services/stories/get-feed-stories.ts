@@ -4,6 +4,7 @@ import client from 'lib/utils/client';
 import { QUERY_KEYS } from 'lib/constants/query-keys';
 
 import { UserConfig } from 'services/user/config';
+import { StoryConfig } from './config';
 
 export interface StoryItemData {
   profile: {
@@ -28,7 +29,7 @@ export interface StoryItemData {
 }
 
 async function getFeedStories() {
-  const res = await client.get(UserConfig.feedStories);
+  const res = await client.get(StoryConfig.feedStories);
 
   if (res.data.success === false) {
     return [];

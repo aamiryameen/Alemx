@@ -11,11 +11,11 @@ interface DropdownUsersProps {
   onSelectUser: (value: string) => void;
 }
 
-const DropdownTagUsers = ({
+function DropdownTagUsers({
   st,
   valueSearch,
   onSelectUser
-}: DropdownUsersProps) => {
+}: DropdownUsersProps) {
   const translateY = useRef(new Animated.Value(224)).current;
   const opacity = useRef(new Animated.Value(0)).current;
   const [isOpenDropdown, setIsOpenDropdown] = useState(false);
@@ -108,6 +108,6 @@ const DropdownTagUsers = ({
       </Animated.View>
     </>
   );
-};
+}
 
 export default DropdownTagUsers;
