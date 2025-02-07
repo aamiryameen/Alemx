@@ -22,6 +22,7 @@ export const UserConfig = {
   qrShare: '/user/qr-share',
   savedSearches: '/user/saved-searches',
   referredUsers: '/user/referred-users',
+  referralLink: '/user/referral-link',
   onlinesStatus: '/user/online-status',
   uploadImage: '/posts/upload-image',
   createPost: '/posts',
