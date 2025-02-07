@@ -6,36 +6,54 @@ import { POSTS_USERS_LIMIT } from 'lib/constants/pagination';
 import { PostData } from 'types/services/posts';
 
 async function fetchVideosPosts({
-  pageParam
+  pageParam,
+  userId
 }: {
   pageParam: number;
+  userId?: string | number;
 }): Promise<PostData[]> {
   const res = await client.get(PostConfig.videosPosts, {
     params: {
       limit: POSTS_USERS_LIMIT,
-      page: pageParam || 1
+      page: pageParam || 1,
+      user_id: userId
     }
   });
 
   return res.data as PostData[];
 }
 
-function useVideosPosts(selectedTabId: number, PROFILE_TAB_BTNS: any) {
+function useVideosPosts(
+  selectedTabId: number,
+  PROFILE_TAB_BTNS: any,
+  userId?: number | string,
+  isPublic: boolean = false
+) {
   return useInfiniteQuery<PostData[], Error>({
     queryKey: [QUERY_KEYS.videosPosts],
     queryFn: async ({ pageParam }) =>
-      fetchVideosPosts({ pageParam: (pageParam as number) || 1 }),
+      fetchVideosPosts({ pageParam: (pageParam as number) || 1, userId }),
     getNextPageParam: (lastPage, allPages) => {
       if (!lastPage || lastPage.length < POSTS_USERS_LIMIT) return undefined;
       return allPages.length + 1;
     },
     initialPageParam: 1,
-    enabled: selectedTabId === PROFILE_TAB_BTNS[3]?.id
+    enabled: selectedTabId === PROFILE_TAB_BTNS[isPublic ? 2 : 3]?.id
   });
 }
 
-function useRefetchVideosPosts(selectedTabId: number, PROFILE_TAB_BTNS: any) {
-  const query = useVideosPosts(selectedTabId, PROFILE_TAB_BTNS);
+function useRefetchVideosPosts(
+  selectedTabId: number,
+  PROFILE_TAB_BTNS: any,
+  userId?: number | string,
+  isPublic: boolean = false
+) {
+  const query = useVideosPosts(
+    selectedTabId,
+    PROFILE_TAB_BTNS,
+    userId,
+    isPublic
+  );
 
   const refetchVideosPosts = async () => {
     try {

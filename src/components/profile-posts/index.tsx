@@ -67,7 +67,8 @@ const ProfilePosts = ({
   isPin = false,
   isFeed = false,
   handleUnPinPost,
-  sectionId
+  sectionId,
+  isPublic = false
 }: {
   item: PostData;
   activeMenuId: number | null;
@@ -78,6 +79,7 @@ const ProfilePosts = ({
   isFeed?: boolean;
   handleUnPinPost?: (postId: number, section_id: number) => void;
   sectionId?: number;
+  isPublic?: boolean;
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeFreeSlide, setActiveFreeSlide] = useState<number>(0);
@@ -253,6 +255,14 @@ const ProfilePosts = ({
           handleClick: () => {
             handleOpenShareSheet(item?.id);
           }
+        }
+      ];
+    } else if (isPublic) {
+      newBtns = [
+        {
+          icon: <SaveIcon color='rgba(113, 113, 113, 1)' />,
+          text: 'Save post',
+          handleClick: () => handleSavePost()
         }
       ];
     } else {

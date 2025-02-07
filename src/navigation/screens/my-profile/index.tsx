@@ -45,6 +45,7 @@ import { skipToken } from '@tanstack/react-query';
 import useRefetchPhotosPosts from 'services/posts/get-photos-posts';
 import { PROFILE_TAB_BUTTONS } from 'lib/constants/profile-tab-buttons';
 import useRefetchVideosPosts from 'services/posts/get-videos-posts';
+import TextSecondary from 'components/typography/text-secondary';
 
 function MyProfileScreen({
   navigation,
@@ -353,7 +354,7 @@ function MyProfileScreen({
           <View className='mx-8 rounded-lg flex-row items-center justify-between mt-6'>
             <TouchableOpacity className='items-center'>
               <Text className='font-inter text-base font-medium text-lm-primary'>
-                {user?.total_posts}
+                {user?.total_posts || 0}
               </Text>
               <Text className='font-inter text-xs font-normal text-gray-1'>
                 Posts
@@ -384,7 +385,7 @@ function MyProfileScreen({
             <View className='h-9 w-[1px] bg-blue-2' />
             <TouchableOpacity className='items-center'>
               <Text className='font-inter text-base font-medium text-lm-primary'>
-                {user?.total_likes}
+                {user?.total_likes || 0}
               </Text>
               <Text className='font-inter text-xs font-normal text-gray-1'>
                 Likes
@@ -413,42 +414,68 @@ function MyProfileScreen({
             ))}
           </View>
           {selectedTabId === PROFILE_TAB_BTNS[0]?.id && (
-            <View className='px-4'>
-              {posts?.map((item, index) => (
-                <ProfilePosts
-                  key={index}
-                  item={item}
-                  activeMenuId={activeMenuId}
-                  setActiveMenuId={setActiveMenuId}
-                  refetch={allRefetch}
-                />
-              ))}
-            </View>
+            <>
+              {posts.length > 0 ? (
+                <View className='px-4'>
+                  {posts?.map((item, index) => (
+                    <ProfilePosts
+                      key={index}
+                      item={item}
+                      activeMenuId={activeMenuId}
+                      setActiveMenuId={setActiveMenuId}
+                      refetch={allRefetch}
+                    />
+                  ))}
+                </View>
+              ) : (
+                <TextSecondary className='text-center flex-1 mt-2'>
+                  No results found
+                </TextSecondary>
+              )}
+            </>
           )}
           {selectedTabId == PROFILE_TAB_BTNS[2]?.id && (
-            <View className='px-4'>
-              {photosPosts?.map((item, index) => (
-                <ProfilePosts
-                  key={index}
-                  item={item}
-                  activeMenuId={activeMenuId}
-                  setActiveMenuId={setActiveMenuId}
-                  refetch={allRefetch}
-                />
-              ))}
-            </View>
+            <>
+              {photosPosts.length > 0 ? (
+                <View className='px-4'>
+                  {photosPosts?.map((item, index) => (
+                    <ProfilePosts
+                      key={index}
+                      item={item}
+                      activeMenuId={activeMenuId}
+                      setActiveMenuId={setActiveMenuId}
+                      refetch={allRefetch}
+                    />
+                  ))}
+                </View>
+              ) : (
+                <TextSecondary className='text-center flex-1 mt-2'>
+                  No results found
+                </TextSecondary>
+              )}
+            </>
           )}
           {selectedTabId == PROFILE_TAB_BTNS[3]?.id && (
             <View className='px-4'>
-              {photosVideos?.map((item, index) => (
-                <ProfilePosts
-                  key={index}
-                  item={item}
-                  activeMenuId={activeMenuId}
-                  setActiveMenuId={setActiveMenuId}
-                  refetch={allRefetch}
-                />
-              ))}
+              <>
+                {photosVideos.length > 0 ? (
+                  <View className='px-4'>
+                    {photosVideos?.map((item, index) => (
+                      <ProfilePosts
+                        key={index}
+                        item={item}
+                        activeMenuId={activeMenuId}
+                        setActiveMenuId={setActiveMenuId}
+                        refetch={allRefetch}
+                      />
+                    ))}
+                  </View>
+                ) : (
+                  <TextSecondary className='text-center flex-1 mt-2'>
+                    No results found
+                  </TextSecondary>
+                )}
+              </>
             </View>
           )}
           <View ref={targetRef} className='h-[5px]' />
