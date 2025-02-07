@@ -5,11 +5,11 @@ import {
   ScrollView,
   TouchableOpacity,
   Text,
-  Dimensions,
+  Dimensions
 } from 'react-native';
 import {
   SafeAreaView,
-  useSafeAreaInsets,
+  useSafeAreaInsets
 } from 'react-native-safe-area-context';
 import { ALEMX_POINT_SYMBOL } from 'lib/constants/alemx-symbol';
 import useUser from 'store/user';
@@ -48,12 +48,12 @@ import useRefetchVideosPosts from 'services/posts/get-videos-posts';
 
 function MyProfileScreen({
   navigation,
-  route,
+  route
 }: MyProfileStackScreenProps<'Profile'>) {
   const PROFILE_TAB_BTNS = [
     {
       id: 0,
-      text: 'All posts',
+      text: 'All posts'
     },
     {
       id: 1,
@@ -61,17 +61,17 @@ function MyProfileScreen({
       handleClick: () =>
         //@ts-ignore
         navigation.navigate('MyStories', {
-          screen: 'MyStoriesScreen',
-        }),
+          screen: 'MyStoriesScreen'
+        })
     },
     {
       id: 2,
-      text: 'Pictures',
+      text: 'Pictures'
     },
     {
       id: 3,
-      text: 'Videos',
-    },
+      text: 'Videos'
+    }
   ];
   const { top } = useSafeAreaInsets();
   const user = useUser(state => state.user);
@@ -88,7 +88,7 @@ function MyProfileScreen({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-    refetchUserPosts,
+    refetchUserPosts
   } = useUserPosts();
   const {
     data: photosPostData,
@@ -96,7 +96,7 @@ function MyProfileScreen({
     fetchNextPage: fetchNextPagePhotos,
     hasNextPage: hasNextPagePhotos,
     isFetchingNextPage: isFetchingNextPagePhotos,
-    refetchPhotosPosts,
+    refetchPhotosPosts
   } = useRefetchPhotosPosts(selectedTabId, PROFILE_TAB_BTNS);
   const {
     data: videosPostData,
@@ -104,7 +104,7 @@ function MyProfileScreen({
     fetchNextPage: fetchNextPageVideos,
     hasNextPage: hasNextPageVideos,
     isFetchingNextPage: isFetchingNextPageVideos,
-    refetchVideosPosts,
+    refetchVideosPosts
   } = useRefetchVideosPosts(selectedTabId, PROFILE_TAB_BTNS);
   const scrollViewRef = useRef(null);
   const posts = userPostData?.pages.flatMap(page => page.data.posts) || [];
@@ -139,7 +139,7 @@ function MyProfileScreen({
       handleClick: () => {
         sheetReferralRef.current?.present();
         setIsActiveSendMenu(false);
-      },
+      }
     },
     {
       icon: <ProfileIcon />,
@@ -147,30 +147,30 @@ function MyProfileScreen({
       handleClick: () => {
         sheetProfileRef.current?.present();
         setIsActiveSendMenu(false);
-      },
-    },
+      }
+    }
   ];
 
   const controllersBtns: PopupButtonsData[] = [
     {
-      icon: <EditIcon color="rgba(113, 113, 113, 1)" />,
+      icon: <EditIcon color='rgba(113, 113, 113, 1)' />,
       text: 'Edit Profile',
-      handleClick: () => handleNavigatePress('EditProfile'),
+      handleClick: () => handleNavigatePress('EditProfile')
     },
     {
-      icon: <PurchasedIcon color="#717171" />,
+      icon: <PurchasedIcon color='#717171' />,
       text: 'Purchased content',
-      handleClick: () => {},
+      handleClick: () => {}
     },
     {
       icon: <SavedIcon />,
       text: 'Saved posts',
-      handleClick: () => navigation.navigate('SavedPosts'),
+      handleClick: () => navigation.navigate('SavedPosts')
     },
     {
-      icon: <PinIcon color="rgba(113, 113, 113, 1)" />,
+      icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
       text: 'Pin sections',
-      handleClick: () => navigation.navigate('PinSections'),
+      handleClick: () => navigation.navigate('PinSections')
     },
     {
       icon: <EmailIcon />,
@@ -178,18 +178,18 @@ function MyProfileScreen({
       // @ts-ignore
       handleClick: () =>
         navigation.navigate('ContactSupport' as any, {
-          screen: 'ContactSupportScreen',
-        }),
-    },
+          screen: 'ContactSupportScreen'
+        })
+    }
   ];
 
   function handleNavigatePress(
-    route: 'EditProfile' | 'MyFollowings' | 'MyFollowers' | 'Contact',
+    route: 'EditProfile' | 'MyFollowings' | 'MyFollowers' | 'Contact'
   ) {
     if (route === 'Contact') {
       //@ts-ignore
       navigation.navigate('ContactSupport', {
-        screen: 'ContactForm',
+        screen: 'ContactForm'
       });
     } else {
       navigation.navigate(route);
@@ -198,7 +198,7 @@ function MyProfileScreen({
 
   function handleSeePhoto() {
     navigation.navigate('ImageGallery', {
-      images: [user?.profile_photo!],
+      images: [user?.profile_photo!]
     });
   }
 
@@ -245,17 +245,23 @@ function MyProfileScreen({
   };
 
   return (
-    <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
-      <StatusBar translucent backgroundColor="transparent" />
+    <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
+      {(isLoadingUserPost ||
+        isFetchingNextPage ||
+        isFetchingNextPagePhotos ||
+        isFetchingNextPageVideos ||
+        isLoadingVideosPost ||
+        isLoadingPhotosPost) && <LoadingModal />}
+      <StatusBar translucent backgroundColor='transparent' />
       <ScrollView
-        className="flex-1"
+        className='flex-1'
         bounces={false}
         ref={scrollViewRef}
         contentContainerStyle={{ paddingBottom: 0, marginBottom: 0 }}
         onScroll={handleScroll}
         scrollEventThrottle={16}>
         <StyledFastImage
-          className="w-full h-[198px] rounded-b-[32px]"
+          className='w-full h-[198px] rounded-b-[32px]'
           source={
             user?.wallpaper
               ? { uri: user?.wallpaper }
@@ -265,11 +271,11 @@ function MyProfileScreen({
         <IconButton
           onPress={handleBack}
           style={{ top: top + 10 }}
-          className="w-10 h-10 absolute left-4">
+          className='w-10 h-10 absolute left-4'>
           <BackIcon />
         </IconButton>
-        <View className="absolute z-50 top-[78px] right-4 flex flex-col gap-5">
-          <View className="relative">
+        <View className='absolute z-50 top-[78px] right-4 flex flex-col gap-5'>
+          <View className='relative'>
             <IconButton
               onPress={() => {
                 setIsActiveSendMenu(!isActiveSendMenu);
@@ -281,12 +287,12 @@ function MyProfileScreen({
             </IconButton>
             <PopupButtons
               isOpen={isActiveSendMenu}
-              st="top-[2px] right-[46px] w-[182px] h-[104px]"
+              st='top-[2px] right-[46px] w-[182px] h-[104px]'
               data={referralBtns}
               styles={{ rowGap: 8 }}
             />
           </View>
-          <View className="relative">
+          <View className='relative'>
             <IconButton
               onPress={() => {
                 setIsActiveControllersMenu(!isActiveControllersMenu);
@@ -296,96 +302,96 @@ function MyProfileScreen({
                 border ${
                   isActiveControllersMenu ? 'border-red' : 'border-transparent'
                 } rotate-90`}>
-              <PointsIcon width={18} height={18} color="white" />
+              <PointsIcon width={18} height={18} color='white' />
             </IconButton>
             <PopupButtons
               isOpen={isActiveControllersMenu}
-              st="top-[2px] right-[46px] w-[182px] h-auto"
+              st='top-[2px] right-[46px] w-[182px] h-auto'
               data={controllersBtns}
               styles={{ rowGap: 8 }}
             />
           </View>
         </View>
-        <View className="bottom-[43px]">
+        <View className='bottom-[43px]'>
           <ProfileScreenAvatar
             category={user?.category!}
             onPress={handleSeePhoto}
             imageUrl={user?.profile_photo}
           />
-          <Title className="text-2xl text-center mt-4">{user?.username}</Title>
+          <Title className='text-2xl text-center mt-4'>{user?.username}</Title>
           {user?.description && (
-            <Text className="font-inter text-xs font-medium text-center text-gray-5 mt-1">
+            <Text className='font-inter text-xs font-medium text-center text-gray-5 mt-1'>
               {user?.description}
             </Text>
           )}
-          <View className="mx-4 bg-dark-blue-3 py-4 px-[10px] rounded-lg flex-row items-center justify-between mt-6">
-            <View className="w-1/3 items-center">
-              <Text className="font-inter text-2xl font-medium text-lm-primary">
+          <View className='mx-4 bg-dark-blue-3 py-4 px-[10px] rounded-lg flex-row items-center justify-between mt-6'>
+            <View className='w-1/3 items-center'>
+              <Text className='font-inter text-2xl font-medium text-lm-primary'>
                 *****
               </Text>
-              <Text className="font-inter text-xs font-normal text-gray-1 mt-[-5px]">
+              <Text className='font-inter text-xs font-normal text-gray-1 mt-[-5px]'>
                 Balance
               </Text>
             </View>
-            <View className="w-1/3 items-center">
-              <Text className="font-inter text-2xl font-medium text-lm-primary">
+            <View className='w-1/3 items-center'>
+              <Text className='font-inter text-2xl font-medium text-lm-primary'>
                 *****
               </Text>
-              <Text className="font-inter text-xs font-normal text-gray-1 mt-[-5px]">
+              <Text className='font-inter text-xs font-normal text-gray-1 mt-[-5px]'>
                 Last month profit
               </Text>
             </View>
-            <View className="w-1/3 items-center">
-              <Text className="font-inter text-2xl font-medium text-lm-primary">
+            <View className='w-1/3 items-center'>
+              <Text className='font-inter text-2xl font-medium text-lm-primary'>
                 *****
               </Text>
-              <Text className="font-inter text-xs font-normal text-gray-1 mt-[-5px]">
+              <Text className='font-inter text-xs font-normal text-gray-1 mt-[-5px]'>
                 Total earned
               </Text>
             </View>
           </View>
-          <View className="mx-8 rounded-lg flex-row items-center justify-between mt-6">
-            <TouchableOpacity className="items-center">
-              <Text className="font-inter text-base font-medium text-lm-primary">
+          <View className='mx-8 rounded-lg flex-row items-center justify-between mt-6'>
+            <TouchableOpacity className='items-center'>
+              <Text className='font-inter text-base font-medium text-lm-primary'>
                 {user?.total_posts}
               </Text>
-              <Text className="font-inter text-xs font-normal text-gray-1">
+              <Text className='font-inter text-xs font-normal text-gray-1'>
                 Posts
               </Text>
             </TouchableOpacity>
-            <View className="h-9 w-[1px] bg-blue-2" />
+            <View className='h-9 w-[1px] bg-blue-2' />
             <TouchableOpacity
-              className="items-center"
+              className='items-center'
               onPress={() => handleNavigatePress('MyFollowers')}>
-              <Text className="font-inter text-base font-medium text-lm-primary">
+              <Text className='font-inter text-base font-medium text-lm-primary'>
                 {formatNumber(user?.followers || 0)}
               </Text>
-              <Text className="font-inter text-xs font-normal text-gray-1">
+              <Text className='font-inter text-xs font-normal text-gray-1'>
                 Followers
               </Text>
             </TouchableOpacity>
-            <View className="h-9 w-[1px] bg-blue-2" />
+            <View className='h-9 w-[1px] bg-blue-2' />
             <TouchableOpacity
-              className="items-center"
+              className='items-center'
               onPress={() => handleNavigatePress('MyFollowings')}>
-              <Text className="font-inter text-base font-medium text-lm-primary">
+              <Text className='font-inter text-base font-medium text-lm-primary'>
                 {formatNumber(user?.followings || 0)}
               </Text>
-              <Text className="font-inter text-xs font-normal text-gray-1">
+              <Text className='font-inter text-xs font-normal text-gray-1'>
                 Following
               </Text>
             </TouchableOpacity>
-            <View className="h-9 w-[1px] bg-blue-2" />
-            <TouchableOpacity className="items-center">
-              <Text className="font-inter text-base font-medium text-lm-primary">
+            <View className='h-9 w-[1px] bg-blue-2' />
+            <TouchableOpacity className='items-center'>
+              <Text className='font-inter text-base font-medium text-lm-primary'>
                 {user?.total_likes}
               </Text>
-              <Text className="font-inter text-xs font-normal text-gray-1">
+              <Text className='font-inter text-xs font-normal text-gray-1'>
                 Likes
               </Text>
             </TouchableOpacity>
           </View>
-          <View className="flex-row items-center justify-between mt-4 mb-3 px-5">
+          <View className='flex-row items-center justify-between mt-4 mb-3 px-5'>
             {PROFILE_TAB_BTNS.map(tab => (
               <TouchableOpacity
                 key={tab.id}
@@ -407,7 +413,7 @@ function MyProfileScreen({
             ))}
           </View>
           {selectedTabId === PROFILE_TAB_BTNS[0]?.id && (
-            <View className="px-4">
+            <View className='px-4'>
               {posts?.map((item, index) => (
                 <ProfilePosts
                   key={index}
@@ -420,7 +426,7 @@ function MyProfileScreen({
             </View>
           )}
           {selectedTabId == PROFILE_TAB_BTNS[2]?.id && (
-            <View className="px-4">
+            <View className='px-4'>
               {photosPosts?.map((item, index) => (
                 <ProfilePosts
                   key={index}
@@ -433,7 +439,7 @@ function MyProfileScreen({
             </View>
           )}
           {selectedTabId == PROFILE_TAB_BTNS[3]?.id && (
-            <View className="px-4">
+            <View className='px-4'>
               {photosVideos?.map((item, index) => (
                 <ProfilePosts
                   key={index}
@@ -445,19 +451,13 @@ function MyProfileScreen({
               ))}
             </View>
           )}
-          <View ref={targetRef} className="h-[5px]" />
-          {(isLoadingUserPost ||
-            isFetchingNextPage ||
-            isFetchingNextPagePhotos ||
-            isFetchingNextPageVideos ||
-            isLoadingVideosPost ||
-            isLoadingPhotosPost) && <LoadingModal />}
+          <View ref={targetRef} className='h-[5px]' />
         </View>
       </ScrollView>
       <SuccessModal
         isVisible={successModalVisible}
         onClose={toggleSuccessModalVisible}
-        message="Message successfully sent"
+        message='Message successfully sent'
       />
       <ProfileQr sheetRef={sheetProfileRef} />
       <ProfileReferral sheetRef={sheetReferralRef} />

@@ -1,4 +1,11 @@
-import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
@@ -21,6 +28,12 @@ import useUser from 'store/user';
 import useQRLink from 'services/user/use-qr-link';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import ProfileQr from 'navigation/screens/profile-qr';
+import {
+  fetchRecentChats,
+  getHasNextRecentChatPage
+} from 'lib/mirrorfly-utils';
+import { useRecentChatData } from 'store/redux/reduxHook';
+import UserAvatar from 'components/avatar/user';
 
 interface Coin {
   id: string;
@@ -42,7 +55,7 @@ function HomeWidgets() {
     useNavigation<TabsScreenProps<'HomeStack'>['navigation']>();
   const [coins, setCoins] = useState<Coin[] | null>(null);
   const { data, isLoading } = useWalletBalance({
-    asset_symbol: ALEMX_POINT_SYMBOL,
+    asset_symbol: ALEMX_POINT_SYMBOL
   });
   const balanceData = data?.data?.[0];
   const balance = balanceData?.funding_balance?.available_balance ?? 0;
@@ -57,7 +70,7 @@ function HomeWidgets() {
     const fetchData = async () => {
       try {
         const response = await fetch(
-          'https://api.coincap.io/v2/assets?ids=bitcoin,ethereum',
+          'https://api.coincap.io/v2/assets?ids=bitcoin,ethereum'
         );
         const data = await response.json();
 
@@ -73,7 +86,7 @@ function HomeWidgets() {
           priceUsd: coin.priceUsd,
           changePercent24Hr: coin.changePercent24Hr,
           vwap24Hr: coin.vwap24Hr,
-          explorer: coin.explorer,
+          explorer: coin.explorer
         }));
 
         setCoins(coins);
@@ -89,7 +102,7 @@ function HomeWidgets() {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: 'USD',
-      maximumFractionDigits: 2,
+      maximumFractionDigits: 2
     }).format(price);
   };
 
@@ -104,35 +117,56 @@ function HomeWidgets() {
     return numericPercent > 0 ? `+${formattedPercent}` : formattedPercent;
   };
 
+  const user = useUser(state => state.user);
+  const recentChatData = useRecentChatData() || [];
+
+  const filteredRecentChatData = useMemo(() => {
+    const uniqueChatData = Array.from(
+      new Map(recentChatData.map(item => [item.userJid, item])).values()
+    );
+
+    return uniqueChatData;
+  }, [recentChatData]);
+
+  async function initGetChats() {
+    if (getHasNextRecentChatPage()) {
+      await fetchRecentChats();
+    }
+  }
+
+  useEffect(() => {
+    initGetChats();
+  }, [user?.user_id]);
+
   return (
-    <View className="flex-1 relative my-5 flex-row flex-wrap">
-      <View className="w-1/2 h-[175px] pr-1 pb-2">
-        <View className="bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4 pt-12">
-          <View className="absolute top-4 left-4 flex-row items-center">
-            <Text className="mr-2 font-inter text-xs font-normal text-gray-5">
+    <View className='flex-1 relative my-5 flex-row flex-wrap'>
+      <View className='w-1/2 h-[175px] pr-1 pb-2'>
+        <View className='bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4 pt-12'>
+          <View className='absolute top-4 left-4 flex-row items-center'>
+            <Text className='mr-2 font-inter text-xs font-normal text-gray-5'>
               PAYMENT
             </Text>
             <CardIcon />
           </View>
-          <ScrollView className="flex-col">
-            <View className="flex-row items-center mb-4">
-              <View className="w-8 h-8 rounded-full bg-gray-50" />
-              <View className="ml-2">
-                <Text className="font-inter text-xs font-light text-lm-primary">
+          <ScrollView className='flex-col'>
+            <View className='flex-row items-center mb-4'>
+              <View className='w-8 h-8 rounded-full bg-gray-50' />
+              <View className='ml-2'>
+                <Text className='font-inter text-xs font-light text-lm-primary'>
                   Starbucks
                 </Text>
-                <Text className="font-inter text-sm font-medium text-lm-primary">
+                <Text className='font-inter text-sm font-medium text-lm-primary'>
                   - $17.00
                 </Text>
               </View>
             </View>
-            <View className="flex-row items-center">
-              <View className="w-8 h-8 rounded-full bg-gray-50" />
-              <View className="ml-2">
-                <Text className="font-inter text-xs font-light text-lm-primary">
+            <View className='flex-row items-center'>
+              <View className='w-8 h-8 rounded-full bg-gray-50' />
+              <View className='ml-2'>
+                <Text className='font-inter text-xs font-light text-lm-primary'>
                   Transfer to card
                 </Text>
-                <Text className="font-inter text-sm font-medium text-lm-primary">
+                <Text className='font-inter text-sm font-medium text-lm-primary'>
                   - $125.00
                 </Text>
               </View>
@@ -140,39 +174,39 @@ function HomeWidgets() {
           </ScrollView>
         </View>
       </View>
-      <View className="w-1/2 h-[175px] pl-1 pb-2">
-        <View className="bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4">
-          <View className="flex-row items-center justify-end">
+      <View className='w-1/2 h-[175px] pl-1 pb-2'>
+        <View className='bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4'>
+          <View className='flex-row items-center justify-end'>
             <ExchangeIcon />
-            <Text className="ml-2 font-inter text-xs font-normal text-gray-5">
+            <Text className='ml-2 font-inter text-xs font-normal text-gray-5'>
               EXCHANGE
             </Text>
           </View>
-          <ScrollView className="flex-col mt-2">
+          <ScrollView className='flex-col mt-2'>
             {coins?.map(item => (
               <View
-                className="flex-row items-center justify-between mb-4"
+                className='flex-row items-center justify-between mb-4'
                 key={item.id}>
-                <View className="flex-row items-center">
-                  <View className="w-6 h-6 rounded-full border border-lm-primary justify-center items-center">
-                    <Text className="font-inter text-xs font-semibold text-lm-primary">
+                <View className='flex-row items-center'>
+                  <View className='w-6 h-6 rounded-full border border-lm-primary justify-center items-center'>
+                    <Text className='font-inter text-xs font-semibold text-lm-primary'>
                       {item.symbol[0]?.toUpperCase()}
                     </Text>
                   </View>
-                  <View className="ml-2">
-                    <Text className="font-inter text-[10px] font-light text-lm-primary">
+                  <View className='ml-2'>
+                    <Text className='font-inter text-[10px] font-light text-lm-primary'>
                       {item.name}
                     </Text>
-                    <Text className="font-inter text-xs font-semibold text-lm-primary">
+                    <Text className='font-inter text-xs font-semibold text-lm-primary'>
                       {item.symbol}
                     </Text>
                   </View>
                 </View>
                 <View>
-                  <Text className="font-inter text-xs font-medium text-lm-primary">
+                  <Text className='font-inter text-xs font-medium text-lm-primary'>
                     {formatPrice(parseFloat(item?.priceUsd))}
                   </Text>
-                  <View className="flex-row items-center text-right justify-end mt-1">
+                  <View className='flex-row items-center text-right justify-end mt-1'>
                     <View
                       className={`${
                         parseFloat(item?.changePercent24Hr) < 0 && 'rotate-180'
@@ -202,66 +236,61 @@ function HomeWidgets() {
           </ScrollView>
         </View>
       </View>
-      <View className="w-1/2 h-[175px] pr-1 pb-2">
-        <View className="bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4">
-          <View className="flex-row items-center absolute top-4 left-4">
-            <WalletIcon color="#4E455A" width={22} height={22} />
-            <Text className="ml-2 font-inter text-xs font-normal text-gray-5">
+      <View className='w-1/2 h-[175px] pr-1 pb-2'>
+        <View className='bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4'>
+          <View className='flex-row items-center absolute top-4 left-4'>
+            <WalletIcon color='#4E455A' width={22} height={22} />
+            <Text className='ml-2 font-inter text-xs font-normal text-gray-5'>
               WALLET
             </Text>
           </View>
           <View>
-            <Text className="font-inter text-xs font-light text-lm-primary mt-2">
+            <Text className='font-inter text-xs font-light text-lm-primary mt-2'>
               Total balance
             </Text>
-            <Text className="font-inter text-base font-semibold text-lm-primary mt-2">
+            <Text className='font-inter text-base font-semibold text-lm-primary mt-2'>
               {balance} ALEM
             </Text>
-            <View className="flex-row items-center mt-2">
-              <ArrowLineIcon color="#00AB6D" width={16} height={16} />
-              <Text className="font-inter text-xs font-semibold text text-green-1">
+            <View className='flex-row items-center mt-2'>
+              <ArrowLineIcon color='#00AB6D' width={16} height={16} />
+              <Text className='font-inter text-xs font-semibold text text-green-1'>
                 -4,21 (0,24%)
               </Text>
             </View>
           </View>
         </View>
       </View>
-      <View className="w-1/2 h-[175px] pl-1 pb-2">
-        <View className="bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4">
-          <View className="flex-row items-center justify-end">
-            <MessageIcon color="#4E455A" />
-            <Text className="ml-2 font-inter text-xs font-normal text-gray-5">
+      <View className='w-1/2 h-[175px] pl-1 pb-2'>
+        <View className='bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4'>
+          <View className='flex-row items-center justify-end'>
+            <MessageIcon color='#4E455A' />
+            <Text className='ml-2 font-inter text-xs font-normal text-gray-5'>
               MESSENGER
             </Text>
           </View>
-          <ScrollView className="flex-col mt-2">
-            <View className="flex-row items-center mb-2">
-              <View className="w-6 h-6 rounded-full bg-gray-50" />
-              <View className="ml-2">
-                <Text className="font-inter text-sm font-medium text-lm-primary">
-                  Ralph Edwards
-                </Text>
-                <Text className="font-inter text-sm font-medium text-gray-5">
-                  Please call me!
-                </Text>
+          <ScrollView className='flex-col mt-2'>
+            {filteredRecentChatData.map(chat => (
+              <View key={chat.msgId} className='flex-row items-center mb-2'>
+                <UserAvatar
+                  category={'GRAY'}
+                  className='w-6 h-6'
+                  source={{ uri: chat?.profileDetails?.image }}
+                />
+                <View className='ml-2'>
+                  <Text className='font-inter text-sm font-medium text-lm-primary'>
+                    {chat?.metadata?.nickNames.split('-').pop()}
+                  </Text>
+                  <Text className='font-inter text-sm font-medium text-gray-5'>
+                    {chat?.msgBody?.message}
+                  </Text>
+                </View>
               </View>
-            </View>
-            <View className="flex-row items-center mb-2">
-              <View className="w-6 h-6 rounded-full bg-gray-50" />
-              <View className="ml-2">
-                <Text className="font-inter text-sm font-medium text-lm-primary">
-                  Ralph Edwards
-                </Text>
-                <Text className="font-inter text-sm font-medium text-gray-5">
-                  Please call me!
-                </Text>
-              </View>
-            </View>
+            ))}
           </ScrollView>
         </View>
       </View>
       <TouchableOpacity
-        className="absolute w-[70px] h-[70px] top-[135px] left-[50%] bg-black-7 rounded-3xl justify-center items-center"
+        className='absolute w-[70px] h-[70px] top-[135px] left-[50%] bg-black-7 rounded-3xl justify-center items-center'
         style={{ transform: [{ translateX: -35 }] }}
         onPress={handleOpenSheet}>
         <QRCodeStyled
@@ -269,7 +298,7 @@ function HomeWidgets() {
           style={{ backgroundColor: 'transparent' }}
           padding={12}
           pieceSize={1.4}
-          color="#474969"
+          color='#474969'
         />
       </TouchableOpacity>
       <ProfileQr sheetRef={sheetRef} />

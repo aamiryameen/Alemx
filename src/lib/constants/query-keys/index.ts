@@ -30,4 +30,6 @@ export const QUERY_KEYS = {
   getFeedPosts: 'get-feed-posts',
   feedPosts: 'feed-posts',
   feedStories: 'feed-stories',
+  commentsUsers: 'comments-users',
+  getReactionsPost: 'get-reactions-post',
 } as const;

@@ -8,7 +8,7 @@ module.exports = {
         'int-regular': 'Inter-Regular',
         'int-medium': 'Inter-Medium',
         'int-semibold': 'Inter-Semibold',
-        'int-bold': 'Inter-Bold',
+        'int-bold': 'Inter-Bold'
       },
       colors: {
         primary: '#C11B17',
@@ -55,6 +55,7 @@ module.exports = {
         'gray-15': '#595B6B',
         'gray-16': '#C7C7C7',
         'gray-17': '#AFAFAF',
+        'gray-18': '#43435C',
         'lm-primary': '#FFFFFF',
         'lm-secondary': 'F5F5F5',
         'dm-primary': '#20233A',
@@ -89,9 +90,9 @@ module.exports = {
         'black-5': '#00000080',
         'black-6': '#212328',
         'black-7': '#191b2a',
-        'yellow-1': '#b79f3d',
-      },
-    },
+        'yellow-1': '#b79f3d'
+      }
+    }
   },
-  plugins: [],
+  plugins: []
 };

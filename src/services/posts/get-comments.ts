@@ -4,7 +4,7 @@ import { UserConfig } from 'services/user/config';
 import { QUERY_KEYS } from 'lib/constants/query-keys';
 import { COMMENTS_LIMIT } from 'lib/constants/pagination';
 
-type Comment = {
+interface Comment {
   id: number;
   user_id: string;
   user_photo: string;
@@ -15,30 +15,42 @@ type Comment = {
   user_name: string;
   nickname: string;
   is_liked: boolean;
-};
+  comment_id: number;
+  username: string;
+  comment_media: any;
+  is_my_comment: boolean;
+  mentions?: Record<
+    string,
+    {
+      profile_id: string;
+      nickname: string;
+    }
+  >;
+}
 
-type PostCommentsResponse = {
+interface PostCommentsResponse {
   total_comments: number;
   comments: Comment[];
-};
+  is_my_post: boolean;
+}
 
-type FetchPostCommentsParams = {
+interface FetchPostCommentsParams {
   pageParam: number;
   postId: number;
   sortBy: string;
-};
+}
 
 async function fetchPostComments({
   pageParam,
   postId,
-  sortBy,
+  sortBy
 }: FetchPostCommentsParams): Promise<PostCommentsResponse> {
   const res = await client.get(`${UserConfig.postComments}${postId}/`, {
     params: {
       limit: COMMENTS_LIMIT,
       page: pageParam || 1,
-      sort_by: sortBy,
-    },
+      sort_by: sortBy
+    }
   });
 
   return res.data as PostCommentsResponse;
@@ -51,7 +63,7 @@ function usePostComments(postId: number, sortBy: string, isSheetOpen: boolean) {
       fetchPostComments({
         pageParam: (pageParam as number) || 1,
         postId,
-        sortBy,
+        sortBy
       }),
     getNextPageParam: (lastPage, allPages) => {
       if (!lastPage || lastPage.comments.length < COMMENTS_LIMIT)
@@ -60,14 +72,14 @@ function usePostComments(postId: number, sortBy: string, isSheetOpen: boolean) {
     },
     initialPageParam: 1,
     enabled: isSheetOpen,
-    retry: false,
+    retry: false
   });
 }
 
 function useRefetchPostComments(
   postId: number,
   sortBy: string,
-  isSheetOpen: boolean,
+  isSheetOpen: boolean
 ) {
   const query = usePostComments(postId, sortBy, isSheetOpen);
 
@@ -81,7 +93,7 @@ function useRefetchPostComments(
 
   return {
     ...query,
-    refetchPostComments,
+    refetchPostComments
   };
 }
 

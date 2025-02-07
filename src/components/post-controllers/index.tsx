@@ -24,9 +24,15 @@ interface PostControllersData {
   st: string;
   post: PostData;
   isFeed?: boolean;
+  handleAddReactionToPost: (value: string) => void;
 }
 
-function PostControllers({ st, post, isFeed = false }: PostControllersData) {
+function PostControllers({
+  st,
+  post,
+  isFeed = false,
+  handleAddReactionToPost
+}: PostControllersData) {
   const sheetRef = useRef<BottomSheetModal>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [visibleMenu, setVisibleMenu] = useState<'smile' | 'money' | null>(
@@ -45,6 +51,11 @@ function PostControllers({ st, post, isFeed = false }: PostControllersData) {
       setVisibleMenu(value);
     }
   };
+
+  function handleClickReaction(smile: string) {
+    handleAddReactionToPost(smile);
+    setVisibleMenu(null);
+  }
 
   return (
     <View className={`flex flex-row justify-between items-center mx-3 ${st}`}>
@@ -84,7 +95,9 @@ function PostControllers({ st, post, isFeed = false }: PostControllersData) {
                 position: 'absolute'
               }}>
               {smileData.map((item, index) => (
-                <TouchableOpacity key={index}>
+                <TouchableOpacity
+                  key={index}
+                  onPress={() => handleClickReaction(item)}>
                   <Text className='text-[22px]'>{item}</Text>
                 </TouchableOpacity>
               ))}
