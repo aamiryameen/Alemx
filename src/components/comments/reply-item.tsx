@@ -5,15 +5,18 @@ import { ReplyCommentItemData } from '.';
 import IconButton from 'components/icon-button';
 import HeartIcon from 'assets/svgs/heart.svg';
 import HeartFullIcon from 'assets/svgs/heartFull.svg';
+import ReplyCommentTagText from 'components/ReplyCommentTagText';
 
 interface ReplyItemProps {
   reply: ReplyCommentItemData;
   handleLikeReplyCommentsToggle: (value: number) => void;
+  handleRedirectToProfileUser: (value: string) => void;
 }
 
 const ReplyItem = ({
   reply,
-  handleLikeReplyCommentsToggle
+  handleLikeReplyCommentsToggle,
+  handleRedirectToProfileUser
 }: ReplyItemProps) => (
   <View className='ml-5 flex-row items-start justify-between w-full pr-[43px]'>
     <View>
@@ -39,9 +42,10 @@ const ReplyItem = ({
         />
       )}
       {reply.reply_text && (
-        <Text className='font-sans text-[14px] font-normal text-gray-5 whitespace-normal mt-3'>
-          {reply.reply_text}
-        </Text>
+        <ReplyCommentTagText
+          item={reply}
+          handleRedirectToProfileUser={handleRedirectToProfileUser}
+        />
       )}
     </View>
     <View className='flex-col'>

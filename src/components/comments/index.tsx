@@ -73,6 +73,9 @@ import StarIcon from 'assets/svgs/star.svg';
 import ShuffleIcon from 'assets/svgs/shuffle.svg';
 import FilterIcon from 'assets/svgs/filter-type-2.svg';
 import AttachIcon from 'assets/svgs/attachment.svg';
+import CommentTagText from 'components/CommentTagText';
+import { useNavigation } from '@react-navigation/native';
+import useUser from 'store/user';
 
 interface CommentsData {
   sheetRef: LegacyRef<BottomSheetModal>;
@@ -80,7 +83,7 @@ interface CommentsData {
   isSheetOpen: boolean;
 }
 
-interface CommentsItemData {
+export interface CommentsItemData {
   id: number;
   created_at: string;
   comment_text: string;
@@ -95,6 +98,13 @@ interface CommentsItemData {
   username: string;
   comment_media: any;
   is_my_comment: boolean;
+  mentions?: Record<
+    string,
+    {
+      profile_id: string;
+      nickname: string;
+    }
+  >;
 }
 
 export interface ReplyCommentItemData {
@@ -111,6 +121,13 @@ export interface ReplyCommentItemData {
   username: string;
   reply_media: string;
   is_my_comment: boolean;
+  mentions?: Record<
+    string,
+    {
+      profile_id: string;
+      nickname: string;
+    }
+  >;
 }
 
 export interface ReplyCommentsData {
@@ -171,6 +188,8 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
   const [isLoadingUpload, setIsLoadingUpload] = useState(false);
   const targetRef = useRef<View>(null);
   const scrollViewRef = useRef(null);
+  const navigation = useNavigation();
+  const user = useUser(state => state.user);
 
   const loadMoreComments = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -184,6 +203,11 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
       name
     });
   };
+
+  const handleSheetDismiss = useCallback(() => {
+    //@ts-ignore
+    sheetRef.current?.dismiss();
+  }, []);
 
   const myCommentsBtns: PopupButtonsData[] = [
     {
@@ -305,7 +329,8 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
           comment_id: comment.comment_id,
           username: comment.username,
           comment_media: comment.comment_media,
-          is_my_comment: comment.is_my_comment
+          is_my_comment: comment.is_my_comment,
+          mentions: comment.mentions
         }))
       );
 
@@ -762,6 +787,24 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
     }
   };
 
+  function handleRedirectToProfileUser(user_id: string) {
+    handleSheetDismiss();
+
+    if (user?.user_id === user_id) {
+      //@ts-ignore
+      navigation.navigate('MyProfile', {
+        screen: 'Profile'
+      });
+    } else {
+      navigation.navigate('PublicProfile', {
+        screen: 'Profile',
+        params: {
+          id: user_id
+        }
+      });
+    }
+  }
+
   return (
     <ActionSheet
       ref={sheetRef}
@@ -850,10 +893,12 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
                           />
                         )}
                         {item.comment_text && (
-                          <Text
-                            className={`font-sans text-[14px] font-normal text-gray-5 whitespace-normal mt-3 max-w-[350px]`}>
-                            {item.comment_text}
-                          </Text>
+                          <CommentTagText
+                            item={item}
+                            handleRedirectToProfileUser={
+                              handleRedirectToProfileUser
+                            }
+                          />
                         )}
                       </View>
                       <AnimatedReplies
@@ -863,6 +908,9 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
                         replyComments={replyComments}
                         handleLikeReplyCommentsToggle={
                           handleLikeReplyCommentsToggle
+                        }
+                        handleRedirectToProfileUser={
+                          handleRedirectToProfileUser
                         }
                       />
                       <View className='mt-3 flex-row items-center'>

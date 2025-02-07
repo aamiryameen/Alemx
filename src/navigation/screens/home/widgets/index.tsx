@@ -138,8 +138,6 @@ function HomeWidgets() {
     initGetChats();
   }, [user?.user_id]);
 
-  console.log('chat123: ' + JSON.stringify(filteredRecentChatData, null, 2));
-
   return (
     <View className='flex-1 relative my-5 flex-row flex-wrap'>
       <View className='w-1/2 h-[175px] pr-1 pb-2'>

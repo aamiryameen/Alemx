@@ -19,6 +19,13 @@ interface Comment {
   username: string;
   comment_media: any;
   is_my_comment: boolean;
+  mentions?: Record<
+    string,
+    {
+      profile_id: string;
+      nickname: string;
+    }
+  >;
 }
 
 interface PostCommentsResponse {

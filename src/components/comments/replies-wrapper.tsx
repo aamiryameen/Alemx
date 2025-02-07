@@ -9,6 +9,7 @@ interface AnimatedRepliesProps {
   expandedComments: any;
   replyComments: ReplyCommentsData[];
   handleLikeReplyCommentsToggle: (value: number) => void;
+  handleRedirectToProfileUser: (value: string) => void;
 }
 
 function AnimatedReplies({
@@ -16,7 +17,8 @@ function AnimatedReplies({
   expandedComments,
   visibleRepliesCount,
   replyComments,
-  handleLikeReplyCommentsToggle
+  handleLikeReplyCommentsToggle,
+  handleRedirectToProfileUser
 }: AnimatedRepliesProps) {
   const heightAnim = useRef(new Animated.Value(0)).current;
   const [contentHeight, setContentHeight] = useState(0);
@@ -58,6 +60,7 @@ function AnimatedReplies({
             key={index}
             reply={reply}
             handleLikeReplyCommentsToggle={handleLikeReplyCommentsToggle}
+            handleRedirectToProfileUser={handleRedirectToProfileUser}
           />
         ))}
       </View>
@@ -67,6 +70,7 @@ function AnimatedReplies({
             key={index}
             reply={reply}
             handleLikeReplyCommentsToggle={handleLikeReplyCommentsToggle}
+            handleRedirectToProfileUser={handleRedirectToProfileUser}
           />
         ))}
       </View>

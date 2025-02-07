@@ -51,6 +51,12 @@ import LocationIcon from 'assets/svgs/location.svg';
 import SaveIcon from 'assets/svgs/saved.svg';
 import GroupPeopleIcon from 'assets/svgs/group-people.svg';
 import FollowIcon from 'assets/svgs/follow.svg';
+import useReactionsPost, {
+  ReactionPostItem
+} from 'services/posts/get-reactions-post';
+import { smileData } from 'components/post-controllers/smile-data';
+import { addReactionToPost } from 'services/posts/add-reaction-to-post';
+import { deleteReactionFromPost } from 'services/posts/delete-reaction-from-post';
 
 const ProfilePosts = ({
   item,
@@ -95,6 +101,9 @@ const ProfilePosts = ({
   const navigation = useNavigation();
   const [postShareId, setPostShareId] = useState<number | null>(null);
   const [isOpenShare, setIsOpenShare] = useState(false);
+  const { data: dataReactions, refetch: refetchReactions } = useReactionsPost(
+    item.id
+  );
 
   const isVideo = (item: string) => {
     const isVideoExtension = item
@@ -440,6 +449,38 @@ const ProfilePosts = ({
       };
     }
   };
+
+  async function handleAddReactionToPost(smile: string) {
+    try {
+      const data = {
+        post_id: item.id,
+        reaction: smile
+      };
+
+      await addReactionToPost(data);
+      await refetchReactions();
+    } catch (e) {
+      console.error('Error add reaction: ' + e);
+    }
+  }
+
+  async function handleDeleteReactionToPost() {
+    try {
+      await deleteReactionFromPost(item.id);
+      await refetchReactions();
+    } catch (e) {
+      console.error('Error delete reaction: ' + e);
+    }
+  }
+
+  function handleClickReaction(clickSmile: string) {
+    //@ts-ignore
+    if (dataReactions && clickSmile === dataReactions.my_reaction) {
+      handleDeleteReactionToPost();
+    } else {
+      handleAddReactionToPost(clickSmile);
+    }
+  }
 
   return (
     <View>
@@ -815,7 +856,12 @@ const ProfilePosts = ({
               ))}
           </View>
         )}
-        <PostControllers st='mt-5' post={item} isFeed={isFeed} />
+        <PostControllers
+          st='mt-5'
+          post={item}
+          isFeed={isFeed}
+          handleAddReactionToPost={handleAddReactionToPost}
+        />
         <PopupButtons
           isOpen={activeMenuId === item.id}
           st={`top-[30px] right-[50px] w-[182px] h-auto z-10`}
@@ -825,23 +871,28 @@ const ProfilePosts = ({
         <View
           className='flex-row items-center mt-3 mx-4'
           style={{
-            gap: 16
+            gap: 8
           }}>
-          <TouchableOpacity>
-            <Text className='font-inter text-sm font-normal text-lm-primary'>
-              😅 12
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity>
-            <Text className='font-inter text-sm font-normal text-lm-primary'>
-              😱 12
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity>
-            <Text className='font-inter text-sm font-normal text-lm-primary'>
-              🥰 12
-            </Text>
-          </TouchableOpacity>
+          {dataReactions &&
+            //@ts-ignore
+            dataReactions?.reactions?.map((item: ReactionPostItem, index) => (
+              <TouchableOpacity
+                key={index}
+                className={`p-1 rounded-md ${
+                  //@ts-ignore
+                  dataReactions?.my_reaction &&
+                  //@ts-ignore
+                  smileData.includes(dataReactions.my_reaction) &&
+                  //@ts-ignore
+                  item.reaction === dataReactions.my_reaction &&
+                  'bg-gray-3'
+                }`}
+                onPress={() => handleClickReaction(item.reaction)}>
+                <Text className='font-inter text-sm font-normal text-lm-primary'>
+                  {item?.reaction} {item?.reaction_count}
+                </Text>
+              </TouchableOpacity>
+            ))}
         </View>
       </View>
       {isModalVisible && (
