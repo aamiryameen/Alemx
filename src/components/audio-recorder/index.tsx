@@ -23,7 +23,10 @@ import {
   type IWaveformRef,
 } from '@simform_solutions/react-native-audio-waveform';
 import { useFocusEffect } from '@react-navigation/native';
-
+import {
+ useAudioRecorder,
+} from '@simform_solutions/react-native-audio-waveform/lib/hooks';
+ 
 import {
   setAudioRecording,
   setAudioRecordTime,
@@ -98,6 +101,8 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
   const isAudioRecording = useAudioRecording(userId);
   const recordSecs = useAudioRecordTime(userId) || 0;
   const recordingTimeout = React.useRef<NodeJS.Timeout | null>(null);
+
+  const { pauseRecording, resumeRecording } = useAudioRecorder();
 
   const [recordTime, setRecordTime] = React.useState(formatMillisecondsToTime(recordSecs) || '00:00');
 
@@ -257,30 +262,42 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
 
   const onPauseResumePress = async () => {
     if (isAudioRecording === audioRecord.PAUSED) {
-      await onResumeRecord()
+      await audioRecorderPlayer.resumeRecorder();
+
+      resumeRecording();
+
+      dispatch(setAudioRecording({ userId, message: audioRecord.RECORDING }));
     } else {
-      await onPauseRecord();
+      await audioRecorderPlayer.pauseRecorder();
+
+      await pauseRecording();
+      // liveWaveRef?.current?.pauseRecord();
+  
+      dispatch(setAudioRecording({ userId, message: audioRecord.PAUSED }));
     }
   };
 
   const onPauseRecord = () => {
     audioRecorderPlayer.pauseRecorder();
 
-    liveWaveRef?.current?.pauseRecord();
+    pauseRecording();
+    // liveWaveRef?.current?.pauseRecord();
 
     dispatch(setAudioRecording({ userId, message: audioRecord.PAUSED }));
   };
 
-  const onResumeRecord = React.useCallback(async () => {
-    try {
-      await audioRecorderPlayer.resumeRecorder();
-      await liveWaveRef?.current?.resumeRecord();
+  // const onResumeRecord = React.useCallback(async () => {
+  //   try {
+  //     await audioRecorderPlayer.resumeRecorder();
+  //     await liveWaveRef?.current?.resumeRecord();
 
-      dispatch(setAudioRecording({ userId, message: audioRecord.RECORDING }));
-    } catch (error) {
-      console.log(error);
-    }
-  }, [userId, dispatch, setAudioRecording]);
+  //     resumeRecording();
+
+  //     dispatch(setAudioRecording({ userId, message: audioRecord.RECORDING }));
+  //   } catch (error) {
+  //     console.log(error);
+  //   }
+  // }, [userId, dispatch, setAudioRecording]);
 
   const onCancelRecord = React.useCallback(async () => {
     try {
@@ -403,7 +420,7 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
         <View className='absolute w-full'>
           <View className='w-full absolute -top-2 left-0 right-0 bottom-0 z-50 h-[50px] px-1 rounded-[64px] flex-row items-center justify-between'>
             <IconButton onPress={onCancelRecord}>
-              <TrashIcon />
+              <TrashIcon color='#717171' />
             </IconButton>
             <IconButton onPress={onPauseResumePress}>
               {isAudioRecording === audioRecord.PAUSED ? <PlayIcon fill={COLORS.red} /> : <AudioStop />}
