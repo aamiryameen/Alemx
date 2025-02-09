@@ -50,6 +50,7 @@ const PreviewStory = ({
   setStories,
   handleClose,
   release = false,
+  preview = false,
   handleBack,
   createStory,
   user,
@@ -61,6 +62,7 @@ const PreviewStory = ({
   setStories: (value: StoriesData) => void;
   handleClose: () => void;
   release?: boolean;
+  preview?: boolean;
   handleBack?: () => void;
   createStory?: () => void;
   user: User | null;
@@ -446,7 +448,13 @@ const PreviewStory = ({
       {renderStoryContent()}
       <View
         className={`absolute ${
-          IS_IOS ? 'top-[50px]' : release ? 'top-[40px]' : 'top-[0px]'
+          IS_IOS
+            ? 'top-[50px]'
+            : preview
+            ? 'top-[0px]'
+            : release
+            ? 'top-[40px]'
+            : 'top-[0px]'
         } left-0 right-0 mx-4 flex-row justify-between mt-2`}
         style={{
           columnGap: 16
@@ -509,7 +517,13 @@ const PreviewStory = ({
       </TouchableWithoutFeedback>
       <View
         className={`absolute ${
-          IS_IOS ? 'top-[81px]' : release ? 'top-[71px]' : 'top-[31px]'
+          IS_IOS
+            ? 'top-[81px]'
+            : preview
+            ? 'top-[31px]'
+            : release
+            ? 'top-[71px]'
+            : 'top-[31px]'
         } right-4 flex-row items-center`}
         style={{ columnGap: 16 }}>
         <IconButton onPress={() => setIsMuted(!isMuted)} className=''>
@@ -529,7 +543,13 @@ const PreviewStory = ({
       </View>
       <View
         className={`absolute ${
-          IS_IOS ? 'top-[81px]' : release ? 'top-[71px]' : 'top-[31px]'
+          IS_IOS
+            ? 'top-[81px]'
+            : preview
+            ? 'top-[31px]'
+            : release
+            ? 'top-[71px]'
+            : 'top-[31px]'
         } left-4 flex-row items-center`}>
         <UserAvatar
           category={'GRAY'}
