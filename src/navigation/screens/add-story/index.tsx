@@ -351,17 +351,6 @@ const AddStoryScreen = () => {
     }
   }, [isRecording]);
 
-  const getPathFromUri = async (uri: string) => {
-    if (uri.startsWith('content://')) {
-      const destPath = `${
-        RNFS.TemporaryDirectoryPath
-      }/${new Date().getTime()}.mp3`;
-      await RNFS.copyFile(uri, destPath);
-      return destPath;
-    }
-    return uri;
-  };
-
   const createStory = async () => {
     try {
       setIsLoading(true);
@@ -447,25 +436,24 @@ const AddStoryScreen = () => {
         };
         formData.append('data', JSON.stringify(dataToSend));
 
-        // if (music) {
-        //   const filePath = await getPathFromUri(music.uri);
-        //   const musicFile = {
-        //     uri: `content://${filePath}`,
-        //     fileName: music.fileName,
-        //     fileSize: music.fileSize,
-        //     type: music.type,
-        //     height: music.height,
-        //     width: music.width,
-        //   };
-        //   const musicWithName = {
-        //     ...musicFile,
-        //     name: musicFile.fileName,
-        //   };
-        //   formData.append('music_file', musicWithName);
-        // }
+        if (music) {
+          const musicFile = {
+            uri: music.uri,
+            fileName: music.fileName,
+            fileSize: music.fileSize,
+            type: music.type,
+            height: music.height,
+            width: music.width
+          };
+          const musicWithName = {
+            ...musicFile,
+            name: musicFile.fileName
+          };
+          formData.append('music_file', musicWithName);
+        }
 
         const response = await axios.post(
-          `${BASE_URL}${StoryConfig.createStory}`,
+          `${BASE_URL}${StoryConfig.createStory}/`,
           formData,
           {
             headers: {

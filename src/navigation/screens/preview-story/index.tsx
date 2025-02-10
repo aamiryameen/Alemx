@@ -139,6 +139,7 @@ const PreviewStoryScreen = () => {
       music={null}
       customTapLeft={handleCustomTapLeft}
       customTapRight={handleCustomTapRight}
+      preview
     />
   );
 };

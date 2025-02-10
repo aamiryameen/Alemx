@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Image, Text, TouchableOpacity, View } from 'react-native';
+import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 
@@ -49,7 +49,12 @@ function MyStoriesScreen() {
   const [selectedDeleteId, setSelectedDeleteId] = useState<string | null>(null);
   const user = useUser(state => state.user);
   const [music, setMusic] = useState<StoryMusic | null>(null);
-  const [stories, setStories] = useState<StoriesData[]>([]);
+  const [stories, setStories] = useState<
+    {
+      music: StoryMusic | null;
+      story: StoriesData;
+    }[]
+  >([]);
 
   const handleCloseSheet = useCallback(() => {
     sheetRef.current?.dismiss();
@@ -63,63 +68,75 @@ function MyStoriesScreen() {
     setSearchText(newValue);
   }, []);
 
-  const handleClickStory = (item: StoriesData) => {
+  const handleClickStory = (item: {
+    music: StoryMusic | null;
+    story: StoriesData;
+  }) => {
     if (item) {
-      setPreviewStory(item);
+      if (item.music) {
+        setMusic(item.music);
+      }
+      setPreviewStory(item.story);
       setIsPreview(true);
     }
   };
 
-  const transformStories = (data: {
-    success: boolean;
-    data: StoryResponceData[];
-  }) => {
-    if (!data || !data.data || !Array.isArray(data.data)) {
-      return [];
-    }
-
-    return data.data.map(story => {
-      const storyImages = story.story_images || [];
-
-      const content = storyImages.map(image => ({
-        content: {
-          path: image.images.image_url || '',
-          isRawPhoto: false,
-          height: 1200,
-          orientation: 'portrait',
-          width: 1920,
-          uri: image.images.image_url || '',
-          id: image.images.id?.toString() || '0',
-          fileName: 'image.png',
-          fileSize: 0,
-          type: 'image'
-        },
-        text:
-          image.images.image_texts?.map(textItem => ({
-            text: textItem.texts?.text || '',
-            x: textItem.texts?.x_align || 0,
-            y: textItem.texts?.y_align || 0
-          })) || null,
-        type: 'upload'
-      }));
-
-      return {
-        id: story.story_id,
-        content,
-        file: null,
-        date: new Date(story.created)
-      };
-    });
-  };
-
   useEffect(() => {
     //@ts-ignore
-    if (data && data.success) {
+    if (data?.success) {
       try {
         //@ts-ignore
-        const transformedStories = transformStories(data);
+        const transformedStories = data.data.map((story: sny) => {
+          const storyImages = story.story_images || [];
+          const storyMusics = story.story_musics || [];
+
+          const content = storyImages.map((image: any) => ({
+            content: {
+              path: image.images.image_url || '',
+              isRawPhoto: false,
+              height: 1200,
+              orientation: 'portrait',
+              width: 1920,
+              uri: image.images.image_url || '',
+              id: image.images.id?.toString() || '0',
+              fileName: 'image.png',
+              fileSize: 0,
+              type: 'image'
+            },
+            text:
+              image.images.image_texts?.map((textItem: any) => ({
+                text: textItem.texts?.text || '',
+                x: textItem.texts?.x_align || 0,
+                y: textItem.texts?.y_align || 0
+              })) || null,
+            type: 'upload'
+          }));
+
+          const storyData: StoriesData = {
+            id: story.story_id,
+            content,
+            file: null,
+            date: new Date(story.created)
+          };
+
+          const musicData: StoryMusic | null =
+            storyMusics.length > 0
+              ? {
+                  id: storyMusics[0].musics.id.toString(),
+                  fileCopyUri: null,
+                  fileSize: 0,
+                  fileName: 'music.mp3',
+                  type: 'audio',
+                  uri: storyMusics[0].musics.music_url,
+                  height: 0,
+                  width: 0
+                }
+              : null;
+
+          return { music: musicData, story: storyData };
+        });
+
         if (transformedStories.length > 0) {
-          //@ts-ignore
           setStories(transformedStories);
         } else {
           console.warn('Преобразованные данные пустые:', transformedStories);
@@ -159,6 +176,7 @@ function MyStoriesScreen() {
 
   const handleClose = () => {
     setPreviewStory(null);
+    setMusic(null);
     setIsPreview(false);
   };
 
@@ -190,8 +208,7 @@ function MyStoriesScreen() {
         <TouchableOpacity
           className={`flex-1 justify-center items-center border-b h-8 ${
             activeTab === 'saved' ? 'border-red-1' : 'border-transparent'
-          }`}
-          onPress={() => setActiveTab('saved')}>
+          }`}>
           <Text
             className={`font-inter text-xs font-normal ${
               activeTab === 'saved' ? 'opacity-100' : 'opacity-30'
@@ -201,13 +218,13 @@ function MyStoriesScreen() {
         </TouchableOpacity>
       </View>
       {activeTab === 'my' && (
-        <View>
+        <ScrollView>
           {stories.length > 0 ? (
             <View className='flex-1 flex-row items-center flex-wrap mx-3 mt-[21px]'>
               {stories.map(item => (
                 <StoryCard
                   item={item}
-                  key={item.id}
+                  key={item.story.id}
                   handleClickStory={handleClickStory}
                   handleOpenMenu={handleOpenStoryMenu}
                   handleClickDelete={handleClickDelete}
@@ -220,10 +237,10 @@ function MyStoriesScreen() {
               No results found
             </TextSecondary>
           )}
-        </View>
+        </ScrollView>
       )}
       {activeTab === 'saved' && (
-        <View className='flex-1 flex-row items-center flex-wrap mx-3 mt-[21px]'>
+        <ScrollView className='flex-1 flex-row items-center flex-wrap mx-3 mt-[21px]'>
           {/* {stories.map(item => (
             <StoryCard
               item={item}
@@ -234,7 +251,7 @@ function MyStoriesScreen() {
               isSaved
             />
           ))} */}
-        </View>
+        </ScrollView>
       )}
       <ActionSheet ref={sheetRef} height={420} isLine bg='rgba(36, 36, 57, 1)'>
         <Text className='font-inter text-lg font-normal text-lm-primary ml-4 mt-5'>
