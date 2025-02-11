@@ -110,7 +110,7 @@ export function getUserLastSeen(seconds: number) {
 
   const currentDate = dayjs();
   const targetDate = dayjs(seconds == 0 ? currentDate : lastOnlineDate, {
-    format: 'YYYY-MM-DD',
+    format: 'YYYY-MM-DD'
   });
 
   if (currentDate.isSame(targetDate, 'day')) {
@@ -159,13 +159,31 @@ export function getBirthdateAge(date: Date) {
   let age = today.getFullYear() - birthDate.getFullYear();
   const monthDiff = today.getMonth() - birthDate.getMonth();
 
-  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+  if (
+    monthDiff < 0 ||
+    (monthDiff === 0 && today.getDate() < birthDate.getDate())
+  ) {
     age--;
   }
-  
+
   return age;
 }
 
 export function timeAgo(dateString: string) {
   return dayjs(dateString).fromNow(false);
+}
+
+export function formatFilterDate(inputDate: string): string {
+  const date = new Date(inputDate);
+
+  date.setUTCFullYear(date.getUTCFullYear());
+
+  const day = date.getUTCDate();
+  const month = date.toLocaleString('en-US', {
+    month: 'short',
+    timeZone: 'UTC'
+  });
+  const year = date.getUTCFullYear();
+
+  return `${day} ${month} ${year}`;
 }

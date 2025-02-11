@@ -17,7 +17,7 @@ import {
   ScrollView,
   Text,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -43,6 +43,7 @@ import IconButton from 'components/icon-button';
 import CloseIcon from 'assets/svgs/close.svg';
 import AttachIcon from 'assets/svgs/attachment.svg';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
+import { PostConfig } from 'services/posts/config';
 
 interface PostData {
   caption: string;
@@ -97,7 +98,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
     allow_comments: true,
     hashtags: [],
     // file: [],
-    post_images: [],
+    post_images: []
   });
 
   useEffect(() => {
@@ -139,9 +140,9 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
                   saturation: 1,
                   sharpness: 0,
                   rotation: 0,
-                  colorHue: 0,
+                  colorHue: 0
                 };
-              }) || [],
+              }) || []
           };
 
           setPostData(transformedPost);
@@ -164,7 +165,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
     if (postData) {
       setPostData({
         ...postData,
-        caption: value,
+        caption: value
       });
     }
   };
@@ -172,14 +173,14 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
   const handleAddHashtag = (value: string) => {
     setPostData(prevContent => ({
       ...prevContent,
-      hashtags: [...postData.hashtags, value],
+      hashtags: [...postData.hashtags, value]
     }));
   };
 
   const removeHashtagByIndex = (index: number) => {
     setPostData(prevContent => {
       const updatedHashtags = prevContent.hashtags.filter(
-        (_, idx) => idx !== index,
+        (_, idx) => idx !== index
       );
       return { ...prevContent, hashtags: updatedHashtags };
     });
@@ -188,7 +189,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
   const toggleAllowComments = () => {
     setPostData(prevState => ({
       ...prevState,
-      allow_comments: !prevState.allow_comments,
+      allow_comments: !prevState.allow_comments
     }));
   };
 
@@ -204,7 +205,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
     launchImageLibrary(
       {
         mediaType: 'photo',
-        selectionLimit: 0,
+        selectionLimit: 0
       },
       response => {
         if (response.didCancel) {
@@ -226,22 +227,22 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
                 saturation: 1,
                 sharpness: 0,
                 rotation: 0,
-                colorHue: 0,
+                colorHue: 0
               }))
             : [];
 
           if (postData.post_images.length < 10) {
             setPostData((prevContent: any) => ({
               ...prevContent,
-              post_images: [...prevContent.post_images, ...selectedFiles],
+              post_images: [...prevContent.post_images, ...selectedFiles]
             }));
           } else {
             showErrorToast(
-              'You have already selected the maximum amount of media content',
+              'You have already selected the maximum amount of media content'
             );
           }
         }
-      },
+      }
     );
   };
 
@@ -253,7 +254,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
     try {
       const options = {
         mediaType: type === 'photo' ? 'photo' : 'video',
-        presentationStyle: 'fullScreen',
+        presentationStyle: 'fullScreen'
       };
 
       const result = await launchCamera(options as any);
@@ -271,21 +272,21 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
             saturation: 1,
             sharpness: 0,
             rotation: 0,
-            colorHue: 0,
+            colorHue: 0
           }))
         : [];
 
       if (selectedFiles.length > 0) {
         setPostData((prevContent: any) => ({
           ...prevContent,
-          post_images: [...prevContent.post_images, ...selectedFiles],
+          post_images: [...prevContent.post_images, ...selectedFiles]
         }));
       } else {
         if (!result.didCancel) {
           showErrorToast(
             type === 'photo'
               ? 'This photo cannot be selected'
-              : 'This video cannot be selected',
+              : 'This video cannot be selected'
           );
         }
       }
@@ -293,7 +294,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
       if (result.errorCode) {
         Toast.show({
           type: 'error',
-          text1: 'Camera cannot be used on this device',
+          text1: 'Camera cannot be used on this device'
         });
       }
     } catch (err) {
@@ -323,7 +324,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
     try {
       const response = await DocumentPicker.pick({
         type: [DocumentPicker.types.allFiles],
-        allowMultiSelection: true,
+        allowMultiSelection: true
       });
 
       const fileData = response.map(
@@ -341,18 +342,18 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
           saturation: 1,
           sharpness: 0,
           rotation: 0,
-          colorHue: 0,
-        }),
+          colorHue: 0
+        })
       );
 
       if (postData.post_images.length < 10) {
         setPostData((prevContent: any) => ({
           ...prevContent,
-          post_images: [...(prevContent.post_images ?? []), ...fileData],
+          post_images: [...(prevContent.post_images ?? []), ...fileData]
         }));
       } else {
         showErrorToast(
-          'You have already selected the maximum amount of media content',
+          'You have already selected the maximum amount of media content'
         );
       }
     } catch (err) {
@@ -388,8 +389,8 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
     setPostData(prev => ({
       ...prev,
       post_images: prev.post_images.map(item =>
-        item.id === updatedPhoto.id ? updatedPhoto : item,
-      ),
+        item.id === updatedPhoto.id ? updatedPhoto : item
+      )
     }));
     setActivePhoto(updatedPhoto);
     setIsFilters(false);
@@ -398,7 +399,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
   const handleRemoveImage = (id: string) => {
     setPostData(prevData => ({
       ...prevData,
-      post_images: prevData.post_images.filter(image => image.id !== id),
+      post_images: prevData.post_images.filter(image => image.id !== id)
     }));
   };
 
@@ -406,7 +407,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
     setPostData(prevData => ({
       ...prevData,
       // file: prevData.file.filter(file => file.id !== id),
-      post_images: prevData.post_images.filter(file => file.id !== id),
+      post_images: prevData.post_images.filter(file => file.id !== id)
     }));
   };
 
@@ -416,7 +417,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
     const postImages = postData.post_images.map(postImage => {
       //@ts-ignore
       const matchingImage = post.post_images.find(
-        tempImage => tempImage.id === parseFloat(postImage.id),
+        tempImage => tempImage.id === parseFloat(postImage.id)
       );
 
       if (matchingImage) {
@@ -431,9 +432,9 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
             image_url: matchingImage.images.image_url ?? '',
             payment_data: {
               price: matchingImage.images.payment_data?.price ?? null,
-              asset: matchingImage.images.payment_data?.asset ?? null,
-            },
-          },
+              asset: matchingImage.images.payment_data?.asset ?? null
+            }
+          }
         };
       } else {
         newImages.push({
@@ -451,13 +452,13 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
           blur: postImage.blur,
           rotation: postImage.rotation,
           shadow: postImage.shadow,
-          colorHue: postImage.colorHue,
+          colorHue: postImage.colorHue
         });
 
         return {
           images: {
-            id: postImage.id,
-          },
+            id: postImage.id
+          }
         };
       }
     });
@@ -465,7 +466,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
     const finalPost = {
       caption: postData.caption,
       allow_comments: postData.allow_comments,
-      post_images: postImages,
+      post_images: postImages
     };
 
     try {
@@ -475,7 +476,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
       const uploadImage = async (
         image: any,
         isPaid: boolean,
-        additionalData: any = {},
+        additionalData: any = {}
       ) => {
         const wallpaperFile = {
           uri: image.uri,
@@ -483,7 +484,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
           fileSize: image.fileSize,
           type: image.type,
           height: image.height,
-          width: image.width,
+          width: image.width
         };
 
         const filters = {
@@ -492,18 +493,18 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
           saturation: image.saturation ?? 1,
           sharpness: image.sharpness ?? 0,
           rotation: image.rotation ?? 0,
-          colorHue: image.colorHue ?? 0,
+          colorHue: image.colorHue ?? 0
         };
 
         const formData = new FormData();
         formData.append(
           'data',
-          JSON.stringify({ is_paid: isPaid, ...additionalData }),
+          JSON.stringify({ is_paid: isPaid, ...additionalData })
         );
 
         const fileWithName = {
           ...wallpaperFile,
-          name: wallpaperFile.fileName,
+          name: wallpaperFile.fileName
         };
 
         formData.append('image', fileWithName);
@@ -511,14 +512,14 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
         formData.append('filters', JSON.stringify(filters));
 
         const response = await axios.post(
-          `${BASE_URL}${UserConfig.uploadImage}`,
+          `${BASE_URL}${PostConfig.uploadImage}`,
           formData,
           {
             headers: {
               'Content-Type': 'multipart/form-data',
-              'x-token': token,
-            },
-          },
+              'x-token': token
+            }
+          }
         );
 
         if (response.data.success) {
@@ -549,9 +550,9 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
         {
           headers: {
             'Content-Type': 'application/json',
-            'x-token': token,
-          },
-        },
+            'x-token': token
+          }
+        }
       );
 
       if (response.data.success) {
@@ -587,8 +588,8 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
   ) : (
     <>
       {!isFilters ? (
-        <SafeAreaView className="flex-1" edges={['bottom']}>
-          <ScreenHeader title="Edit post" />
+        <SafeAreaView className='flex-1' edges={['bottom']}>
+          <ScreenHeader title='Edit post' />
           <ScrollView>
             <DescriptionPost
               value={postData?.caption}
@@ -597,13 +598,13 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
               isFree
             />
             <HashtagsPost
-              st="mt-6"
+              st='mt-6'
               value={postData?.hashtags || []}
               handleAddHashtag={handleAddHashtag}
               removeHashtagByIndex={removeHashtagByIndex}
             />
-            <View className="flex flex-row items-center justify-between my-6 mx-4 border-t border-b border-blue-2 py-5 px-4">
-              <Text className="text-sm font-inter font-normal text-gray-5">
+            <View className='flex flex-row items-center justify-between my-6 mx-4 border-t border-b border-blue-2 py-5 px-4'>
+              <Text className='text-sm font-inter font-normal text-gray-5'>
                 Allow comments
               </Text>
               <ToggleSwitch
@@ -614,15 +615,15 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
             <GalleryViewer
               // media={postData?.post_images as MediaFile[]}
               media={(postData?.post_images as MediaFile[]).filter(image =>
-                isMedia(image.uri),
+                isMedia(image.uri)
               )}
-              st="mb-3"
+              st='mb-3'
               handle={handlePhotoCLick}
               activePhoto={activePhoto}
               notTouchIds={postIDS}
               handleDelete={handleRemoveImage}
             />
-            <View className="flex-row flex-wrap mx-4">
+            <View className='flex-row flex-wrap mx-4'>
               {postData.post_images
                 .filter(image => isFile(image.uri))
                 .map((file, index) => (
@@ -631,16 +632,16 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
                     style={{
                       width: fileWidth,
                       marginLeft: index === 1 ? fileMargin / 2 : 0,
-                      marginRight: index === 0 ? fileMargin / 2 : 0,
+                      marginRight: index === 0 ? fileMargin / 2 : 0
                     }}
                     onPress={() => {}}
-                    className="h-12 flex-row items-center px-2 mb-4 border rounded-md border-brdr-primary-lm">
+                    className='h-12 flex-row items-center px-2 mb-4 border rounded-md border-brdr-primary-lm'>
                     <AttachIcon width={20} height={20} />
-                    <View className="flex-1 px-1 pl-[10px]">
-                      <TextPrimary numberOfLines={1} className="text-xs">
+                    <View className='flex-1 px-1 pl-[10px]'>
+                      <TextPrimary numberOfLines={1} className='text-xs'>
                         {file.fileName}
                       </TextPrimary>
-                      <Caption className="uppercase text-[11px]">
+                      <Caption className='uppercase text-[11px]'>
                         {file.type?.split('/')?.[1]}
                       </Caption>
                     </View>
@@ -655,10 +656,10 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
               handlePickFile={handlePickFiles}
               isFree={false}
               handlePressLocation={handleOpenSheet}
-              st="mb-8"
+              st='mb-8'
             />
           </ScrollView>
-          <View className="flex flex-row w-full px-4">
+          <View className='flex flex-row w-full px-4'>
             <TouchableOpacity
               className={`flex-1 justify-center items-center h-23 mr-4 rounded ${
                 activePhoto && 'border border-red-2'
@@ -668,7 +669,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
                 handleSheetDismiss();
               }}
               disabled={!activePhoto}>
-              <Text className="font-inter text-sm font-normal text-lm-primary">
+              <Text className='font-inter text-sm font-normal text-lm-primary'>
                 EDIT PHOTO
               </Text>
             </TouchableOpacity>
@@ -677,31 +678,31 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
               onPress={transformPostData}
               // disabled={isLoading}>
             >
-              <Text className="font-inter text-sm font-normal text-lm-primary">
+              <Text className='font-inter text-sm font-normal text-lm-primary'>
                 NEXT
               </Text>
             </TouchableOpacity>
           </View>
-          <ActionSheet ref={ref} height={250} title="Choose">
+          <ActionSheet ref={ref} height={250} title='Choose'>
             <TouchableOpacity
-              className="flex-row items-center mt-5"
+              className='flex-row items-center mt-5'
               onPress={() => {
                 handleSheetItemPress('gallery');
               }}>
               <GalleryIcon width={20} height={20} />
-              <TextPrimary className="ml-3">Choose from gallery</TextPrimary>
+              <TextPrimary className='ml-3'>Choose from gallery</TextPrimary>
             </TouchableOpacity>
             <TouchableOpacity
-              className="flex-row items-center mt-6"
+              className='flex-row items-center mt-6'
               onPress={() => handleSheetItemPress('photo')}>
               <CameraIcon width={20} height={20} />
-              <TextPrimary className="ml-3">Take a shot</TextPrimary>
+              <TextPrimary className='ml-3'>Take a shot</TextPrimary>
             </TouchableOpacity>
             <TouchableOpacity
-              className="flex-row items-center mt-6"
+              className='flex-row items-center mt-6'
               onPress={() => handleSheetItemPress('video')}>
               <CameraIcon width={20} height={20} />
-              <TextPrimary className="ml-3">Capture Video</TextPrimary>
+              <TextPrimary className='ml-3'>Capture Video</TextPrimary>
             </TouchableOpacity>
           </ActionSheet>
           <AddPostLocation
@@ -711,9 +712,9 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
           />
         </SafeAreaView>
       ) : (
-        <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
+        <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
           <ScreenHeader
-            title="Edit photo"
+            title='Edit photo'
             customHandle={() => setIsFilters(false)}
           />
           <PostGallery photo={activePhoto} onSave={updatePhoto} />

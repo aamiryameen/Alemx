@@ -161,7 +161,7 @@ function MyProfileScreen({
     {
       icon: <PurchasedIcon color='#717171' />,
       text: 'Purchased content',
-      handleClick: () => {}
+      handleClick: () => navigation.navigate('PurchasedContent')
     },
     {
       icon: <SavedIcon />,

@@ -20,63 +20,70 @@ import EditPostScreen from 'navigation/screens/edit-post';
 import AttentionSettingsScreen from 'navigation/screens/attention-settings';
 import PinSectionScreen from 'navigation/screens/pin-section';
 import PinSectionsScreen from 'navigation/screens/pin-sections';
+import StarredUsersScreen from 'navigation/screens/starred-users';
+import PurchasedContentScreen from 'navigation/screens/purchased-content';
 
 const Stack = createNativeStackNavigator<MyProfileStackParamList>();
 
 function MyProfileStack() {
   return (
-    <Stack.Navigator initialRouteName="Profile">
+    <Stack.Navigator initialRouteName='Profile'>
       <Stack.Group
         screenOptions={{
-          headerShown: false,
+          headerShown: false
         }}>
-        <Stack.Screen name="Profile" component={MyProfileScreen} />
-        <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+        <Stack.Screen name='Profile' component={MyProfileScreen} />
+        <Stack.Screen name='EditProfile' component={EditProfileScreen} />
         <Stack.Screen
-          name="ChangePasswordStack"
+          name='ChangePasswordStack'
           component={ChangePasswordStack}
         />
-        <Stack.Screen name="ChangeEmailStack" component={ChangeEmailStack} />
-        <Stack.Screen name="ContactSupport" component={ContactSupportStack} />
-        <Stack.Screen name="BlackList" component={BlackListScreen} />
+        <Stack.Screen name='ChangeEmailStack' component={ChangeEmailStack} />
+        <Stack.Screen name='ContactSupport' component={ContactSupportStack} />
+        <Stack.Screen name='BlackList' component={BlackListScreen} />
         <Stack.Screen
-          name="AttentionSettings"
+          name='AttentionSettings'
           component={AttentionSettingsScreen}
         />
-        <Stack.Screen name="SavedPosts" component={SavedPostsScreen} />
-        <Stack.Screen name="PinSections" component={PinSectionsScreen} />
-        <Stack.Screen name="PinSection" component={PinSectionScreen} />
+        <Stack.Screen name='StarredUsers' component={StarredUsersScreen} />
+        <Stack.Screen name='SavedPosts' component={SavedPostsScreen} />
         <Stack.Screen
-          name="NotificationsSettings"
+          name='PurchasedContent'
+          component={PurchasedContentScreen}
+        />
+        <Stack.Screen name='PinSections' component={PinSectionsScreen} />
+        <Stack.Screen name='PinSection' component={PinSectionScreen} />
+        <Stack.Screen
+          name='NotificationsSettings'
           component={NotificationsSettingsScreen}
         />
         <Stack.Screen
-          name="EditPostScreen"
+          name='EditPostScreen'
           //@ts-ignore
           component={EditPostScreen}
         />
       </Stack.Group>
       <Stack.Screen
-        name="MyFollowings"
+        name='MyFollowings'
         component={MyFollowingsScreen}
         options={{
-          header: () => <ScreenHeader title="Followings" />,
+          header: () => <ScreenHeader title='Followings' />
         }}
       />
       <Stack.Screen
-        name="MyFollowers"
+        name='MyFollowers'
         component={MyFollowersScreen}
         options={{
-          header: () => <ScreenHeader title="Followers" />,
+          header: () => <ScreenHeader title='Followers' />
         }}
       />
       <Stack.Screen
-        name="ImageGallery"
+        name='ImageGallery'
         component={GalleryScreen}
         options={{
           headerShown: false,
           animation: 'fade',
-          gestureEnabled: false,
+          gestureEnabled: false
         }}
       />
     </Stack.Navigator>

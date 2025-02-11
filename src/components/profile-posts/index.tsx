@@ -552,7 +552,7 @@ const ProfilePosts = ({
               item.post_images.filter(
                 image =>
                   !image.images.is_paid &&
-                  image.images.payment_data.price === null
+                  image?.images?.payment_data?.price === null
               ).length > 0
                 ? 236
                 : 'auto'
@@ -562,14 +562,14 @@ const ProfilePosts = ({
               {item.post_images.filter(
                 image =>
                   !image.images.is_paid &&
-                  image.images.payment_data.price === null
+                  image?.images?.payment_data?.price === null
               ).length > 0 && (
                 <ReanimatedCarousel
                   data={item.post_images
                     .filter(
                       image =>
                         !image.images.is_paid &&
-                        image.images.payment_data.price === null &&
+                        image?.images?.payment_data?.price === null &&
                         isMedia(image.images.image_url)
                     )
                     .map(image => image)}
@@ -584,7 +584,7 @@ const ProfilePosts = ({
               {item.post_images.filter(
                 image =>
                   !image.images.is_paid &&
-                  image.images.payment_data.price === null &&
+                  image?.images?.payment_data?.price === null &&
                   isMedia(image.images.image_url)
               ).length > 1 && (
                 <View className='w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[14px] left-[14px] justify-center items-center'>
@@ -594,7 +594,7 @@ const ProfilePosts = ({
                       item.post_images.filter(
                         image =>
                           !image.images.is_paid &&
-                          image.images.payment_data.price === null &&
+                          image?.images?.payment_data?.price === null &&
                           isMedia(image.images.image_url)
                       ).length
                     }
@@ -607,14 +607,14 @@ const ProfilePosts = ({
               {item.post_images.filter(
                 image =>
                   !image.images.is_paid &&
-                  image.images.payment_data.price === null
+                  image?.images?.payment_data?.price === null
               ).length > 0 && (
                 <ReanimatedCarousel
                   data={item.post_images
                     .filter(
                       image =>
                         !image.images.is_paid &&
-                        image.images.payment_data.price === null &&
+                        image?.images?.payment_data?.price === null &&
                         isMedia(image.images.image_url)
                     )
                     .map(image => image)}
@@ -629,7 +629,7 @@ const ProfilePosts = ({
               {item.post_images.filter(
                 image =>
                   !image.images.is_paid &&
-                  image.images.payment_data.price === null &&
+                  image?.images?.payment_data?.price === null &&
                   isMedia(image.images.image_url)
               ).length > 1 && (
                 <View className='w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[14px] left-[43px] justify-center items-center'>
@@ -639,7 +639,7 @@ const ProfilePosts = ({
                       item.post_images.filter(
                         image =>
                           !image.images.is_paid &&
-                          image.images.payment_data.price === null &&
+                          image?.images?.payment_data?.price === null &&
                           isMedia(image.images.image_url)
                       ).length
                     }
@@ -654,7 +654,7 @@ const ProfilePosts = ({
             .filter(
               image =>
                 !image.images.is_paid &&
-                image.images.payment_data.price === null &&
+                image?.images?.payment_data?.price === null &&
                 isFile(image.images.image_url)
             )
             .map((image, index) => (
@@ -731,7 +731,7 @@ const ProfilePosts = ({
                   item.post_images.filter(
                     image =>
                       image.images.is_paid &&
-                      image.images.payment_data.price !== null
+                      image?.images.payment_data?.price !== null
                   ).length > 0
                     ? 236
                     : 'auto'
@@ -740,14 +740,14 @@ const ProfilePosts = ({
                 {item.post_images.filter(
                   image =>
                     image.images.is_paid &&
-                    image.images.payment_data.price !== null
+                    image?.images.payment_data?.price !== null
                 ).length > 0 && (
                   <ReanimatedCarousel
                     data={item.post_images
                       .filter(
                         image =>
                           image.images.is_paid &&
-                          image.images.payment_data.price !== null &&
+                          image?.images.payment_data?.price !== null &&
                           isMedia(image.images.image_url)
                       )
                       .map(image => image)}
@@ -775,7 +775,7 @@ const ProfilePosts = ({
                   item.post_images.filter(
                     image =>
                       image.images.is_paid &&
-                      image.images.payment_data.price !== null
+                      image?.images.payment_data?.price !== null
                   ).length > 0
                     ? 236
                     : 'auto'
@@ -784,14 +784,14 @@ const ProfilePosts = ({
                 {item.post_images.filter(
                   image =>
                     image.images.is_paid &&
-                    image.images.payment_data.price !== null
+                    image?.images.payment_data?.price !== null
                 ).length > 0 && (
                   <ReanimatedCarousel
                     data={item.post_images
                       .filter(
                         image =>
                           image.images.is_paid &&
-                          image.images.payment_data.price !== null &&
+                          image?.images.payment_data?.price !== null &&
                           isMedia(image.images.image_url)
                       )
                       .map(image => image)}
@@ -817,7 +817,7 @@ const ProfilePosts = ({
               .filter(
                 image =>
                   image.images.is_paid &&
-                  image.images.payment_data.price !== null &&
+                  image?.images.payment_data?.price !== null &&
                   isFile(image.images.image_url)
               )
               .map((image, index) => (
@@ -846,7 +846,7 @@ const ProfilePosts = ({
               .filter(
                 image =>
                   image.images.is_paid &&
-                  image.images.payment_data.price !== null &&
+                  image?.images.payment_data?.price !== null &&
                   isFile(image.images.image_url)
               )
               .map((_, index) => (

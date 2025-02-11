@@ -97,7 +97,9 @@ export type MyProfileStackParamList = {
   };
   BlackList: undefined;
   AttentionSettings: undefined;
+  StarredUsers: undefined;
   SavedPosts: undefined;
+  PurchasedContent: undefined;
   NotificationsSettings: undefined;
   PinSections: undefined;
   PinSection: { sectionId: string };
