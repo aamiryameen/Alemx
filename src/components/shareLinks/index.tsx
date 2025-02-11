@@ -14,19 +14,24 @@ import Viber from 'assets/svgs/viber.svg';
 import More from 'assets/svgs/more.svg';
 import FeedIcon from 'assets/svgs/feed.svg';
 import SharePostIcon from 'assets/svgs/share-post.svg';
+import { addPostToMyFeed } from 'services/posts/add-to-my-feed';
 
 const ShareLinks = ({
   referralLink,
   title,
   gapInside,
   handleCloseSheet,
-  isPost = false
+  isPost = false,
+  isFeed = false,
+  handleAddToMyFeed
 }: {
   referralLink: string | undefined;
   title?: string;
   gapInside: number;
   handleCloseSheet: () => void;
   isPost?: boolean;
+  isFeed?: boolean;
+  handleAddToMyFeed?: () => void;
 }) => {
   const platforms = [
     {
@@ -118,8 +123,10 @@ const ShareLinks = ({
           marginTop: gapInside,
           maxHeight: 90
         }}>
-        {isPost && (
-          <TouchableOpacity className='flex flex-col'>
+        {isPost && isFeed && (
+          <TouchableOpacity
+            className='flex flex-col'
+            onPress={handleAddToMyFeed}>
             <FeedIcon />
             <Text className='text-[10px] font-normal leading-[12px] break-words max-w-[50px] text-lm-primary text-center mt-2'>
               My feed

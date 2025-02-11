@@ -161,7 +161,7 @@ function MyProfileScreen({
     {
       icon: <PurchasedIcon color='#717171' />,
       text: 'Purchased content',
-      handleClick: () => {}
+      handleClick: () => navigation.navigate('PurchasedContent')
     },
     {
       icon: <SavedIcon />,
@@ -247,12 +247,6 @@ function MyProfileScreen({
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
-      {(isLoadingUserPost ||
-        isFetchingNextPage ||
-        isFetchingNextPagePhotos ||
-        isFetchingNextPageVideos ||
-        isLoadingVideosPost ||
-        isLoadingPhotosPost) && <LoadingModal />}
       <StatusBar translucent backgroundColor='transparent' />
       <ScrollView
         className='flex-1'

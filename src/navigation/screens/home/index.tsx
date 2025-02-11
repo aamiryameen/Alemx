@@ -8,6 +8,7 @@ import AttentionButton from 'components/attention-button';
 import useFeedPosts from 'services/posts/get-feed-posts';
 import ProfilePosts from 'components/profile-posts';
 import LoadingModal from 'components/modals/loading';
+import StarsNotice from 'components/stars-notice';
 
 function HomeScreen() {
   const {
@@ -22,6 +23,7 @@ function HomeScreen() {
   const [activeMenuId, setActiveMenuId] = useState<number | null>(null);
   const targetRef = useRef<View>(null);
   const scrollViewRef = useRef(null);
+  const [isOpenStartNotice, setIsOpenStarsNotice] = useState(false);
 
   const handleAllRefetch = async () => {
     await refetchFeedPosts();
@@ -71,6 +73,10 @@ function HomeScreen() {
           <View ref={targetRef} className='h-[5px]' />
         </View>
       </ScrollView>
+      <StarsNotice
+        isOpen={isOpenStartNotice}
+        setIsOpen={setIsOpenStarsNotice}
+      />
     </SafeAreaView>
   );
 }

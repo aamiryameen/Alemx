@@ -8,7 +8,7 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ReanimatedCarousel from 'react-native-reanimated-carousel';
@@ -37,7 +37,7 @@ const EditStory = ({
   location,
   setLocation,
   music,
-  setMusic,
+  setMusic
 }: {
   handleBack: () => void;
   stories: StoriesData;
@@ -61,7 +61,7 @@ const EditStory = ({
     if (stories.content.length > 0) {
       setActiveSlide({
         index: 0,
-        slide: stories.content[0] as StoriesContentData,
+        slide: stories.content[0] as StoriesContentData
       });
     }
   }, [stories]);
@@ -82,19 +82,19 @@ const EditStory = ({
       : item.content.uri;
 
     return (
-      <View className="justify-center items-center">
+      <View className='justify-center items-center'>
         {isVideo ? (
           <Video
             source={{ uri }}
             style={{
               width: width - 32,
               height: 324,
-              borderRadius: 24,
+              borderRadius: 24
             }}
-            resizeMode="cover"
+            resizeMode='cover'
             repeat
             controls={false}
-            className="rounded-3xl overflow-hidden"
+            className='rounded-3xl overflow-hidden'
             volume={0}
           />
         ) : (
@@ -103,10 +103,10 @@ const EditStory = ({
             style={{
               width: width - 32,
               height: 324,
-              borderRadius: 24,
+              borderRadius: 24
             }}
-            resizeMode="cover"
-            className="rounded-3xl"
+            resizeMode='cover'
+            className='rounded-3xl'
           />
         )}
       </View>
@@ -129,7 +129,7 @@ const EditStory = ({
           ...story,
           text: story.text
             ? [...story.text, { text: newTextValue, x: 30, y: 30 }]
-            : [{ text: newTextValue, x: 30, y: 30 }],
+            : [{ text: newTextValue, x: 30, y: 30 }]
         };
         setActiveSlide({ index: activeSlide.index, slide: updatedStory });
         return updatedStory;
@@ -139,7 +139,7 @@ const EditStory = ({
 
     setStories({
       ...stories,
-      content: updatedStories,
+      content: updatedStories
     });
     setNewTextValue('');
   };
@@ -155,7 +155,7 @@ const EditStory = ({
           ...story,
           text: story.text
             ? story.text.filter((_, index) => index !== commentIndex)
-            : null,
+            : null
         };
         setActiveSlide({ index: activeSlide.index, slide: updatedStory });
         return updatedStory;
@@ -165,7 +165,7 @@ const EditStory = ({
 
     setStories({
       ...stories,
-      content: updatedStories,
+      content: updatedStories
     });
   };
 
@@ -177,7 +177,7 @@ const EditStory = ({
 
     try {
       const result = await DocumentPicker.pickSingle({
-        type: DocumentPicker.types.audio,
+        type: DocumentPicker.types.audio
       });
 
       const newMusic: StoryMusic = {
@@ -188,7 +188,7 @@ const EditStory = ({
         type: result.type || 'unknown',
         uri: result.uri,
         height: 1080,
-        width: 1920,
+        width: 1920
       };
 
       setMusic(newMusic);
@@ -205,7 +205,7 @@ const EditStory = ({
     try {
       const response = await DocumentPicker.pick({
         type: [DocumentPicker.types.allFiles],
-        allowMultiSelection: true,
+        allowMultiSelection: true
       });
 
       const fileData =
@@ -222,7 +222,7 @@ const EditStory = ({
               //@ts-ignore
               uri: response[0].uri,
               height: 0,
-              width: 0,
+              width: 0
             }
           : response.map((file: DocumentPicker.DocumentPickerResponse) => ({
               id: generateUniqueId(),
@@ -231,13 +231,13 @@ const EditStory = ({
               type: file.type,
               uri: file.uri,
               height: 0,
-              width: 0,
+              width: 0
             }));
 
       setStories({
         ...stories,
         //@ts-ignore
-        file: fileData,
+        file: fileData
       });
     } catch (err) {
       if (DocumentPicker.isCancel(err)) {
@@ -280,11 +280,11 @@ const EditStory = ({
 
   return (
     <SafeAreaView
-      className="flex-1 mx-[-4px]"
+      className='flex-1 mx-[-4px]'
       edges={['bottom', 'left', 'right']}>
-      <ScreenHeader title="Create story" customHandle={handleBack} />
+      <ScreenHeader title='Create story' customHandle={handleBack} />
       <ScrollView>
-        <View className="px-[5px]">
+        <View className='px-[5px]'>
           <ReanimatedCarousel
             data={stories.content}
             renderItem={renderItem as any}
@@ -295,95 +295,95 @@ const EditStory = ({
             loop={false}
           />
         </View>
-        <View className="mx-4 mt-[34px] pb-6">
-          <Text className="font-inter text-base font-normal text-lm-primary">
+        <View className='mx-4 mt-[34px] pb-6'>
+          <Text className='font-inter text-base font-normal text-lm-primary'>
             Add text
           </Text>
           {activeSlide?.slide?.text?.map((item, index) => (
-            <View key={index} className="flex-row items-center pr-[52px] mt-2">
-              <Text className="bg-primary-bg py-[17px] h-[51px] border border-gray-2 w-full mr-4 rounded-lg font-inter text-sm font-normal text-lm-primary pl-5">
+            <View key={index} className='flex-row items-center pr-[52px] mt-2'>
+              <Text className='bg-primary-bg py-[17px] h-[51px] border border-gray-2 w-full mr-4 rounded-lg font-inter text-sm font-normal text-lm-primary pl-5'>
                 {item.text}
               </Text>
               <IconButton
                 onPress={() => deleteCommentFromStory(index)}
-                className="rotate-45">
+                className='rotate-45'>
                 <PlusIcon width={16} height={16} />
               </IconButton>
             </View>
           ))}
-          <View className="flex-row items-center pr-[52px] mt-2">
+          <View className='flex-row items-center pr-[52px] mt-2'>
             <TextInput
-              placeholder="Your message"
+              placeholder='Your message'
               value={newTextValue}
               onChangeText={value => setNewTextValue(value)}
-              className="bg-primary-bg h-[51px] border border-gray-2 w-full mr-4 rounded-lg font-inter text-sm font-normal text-lm-primary pl-5"
-              placeholderTextColor="background: rgba(255, 255, 255, 0.3)"
+              className='bg-primary-bg h-[51px] border border-gray-2 w-full mr-4 rounded-lg font-inter text-sm font-normal text-lm-primary pl-5'
+              placeholderTextColor='background: rgba(255, 255, 255, 0.3)'
             />
             <IconButton onPress={addCommentToStory}>
               <PlusIcon width={16} height={16} />
             </IconButton>
           </View>
           <TouchableOpacity
-            className="flex-row items-center mt-[33px] justify-between"
+            className='flex-row items-center mt-[33px] justify-between'
             onPress={addMusicToStory}>
-            <View className="flex-row items-center">
+            <View className='flex-row items-center'>
               <MusicIcon />
-              <View className="flex-col ml-2">
-                <Text className="font-inter text-base font-normal text-lm-primary">
+              <View className='flex-col ml-2'>
+                <Text className='font-inter text-base font-normal text-lm-primary'>
                   Add music
                 </Text>
-                <Text className="font-inter text-xs font-normal text-gray-5">
+                <Text className='font-inter text-xs font-normal text-gray-5'>
                   {music?.fileName || 'No music selected'}
                 </Text>
               </View>
             </View>
-            <ArrowRightIcon width={16} height={16} />
+            <ArrowRightIcon width={16} height={16} color='#CDD0DB' />
           </TouchableOpacity>
           <TouchableOpacity
-            className="flex-row items-center mt-6 justify-between"
+            className='flex-row items-center mt-6 justify-between'
             onPress={handleOpenSheet}>
-            <View className="flex-row items-center">
-              <LocationIcon color="white" width={32} height={32} />
-              <View className="flex-col ml-2">
-                <Text className="font-inter text-base font-normal text-lm-primary">
+            <View className='flex-row items-center'>
+              <LocationIcon color='white' width={32} height={32} />
+              <View className='flex-col ml-2'>
+                <Text className='font-inter text-base font-normal text-lm-primary'>
                   Add location
                 </Text>
-                <Text className="font-inter text-xs font-normal text-gray-5 max-w-[300px]">
+                <Text className='font-inter text-xs font-normal text-gray-5 max-w-[300px]'>
                   {location?.display_name || 'Location not selected'}
                 </Text>
               </View>
             </View>
-            <ArrowRightIcon width={16} height={16} />
+            <ArrowRightIcon width={16} height={16} color='#CDD0DB' />
           </TouchableOpacity>
           <TouchableOpacity
-            className="flex-row items-center mt-6 justify-between"
+            className='flex-row items-center mt-6 justify-between'
             onPress={addFileToStory}>
-            <View className="flex-row items-center">
-              <FileIcon color="white" width={32} height={32} />
-              <View className="flex-col ml-2">
-                <Text className="font-inter text-base font-normal text-lm-primary">
+            <View className='flex-row items-center'>
+              <FileIcon color='white' width={32} height={32} />
+              <View className='flex-col ml-2'>
+                <Text className='font-inter text-base font-normal text-lm-primary'>
                   Add file
                 </Text>
-                <Text className="font-inter text-xs font-normal text-gray-5">
+                <Text className='font-inter text-xs font-normal text-gray-5'>
                   {stories?.file?.fileName || 'No file selected'}
                 </Text>
               </View>
             </View>
-            <ArrowRightIcon width={16} height={16} />
+            <ArrowRightIcon width={16} height={16} color='#CDD0DB' />
           </TouchableOpacity>
         </View>
       </ScrollView>
       <TouchableOpacity
-        className=" border border-red-1 rounded-lg justify-center items-center h-[49px] mx-4"
+        className=' border border-red-1 rounded-lg justify-center items-center h-[49px] mx-4'
         onPress={() => setStep(2)}>
-        <Text className="font-inter text-sm font-semibold text-lm-primary">
+        <Text className='font-inter text-sm font-semibold text-lm-primary'>
           PREVIEW
         </Text>
       </TouchableOpacity>
       <TouchableOpacity
-        className="bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-2"
+        className='bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-2'
         onPress={handlePressPublish}>
-        <Text className="font-inter text-sm font-semibold text-lm-primary">
+        <Text className='font-inter text-sm font-semibold text-lm-primary'>
           PUBLISH
         </Text>
       </TouchableOpacity>

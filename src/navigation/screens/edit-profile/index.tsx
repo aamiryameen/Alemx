@@ -4,16 +4,16 @@ import {
   StatusBar,
   TouchableOpacity,
   Text,
-  StyleSheet,
+  StyleSheet
 } from 'react-native';
 import {
   launchCamera,
   launchImageLibrary,
-  type Asset,
+  type Asset
 } from 'react-native-image-picker';
 import {
   SafeAreaView,
-  useSafeAreaInsets,
+  useSafeAreaInsets
 } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -25,7 +25,7 @@ import {
   getDateForBirthdate,
   getLeftDateFromSeconds,
   createDateFromBirthdate,
-  getBirthdateAge,
+  getBirthdateAge
 } from 'lib/utils/date';
 import useUser from 'store/user';
 import Button from 'components/button';
@@ -35,7 +35,7 @@ import {
   deleteAccount,
   editDescriptionProfile,
   editProfile,
-  logout,
+  logout
 } from 'services/user';
 import Title from 'components/typography/title';
 import IconButton from 'components/icon-button';
@@ -66,6 +66,7 @@ import SettingsIcon from 'assets/svgs/settings.svg';
 import SuccessIcon from 'assets/svgs/success-tick.svg';
 import CloseIcon from 'assets/svgs/plus.svg';
 import CalendarIcon from 'assets/svgs/calendar.svg';
+import StarIcon from 'assets/svgs/empty-star.svg';
 import Accordion from 'components/accordion';
 import { PopupButtonsData } from 'components/popup-buttons';
 import ArchiveIcon from 'assets/svgs/archive.svg';
@@ -89,7 +90,7 @@ import {
   switcherShowMyStars,
   switcherShowWhenIType,
   switcherTotalEarned,
-  switchPrivateProfile,
+  switchPrivateProfile
 } from 'services/user/switchers-funtions';
 import useCustomLink from 'services/user/get-custom-link';
 import { createCustomLink } from 'services/user/create-custom-link';
@@ -123,13 +124,13 @@ interface ProfilePermission {
 }
 
 function EditProfileScreen({
-  navigation,
+  navigation
 }: MyProfileStackScreenProps<'EditProfile'>) {
   const user = useUser(state => state.user);
   const setUser = useUser(state => state.setUser);
   const [dateOpen, toggleDateOpen] = useToggle(false);
   const [wallpaperFile, setWallpaperFile] = useState<Asset | undefined>(
-    undefined,
+    undefined
   );
   const { top } = useSafeAreaInsets();
   const pickerSheetRef = useRef<BottomSheetModal>(null);
@@ -144,7 +145,7 @@ function EditProfileScreen({
     setValue,
     setError,
     clearErrors,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting }
   } = useForm<UserData>({
     defaultValues: {
       avatar: user?.profile_photo,
@@ -161,9 +162,9 @@ function EditProfileScreen({
       info: user?.description || '',
       link: {
         name: dataCustomLink?.link_type || '',
-        link: dataCustomLink?.link_url || '',
-      },
-    },
+        link: dataCustomLink?.link_url || ''
+      }
+    }
   });
   const [permission, setPermission] = useState<ProfilePermission>({
     privateProfile: false,
@@ -174,7 +175,7 @@ function EditProfileScreen({
     totalEarned: false,
     onlineFirst: false,
     onlineSecond: false,
-    onlineThird: false,
+    onlineThird: false
   });
   const sheetRef = useRef<BottomSheetModal>(null);
   const [sheetType, setSheetType] = useState<'delete' | 'logout' | null>(null);
@@ -209,7 +210,7 @@ function EditProfileScreen({
         totalEarned: user?.show_total_earned,
         onlineFirst: showOnline && showNoOneSeesWhenYouWereLastOnline,
         onlineSecond: showOnline && !showNoOneSeesWhenYouWereLastOnline,
-        onlineThird: !showOnline && !showNoOneSeesWhenYouWereLastOnline,
+        onlineThird: !showOnline && !showNoOneSeesWhenYouWereLastOnline
       });
 
       setDescription(user.description || '');
@@ -218,34 +219,39 @@ function EditProfileScreen({
 
   const links: PopupButtonsData[] = [
     {
-      icon: <ArchiveIcon color="white" />,
+      icon: <ArchiveIcon color='white' />,
       text: 'Archive',
-      handleClick: () => {},
+      handleClick: () => {}
     },
     {
-      icon: <PurchasedIcon color="white" />,
+      icon: <PurchasedIcon color='white' />,
       text: 'Ads intensity',
-      handleClick: () => {},
+      handleClick: () => {}
     },
     {
-      icon: <CancelIcon color="white" />,
+      icon: <CancelIcon color='white' />,
       text: 'Black list',
-      handleClick: () => navigation.navigate('BlackList'),
+      handleClick: () => navigation.navigate('BlackList')
     },
     {
       icon: <VerifyIcon />,
       text: 'Change password',
-      handleClick: () => handleChangePassword(),
+      handleClick: () => handleChangePassword()
     },
     {
       icon: <SettingsIcon />,
       text: 'Notification settings',
-      handleClick: () => navigation.navigate('NotificationsSettings'),
+      handleClick: () => navigation.navigate('NotificationsSettings')
     },
     {
       icon: <SettingsIcon />,
       text: 'Attention Settings',
-      handleClick: () => navigation.navigate('AttentionSettings'),
+      handleClick: () => navigation.navigate('AttentionSettings')
+    },
+    {
+      icon: <StarIcon color='white' width={18} height={18} className='mx-1' />,
+      text: 'Starred Users',
+      handleClick: () => navigation.navigate('StarredUsers')
     },
     {
       icon: <LogoutIcon />,
@@ -253,16 +259,16 @@ function EditProfileScreen({
       handleClick: () => {
         setSheetType('logout');
         setIsVisibleNotice(true);
-      },
+      }
     },
     {
-      icon: <TrashIcon color="white" />,
+      icon: <TrashIcon color='white' />,
       text: 'Delete account',
       handleClick: () => {
         setSheetType('delete');
         setIsVisibleNotice(true);
-      },
-    },
+      }
+    }
   ];
 
   const togglePermission = async (
@@ -275,7 +281,7 @@ function EditProfileScreen({
       | 'totalEarned'
       | 'onlineFirst'
       | 'onlineSecond'
-      | 'onlineThird',
+      | 'onlineThird'
   ) => {
     try {
       setIsLoadingSwitchers(true);
@@ -290,13 +296,13 @@ function EditProfileScreen({
           totalEarned: false,
           onlineFirst: false,
           onlineSecond: false,
-          onlineThird: true,
+          onlineThird: true
         });
       } else {
         setPermission(prevState => ({
           ...prevState,
           //@ts-ignore
-          [key]: !prevState[key],
+          [key]: !prevState[key]
         }));
       }
 
@@ -309,7 +315,7 @@ function EditProfileScreen({
         totalEarned: switcherTotalEarned as any,
         onlineFirst: switcherOnlineAndAllSeeWhen as any,
         onlineSecond: switcherOnlineAndNoOneSeeWhen as any,
-        onlineThird: switchernoShowOnlineAndNoOneSeeWhen as any,
+        onlineThird: switchernoShowOnlineAndNoOneSeeWhen as any
       };
 
       if (switcherFunctions[key]) {
@@ -317,7 +323,7 @@ function EditProfileScreen({
         if (res) {
           setUser({
             ...(user as User),
-            ...res,
+            ...res
           });
           showSuccessToast('Successfully updated');
         } else {
@@ -338,7 +344,7 @@ function EditProfileScreen({
       try {
         const result = await launchImageLibrary({
           mediaType: 'photo',
-          presentationStyle: 'fullScreen',
+          presentationStyle: 'fullScreen'
         });
 
         const firstFile = result?.assets?.[0];
@@ -358,21 +364,21 @@ function EditProfileScreen({
         if (!hasFileWithDimensions && !result.didCancel) {
           Toast.show({
             type: 'error',
-            text1: 'This file can not be selected',
+            text1: 'This file can not be selected'
           });
         }
 
         if (result.errorCode) {
           Toast.show({
             type: 'error',
-            text1: 'Camera can not be used in this device',
+            text1: 'Camera can not be used in this device'
           });
         }
       } catch (err) {
         console.warn(err);
       }
     },
-    [],
+    []
   );
 
   const handleChooseCameraOrGallery = useCallback(
@@ -387,7 +393,7 @@ function EditProfileScreen({
 
         const result = await launchFunc({
           mediaType: 'photo',
-          presentationStyle: 'fullScreen',
+          presentationStyle: 'fullScreen'
         });
 
         const firstFile = result?.assets?.[0];
@@ -401,32 +407,35 @@ function EditProfileScreen({
         if (!hasFileWithDimensions && !result.didCancel) {
           Toast.show({
             type: 'error',
-            text1: 'This file can not be selected',
+            text1: 'This file can not be selected'
           });
         }
 
         if (result.errorCode) {
           Toast.show({
             type: 'error',
-            text1: 'Camera can not be used in this device',
+            text1: 'Camera can not be used in this device'
           });
         }
       } catch (err) {
         console.warn(err);
       }
     },
-    [],
+    []
   );
 
-  const handleDateConfirm = useCallback((date: Date) => {
-    setValue('birthdate', date, { shouldValidate: true });
+  const handleDateConfirm = useCallback(
+    (date: Date) => {
+      setValue('birthdate', date, { shouldValidate: true });
 
-    if (errors.birthdate) {
-      clearErrors('birthdate');
-    }
+      if (errors.birthdate) {
+        clearErrors('birthdate');
+      }
 
-    toggleDateOpen();
-  }, [errors]);
+      toggleDateOpen();
+    },
+    [errors]
+  );
 
   const handlePresentPickerSheet = useCallback(() => {
     pickerSheetRef.current?.present();
@@ -440,7 +449,7 @@ function EditProfileScreen({
 
       pickerSheetRef.current?.dismiss();
     },
-    [gender],
+    [gender]
   );
 
   async function handleSaveChanges(data: UserData) {
@@ -463,7 +472,7 @@ function EditProfileScreen({
       if (avatar) {
         const fileWithName = {
           ...avatar,
-          name: avatar.fileName,
+          name: avatar.fileName
         };
 
         formData.append('profile_photo', fileWithName);
@@ -472,7 +481,7 @@ function EditProfileScreen({
       if (wallpaperFile) {
         const fileWithName = {
           ...wallpaperFile,
-          name: wallpaperFile.fileName,
+          name: wallpaperFile.fileName
         };
 
         formData.append('wallpaper', fileWithName);
@@ -482,7 +491,7 @@ function EditProfileScreen({
         nickname,
         username: `${name}${' '}${surname}`,
         ...(gender ? { gender } : {}),
-        ...(birthdate ? { birthdate: getDateForBirthdate(birthdate) } : {}),
+        ...(birthdate ? { birthdate: getDateForBirthdate(birthdate) } : {})
       };
 
       formData.append('data', JSON.stringify(requestData));
@@ -492,7 +501,7 @@ function EditProfileScreen({
       if (res.user) {
         setUser({
           ...(user as User),
-          ...res.user,
+          ...res.user
         });
 
         showSuccessToast('Successfully updated');
@@ -502,7 +511,7 @@ function EditProfileScreen({
 
       if (info !== description) {
         const data = {
-          description: info,
+          description: info
         };
 
         const resDescr = await editDescriptionProfile(data);
@@ -510,7 +519,7 @@ function EditProfileScreen({
         if (resDescr) {
           setUser({
             ...(user as User),
-            ...resDescr,
+            ...resDescr
           });
         }
       }
@@ -521,7 +530,7 @@ function EditProfileScreen({
       ) {
         const data = {
           link_type: link.name,
-          link_url: link.link,
+          link_url: link.link
         };
 
         await createCustomLink(data);
@@ -534,7 +543,7 @@ function EditProfileScreen({
   function handleChangePassword() {
     navigation.navigate('ChangePasswordStack', {
       //@ts-ignore
-      screen: 'Password',
+      screen: 'Password'
     });
   }
 
@@ -545,14 +554,14 @@ function EditProfileScreen({
       await sendOTP({
         identity: user?.email!,
         purpose: 'CHANGE_IDENTITY_OLD',
-        user_id: user?.user_id!,
+        user_id: user?.user_id!
       });
 
       setIsSendingOTP(false);
 
       navigation.navigate('ChangeEmailStack', {
         //@ts-ignore
-        screen: 'OldEmailOTP',
+        screen: 'OldEmailOTP'
       });
     } catch (err) {
       setIsSendingOTP(false);
@@ -623,13 +632,13 @@ function EditProfileScreen({
   }
 
   return (
-    <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
-      <StatusBar translucent backgroundColor="transparent" />
+    <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
+      <StatusBar translucent backgroundColor='transparent' />
       {(isSubmitting || isSendingOTP || isLoadingSwitchers) && <LoadingModal />}
       <KeyboardAvoid>
-        <View className="w-full h-[198px] rounded-b-2xl overflow-hidden items-center justify-center">
+        <View className='w-full h-[198px] rounded-b-2xl overflow-hidden items-center justify-center'>
           <StyledFastImage
-            className="w-full h-full"
+            className='w-full h-full'
             source={
               user?.wallpaper || wallpaperFile
                 ? { uri: wallpaperFile?.uri ?? user?.wallpaper }
@@ -639,108 +648,108 @@ function EditProfileScreen({
           <IconButton
             onPress={() => navigation.goBack()}
             style={{ top: top + (IS_ANDROID ? 10 : 0) }}
-            className="w-10 h-10 absolute left-4 ">
+            className='w-10 h-10 absolute left-4 '>
             <BackIcon />
           </IconButton>
-          <View className="absolute h-[42px] rounded-[10px] overflow-hidden">
+          <View className='absolute h-[42px] rounded-[10px] overflow-hidden'>
             <BlurView
               style={{ ...StyleSheet.absoluteFillObject }}
-              blurType="dark"
+              blurType='dark'
               blurAmount={24}
-              reducedTransparencyFallbackColor="white"
+              reducedTransparencyFallbackColor='white'
             />
             <TouchableOpacity
               onPress={() => handleImagePickerPress('wallpaper')}
-              className="flex-row items-center px-4 h-[42px] rounded-[10px]">
+              className='flex-row items-center px-4 h-[42px] rounded-[10px]'>
               <GalleryIcon />
-              <Caption className="ml-2 text-gray-9">Change wallpaper</Caption>
+              <Caption className='ml-2 text-gray-9'>Change wallpaper</Caption>
             </TouchableOpacity>
           </View>
         </View>
-        <View className="bottom-2 mt-[-35px]">
-          <View className="items-center">
+        <View className='bottom-2 mt-[-35px]'>
+          <View className='items-center'>
             <ImagePickerContainer
               file={formData.avatar?.uri ?? user?.profile_photo}
               handleChooseCameraOrGallery={handleChooseCameraOrGallery}
             />
-            <Title className="text-2xl mt-5 mb-2">{user?.username}</Title>
-            <View className="flex-row">
-              <Text className="font-inter text-xs font-normal text-gray-1 mr-3">
+            <Title className='text-2xl mt-5 mb-2'>{user?.username}</Title>
+            <View className='flex-row'>
+              <Text className='font-inter text-xs font-normal text-gray-1 mr-3'>
                 {watch('info')}
               </Text>
               <IconButton>
                 <PenIcon
                   width={16}
                   height={16}
-                  color="rgba(113, 113, 113, 1)"
+                  color='rgba(113, 113, 113, 1)'
                 />
               </IconButton>
             </View>
-            <Text className="font-inter text-xs font-normal text-red mt-2">
+            <Text className='font-inter text-xs font-normal text-red mt-2'>
               Portfolio on Behance
             </Text>
           </View>
-          <View className="mx-3 mt-4">
+          <View className='mx-3 mt-4'>
             <TextInput
-              name="name"
+              name='name'
               control={control}
               error={errors.name}
-              label="Name"
-              labelClassName="font-inter text-sm font-normal text-gray-5"
-              wrapperClassName="rounded-lg h-[48px] bg-primary-bg border-gray-2"
-              className="text-base"
-              placeholder="Name"
-              placeholderTextColor="#ffffff33"
+              label='Name'
+              labelClassName='font-inter text-sm font-normal text-gray-5'
+              wrapperClassName='rounded-lg h-[48px] bg-primary-bg border-gray-2'
+              className='text-base'
+              placeholder='Name'
+              placeholderTextColor='#ffffff33'
             />
             <TextInput
-              name="surname"
+              name='surname'
               control={control}
               error={errors.surname}
-              label="Surname"
-              labelClassName="font-inter text-sm font-normal text-gray-5 mt-3"
-              wrapperClassName="rounded-lg h-[48px] bg-primary-bg border-gray-2"
-              className="text-base"
-              placeholder="Surname"
-              placeholderTextColor="#ffffff33"
+              label='Surname'
+              labelClassName='font-inter text-sm font-normal text-gray-5 mt-3'
+              wrapperClassName='rounded-lg h-[48px] bg-primary-bg border-gray-2'
+              className='text-base'
+              placeholder='Surname'
+              placeholderTextColor='#ffffff33'
             />
             <TextInput
-              name="nickname"
+              name='nickname'
               control={control}
               error={errors.nickname}
-              label="Nickname"
-              labelClassName="font-inter text-sm font-normal text-gray-5 mt-3"
-              wrapperClassName="rounded-lg h-[48px] bg-primary-bg border-gray-2"
-              className="text-base"
-              placeholder="Nickname"
-              placeholderTextColor="#ffffff33"
+              label='Nickname'
+              labelClassName='font-inter text-sm font-normal text-gray-5 mt-3'
+              wrapperClassName='rounded-lg h-[48px] bg-primary-bg border-gray-2'
+              className='text-base'
+              placeholder='Nickname'
+              placeholderTextColor='#ffffff33'
             />
             <TextInput
-              name="email"
+              name='email'
               control={control}
               error={errors.email}
-              label="Email"
+              label='Email'
               editable={isChangeEmail}
-              labelClassName="font-inter text-sm font-normal text-gray-5 mt-3"
-              wrapperClassName="rounded-lg h-[48px] bg-primary-bg border-gray-2"
-              className="text-base"
+              labelClassName='font-inter text-sm font-normal text-gray-5 mt-3'
+              wrapperClassName='rounded-lg h-[48px] bg-primary-bg border-gray-2'
+              className='text-base'
               endIcon={
                 user?.auth_type == 'internal' ? (
                   <>
                     {!isChangeEmail ? (
                       <IconButton
-                        className="mr-4 w-9 h-9"
+                        className='mr-4 w-9 h-9'
                         onPress={() => setIsChangeEmail(true)}>
                         <SettingsIcon />
                       </IconButton>
                     ) : (
-                      <View className="flex-row items-center mx-4 ">
+                      <View className='flex-row items-center mx-4 '>
                         <IconButton
                           onPress={handleChangeEmailPress}
-                          className="w-6 h-6">
+                          className='w-6 h-6'>
                           <SuccessIcon />
                         </IconButton>
                         <IconButton
-                          className="rotate-45 ml-2 w-6 h-6"
+                          className='rotate-45 ml-2 w-6 h-6'
                           onPress={() => {
                             setIsChangeEmail(false);
                           }}>
@@ -752,14 +761,14 @@ function EditProfileScreen({
                 ) : undefined
               }
             />
-            <View className="flex-row space-x-2 mt-3">
-              <View className="flex-1">
-                <TextPrimary className="mb-2 font-inter text-sm font-normal text-gray-5">
+            <View className='flex-row space-x-2 mt-3'>
+              <View className='flex-1'>
+                <TextPrimary className='mb-2 font-inter text-sm font-normal text-gray-5'>
                   Gender
                 </TextPrimary>
                 <TouchableOpacity
                   onPress={handlePresentPickerSheet}
-                  className="flex-1 border border-gray-2 rounded-lg max-h-[48px] bg-primary-bg justify-center">
+                  className='flex-1 border border-gray-2 rounded-lg max-h-[48px] bg-primary-bg justify-center'>
                   <TextPrimary
                     className={`capitalize ml-5 font-inter text-sm font-normal text-lm-primary ${
                       !gender && 'text-gray-5'
@@ -768,8 +777,8 @@ function EditProfileScreen({
                   </TextPrimary>
                 </TouchableOpacity>
               </View>
-              <View className="flex-1">
-                <TextPrimary className="mb-2 font-inter text-sm font-normal text-gray-5">
+              <View className='flex-1'>
+                <TextPrimary className='mb-2 font-inter text-sm font-normal text-gray-5'>
                   Date of birth
                 </TextPrimary>
                 <DateInput
@@ -780,53 +789,53 @@ function EditProfileScreen({
                   onConfirm={handleDateConfirm}
                   togglePicker={toggleDateOpen}
                   error={errors.birthdate}
-                  endIcon={<CalendarIcon color="red" />}
-                  wrapperClassname="pr-4 border-gray-2 rounded-lg max-h-[48px] bg-primary-bg"
+                  endIcon={<CalendarIcon color='red' />}
+                  wrapperClassname='pr-4 border-gray-2 rounded-lg max-h-[48px] bg-primary-bg'
                 />
               </View>
             </View>
             <TextInput
-              name="info"
+              name='info'
               control={control}
               error={errors.info}
-              label="Additional Info (optional)"
-              labelClassName="font-inter text-sm font-normal text-gray-5 mt-3"
-              wrapperClassName="rounded-lg h-[48px] bg-primary-bg border-gray-2"
-              className="text-base"
-              placeholder="Additional Info (optional)"
-              placeholderTextColor="#ffffff33"
+              label='Additional Info (optional)'
+              labelClassName='font-inter text-sm font-normal text-gray-5 mt-3'
+              wrapperClassName='rounded-lg h-[48px] bg-primary-bg border-gray-2'
+              className='text-base'
+              placeholder='Additional Info (optional)'
+              placeholderTextColor='#ffffff33'
             />
-            <View className="p-4 border border-blue-2 rounded-2xl mt-3">
-              <Text className="font-inter text-sm font-normal text-lm-primary">
-                My custom link <Text className="text-gray-5">(optional)</Text>
+            <View className='p-4 border border-blue-2 rounded-2xl mt-3'>
+              <Text className='font-inter text-sm font-normal text-lm-primary'>
+                My custom link <Text className='text-gray-5'>(optional)</Text>
               </Text>
               <TextInput
-                name="link.name"
+                name='link.name'
                 control={control}
                 error={errors.link?.name}
-                label="Name"
-                labelClassName="font-inter text-sm font-normal text-gray-5 mt-6"
-                wrapperClassName="mb-0 rounded-lg h-[48px] bg-primary-bg border-gray-2"
-                className="text-base"
-                placeholder="Name"
-                placeholderTextColor="#ffffff33"
+                label='Name'
+                labelClassName='font-inter text-sm font-normal text-gray-5 mt-6'
+                wrapperClassName='mb-0 rounded-lg h-[48px] bg-primary-bg border-gray-2'
+                className='text-base'
+                placeholder='Name'
+                placeholderTextColor='#ffffff33'
               />
               <TextInput
-                name="link.link"
+                name='link.link'
                 control={control}
                 error={errors.link?.link}
-                label="Link"
-                labelClassName="font-inter text-sm font-normal text-gray-5 mt-4"
-                wrapperClassName="rounded-lg h-[48px] bg-primary-bg border-gray-2"
-                className="text-base"
-                placeholder="Link"
-                placeholderTextColor="#ffffff33"
+                label='Link'
+                labelClassName='font-inter text-sm font-normal text-gray-5 mt-4'
+                wrapperClassName='rounded-lg h-[48px] bg-primary-bg border-gray-2'
+                className='text-base'
+                placeholder='Link'
+                placeholderTextColor='#ffffff33'
               />
             </View>
-            <Accordion title="Confidentiality" st="mt-4">
-              <View className="px-4">
-                <View className="flex-row items-center justify-between py-5 border-b border-blue-2 px-4">
-                  <Text className="font-inter text-sm font-normal text-gray-5">
+            <Accordion title='Confidentiality' st='mt-4'>
+              <View className='px-4'>
+                <View className='flex-row items-center justify-between py-5 border-b border-blue-2 px-4'>
+                  <Text className='font-inter text-sm font-normal text-gray-5'>
                     Private profile
                   </Text>
                   <ToggleSwitch
@@ -834,8 +843,8 @@ function EditProfileScreen({
                     onToggle={() => togglePermission('privateProfile')}
                   />
                 </View>
-                <View className="flex-row items-center justify-between py-5 border-b border-blue-2 px-4">
-                  <Text className="font-inter text-sm font-normal text-gray-5">
+                <View className='flex-row items-center justify-between py-5 border-b border-blue-2 px-4'>
+                  <Text className='font-inter text-sm font-normal text-gray-5'>
                     Show my stars
                   </Text>
                   <ToggleSwitch
@@ -843,8 +852,8 @@ function EditProfileScreen({
                     onToggle={() => togglePermission('showMyStars')}
                   />
                 </View>
-                <View className="flex-row items-center justify-between py-5 border-b border-blue-2 px-4">
-                  <Text className="font-inter text-sm font-normal text-gray-5">
+                <View className='flex-row items-center justify-between py-5 border-b border-blue-2 px-4'>
+                  <Text className='font-inter text-sm font-normal text-gray-5'>
                     Show when I type
                   </Text>
                   <ToggleSwitch
@@ -853,10 +862,10 @@ function EditProfileScreen({
                   />
                 </View>
               </View>
-              <Accordion title="Show my AlemX earnings" st="mx-4" hiddenLine>
-                <View className="px-8">
-                  <View className="flex-row items-center justify-between py-5 pt-2">
-                    <Text className="font-inter text-sm font-normal text-gray-5">
+              <Accordion title='Show my AlemX earnings' st='mx-4' hiddenLine>
+                <View className='px-8'>
+                  <View className='flex-row items-center justify-between py-5 pt-2'>
+                    <Text className='font-inter text-sm font-normal text-gray-5'>
                       Balance
                     </Text>
                     <ToggleSwitch
@@ -864,8 +873,8 @@ function EditProfileScreen({
                       onToggle={() => togglePermission('balance')}
                     />
                   </View>
-                  <View className="flex-row items-center justify-between py-5">
-                    <Text className="font-inter text-sm font-normal text-gray-5">
+                  <View className='flex-row items-center justify-between py-5'>
+                    <Text className='font-inter text-sm font-normal text-gray-5'>
                       Last month profit
                     </Text>
                     <ToggleSwitch
@@ -873,8 +882,8 @@ function EditProfileScreen({
                       onToggle={() => togglePermission('lastMonthProfit')}
                     />
                   </View>
-                  <View className="flex-row items-center justify-between py-5">
-                    <Text className="font-inter text-sm font-normal text-gray-5">
+                  <View className='flex-row items-center justify-between py-5'>
+                    <Text className='font-inter text-sm font-normal text-gray-5'>
                       Total earned
                     </Text>
                     <ToggleSwitch
@@ -883,16 +892,16 @@ function EditProfileScreen({
                     />
                   </View>
                 </View>
-                <View className="border-b border-blue-2 mx-4 mt-4" />
+                <View className='border-b border-blue-2 mx-4 mt-4' />
               </Accordion>
-              <Accordion title="Last Seen & Online" st="mx-4" hiddenLine>
-                <View className="px-8">
-                  <View className="flex-row items-center justify-between pb-3 pt-2">
+              <Accordion title='Last Seen & Online' st='mx-4' hiddenLine>
+                <View className='px-8'>
+                  <View className='flex-row items-center justify-between pb-3 pt-2'>
                     <View>
-                      <Text className="font-inter text-sm font-normal text-gray-5">
+                      <Text className='font-inter text-sm font-normal text-gray-5'>
                         Online
                       </Text>
-                      <Text className="font-inter text-[10px] font-normal text-gray-5">
+                      <Text className='font-inter text-[10px] font-normal text-gray-5'>
                         and everyone can see when you were last online
                       </Text>
                     </View>
@@ -901,12 +910,12 @@ function EditProfileScreen({
                       onToggle={() => togglePermission('onlineFirst')}
                     />
                   </View>
-                  <View className="flex-row items-center justify-between py-2">
+                  <View className='flex-row items-center justify-between py-2'>
                     <View>
-                      <Text className="font-inter text-sm font-normal text-gray-5">
+                      <Text className='font-inter text-sm font-normal text-gray-5'>
                         Online
                       </Text>
-                      <Text className="font-inter text-[10px] font-normal text-gray-5">
+                      <Text className='font-inter text-[10px] font-normal text-gray-5'>
                         and no one sees when you were last online
                       </Text>
                     </View>
@@ -915,8 +924,8 @@ function EditProfileScreen({
                       onToggle={() => togglePermission('onlineSecond')}
                     />
                   </View>
-                  <View className="flex-row items-center justify-between py-5">
-                    <Text className="font-inter text-sm font-normal text-gray-5">
+                  <View className='flex-row items-center justify-between py-5'>
+                    <Text className='font-inter text-sm font-normal text-gray-5'>
                       No one sees when you were last online
                     </Text>
                     <ToggleSwitch
@@ -928,19 +937,19 @@ function EditProfileScreen({
               </Accordion>
             </Accordion>
             <View
-              className="px-4 pt-7"
+              className='px-4 pt-7'
               style={{
-                rowGap: 24,
+                rowGap: 24
               }}>
               {links.map((item, index) => (
                 <TouchableOpacity
-                  className="flex-row items-center"
+                  className='flex-row items-center'
                   key={index}
                   onPress={
                     item.handleEventClick ? item.handleClick : item.handleClick
                   }>
                   {item.icon}
-                  <Text className="font-inter text-sm font-normal ml-2 text-gray-5">
+                  <Text className='font-inter text-sm font-normal ml-2 text-gray-5'>
                     {item.text}
                   </Text>
                 </TouchableOpacity>
@@ -948,22 +957,22 @@ function EditProfileScreen({
             </View>
           </View>
           <TouchableOpacity
-            className="bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-9"
+            className='bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-9'
             onPress={handleSubmit(handleSaveChanges)}>
-            <Text className="font-inter text-sm font-semibold text-lm-primary">
+            <Text className='font-inter text-sm font-semibold text-lm-primary'>
               UPDATE PROFILE
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            className="rounded-lg justify-center items-center h-[49px] mx-4 mt-2"
+            className='rounded-lg justify-center items-center h-[49px] mx-4 mt-2'
             onPress={() => navigation.goBack()}>
-            <Text className="font-inter text-sm font-semibold text-lm-primary">
+            <Text className='font-inter text-sm font-semibold text-lm-primary'>
               Cancel
             </Text>
           </TouchableOpacity>
         </View>
       </KeyboardAvoid>
-      <ActionSheet height={200} title="Gender" ref={pickerSheetRef}>
+      <ActionSheet height={200} title='Gender' ref={pickerSheetRef}>
         {GENDER_DATA.map(item => {
           const selected = item.value == gender;
 
@@ -974,7 +983,7 @@ function EditProfileScreen({
               className={`w-full h-12 justify-center rounded-md mt-4 ${
                 selected && 'bg-secondary-bg'
               }`}>
-              <TextPrimary className="ml-5">{item.name}</TextPrimary>
+              <TextPrimary className='ml-5'>{item.name}</TextPrimary>
             </TouchableOpacity>
           );
         })}
@@ -989,7 +998,7 @@ function EditProfileScreen({
         }
         btnText={sheetType === 'delete' ? 'DELETE' : 'LOGOUT'}
         handleBtnClick={handleConfirm}
-        type="bad"
+        type='bad'
       />
     </SafeAreaView>
   );

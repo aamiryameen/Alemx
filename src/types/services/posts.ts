@@ -10,6 +10,7 @@ export interface PostData {
   view_count: number;
   total_likes: number;
   total_comments: number;
+  is_liked: boolean;
   location: {
     name: string;
     city: string;

@@ -57,6 +57,8 @@ import useReactionsPost, {
 import { smileData } from 'components/post-controllers/smile-data';
 import { addReactionToPost } from 'services/posts/add-reaction-to-post';
 import { deleteReactionFromPost } from 'services/posts/delete-reaction-from-post';
+import useUser from 'store/user';
+import { deleteFeedPost } from 'services/posts/delete-feed-post';
 
 const ProfilePosts = ({
   item,
@@ -106,6 +108,7 @@ const ProfilePosts = ({
   const { data: dataReactions, refetch: refetchReactions } = useReactionsPost(
     item.id
   );
+  const user = useUser(state => state.user);
 
   const isVideo = (item: string) => {
     const isVideoExtension = item
@@ -246,15 +249,6 @@ const ProfilePosts = ({
           icon: <DownloadIcon color='rgba(113, 113, 113, 1)' />,
           text: 'Download',
           handleClick: () => {}
-        },
-        {
-          icon: (
-            <ShareIcon color='rgba(113, 113, 113, 1)' width={24} height={24} />
-          ),
-          text: 'Share',
-          handleClick: () => {
-            handleOpenShareSheet(item?.id);
-          }
         }
       ];
     } else if (isPublic) {
@@ -401,6 +395,19 @@ const ProfilePosts = ({
       console.error('Error deleting post:', error);
     }
   };
+
+  async function handleDeleteNotMyPost() {
+    try {
+      await deleteFeedPost(item.id);
+      setTitleNotice('');
+      setBtnNotice('');
+      setActiveMenuId(null);
+      setIsVisibleNotice(false);
+      await refetch();
+    } catch (error) {
+      console.error('Error deleting post:', error);
+    }
+  }
 
   const handleSavePost = async () => {
     try {
@@ -552,7 +559,7 @@ const ProfilePosts = ({
               item.post_images.filter(
                 image =>
                   !image.images.is_paid &&
-                  image.images.payment_data.price === null
+                  image?.images?.payment_data?.price === null
               ).length > 0
                 ? 236
                 : 'auto'
@@ -562,14 +569,14 @@ const ProfilePosts = ({
               {item.post_images.filter(
                 image =>
                   !image.images.is_paid &&
-                  image.images.payment_data.price === null
+                  image?.images?.payment_data?.price === null
               ).length > 0 && (
                 <ReanimatedCarousel
                   data={item.post_images
                     .filter(
                       image =>
                         !image.images.is_paid &&
-                        image.images.payment_data.price === null &&
+                        image?.images?.payment_data?.price === null &&
                         isMedia(image.images.image_url)
                     )
                     .map(image => image)}
@@ -584,7 +591,7 @@ const ProfilePosts = ({
               {item.post_images.filter(
                 image =>
                   !image.images.is_paid &&
-                  image.images.payment_data.price === null &&
+                  image?.images?.payment_data?.price === null &&
                   isMedia(image.images.image_url)
               ).length > 1 && (
                 <View className='w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[14px] left-[14px] justify-center items-center'>
@@ -594,7 +601,7 @@ const ProfilePosts = ({
                       item.post_images.filter(
                         image =>
                           !image.images.is_paid &&
-                          image.images.payment_data.price === null &&
+                          image?.images?.payment_data?.price === null &&
                           isMedia(image.images.image_url)
                       ).length
                     }
@@ -607,14 +614,14 @@ const ProfilePosts = ({
               {item.post_images.filter(
                 image =>
                   !image.images.is_paid &&
-                  image.images.payment_data.price === null
+                  image?.images?.payment_data?.price === null
               ).length > 0 && (
                 <ReanimatedCarousel
                   data={item.post_images
                     .filter(
                       image =>
                         !image.images.is_paid &&
-                        image.images.payment_data.price === null &&
+                        image?.images?.payment_data?.price === null &&
                         isMedia(image.images.image_url)
                     )
                     .map(image => image)}
@@ -629,7 +636,7 @@ const ProfilePosts = ({
               {item.post_images.filter(
                 image =>
                   !image.images.is_paid &&
-                  image.images.payment_data.price === null &&
+                  image?.images?.payment_data?.price === null &&
                   isMedia(image.images.image_url)
               ).length > 1 && (
                 <View className='w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[14px] left-[43px] justify-center items-center'>
@@ -639,7 +646,7 @@ const ProfilePosts = ({
                       item.post_images.filter(
                         image =>
                           !image.images.is_paid &&
-                          image.images.payment_data.price === null &&
+                          image?.images?.payment_data?.price === null &&
                           isMedia(image.images.image_url)
                       ).length
                     }
@@ -654,7 +661,7 @@ const ProfilePosts = ({
             .filter(
               image =>
                 !image.images.is_paid &&
-                image.images.payment_data.price === null &&
+                image?.images?.payment_data?.price === null &&
                 isFile(image.images.image_url)
             )
             .map((image, index) => (
@@ -731,7 +738,7 @@ const ProfilePosts = ({
                   item.post_images.filter(
                     image =>
                       image.images.is_paid &&
-                      image.images.payment_data.price !== null
+                      image?.images.payment_data?.price !== null
                   ).length > 0
                     ? 236
                     : 'auto'
@@ -740,14 +747,14 @@ const ProfilePosts = ({
                 {item.post_images.filter(
                   image =>
                     image.images.is_paid &&
-                    image.images.payment_data.price !== null
+                    image?.images.payment_data?.price !== null
                 ).length > 0 && (
                   <ReanimatedCarousel
                     data={item.post_images
                       .filter(
                         image =>
                           image.images.is_paid &&
-                          image.images.payment_data.price !== null &&
+                          image?.images.payment_data?.price !== null &&
                           isMedia(image.images.image_url)
                       )
                       .map(image => image)}
@@ -775,7 +782,7 @@ const ProfilePosts = ({
                   item.post_images.filter(
                     image =>
                       image.images.is_paid &&
-                      image.images.payment_data.price !== null
+                      image?.images.payment_data?.price !== null
                   ).length > 0
                     ? 236
                     : 'auto'
@@ -784,14 +791,14 @@ const ProfilePosts = ({
                 {item.post_images.filter(
                   image =>
                     image.images.is_paid &&
-                    image.images.payment_data.price !== null
+                    image?.images.payment_data?.price !== null
                 ).length > 0 && (
                   <ReanimatedCarousel
                     data={item.post_images
                       .filter(
                         image =>
                           image.images.is_paid &&
-                          image.images.payment_data.price !== null &&
+                          image?.images.payment_data?.price !== null &&
                           isMedia(image.images.image_url)
                       )
                       .map(image => image)}
@@ -817,7 +824,7 @@ const ProfilePosts = ({
               .filter(
                 image =>
                   image.images.is_paid &&
-                  image.images.payment_data.price !== null &&
+                  image?.images.payment_data?.price !== null &&
                   isFile(image.images.image_url)
               )
               .map((image, index) => (
@@ -846,7 +853,7 @@ const ProfilePosts = ({
               .filter(
                 image =>
                   image.images.is_paid &&
-                  image.images.payment_data.price !== null &&
+                  image?.images.payment_data?.price !== null &&
                   isFile(image.images.image_url)
               )
               .map((_, index) => (
@@ -871,6 +878,8 @@ const ProfilePosts = ({
           post={item}
           isFeed={isFeed}
           handleAddReactionToPost={handleAddReactionToPost}
+          handleShare={handleOpenShareSheet}
+          refetch={refetch}
         />
         <PopupButtons
           isOpen={activeMenuId === item.id}
@@ -879,7 +888,7 @@ const ProfilePosts = ({
           styles={{ rowGap: 8 }}
         />
         <View
-          className='flex-row items-center mt-3 mx-4'
+          className='flex-row items-center mt-3 mx-4 flex-wrap'
           style={{
             gap: 8
           }}>
@@ -963,7 +972,12 @@ const ProfilePosts = ({
         setIsOpen={setIsVisibleNotice}
         title={titleNotice}
         btnText={btnNotice}
-        handleBtnClick={handleDeletePost}
+        // handleBtnClick={handleDeletePost}
+        handleBtnClick={
+          item?.profile_data?.nickname === user?.nickname
+            ? handleDeletePost
+            : handleDeleteNotMyPost
+        }
         type='bad'
       />
       <ActionSheet ref={sheetRef} height={250} isLine>
@@ -1000,6 +1014,7 @@ const ProfilePosts = ({
         sheetRef={shareRef}
         id={postShareId}
         isOpen={isOpenShare}
+        isFeed={isFeed}
       />
     </View>
   );
