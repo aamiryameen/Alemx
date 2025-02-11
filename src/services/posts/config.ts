@@ -29,5 +29,9 @@ export const PostConfig = {
   replyComments: '/posts/reply-comments/',
   deleteComment: '/posts/delete-comment/',
   commentUploadImage: '/posts/upload-comment-image',
-  getUsersComments: '/posts/comments-users/'
+  getUsersComments: '/posts/comments-users/',
+  addToMyFeed: '/posts/repost_to_my_feed',
+  likePost: '/posts/like-post',
+  unlikePost: '/posts/unlike-post',
+  deleteFeedPost: '/posts/remove_repost_from_my_feed/'
 } as const;

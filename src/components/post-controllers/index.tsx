@@ -19,19 +19,25 @@ import ScheduleBtnIcon from 'assets/svgs/scheduleBtn.svg';
 import MoneyIcon from 'assets/svgs/money.svg';
 
 import { smileData } from './smile-data';
+import { likePost } from 'services/posts/like-post';
+import { unlikePost } from 'services/posts/unlike-post';
 
 interface PostControllersData {
   st: string;
   post: PostData;
   isFeed?: boolean;
   handleAddReactionToPost: (value: string) => void;
+  handleShare: (value: number) => void;
+  refetch: () => void;
 }
 
 function PostControllers({
   st,
   post,
   isFeed = false,
-  handleAddReactionToPost
+  handleAddReactionToPost,
+  handleShare,
+  refetch
 }: PostControllersData) {
   const sheetRef = useRef<BottomSheetModal>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -57,18 +63,31 @@ function PostControllers({
     setVisibleMenu(null);
   }
 
+  async function handleLike() {
+    try {
+      if (post?.is_liked) {
+        await unlikePost(post?.id);
+      } else {
+        await likePost(post?.id);
+      }
+
+      await refetch();
+    } catch (e) {
+      console.error('Error like post: ' + e);
+    }
+  }
+
   return (
     <View className={`flex flex-row justify-between items-center mx-3 ${st}`}>
       <View className='flex flex-row items-center h-[41px] px-3 bg-gray-7 rounded-xl'>
-        <View className='flex flex-row items-center'>
-          <TouchableOpacity>
-            {/* {isLike ? <HeartFullIcon /> : <HeartIcon />} */}
-            <HeartIcon />
-          </TouchableOpacity>
+        <TouchableOpacity
+          className='flex flex-row items-center'
+          onPress={handleLike}>
+          {post?.is_liked ? <HeartFullIcon /> : <HeartIcon />}
           <Text className='font-inter text-sm font-normal text-lm-primary ml-2'>
             {post?.total_likes}
           </Text>
-        </View>
+        </TouchableOpacity>
         <TouchableOpacity
           className='flex flex-row items-center ml-3'
           onPress={handleOpenSheet}>
@@ -77,14 +96,14 @@ function PostControllers({
             {post?.total_comments}
           </Text>
         </TouchableOpacity>
-        <View className='flex flex-row items-center ml-3'>
-          <TouchableOpacity>
-            <RepostIcon />
-          </TouchableOpacity>
+        <TouchableOpacity
+          className='flex flex-row items-center ml-3'
+          onPress={() => handleShare(post?.id)}>
+          <RepostIcon />
           <Text className='font-inter text-sm font-normal text-lm-primary ml-2'>
-            12+
+            0
           </Text>
-        </View>
+        </TouchableOpacity>
       </View>
       {isFeed && (
         <View className='relative'>

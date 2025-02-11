@@ -57,6 +57,8 @@ import useReactionsPost, {
 import { smileData } from 'components/post-controllers/smile-data';
 import { addReactionToPost } from 'services/posts/add-reaction-to-post';
 import { deleteReactionFromPost } from 'services/posts/delete-reaction-from-post';
+import useUser from 'store/user';
+import { deleteFeedPost } from 'services/posts/delete-feed-post';
 
 const ProfilePosts = ({
   item,
@@ -106,6 +108,7 @@ const ProfilePosts = ({
   const { data: dataReactions, refetch: refetchReactions } = useReactionsPost(
     item.id
   );
+  const user = useUser(state => state.user);
 
   const isVideo = (item: string) => {
     const isVideoExtension = item
@@ -246,15 +249,6 @@ const ProfilePosts = ({
           icon: <DownloadIcon color='rgba(113, 113, 113, 1)' />,
           text: 'Download',
           handleClick: () => {}
-        },
-        {
-          icon: (
-            <ShareIcon color='rgba(113, 113, 113, 1)' width={24} height={24} />
-          ),
-          text: 'Share',
-          handleClick: () => {
-            handleOpenShareSheet(item?.id);
-          }
         }
       ];
     } else if (isPublic) {
@@ -401,6 +395,19 @@ const ProfilePosts = ({
       console.error('Error deleting post:', error);
     }
   };
+
+  async function handleDeleteNotMyPost() {
+    try {
+      await deleteFeedPost(item.id);
+      setTitleNotice('');
+      setBtnNotice('');
+      setActiveMenuId(null);
+      setIsVisibleNotice(false);
+      await refetch();
+    } catch (error) {
+      console.error('Error deleting post:', error);
+    }
+  }
 
   const handleSavePost = async () => {
     try {
@@ -871,6 +878,8 @@ const ProfilePosts = ({
           post={item}
           isFeed={isFeed}
           handleAddReactionToPost={handleAddReactionToPost}
+          handleShare={handleOpenShareSheet}
+          refetch={refetch}
         />
         <PopupButtons
           isOpen={activeMenuId === item.id}
@@ -879,7 +888,7 @@ const ProfilePosts = ({
           styles={{ rowGap: 8 }}
         />
         <View
-          className='flex-row items-center mt-3 mx-4'
+          className='flex-row items-center mt-3 mx-4 flex-wrap'
           style={{
             gap: 8
           }}>
@@ -963,7 +972,12 @@ const ProfilePosts = ({
         setIsOpen={setIsVisibleNotice}
         title={titleNotice}
         btnText={btnNotice}
-        handleBtnClick={handleDeletePost}
+        // handleBtnClick={handleDeletePost}
+        handleBtnClick={
+          item?.profile_data?.nickname === user?.nickname
+            ? handleDeletePost
+            : handleDeleteNotMyPost
+        }
         type='bad'
       />
       <ActionSheet ref={sheetRef} height={250} isLine>
@@ -1000,6 +1014,7 @@ const ProfilePosts = ({
         sheetRef={shareRef}
         id={postShareId}
         isOpen={isOpenShare}
+        isFeed={isFeed}
       />
     </View>
   );

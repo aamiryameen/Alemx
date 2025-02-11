@@ -22,17 +22,21 @@ import useSavedSearchResults from 'services/user/use-saved-search';
 import useSearchUsers from 'services/user/use-search-users';
 
 import { SAVED_SEARCH_USERS_LIMIT } from 'lib/constants/pagination';
+import { addPostToMyFeed } from 'services/posts/add-to-my-feed';
+import { showSuccessToast } from 'lib/utils/toast';
 
 interface SharePostActionSheetProps {
   sheetRef: LegacyRef<BottomSheetModal>;
   id: number | null;
   isOpen: boolean;
+  isFeed?: boolean;
 }
 
 function SharePostActionSheet({
   sheetRef,
   id,
-  isOpen
+  isOpen,
+  isFeed = false
 }: SharePostActionSheetProps) {
   const [isSearch, setIsSearch] = useState(false);
   const [searchText, setSearchText] = useState('');
@@ -69,6 +73,26 @@ function SharePostActionSheet({
     isOpen,
     SAVED_SEARCH_USERS_LIMIT
   ]);
+
+  const handleCloseWindow = () => {
+    //@ts-ignore
+    if (sheetRef && sheetRef.current) {
+      //@ts-ignore
+      sheetRef.current.dismiss();
+    }
+  };
+
+  async function handleAddToMyFeed() {
+    try {
+      if (id) {
+        await addPostToMyFeed(id);
+        handleCloseWindow();
+        showSuccessToast('You have successfully added a post to your feed');
+      }
+    } catch (e) {
+      console.error('Error add to my feed: ' + e);
+    }
+  }
 
   return (
     <ActionSheet ref={sheetRef} height={317} isLine>
@@ -126,6 +150,8 @@ function SharePostActionSheet({
         gapInside={25}
         handleCloseSheet={() => {}}
         isPost
+        isFeed={isFeed}
+        handleAddToMyFeed={handleAddToMyFeed}
       />
     </ActionSheet>
   );
