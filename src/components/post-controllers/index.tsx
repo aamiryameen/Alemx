@@ -101,7 +101,7 @@ function PostControllers({
           onPress={() => handleShare(post?.id)}>
           <RepostIcon />
           <Text className='font-inter text-sm font-normal text-lm-primary ml-2'>
-            0
+            {post?.total_reposts}
           </Text>
         </TouchableOpacity>
       </View>

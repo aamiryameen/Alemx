@@ -260,59 +260,72 @@ const ProfilePosts = ({
         }
       ];
     } else {
-      newBtns = [
-        {
-          icon: <EditIcon color='rgba(113, 113, 113, 1)' width={24} />,
-          text: 'Edit',
-          handleClick: () => {
-            setActiveMenuId(null);
-            //@ts-ignore
-            navigation.navigate('EditPostScreen', {
-              postId: item.id,
-              refetch
-            });
+      if (user?.nickname === item?.profile_data?.nickname) {
+        newBtns = [
+          {
+            icon: <EditIcon color='rgba(113, 113, 113, 1)' width={24} />,
+            text: 'Edit',
+            handleClick: () => {
+              setActiveMenuId(null);
+              //@ts-ignore
+              navigation.navigate('EditPostScreen', {
+                postId: item.id,
+                refetch
+              });
+            }
+          },
+          {
+            icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
+            text: 'Pin post',
+            handleClick: () => handleOpenPinSheet()
+          },
+          {
+            icon: (
+              <TrashIcon
+                color='rgba(113, 113, 113, 1)'
+                width={22}
+                height={22}
+              />
+            ),
+            text: 'Remove',
+            handleClick: () => handleClickDeletePost()
+          },
+          {
+            icon: <MoneyIcon color='#717171' />,
+            text: 'Set price',
+            handleClick: () => handleOpenSheet()
+          },
+          {
+            icon: <SaveIcon />,
+            text: 'Save post',
+            handleClick: () => handleSavePost()
           }
-        },
-        {
-          icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
-          text: 'Pin post',
-          handleClick: () => handleOpenPinSheet()
-        },
-        {
-          icon: (
-            <TrashIcon color='rgba(113, 113, 113, 1)' width={22} height={22} />
-          ),
-          text: 'Remove',
-          handleClick: () => handleClickDeletePost()
-        },
-        {
-          icon: <MoneyIcon color='#717171' />,
-          text: 'Set price',
-          handleClick: () => handleOpenSheet()
-        },
-        // {
-        //   icon: (
-        //     <ShareIcon color="rgba(113, 113, 113, 1)" width={24} height={24} />
-        //   ),
-        //   text: 'Share',
-        //   handleClick: () => {},
-        // },
-        // {
-        //   icon: <ArchiveIcon color="rgba(113, 113, 113, 1)" />,
-        //   text: 'Archive',
-        //   handleClick: () => {},
-        // },
-        // {
-        //   icon: <DownloadIcon color="rgba(113, 113, 113, 1)" />,
-        //   text: 'Download',
-        //   handleClick: () => {},
-        // },
-        {
-          icon: <SaveIcon />,
-          text: 'Save post',
-          handleClick: () => handleSavePost()
-        }
-      ];
+        ];
+      } else {
+        newBtns = [
+          {
+            icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
+            text: 'Pin post',
+            handleClick: () => handleOpenPinSheet()
+          },
+          {
+            icon: (
+              <TrashIcon
+                color='rgba(113, 113, 113, 1)'
+                width={22}
+                height={22}
+              />
+            ),
+            text: 'Remove',
+            handleClick: () => handleClickDeletePost()
+          },
+          {
+            icon: <SaveIcon />,
+            text: 'Save post',
+            handleClick: () => handleSavePost()
+          }
+        ];
+      }
     }
 
     setPostBtns(newBtns);
@@ -527,7 +540,7 @@ const ProfilePosts = ({
               <View className='flex-row items-center max-w-[155px]'>
                 <LocationIcon color='rgba(113, 113, 113, 1)' />
                 <Text className='font-inter text-xs font-normal text-gray-6 pr-4 whitespace-normal'>
-                  {`${item?.location?.city}, ${item?.location?.country}`}
+                  {item?.location?.city}
                 </Text>
               </View>
             )}
