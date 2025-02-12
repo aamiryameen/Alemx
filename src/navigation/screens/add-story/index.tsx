@@ -1,5 +1,15 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { View, Alert, TouchableOpacity, StyleSheet, Text } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  View,
+  Alert,
+  TouchableOpacity,
+  StyleSheet,
+  Text,
+  ScrollView,
+  Image,
+  PanResponder,
+  Animated as AnimatedRN
+} from 'react-native';
 import { Camera, useCameraDevices } from 'react-native-vision-camera';
 import { launchImageLibrary } from 'react-native-image-picker';
 
@@ -31,6 +41,8 @@ import { LocationDataResponce } from 'services/location';
 import useUser from 'store/user';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
 import { StoryConfig } from 'services/stories/config';
+import FastImage from 'react-native-fast-image';
+import Video from 'react-native-video';
 
 export interface RecordStoryData {
   uri: string;
@@ -480,13 +492,73 @@ const AddStoryScreen = () => {
     }
   };
 
+  const renderItem = useCallback((item: StoriesContentData, index: number) => {
+    if (!item || !item.content || !item.content.uri) return null;
+
+    const pan = new AnimatedRN.ValueXY();
+
+    const panResponder = PanResponder.create({
+      onMoveShouldSetPanResponder: (_, gestureState) =>
+        Math.abs(gestureState.dy) > 5,
+      onPanResponderMove: (_, gesture) => {
+        if (gesture.dy < 0) {
+          AnimatedRN.event([null, { dy: pan.y }], { useNativeDriver: false })(
+            _,
+            gesture
+          );
+        }
+      },
+      onPanResponderRelease: (_, gesture) => {
+        if (gesture.dy < -50) {
+          handleRemoveStory(item.content.uri);
+        } else {
+          AnimatedRN.spring(pan, {
+            toValue: { x: 0, y: 0 },
+            useNativeDriver: false
+          }).start();
+        }
+      }
+    });
+
+    const uri = item.content.uri.startsWith('/')
+      ? `file://${item.content.uri}`
+      : item.content.uri;
+
+    return (
+      <AnimatedRN.View
+        key={item.content.uri}
+        style={{ transform: [{ translateY: pan.y }] }}
+        {...panResponder.panHandlers}
+        className='w-[60px] h-[100px] mr-4 rounded-xl '>
+        <FastImage
+          className='w-full h-full rounded-xl'
+          source={{
+            uri,
+            priority: FastImage.priority.normal
+          }}
+          resizeMode={FastImage.resizeMode.cover}
+        />
+      </AnimatedRN.View>
+    );
+  }, []);
+
+  const handleRemoveStory = (uri: string) => {
+    setStories((prev: any) => {
+      const updatedStories = prev.content.filter(
+        //@ts-ignore
+        story => story.content.uri !== uri
+      );
+      return { ...prev, content: updatedStories };
+    });
+  };
+
   return !device || isLoading ? (
     <LoadingModal />
   ) : (
     <>
       {!device || (isLoading && <LoadingModal />)}
       {step === 1 && (
-        <View className='relatie flex-1 justify-center items-cente'>
+        <View className='relatie flex-1 justify-center'>
           <Camera
             ref={cameraRef}
             device={device}
@@ -498,6 +570,14 @@ const AddStoryScreen = () => {
             torch={flashOn ? 'on' : 'off'}
             className='flex-1 w-full'
           />
+          <View className='absolute flex-1 h-auto bottom-[250px] z-50'>
+            <ScrollView
+              horizontal
+              className='flex-row px-[25px]'
+              showsHorizontalScrollIndicator={false}>
+              {stories?.content.map((item, index) => renderItem(item, index))}
+            </ScrollView>
+          </View>
           <View className='absolute bottom-[200px] flex-row justify-center items-center w-full'>
             <View
               className='flex-row bg-[#00000066] rounded-[32px] p-[9px] items-center max-h-[42px]'
