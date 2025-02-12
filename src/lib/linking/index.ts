@@ -3,11 +3,11 @@ import { secureStorage } from 'lib/storage/secure';
 import { StorageConfig } from 'lib/config/storage';
 import messaging from '@react-native-firebase/messaging';
 // import { handleResponse } from '@coinbase/wallet-mobile-sdk';
-import { BASE_APP_URL_SCHEME } from '@env';
+import { BASE_APP_URL_SCHEME, BASE_URL } from '@env';
 import type { RootStackParamList } from 'types/navigation';
 import type { LinkingOptions } from '@react-navigation/native';
-import useUser from 'store/user';
 import useFieldLinkAuth from 'store/link';
+
 
 function handleReferralCode(url: string) {
   if (url && url.includes('user')) {
@@ -69,7 +69,7 @@ const APP_LINKING_CONFIG: LinkingOptions<RootStackParamList>['config'] = {
 };
 
 export const APP_LINKING: LinkingOptions<RootStackParamList> = {
-  prefixes: [BASE_APP_URL_SCHEME, 'https://api-dev.alemx.com'],
+  prefixes: [BASE_APP_URL_SCHEME, BASE_URL],
   config: APP_LINKING_CONFIG,
   async getInitialURL() {
     const url = await Linking.getInitialURL();
@@ -86,16 +86,10 @@ export const APP_LINKING: LinkingOptions<RootStackParamList> = {
   },
   subscribe(listener) {
     const onReceiveURL = ({ url }: { url: string }) => {
-      // const handleByCoinbaseSdk = handleResponse(new URL(url));
-
       useFieldLinkAuth.getState().setFieldLinkAuth(url);
 
       handleReferralCode(url);
       listener(url);
-
-      // if (!handleByCoinbaseSdk) {
-      //   listener(url);
-      // }
     };
 
     const subscription = Linking.addEventListener('url', onReceiveURL);
