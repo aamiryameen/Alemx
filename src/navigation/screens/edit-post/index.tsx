@@ -1,17 +1,5 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { useRoute } from '@react-navigation/native';
-import ActionSheet from 'components/bottom-sheets/action-sheet';
-import DescriptionPost from 'components/description-post';
-import GalleryViewer from 'components/gallery-viewer';
-import HashtagsPost from 'components/hashtags-post';
-import LoadingModal from 'components/modals/loading';
-import PostMediaBtns from 'components/post-media-btns';
-import ScreenHeader from 'components/screen-header';
-import ToggleSwitch from 'components/toggle-switch';
-import TextPrimary from 'components/typography/text-primary';
-import { IS_ANDROID } from 'lib/constants/platform';
-import { requestCameraPermission } from 'lib/utils/camera';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+
 import {
   Dimensions,
   ScrollView,
@@ -19,31 +7,50 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
-import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
-import { RootStackScreenProps, StoriesStackParamList } from 'types/navigation';
+import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
+
+import { useRoute } from '@react-navigation/native';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import * as DocumentPicker from 'react-native-document-picker';
+import axios from 'axios';
+
+import ActionSheet from 'components/bottom-sheets/action-sheet';
+import AddPostLocation from 'components/add-post-location';
+import DescriptionPost from 'components/description-post';
+import GalleryViewer from 'components/gallery-viewer';
+import HashtagsPost from 'components/hashtags-post';
+import LoadingModal from 'components/modals/loading';
+import PostMediaBtns from 'components/post-media-btns';
+import PostGallery from 'components/post-gallery';
+import ScreenHeader from 'components/screen-header';
+import ToggleSwitch from 'components/toggle-switch';
+import TextPrimary from 'components/typography/text-primary';
+import Caption from 'components/typography/caption';
+import IconButton from 'components/icon-button';
+
+import { RootStackScreenProps, StoriesStackParamList } from 'types/navigation';
+import { MediaFile, PostFileData } from '../add-post';
 
 import CameraIcon from 'assets/svgs/camera.svg';
 import GalleryIcon from 'assets/svgs/gallery.svg';
-import { fetchLocationData, LocationDataResponce } from 'services/location';
-import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
-import AddPostLocation from 'components/add-post-location';
-import PostGallery from 'components/post-gallery';
-import { MediaFile, PostFileData } from '../add-post';
-import { getOnePost } from 'services/posts/get-one-post';
-import axios from 'axios';
-import { BASE_URL } from '@env';
-import { UserConfig } from 'services/user/config';
-import { getAccessToken } from 'lib/utils/user';
-import { bytesToKB } from 'lib/utils/bytes-to-kb';
-import Caption from 'components/typography/caption';
-import IconButton from 'components/icon-button';
 import CloseIcon from 'assets/svgs/close.svg';
 import AttachIcon from 'assets/svgs/attachment.svg';
+
+import { IS_ANDROID } from 'lib/constants/platform';
+import { requestCameraPermission } from 'lib/utils/camera';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
+import { fetchLocationData, LocationDataResponce } from 'services/location';
+import { getOnePost } from 'services/posts/get-one-post';
+import { getAccessToken } from 'lib/utils/user';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
 import { PostConfig } from 'services/posts/config';
+import useUserPosts from 'services/posts/get-user-posts';
+import useRefetchPhotosPosts from 'services/posts/get-photos-posts';
+import useRefetchVideosPosts from 'services/posts/get-videos-posts';
+
+import { BASE_URL } from '@env';
 
 interface PostData {
   caption: string;
@@ -77,7 +84,7 @@ interface PostCustomData {
 function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
   const route = useRoute();
   //@ts-ignore
-  const { postId, refetchUserPosts } = route.params;
+  const { postId } = route.params;
   const [isLoading, setIsLoading] = useState(true);
   const [activePhoto, setActivePhoto] = useState<MediaFile | null>(null);
   const ref = useRef<BottomSheetModal>(null);
@@ -92,6 +99,9 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
   const screenHorizontalPadding = 20;
   const width = Dimensions.get('screen').width;
   const fileWidth = (width - screenHorizontalPadding * 2 - fileMargin) / 2;
+  const { refetchUserPosts } = useUserPosts();
+  const { refetchPhotosPosts } = useRefetchPhotosPosts(1, 1);
+  const { refetchVideosPosts } = useRefetchVideosPosts(1, 1);
 
   const [postData, setPostData] = useState<PostCustomData>({
     caption: '',
@@ -406,12 +416,11 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
   const handleRemoveFiles = (id: string) => {
     setPostData(prevData => ({
       ...prevData,
-      // file: prevData.file.filter(file => file.id !== id),
       post_images: prevData.post_images.filter(file => file.id !== id)
     }));
   };
 
-  async function transformPostData() {
+  async function editPost() {
     const newImages: MediaFile[] = [];
 
     const postImages = postData.post_images.map(postImage => {
@@ -544,8 +553,14 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
         return postImage;
       });
 
+      if (finalPost.post_images.length === 0) {
+        showErrorToast('Cannot edit post without images');
+        setIsLoading(false);
+        return;
+      }
+
       const response = await axios.patch(
-        `https://api-dev.alemx.com/posts/${postId}`,
+        `${BASE_URL}/posts/${postId}`,
         JSON.stringify(finalPost),
         {
           headers: {
@@ -555,11 +570,15 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
         }
       );
 
+      console.log('finalPost: ' + JSON.stringify(finalPost, null, 2));
+
       if (response.data.success) {
         navigation.goBack();
       }
 
-      refetchUserPosts();
+      await refetchUserPosts();
+      await refetchPhotosPosts();
+      await refetchVideosPosts();
       showSuccessToast('The post is successfully edited');
     } catch (error: any) {
       showErrorToast(`Error when uploading images or creating post`);
@@ -568,6 +587,140 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
       setIsLoading(false);
     }
   }
+
+  // async function editPost() {
+  //   const newImages: MediaFile[] = [];
+
+  //   const postImages = postData.post_images.map(postImage => {
+  //     //@ts-ignore
+  //     const matchingImage = post.post_images.find(
+  //       tempImage => tempImage.id === parseFloat(postImage.id)
+  //     );
+
+  //     if (matchingImage) {
+  //       return {
+  //         id: matchingImage.id,
+  //         image_id: matchingImage.image_id,
+  //         post_id: matchingImage.post_id,
+  //         images: {
+  //           id: matchingImage.images.id,
+  //           is_paid: matchingImage.images.is_paid ?? false,
+  //           filter: matchingImage.images.filter ?? null,
+  //           image_url: matchingImage.images.image_url ?? '',
+  //           payment_data: {
+  //             price: matchingImage.images.payment_data?.price ?? null,
+  //             asset: matchingImage.images.payment_data?.asset ?? null
+  //           }
+  //         }
+  //       };
+  //     } else {
+  //       newImages.push({
+  //         id: postImage.id,
+  //         uri: postImage.uri,
+  //         fileName: postImage.fileName,
+  //         fileSize: postImage.fileSize,
+  //         height: postImage.height,
+  //         width: postImage.width,
+  //         type: postImage.type,
+  //         brightness: postImage.brightness,
+  //         contrast: postImage.contrast,
+  //         saturation: postImage.saturation,
+  //         sharpness: postImage.sharpness,
+  //         blur: postImage.blur,
+  //         rotation: postImage.rotation,
+  //         shadow: postImage.shadow,
+  //         colorHue: postImage.colorHue
+  //       });
+
+  //       return {
+  //         images: {
+  //           id: postImage.id
+  //         }
+  //       };
+  //     }
+  //   });
+
+  //   const finalPost = {
+  //     caption: postData.caption,
+  //     allow_comments: postData.allow_comments,
+  //     post_images: postImages
+  //   };
+  //   const token = getAccessToken();
+
+  //   const uploadImage = async (
+  //     image: any,
+  //     isPaid: boolean,
+  //     additionalData: any = {}
+  //   ) => {
+  //     const wallpaperFile = {
+  //       uri: image.uri,
+  //       fileName: image.fileName,
+  //       fileSize: image.fileSize,
+  //       type: image.type,
+  //       height: image.height,
+  //       width: image.width
+  //     };
+
+  //     const filters = {
+  //       brightness: image.brightness ?? 1,
+  //       contrast: image.contrast ?? 1,
+  //       saturation: image.saturation ?? 1,
+  //       sharpness: image.sharpness ?? 0,
+  //       rotation: image.rotation ?? 0,
+  //       colorHue: image.colorHue ?? 0
+  //     };
+
+  //     const formData = new FormData();
+  //     formData.append(
+  //       'data',
+  //       JSON.stringify({ is_paid: isPaid, ...additionalData })
+  //     );
+
+  //     const fileWithName = {
+  //       ...wallpaperFile,
+  //       name: wallpaperFile.fileName
+  //     };
+
+  //     formData.append('image', fileWithName);
+
+  //     formData.append('filters', JSON.stringify(filters));
+
+  //     const response = await axios.post(
+  //       `${BASE_URL}${PostConfig.uploadImage}`,
+  //       formData,
+  //       {
+  //         headers: {
+  //           'Content-Type': 'multipart/form-data',
+  //           'x-token': token
+  //         }
+  //       }
+  //     );
+
+  //     if (response.data.success) {
+  //       uploadedImageIdsRef.current.push(response.data.data.id);
+  //     }
+  //   };
+
+  //   try {
+  //     setIsLoading(true);
+
+  //     // if (newImages.length > 0) {
+  //     //   for (const image of newImages) {
+  //     //     await uploadImage(image, false);
+  //     //   }
+  //     // }
+
+  //     console.log('finalPost: ' + JSON.stringify(finalPost, null, 2));
+
+  //     // await refetchUserPosts();
+  //     showSuccessToast('The post is successfully edited');
+  //   } catch (error: any) {
+  //     showErrorToast(`Error when uploading images or creating post`);
+  //     console.log('error123: ' + JSON.stringify(error, null, 2));
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // }
 
   const isFile = (url: string) => {
     const fileExtensions = /\.(pdf|docx|xlsx|txt)$/i;
@@ -675,7 +828,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
             </TouchableOpacity>
             <TouchableOpacity
               className={`flex-1 justify-center items-center h-12 bg-red-1 rounded`}
-              onPress={transformPostData}
+              onPress={editPost}
               // disabled={isLoading}>
             >
               <Text className='font-inter text-sm font-normal text-lm-primary'>
