@@ -450,27 +450,25 @@ function MyProfileScreen({
             </>
           )}
           {selectedTabId == PROFILE_TAB_BTNS[3]?.id && (
-            <View className='px-4'>
-              <>
-                {photosVideos.length > 0 ? (
-                  <View className='px-4'>
-                    {photosVideos?.map((item, index) => (
-                      <ProfilePosts
-                        key={index}
-                        item={item}
-                        activeMenuId={activeMenuId}
-                        setActiveMenuId={setActiveMenuId}
-                        refetch={allRefetch}
-                      />
-                    ))}
-                  </View>
-                ) : (
-                  <TextSecondary className='text-center flex-1 mt-2'>
-                    No results found
-                  </TextSecondary>
-                )}
-              </>
-            </View>
+            <>
+              {photosVideos.length > 0 ? (
+                <View className='px-4'>
+                  {photosVideos?.map((item, index) => (
+                    <ProfilePosts
+                      key={index}
+                      item={item}
+                      activeMenuId={activeMenuId}
+                      setActiveMenuId={setActiveMenuId}
+                      refetch={allRefetch}
+                    />
+                  ))}
+                </View>
+              ) : (
+                <TextSecondary className='text-center flex-1 mt-2'>
+                  No results found
+                </TextSecondary>
+              )}
+            </>
           )}
           <View ref={targetRef} className='h-[5px]' />
         </View>
