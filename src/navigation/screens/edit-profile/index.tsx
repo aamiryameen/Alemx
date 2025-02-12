@@ -652,15 +652,15 @@ function EditProfileScreen({
             <BackIcon />
           </IconButton>
           <View className='absolute h-[42px] rounded-[10px] overflow-hidden'>
-            <BlurView
+            {/* <BlurView
               style={{ ...StyleSheet.absoluteFillObject }}
               blurType='dark'
               blurAmount={24}
               reducedTransparencyFallbackColor='white'
-            />
+            /> */}
             <TouchableOpacity
               onPress={() => handleImagePickerPress('wallpaper')}
-              className='flex-row items-center px-4 h-[42px] rounded-[10px]'>
+              className='flex-row items-center px-4 h-[42px] rounded-[10px] bg-[#23262de6]'>
               <GalleryIcon />
               <Caption className='ml-2 text-gray-9'>Change wallpaper</Caption>
             </TouchableOpacity>
