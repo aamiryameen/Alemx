@@ -23,6 +23,7 @@ export interface PostData {
   is_saved: boolean;
   updated: string;
   profile_data: {
+    user_id: string;
     username: string;
     nickname: string;
     profile_photo: string | null;

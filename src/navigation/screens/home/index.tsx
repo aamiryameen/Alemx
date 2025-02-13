@@ -17,12 +17,18 @@ function HomeScreen() {
   const [posts, setPosts] = useState<any[]>([]);
   const [isOpenStartNotice, setIsOpenStarsNotice] = useState(false);
 
-  useMemo(() => {
+  const postsData = useMemo(() => {
     if (data) {
-      const newPosts = data.pages.flatMap(page => page.posts.data);
-      setPosts(newPosts);
+      return data.pages.flatMap(page => page.posts.data);
     }
+    return [];
   }, [data]);
+
+  useMemo(() => {
+    if (postsData.length > 0) {
+      setPosts(postsData);
+    }
+  }, [postsData]);
 
   const loadMorePosts = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -30,9 +36,9 @@ function HomeScreen() {
     }
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  const toggleFeedLike = (postId: number) => {
-    setPosts(prevPosts =>
-      prevPosts.map(post =>
+  const toggleFeedLike = useCallback(
+    (postId: number) => {
+      const updatedPosts = posts.map(post =>
         post.id === postId
           ? {
               ...post,
@@ -42,9 +48,11 @@ function HomeScreen() {
                 : post.total_likes + 1
             }
           : post
-      )
-    );
-  };
+      );
+      setPosts(updatedPosts);
+    },
+    [posts]
+  );
 
   return (
     <SafeAreaView className='flex-1' edges={['left', 'right']}>

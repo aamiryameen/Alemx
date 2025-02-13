@@ -25,24 +25,30 @@ import useSearchUsers from 'services/user/use-search-users';
 import { SAVED_SEARCH_USERS_LIMIT } from 'lib/constants/pagination';
 import { addPostToMyFeed } from 'services/posts/add-to-my-feed';
 import { showSuccessToast } from 'lib/utils/toast';
-import LoadingModal from 'components/modals/loading';
+import { handleSendTextMessage } from 'lib/mirrorfly-utils';
+import { SearchedUserType } from 'types/services/user';
+import useUser from 'store/user';
+import { getProfileForChat } from 'services/user/get-profile-for-chat';
 
 interface SharePostActionSheetProps {
   sheetRef: LegacyRef<BottomSheetModal>;
   id: number | null;
   isOpen: boolean;
   isFeed?: boolean;
+  photoLink: string;
 }
 
 function SharePostActionSheet({
   sheetRef,
   id,
   isOpen,
-  isFeed = false
+  isFeed = false,
+  photoLink
 }: SharePostActionSheetProps) {
   const [isSearch, setIsSearch] = useState(false);
   const [searchText, setSearchText] = useState('');
   const searchValue = useDeferredValue(searchText);
+  const me = useUser(state => state.user);
 
   const handleClickSearch = () => {
     setIsSearch(!isSearch);
@@ -96,6 +102,31 @@ function SharePostActionSheet({
     }
   }
 
+  async function handleSendMessage(user: SearchedUserType, save: boolean) {
+    try {
+      const publicUser = await getProfileForChat({ id: user.id, save });
+
+      const data = {
+        icon: photoLink,
+        id
+      };
+
+      handleSendTextMessage({
+        message: `post-share-link${JSON.stringify(data)}`,
+        metadata: {
+          images: `${me?.profile_photo}-p-${publicUser?.data?.profile_photo}`,
+          nickNames: `${me?.nickname}-n-${publicUser?.data?.nickname}`,
+          userIds: `${me?.user_id}-u-${publicUser?.data?.user_id}`
+        }
+      });
+
+      handleCloseWindow();
+      showSuccessToast(`You've successfully shared the post`);
+    } catch (e) {
+      console.error('Error get profile: ' + e);
+    }
+  }
+
   return (
     <ActionSheet ref={sheetRef} height={317} isLine>
       {isSearch ? (
@@ -113,7 +144,11 @@ function SharePostActionSheet({
               <SearchIcon />
             </IconButton>
           </View>
-          <UserSearch users={users} searchText={searchText} />
+          <UserSearch
+            users={users}
+            searchText={searchText}
+            handleSendMessage={handleSendMessage}
+          />
         </View>
       ) : (
         <View className='flex-row justify-between items-center h-[40px]'>
@@ -135,7 +170,8 @@ function SharePostActionSheet({
               key={index}
               className={`flex-col ${
                 savedUsersData?.data?.users.length - 1 !== index && 'pr-5'
-              } items-center`}>
+              } items-center`}
+              onPress={() => handleSendMessage(item, true)}>
               <UserAvatar
                 category={'GRAY'}
                 className='w-12 h-12'
@@ -148,7 +184,7 @@ function SharePostActionSheet({
           ))}
       </ScrollView>
       <ShareLinks
-        referralLink={'123'}
+        referralLink={`https://staging-api.alemx.com/post/${id}`}
         gapInside={25}
         handleCloseSheet={() => {}}
         isPost
@@ -161,22 +197,22 @@ function SharePostActionSheet({
 
 const UserSearch = ({
   users,
-  searchText
+  searchText,
+  handleSendMessage
 }: {
   users: any;
   searchText: string;
+  handleSendMessage: (value: SearchedUserType, save: boolean) => void;
 }) => {
   const deferredSearchText = useDeferredValue(searchText);
 
-  const deferredUsers = useMemo(() => {
-    return users;
-  }, [users]);
-
   const filteredUsers = useMemo(() => {
-    return deferredUsers?.filter((user: any) =>
+    if (!users) return [];
+
+    return users.filter((user: any) =>
       user.nickname.toLowerCase().includes(deferredSearchText.toLowerCase())
     );
-  }, [deferredSearchText, deferredUsers]);
+  }, [deferredSearchText, users]);
 
   return (
     deferredSearchText &&
@@ -189,7 +225,8 @@ const UserSearch = ({
               key={index}
               className={`flex-row items-center py-2 ${
                 index !== filteredUsers.length - 1 && 'border-b border-blue-2'
-              }`}>
+              }`}
+              onPress={() => handleSendMessage(item, false)}>
               <UserAvatar
                 category={'GRAY'}
                 className='w-10 h-10'
