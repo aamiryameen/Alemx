@@ -29,6 +29,7 @@ interface PostControllersData {
   handleAddReactionToPost: (value: string) => void;
   handleShare: (value: number) => void;
   refetch: () => void;
+  toggleFeedLike?: (value: number) => void;
 }
 
 function PostControllers({
@@ -37,7 +38,8 @@ function PostControllers({
   isFeed = false,
   handleAddReactionToPost,
   handleShare,
-  refetch
+  refetch,
+  toggleFeedLike
 }: PostControllersData) {
   const sheetRef = useRef<BottomSheetModal>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -72,6 +74,7 @@ function PostControllers({
       }
 
       await refetch();
+      toggleFeedLike && toggleFeedLike(post?.id);
     } catch (e) {
       console.error('Error like post: ' + e);
     }
@@ -123,9 +126,9 @@ function PostControllers({
             </View>
           )}
           <IconButton
-            className={`${
+            className={`border border-transparent ${
               visibleMenu === 'smile'
-                ? 'px-3 border border-red-1 rounded-xl h-[41px]'
+                ? 'px-3 border-red-1 rounded-xl h-[41px]'
                 : 'px-3 bg-gray-7 rounded-xl h-[41px]'
             }`}
             onPress={() => handleCLickMenu('smile')}>
@@ -162,9 +165,9 @@ function PostControllers({
             </View>
           )}
           <IconButton
-            className={`${
+            className={`border border-transparent ${
               visibleMenu === 'money'
-                ? 'px-3 border border-red-1 rounded-xl h-[41px]'
+                ? 'px-3 border-red-1 rounded-xl h-[41px]'
                 : 'px-3 bg-gray-7 rounded-xl h-[41px]'
             }`}
             onPress={() => handleCLickMenu('money')}>

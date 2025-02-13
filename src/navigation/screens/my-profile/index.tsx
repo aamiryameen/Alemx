@@ -4,28 +4,24 @@ import {
   StatusBar,
   ScrollView,
   TouchableOpacity,
-  Text,
-  Dimensions
+  Text
 } from 'react-native';
 import {
   SafeAreaView,
   useSafeAreaInsets
 } from 'react-native-safe-area-context';
-import { ALEMX_POINT_SYMBOL } from 'lib/constants/alemx-symbol';
 import useUser from 'store/user';
 import useToggle from 'hooks/useToggle';
 import IconButton from 'components/icon-button';
 import Title from 'components/typography/title';
 import SuccessModal from 'components/modals/success-modal';
 import StyledFastImage from 'components/styled/fast-image';
-import useWalletBalance from 'services/wallet/use-wallet-balance';
 import ProfileScreenAvatar from 'components/profile-screen-avatar';
 import type { MyProfileStackScreenProps } from 'types/navigation';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import ProfileQr from '../profile-qr';
 import ProfileReferral from '../profile-referral';
 import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
-import ProfilePictures from 'components/profile-pictures';
 import ProfilePosts from 'components/profile-posts';
 
 import EditIcon from 'assets/svgs/edit.svg';
@@ -39,13 +35,10 @@ import EmailIcon from 'assets/svgs/email-sec.svg';
 import PointsIcon from 'assets/svgs/points.svg';
 import PinIcon from 'assets/svgs/pin.svg';
 import useUserPosts from 'services/posts/get-user-posts';
-import usePhotosPosts from 'services/posts/get-photos-posts';
-import LoadingModal from 'components/modals/loading';
-import { skipToken } from '@tanstack/react-query';
 import useRefetchPhotosPosts from 'services/posts/get-photos-posts';
-import { PROFILE_TAB_BUTTONS } from 'lib/constants/profile-tab-buttons';
 import useRefetchVideosPosts from 'services/posts/get-videos-posts';
 import TextSecondary from 'components/typography/text-secondary';
+import { FlashList } from '@shopify/flash-list';
 
 function MyProfileScreen({
   navigation,
@@ -82,7 +75,6 @@ function MyProfileScreen({
     useState<boolean>(false);
   const sheetProfileRef = useRef<BottomSheetModal>(null);
   const sheetReferralRef = useRef<BottomSheetModal>(null);
-  const [activeMenuId, setActiveMenuId] = useState<number | null>(null);
   const {
     data: userPostData,
     isLoading: isLoadingUserPost,
@@ -107,11 +99,9 @@ function MyProfileScreen({
     isFetchingNextPage: isFetchingNextPageVideos,
     refetchVideosPosts
   } = useRefetchVideosPosts(selectedTabId, PROFILE_TAB_BTNS);
-  const scrollViewRef = useRef(null);
   const posts = userPostData?.pages.flatMap(page => page.data.posts) || [];
   const photosPosts = photosPostData?.pages.flatMap(page => page) || [];
   const photosVideos = videosPostData?.pages.flatMap(page => page) || [];
-  const targetRef = useRef<View>(null);
 
   const loadMoreUsers = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -223,38 +213,15 @@ function MyProfileScreen({
     return num.toString();
   };
 
-  const handleScroll = (event: any) => {
-    const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
-
-    if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 20) {
-      if (selectedTabId === PROFILE_TAB_BTNS[0]?.id) {
-        loadMoreUsers();
-      }
-      if (selectedTabId === PROFILE_TAB_BTNS[2]?.id) {
-        loadMorePhotos();
-      }
-      if (selectedTabId === PROFILE_TAB_BTNS[3]?.id) {
-        loadMoreVideos();
-      }
-    }
-  };
-
   const allRefetch = () => {
     refetchUserPosts();
     refetchPhotosPosts();
     refetchVideosPosts();
   };
 
-  return (
-    <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
-      <StatusBar translucent backgroundColor='transparent' />
-      <ScrollView
-        className='flex-1'
-        bounces={false}
-        ref={scrollViewRef}
-        contentContainerStyle={{ paddingBottom: 0, marginBottom: 0 }}
-        onScroll={handleScroll}
-        scrollEventThrottle={16}>
+  function renderHeaderItem() {
+    return (
+      <View>
         <StyledFastImage
           className='w-full h-[198px] rounded-b-[32px]'
           source={
@@ -277,7 +244,7 @@ function MyProfileScreen({
                 setIsActiveControllersMenu(false);
               }}
               className={`w-10 h-10 bg-dark-blue backdrop-blur-[10%] rounded-full z-50
-            border ${isActiveSendMenu ? 'border-red' : 'border-transparent'}`}>
+      border ${isActiveSendMenu ? 'border-red' : 'border-transparent'}`}>
               <SendIcon />
             </IconButton>
             <PopupButtons
@@ -294,9 +261,9 @@ function MyProfileScreen({
                 setIsActiveSendMenu(false);
               }}
               className={`w-10 h-10 bg-dark-blue backdrop-blur-[10%] rounded-full z-50
-                border ${
-                  isActiveControllersMenu ? 'border-red' : 'border-transparent'
-                } rotate-90`}>
+          border ${
+            isActiveControllersMenu ? 'border-red' : 'border-transparent'
+          } rotate-90`}>
               <PointsIcon width={18} height={18} color='white' />
             </IconButton>
             <PopupButtons
@@ -307,7 +274,7 @@ function MyProfileScreen({
             />
           </View>
         </View>
-        <View className='bottom-[43px]'>
+        <View>
           <ProfileScreenAvatar
             category={user?.category!}
             onPress={handleSeePhoto}
@@ -407,72 +374,53 @@ function MyProfileScreen({
               </TouchableOpacity>
             ))}
           </View>
-          {selectedTabId === PROFILE_TAB_BTNS[0]?.id && (
-            <>
-              {posts.length > 0 ? (
-                <View className='px-4'>
-                  {posts?.map((item, index) => (
-                    <ProfilePosts
-                      key={index}
-                      item={item}
-                      activeMenuId={activeMenuId}
-                      setActiveMenuId={setActiveMenuId}
-                      refetch={allRefetch}
-                    />
-                  ))}
-                </View>
-              ) : (
-                <TextSecondary className='text-center flex-1 mt-2'>
-                  No results found
-                </TextSecondary>
-              )}
-            </>
-          )}
-          {selectedTabId == PROFILE_TAB_BTNS[2]?.id && (
-            <>
-              {photosPosts.length > 0 ? (
-                <View className='px-4'>
-                  {photosPosts?.map((item, index) => (
-                    <ProfilePosts
-                      key={index}
-                      item={item}
-                      activeMenuId={activeMenuId}
-                      setActiveMenuId={setActiveMenuId}
-                      refetch={allRefetch}
-                    />
-                  ))}
-                </View>
-              ) : (
-                <TextSecondary className='text-center flex-1 mt-2'>
-                  No results found
-                </TextSecondary>
-              )}
-            </>
-          )}
-          {selectedTabId == PROFILE_TAB_BTNS[3]?.id && (
-            <>
-              {photosVideos.length > 0 ? (
-                <View className='px-4'>
-                  {photosVideos?.map((item, index) => (
-                    <ProfilePosts
-                      key={index}
-                      item={item}
-                      activeMenuId={activeMenuId}
-                      setActiveMenuId={setActiveMenuId}
-                      refetch={allRefetch}
-                    />
-                  ))}
-                </View>
-              ) : (
-                <TextSecondary className='text-center flex-1 mt-2'>
-                  No results found
-                </TextSecondary>
-              )}
-            </>
-          )}
-          <View ref={targetRef} className='h-[5px]' />
         </View>
-      </ScrollView>
+      </View>
+    );
+  }
+
+  const getTabData = () => {
+    switch (selectedTabId) {
+      case PROFILE_TAB_BTNS[0]?.id:
+        return { data: posts, loadMore: loadMoreUsers };
+      case PROFILE_TAB_BTNS[2]?.id:
+        return { data: photosPosts, loadMore: loadMorePhotos };
+      case PROFILE_TAB_BTNS[3]?.id:
+        return { data: photosVideos, loadMore: loadMoreVideos };
+      default:
+        return { data: [], loadMore: () => {} };
+    }
+  };
+
+  const { data, loadMore } = getTabData();
+
+  return (
+    <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
+      <StatusBar translucent backgroundColor='transparent' />
+      <FlashList
+        data={data}
+        estimatedItemSize={200}
+        keyExtractor={(_, index) => index.toString()}
+        renderItem={({ item }) => (
+          <View className='px-4'>
+            <ProfilePosts item={item} refetch={allRefetch} />
+          </View>
+        )}
+        ListHeaderComponent={
+          <View>
+            {renderHeaderItem()}
+            {data.length === 0 && (
+              <TextSecondary className='text-center flex-1 mt-2'>
+                No results found
+              </TextSecondary>
+            )}
+          </View>
+        }
+        ListFooterComponent={<View />}
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.5}
+      />
+
       <SuccessModal
         isVisible={successModalVisible}
         onClose={toggleSuccessModalVisible}

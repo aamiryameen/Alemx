@@ -2,6 +2,7 @@ import {
   LegacyRef,
   useCallback,
   useDeferredValue,
+  useEffect,
   useMemo,
   useState
 } from 'react';
@@ -24,6 +25,7 @@ import useSearchUsers from 'services/user/use-search-users';
 import { SAVED_SEARCH_USERS_LIMIT } from 'lib/constants/pagination';
 import { addPostToMyFeed } from 'services/posts/add-to-my-feed';
 import { showSuccessToast } from 'lib/utils/toast';
+import LoadingModal from 'components/modals/loading';
 
 interface SharePostActionSheetProps {
   sheetRef: LegacyRef<BottomSheetModal>;
@@ -99,12 +101,12 @@ function SharePostActionSheet({
       {isSearch ? (
         <View className='relative z-50'>
           <View
-            className={`flex-row items-center justify-between bg-primary-bg h-[40px] border border-gray-2 px-4 rounded-lg`}>
+            className={`flex-row items-center justify-between bg-primary-bg h-[40px] border border-gray-2 px-4 rounded-lg pr-[36px]`}>
             <TextInput
               value={searchText}
               onChangeText={handleSearchValueChange}
               placeholder='Search ...'
-              className='font-inter text-sm font-normal w-[200px] text-lm-primary mb-1'
+              className='font-inter text-sm font-normal w-full h-[40px] text-lm-primary mb-1 '
               placeholderTextColor='rgba(255, 255, 255, 0.3)'
             />
             <IconButton onPress={handleClickSearch}>
@@ -127,12 +129,12 @@ function SharePostActionSheet({
         horizontal
         showsHorizontalScrollIndicator={false}
         className='border-b border-blue-2 max-h-[96px] mt-4'>
-        {users &&
-          users.map((item, index) => (
+        {savedUsersData &&
+          savedUsersData?.data?.users?.map((item, index) => (
             <TouchableOpacity
               key={index}
               className={`flex-col ${
-                users.length - 1 !== index && 'pr-5'
+                savedUsersData?.data?.users.length - 1 !== index && 'pr-5'
               } items-center`}>
               <UserAvatar
                 category={'GRAY'}
@@ -157,15 +159,27 @@ function SharePostActionSheet({
   );
 }
 
-const UserSearch = ({ users, searchText }: any) => {
+const UserSearch = ({
+  users,
+  searchText
+}: {
+  users: any;
+  searchText: string;
+}) => {
+  const deferredSearchText = useDeferredValue(searchText);
+
+  const deferredUsers = useMemo(() => {
+    return users;
+  }, [users]);
+
   const filteredUsers = useMemo(() => {
-    return users?.filter((user: any) =>
-      user.nickname.toLowerCase().includes(searchText.toLowerCase())
+    return deferredUsers?.filter((user: any) =>
+      user.nickname.toLowerCase().includes(deferredSearchText.toLowerCase())
     );
-  }, [searchText, users]);
+  }, [deferredSearchText, deferredUsers]);
 
   return (
-    searchText &&
+    deferredSearchText &&
     Array.isArray(filteredUsers) &&
     filteredUsers.length > 0 && (
       <View className='absolute top-12 left-0 h-auto max-h-[224px] overflow-hidden w-full'>

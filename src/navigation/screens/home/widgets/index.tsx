@@ -139,7 +139,7 @@ function HomeWidgets() {
   }, [user?.user_id]);
 
   return (
-    <View className='flex-1 relative my-5 flex-row flex-wrap'>
+    <View className='flex-1 relative my-4 flex-row flex-wrap'>
       <View className='w-1/2 h-[175px] pr-1 pb-2'>
         <View className='bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4 pt-12'>
           <View className='absolute top-4 left-4 flex-row items-center'>

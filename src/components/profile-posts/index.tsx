@@ -59,22 +59,21 @@ import { addReactionToPost } from 'services/posts/add-reaction-to-post';
 import { deleteReactionFromPost } from 'services/posts/delete-reaction-from-post';
 import useUser from 'store/user';
 import { deleteFeedPost } from 'services/posts/delete-feed-post';
+import useFollow from 'services/user/use-follow';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 
 const ProfilePosts = ({
   item,
-  activeMenuId,
-  setActiveMenuId,
   refetch,
   isSave = false,
   isPin = false,
   isFeed = false,
   handleUnPinPost,
   sectionId,
-  isPublic = false
+  isPublic = false,
+  toggleFeedLike
 }: {
   item: PostData;
-  activeMenuId: number | null;
-  setActiveMenuId: (value: number | null) => void;
   refetch: () => void;
   isSave?: boolean;
   isPin?: boolean;
@@ -82,6 +81,7 @@ const ProfilePosts = ({
   handleUnPinPost?: (postId: number, section_id: number) => void;
   sectionId?: number;
   isPublic?: boolean;
+  toggleFeedLike?: (value: number) => void;
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeFreeSlide, setActiveFreeSlide] = useState<number>(0);
@@ -109,6 +109,8 @@ const ProfilePosts = ({
     item.id
   );
   const user = useUser(state => state.user);
+  const { mutate: follow } = useFollow();
+  const [activeMenuId, setActiveMenuId] = useState<number | null>(null);
 
   const isVideo = (item: string) => {
     const isVideoExtension = item
@@ -203,6 +205,23 @@ const ProfilePosts = ({
 
   const [postBtns, setPostBtns] = useState<PopupButtonsData[]>([]);
 
+  function handleFollow() {
+    // follow(userId, {
+    //   onSuccess: async () => {
+    //     showSuccessToast(`Now you are following ${username}`)
+    //     const res = await getProfile();
+    //     if (res?.success && res?.data) {
+    //       setUser(res.data);
+    //     }
+    //   },
+    //   onError: error => {
+    //     // @ts-ignore
+    //     const errorMessage = error?.response?.data?.error;
+    //     showErrorToast(errorMessage);
+    //   },
+    // });
+  }
+
   useEffect(() => {
     let newBtns: PopupButtonsData[] = [];
 
@@ -224,33 +243,48 @@ const ProfilePosts = ({
         }
       ];
     } else if (isFeed) {
-      newBtns = [
-        {
-          icon: <GroupPeopleIcon color='rgba(113, 113, 113, 1)' />,
-          text: 'Add to my network',
-          handleClick: () => {}
-        },
-        {
-          icon: <FollowIcon color='rgba(113, 113, 113, 1)' />,
-          text: 'Follow',
-          handleClick: () => {}
-        },
-        {
-          icon: <SaveIcon color='rgba(113, 113, 113, 1)' />,
-          text: 'Save post',
-          handleClick: () => handleSavePost()
-        },
-        {
-          icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
-          text: 'Pin post',
-          handleClick: () => handleOpenPinSheet()
-        },
-        {
-          icon: <DownloadIcon color='rgba(113, 113, 113, 1)' />,
-          text: 'Download',
-          handleClick: () => {}
-        }
-      ];
+      if (user?.nickname === item?.profile_data?.nickname) {
+        newBtns = [
+          {
+            icon: <SaveIcon color='rgba(113, 113, 113, 1)' />,
+            text: 'Save post',
+            handleClick: () => handleSavePost()
+          },
+          {
+            icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
+            text: 'Pin post',
+            handleClick: () => handleOpenPinSheet()
+          }
+        ];
+      } else {
+        newBtns = [
+          // {
+          //   icon: <GroupPeopleIcon color='rgba(113, 113, 113, 1)' />,
+          //   text: 'Add to my network',
+          //   handleClick: () => {}
+          // },
+          {
+            icon: <FollowIcon color='rgba(113, 113, 113, 1)' />,
+            text: 'Follow',
+            handleClick: () => {}
+          },
+          {
+            icon: <SaveIcon color='rgba(113, 113, 113, 1)' />,
+            text: 'Save post',
+            handleClick: () => handleSavePost()
+          },
+          {
+            icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
+            text: 'Pin post',
+            handleClick: () => handleOpenPinSheet()
+          }
+          // {
+          //   icon: <DownloadIcon color='rgba(113, 113, 113, 1)' />,
+          //   text: 'Download',
+          //   handleClick: () => {}
+          // }
+        ];
+      }
     } else if (isPublic) {
       newBtns = [
         {
@@ -290,11 +324,11 @@ const ProfilePosts = ({
             text: 'Remove',
             handleClick: () => handleClickDeletePost()
           },
-          {
-            icon: <MoneyIcon color='#717171' />,
-            text: 'Set price',
-            handleClick: () => handleOpenSheet()
-          },
+          // {
+          //   icon: <MoneyIcon color='#717171' />,
+          //   text: 'Set price',
+          //   handleClick: () => handleOpenSheet()
+          // },
           {
             icon: <SaveIcon />,
             text: 'Save post',
@@ -513,7 +547,7 @@ const ProfilePosts = ({
   }
 
   return (
-    <View>
+    <TouchableOpacity activeOpacity={1} onPress={() => setActiveMenuId(null)}>
       <View className='relative py-4 bg-dm-primary border border-brdr-primary-dm rounded-2xl overflow-hidden my-2'>
         <View className='flex flex-row items-center justify-between px-3'>
           <View className='flex flex-row items-center'>
@@ -893,6 +927,7 @@ const ProfilePosts = ({
           handleAddReactionToPost={handleAddReactionToPost}
           handleShare={handleOpenShareSheet}
           refetch={refetch}
+          toggleFeedLike={toggleFeedLike}
         />
         <PopupButtons
           isOpen={activeMenuId === item.id}
@@ -1029,7 +1064,7 @@ const ProfilePosts = ({
         isOpen={isOpenShare}
         isFeed={isFeed}
       />
-    </View>
+    </TouchableOpacity>
   );
 };
 
