@@ -1,11 +1,5 @@
 import React, { useRef, useState, useCallback, useEffect } from 'react';
-import {
-  View,
-  StatusBar,
-  TouchableOpacity,
-  Text,
-  StyleSheet
-} from 'react-native';
+import { View, StatusBar, TouchableOpacity, Text } from 'react-native';
 import {
   launchCamera,
   launchImageLibrary,
@@ -16,10 +10,8 @@ import {
   useSafeAreaInsets
 } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import messaging from '@react-native-firebase/messaging';
-import { Controller, useForm, useWatch } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 import {
   getDateForBirthdate,
@@ -28,7 +20,6 @@ import {
   getBirthdateAge
 } from 'lib/utils/date';
 import useUser from 'store/user';
-import Button from 'components/button';
 import { sendOTP } from 'services/otp';
 import useToggle from 'hooks/useToggle';
 import {
@@ -75,7 +66,6 @@ import CancelIcon from 'assets/svgs/cancel.svg';
 import VerifyIcon from 'assets/svgs/verify.svg';
 import LogoutIcon from 'assets/svgs/logout.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
-import Checkbox from 'components/checkbox';
 import ToggleSwitch from 'components/toggle-switch';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { clearGoogleCredentials } from 'lib/utils/google-auth';
@@ -94,7 +84,6 @@ import {
 } from 'services/user/switchers-funtions';
 import useCustomLink from 'services/user/get-custom-link';
 import { createCustomLink } from 'services/user/create-custom-link';
-import { logoutClearVariables, mirrorflyLogout } from 'services/mirrorfly';
 
 interface UserData {
   avatar: string | null | any;
@@ -177,16 +166,15 @@ function EditProfileScreen({
     onlineSecond: false,
     onlineThird: false
   });
-  const sheetRef = useRef<BottomSheetModal>(null);
-  const [sheetType, setSheetType] = useState<'delete' | 'logout' | null>(null);
-  const [isPending, toggleIsPending] = useToggle(false);
   const formData = useWatch({ control });
   const gender = formData.gender;
   const dateOfBirth = formData.birthdate;
-  const isValid = editProfileSchema.safeParse(formData).success;
   const [isVisibleNotice, setIsVisibleNotice] = useState<boolean>(false);
   const [description, setDescription] = useState<string>('');
   const [isLoadingSwitchers, setIsLoadingSwitchers] = useState<boolean>(false);
+  const sheetRef = useRef<BottomSheetModal>(null);
+  const [sheetType, setSheetType] = useState<'delete' | 'logout' | null>(null);
+  const [isPending, toggleIsPending] = useToggle(false);
 
   useEffect(() => {
     if (dataCustomLink) {
@@ -256,18 +244,12 @@ function EditProfileScreen({
     {
       icon: <LogoutIcon />,
       text: 'Logout',
-      handleClick: () => {
-        setSheetType('logout');
-        setIsVisibleNotice(true);
-      }
+      handleClick: () => handleOpenModalNotice('logout')
     },
     {
       icon: <TrashIcon color='white' />,
       text: 'Delete account',
-      handleClick: () => {
-        setSheetType('delete');
-        setIsVisibleNotice(true);
-      }
+      handleClick: () => handleOpenModalNotice('delete')
     }
   ];
 
@@ -580,11 +562,6 @@ function EditProfileScreen({
     }
   }
 
-  const handleCloseSheet = useCallback(() => {
-    setSheetType(null);
-    sheetRef.current?.dismiss();
-  }, []);
-
   function handleCloseNotice() {
     return new Promise(resolve => {
       setIsVisibleNotice(false);
@@ -592,6 +569,16 @@ function EditProfileScreen({
       setTimeout(resolve, 300);
     });
   }
+
+  const handleOpenModalNotice = useCallback((type: 'delete' | 'logout') => {
+    setSheetType(type);
+    setIsVisibleNotice(true);
+  }, []);
+
+  const handleCloseSheet = useCallback(() => {
+    setSheetType(null);
+    sheetRef.current?.dismiss();
+  }, []);
 
   async function handleConfirm() {
     handleCloseSheet();
@@ -601,7 +588,6 @@ function EditProfileScreen({
 
     try {
       await handleCloseNotice();
-
       await actionFunc();
 
       const isSignedWithGoogle = await GoogleSignin.isSignedIn();
@@ -611,30 +597,21 @@ function EditProfileScreen({
       }
 
       clearUserCredentials();
-
-      await messaging().deleteToken();
-
-      const res = await mirrorflyLogout();
-
-      if (res === 200) {
-        setTimeout(() => {
-          logoutClearVariables();
-        }, 1000);
-      }
-
       toggleIsPending();
+
       setUser(null);
     } catch {
       showErrorToast();
       toggleIsPending();
-      setIsVisibleNotice(false);
     }
   }
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <StatusBar translucent backgroundColor='transparent' />
-      {(isSubmitting || isSendingOTP || isLoadingSwitchers) && <LoadingModal />}
+      {(isSubmitting || isSendingOTP || isLoadingSwitchers || isPending) && (
+        <LoadingModal />
+      )}
       <KeyboardAvoid>
         <View className='w-full h-[198px] rounded-b-2xl overflow-hidden items-center justify-center'>
           <StyledFastImage

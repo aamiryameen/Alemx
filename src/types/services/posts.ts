@@ -1,6 +1,7 @@
 export interface PostData {
   id: number;
   caption: string;
+  hashtags: string[];
   paid_caption: string | null;
   allow_comments: boolean;
   created: string;

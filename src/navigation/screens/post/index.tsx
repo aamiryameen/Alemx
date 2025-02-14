@@ -4,14 +4,14 @@ import ProfilePosts from 'components/profile-posts';
 import ScreenHeader from 'components/screen-header';
 import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import useGetChatPost from 'services/posts/get-chat-post';
+import useGetViewPost from 'services/posts/get-view-post';
 
-function ViewPostScreen() {
+function PostScreen() {
   const navigation = useNavigation();
   const route = useRoute();
   //@ts-ignore
   const { postId } = route.params;
-  const { data, isLoading, refetch } = useGetChatPost(postId);
+  const { data, isLoading, refetch } = useGetViewPost(postId);
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom']}>
@@ -33,4 +33,4 @@ function ViewPostScreen() {
   );
 }
 
-export default ViewPostScreen;
+export default PostScreen;

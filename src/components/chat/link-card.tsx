@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Linking, TouchableOpacity } from 'react-native';
 
 import MessageSentCaption from './message-sent-caption';
@@ -6,6 +6,7 @@ import TextPrimary from 'components/typography/text-primary';
 import type { MFChatMessage, MFMessageStatus } from 'types/mf-sdk';
 import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
+import { extractLinkData } from 'lib/utils/post';
 
 interface Props {
   item: MFChatMessage;
@@ -17,27 +18,23 @@ const LinkCard = ({ item, isSender, msgStatus }: Props) => {
   const { createdAt = '', msgBody: { message = '' } = {} } = item;
   const navigation = useNavigation();
 
-  const isLink = item?.msgBody?.message?.startsWith('post-share-link');
+  const isLink = message.startsWith('post-share-link');
 
-  let extractedId: string | null = null;
-  let extractedIcon: string | null = null;
+  const [extractedId, setExtractedId] = useState<string | null>(null);
+  const [extractedIcon, setExtractedIcon] = useState<string | null>(null);
 
-  if (isLink) {
-    try {
-      const jsonString = item.msgBody.message.replace('post-share-link', '');
-      const parsedData = JSON.parse(jsonString.trim());
-
-      extractedId = parsedData.id || null;
-      extractedIcon = parsedData.icon || null;
-    } catch (error) {
-      console.error('Error parse json:', error);
+  useEffect(() => {
+    if (isLink) {
+      const { id, icon } = extractLinkData(message);
+      setExtractedId(id);
+      setExtractedIcon(icon);
     }
-  }
+  }, [message, isLink]);
 
   function handleRedirectToViewPost() {
-    navigation.navigate('ViewPost', {
-      postId: extractedId as string
-    });
+    if (extractedId) {
+      navigation.navigate('Post', { postId: extractedId });
+    }
   }
 
   return (
@@ -49,11 +46,13 @@ const LinkCard = ({ item, isSender, msgStatus }: Props) => {
             : 'bg-secondary-bg rounded-tl-sm rounded-tr-xl'
         }
       `}>
-      <TouchableOpacity onPress={handleRedirectToViewPost}>
+      <TouchableOpacity
+        onPress={handleRedirectToViewPost}
+        disabled={!extractedId}>
         <FastImage
           className='w-[257px] h-[143px] rounded-xl mb-2'
           source={{
-            uri: extractedIcon as string,
+            uri: extractedIcon || undefined,
             priority: FastImage.priority.normal
           }}
           resizeMode={FastImage.resizeMode.cover}

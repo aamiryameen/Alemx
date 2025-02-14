@@ -741,7 +741,6 @@ const ProfilePosts = ({
             </View>
           </TouchableOpacity>
         </View>
-
         {isBuy ? (
           <View className='flex flex-col ml-0'>
             {item.post_images
@@ -795,6 +794,19 @@ const ProfilePosts = ({
                   />
                 </TouchableOpacity>
               ))}
+          </View>
+        )}
+        {item?.hashtags?.length > 0 && (
+          <View className='flex-row items-center flex-wrap mx-4 mt-5'>
+            {item?.hashtags?.map((hashtag, index) => (
+              <View className='flex flex-row y-[5.5px] px-[12px] pr-[8px] bg-blue-2 mr-2 rounded h-7 items-center mt-2'>
+                <Text
+                  key={index}
+                  className='mr-1 text-sm font-inter font-normal text-lm-primary'>
+                  #{hashtag}
+                </Text>
+              </View>
+            ))}
           </View>
         )}
         <PostControllers

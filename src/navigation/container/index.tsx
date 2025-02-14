@@ -29,7 +29,7 @@ import {
   setMirrorFlyProfileData
 } from 'services/mirrorfly';
 import PreviewStoryScreen from 'navigation/screens/preview-story';
-import ViewPostScreen from 'navigation/screens/one-post';
+import PostScreen from 'navigation/screens/post';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -145,7 +145,7 @@ function RootContainer() {
               gestureEnabled: false
             }}
           />
-          <Stack.Screen name='ViewPost' component={ViewPostScreen} />
+          <Stack.Screen name='Post' component={PostScreen} />
         </>
       )}
     </Stack.Navigator>

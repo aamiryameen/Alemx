@@ -1,4 +1,4 @@
-import React, { useCallback, useState, useMemo } from 'react';
+import React, { useCallback, useState, useEffect, useMemo } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
@@ -24,7 +24,7 @@ function HomeScreen() {
     return [];
   }, [data]);
 
-  useMemo(() => {
+  useEffect(() => {
     if (postsData.length > 0) {
       setPosts(postsData);
     }
