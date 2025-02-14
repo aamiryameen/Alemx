@@ -227,9 +227,6 @@ function MyStoriesScreen() {
           )}
         </ScrollView>
       )}
-      {activeTab === 'saved' && (
-        <ScrollView className='flex-1 flex-row items-center flex-wrap mx-3 mt-[21px]'></ScrollView>
-      )}
       <ActionSheet ref={sheetRef} height={420} isLine bg='rgba(36, 36, 57, 1)'>
         <Text className='font-inter text-lg font-normal text-lm-primary ml-4 mt-5'>
           Filter

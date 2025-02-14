@@ -194,6 +194,40 @@ export async function handleSendTextMessage({
   await SDK.sendTextMessage(chatUser, message, msgId, replyTo, metadata);
 }
 
+export async function handleSendSharePost({
+  message,
+  metadata,
+  chatUser
+}: {
+  message: string;
+  metadata: MessageMetaData;
+  chatUser: string;
+}) {
+  // const userId = getUserIdFromJid(chatUser);
+
+  const replyTo = '';
+  const msgId = SDK.randomString(8, 'BA');
+  // store.dispatch(setReplyMessage({ userId, message: {} }));
+
+  const dataObj = {
+    jid: chatUser,
+    msgType: 'text',
+    message: message,
+    chatType: 'chat',
+    msgId,
+    fromUserJid: chatUser,
+    replyTo,
+    isMuted: 0,
+    metadata
+  };
+
+  const senderObj = getSenderMessageObj(dataObj);
+  store.dispatch(addChatMessageItem(senderObj));
+  store.dispatch(addRecentChatItem(senderObj));
+
+  await SDK.sendTextMessage(chatUser, message, msgId, replyTo, metadata);
+}
+
 export const sendMediaMessage = async (
   messageType: MessageType,
   files: any,

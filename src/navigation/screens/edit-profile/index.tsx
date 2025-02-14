@@ -103,7 +103,7 @@ interface UserData {
   nickname: string;
   email: string;
   gender: string;
-  birthdate: Date;
+  birthdate: Date | null;
   info: string;
   link: {
     name: string;
@@ -158,7 +158,7 @@ function EditProfileScreen({
       nickname: user?.nickname,
       email: user?.email || '',
       gender: user?.gender || '',
-      birthdate: createDateFromBirthdate(user?.birthdate!) || new Date(),
+      birthdate: createDateFromBirthdate(user?.birthdate!),
       info: user?.description || '',
       link: {
         name: dataCustomLink?.link_type || '',

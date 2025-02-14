@@ -379,20 +379,24 @@ function MyProfileScreen({
     );
   }
 
-  const getTabData = () => {
-    switch (selectedTabId) {
-      case PROFILE_TAB_BTNS[0]?.id:
-        return { data: posts, loadMore: loadMoreUsers };
-      case PROFILE_TAB_BTNS[2]?.id:
-        return { data: photosPosts, loadMore: loadMorePhotos };
-      case PROFILE_TAB_BTNS[3]?.id:
-        return { data: photosVideos, loadMore: loadMoreVideos };
-      default:
-        return { data: [], loadMore: () => {} };
+  const tabData = [
+    { id: PROFILE_TAB_BTNS[0]?.id, data: posts, loadMore: loadMoreUsers },
+    {
+      id: PROFILE_TAB_BTNS[2]?.id,
+      data: photosPosts,
+      loadMore: loadMorePhotos
+    },
+    {
+      id: PROFILE_TAB_BTNS[3]?.id,
+      data: photosVideos,
+      loadMore: loadMoreVideos
     }
-  };
+  ];
 
-  const { data, loadMore } = getTabData();
+  const { data, loadMore } = tabData.find(tab => tab.id === selectedTabId) || {
+    data: [],
+    loadMore: () => {}
+  };
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>

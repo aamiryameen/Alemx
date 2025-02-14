@@ -281,7 +281,9 @@ function HomeWidgets() {
                     {chat?.metadata?.nickNames.split('-').pop()}
                   </Text>
                   <Text className='font-inter text-sm font-medium text-gray-5'>
-                    {chat?.msgBody?.message}
+                    {chat?.msgBody?.message.startsWith('post-share-link')
+                      ? 'Link to post'
+                      : chat?.msgBody?.message}
                   </Text>
                 </View>
               </View>

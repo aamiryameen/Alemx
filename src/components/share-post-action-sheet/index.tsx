@@ -2,7 +2,6 @@ import {
   LegacyRef,
   useCallback,
   useDeferredValue,
-  useEffect,
   useMemo,
   useState
 } from 'react';
@@ -25,7 +24,7 @@ import useSearchUsers from 'services/user/use-search-users';
 import { SAVED_SEARCH_USERS_LIMIT } from 'lib/constants/pagination';
 import { addPostToMyFeed } from 'services/posts/add-to-my-feed';
 import { showSuccessToast } from 'lib/utils/toast';
-import { handleSendTextMessage } from 'lib/mirrorfly-utils';
+import { handleSendSharePost } from 'lib/mirrorfly-utils';
 import { SearchedUserType } from 'types/services/user';
 import useUser from 'store/user';
 import { getProfileForChat } from 'services/user/get-profile-for-chat';
@@ -111,13 +110,16 @@ function SharePostActionSheet({
         id
       };
 
-      handleSendTextMessage({
+      const chatUser = `${publicUser?.data?.user_id}@alemxlimited-xmpp.mirrorfly.com`;
+
+      handleSendSharePost({
         message: `post-share-link${JSON.stringify(data)}`,
         metadata: {
           images: `${me?.profile_photo}-p-${publicUser?.data?.profile_photo}`,
           nickNames: `${me?.nickname}-n-${publicUser?.data?.nickname}`,
           userIds: `${me?.user_id}-u-${publicUser?.data?.user_id}`
-        }
+        },
+        chatUser
       });
 
       handleCloseWindow();

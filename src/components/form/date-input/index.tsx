@@ -8,7 +8,7 @@ import Caption from 'components/typography/caption';
 
 interface Props extends DatePickerProps {
   togglePicker: () => void;
-  selectedDate?: Date;
+  selectedDate?: Date | null;
   error: FieldError | undefined;
   endIcon?: React.JSX.Element;
   wrapperClassname?: string;
@@ -41,12 +41,8 @@ function DateInput({
         </Text>
         {endIcon && endIcon}
       </Pressable>
-      {error && (
-        <Caption className='mt-1'>
-          {error.message}
-        </Caption>
-      )}
-      <DatePicker modal mode="date" {...rest} />
+      {error && <Caption className='mt-1'>{error.message}</Caption>}
+      <DatePicker modal mode='date' {...rest} />
     </>
   );
 }
