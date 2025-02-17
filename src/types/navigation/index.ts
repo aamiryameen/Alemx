@@ -162,6 +162,7 @@ export type RootStackParamList = {
     images: string[];
   };
   PreviewStory: { userId: number; profileIds: number[] };
+  Post: { postId: string };
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =

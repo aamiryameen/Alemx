@@ -8,7 +8,7 @@ import {
   AppStateStatus,
   TouchableOpacity,
   KeyboardAvoidingView,
-  TouchableWithoutFeedback,
+  TouchableWithoutFeedback
 } from 'react-native';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -42,7 +42,6 @@ import LockIcon from 'assets/svgs/lock.svg';
 import EyeIcon from 'assets/svgs/eye.svg';
 import ShareIcon from 'assets/svgs/share-p.svg';
 
-
 function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
   const [secureText, toggleSecureText] = useToggle(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -53,12 +52,12 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
     setValue,
     getValues,
     handleSubmit,
-    formState: { errors, isValid },
+    formState: { errors, isValid }
   } = useForm<SignUpFormData>({
     resolver: zodResolver(signUpSchema),
     defaultValues: {
-      referral_code: '',
-    },
+      referral_code: ''
+    }
   });
 
   function handleLoginPress() {
@@ -73,7 +72,7 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
       const reqData = {
         password,
         identity: email,
-        referral_code: referral_code,
+        referral_code: referral_code
       };
 
       const registerData = await register(reqData);
@@ -89,10 +88,10 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
 
       navigation.navigate('OTP', {
         email,
-        user_id: registerData.user_id,
+        user_id: registerData.user_id
       });
     } catch (err) {
-      setIsSubmitting(false)
+      setIsSubmitting(false);
 
       // @ts-ignore
       const error = err?.response?.data?.error;
@@ -116,21 +115,29 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
       if (referralCode) {
         setValue('referral_code', referralCode);
       }
-    }, [referralCode, setValue]),
+    }, [referralCode, setValue])
   );
 
   useFocusEffect(
     useCallback(() => {
       const handleAppStateChange = (nextAppState: AppStateStatus) => {
-        const referralCodeFromStorage = secureStorage.getString(StorageConfig.installReferrer)
-       
-        if (nextAppState === 'active' && getValues('referral_code') !== referralCodeFromStorage) {
+        const referralCodeFromStorage = secureStorage.getString(
+          StorageConfig.installReferrer
+        );
+
+        if (
+          nextAppState === 'active' &&
+          getValues('referral_code') !== referralCodeFromStorage
+        ) {
           setValue('referral_code', referralCodeFromStorage);
         }
       };
-  
-      const subscription = AppState.addEventListener('change', handleAppStateChange);
-  
+
+      const subscription = AppState.addEventListener(
+        'change',
+        handleAppStateChange
+      );
+
       return () => {
         subscription.remove();
       };
@@ -143,25 +150,21 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
       <KeyboardAvoidingView
         className='flex-1'
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={0}
-      >
+        keyboardVerticalOffset={0}>
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
           <ScrollView
             contentContainerStyle={{
               flexGrow: 1,
-              justifyContent: 'center',
+              justifyContent: 'center'
             }}
-            showsVerticalScrollIndicator={false}
-          >
+            showsVerticalScrollIndicator={false}>
             <View className='items-center justify-center mt-10'>
               <StyledFastImage
                 className='h-[26px] w-[95px]'
                 source={require('assets/images/logo-primary.webp')}
               />
             </View>
-            <Title className='text-center mt-10 mb-3'>
-              Create Account
-            </Title>
+            <Title className='text-center mt-10 mb-3'>Create Account</Title>
             <TextSecondary className='text-center mx-16 mb-10'>
               Sign up now and start exploring how your attention will be paid
             </TextSecondary>
@@ -186,7 +189,7 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
               <TextInput
                 control={control}
                 name='password'
-                startIcon={<LockIcon />}
+                startIcon={<LockIcon color='#cdd0db33' />}
                 endIcon={
                   <IconButton className='w-10 pr-2' onPress={toggleSecureText}>
                     <EyeIcon />
@@ -196,7 +199,6 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
                 placeholder='Enter password'
                 secureTextEntry={secureText}
                 autoCapitalize='none'
-                
               />
               <TextInput
                 control={control}
@@ -208,15 +210,13 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
               <Button
                 className='mt-3'
                 disabled={!isValid}
-                onPress={handleSubmit(onSubmit)}
-              >
+                onPress={handleSubmit(onSubmit)}>
                 Continue with email
               </Button>
             </View>
             <TouchableOpacity
               onPress={handleLoginPress}
-              className='flex-row items-center justify-center mt-10'
-            >
+              className='flex-row items-center justify-center mt-10'>
               <TextSecondary className='text-base mr-1'>
                 Already have an account?
               </TextSecondary>

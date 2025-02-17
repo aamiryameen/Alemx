@@ -3,7 +3,7 @@ import {
   Text,
   TouchableOpacity,
   TouchableOpacityProps,
-  View,
+  View
 } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { useNavigation } from '@react-navigation/native';
@@ -29,7 +29,7 @@ function AttentionButton({ className, ...rest }: TouchableOpacityProps) {
           Toast.show({
             type: 'info',
             text1: `Stay tuned`,
-            text2: `New information will be available tomorrow.`,
+            text2: `New information will be available tomorrow.`
           });
 
           return;
@@ -41,7 +41,7 @@ function AttentionButton({ className, ...rest }: TouchableOpacityProps) {
   }
 
   return (
-    <View className="w-full flex-row items-center">
+    <View className='w-full flex-row items-center'>
       <TouchableOpacity
         onPress={handleNavigateToWatch}
         disabled={isChecking}
@@ -49,13 +49,13 @@ function AttentionButton({ className, ...rest }: TouchableOpacityProps) {
           isChecking ? 'opacity-40' : 'opacity-100'
         }`}
         {...rest}>
-        <Text className="font-inter text-sm font-semibold text-lm-primary">
+        <Text className='font-inter text-sm font-semibold text-lm-primary'>
           WATCH - LEARN
         </Text>
       </TouchableOpacity>
-      <IconButton className="ml-2 w-10 h-10 border border-red-3 rounded-lg">
+      {/* <IconButton className="ml-2 w-10 h-10 border border-red-3 rounded-lg">
         <FilterIcon color="white" />
-      </IconButton>
+      </IconButton> */}
     </View>
   );
 }

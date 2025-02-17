@@ -1,18 +1,11 @@
-import React, {
-  useMemo,
-  useState,
-  useCallback,
-  useEffect,
-} from 'react';
+import React, { useMemo, useState, useCallback, useEffect } from 'react';
 import { View, ScrollView } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 
-import {
-  useRecentChatData,
-} from 'store/redux/reduxHook';
+import { useRecentChatData } from 'store/redux/reduxHook';
 import {
   fetchRecentChats,
-  getHasNextRecentChatPage,
+  getHasNextRecentChatPage
 } from 'lib/mirrorfly-utils';
 import useUser from 'store/user';
 import RecentChat from './recent-chat';
@@ -21,7 +14,6 @@ import SearchBar from 'components/ui/search-bar';
 import ScreenHeader from 'components/screen-header';
 import LoadingIndicator from 'components/loading-indicator';
 import type { MFRecentChat } from 'types/mf-sdk';
-
 
 function ChatsScreen() {
   const user = useUser(state => state.user);
@@ -37,34 +29,42 @@ function ChatsScreen() {
     return uniqueChatData;
   }, [recentChatData]);
 
-  const renderRecentChat = useCallback(({ item }: { item: MFRecentChat }) => {
-    const splittedUserIds = item.metadata?.userIds?.split('-u-');
+  const renderRecentChat = useCallback(
+    ({ item }: { item: MFRecentChat }) => {
+      const splittedUserIds = item.metadata?.userIds?.split('-u-');
 
-    const lastIsFromMe = user?.user_id == splittedUserIds?.[0];
+      const lastIsFromMe = user?.user_id == splittedUserIds?.[0];
 
-    const splittedImages = item?.metadata?.images?.split('-p-');
-    const splittedNickNames = item?.metadata?.nickNames?.split('-n-');
+      const splittedImages = item?.metadata?.images?.split('-p-');
+      const splittedNickNames = item?.metadata?.nickNames?.split('-n-');
+      const message = item.msgBody?.message?.startsWith('post-share-link')
+        ? 'Link to post'
+        : item.msgBody?.message || '';
 
-    return (
-      <RecentChat
-        date={item.createdAt}
-        message={item.msgBody?.message || ''}
-        chatUser={item.fromUserJid}
-        timestamp={item.timestamp}
-        selectedUserId={item.fromUserId}
-        nickName={lastIsFromMe ? splittedNickNames?.[1]! : splittedNickNames?.[0]!}
-        image={lastIsFromMe ? splittedImages?.[1]!: splittedImages?.[0]!}
-        lastIsFromMe={lastIsFromMe}
-        msgStatus={item.msgStatus}
-        type={item.msgBody.message_type}
-      />
-    )
-  }, [filteredRecentChatData, user?.user_id]);
+      return (
+        <RecentChat
+          date={item.createdAt}
+          message={message}
+          chatUser={item.fromUserJid}
+          timestamp={item.timestamp}
+          selectedUserId={item.fromUserId}
+          nickName={
+            lastIsFromMe ? splittedNickNames?.[1]! : splittedNickNames?.[0]!
+          }
+          image={lastIsFromMe ? splittedImages?.[1]! : splittedImages?.[0]!}
+          lastIsFromMe={lastIsFromMe}
+          msgStatus={item.msgStatus}
+          type={item.msgBody.message_type}
+        />
+      );
+    },
+    [filteredRecentChatData, user?.user_id]
+  );
 
   const handleSearchValueChange = useCallback((newValue: string) => {
     setSearchText(newValue);
   }, []);
-  
+
   async function initGetChats() {
     if (!searchText && getHasNextRecentChatPage()) {
       await fetchRecentChats();
@@ -82,8 +82,7 @@ function ChatsScreen() {
       <ScrollView
         className='flex-1'
         bounces={false}
-        showsVerticalScrollIndicator={false}
-      >
+        showsVerticalScrollIndicator={false}>
         <View className='mx-3'>
           <SearchBar
             value={searchText}
@@ -102,13 +101,13 @@ function ChatsScreen() {
                     bounces={false}
                     showsVerticalScrollIndicator={false}
                     estimatedItemSize={63}
-                    ItemSeparatorComponent={() => <View className='w-full h-2' />}
-                    />
+                    ItemSeparatorComponent={() => (
+                      <View className='w-full h-2' />
+                    )}
+                  />
                 </View>
               )}
-              {searchText && (
-                <ChatsUsersSearch searchText={searchText} />
-              )}
+              {searchText && <ChatsUsersSearch searchText={searchText} />}
             </>
           )}
         </View>

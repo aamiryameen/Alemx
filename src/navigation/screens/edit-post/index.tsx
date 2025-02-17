@@ -122,7 +122,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
           const transformedPost: PostCustomData = {
             caption: post.caption || '',
             allow_comments: post.allow_comments || true,
-            hashtags: [],
+            hashtags: post.hashtags,
             post_images:
               post.post_images?.map(image => {
                 const isImage = isFile(image.images?.image_url);
@@ -475,7 +475,19 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
     const finalPost = {
       caption: postData.caption,
       allow_comments: postData.allow_comments,
-      post_images: postImages
+      post_images: postImages,
+      hashtags: postData.hashtags,
+      location: location
+        ? {
+            name: location?.name,
+            city: location?.address?.city,
+            state: location?.address?.state,
+            country: location?.address?.country,
+            latitude: location?.lat,
+            longitude: location?.lon
+          }
+        : null,
+      is_paid: false
     };
 
     try {

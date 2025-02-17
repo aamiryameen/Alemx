@@ -6,7 +6,7 @@ import SearchBar from 'components/ui/search-bar';
 import { CompositeScreenProps } from '@react-navigation/native';
 import {
   MyProfileStackScreenProps,
-  RootStackScreenProps,
+  RootStackScreenProps
 } from 'types/navigation';
 import ScreenHeader from 'components/screen-header';
 import ProfilePosts from 'components/profile-posts';
@@ -29,10 +29,9 @@ function SavedPostsScreen({ navigation }: ScreenProps) {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-    refetchSavePosts,
+    refetchSavePosts
   } = useSavePosts();
   const posts = userPostData?.pages.flatMap(page => page.data.posts) || [];
-  const [activeMenuId, setActiveMenuId] = useState<number | null>(null);
 
   const handleSearchValueChange = useCallback((newValue: string) => {
     setSearchText(newValue);
@@ -45,31 +44,25 @@ function SavedPostsScreen({ navigation }: ScreenProps) {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
-    <SafeAreaView className="flex-1" edges={['bottom']}>
+    <SafeAreaView className='flex-1' edges={['bottom']}>
       <ScreenHeader
-        title="Saved posts"
+        title='Saved posts'
         customHandle={() => navigation.goBack()}
       />
-      <View className="mt-4">
-        <View className="mx-4">
+      <View className='mt-4'>
+        <View className='mx-4'>
           <SearchBar
             value={searchText}
             handleValueChange={handleSearchValueChange}
           />
         </View>
         {posts.length > 0 ? (
-          <View className="mt-2 pb-[220px]">
+          <View className='mt-2 pb-[220px]'>
             <FlatList
               data={posts.map(item => item.post)}
               keyExtractor={(item, index) => item.id.toString()}
               renderItem={({ item }) => (
-                <ProfilePosts
-                  item={item}
-                  activeMenuId={activeMenuId}
-                  setActiveMenuId={setActiveMenuId}
-                  refetch={refetchSavePosts}
-                  isSave
-                />
+                <ProfilePosts item={item} refetch={refetchSavePosts} isSave />
               )}
               ListFooterComponent={isLoadingUserPost ? <LoadingModal /> : null}
               onEndReached={loadMoreUsers}
@@ -79,7 +72,7 @@ function SavedPostsScreen({ navigation }: ScreenProps) {
             />
           </View>
         ) : (
-          <TextSecondary className="text-center mt-5">
+          <TextSecondary className='text-center mt-5'>
             No results found
           </TextSecondary>
         )}

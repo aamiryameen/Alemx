@@ -99,7 +99,6 @@ function PublicProfileScreen({
   ];
   const { data: dataQr } = useQRLink();
   const referralLink = dataQr?.data?.link;
-  const [activeMenuId, setActiveMenuId] = useState<number | null>(null);
   const scrollViewRef = useRef(null);
   const targetRef = useRef<View>(null);
   const {
@@ -276,14 +275,17 @@ function PublicProfileScreen({
     }
   };
 
-  console.log('photosPosts: ' + JSON.stringify(photosPosts, null, 2));
+  async function allRefetch() {
+    await refetchUserPosts();
+    await refetchPhotosPosts();
+    await refetchVideosPosts();
+  }
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <StatusBar translucent backgroundColor='transparent' />
       {isLoading && <LoadingModal />}
       {!isLoading && publicUser && (
-        // <ScrollView className='flex-1' bounces={false}>
         <ScrollView
           className='flex-1'
           bounces={false}
@@ -448,9 +450,7 @@ function PublicProfileScreen({
                           <ProfilePosts
                             key={index}
                             item={item}
-                            activeMenuId={activeMenuId}
-                            setActiveMenuId={setActiveMenuId}
-                            refetch={() => {}}
+                            refetch={allRefetch}
                             isPublic
                           />
                         ))}
@@ -470,9 +470,7 @@ function PublicProfileScreen({
                           <ProfilePosts
                             key={index}
                             item={item}
-                            activeMenuId={activeMenuId}
-                            setActiveMenuId={setActiveMenuId}
-                            refetch={() => {}}
+                            refetch={allRefetch}
                             isPublic
                           />
                         ))}
@@ -492,9 +490,7 @@ function PublicProfileScreen({
                           <ProfilePosts
                             key={index}
                             item={item}
-                            activeMenuId={activeMenuId}
-                            setActiveMenuId={setActiveMenuId}
-                            refetch={() => {}}
+                            refetch={allRefetch}
                             isPublic
                           />
                         ))}

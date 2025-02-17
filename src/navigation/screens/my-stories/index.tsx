@@ -1,16 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
 
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 import useToggle from 'hooks/useToggle';
 import useUser from 'store/user';
 
-import useMyStories, {
-  StoryResponceData
-} from 'services/stories/get-my-stories';
+import useMyStories from 'services/stories/get-my-stories';
 import { deleteStory } from 'services/stories/delete-story';
 
 import { showSuccessToast } from 'lib/utils/toast';
@@ -49,12 +46,6 @@ function MyStoriesScreen() {
   const [selectedDeleteId, setSelectedDeleteId] = useState<string | null>(null);
   const user = useUser(state => state.user);
   const [music, setMusic] = useState<StoryMusic | null>(null);
-  const [stories, setStories] = useState<
-    {
-      music: StoryMusic | null;
-      story: StoriesData;
-    }[]
-  >([]);
 
   const handleCloseSheet = useCallback(() => {
     sheetRef.current?.dismiss();
@@ -81,12 +72,12 @@ function MyStoriesScreen() {
     }
   };
 
-  useEffect(() => {
+  const transformedStories = useMemo(() => {
     //@ts-ignore
     if (data?.success) {
       try {
         //@ts-ignore
-        const transformedStories = data.data.map((story: sny) => {
+        const transformed = data.data.map((story: sny) => {
           const storyImages = story.story_images || [];
           const storyMusics = story.story_musics || [];
 
@@ -136,15 +127,12 @@ function MyStoriesScreen() {
           return { music: musicData, story: storyData };
         });
 
-        if (transformedStories.length > 0) {
-          setStories(transformedStories);
-        } else {
-          console.warn('Преобразованные данные пустые:', transformedStories);
-        }
+        return transformed;
       } catch (error) {
-        console.error('Ошибка при преобразовании данных:', error);
+        console.error('Error during data conversion:', error);
       }
     }
+    return [];
   }, [data]);
 
   const handleOpenStoryMenu = (id: string) => {
@@ -219,9 +207,9 @@ function MyStoriesScreen() {
       </View>
       {activeTab === 'my' && (
         <ScrollView>
-          {stories.length > 0 ? (
+          {transformedStories.length > 0 ? (
             <View className='flex-1 flex-row items-center flex-wrap mx-3 mt-[21px]'>
-              {stories.map(item => (
+              {transformedStories.map((item: any) => (
                 <StoryCard
                   item={item}
                   key={item.story.id}
@@ -237,20 +225,6 @@ function MyStoriesScreen() {
               No results found
             </TextSecondary>
           )}
-        </ScrollView>
-      )}
-      {activeTab === 'saved' && (
-        <ScrollView className='flex-1 flex-row items-center flex-wrap mx-3 mt-[21px]'>
-          {/* {stories.map(item => (
-            <StoryCard
-              item={item}
-              key={item.id}
-              handleClickStory={handleClickStory}
-              handleOpenMenu={handleOpenStoryMenu}
-              activeStoryMenu={activeStoryMenu}
-              isSaved
-            />
-          ))} */}
         </ScrollView>
       )}
       <ActionSheet ref={sheetRef} height={420} isLine bg='rgba(36, 36, 57, 1)'>

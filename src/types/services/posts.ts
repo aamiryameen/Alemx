@@ -1,6 +1,7 @@
 export interface PostData {
   id: number;
   caption: string;
+  hashtags: string[];
   paid_caption: string | null;
   allow_comments: boolean;
   created: string;
@@ -23,6 +24,7 @@ export interface PostData {
   is_saved: boolean;
   updated: string;
   profile_data: {
+    user_id: string;
     username: string;
     nickname: string;
     profile_photo: string | null;

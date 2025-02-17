@@ -3,7 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CompositeScreenProps, useRoute } from '@react-navigation/native';
 import {
   MyProfileStackScreenProps,
-  RootStackScreenProps,
+  RootStackScreenProps
 } from 'types/navigation';
 import ScreenHeader from 'components/screen-header';
 import { FlatList, Text, View } from 'react-native';
@@ -29,9 +29,8 @@ function PinSectionScreen({ navigation }: ScreenProps) {
     data,
     isLoading,
     error,
-    refetch: refetchPinSection,
+    refetch: refetchPinSection
   } = usePinSectionPosts(sectionId);
-  const [activeMenuId, setActiveMenuId] = useState<number | null>(null);
 
   const handleUnPinPost = async (postId: number, section_id: number) => {
     try {
@@ -45,9 +44,9 @@ function PinSectionScreen({ navigation }: ScreenProps) {
   };
 
   return (
-    <SafeAreaView className="flex-1" edges={['bottom']}>
+    <SafeAreaView className='flex-1' edges={['bottom']}>
       <ScreenHeader
-        title="Pin section"
+        title='Pin section'
         customHandle={() => navigation.goBack()}
       />
       {isLoading && <LoadingModal />}
@@ -60,8 +59,6 @@ function PinSectionScreen({ navigation }: ScreenProps) {
           renderItem={({ item }) => (
             <ProfilePosts
               item={item}
-              activeMenuId={activeMenuId}
-              setActiveMenuId={setActiveMenuId}
               refetch={() => {}}
               isPin
               handleUnPinPost={handleUnPinPost}
@@ -72,7 +69,7 @@ function PinSectionScreen({ navigation }: ScreenProps) {
           showsVerticalScrollIndicator={false}
         />
       ) : (
-        <TextSecondary className="text-center mt-5">
+        <TextSecondary className='text-center mt-5'>
           No results found
         </TextSecondary>
       )}

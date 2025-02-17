@@ -10,7 +10,8 @@ dayjs.extend(relativeTime);
 dayjs.extend(timezone);
 dayjs.extend(utc).locale(en);
 
-export function getFullDate(date: Date) {
+export function getFullDate(date: Date | null) {
+  if (!date) return '';
   return dayjs(date).format('DD.MM.YYYY');
 }
 
