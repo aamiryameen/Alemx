@@ -89,7 +89,20 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
   const [activePhoto, setActivePhoto] = useState<MediaFile | null>(null);
   const ref = useRef<BottomSheetModal>(null);
   const sheetRef = useRef<BottomSheetModal>(null);
-  const [location, setLocation] = useState<LocationDataResponce | null>(null);
+  const [location, setLocation] = useState<
+    | LocationDataResponce
+    | {
+        lat: string;
+        lon: string;
+        name: string;
+        address: {
+          city: string;
+          state: string;
+          country: string;
+        };
+      }
+    | null
+  >(null);
   const [isFilters, setIsFilters] = useState<boolean>(false);
   const uploadedImageIdsRef = useRef<number[]>([]);
   const [post, setPost] = useState<PostData>();
@@ -156,8 +169,19 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
           };
 
           setPostData(transformedPost);
-          //@ts-ignore
           setPost(post);
+          if (response?.data?.post?.location) {
+            setLocation({
+              lat: response?.data?.post?.location?.latitude.toString(),
+              lon: response?.data?.post?.location?.longitude.toString(),
+              name: response?.data?.post?.location?.name,
+              address: {
+                city: response?.data?.post?.location?.city,
+                state: response?.data?.post?.location?.state,
+                country: response?.data?.post?.location?.country
+              }
+            });
+          }
         } else {
           console.error('Incorrect response structure:', response);
         }

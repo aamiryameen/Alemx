@@ -2,7 +2,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import LoadingModal from 'components/modals/loading';
 import ProfilePosts from 'components/profile-posts';
 import ScreenHeader from 'components/screen-header';
-import { Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import useGetViewPost from 'services/posts/get-view-post';
 
@@ -21,13 +21,13 @@ function PostScreen() {
       />
       {isLoading && <LoadingModal />}
       {data && (
-        <View className='mx-4'>
+        <ScrollView className='mx-4' showsVerticalScrollIndicator={false}>
           <ProfilePosts
             item={data?.data.post as any}
             refetch={refetch}
             isFeed
           />
-        </View>
+        </ScrollView>
       )}
     </SafeAreaView>
   );
