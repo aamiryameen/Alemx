@@ -41,7 +41,7 @@ import AttachIcon from 'assets/svgs/attachment.svg';
 import { IS_ANDROID } from 'lib/constants/platform';
 import { requestCameraPermission } from 'lib/utils/camera';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
-import { fetchLocationData, LocationDataResponce } from 'services/location';
+import { fetchLocationData, LocationDataResponse } from 'services/location';
 import { getOnePost } from 'services/posts/get-one-post';
 import { getAccessToken } from 'lib/utils/user';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
@@ -89,20 +89,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
   const [activePhoto, setActivePhoto] = useState<MediaFile | null>(null);
   const ref = useRef<BottomSheetModal>(null);
   const sheetRef = useRef<BottomSheetModal>(null);
-  const [location, setLocation] = useState<
-    | LocationDataResponce
-    | {
-        lat: string;
-        lon: string;
-        name: string;
-        address: {
-          city: string;
-          state: string;
-          country: string;
-        };
-      }
-    | null
-  >(null);
+  const [location, setLocation] = useState<LocationDataResponse | null>(null);
   const [isFilters, setIsFilters] = useState<boolean>(false);
   const uploadedImageIdsRef = useRef<number[]>([]);
   const [post, setPost] = useState<PostData>();

@@ -26,7 +26,7 @@ import { PostConfig } from 'services/posts/config';
 import LoadingModal from 'components/modals/loading';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import Toast from 'react-native-toast-message';
-import { fetchLocationData, LocationDataResponce } from 'services/location';
+import { fetchLocationData, LocationDataResponse } from 'services/location';
 import { useNavigation } from '@react-navigation/native';
 import { requestCameraPermission } from 'lib/utils/camera';
 import { IS_ANDROID } from 'lib/constants/platform';
@@ -104,7 +104,7 @@ function AddPostScreen() {
     price: 0,
     file: []
   });
-  const [location, setLocation] = useState<LocationDataResponce | null>(null);
+  const [location, setLocation] = useState<LocationDataResponse | null>(null);
   const [activePhoto, setActivePhoto] = useState<MediaFile | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const uploadedImageIdsRef = useRef<number[]>([]);

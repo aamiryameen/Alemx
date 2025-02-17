@@ -24,7 +24,7 @@ import MusicIcon from 'assets/svgs/music.svg';
 import ArrowRightIcon from 'assets/svgs/arrow-right.svg';
 import LocationIcon from 'assets/svgs/location.svg';
 import FileIcon from 'assets/svgs/file.svg';
-import { fetchLocationData, LocationDataResponce } from 'services/location';
+import { fetchLocationData, LocationDataResponse } from 'services/location';
 import * as DocumentPicker from 'react-native-document-picker';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
 
@@ -44,8 +44,8 @@ const EditStory = ({
   setStories: (stories: StoriesData) => void;
   setStep: (step: number) => void;
   createStory: () => void;
-  location: LocationDataResponce | null;
-  setLocation: (value: LocationDataResponce | null) => void;
+  location: LocationDataResponse | null;
+  setLocation: (value: LocationDataResponse | null) => void;
   music: StoryMusic | null;
   setMusic: (value: StoryMusic | null) => void;
 }) => {

@@ -37,7 +37,7 @@ import { getAccessToken } from 'lib/utils/user';
 import { BASE_URL } from '@env';
 import axios from 'axios';
 import { UserConfig } from 'services/user/config';
-import { LocationDataResponce } from 'services/location';
+import { LocationDataResponse } from 'services/location';
 import useUser from 'store/user';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
 import { StoryConfig } from 'services/stories/config';
@@ -127,7 +127,7 @@ const AddStoryScreen = () => {
   const [step, setStep] = useState<number>(1);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const uploadedImageIdsRef = useRef<number[]>([]);
-  const [location, setLocation] = useState<LocationDataResponce | null>(null);
+  const [location, setLocation] = useState<LocationDataResponse | null>(null);
   const user = useUser(state => state.user);
   const [music, setMusic] = useState<StoryMusic | null>(null);
 

@@ -30,6 +30,7 @@ import {
 } from 'services/mirrorfly';
 import PreviewStoryScreen from 'navigation/screens/preview-story';
 import PostScreen from 'navigation/screens/post';
+import AddAdvScreen from 'navigation/screens/add-adv';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -127,6 +128,7 @@ function RootContainer() {
           <Stack.Screen name='AddPost' component={AddPostScreen} />
           <Stack.Screen name='PreviewStory' component={PreviewStoryScreen} />
           <Stack.Screen name='AddStory' component={AddStoryScreen} />
+          <Stack.Screen name='AddAdv' component={AddAdvScreen} />
           <Stack.Screen name='MyStories' component={StoryStack} />
           <Stack.Screen
             name='Stories'
