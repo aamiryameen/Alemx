@@ -41,7 +41,7 @@ import AttachIcon from 'assets/svgs/attachment.svg';
 import { IS_ANDROID } from 'lib/constants/platform';
 import { requestCameraPermission } from 'lib/utils/camera';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
-import { fetchLocationData, LocationDataResponse } from 'services/location';
+import { fetchLocationData } from 'services/location';
 import { getOnePost } from 'services/posts/get-one-post';
 import { getAccessToken } from 'lib/utils/user';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
@@ -51,6 +51,7 @@ import useRefetchPhotosPosts from 'services/posts/get-photos-posts';
 import useRefetchVideosPosts from 'services/posts/get-videos-posts';
 
 import { BASE_URL } from '@env';
+import { LocationDataResponse } from 'types/form/adv-form';
 
 interface PostData {
   caption: string;
@@ -158,6 +159,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
           setPostData(transformedPost);
           setPost(post);
           if (response?.data?.post?.location) {
+            //@ts-ignore
             setLocation({
               lat: response?.data?.post?.location?.latitude.toString(),
               lon: response?.data?.post?.location?.longitude.toString(),

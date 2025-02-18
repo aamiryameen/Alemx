@@ -26,7 +26,7 @@ import { PostConfig } from 'services/posts/config';
 import LoadingModal from 'components/modals/loading';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import Toast from 'react-native-toast-message';
-import { fetchLocationData, LocationDataResponse } from 'services/location';
+import { fetchLocationData } from 'services/location';
 import { useNavigation } from '@react-navigation/native';
 import { requestCameraPermission } from 'lib/utils/camera';
 import { IS_ANDROID } from 'lib/constants/platform';
@@ -41,6 +41,7 @@ import CloseIcon from 'assets/svgs/close.svg';
 import AttachIcon from 'assets/svgs/attachment.svg';
 import { bytesToKB } from 'lib/utils/bytes-to-kb';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
+import { LocationDataResponse } from 'types/form/adv-form';
 
 export interface MediaFile {
   id: string;

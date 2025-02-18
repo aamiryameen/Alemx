@@ -52,8 +52,8 @@ function BottomBtns({ isModalVisible, setIsModalVisible }: BottomBtnsProps) {
       handleEventClick: e => {
         e.preventDefault();
         setIsModalVisible(false);
-        navigation.navigate('AddAdv' as any, {
-          screen: 'AddAdvScreen'
+        navigation.navigate('AdCampaigns' as any, {
+          screen: 'AdCampaignsScreen'
         });
       }
     }
