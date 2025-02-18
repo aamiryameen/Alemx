@@ -1,47 +1,60 @@
-import DescriptionPost from 'components/description-post';
-import ScreenHeader from 'components/screen-header';
+import { useCallback, useRef, useState } from 'react';
+
 import {
   Dimensions,
   ScrollView,
   Text,
-  TextInput,
+  TextInput as TextInputRN,
   TouchableOpacity,
   View
 } from 'react-native';
-import { useForm } from 'react-hook-form';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { MediaFile, PostFileData } from 'navigation/screens/add-post';
-import { fetchLocationData } from 'services/location';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { advSchema } from 'lib/validations/adv-data';
-import HashtagsPost from 'components/hashtags-post';
-import GalleryViewer from 'components/gallery-viewer';
-import { useCallback, useRef, useState } from 'react';
-import PostMediaBtns from 'components/post-media-btns';
+
+import { useForm } from 'react-hook-form';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import ActionSheet from 'components/bottom-sheets/action-sheet';
-import TextPrimary from 'components/typography/text-primary';
-import CameraIcon from 'assets/svgs/camera.svg';
-import GalleryIcon from 'assets/svgs/gallery.svg';
-import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
-import { generateUniqueId } from 'lib/utils/generateUniqueId';
-import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
-import Caption from 'components/typography/caption';
-import { bytesToKB } from 'lib/utils/bytes-to-kb';
-import IconButton from 'components/icon-button';
-import CloseIcon from 'assets/svgs/close.svg';
-import AttachIcon from 'assets/svgs/attachment.svg';
-import * as DocumentPicker from 'react-native-document-picker';
-import AddPostLocation from 'components/add-post-location';
-import { IS_ANDROID } from 'lib/constants/platform';
-import { requestCameraPermission } from 'lib/utils/camera';
-import AdvDropDown from 'components/adv-dropdown';
+import { zodResolver } from '@hookform/resolvers/zod';
 import MultiSlider from '@ptomasroos/react-native-multi-slider';
+import * as DocumentPicker from 'react-native-document-picker';
+import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
+
+import AddPostLocation from 'components/add-post-location';
+import AdvDropDown from 'components/adv-dropdown';
+import ActionSheet from 'components/bottom-sheets/action-sheet';
+import Caption from 'components/typography/caption';
+import DescriptionPost from 'components/description-post';
+import GalleryViewer from 'components/gallery-viewer';
+import HashtagsPost from 'components/hashtags-post';
+import IconButton from 'components/icon-button';
+import PostMediaBtns from 'components/post-media-btns';
+import ScreenHeader from 'components/screen-header';
+import TextPrimary from 'components/typography/text-primary';
+import TextInput from 'components/form/text-input';
+
+import AttachIcon from 'assets/svgs/attachment.svg';
+import CameraIcon from 'assets/svgs/camera.svg';
+import CloseIcon from 'assets/svgs/close.svg';
+import GalleryIcon from 'assets/svgs/gallery.svg';
+
+import { fetchLocationData } from 'services/location';
+
+import { advSchema } from 'lib/validations/adv-data';
+import { bytesToKB } from 'lib/utils/bytes-to-kb';
+import { generateUniqueId } from 'lib/utils/generateUniqueId';
+import { requestCameraPermission } from 'lib/utils/camera';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
+
 import { CustomMarker } from 'lib/constants/purchased-content-filter';
-import { AdvData } from 'types/form/adv-form';
+import { IS_ANDROID } from 'lib/constants/platform';
+import { MediaFile, PostFileData } from 'navigation/screens/add-post';
+import type { AdvData } from 'types/form/adv-form';
 
 function AddAdvScreen() {
-  const { setValue, watch } = useForm<AdvData>({
+  const {
+    setValue,
+    watch,
+    control,
+    formState: { errors }
+  } = useForm<AdvData>({
     resolver: zodResolver(advSchema)
   });
   const [activePhoto, setActivePhoto] = useState<MediaFile | null>(null);
@@ -65,10 +78,6 @@ function AddAdvScreen() {
     'Sport',
     'Education'
   ];
-
-  function handleChangeName(name: string) {
-    setValue('name', name);
-  }
 
   function handleChangeDescr(descr: string) {
     setValue('descr', descr);
@@ -332,24 +341,21 @@ function AddAdvScreen() {
     setValue('uniqueUsers', numericValue);
   }
 
-  console.log('location: ' + JSON.stringify(watch('location'), null, 2));
-
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <ScreenHeader title='Create campaign' />
       <ScrollView>
-        <View>
-          <Text className='font-inter font-normal text-sm text-gray-5 mb-2 mx-4'>
-            Campaign name
-          </Text>
+        <View className='mx-4'>
           <TextInput
-            value={watch('name')}
-            onChangeText={value => handleChangeName(value)}
-            placeholder='Enter name'
-            multiline={true}
-            numberOfLines={4}
-            className='border border-gray-2 rounded-lg text-sm placeholder-gray-400 px-5 pt-[12px] bg-primary-bg font-inter font-normal text-lm-primary h-12 mx-4'
-            placeholderTextColor='#ffffff4d'
+            name='name'
+            control={control}
+            error={errors.name}
+            placeholder='Campaign name'
+            secureTextEntry={false}
+            label='Campaign name'
+            labelClassName='font-inter font-normal text-sm text-gray-5 '
+            wrapperClassName='rounded-lg h-[48px] bg-primary-bg border-gray-2 '
+            className='text-sm font-inter font-normal placeholder-gray-12 text-lm-primary'
           />
         </View>
         <View className='mt-4'>
@@ -527,12 +533,12 @@ function AddAdvScreen() {
               You can reach up to 10000 users
             </Text>
           </View>
-          <TextInput
+          <TextInputRN
             value={(watch('uniqueUsers') || 0).toString()}
             onChangeText={handleChangeUniqueUsers}
             placeholder='Enter unique users'
             keyboardType='numeric'
-            className='font-inter font-normal text-[32px] text-lm-primary'
+            className='font-inter font-normal text-[32px] text-lm-primary bg-primary-bg w-[150px] text-center rounded-lg border border-gray-2'
           />
         </View>
         <TouchableOpacity className='rounded-lg justify-center items-center h-[49px] mx-4 mt-5 -z-10 border border-red-1'>

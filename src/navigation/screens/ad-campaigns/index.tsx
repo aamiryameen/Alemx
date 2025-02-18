@@ -1,25 +1,31 @@
-import ScreenHeader from 'components/screen-header';
 import { useCallback, useRef, useState } from 'react';
+
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import PlusIcon from 'assets/svgs/plus-tiny.svg';
-import IconButton from 'components/icon-button';
-import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
-import PlusBtnIcon from 'assets/svgs/btnPlus.svg';
-import PostChatIcon from 'assets/svgs/postChat.svg';
 import FastImage from 'react-native-fast-image';
+
 import { useNavigation } from '@react-navigation/native';
-import { RootStackScreenProps } from 'types/navigation';
-import MoreInfoIcon from 'assets/svgs/more-info.svg';
-import MoreInfoFullIcon from 'assets/svgs/more-info-full.svg';
-import ActionSheet from 'components/bottom-sheets/action-sheet';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
+import ScreenHeader from 'components/screen-header';
+import IconButton from 'components/icon-button';
+import PopupButtons, { type PopupButtonsData } from 'components/popup-buttons';
+import ActionSheet from 'components/bottom-sheets/action-sheet';
+
+import type { RootStackScreenProps } from 'types/navigation';
+
+import PlusIcon from 'assets/svgs/plus-tiny.svg';
+import PlusBtnIcon from 'assets/svgs/btnPlus.svg';
+import PostChatIcon from 'assets/svgs/postChat.svg';
+import MoreInfoIcon from 'assets/svgs/more-info.svg';
+import MoreInfoFullIcon from 'assets/svgs/more-info-full.svg';
+
+const tabs = ['In review', 'Active', 'Completed'] as const;
+
 function AdCampaignsScreen() {
-  const [selectedTab, setSelectedTab] = useState<
-    'In review' | 'Active' | 'Completed'
-  >('Active');
-  const tabs = ['In review', 'Active', 'Completed'] as const;
+  const [selectedTab, setSelectedTab] = useState<(typeof tabs)[number]>(
+    tabs[0]
+  );
   const [isVisibleMenu, setIsVisibleMenu] = useState(false);
   const navigation =
     useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();

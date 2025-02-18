@@ -8,24 +8,24 @@ import {
 } from 'react-native';
 import ArrowIcon from 'assets/svgs/arrow-down.svg';
 
-type AdvDropDownProps = {
+interface AdvDropDownProps {
   value: string | null;
   handle: (value: string) => void;
   data: string[];
-};
+}
 
 function AdvDropDown({ value, handle, data }: AdvDropDownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const animationValue = useRef(new Animated.Value(0)).current;
 
-  const toggleDropdown = () => {
+  function toggleDropdown() {
     Animated.timing(animationValue, {
       toValue: isOpen ? 0 : 1,
       duration: 300,
       useNativeDriver: false
     }).start();
     setIsOpen(!isOpen);
-  };
+  }
 
   const dropdownHeight = animationValue.interpolate({
     inputRange: [0, 1],
@@ -35,7 +35,7 @@ function AdvDropDown({ value, handle, data }: AdvDropDownProps) {
   return (
     <View>
       <TouchableOpacity
-        className={`h-12 bg-primary-bg border border-gray-2 rounded-lg pl-5 pr-4 flex-row justify-between items-center`}
+        className='h-12 bg-primary-bg border border-gray-2 rounded-lg pl-5 pr-4 flex-row justify-between items-center'
         onPress={toggleDropdown}>
         <Text
           className={`font-inter text-sm font-normal ${
