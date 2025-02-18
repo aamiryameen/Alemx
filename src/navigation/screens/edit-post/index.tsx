@@ -41,7 +41,7 @@ import AttachIcon from 'assets/svgs/attachment.svg';
 import { IS_ANDROID } from 'lib/constants/platform';
 import { requestCameraPermission } from 'lib/utils/camera';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
-import { fetchLocationData, LocationDataResponce } from 'services/location';
+import { fetchLocationData } from 'services/location';
 import { getOnePost } from 'services/posts/get-one-post';
 import { getAccessToken } from 'lib/utils/user';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
@@ -51,6 +51,7 @@ import useRefetchPhotosPosts from 'services/posts/get-photos-posts';
 import useRefetchVideosPosts from 'services/posts/get-videos-posts';
 
 import { BASE_URL } from '@env';
+import { LocationDataResponse } from 'types/form/adv-form';
 
 interface PostData {
   caption: string;
@@ -89,7 +90,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
   const [activePhoto, setActivePhoto] = useState<MediaFile | null>(null);
   const ref = useRef<BottomSheetModal>(null);
   const sheetRef = useRef<BottomSheetModal>(null);
-  const [location, setLocation] = useState<LocationDataResponce | null>(null);
+  const [location, setLocation] = useState<LocationDataResponse | null>(null);
   const [isFilters, setIsFilters] = useState<boolean>(false);
   const uploadedImageIdsRef = useRef<number[]>([]);
   const [post, setPost] = useState<PostData>();
@@ -156,8 +157,20 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
           };
 
           setPostData(transformedPost);
-          //@ts-ignore
           setPost(post);
+          if (response?.data?.post?.location) {
+            //@ts-ignore
+            setLocation({
+              lat: response?.data?.post?.location?.latitude.toString(),
+              lon: response?.data?.post?.location?.longitude.toString(),
+              name: response?.data?.post?.location?.name,
+              address: {
+                city: response?.data?.post?.location?.city,
+                state: response?.data?.post?.location?.state,
+                country: response?.data?.post?.location?.country
+              }
+            });
+          }
         } else {
           console.error('Incorrect response structure:', response);
         }

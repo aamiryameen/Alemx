@@ -24,9 +24,10 @@ import MusicIcon from 'assets/svgs/music.svg';
 import ArrowRightIcon from 'assets/svgs/arrow-right.svg';
 import LocationIcon from 'assets/svgs/location.svg';
 import FileIcon from 'assets/svgs/file.svg';
-import { fetchLocationData, LocationDataResponce } from 'services/location';
+import { fetchLocationData } from 'services/location';
 import * as DocumentPicker from 'react-native-document-picker';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
+import { LocationDataResponse } from 'types/form/adv-form';
 
 const EditStory = ({
   handleBack,
@@ -44,8 +45,8 @@ const EditStory = ({
   setStories: (stories: StoriesData) => void;
   setStep: (step: number) => void;
   createStory: () => void;
-  location: LocationDataResponce | null;
-  setLocation: (value: LocationDataResponce | null) => void;
+  location: LocationDataResponse | null;
+  setLocation: (value: LocationDataResponse | null) => void;
   music: StoryMusic | null;
   setMusic: (value: StoryMusic | null) => void;
 }) => {
@@ -350,22 +351,6 @@ const EditStory = ({
                 </Text>
                 <Text className='font-inter text-xs font-normal text-gray-5 max-w-[300px]'>
                   {location?.display_name || 'Location not selected'}
-                </Text>
-              </View>
-            </View>
-            <ArrowRightIcon width={16} height={16} color='#CDD0DB' />
-          </TouchableOpacity>
-          <TouchableOpacity
-            className='flex-row items-center mt-6 justify-between'
-            onPress={addFileToStory}>
-            <View className='flex-row items-center'>
-              <FileIcon color='white' width={32} height={32} />
-              <View className='flex-col ml-2'>
-                <Text className='font-inter text-base font-normal text-lm-primary'>
-                  Add file
-                </Text>
-                <Text className='font-inter text-xs font-normal text-gray-5'>
-                  {stories?.file?.fileName || 'No file selected'}
                 </Text>
               </View>
             </View>

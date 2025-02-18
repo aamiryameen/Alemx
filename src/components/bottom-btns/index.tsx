@@ -6,6 +6,7 @@ import { IS_IOS } from 'lib/constants/platform';
 import { RootStackScreenProps } from 'types/navigation';
 import PostIcon from 'assets/svgs/postChat.svg';
 import CopyIcon from 'assets/svgs/copyLight.svg';
+import SoundIcon from 'assets/svgs/sound.svg';
 
 interface BottomBtnsProps {
   isModalVisible: boolean;
@@ -42,6 +43,17 @@ function BottomBtns({ isModalVisible, setIsModalVisible }: BottomBtnsProps) {
         setIsModalVisible(false);
         navigation.navigate('AddStory' as any, {
           screen: 'AddStoryScreen'
+        });
+      }
+    },
+    {
+      icon: <SoundIcon />,
+      text: 'Adv Campaigns',
+      handleEventClick: e => {
+        e.preventDefault();
+        setIsModalVisible(false);
+        navigation.navigate('AdCampaigns' as any, {
+          screen: 'AdCampaignsScreen'
         });
       }
     }

@@ -12,7 +12,7 @@ interface PurchasedContentFilterData {
   handleClose: () => void;
 }
 
-const CustomMarker = ({ currentValue }: { currentValue: number }) => (
+export const CustomMarker = ({ currentValue }: { currentValue: number }) => (
   <View className='items-center mt-[25px]'>
     <View className='bg w-4 h-4 rounded-full bg-[#C11B17]' />
     <Text className='font-inter text-xs font-normal text-lm-primary mt-2'>

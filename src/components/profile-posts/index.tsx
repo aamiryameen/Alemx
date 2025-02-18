@@ -443,8 +443,10 @@ const ProfilePosts = ({
     try {
       if (item?.is_saved) {
         await unSavePost(item.id);
+        showSuccessToast('The post was successfully deleted from saved posts');
       } else {
         await savePost(item.id);
+        showSuccessToast('The post was successfully saved');
       }
       setActiveMenuId(null);
       refetch && refetch();
@@ -452,27 +454,6 @@ const ProfilePosts = ({
       console.error('Error save post:', error);
     }
   }
-
-  // const handleSavePost = async () => {
-  //   try {
-  //     await savePost(item.id);
-  //     setActiveMenuId(null);
-  //     refetch();
-  //   } catch (error) {
-  //     console.error('Error save post:', error);
-  //   }
-  // };
-
-  // const handleUnSavePost = async () => {
-  //   try {
-  //     await unSavePost(item.id);
-
-  //     setActiveMenuId(null);
-  //     refetch && refetch();
-  //   } catch (error) {
-  //     console.error('Error remove post:', error);
-  //   }
-  // };
 
   const parseFilters = (filterString: string | null) => {
     if (!filterString) {
@@ -550,11 +531,31 @@ const ProfilePosts = ({
       isMedia(image.images.image_url)
   );
 
+  function handleRedirectToProfile() {
+    if (user?.user_id === item?.profile_data?.user_id) {
+      //@ts-ignore
+      navigation.navigate('MyProfile', {
+        screen: 'Profile'
+      });
+    } else {
+      //@ts-ignore
+      navigation.navigate('PublicProfile', {
+        screen: 'Profile',
+        params: {
+          id: item?.profile_data?.user_id
+        }
+      });
+    }
+  }
+
   return (
     <TouchableOpacity activeOpacity={1} onPress={() => setActiveMenuId(null)}>
       <View className='relative py-4 bg-dm-primary border border-brdr-primary-dm rounded-2xl overflow-hidden my-2'>
         <View className='flex flex-row items-center justify-between px-3'>
-          <View className='flex flex-row items-center'>
+          <TouchableOpacity
+            className='flex flex-row items-center'
+            activeOpacity={1}
+            onPress={handleRedirectToProfile}>
             {item?.profile_data?.profile_photo ? (
               <UserAvatar
                 category={'GRAY'}
@@ -572,7 +573,7 @@ const ProfilePosts = ({
                 {timeAgo(item.updated)}
               </Text>
             </View>
-          </View>
+          </TouchableOpacity>
           <View className='relative flex flex-row items-center'>
             {item.location && (
               <View className='flex-row items-center max-w-[155px]'>

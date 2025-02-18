@@ -78,12 +78,15 @@ module.exports = {
         'blue-8': '#2F2F48',
         'blue-9': '#3C4169',
         'blue-10': '#191a2a',
+        'blue-11': '#2c80ff80',
+        'blue-12': '#2B2E44',
         'green-1': '#00AB6D',
         'red-1': '#9A2337',
         'red-2': '#c16d7b',
         'red-3': '#c16d7b33',
         'red-4': '#9a233780',
         'red-5': '#E3423F',
+        'red-6': '#9a233780',
         'black-1': '#191b2a80',
         'black-2': '#00000099',
         'black-3': '#00000066',
@@ -91,7 +94,8 @@ module.exports = {
         'black-5': '#00000080',
         'black-6': '#212328',
         'black-7': '#191b2a',
-        'yellow-1': '#b79f3d'
+        'yellow-1': '#b79f3d',
+        'yellow-2': '#cfa20080'
       }
     }
   },
