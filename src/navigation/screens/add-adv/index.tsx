@@ -372,10 +372,13 @@ function AddAdvScreen() {
   };
 
   function handleClickPreview() {
-    if ((watch('media') || []).length === 0) {
+    const media = watch('media');
+
+    if (!media || media.length === 0) {
       showErrorToast('The campaign must contain at least one photo');
       return;
     }
+
     setActiveScreen('Preview');
     startAnimation();
   }
@@ -485,31 +488,33 @@ function AddAdvScreen() {
               handleAdvPress={() => setActiveScreen('Edit')}
             />
             <View className='flex-row flex-wrap mx-4'>
-              {(watch('file') || []).map((file, index) => (
-                <TouchableOpacity
-                  key={file.uri}
-                  style={{
-                    width: fileWidth,
-                    marginLeft: index === 1 ? fileMargin / 2 : 0,
-                    marginRight: index === 0 ? fileMargin / 2 : 0
-                  }}
-                  onPress={() => {}}
-                  className='h-12 flex-row items-center px-2 mb-4 border rounded-md border-brdr-primary-lm'>
-                  <AttachIcon width={20} height={20} />
-                  <View className='flex-1 px-1 pl-[10px]'>
-                    <TextPrimary numberOfLines={1} className='text-xs'>
-                      {file.fileName}
-                    </TextPrimary>
-                    <Caption className='uppercase text-[11px]'>
-                      {file.type?.split('/')?.[1]}
-                      {`, ${bytesToKB(file.fileSize!)} KB`}
-                    </Caption>
-                  </View>
-                  <IconButton onPress={() => handleRemoveFiles(file.id, false)}>
-                    <CloseIcon width={16} height={16} />
-                  </IconButton>
-                </TouchableOpacity>
-              ))}
+              {watch('file') &&
+                watch('file').map((file, index) => (
+                  <TouchableOpacity
+                    key={file.uri}
+                    style={{
+                      width: fileWidth,
+                      marginLeft: index === 1 ? fileMargin / 2 : 0,
+                      marginRight: index === 0 ? fileMargin / 2 : 0
+                    }}
+                    onPress={() => {}}
+                    className='h-12 flex-row items-center px-2 mb-4 border rounded-md border-brdr-primary-lm'>
+                    <AttachIcon width={20} height={20} />
+                    <View className='flex-1 px-1 pl-[10px]'>
+                      <TextPrimary numberOfLines={1} className='text-xs'>
+                        {file.fileName}
+                      </TextPrimary>
+                      <Caption className='uppercase text-[11px]'>
+                        {file.type?.split('/')?.[1]}
+                        {`, ${bytesToKB(file.fileSize!)} KB`}
+                      </Caption>
+                    </View>
+                    <IconButton
+                      onPress={() => handleRemoveFiles(file.id, false)}>
+                      <CloseIcon width={16} height={16} />
+                    </IconButton>
+                  </TouchableOpacity>
+                ))}
             </View>
             <PostMediaBtns
               handlePickImages={handleSheetPresent}
@@ -723,11 +728,7 @@ function AddAdvScreen() {
               style={{
                 columnGap: 16
               }}>
-              <View
-                className='bg-gray-8 h-1 rounded-[20px] overflow-hidden'
-                style={{
-                  flex: 1
-                }}>
+              <View className='bg-gray-8 h-1 rounded-[20px] overflow-hidden flex-1'>
                 <Animated.View
                   style={{
                     height: '100%',
