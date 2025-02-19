@@ -152,6 +152,8 @@ export type RootStackParamList = {
   AddStory: undefined;
   AddAdv: undefined;
   AdCampaigns: undefined;
+  PreviewCompany: undefined;
+  RefundCompany: undefined;
   MyStories: NavigatorScreenParams<StoriesStackParamList>;
   Stories: {
     id: number;

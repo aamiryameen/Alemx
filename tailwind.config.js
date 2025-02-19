@@ -80,6 +80,7 @@ module.exports = {
         'blue-10': '#191a2a',
         'blue-11': '#2c80ff80',
         'blue-12': '#2B2E44',
+        'blue-13': '#1C1B2A',
         'green-1': '#00AB6D',
         'red-1': '#9A2337',
         'red-2': '#c16d7b',
@@ -95,7 +96,8 @@ module.exports = {
         'black-6': '#212328',
         'black-7': '#191b2a',
         'yellow-1': '#b79f3d',
-        'yellow-2': '#cfa20080'
+        'yellow-2': '#cfa20080',
+        'yellow-3': '#FFC700'
       }
     }
   },
