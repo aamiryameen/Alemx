@@ -1,3 +1,4 @@
+// react
 import React, {
   useMemo,
   useState,
@@ -5,6 +6,7 @@ import React, {
   useDeferredValue,
   useRef
 } from 'react';
+
 import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -13,8 +15,10 @@ import SearchBar from 'components/ui/search-bar';
 import Caption from 'components/typography/caption';
 import LoadingIndicator from 'components/loading-indicator';
 import useFollowers from 'services/user/use-user-followers';
-import type { PublicProfileStackScreenProps } from 'types/navigation';
 import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
+
+import type { PublicProfileStackScreenProps } from 'types/navigation';
+
 import SDK from 'lib/mirrorfly-sdk';
 
 import PointsIcon from 'assets/svgs/points.svg';
@@ -93,8 +97,13 @@ function PublicFollowersScreen({
           <LoadingIndicator />
         ) : (
           <View>
-            {users?.map(item => (
-              <View key={item.user_id} className='relative'>
+            {users?.map((item, index) => (
+              <View
+                key={item.user_id}
+                className={`relative`}
+                style={{
+                  zIndex: 1 - index
+                }}>
                 <TouchableOpacity
                   onPress={() =>
                     navigation.navigate('Profile', {

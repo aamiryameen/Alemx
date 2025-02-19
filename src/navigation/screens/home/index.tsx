@@ -1,14 +1,17 @@
 import React, { useCallback, useState, useEffect, useMemo } from 'react';
+
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { FlashList } from '@shopify/flash-list';
 
 import HomeWidgets from './widgets';
 import HomePageStories from './stories';
 import AttentionButton from 'components/attention-button';
-import useFeedPosts from 'services/posts/get-feed-posts';
 import ProfilePosts from 'components/profile-posts';
 import StarsNotice from 'components/stars-notice';
+
+import useFeedPosts from 'services/posts/get-feed-posts';
 
 function HomeScreen() {
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
@@ -54,6 +57,21 @@ function HomeScreen() {
     [posts]
   );
 
+  const toggleFeedSavePost = useCallback(
+    (postId: number) => {
+      const updatedPosts = posts.map(post =>
+        post.id === postId
+          ? {
+              ...post,
+              is_saved: !post.is_saved
+            }
+          : post
+      );
+      setPosts(updatedPosts);
+    },
+    [posts]
+  );
+
   return (
     <SafeAreaView className='flex-1' edges={['left', 'right']}>
       <FlashList
@@ -67,6 +85,7 @@ function HomeScreen() {
               refetch={() => {}}
               isFeed
               toggleFeedLike={toggleFeedLike}
+              toggleFeedSavePost={toggleFeedSavePost}
             />
           </View>
         )}

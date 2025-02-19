@@ -10,20 +10,16 @@ import {
   View
 } from 'react-native';
 import Video from 'react-native-video';
-import { BlurView } from '@react-native-community/blur';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import ReanimatedCarousel from 'react-native-reanimated-carousel';
 import { useNavigation } from '@react-navigation/native';
 
-import { MyProfileStackScreenProps } from 'types/navigation';
 import { PostData } from 'types/services/posts';
 
 import UserAvatar from 'components/avatar/user';
 import PostControllers from 'components/post-controllers';
 import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
 import NoticeModal from 'components/NoticeModal';
-import ActionSheet from 'components/bottom-sheets/action-sheet';
-import TogglePrice from 'components/toggle-price';
 import ImageWithFilters from 'components/photo-filters';
 import SelectPinSections from 'components/select-pin-sections';
 import SharePostActionSheet from 'components/share-post-action-sheet';
@@ -31,6 +27,7 @@ import SharePostActionSheet from 'components/share-post-action-sheet';
 import { deletePost } from 'services/posts/delete-post';
 import { savePost } from 'services/posts/save-post';
 import { unSavePost } from 'services/posts/unsave-post';
+import { getProfile } from 'services/user';
 
 import { IS_ANDROID } from 'lib/constants/platform';
 import { timeAgo } from 'lib/utils/date';
@@ -64,7 +61,6 @@ import useFollow from 'services/user/use-follow';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import SetPostPrice from 'components/set-post-price';
 import ModalWantByPost from 'components/modal-want-by-post';
-import { getProfile } from 'services/user';
 
 const ProfilePosts = ({
   item,
@@ -75,7 +71,8 @@ const ProfilePosts = ({
   handleUnPinPost,
   sectionId,
   isPublic = false,
-  toggleFeedLike
+  toggleFeedLike,
+  toggleFeedSavePost
 }: {
   item: PostData;
   refetch: () => void;
@@ -86,6 +83,7 @@ const ProfilePosts = ({
   sectionId?: number;
   isPublic?: boolean;
   toggleFeedLike?: (value: number) => void;
+  toggleFeedSavePost?: (value: number) => void;
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeFreeSlide, setActiveFreeSlide] = useState<number>(0);
@@ -450,6 +448,7 @@ const ProfilePosts = ({
       }
       setActiveMenuId(null);
       refetch && refetch();
+      toggleFeedSavePost && toggleFeedSavePost(item.id);
     } catch (error) {
       console.error('Error save post:', error);
     }
@@ -549,7 +548,7 @@ const ProfilePosts = ({
   }
 
   return (
-    <TouchableOpacity activeOpacity={1} onPress={() => setActiveMenuId(null)}>
+    <View>
       <View className='relative py-4 bg-dm-primary border border-brdr-primary-dm rounded-2xl overflow-hidden my-2'>
         <View className='flex flex-row items-center justify-between px-3'>
           <TouchableOpacity
@@ -631,7 +630,6 @@ const ProfilePosts = ({
                 loop={false}
               />
             )}
-
             {freeImages.length > 1 && (
               <View
                 className={`w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[14px] ${
@@ -877,7 +875,7 @@ const ProfilePosts = ({
         isFeed={isFeed}
         photoLink={item?.post_images[0]?.images?.image_url || ''}
       />
-    </TouchableOpacity>
+    </View>
   );
 };
 
