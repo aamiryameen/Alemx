@@ -1,13 +1,15 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
-
-import ScreenHeader from 'components/screen-header';
-import FastImage from 'react-native-fast-image';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import PieChartComponent from 'components/pie-chart';
-import NoticeModal from 'components/NoticeModal';
 import { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
+
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import FastImage from 'react-native-fast-image';
+import LinearGradient from 'react-native-linear-gradient';
+
+import ScreenHeader from 'components/screen-header';
+import PieChartComponent from 'components/pie-chart';
+import NoticeModal from 'components/NoticeModal';
+
 import { RootStackScreenProps } from 'types/navigation';
 
 function PreviewCompanyScreen() {
@@ -192,11 +194,7 @@ function PreviewCompanyScreen() {
         </TouchableOpacity>
         <TouchableOpacity
           className=' border border-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-2'
-          onPress={() =>
-            navigation.navigate('RefundCompany' as any, {
-              screen: 'RefundCompanyScreen'
-            })
-          }>
+          onPress={() => navigation.navigate('RefundCompany')}>
           <Text className='font-inter text-sm font-semibold text-lm-primary'>
             REQUEST REFUND
           </Text>

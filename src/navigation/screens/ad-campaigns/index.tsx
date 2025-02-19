@@ -172,11 +172,7 @@ function AdCampaignsScreen() {
                 <TouchableOpacity
                   key={index}
                   className='py-3 px-4 bg-dm-primary border border-gray-2 rounded-lg flex-row items-center justify-between'
-                  onPress={() =>
-                    navigation.navigate('PreviewCompany' as any, {
-                      screen: 'PreviewCompanyScreen'
-                    })
-                  }>
+                  onPress={() => navigation.navigate('PreviewCompany')}>
                   <View className='flex-row items-center'>
                     <FastImage
                       className='w-10 h-10 rounded'
@@ -236,11 +232,7 @@ function AdCampaignsScreen() {
                 <TouchableOpacity
                   key={index}
                   className='py-3 px-4 bg-dm-primary border border-gray-2 rounded-lg flex-row items-center justify-between'
-                  onPress={() =>
-                    navigation.navigate('PreviewCompany' as any, {
-                      screen: 'PreviewCompanyScreen'
-                    })
-                  }>
+                  onPress={() => navigation.navigate('PreviewCompany')}>
                   <View className='flex-row items-center'>
                     <FastImage
                       className='w-10 h-10 rounded'
@@ -276,11 +268,7 @@ function AdCampaignsScreen() {
                 <TouchableOpacity
                   key={index}
                   className='py-3 px-4 bg-dm-primary border border-gray-2 rounded-lg'
-                  onPress={() =>
-                    navigation.navigate('PreviewCompany' as any, {
-                      screen: 'PreviewCompanyScreen'
-                    })
-                  }>
+                  onPress={() => navigation.navigate('PreviewCompany')}>
                   <View className='flex-row items-center justify-between border-b border-blue-2 pb-3'>
                     <View className='flex-row items-center'>
                       <FastImage

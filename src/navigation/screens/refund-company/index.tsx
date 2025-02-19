@@ -1,6 +1,5 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRef, useState } from 'react';
 
-import ScreenHeader from 'components/screen-header';
 import {
   Animated,
   ScrollView,
@@ -8,10 +7,13 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import ScreenHeader from 'components/screen-header';
+
 import VisaIcon from 'assets/svgs/visa.svg';
 import ArrowIcon from 'assets/svgs/arrow-down.svg';
 import BitcoinIcon from 'assets/svgs/bitcoin-circle.svg';
-import { useRef, useState } from 'react';
 
 function RefundCompanyScreen() {
   const [isOpen, setIsOpen] = useState(false);
