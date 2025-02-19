@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 
 import {
+  Animated,
   Dimensions,
   ScrollView,
   Text,
@@ -8,7 +9,6 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useForm } from 'react-hook-form';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -16,6 +16,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import MultiSlider from '@ptomasroos/react-native-multi-slider';
 import * as DocumentPicker from 'react-native-document-picker';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
+import Video from 'react-native-video';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import ReanimatedCarousel from 'react-native-reanimated-carousel';
 
 import AddPostLocation from 'components/add-post-location';
 import AdvDropDown from 'components/adv-dropdown';
@@ -29,11 +32,9 @@ import PostMediaBtns from 'components/post-media-btns';
 import ScreenHeader from 'components/screen-header';
 import TextPrimary from 'components/typography/text-primary';
 import TextInput from 'components/form/text-input';
-
-import AttachIcon from 'assets/svgs/attachment.svg';
-import CameraIcon from 'assets/svgs/camera.svg';
-import CloseIcon from 'assets/svgs/close.svg';
-import GalleryIcon from 'assets/svgs/gallery.svg';
+import PostGallery from 'components/post-gallery';
+import UserAvatar from 'components/avatar/user';
+import ImageWithFilters from 'components/photo-filters';
 
 import { fetchLocationData } from 'services/location';
 
@@ -47,6 +48,12 @@ import { CustomMarker } from 'lib/constants/purchased-content-filter';
 import { IS_ANDROID } from 'lib/constants/platform';
 import { MediaFile, PostFileData } from 'navigation/screens/add-post';
 import type { AdvData } from 'types/form/adv-form';
+import useUser from 'store/user';
+
+import AttachIcon from 'assets/svgs/attachment.svg';
+import CameraIcon from 'assets/svgs/camera.svg';
+import CloseIcon from 'assets/svgs/close.svg';
+import GalleryIcon from 'assets/svgs/gallery.svg';
 
 function AddAdvScreen() {
   const {
@@ -65,6 +72,14 @@ function AddAdvScreen() {
   const fileWidth = (width - screenHorizontalPadding * 2 - fileMargin) / 2;
   const sheetRef = useRef<BottomSheetModal>(null);
   const [priceRange, setPriceRange] = useState([0, 1000]);
+  const [activeScreen, setActiveScreen] = useState<'Add' | 'Edit' | 'Preview'>(
+    'Add'
+  );
+  const user = useUser(state => state.user);
+  const itemWidth = width * 0.875;
+  const [activeSlide, setActiveSlide] = useState<number>(0);
+  const [progressAnim] = useState(new Animated.Value(0));
+  const animationDuration = 10000;
 
   const interestsData = [
     'Tech',
@@ -341,244 +356,436 @@ function AddAdvScreen() {
     setValue('uniqueUsers', numericValue);
   }
 
+  const updatePhoto = (updatedPhoto: MediaFile) => {
+    const currentMedia = watch('media') || [];
+
+    setValue(
+      'media',
+      //@ts-ignore
+      currentMedia.map(item =>
+        item.id === updatedPhoto.id ? updatedPhoto : item
+      )
+    );
+
+    setActivePhoto(updatedPhoto);
+    setActiveScreen('Add');
+  };
+
+  function handleClickPreview() {
+    const media = watch('media');
+
+    if (!media || media.length === 0) {
+      showErrorToast('The campaign must contain at least one photo');
+      return;
+    }
+
+    setActiveScreen('Preview');
+    startAnimation();
+  }
+
+  function isVideo(item: string) {
+    const isVideoExtension = item
+      ? ['.mp4', '.mov', '.avi', '.mkv', '.webm', '.flv'].some(ext =>
+          item.endsWith(ext)
+        )
+      : false;
+
+    return isVideoExtension;
+  }
+
+  const renderPreviewItem = ({ item }: any) => {
+    return (
+      <View
+        className={`${
+          IS_ANDROID ? 'ml-[0px] mr-[53px]' : 'ml-[27px] mr-[32px]'
+        } min-h-[367px] rounded-full`}>
+        {isVideo(item?.uri) ? (
+          <Video
+            source={{ uri: item?.uri }}
+            style={{
+              width: itemWidth,
+              height: '100%'
+            }}
+            resizeMode='cover'
+            repeat
+            controls={false}
+            className='rounded-2xl overflow-hidden'
+            volume={0}
+          />
+        ) : (
+          <ImageWithFilters
+            photo={item}
+            brightness={item.brightness as number}
+            contrast={item.contrast as number}
+            saturation={item.saturation as number}
+            sharpness={item.sharpness as number}
+            rotation={item.rotation as number}
+            colorHue={item.colorHue as number}
+            height={367}
+            minHeight={367}
+          />
+        )}
+      </View>
+    );
+  };
+
+  function startAnimation() {
+    Animated.timing(progressAnim, {
+      toValue: 1,
+      duration: animationDuration,
+      useNativeDriver: false
+    }).start();
+  }
+
+  function handleClickBackToAdd() {
+    setActiveScreen('Add');
+    progressAnim.setValue(0);
+  }
+
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
-      <ScreenHeader title='Create campaign' />
-      <ScrollView>
-        <View className='mx-4'>
-          <TextInput
-            name='name'
-            control={control}
-            error={errors.name}
-            placeholder='Campaign name'
-            secureTextEntry={false}
-            label='Campaign name'
-            labelClassName='font-inter font-normal text-sm text-gray-5 '
-            wrapperClassName='rounded-lg h-[48px] bg-primary-bg border-gray-2 '
-            className='text-sm font-inter font-normal placeholder-gray-12 text-lm-primary'
-          />
-        </View>
-        <View className='mt-4'>
-          <Text className='font-inter font-normal text-sm text-gray-5 mb-2 mx-4'>
-            Description
-          </Text>
-          <DescriptionPost
-            value={watch('descr')}
-            handleChange={handleChangeDescr}
-            st=''
-            isFree
-          />
-        </View>
-        <HashtagsPost
-          st='mt-6'
-          value={watch('hastags') || []}
-          handleAddHashtag={handleAddHashtag}
-          removeHashtagByIndex={handleRemoveHashtag}
-        />
-        <GalleryViewer
-          media={watch('media') || []}
-          st='mt-6'
-          handle={handlePhotoCLick}
-          activePhoto={activePhoto}
-          handleDelete={handleRemoveImage}
-        />
-        <View className='flex-row flex-wrap mx-4'>
-          {(watch('file') || []).map((file, index) => (
-            <TouchableOpacity
-              key={file.uri}
-              style={{
-                width: fileWidth,
-                marginLeft: index === 1 ? fileMargin / 2 : 0,
-                marginRight: index === 0 ? fileMargin / 2 : 0
-              }}
-              onPress={() => {}}
-              className='h-12 flex-row items-center px-2 mb-4 border rounded-md border-brdr-primary-lm'>
-              <AttachIcon width={20} height={20} />
-              <View className='flex-1 px-1 pl-[10px]'>
-                <TextPrimary numberOfLines={1} className='text-xs'>
-                  {file.fileName}
-                </TextPrimary>
-                <Caption className='uppercase text-[11px]'>
-                  {file.type?.split('/')?.[1]}
-                  {`, ${bytesToKB(file.fileSize!)} KB`}
-                </Caption>
-              </View>
-              <IconButton onPress={() => handleRemoveFiles(file.id, false)}>
-                <CloseIcon width={16} height={16} />
-              </IconButton>
-            </TouchableOpacity>
-          ))}
-        </View>
-        <PostMediaBtns
-          handlePickImages={handleSheetPresent}
-          handlePickFile={handlePickFiles}
-          isFree
-          handlePressLocation={handleOpenSheet}
-          hiddenLoc={false}
-        />
-        <View className='flex-row items-center justify-between mx-4 mt-7'>
-          <Text className='font-inter font-normal text-sm text-gray-5'>
-            Total campaign cost, USD
-          </Text>
-          <View className='bg-primary-b border border-gray-2 h-12 rounded-lg pr-[44px] pl-[66px] justify-center'>
-            <Text className='font-inter font-semibold text-[24px] text-lm-primary'>
-              {watch('totalCost') || 0}
-            </Text>
-          </View>
-        </View>
-        <View className='mx-4 mt-6'>
-          <Text className='font-inter font-normal text-sm text-gray-5 mb-2'>
-            Target action
-          </Text>
-          <AdvDropDown
-            value={watch('targetAction') || null}
-            handle={handlePickTargetAction}
-            data={['Reach', 'Engagement', 'Go to profile']}
-          />
-        </View>
-        <View className='mx-4 mt-6 flex-row'>
-          <View className='flex-1 mr-4'>
-            <Text className='font-inter font-normal text-sm text-gray-5 mb-2'>
-              Times to repeat for user
-            </Text>
-            <AdvDropDown
-              value={watch('repeatForUser') || null}
-              handle={handlePickRepeatForUser}
-              data={['Once', 'Twice a week', 'Three times a week']}
+      {activeScreen === 'Add' && (
+        <View className='flex-1'>
+          <ScreenHeader title='Create campaign' />
+          <ScrollView>
+            <View className='mx-4'>
+              <TextInput
+                name='name'
+                control={control}
+                error={errors.name}
+                placeholder='Campaign name'
+                secureTextEntry={false}
+                label='Campaign name'
+                labelClassName='font-inter font-normal text-sm text-gray-5 '
+                wrapperClassName='rounded-lg h-[48px] bg-primary-bg border-gray-2 '
+                className='text-sm font-inter font-normal placeholder-gray-12 text-lm-primary'
+              />
+            </View>
+            <View className='mt-4'>
+              <Text className='font-inter font-normal text-sm text-gray-5 mb-2 mx-4'>
+                Description
+              </Text>
+              <DescriptionPost
+                value={watch('descr')}
+                handleChange={handleChangeDescr}
+                st=''
+                isFree
+              />
+            </View>
+            <HashtagsPost
+              st='mt-6'
+              value={watch('hastags') || []}
+              handleAddHashtag={handleAddHashtag}
+              removeHashtagByIndex={handleRemoveHashtag}
             />
-          </View>
-          <View className='flex-1'>
-            <Text className='font-inter font-normal text-sm text-gray-5 mb-2'>
-              Gender
-            </Text>
-            <AdvDropDown
-              value={watch('gender') || null}
-              handle={handlePickGender}
-              data={['Male', 'Female']}
+            <GalleryViewer
+              media={watch('media') || []}
+              st='mt-6'
+              handle={handlePhotoCLick}
+              activePhoto={activePhoto}
+              handleDelete={handleRemoveImage}
+              isAdv={!!activePhoto}
+              handleAdvPress={() => setActiveScreen('Edit')}
             />
-          </View>
-        </View>
-        <View className='mx-4 mt-6'>
-          <Text className='font-inter font-normal text-sm text-gray-5 mb-2'>
-            User location
-          </Text>
-          <AdvDropDown
-            value={watch('location.name') || null}
-            handle={handlePickRepeatForUser}
-            data={['Loc 1', 'Loc 2', 'Loc 3']}
-          />
-        </View>
-        <View className='mt-6 mx-5 items-center z-10'>
-          <Text className='font-inter font-normal text-sm text-gray-5 w-full'>
-            Age
-          </Text>
-          <MultiSlider
-            values={priceRange}
-            min={0}
-            max={1000}
-            sliderLength={316}
-            step={10}
-            onValuesChange={setPriceRange}
-            selectedStyle={{ backgroundColor: '#9A2337' }}
-            unselectedStyle={{ backgroundColor: '#2F2F42' }}
-            customMarker={({ currentValue }) => (
-              <CustomMarker currentValue={currentValue} />
-            )}
-          />
-        </View>
-        <View className='mx-4 mt-6'>
-          <Text className='font-inter font-normal text-sm text-gray-5'>
-            Interests
-          </Text>
-          <View
-            className='flex-row flex-wrap mt-4'
-            style={{
-              gap: 12
-            }}>
-            {interestsData?.map((item, index) => (
-              <TouchableOpacity
-                key={index}
-                className={`py-3 px-4 rounded-lg border border-gray-15 ${
-                  (watch('interests') || []).includes(item) &&
-                  'bg-red-1 border-red-1'
-                }`}
-                onPress={() => handleClickAttention(item)}>
-                <Text
-                  className={`font-sans text-sm font-normal text-gray-15 ${
-                    (watch('interests') || []).includes(item) &&
-                    'text-lm-primary'
-                  }`}>
-                  {item}
+            <View className='flex-row flex-wrap mx-4'>
+              {watch('file') &&
+                watch('file').map((file, index) => (
+                  <TouchableOpacity
+                    key={file.uri}
+                    style={{
+                      width: fileWidth,
+                      marginLeft: index === 1 ? fileMargin / 2 : 0,
+                      marginRight: index === 0 ? fileMargin / 2 : 0
+                    }}
+                    onPress={() => {}}
+                    className='h-12 flex-row items-center px-2 mb-4 border rounded-md border-brdr-primary-lm'>
+                    <AttachIcon width={20} height={20} />
+                    <View className='flex-1 px-1 pl-[10px]'>
+                      <TextPrimary numberOfLines={1} className='text-xs'>
+                        {file.fileName}
+                      </TextPrimary>
+                      <Caption className='uppercase text-[11px]'>
+                        {file.type?.split('/')?.[1]}
+                        {`, ${bytesToKB(file.fileSize!)} KB`}
+                      </Caption>
+                    </View>
+                    <IconButton
+                      onPress={() => handleRemoveFiles(file.id, false)}>
+                      <CloseIcon width={16} height={16} />
+                    </IconButton>
+                  </TouchableOpacity>
+                ))}
+            </View>
+            <PostMediaBtns
+              handlePickImages={handleSheetPresent}
+              handlePickFile={handlePickFiles}
+              isFree
+              handlePressLocation={handleOpenSheet}
+              hiddenLoc={false}
+            />
+            <View className='flex-row items-center justify-between mx-4 mt-7'>
+              <Text className='font-inter font-normal text-sm text-gray-5'>
+                Total campaign cost, USD
+              </Text>
+              <View className='bg-primary-b border border-gray-2 h-12 rounded-lg pr-[44px] pl-[66px] justify-center'>
+                <Text className='font-inter font-semibold text-[24px] text-lm-primary'>
+                  {watch('totalCost') || 0}
                 </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-        <View className='mx-4 mt-6'>
-          <Text className='font-inter font-normal text-sm text-gray-5 mb-2'>
-            Place to publish
-          </Text>
-          <AdvDropDown
-            value={watch('placeToPublish') || null}
-            handle={handlePickPlaceToPublish}
-            data={['Feed', 'Post', 'Story']}
+              </View>
+            </View>
+            <View className='mx-4 mt-6'>
+              <Text className='font-inter font-normal text-sm text-gray-5 mb-2'>
+                Target action
+              </Text>
+              <AdvDropDown
+                value={watch('targetAction') || null}
+                handle={handlePickTargetAction}
+                data={['Reach', 'Engagement', 'Go to profile']}
+              />
+            </View>
+            <View className='mx-4 mt-6 flex-row'>
+              <View className='flex-1 mr-4'>
+                <Text className='font-inter font-normal text-sm text-gray-5 mb-2'>
+                  Times to repeat for user
+                </Text>
+                <AdvDropDown
+                  value={watch('repeatForUser') || null}
+                  handle={handlePickRepeatForUser}
+                  data={['Once', 'Twice a week', 'Three times a week']}
+                />
+              </View>
+              <View className='flex-1'>
+                <Text className='font-inter font-normal text-sm text-gray-5 mb-2'>
+                  Gender
+                </Text>
+                <AdvDropDown
+                  value={watch('gender') || null}
+                  handle={handlePickGender}
+                  data={['Male', 'Female']}
+                />
+              </View>
+            </View>
+            <View className='mx-4 mt-6'>
+              <Text className='font-inter font-normal text-sm text-gray-5 mb-2'>
+                User location
+              </Text>
+              <AdvDropDown
+                value={watch('location.name') || null}
+                handle={handlePickRepeatForUser}
+                data={['Loc 1', 'Loc 2', 'Loc 3']}
+              />
+            </View>
+            <View className='mt-6 mx-5 items-center z-10'>
+              <Text className='font-inter font-normal text-sm text-gray-5 w-full'>
+                Age
+              </Text>
+              <MultiSlider
+                values={priceRange}
+                min={0}
+                max={1000}
+                sliderLength={316}
+                step={10}
+                onValuesChange={setPriceRange}
+                selectedStyle={{ backgroundColor: '#9A2337' }}
+                unselectedStyle={{ backgroundColor: '#2F2F42' }}
+                customMarker={({ currentValue }) => (
+                  <CustomMarker currentValue={currentValue} />
+                )}
+              />
+            </View>
+            <View className='mx-4 mt-6'>
+              <Text className='font-inter font-normal text-sm text-gray-5'>
+                Interests
+              </Text>
+              <View
+                className='flex-row flex-wrap mt-4'
+                style={{
+                  gap: 12
+                }}>
+                {interestsData?.map((item, index) => (
+                  <TouchableOpacity
+                    key={index}
+                    className={`py-3 px-4 rounded-lg border border-gray-15 ${
+                      (watch('interests') || []).includes(item) &&
+                      'bg-red-1 border-red-1'
+                    }`}
+                    onPress={() => handleClickAttention(item)}>
+                    <Text
+                      className={`font-sans text-sm font-normal text-gray-15 ${
+                        (watch('interests') || []).includes(item) &&
+                        'text-lm-primary'
+                      }`}>
+                      {item}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+            <View className='mx-4 mt-6'>
+              <Text className='font-inter font-normal text-sm text-gray-5 mb-2'>
+                Place to publish
+              </Text>
+              <AdvDropDown
+                value={watch('placeToPublish') || null}
+                handle={handlePickPlaceToPublish}
+                data={['Feed', 'Post', 'Story']}
+              />
+            </View>
+            <View className='bg-gray-2 rounded-lg py-3 px-4 mx-4 mt-6 flex-row items-center justify-between'>
+              <View>
+                <Text className='font-inter font-normal text-[14px] text-lm-primary'>
+                  Unique users
+                </Text>
+                <Text className='font-inter font-normal text-[11px] text-gray-5 mt-2'>
+                  You can reach up to 10000 users
+                </Text>
+              </View>
+              <TextInputRN
+                value={(watch('uniqueUsers') || 0).toString()}
+                onChangeText={handleChangeUniqueUsers}
+                placeholder='Enter unique users'
+                keyboardType='numeric'
+                className='font-inter font-normal text-[32px] text-lm-primary bg-primary-bg w-[150px] text-center rounded-lg border border-gray-2'
+              />
+            </View>
+            <TouchableOpacity
+              className='rounded-lg justify-center items-center h-[49px] mx-4 mt-5 -z-10 border border-red-1'
+              onPress={handleClickPreview}>
+              <Text className='font-inter text-sm font-semibold text-lm-primary'>
+                PREVIEW
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity className='bg-red-1 rounded-lg justify-center items-center h-[49px] mt-2 mx-4 -z-10'>
+              <Text className='font-inter text-sm font-semibold text-lm-primary'>
+                PUBLISH
+              </Text>
+            </TouchableOpacity>
+          </ScrollView>
+          <AddPostLocation
+            sheetRef={sheetRef}
+            isStory
+            handleSaveLocation={addLocationToPost}
           />
+          <ActionSheet ref={ref} height={250} title='Choose'>
+            <TouchableOpacity
+              className='flex-row items-center mt-5'
+              onPress={() => {
+                handleSheetItemPress('gallery');
+              }}>
+              <GalleryIcon width={20} height={20} />
+              <TextPrimary className='ml-3'>Choose from gallery</TextPrimary>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className='flex-row items-center mt-6'
+              onPress={() => handleSheetItemPress('photo')}>
+              <CameraIcon width={20} height={20} />
+              <TextPrimary className='ml-3'>Take a shot</TextPrimary>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className='flex-row items-center mt-6'
+              onPress={() => handleSheetItemPress('video')}>
+              <CameraIcon width={20} height={20} />
+              <TextPrimary className='ml-3'>Capture Video</TextPrimary>
+            </TouchableOpacity>
+          </ActionSheet>
         </View>
-        <View className='bg-gray-2 rounded-lg py-3 px-4 mx-4 mt-6 flex-row items-center justify-between'>
-          <View>
-            <Text className='font-inter font-normal text-[14px] text-lm-primary'>
-              Unique users
-            </Text>
-            <Text className='font-inter font-normal text-[11px] text-gray-5 mt-2'>
-              You can reach up to 10000 users
-            </Text>
-          </View>
-          <TextInputRN
-            value={(watch('uniqueUsers') || 0).toString()}
-            onChangeText={handleChangeUniqueUsers}
-            placeholder='Enter unique users'
-            keyboardType='numeric'
-            className='font-inter font-normal text-[32px] text-lm-primary bg-primary-bg w-[150px] text-center rounded-lg border border-gray-2'
+      )}
+      {activeScreen === 'Edit' && (
+        <View className='flex-1'>
+          <ScreenHeader
+            title='Edit photo'
+            customHandle={() => setActiveScreen('Add')}
           />
+          <PostGallery photo={activePhoto} onSave={updatePhoto} />
         </View>
-        <TouchableOpacity className='rounded-lg justify-center items-center h-[49px] mx-4 mt-5 -z-10 border border-red-1'>
-          <Text className='font-inter text-sm font-semibold text-lm-primary'>
-            PREVIEW
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity className='bg-red-1 rounded-lg justify-center items-center h-[49px] mt-2 mx-4 -z-10'>
-          <Text className='font-inter text-sm font-semibold text-lm-primary'>
-            PUBLISH
-          </Text>
-        </TouchableOpacity>
-      </ScrollView>
-      <AddPostLocation
-        sheetRef={sheetRef}
-        isStory
-        handleSaveLocation={addLocationToPost}
-      />
-      <ActionSheet ref={ref} height={250} title='Choose'>
-        <TouchableOpacity
-          className='flex-row items-center mt-5'
-          onPress={() => {
-            handleSheetItemPress('gallery');
-          }}>
-          <GalleryIcon width={20} height={20} />
-          <TextPrimary className='ml-3'>Choose from gallery</TextPrimary>
-        </TouchableOpacity>
-        <TouchableOpacity
-          className='flex-row items-center mt-6'
-          onPress={() => handleSheetItemPress('photo')}>
-          <CameraIcon width={20} height={20} />
-          <TextPrimary className='ml-3'>Take a shot</TextPrimary>
-        </TouchableOpacity>
-        <TouchableOpacity
-          className='flex-row items-center mt-6'
-          onPress={() => handleSheetItemPress('video')}>
-          <CameraIcon width={20} height={20} />
-          <TextPrimary className='ml-3'>Capture Video</TextPrimary>
-        </TouchableOpacity>
-      </ActionSheet>
+      )}
+      {activeScreen === 'Preview' && (
+        <View className='flex-1'>
+          <ScreenHeader
+            title={watch('name') || ''}
+            customHandle={handleClickBackToAdd}
+          />
+          <ScrollView className='mb-2'>
+            <View className='mt-2 mx-4'>
+              <View className='flex-row items-center'>
+                <UserAvatar
+                  category={'GRAY'}
+                  className='w-10 h-10'
+                  source={{ uri: user?.profile_photo as string }}
+                />
+                <View className='ml-3'>
+                  <Text className='font-inter font-semibold text-[12px] text-lm-primary'>
+                    {user?.username}
+                  </Text>
+                  <Text className='font-inter font-normal text-[11px] text-gray-16 mt-[1px]'>
+                    5 min ago
+                  </Text>
+                </View>
+              </View>
+            </View>
+            <View
+              className='mx-5 mt-4'
+              style={{
+                columnGap: 16
+              }}>
+              <View className='bg-gray-8 h-1 rounded-[20px] overflow-hidden flex-1'>
+                <Animated.View
+                  style={{
+                    height: '100%',
+                    width: progressAnim.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: ['0%', '100%']
+                    }),
+                    backgroundColor: 'rgba(193, 27, 23, 1)'
+                  }}
+                />
+              </View>
+            </View>
+            <View className='relative overflow ml-[-12.5px]'>
+              <ReanimatedCarousel
+                data={watch('media') || []}
+                renderItem={renderPreviewItem}
+                width={width + 30}
+                height={367}
+                onSnapToItem={index => setActiveSlide(index)}
+                scrollAnimationDuration={250}
+                loop={false}
+                style={{
+                  zIndex: -10,
+                  marginTop: 20
+                }}
+              />
+              {(watch('media') || []).length > 1 && (
+                <View
+                  className={`w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[34px] ${
+                    IS_ANDROID ? 'left-[14px]' : 'left-[43px]'
+                  } justify-center items-center`}>
+                  <Text className='text-sm font-bold text-txt-dm-primary pb-[3px]'>
+                    {activeSlide + 1}/{(watch('media') || []).length}
+                  </Text>
+                </View>
+              )}
+            </View>
+            {watch('descr') && (
+              <Text className='font-inter font-normal text-[16px] text-lm-primary mx-4 mt-4'>
+                {watch('descr')}
+              </Text>
+            )}
+          </ScrollView>
+          <TouchableOpacity className='bg-red-1 rounded-lg justify-center items-center h-[49px] mx-[87px]'>
+            <Text className='font-inter text-sm font-semibold text-lm-primary'>
+              CONFIRM
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className='rounded-lg justify-center items-center h-[49px] mx-[87px] mt-2'
+            onPress={handleClickPreview}>
+            <Text className='font-inter text-sm font-semibold text-lm-primary'>
+              Decline
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
