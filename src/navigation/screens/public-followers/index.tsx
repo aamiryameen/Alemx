@@ -100,7 +100,7 @@ function PublicFollowersScreen({
             {users?.map((item, index) => (
               <View
                 key={item.user_id}
-                className={`relative`}
+                className='relative'
                 style={{
                   zIndex: 1 - index
                 }}>

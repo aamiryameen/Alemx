@@ -41,9 +41,7 @@ function AdCampaignsScreen() {
       ),
       text: 'Create new ad',
       handleClick: () => {
-        navigation.navigate('AddAdv' as any, {
-          screen: 'AddAdvScreen'
-        });
+        navigation.navigate('AddAdv');
         setIsVisibleMenu(false);
       }
     },
@@ -53,8 +51,11 @@ function AdCampaignsScreen() {
           <PostChatIcon width={22} height={22} color='#717171' />
         </View>
       ),
-      text: 'Create new ad',
-      handleClick: () => {}
+      text: 'Use existing publication',
+      handleClick: () => {
+        navigation.navigate('ChoosePublication');
+        setIsVisibleMenu(false);
+      }
     }
   ];
 
@@ -317,7 +318,7 @@ function AdCampaignsScreen() {
           </IconButton>
           <PopupButtons
             isOpen={isVisibleMenu}
-            st={`bottom-[110px] right-[27px] w-[170px] h-auto z-100`}
+            st={`bottom-[110px] right-[27px] w-[228px] h-auto z-100`}
             data={menuBtns}
             styles={{ rowGap: 8 }}
           />

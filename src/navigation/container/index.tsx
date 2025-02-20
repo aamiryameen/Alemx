@@ -34,6 +34,7 @@ import AddAdvScreen from 'navigation/screens/add-adv';
 import AdCampaignsScreen from 'navigation/screens/ad-campaigns';
 import PreviewCompanyScreen from 'navigation/screens/preview-company';
 import RefundCompanyScreen from 'navigation/screens/refund-company';
+import ChoosePublicationScreen from 'navigation/screens/choose-publication';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -132,6 +133,10 @@ function RootContainer() {
           <Stack.Screen name='PreviewStory' component={PreviewStoryScreen} />
           <Stack.Screen name='AddStory' component={AddStoryScreen} />
           <Stack.Screen name='AddAdv' component={AddAdvScreen} />
+          <Stack.Screen
+            name='ChoosePublication'
+            component={ChoosePublicationScreen}
+          />
           <Stack.Screen name='AdCampaigns' component={AdCampaignsScreen} />
           <Stack.Screen
             name='PreviewCompany'
