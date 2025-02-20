@@ -16,6 +16,7 @@ import {
 import { CommonActions, useFocusEffect } from '@react-navigation/native';
 import { Portal } from '@gorhom/portal';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { FlashList } from '@shopify/flash-list';
 
 import useUser from 'store/user';
 import useProfileById from 'services/user/use-profile-by-id';
@@ -99,8 +100,6 @@ function PublicProfileScreen({
   ];
   const { data: dataQr } = useQRLink();
   const referralLink = dataQr?.data?.link;
-  const scrollViewRef = useRef(null);
-  const targetRef = useRef<View>(null);
   const {
     data: userPostData,
     isLoading: isLoadingUserPost,
@@ -259,40 +258,17 @@ function PublicProfileScreen({
     }
   };
 
-  const handleScroll = (event: any) => {
-    const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
-
-    if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 20) {
-      if (selectedTabId === PROFILE_TAB_BUTTONS[0]?.id) {
-        loadMoreUsers();
-      }
-      if (selectedTabId === PROFILE_TAB_BUTTONS[1]?.id) {
-        loadMorePhotos();
-      }
-      if (selectedTabId === PROFILE_TAB_BUTTONS[2]?.id) {
-        loadMoreVideos();
-      }
-    }
-  };
-
   async function allRefetch() {
     await refetchUserPosts();
     await refetchPhotosPosts();
     await refetchVideosPosts();
   }
 
-  return (
-    <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
-      <StatusBar translucent backgroundColor='transparent' />
-      {isLoading && <LoadingModal />}
-      {!isLoading && publicUser && (
-        <ScrollView
-          className='flex-1'
-          bounces={false}
-          ref={scrollViewRef}
-          contentContainerStyle={{ paddingBottom: 0, marginBottom: 0 }}
-          onScroll={handleScroll}
-          scrollEventThrottle={16}>
+  function renderHeaderItem() {
+    return (
+      !isLoading &&
+      publicUser && (
+        <View>
           <StyledFastImage
             className='w-full h-[198px] rounded-b-[32px]'
             source={
@@ -307,7 +283,7 @@ function PublicProfileScreen({
             className='w-10 h-10 absolute left-4 '>
             <BackIcon />
           </IconButton>
-          <View className='bottom-[43px]'>
+          <View>
             <ProfileScreenAvatar
               onPress={handleAvatarPress}
               category={publicUser?.category}
@@ -420,94 +396,79 @@ function PublicProfileScreen({
               </View>
             )}
             {!publicUser?.private_profile && (
-              <>
-                <View className='flex-row items-center justify-between my-3 px-5'>
-                  {PROFILE_TAB_BUTTONS.map(tab => (
-                    <TouchableOpacity
-                      key={tab.id}
-                      className={`flex-1 justify-center items-center border-b h-8 ${
-                        tab.id === selectedTabId
-                          ? 'border-red-1'
-                          : 'border-transparent'
-                      }`}
-                      onPress={() => setSelectedTabId(tab.id)}>
-                      <Text
-                        className={`text-xs font-normal ${
-                          tab.id === selectedTabId
-                            ? 'opacity-100'
-                            : 'opacity-30'
-                        } text-white`}>
-                        {tab.text}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-                {selectedTabId === PROFILE_TAB_BUTTONS[0]?.id && (
-                  <>
-                    {posts.length > 0 ? (
-                      <View className='px-4'>
-                        {posts?.map((item, index) => (
-                          <ProfilePosts
-                            key={index}
-                            item={item}
-                            refetch={allRefetch}
-                            isPublic
-                          />
-                        ))}
-                      </View>
-                    ) : (
-                      <TextSecondary className='text-center flex-1 mt-2'>
-                        No results found
-                      </TextSecondary>
-                    )}
-                  </>
-                )}
-                {selectedTabId === PROFILE_TAB_BUTTONS[1]?.id && (
-                  <>
-                    {photosPosts.length > 0 ? (
-                      <View className='px-4'>
-                        {photosPosts?.map((item, index) => (
-                          <ProfilePosts
-                            key={index}
-                            item={item}
-                            refetch={allRefetch}
-                            isPublic
-                          />
-                        ))}
-                      </View>
-                    ) : (
-                      <TextSecondary className='text-center flex-1 mt-2'>
-                        No results found
-                      </TextSecondary>
-                    )}
-                  </>
-                )}
-                {selectedTabId === PROFILE_TAB_BUTTONS[2]?.id && (
-                  <>
-                    {photosVideos.length > 0 ? (
-                      <View className='px-4'>
-                        {photosVideos?.map((item, index) => (
-                          <ProfilePosts
-                            key={index}
-                            item={item}
-                            refetch={allRefetch}
-                            isPublic
-                          />
-                        ))}
-                      </View>
-                    ) : (
-                      <TextSecondary className='text-center flex-1 mt-2'>
-                        No results found
-                      </TextSecondary>
-                    )}
-                  </>
-                )}
-                <View ref={targetRef} className='h-[5px]' />
-              </>
+              <View className='flex-row items-center justify-between my-3 px-5'>
+                {PROFILE_TAB_BUTTONS.map(tab => (
+                  <TouchableOpacity
+                    key={tab.id}
+                    className={`flex-1 justify-center items-center border-b h-8 ${
+                      tab.id === selectedTabId
+                        ? 'border-red-1'
+                        : 'border-transparent'
+                    }`}
+                    onPress={() => setSelectedTabId(tab.id)}>
+                    <Text
+                      className={`text-xs font-normal ${
+                        tab.id === selectedTabId ? 'opacity-100' : 'opacity-30'
+                      } text-white`}>
+                      {tab.text}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
             )}
           </View>
-        </ScrollView>
-      )}
+        </View>
+      )
+    );
+  }
+
+  const tabData = [
+    { id: PROFILE_TAB_BUTTONS[0]?.id, data: posts, loadMore: loadMoreUsers },
+    {
+      id: PROFILE_TAB_BUTTONS[1]?.id,
+      data: photosPosts,
+      loadMore: loadMorePhotos
+    },
+    {
+      id: PROFILE_TAB_BUTTONS[2]?.id,
+      data: photosVideos,
+      loadMore: loadMoreVideos
+    }
+  ];
+
+  const { data, loadMore } = tabData.find(tab => tab.id === selectedTabId) || {
+    data: [],
+    loadMore: () => {}
+  };
+
+  return isLoading ? (
+    <LoadingModal />
+  ) : (
+    <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
+      <StatusBar translucent backgroundColor='transparent' />
+      <FlashList
+        data={data}
+        estimatedItemSize={200}
+        keyExtractor={(_, index) => index.toString()}
+        renderItem={({ item }) => (
+          <View className='px-4'>
+            <ProfilePosts item={item} refetch={allRefetch} />
+          </View>
+        )}
+        ListHeaderComponent={
+          <View>
+            {renderHeaderItem()}
+            {data.length === 0 && (
+              <TextSecondary className='text-center flex-1 mt-2'>
+                No results found
+              </TextSecondary>
+            )}
+          </View>
+        }
+        ListFooterComponent={<View />}
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.5}
+      />
       <NoticeModal
         isOpen={isVisibleNotice}
         setIsOpen={setIsVisibleNotice}
