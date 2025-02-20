@@ -4,8 +4,8 @@ import ScreenHeader from 'components/screen-header';
 import useUserPosts from 'services/posts/get-user-posts';
 import { View } from 'react-native';
 import { useCallback } from 'react';
-import SimplePost from 'components/simple-post';
 import LoadingModal from 'components/modals/loading';
+import BasePost from 'components/base-post';
 
 function ChoosePublicationScreen() {
   const {
@@ -33,7 +33,7 @@ function ChoosePublicationScreen() {
         keyExtractor={(_, index) => index.toString()}
         renderItem={({ item }) => (
           <View className='px-4'>
-            <SimplePost item={item} />
+            <BasePost item={item} />
           </View>
         )}
         ListFooterComponent={<View />}

@@ -15,7 +15,7 @@ import DocumentIcon from 'assets/svgs/document.svg';
 import { useNavigation } from '@react-navigation/native';
 import { RootStackScreenProps } from 'types/navigation';
 
-const SimplePost = ({ item }: { item: PostData }) => {
+const BasePost = ({ item }: { item: PostData }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeFreeSlide, setActiveFreeSlide] = useState<number>(0);
   const [activePaidSlide, setActivePaidSlide] = useState<number>(0);
@@ -400,4 +400,4 @@ const SimplePost = ({ item }: { item: PostData }) => {
   );
 };
 
-export default SimplePost;
+export default BasePost;
