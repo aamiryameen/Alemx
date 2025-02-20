@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
   Animated,
@@ -10,6 +10,7 @@ import {
   View
 } from 'react-native';
 
+import { useRoute } from '@react-navigation/native';
 import { useForm } from 'react-hook-form';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -54,6 +55,8 @@ import AttachIcon from 'assets/svgs/attachment.svg';
 import CameraIcon from 'assets/svgs/camera.svg';
 import CloseIcon from 'assets/svgs/close.svg';
 import GalleryIcon from 'assets/svgs/gallery.svg';
+import { getOnePost } from 'services/posts/get-one-post';
+import LoadingModal from 'components/modals/loading';
 
 function AddAdvScreen() {
   const {
@@ -64,6 +67,9 @@ function AddAdvScreen() {
   } = useForm<AdvData>({
     resolver: zodResolver(advSchema)
   });
+  const route = useRoute();
+  //@ts-ignore
+  const postId = route?.params?.postId;
   const [activePhoto, setActivePhoto] = useState<MediaFile | null>(null);
   const ref = useRef<BottomSheetModal>(null);
   const fileMargin = 12;
@@ -80,6 +86,9 @@ function AddAdvScreen() {
   const [activeSlide, setActiveSlide] = useState<number>(0);
   const [progressAnim] = useState(new Animated.Value(0));
   const animationDuration = 10000;
+  const [isLoading, setIsLoading] = useState(false);
+  const postIDS: number[] =
+    watch('media')?.map(postImage => Number(postImage.id)) || [];
 
   const interestsData = [
     'Tech',
@@ -93,6 +102,116 @@ function AddAdvScreen() {
     'Sport',
     'Education'
   ];
+
+  const isFile = (url: string) => {
+    const fileExtensions = /\.(pdf|docx|xlsx|txt)$/i;
+    return fileExtensions.test(url);
+  };
+
+  useEffect(() => {
+    const fetchPost = async () => {
+      try {
+        setIsLoading(true);
+        const response = await getOnePost(postId);
+
+        if (response?.data?.post) {
+          const post = response?.data?.post;
+
+          if (post?.caption) {
+            setValue('descr', post?.caption);
+          }
+
+          if (post?.hashtags) {
+            setValue('hastags', post?.hashtags as [string, ...string[]]);
+          }
+
+          if (post?.location) {
+            const loc = {
+              name: post?.location?.name,
+              city: post?.location?.city,
+              state: post?.location?.state,
+              country: post?.location?.country,
+              latitude: post?.location?.latitude,
+              longitude: post?.location?.longitude
+            };
+
+            setValue('location', loc as any);
+          }
+
+          if (post?.post_images?.length > 0) {
+            const post_images =
+              post.post_images
+                ?.filter(image => !isFile(image.images.image_url))
+                ?.map(image => {
+                  const fileType = image.images.image_url
+                    .split('.')
+                    .pop()
+                    ?.toUpperCase();
+                  const fileName = `${
+                    image.images.image_url.split('/').pop()?.split('.')[0]
+                  }.${fileType?.toLowerCase()}`;
+
+                  return {
+                    id: image.id.toString(),
+                    uri: image.images?.image_url || '',
+                    fileName: fileName,
+                    fileSize: 0,
+                    type: fileType ? `image/${fileType.toLowerCase()}` : '',
+                    width: 0,
+                    height: 0,
+                    brightness: 1,
+                    contrast: 1,
+                    saturation: 1,
+                    sharpness: 0,
+                    rotation: 0,
+                    colorHue: 0
+                  };
+                }) || [];
+
+            const post_files =
+              post.post_images
+                ?.filter(image => isFile(image.images.image_url))
+                ?.map(image => {
+                  const fileType = image.images.image_url
+                    .split('.')
+                    .pop()
+                    ?.toUpperCase();
+                  const fileName = `${
+                    image.images.image_url.split('/').pop()?.split('.')[0]
+                  }.${fileType?.toLowerCase()}`;
+
+                  return {
+                    id: image.id.toString(),
+                    uri: image.images?.image_url || '',
+                    fileName: fileName,
+                    fileSize: 0,
+                    type: fileType ? `image/${fileType.toLowerCase()}` : '',
+                    width: 0,
+                    height: 0,
+                    brightness: 1,
+                    contrast: 1,
+                    saturation: 1,
+                    sharpness: 0,
+                    rotation: 0,
+                    colorHue: 0
+                  };
+                }) || [];
+
+            setValue('media', post_images as any);
+            setValue('file', post_files as any);
+          }
+        }
+      } catch (error) {
+        console.error('Error loading the post:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    if (postId) {
+      fetchPost();
+    }
+  }, [postId]);
 
   function handleChangeDescr(descr: string) {
     setValue('descr', descr);
@@ -444,6 +563,7 @@ function AddAdvScreen() {
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
+      {isLoading && <LoadingModal />}
       {activeScreen === 'Add' && (
         <View className='flex-1'>
           <ScreenHeader title='Create campaign' />
@@ -486,6 +606,7 @@ function AddAdvScreen() {
               handleDelete={handleRemoveImage}
               isAdv={!!activePhoto}
               handleAdvPress={() => setActiveScreen('Edit')}
+              notTouchIds={postIDS}
             />
             <View className='flex-row flex-wrap mx-4'>
               {watch('file') &&
