@@ -5,6 +5,7 @@ import { postFileDataSchema } from './post-file-data';
 
 export const advSchema = z.object({
   name: z.string().min(3),
+  userLocation: z.string().min(3),
   descr: z.string().min(10),
   hastags: z.array(z.string().min(1)).nonempty(),
   media: z.array(mediaFileSchema).nonempty(),

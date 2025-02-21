@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   Animated,
@@ -10,7 +10,7 @@ import {
   View
 } from 'react-native';
 
-import { useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { useForm } from 'react-hook-form';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -20,6 +20,7 @@ import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import Video from 'react-native-video';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ReanimatedCarousel from 'react-native-reanimated-carousel';
+import axios from 'axios';
 
 import AddPostLocation from 'components/add-post-location';
 import AdvDropDown from 'components/adv-dropdown';
@@ -36,8 +37,11 @@ import TextInput from 'components/form/text-input';
 import PostGallery from 'components/post-gallery';
 import UserAvatar from 'components/avatar/user';
 import ImageWithFilters from 'components/photo-filters';
+import LoadingModal from 'components/modals/loading';
 
 import { fetchLocationData } from 'services/location';
+import { PostConfig } from 'services/posts/config';
+import { createAdv } from 'services/adv/create-adv';
 
 import { advSchema } from 'lib/validations/adv-data';
 import { bytesToKB } from 'lib/utils/bytes-to-kb';
@@ -49,6 +53,8 @@ import { CustomMarker } from 'lib/constants/purchased-content-filter';
 import { IS_ANDROID } from 'lib/constants/platform';
 import { MediaFile, PostFileData } from 'navigation/screens/add-post';
 import type { AdvData } from 'types/form/adv-form';
+import { getAccessToken } from 'lib/utils/user';
+import { BASE_URL } from '@env';
 import useUser from 'store/user';
 
 import AttachIcon from 'assets/svgs/attachment.svg';
@@ -56,7 +62,6 @@ import CameraIcon from 'assets/svgs/camera.svg';
 import CloseIcon from 'assets/svgs/close.svg';
 import GalleryIcon from 'assets/svgs/gallery.svg';
 import { getOnePost } from 'services/posts/get-one-post';
-import LoadingModal from 'components/modals/loading';
 
 function AddAdvScreen() {
   const {
@@ -77,7 +82,8 @@ function AddAdvScreen() {
   const width = Dimensions.get('screen').width;
   const fileWidth = (width - screenHorizontalPadding * 2 - fileMargin) / 2;
   const sheetRef = useRef<BottomSheetModal>(null);
-  const [priceRange, setPriceRange] = useState([0, 1000]);
+  const [ageRange, setAgeRange] = useState([18, 100]);
+  const [minAge, maxAge] = useMemo(() => ageRange, [ageRange]);
   const [activeScreen, setActiveScreen] = useState<'Add' | 'Edit' | 'Preview'>(
     'Add'
   );
@@ -87,8 +93,12 @@ function AddAdvScreen() {
   const [progressAnim] = useState(new Animated.Value(0));
   const animationDuration = 10000;
   const [isLoading, setIsLoading] = useState(false);
-  const postIDS: number[] =
+  const uploadedImageIdsRef = useRef<number[]>([]);
+  const postImageIDS: number[] =
     watch('media')?.map(postImage => Number(postImage.id)) || [];
+  const postFileIDS: number[] =
+    watch('file')?.map(postFile => Number(postFile.id)) || [];
+  const navigation = useNavigation();
 
   const interestsData = [
     'Tech',
@@ -128,11 +138,13 @@ function AddAdvScreen() {
           if (post?.location) {
             const loc = {
               name: post?.location?.name,
-              city: post?.location?.city,
-              state: post?.location?.state,
-              country: post?.location?.country,
-              latitude: post?.location?.latitude,
-              longitude: post?.location?.longitude
+              address: {
+                city: post?.location?.city,
+                state: post?.location?.state,
+                country: post?.location?.country
+              },
+              lat: post?.location?.latitude,
+              lon: post?.location?.longitude
             };
 
             setValue('location', loc as any);
@@ -141,7 +153,10 @@ function AddAdvScreen() {
           if (post?.post_images?.length > 0) {
             const post_images =
               post.post_images
-                ?.filter(image => !isFile(image.images.image_url))
+                ?.filter(
+                  image =>
+                    !isFile(image.images.image_url) && !image.images.is_paid
+                )
                 ?.map(image => {
                   const fileType = image.images.image_url
                     .split('.')
@@ -170,7 +185,10 @@ function AddAdvScreen() {
 
             const post_files =
               post.post_images
-                ?.filter(image => isFile(image.images.image_url))
+                ?.filter(
+                  image =>
+                    isFile(image.images.image_url) && !image.images.is_paid
+                )
                 ?.map(image => {
                   const fileType = image.images.image_url
                     .split('.')
@@ -212,6 +230,11 @@ function AddAdvScreen() {
       fetchPost();
     }
   }, [postId]);
+
+  useEffect(() => {
+    setValue('minAge', minAge || 18);
+    setValue('maxAge', maxAge || 100);
+  }, [ageRange]);
 
   function handleChangeDescr(descr: string) {
     setValue('descr', descr);
@@ -402,7 +425,7 @@ function AddAdvScreen() {
           fileData.length <=
         10
       ) {
-        const currentFiles = watch('media') || [];
+        const currentFiles = watch('file') || [];
         //@ts-ignore
         setValue('file', [...currentFiles, ...fileData]);
       } else {
@@ -452,6 +475,10 @@ function AddAdvScreen() {
 
   function handlePickGender(value: string) {
     setValue('gender', value as 'Male' | 'Female');
+  }
+
+  function handlePickUserLocation(value: string) {
+    setValue('userLocation', value as string);
   }
 
   function handlePickPlaceToPublish(value: string) {
@@ -561,6 +588,166 @@ function AddAdvScreen() {
     progressAnim.setValue(0);
   }
 
+  async function createCampaign() {
+    if (!watch('name')) {
+      showErrorToast('Campaign name is required');
+    } else {
+      try {
+        setIsLoading(true);
+        const token = getAccessToken();
+
+        const uploadImage = async (
+          image: any,
+          isPaid: boolean,
+          additionalData: any = {}
+        ) => {
+          const wallpaperFile = {
+            uri: image.uri,
+            fileName: image.fileName,
+            fileSize: image.fileSize,
+            type: image.type,
+            height: image.height,
+            width: image.width
+          };
+
+          const filters = {
+            brightness: image.brightness ?? 1,
+            contrast: image.contrast ?? 1,
+            saturation: image.saturation ?? 1,
+            sharpness: image.sharpness ?? 0,
+            rotation: image.rotation ?? 0,
+            colorHue: image.colorHue ?? 0
+          };
+
+          const formData = new FormData();
+          formData.append(
+            'data',
+            JSON.stringify({ is_paid: isPaid, ...additionalData })
+          );
+
+          const fileWithName = {
+            ...wallpaperFile,
+            name: wallpaperFile.fileName
+          };
+
+          formData.append('image', fileWithName);
+
+          formData.append('filters', JSON.stringify(filters));
+
+          const response = await axios.post(
+            `${BASE_URL}${PostConfig.uploadImage}`,
+            formData,
+            {
+              headers: {
+                'Content-Type': 'multipart/form-data',
+                'x-token': token
+              }
+            }
+          );
+
+          if (response.data.success) {
+            uploadedImageIdsRef.current.push(response.data.data.id);
+          }
+        };
+
+        // images
+        if (watch('media') && watch('media').length > 0) {
+          const validPostImageIDs = postImageIDS
+            .filter(id => id !== null)
+            .map(id => id.toString());
+
+          for (const image of watch('media')) {
+            if (!validPostImageIDs.includes(image.id.toString())) {
+              await uploadImage(image, false);
+            }
+          }
+        }
+
+        // files
+        if (watch('file') && watch('file').length > 0) {
+          const validPostFileIDs = postFileIDS
+            .filter(id => id !== null)
+            .map(id => id.toString());
+
+          for (const file of watch('file')) {
+            if (!validPostFileIDs.includes(file.id)) {
+              await uploadImage(file, false);
+            }
+          }
+        }
+
+        const uploadedImageIds = [
+          ...uploadedImageIdsRef.current.filter(Boolean),
+          ...postImageIDS.filter(Boolean),
+          ...postFileIDS.filter(Boolean)
+        ];
+
+        uploadedImageIdsRef.current = uploadedImageIds;
+
+        if (uploadedImageIdsRef.current.length > 0) {
+          const formattedInterests =
+            watch('interests')?.length > 0
+              ? `{"interests": [${watch('interests')
+                  .map((interest: string) => `"${interest}"`)
+                  .join(', ')}]}`
+              : '{}';
+
+          const advData = {
+            post: {
+              caption: watch('descr'),
+              hashtags: watch('hastags') ? watch('hastags') : [],
+              location: watch('location')
+                ? {
+                    name: watch('location.name'),
+                    city: watch('location.address.city'),
+                    state: watch('location.address.state'),
+                    country: watch('location.address.country'),
+                    latitude: watch('location.lat'),
+                    longitude: watch('location.lon')
+                  }
+                : null,
+              paid_caption: null,
+              allow_comments: true,
+              images: uploadedImageIdsRef.current
+            },
+            campaign_name: watch('name') ? watch('name') : '',
+            unique_users: watch('uniqueUsers') ? watch('uniqueUsers') : 0,
+            target_action: watch('targetAction')
+              ? watch('targetAction').toUpperCase()
+              : 'REACH',
+            times_to_repeat: watch('repeatForUser')
+              ? watch('repeatForUser').toUpperCase()
+              : 'ONCE',
+            gender: watch('gender') ? watch('gender').toUpperCase() : 'ALL',
+            place_to_publish: watch('placeToPublish')
+              ? watch('placeToPublish').toUpperCase()
+              : 'FEED',
+            interests: JSON.parse(formattedInterests),
+            user_location: watch('userLocation') ? watch('userLocation') : '',
+            min_age: watch('minAge') ? watch('minAge') : 18,
+            max_age: watch('maxAge') ? watch('maxAge') : 100,
+            status: 'DRAFT'
+          };
+
+          const response = await createAdv(advData);
+
+          if (response.data.success) {
+            navigation.goBack();
+          }
+
+          showSuccessToast('The campaign is successfully creating');
+        } else {
+          showErrorToast(`The campaign should include a picture`);
+          return;
+        }
+      } catch (error: any) {
+        console.log('error: ' + JSON.stringify(error, null, 2));
+      } finally {
+        setIsLoading(false);
+      }
+    }
+  }
+
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       {isLoading && <LoadingModal />}
@@ -606,9 +793,9 @@ function AddAdvScreen() {
               handleDelete={handleRemoveImage}
               isAdv={!!activePhoto}
               handleAdvPress={() => setActiveScreen('Edit')}
-              notTouchIds={postIDS}
+              notTouchIds={postImageIDS}
             />
-            <View className='flex-row flex-wrap mx-4'>
+            <View className='flex-row flex-wrap mx-4 my-1'>
               {watch('file') &&
                 watch('file').map((file, index) => (
                   <TouchableOpacity
@@ -691,8 +878,8 @@ function AddAdvScreen() {
                 User location
               </Text>
               <AdvDropDown
-                value={watch('location.name') || null}
-                handle={handlePickRepeatForUser}
+                value={watch('userLocation') || null}
+                handle={handlePickUserLocation}
                 data={['Loc 1', 'Loc 2', 'Loc 3']}
               />
             </View>
@@ -701,12 +888,12 @@ function AddAdvScreen() {
                 Age
               </Text>
               <MultiSlider
-                values={priceRange}
-                min={0}
-                max={1000}
+                values={ageRange}
+                min={18}
+                max={100}
                 sliderLength={316}
-                step={10}
-                onValuesChange={setPriceRange}
+                step={1}
+                onValuesChange={setAgeRange}
                 selectedStyle={{ backgroundColor: '#9A2337' }}
                 unselectedStyle={{ backgroundColor: '#2F2F42' }}
                 customMarker={({ currentValue }) => (
@@ -776,7 +963,9 @@ function AddAdvScreen() {
                 PREVIEW
               </Text>
             </TouchableOpacity>
-            <TouchableOpacity className='bg-red-1 rounded-lg justify-center items-center h-[49px] mt-2 mx-4 -z-10'>
+            <TouchableOpacity
+              className='bg-red-1 rounded-lg justify-center items-center h-[49px] mt-2 mx-4 -z-10'
+              onPress={createCampaign}>
               <Text className='font-inter text-sm font-semibold text-lm-primary'>
                 PUBLISH
               </Text>
