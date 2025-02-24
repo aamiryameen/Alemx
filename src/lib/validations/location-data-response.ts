@@ -5,14 +5,18 @@ export const locationDataResponseSchema = z.object({
   licence: z.string().optional(),
   osm_type: z.enum(['node']).optional(),
   osm_id: z.number().optional(),
-  lat: z.string().nullable(),
-  lon: z.string().nullable(),
-  class: z.string().nullable(),
-  type: z.string().nullable(),
-  place_rank: z.number().nullable(),
-  importance: z.number().nullable(),
-  addresstype: z.string().nullable(),
-  name: z.string().nullable(),
+  lat: z
+    .union([z.string().nullable(), z.number().nullable()])
+    .transform(val => (val === null ? null : String(val))),
+  lon: z
+    .union([z.string().nullable(), z.number().nullable()])
+    .transform(val => (val === null ? null : String(val))),
+  class: z.string().nullable().optional(),
+  type: z.string().nullable().optional(),
+  place_rank: z.number().nullable().optional(),
+  importance: z.number().nullable().optional(),
+  addresstype: z.string().nullable().optional(),
+  name: z.string().nullable().optional(),
   display_name: z.string().optional(),
   address: z.object({
     railway: z.string().nullable().optional(),
