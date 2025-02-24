@@ -3,11 +3,9 @@ import { getAccessToken } from 'lib/utils/user';
 import client from 'lib/utils/client';
 
 export async function uploadPostImage(formData: FormData) {
-  const token = getAccessToken();
   const res = await client.post(`${PostConfig.uploadImage}`, formData, {
     headers: {
-      'Content-Type': 'multipart/form-data',
-      'x-token': token
+      'Content-Type': 'multipart/form-data'
     }
   });
   return res;
