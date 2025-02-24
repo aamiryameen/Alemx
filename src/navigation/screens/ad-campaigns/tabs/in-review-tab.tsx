@@ -1,11 +1,15 @@
 import { useNavigation } from '@react-navigation/native';
-import IconButton from 'components/icon-button';
 import { Text, TouchableOpacity, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { CampaingData } from 'services/adv/get-campaings';
+
+import IconButton from 'components/icon-button';
+
 import { RootStackScreenProps } from 'types/navigation';
+
 import MoreInfoIcon from 'assets/svgs/more-info.svg';
 import MoreInfoFullIcon from 'assets/svgs/more-info-full.svg';
+
+import { CampaingData } from 'services/adv/get-campaings';
 import { getFullDate } from 'lib/utils/date';
 
 interface InReviewTabProps {

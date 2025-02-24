@@ -1,26 +1,26 @@
 import { useCallback, useRef, useState } from 'react';
 
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import FastImage from 'react-native-fast-image';
 
 import { useNavigation } from '@react-navigation/native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { FlashList } from '@shopify/flash-list';
 
 import ScreenHeader from 'components/screen-header';
 import IconButton from 'components/icon-button';
 import PopupButtons, { type PopupButtonsData } from 'components/popup-buttons';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
+import LoadingModal from 'components/modals/loading';
+import TextSecondary from 'components/typography/text-secondary';
 
 import type { RootStackScreenProps } from 'types/navigation';
 
 import PlusIcon from 'assets/svgs/plus-tiny.svg';
 import PlusBtnIcon from 'assets/svgs/btnPlus.svg';
 import PostChatIcon from 'assets/svgs/postChat.svg';
+
 import useCampaings, { CampaingData } from 'services/adv/get-campaings';
-import LoadingModal from 'components/modals/loading';
-import { FlashList } from '@shopify/flash-list';
-import TextSecondary from 'components/typography/text-secondary';
 import InReviewTab from './tabs/in-review-tab';
 
 const tabs = ['In review', 'Active', 'Completed'] as const;
@@ -181,6 +181,7 @@ function AdCampaignsScreen() {
       <View className='flex-row items-center justify-between my-3 px-5'>
         {tabs.map((item, index) => (
           <TouchableOpacity
+            key={index}
             className={`flex-1 justify-center items-center border-b h-8 ${
               selectedTab === item ? 'border-red-1' : 'border-transparent'
             }`}
@@ -235,7 +236,7 @@ function AdCampaignsScreen() {
         </IconButton>
         <PopupButtons
           isOpen={isVisibleMenu}
-          st={`bottom-[110px] right-[27px] w-[228px] h-auto z-100`}
+          st='bottom-[110px] right-[27px] w-[228px] h-auto z-100'
           data={menuBtns}
           styles={{ rowGap: 8 }}
         />

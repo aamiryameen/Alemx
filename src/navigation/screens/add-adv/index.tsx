@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   Animated,
+  Button,
   Dimensions,
   ScrollView,
   Text,
@@ -42,6 +43,7 @@ import LoadingModal from 'components/modals/loading';
 import { fetchLocationData } from 'services/location';
 import { PostConfig } from 'services/posts/config';
 import { createAdv } from 'services/adv/create-adv';
+import { uploadPostImage } from 'services/posts/upload-image';
 
 import { advSchema } from 'lib/validations/adv-data';
 import { bytesToKB } from 'lib/utils/bytes-to-kb';
@@ -65,12 +67,29 @@ import { getOnePost } from 'services/posts/get-one-post';
 
 function AddAdvScreen() {
   const {
+    handleSubmit,
     setValue,
     watch,
     control,
     formState: { errors }
   } = useForm<AdvData>({
-    resolver: zodResolver(advSchema)
+    resolver: zodResolver(advSchema),
+    defaultValues: {
+      userLocation: '',
+      descr: '',
+      hastags: [],
+      totalCost: 0,
+      targetAction: 'Reach',
+      repeatForUser: 'Once',
+      gender: 'All',
+      placeToPublish: 'Feed',
+      uniqueUsers: 0,
+      interests: [],
+      file: [],
+      location: null,
+      minAge: 18,
+      maxAge: 100
+    }
   });
   const route = useRoute();
   //@ts-ignore
@@ -474,7 +493,7 @@ function AddAdvScreen() {
   }
 
   function handlePickGender(value: string) {
-    setValue('gender', value as 'Male' | 'Female');
+    setValue('gender', value as 'All' | 'Male' | 'Female');
   }
 
   function handlePickUserLocation(value: string) {
@@ -588,165 +607,140 @@ function AddAdvScreen() {
     progressAnim.setValue(0);
   }
 
-  async function createCampaign() {
-    if (!watch('name')) {
+  const createCampaign = async (data: AdvData) => {
+    if (!data.name) {
       showErrorToast('Campaign name is required');
-    } else {
-      try {
-        setIsLoading(true);
-        const token = getAccessToken();
+      return;
+    }
 
-        const uploadImage = async (
-          image: any,
-          isPaid: boolean,
-          additionalData: any = {}
-        ) => {
-          const wallpaperFile = {
-            uri: image.uri,
-            fileName: image.fileName,
-            fileSize: image.fileSize,
-            type: image.type,
-            height: image.height,
-            width: image.width
-          };
+    try {
+      setIsLoading(true);
 
-          const filters = {
-            brightness: image.brightness ?? 1,
-            contrast: image.contrast ?? 1,
-            saturation: image.saturation ?? 1,
-            sharpness: image.sharpness ?? 0,
-            rotation: image.rotation ?? 0,
-            colorHue: image.colorHue ?? 0
-          };
-
-          const formData = new FormData();
-          formData.append(
-            'data',
-            JSON.stringify({ is_paid: isPaid, ...additionalData })
-          );
-
-          const fileWithName = {
-            ...wallpaperFile,
-            name: wallpaperFile.fileName
-          };
-
-          formData.append('image', fileWithName);
-
-          formData.append('filters', JSON.stringify(filters));
-
-          const response = await axios.post(
-            `${BASE_URL}${PostConfig.uploadImage}`,
-            formData,
-            {
-              headers: {
-                'Content-Type': 'multipart/form-data',
-                'x-token': token
-              }
-            }
-          );
-
-          if (response.data.success) {
-            uploadedImageIdsRef.current.push(response.data.data.id);
-          }
+      const uploadImage = async (
+        image: any,
+        isPaid: boolean,
+        additionalData: any = {}
+      ) => {
+        const wallpaperFile = {
+          uri: image.uri,
+          fileName: image.fileName,
+          fileSize: image.fileSize,
+          type: image.type,
+          height: image.height,
+          width: image.width
         };
 
-        // images
-        if (watch('media') && watch('media').length > 0) {
-          const validPostImageIDs = postImageIDS
-            .filter(id => id !== null)
-            .map(id => id.toString());
+        const filters = {
+          brightness: image.brightness ?? 1,
+          contrast: image.contrast ?? 1,
+          saturation: image.saturation ?? 1,
+          sharpness: image.sharpness ?? 0,
+          rotation: image.rotation ?? 0,
+          colorHue: image.colorHue ?? 0
+        };
 
-          for (const image of watch('media')) {
-            if (!validPostImageIDs.includes(image.id.toString())) {
-              await uploadImage(image, false);
-            }
+        const formData = new FormData();
+        formData.append(
+          'data',
+          JSON.stringify({ is_paid: isPaid, ...additionalData })
+        );
+
+        formData.append('image', {
+          ...wallpaperFile,
+          name: wallpaperFile.fileName
+        });
+        formData.append('filters', JSON.stringify(filters));
+
+        const response = await uploadPostImage(formData);
+
+        if (response.data.success) {
+          uploadedImageIdsRef.current.push(response.data.data.id);
+        }
+      };
+
+      if (data.media?.length) {
+        const validPostImageIDs = postImageIDS.filter(Boolean).map(String);
+
+        for (const image of data.media) {
+          if (!validPostImageIDs.includes(image.id.toString())) {
+            await uploadImage(image, false);
           }
         }
-
-        // files
-        if (watch('file') && watch('file').length > 0) {
-          const validPostFileIDs = postFileIDS
-            .filter(id => id !== null)
-            .map(id => id.toString());
-
-          for (const file of watch('file')) {
-            if (!validPostFileIDs.includes(file.id)) {
-              await uploadImage(file, false);
-            }
-          }
-        }
-
-        const uploadedImageIds = [
-          ...uploadedImageIdsRef.current.filter(Boolean),
-          ...postImageIDS.filter(Boolean),
-          ...postFileIDS.filter(Boolean)
-        ];
-
-        uploadedImageIdsRef.current = uploadedImageIds;
-
-        if (uploadedImageIdsRef.current.length > 0) {
-          const formattedInterests =
-            watch('interests')?.length > 0
-              ? `{"interests": [${watch('interests')
-                  .map((interest: string) => `"${interest}"`)
-                  .join(', ')}]}`
-              : '{}';
-
-          const advData = {
-            post: {
-              caption: watch('descr'),
-              hashtags: watch('hastags') ? watch('hastags') : [],
-              location: watch('location')
-                ? {
-                    name: watch('location.name'),
-                    city: watch('location.address.city'),
-                    state: watch('location.address.state'),
-                    country: watch('location.address.country'),
-                    latitude: watch('location.lat'),
-                    longitude: watch('location.lon')
-                  }
-                : null,
-              paid_caption: null,
-              allow_comments: true,
-              images: uploadedImageIdsRef.current
-            },
-            campaign_name: watch('name') ? watch('name') : '',
-            unique_users: watch('uniqueUsers') ? watch('uniqueUsers') : 0,
-            target_action: watch('targetAction')
-              ? watch('targetAction').toUpperCase()
-              : 'REACH',
-            times_to_repeat: watch('repeatForUser')
-              ? watch('repeatForUser').toUpperCase()
-              : 'ONCE',
-            gender: watch('gender') ? watch('gender').toUpperCase() : 'ALL',
-            place_to_publish: watch('placeToPublish')
-              ? watch('placeToPublish').toUpperCase()
-              : 'FEED',
-            interests: JSON.parse(formattedInterests),
-            user_location: watch('userLocation') ? watch('userLocation') : '',
-            min_age: watch('minAge') ? watch('minAge') : 18,
-            max_age: watch('maxAge') ? watch('maxAge') : 100,
-            status: 'DRAFT'
-          };
-
-          const response = await createAdv(advData);
-
-          if (response.data.success) {
-            navigation.goBack();
-          }
-
-          showSuccessToast('The campaign is successfully creating');
-        } else {
-          showErrorToast(`The campaign should include a picture`);
-          return;
-        }
-      } catch (error: any) {
-        console.log('error: ' + JSON.stringify(error, null, 2));
-      } finally {
-        setIsLoading(false);
       }
+
+      if (data.file?.length) {
+        const validPostFileIDs = postFileIDS.filter(Boolean).map(String);
+
+        for (const file of data.file) {
+          if (!validPostFileIDs.includes(file.id)) {
+            await uploadImage(file, false);
+          }
+        }
+      }
+
+      const uploadedImageIds = [
+        ...uploadedImageIdsRef.current.filter(Boolean),
+        ...postImageIDS.filter(Boolean),
+        ...postFileIDS.filter(Boolean)
+      ];
+
+      uploadedImageIdsRef.current = uploadedImageIds;
+
+      if (uploadedImageIdsRef.current.length > 0) {
+        const formattedInterests = data.interests?.length
+          ? `{"interests": [${data.interests
+              .map((i: string) => `"${i}"`)
+              .join(', ')}]}`
+          : '{}';
+
+        const advData: AdvData = {
+          post: {
+            caption: data.descr,
+            hashtags: data.hastags || [],
+            location: data.location
+              ? {
+                  name: data.location.name,
+                  city: data.location.address.city,
+                  state: data.location.address.state,
+                  country: data.location.address.country,
+                  latitude: data.location.lat,
+                  longitude: data.location.lon
+                }
+              : null,
+            paid_caption: null,
+            allow_comments: true,
+            images: uploadedImageIdsRef.current
+          },
+          campaign_name: data.name,
+          unique_users: data.uniqueUsers || 0,
+          target_action: data.targetAction?.toUpperCase() || 'REACH',
+          times_to_repeat: data.repeatForUser?.toUpperCase() || 'ONCE',
+          //@ts-ignore
+          gender: data.gender?.toUpperCase() || 'ALL',
+          place_to_publish: data.placeToPublish?.toUpperCase() || 'FEED',
+          interests: JSON.parse(formattedInterests),
+          user_location: data.userLocation || '',
+          min_age: data.minAge || 18,
+          max_age: data.maxAge || 100,
+          status: 'DRAFT'
+        };
+
+        const response = await createAdv(advData);
+
+        if (response.data.success) {
+          navigation.goBack();
+        }
+
+        showSuccessToast('The campaign is successfully creating');
+      } else {
+        showErrorToast(`The campaign should include a picture`);
+      }
+    } catch (error: any) {
+      console.log('error: ' + JSON.stringify(error, null, 2));
+    } finally {
+      setIsLoading(false);
     }
-  }
+  };
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
@@ -869,7 +863,7 @@ function AddAdvScreen() {
                 <AdvDropDown
                   value={watch('gender') || null}
                   handle={handlePickGender}
-                  data={['Male', 'Female']}
+                  data={['All', 'Male', 'Female']}
                 />
               </View>
             </View>
@@ -965,7 +959,7 @@ function AddAdvScreen() {
             </TouchableOpacity>
             <TouchableOpacity
               className='bg-red-1 rounded-lg justify-center items-center h-[49px] mt-2 mx-4 -z-10'
-              onPress={createCampaign}>
+              onPress={handleSubmit(createCampaign)}>
               <Text className='font-inter text-sm font-semibold text-lm-primary'>
                 PUBLISH
               </Text>
