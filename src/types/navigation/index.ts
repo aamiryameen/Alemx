@@ -150,7 +150,8 @@ export type RootStackParamList = {
   WatchAndEarn: undefined;
   AddPost: undefined;
   AddStory: undefined;
-  AddAdv: { postId?: number | string } | undefined;
+  AddAdv: { postId?: number } | undefined;
+  EditAdv: { advId: number };
   AdCampaigns: undefined;
   PreviewCompany: undefined;
   RefundCompany: undefined;

@@ -1,8 +1,9 @@
 import client from 'lib/utils/client';
-import { AdvConfig } from './config';
-import { AdvData } from 'types/form/adv-form';
+import type { AddAdvDataSend } from 'types/services/adv';
 
-export async function createAdv(data: AdvData) {
+import { AdvConfig } from './config';
+
+export async function createAdv(data: AddAdvDataSend) {
   const res = await client.post(AdvConfig.createAdv, JSON.stringify(data));
   return res;
 }

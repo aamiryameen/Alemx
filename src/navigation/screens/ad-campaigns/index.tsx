@@ -72,7 +72,6 @@ function AdCampaignsScreen() {
   }, []);
 
   const tabData = [
-    //@ts-ignore
     { id: 'In review', data: dataCampaings?.data || [] },
     {
       id: 'Active',
@@ -87,6 +86,19 @@ function AdCampaignsScreen() {
   const { data } = tabData.find(tab => tab.id === selectedTab) || {
     data: []
   };
+
+  const handleCloseSheet = useCallback(() => {
+    sheetRef.current?.dismiss();
+    setActionSheetItem(null);
+  }, []);
+
+  function handleEditAd() {
+    if (actionSheetItem) {
+      navigation.navigate('EditAdv', { advId: actionSheetItem.id });
+      handleCloseSheet();
+      setActionSheetItem(null);
+    }
+  }
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
@@ -253,11 +265,27 @@ function AdCampaignsScreen() {
             </Text>
           </View>
         </View>
-        <Text className='font-inter font-light text-[16px] text-gray-14 mt-6 text-center mx-[33px]'>
-          Your ad campaign is currently awaiting approval. It has been submitted
-          for review and will be checked to ensure it meets all guidelines. Once
-          approved, it will be launched and shown to your target audience.
-        </Text>
+        <View>
+          <Text className='font-inter font-light text-[16px] text-gray-14 mt-6 text-center mx-[33px]'>
+            Your ad campaign needs editing
+          </Text>
+          <View className='flex-row items-center mt-[69px]'>
+            <TouchableOpacity
+              className='rounded-lg justify-center items-center h-[49px] border border-red-1 flex-1'
+              onPress={handleCloseSheet}>
+              <Text className='font-inter text-sm font-semibold text-lm-primary'>
+                OK
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className='rounded-lg justify-center items-center h-[49px] border border-red-1 flex-1 ml-2'
+              onPress={handleEditAd}>
+              <Text className='font-inter text-sm font-semibold text-lm-primary'>
+                EDIT
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
         {/* {actionSheetItem?.status === 'Pending' && (
           <Text className='font-inter font-light text-[16px] text-gray-14 mt-6 text-center mx-[33px]'>
             Your ad campaign is pending approval

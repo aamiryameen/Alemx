@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   Animated,
-  Button,
   Dimensions,
   ScrollView,
   Text,
@@ -17,11 +16,14 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { zodResolver } from '@hookform/resolvers/zod';
 import MultiSlider from '@ptomasroos/react-native-multi-slider';
 import * as DocumentPicker from 'react-native-document-picker';
-import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
+import {
+  CameraOptions,
+  launchCamera,
+  launchImageLibrary
+} from 'react-native-image-picker';
 import Video from 'react-native-video';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ReanimatedCarousel from 'react-native-reanimated-carousel';
-import axios from 'axios';
 
 import AddPostLocation from 'components/add-post-location';
 import AdvDropDown from 'components/adv-dropdown';
@@ -41,31 +43,39 @@ import ImageWithFilters from 'components/photo-filters';
 import LoadingModal from 'components/modals/loading';
 
 import { fetchLocationData } from 'services/location';
-import { PostConfig } from 'services/posts/config';
 import { createAdv } from 'services/adv/create-adv';
 import { uploadPostImage } from 'services/posts/upload-image';
+import { getOnePost } from 'services/posts/get-one-post';
+import useCampaings from 'services/adv/get-campaings';
 
 import { advSchema } from 'lib/validations/adv-data';
 import { bytesToKB } from 'lib/utils/bytes-to-kb';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
 import { requestCameraPermission } from 'lib/utils/camera';
+import { advInterestsData } from 'lib/constants/adv-interests';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 
 import { CustomMarker } from 'lib/constants/purchased-content-filter';
 import { IS_ANDROID } from 'lib/constants/platform';
 import { MediaFile, PostFileData } from 'navigation/screens/add-post';
-import type { AdvData } from 'types/form/adv-form';
-import { getAccessToken } from 'lib/utils/user';
-import { BASE_URL } from '@env';
+import type { AdvData, LocationDataResponse } from 'types/form/adv-form';
+import type { RootStackScreenProps } from 'types/navigation';
+import type { AddAdvDataSend } from 'types/services/adv';
 import useUser from 'store/user';
 
 import AttachIcon from 'assets/svgs/attachment.svg';
 import CameraIcon from 'assets/svgs/camera.svg';
 import CloseIcon from 'assets/svgs/close.svg';
 import GalleryIcon from 'assets/svgs/gallery.svg';
-import { getOnePost } from 'services/posts/get-one-post';
 
-function AddAdvScreen() {
+const fileMargin = 12;
+const screenHorizontalPadding = 20;
+const width = Dimensions.get('screen').width;
+const itemWidth = width * 0.875;
+const fileWidth = (width - screenHorizontalPadding * 2 - fileMargin) / 2;
+const animationDuration = 10000;
+
+function AddAdvScreen({ route }: RootStackScreenProps<'AddAdv'>) {
   const {
     handleSubmit,
     setValue,
@@ -91,15 +101,9 @@ function AddAdvScreen() {
       maxAge: 100
     }
   });
-  const route = useRoute();
-  //@ts-ignore
   const postId = route?.params?.postId;
   const [activePhoto, setActivePhoto] = useState<MediaFile | null>(null);
   const ref = useRef<BottomSheetModal>(null);
-  const fileMargin = 12;
-  const screenHorizontalPadding = 20;
-  const width = Dimensions.get('screen').width;
-  const fileWidth = (width - screenHorizontalPadding * 2 - fileMargin) / 2;
   const sheetRef = useRef<BottomSheetModal>(null);
   const [ageRange, setAgeRange] = useState([18, 100]);
   const [minAge, maxAge] = useMemo(() => ageRange, [ageRange]);
@@ -107,10 +111,8 @@ function AddAdvScreen() {
     'Add'
   );
   const user = useUser(state => state.user);
-  const itemWidth = width * 0.875;
   const [activeSlide, setActiveSlide] = useState<number>(0);
   const [progressAnim] = useState(new Animated.Value(0));
-  const animationDuration = 10000;
   const [isLoading, setIsLoading] = useState(false);
   const uploadedImageIdsRef = useRef<number[]>([]);
   const postImageIDS: number[] =
@@ -118,142 +120,12 @@ function AddAdvScreen() {
   const postFileIDS: number[] =
     watch('file')?.map(postFile => Number(postFile.id)) || [];
   const navigation = useNavigation();
+  const { refetch } = useCampaings();
 
-  const interestsData = [
-    'Tech',
-    'Influencers',
-    'Food',
-    'Fashion',
-    'Real Estate',
-    'Travel',
-    'Health',
-    'Beauty',
-    'Sport',
-    'Education'
-  ];
-
-  const isFile = (url: string) => {
+  function isFile(url: string) {
     const fileExtensions = /\.(pdf|docx|xlsx|txt)$/i;
     return fileExtensions.test(url);
-  };
-
-  useEffect(() => {
-    const fetchPost = async () => {
-      try {
-        setIsLoading(true);
-        const response = await getOnePost(postId);
-
-        if (response?.data?.post) {
-          const post = response?.data?.post;
-
-          if (post?.caption) {
-            setValue('descr', post?.caption);
-          }
-
-          if (post?.hashtags) {
-            setValue('hastags', post?.hashtags as [string, ...string[]]);
-          }
-
-          if (post?.location) {
-            const loc = {
-              name: post?.location?.name,
-              address: {
-                city: post?.location?.city,
-                state: post?.location?.state,
-                country: post?.location?.country
-              },
-              lat: post?.location?.latitude,
-              lon: post?.location?.longitude
-            };
-
-            setValue('location', loc as any);
-          }
-
-          if (post?.post_images?.length > 0) {
-            const post_images =
-              post.post_images
-                ?.filter(
-                  image =>
-                    !isFile(image.images.image_url) && !image.images.is_paid
-                )
-                ?.map(image => {
-                  const fileType = image.images.image_url
-                    .split('.')
-                    .pop()
-                    ?.toUpperCase();
-                  const fileName = `${
-                    image.images.image_url.split('/').pop()?.split('.')[0]
-                  }.${fileType?.toLowerCase()}`;
-
-                  return {
-                    id: image.id.toString(),
-                    uri: image.images?.image_url || '',
-                    fileName: fileName,
-                    fileSize: 0,
-                    type: fileType ? `image/${fileType.toLowerCase()}` : '',
-                    width: 0,
-                    height: 0,
-                    brightness: 1,
-                    contrast: 1,
-                    saturation: 1,
-                    sharpness: 0,
-                    rotation: 0,
-                    colorHue: 0
-                  };
-                }) || [];
-
-            const post_files =
-              post.post_images
-                ?.filter(
-                  image =>
-                    isFile(image.images.image_url) && !image.images.is_paid
-                )
-                ?.map(image => {
-                  const fileType = image.images.image_url
-                    .split('.')
-                    .pop()
-                    ?.toUpperCase();
-                  const fileName = `${
-                    image.images.image_url.split('/').pop()?.split('.')[0]
-                  }.${fileType?.toLowerCase()}`;
-
-                  return {
-                    id: image.id.toString(),
-                    uri: image.images?.image_url || '',
-                    fileName: fileName,
-                    fileSize: 0,
-                    type: fileType ? `image/${fileType.toLowerCase()}` : '',
-                    width: 0,
-                    height: 0,
-                    brightness: 1,
-                    contrast: 1,
-                    saturation: 1,
-                    sharpness: 0,
-                    rotation: 0,
-                    colorHue: 0
-                  };
-                }) || [];
-
-            setValue('media', post_images as any);
-            setValue('file', post_files as any);
-          }
-        }
-      } catch (error) {
-        console.error('Error loading the post:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    if (postId) {
-      fetchPost();
-    }
-  }, [postId]);
-
-  useEffect(() => {
-    setValue('minAge', minAge || 18);
-    setValue('maxAge', maxAge || 100);
-  }, [ageRange]);
+  }
 
   function handleChangeDescr(descr: string) {
     setValue('descr', descr);
@@ -267,7 +139,7 @@ function AddAdvScreen() {
   function handleRemoveHashtag(index: number) {
     const currentHashtags = watch('hastags') || [];
     const updatedHashtags = currentHashtags.filter((_, i) => i !== index);
-    setValue('hastags', updatedHashtags as any);
+    setValue('hastags', updatedHashtags);
   }
 
   const handleSheetDismiss = useCallback(() => {
@@ -315,8 +187,15 @@ function AddAdvScreen() {
             10
           ) {
             const currentMedia = watch('media') || [];
-            //@ts-ignore
-            setValue('media', [...currentMedia, ...selectedFiles]);
+
+            const validSelectedFiles = selectedFiles.map(file => ({
+              ...file,
+              uri: file.uri ?? '',
+              width: file.width ?? 0,
+              height: file.height ?? 0
+            }));
+
+            setValue('media', [...currentMedia, ...validSelectedFiles]);
           } else {
             showErrorToast(
               'You have already selected the maximum amount of media in free content'
@@ -338,7 +217,7 @@ function AddAdvScreen() {
         presentationStyle: 'fullScreen'
       };
 
-      const result = await launchCamera(options as any);
+      const result = await launchCamera(options as CameraOptions);
 
       const selectedFiles = result?.assets
         ? result.assets.map(asset => ({
@@ -366,7 +245,7 @@ function AddAdvScreen() {
           10
         ) {
           const currentMedia = watch('media') || [];
-          setValue('media', [...currentMedia, ...selectedFiles] as any);
+          setValue('media', [...currentMedia, ...selectedFiles] as MediaFile[]);
         } else {
           showErrorToast(
             'You have already selected the maximum amount of media in free content'
@@ -404,14 +283,14 @@ function AddAdvScreen() {
     const currentMedia = watch('media') || [];
     const updatedMedia = currentMedia.filter(image => image.id !== id);
 
-    setValue('media', updatedMedia as any);
+    setValue('media', updatedMedia);
   }
 
   function handleRemoveFiles(id: string, isFree: boolean) {
     const currentFiles = watch('file') || [];
     const updatedFiles = currentFiles.filter(file => file.id !== id);
 
-    setValue('file', updatedFiles as any);
+    setValue('file', updatedFiles);
   }
 
   const handlePickFiles = async (isFree: boolean) => {
@@ -445,8 +324,18 @@ function AddAdvScreen() {
         10
       ) {
         const currentFiles = watch('file') || [];
-        //@ts-ignore
-        setValue('file', [...currentFiles, ...fileData]);
+
+        const validFileData = fileData.map(file => ({
+          id: file.id,
+          uri: file.uri ?? '',
+          fileSize: file.fileSize ?? 0,
+          fileName: file.fileName ?? '',
+          type: file.type ?? '',
+          width: file.width ?? 0,
+          height: file.height ?? 0
+        }));
+
+        setValue('file', [...currentFiles, ...validFileData]);
       } else {
         showErrorToast(
           'You have already selected the maximum amount of media in free content'
@@ -476,8 +365,7 @@ function AddAdvScreen() {
 
       showSuccessToast('Location added successfully');
     } catch (error) {
-      //@ts-ignore
-      showErrorToast(error.message || 'Failed to fetch location data');
+      showErrorToast('Failed to fetch location data');
     }
   }
 
@@ -511,7 +399,6 @@ function AddAdvScreen() {
       ? currentInterests.filter(interest => interest !== value)
       : [...currentInterests, value];
 
-    //@ts-ignore
     setValue('interests', updatedInterests);
   }
 
@@ -521,12 +408,11 @@ function AddAdvScreen() {
     setValue('uniqueUsers', numericValue);
   }
 
-  const updatePhoto = (updatedPhoto: MediaFile) => {
+  function updatePhoto(updatedPhoto: MediaFile) {
     const currentMedia = watch('media') || [];
 
     setValue(
       'media',
-      //@ts-ignore
       currentMedia.map(item =>
         item.id === updatedPhoto.id ? updatedPhoto : item
       )
@@ -534,7 +420,7 @@ function AddAdvScreen() {
 
     setActivePhoto(updatedPhoto);
     setActiveScreen('Add');
-  };
+  }
 
   function handleClickPreview() {
     const media = watch('media');
@@ -558,7 +444,7 @@ function AddAdvScreen() {
     return isVideoExtension;
   }
 
-  const renderPreviewItem = ({ item }: any) => {
+  const renderPreviewItem = ({ item }: { item: MediaFile }) => {
     return (
       <View
         className={`${
@@ -617,9 +503,9 @@ function AddAdvScreen() {
       setIsLoading(true);
 
       const uploadImage = async (
-        image: any,
+        image: MediaFile,
         isPaid: boolean,
-        additionalData: any = {}
+        additionalData = {}
       ) => {
         const wallpaperFile = {
           uri: image.uri,
@@ -693,7 +579,7 @@ function AddAdvScreen() {
               .join(', ')}]}`
           : '{}';
 
-        const advData: AdvData = {
+        const advData = {
           post: {
             caption: data.descr,
             hashtags: data.hastags || [],
@@ -715,8 +601,8 @@ function AddAdvScreen() {
           unique_users: data.uniqueUsers || 0,
           target_action: data.targetAction?.toUpperCase() || 'REACH',
           times_to_repeat: data.repeatForUser?.toUpperCase() || 'ONCE',
-          //@ts-ignore
-          gender: data.gender?.toUpperCase() || 'ALL',
+          gender:
+            data.gender?.toUpperCase() || ('ALL' as 'All' | 'Male' | 'Female'),
           place_to_publish: data.placeToPublish?.toUpperCase() || 'FEED',
           interests: JSON.parse(formattedInterests),
           user_location: data.userLocation || '',
@@ -725,22 +611,143 @@ function AddAdvScreen() {
           status: 'DRAFT'
         };
 
-        const response = await createAdv(advData);
+        const response = await createAdv(advData as AddAdvDataSend);
 
         if (response.data.success) {
           navigation.goBack();
+          await refetch();
         }
 
         showSuccessToast('The campaign is successfully creating');
       } else {
         showErrorToast(`The campaign should include a picture`);
       }
-    } catch (error: any) {
+    } catch (error) {
       console.log('error: ' + JSON.stringify(error, null, 2));
     } finally {
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    const fetchPost = async () => {
+      if (postId) {
+        try {
+          setIsLoading(true);
+          const response = await getOnePost(postId);
+
+          if (response?.data?.post) {
+            const post = response?.data?.post;
+
+            if (post?.caption) {
+              setValue('descr', post?.caption);
+            }
+
+            if (post?.hashtags) {
+              setValue('hastags', post?.hashtags as [string, ...string[]]);
+            }
+
+            if (post?.location) {
+              const loc = {
+                name: post?.location?.name,
+                address: {
+                  city: post?.location?.city,
+                  state: post?.location?.state,
+                  country: post?.location?.country
+                },
+                lat: post?.location?.latitude?.toString() ?? null,
+                lon: post?.location?.longitude?.toString() ?? null
+              };
+
+              setValue('location', loc as LocationDataResponse);
+            }
+
+            if (post?.post_images?.length > 0) {
+              const post_images =
+                post.post_images
+                  ?.filter(
+                    image =>
+                      !isFile(image.images.image_url) && !image.images.is_paid
+                  )
+                  ?.map(image => {
+                    const fileType = image.images.image_url
+                      .split('.')
+                      .pop()
+                      ?.toUpperCase();
+                    const fileName = `${
+                      image.images.image_url.split('/').pop()?.split('.')[0]
+                    }.${fileType?.toLowerCase()}`;
+
+                    return {
+                      id: image.id.toString(),
+                      uri: image.images?.image_url || '',
+                      fileName: fileName,
+                      fileSize: 0,
+                      type: fileType ? `image/${fileType.toLowerCase()}` : '',
+                      width: 0,
+                      height: 0,
+                      brightness: 1,
+                      contrast: 1,
+                      saturation: 1,
+                      sharpness: 0,
+                      rotation: 0,
+                      colorHue: 0
+                    };
+                  }) || [];
+
+              const post_files =
+                post.post_images
+                  ?.filter(
+                    image =>
+                      isFile(image.images.image_url) && !image.images.is_paid
+                  )
+                  ?.map(image => {
+                    const fileType = image.images.image_url
+                      .split('.')
+                      .pop()
+                      ?.toUpperCase();
+                    const fileName = `${
+                      image.images.image_url.split('/').pop()?.split('.')[0]
+                    }.${fileType?.toLowerCase()}`;
+
+                    return {
+                      id: image.id.toString(),
+                      uri: image.images?.image_url || '',
+                      fileName: fileName,
+                      fileSize: 0,
+                      type: fileType ? `image/${fileType.toLowerCase()}` : '',
+                      width: 0,
+                      height: 0,
+                      brightness: 1,
+                      contrast: 1,
+                      saturation: 1,
+                      sharpness: 0,
+                      rotation: 0,
+                      colorHue: 0
+                    };
+                  }) || [];
+
+              setValue('media', post_images);
+              setValue('file', post_files);
+            }
+          }
+        } catch (error) {
+          console.error('Error loading the post:', error);
+        } finally {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    if (postId) {
+      fetchPost();
+    }
+  }, [postId]);
+
+  useEffect(() => {
+    setValue('minAge', minAge || 18);
+    setValue('maxAge', maxAge || 100);
+  }, [ageRange]);
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
@@ -904,7 +911,7 @@ function AddAdvScreen() {
                 style={{
                   gap: 12
                 }}>
-                {interestsData?.map((item, index) => (
+                {advInterestsData?.map((item, index) => (
                   <TouchableOpacity
                     key={index}
                     className={`py-3 px-4 rounded-lg border border-gray-15 ${
