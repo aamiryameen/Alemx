@@ -57,11 +57,6 @@ function MyProfileStack() {
           name='NotificationsSettings'
           component={NotificationsSettingsScreen}
         />
-        <Stack.Screen
-          name='EditPostScreen'
-          //@ts-ignore
-          component={EditPostScreen}
-        />
       </Stack.Group>
       <Stack.Screen
         name='MyFollowings'

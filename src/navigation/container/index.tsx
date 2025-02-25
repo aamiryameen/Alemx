@@ -37,6 +37,7 @@ import PreviewCompanyScreen from 'navigation/screens/preview-company';
 import RefundCompanyScreen from 'navigation/screens/refund-company';
 import ChoosePublicationScreen from 'navigation/screens/choose-publication';
 import EditAdvScreen from 'navigation/screens/edit-adv';
+import EditPostScreen from 'navigation/screens/edit-post';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -135,6 +136,7 @@ function RootContainer() {
           <Stack.Screen name='PublicProfile' component={PublicProfileStack} />
           <Stack.Screen name='WatchAndEarn' component={WatchAndEarnScreen} />
           <Stack.Screen name='AddPost' component={AddPostScreen} />
+          <Stack.Screen name='EditPost' component={EditPostScreen} />
           <Stack.Screen name='PreviewStory' component={PreviewStoryScreen} />
           <Stack.Screen name='AddStory' component={AddStoryScreen} />
           <Stack.Screen name='AddAdv' component={AddAdvScreen} />

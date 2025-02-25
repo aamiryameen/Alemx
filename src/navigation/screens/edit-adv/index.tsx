@@ -699,6 +699,8 @@ function EditAdvScreen({ route }: RootStackScreenProps<'EditAdv'>) {
         setIsLoading(true);
         const response = await getOneCampaing(advId);
 
+        console.log('responseEdit: ' + JSON.stringify(response, null, 2));
+
         if (response?.data) {
           const adv = response?.data;
 

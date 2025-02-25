@@ -103,7 +103,6 @@ export type MyProfileStackParamList = {
   NotificationsSettings: undefined;
   PinSections: undefined;
   PinSection: { sectionId: string };
-  EditPostScreen: { postId: string; refetchUserPosts: () => void };
 };
 
 export type PublicProfileStackParamList = {
@@ -149,6 +148,7 @@ export type RootStackParamList = {
   BottomTabs: NavigatorScreenParams<BottomTabsParamList>;
   WatchAndEarn: undefined;
   AddPost: undefined;
+  EditPost: { postId: number };
   AddStory: undefined;
   AddAdv: { postId?: number } | undefined;
   EditAdv: { advId: number };

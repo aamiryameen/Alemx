@@ -1,31 +1,32 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 import TogglePrice from 'components/toggle-price';
-import { LegacyRef, useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 
 interface SetPostPrice {
-  sheetRef: LegacyRef<BottomSheetModal>;
+  sheetRef: React.RefObject<BottomSheetModal> | null;
 }
 
 function SetPostPrice({ sheetRef }: SetPostPrice) {
-  const [price, setPrice] = useState<number>(0);
+  const [price, setPrice] = useState(0);
 
   const handleCloseSheet = useCallback(() => {
-    //@ts-ignore
-    sheetRef.current?.dismiss();
-  }, []);
+    if (sheetRef?.current) {
+      sheetRef.current.dismiss();
+    }
+  }, [sheetRef]);
 
-  const handleChangePrice = (newValue: string) => {
+  function handleChangePrice(newValue: string) {
     const numericValue = parseFloat(newValue.replace(/[^0-9.]/g, ''));
     if (!isNaN(numericValue)) {
       setPrice(numericValue);
     } else {
       setPrice(0);
     }
-  };
+  }
 
-  const handlePlusOrMinus = (operation: '+' | '-') => {
+  function handlePlusOrMinus(operation: '+' | '-') {
     setPrice(
       operation === '+'
         ? price + 5
@@ -33,7 +34,7 @@ function SetPostPrice({ sheetRef }: SetPostPrice) {
         ? price - 5
         : price
     );
-  };
+  }
 
   return (
     <ActionSheet ref={sheetRef} height={275} isLine>

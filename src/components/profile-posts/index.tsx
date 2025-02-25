@@ -62,18 +62,15 @@ import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import SetPostPrice from 'components/set-post-price';
 import ModalWantByPost from 'components/modal-want-by-post';
 
-const ProfilePosts = ({
-  item,
-  refetch,
-  isSave = false,
-  isPin = false,
-  isFeed = false,
-  handleUnPinPost,
-  sectionId,
-  isPublic = false,
-  toggleFeedLike,
-  toggleFeedSavePost
-}: {
+interface CustomError extends Error {
+  response?: {
+    data?: {
+      error?: string;
+    };
+  };
+}
+
+interface ProfilePostProps {
   item: PostData;
   refetch: () => void;
   isSave?: boolean;
@@ -84,25 +81,39 @@ const ProfilePosts = ({
   isPublic?: boolean;
   toggleFeedLike?: (value: number) => void;
   toggleFeedSavePost?: (value: number) => void;
-}) => {
+}
+
+const quantity = 80;
+const { width } = Dimensions.get('window');
+const itemWidth = width * 0.875;
+const isBuy = false;
+
+function ProfilePosts({
+  item,
+  refetch,
+  isSave = false,
+  isPin = false,
+  isFeed = false,
+  handleUnPinPost,
+  sectionId,
+  isPublic = false,
+  toggleFeedLike,
+  toggleFeedSavePost
+}: ProfilePostProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeFreeSlide, setActiveFreeSlide] = useState<number>(0);
   const [activePaidSlide, setActivePaidSlide] = useState<number>(0);
-  const quantity = 80;
-  const { width } = Dimensions.get('window');
-  const itemWidth = width * 0.875;
   const truncatedText =
     item?.caption?.length > quantity
       ? item?.caption.substring(0, quantity) + '...'
       : item?.caption;
-  const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
-  const [isVisibleNotice, setIsVisibleNotice] = useState<boolean>(false);
-  const [titleNotice, setTitleNotice] = useState<string>('');
-  const [btnNotice, setBtnNotice] = useState<string>('');
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [isVisibleNotice, setIsVisibleNotice] = useState(false);
+  const [titleNotice, setTitleNotice] = useState('');
+  const [btnNotice, setBtnNotice] = useState('');
   const sheetRef = useRef<BottomSheetModal>(null);
   const pinRef = useRef<BottomSheetModal>(null);
   const shareRef = useRef<BottomSheetModal>(null);
-  const isBuy = false;
   const navigation = useNavigation();
   const [postShareId, setPostShareId] = useState<number | null>(null);
   const [isOpenShare, setIsOpenShare] = useState(false);
@@ -115,7 +126,7 @@ const ProfilePosts = ({
   const [postBtns, setPostBtns] = useState<PopupButtonsData[]>([]);
   const setUser = useUser(state => state.setUser);
 
-  const isVideo = (item: string) => {
+  function isVideo(item: string) {
     const isVideoExtension = item
       ? ['.mp4', '.mov', '.avi', '.mkv', '.webm', '.flv'].some(ext =>
           item.endsWith(ext)
@@ -123,9 +134,9 @@ const ProfilePosts = ({
       : false;
 
     return isVideoExtension;
-  };
+  }
 
-  const renderItem = ({ item }: { item: PostData['post_images'][0] }) => {
+  function renderItem({ item }: { item: PostData['post_images'][0] }) {
     const filters = parseFilters(item.images.filters);
     const photo: MediaFile = {
       id: item.id.toString(),
@@ -173,9 +184,9 @@ const ProfilePosts = ({
         )}
       </View>
     );
-  };
+  }
 
-  const renderBlurItem = ({ item }: { item: PostData['post_images'][0] }) => {
+  function renderBlurItem({ item }: { item: PostData['post_images'][0] }) {
     return (
       <View
         className={`${
@@ -204,7 +215,7 @@ const ProfilePosts = ({
         )}
       </View>
     );
-  };
+  }
 
   function handleFollow() {
     follow(item?.profile_data?.user_id, {
@@ -218,12 +229,187 @@ const ProfilePosts = ({
         }
         setActiveMenuId(null);
       },
-      onError: error => {
-        // @ts-ignore
+      onError: (error: CustomError) => {
         const errorMessage = error?.response?.data?.error;
         showErrorToast(errorMessage);
       }
     });
+  }
+
+  function handleClickDeletePost() {
+    setTitleNotice('You are going to delete your post. Are you sure?');
+    setBtnNotice('DELETE');
+    setActiveMenuId(null);
+    setIsVisibleNotice(true);
+  }
+
+  const handleOpenSheet = useCallback(() => {
+    sheetRef.current?.present();
+    setActiveMenuId(null);
+  }, []);
+
+  const handleOpenPinSheet = useCallback(() => {
+    pinRef.current?.present();
+    setActiveMenuId(null);
+  }, []);
+
+  const handleOpenShareSheet = useCallback((id: number) => {
+    setPostShareId(id);
+    setIsOpenShare(true);
+    shareRef.current?.present();
+    setActiveMenuId(null);
+  }, []);
+
+  function isMedia(url: string) {
+    const imageExtensions = /\.(jpg|jpeg|png|gif|bmp|webp)$/i;
+    const videoExtensions = /\.(mp4|mov|avi|wmv|flv|mkv|webm|ogg)$/i;
+
+    return imageExtensions.test(url) || videoExtensions.test(url);
+    // const imageExtensions = /\.(jpg|jpeg|png|gif|bmp|webp)$/i;
+    // return imageExtensions.test(url);
+  }
+
+  function isFile(url: string) {
+    const fileExtensions = /\.(pdf|docx|xlsx|txt)$/i;
+    return fileExtensions.test(url);
+  }
+
+  function handleActiveMenu(id: number) {
+    setActiveMenuId(id === activeMenuId ? null : id);
+  }
+
+  async function handleDeletePost() {
+    try {
+      const response = await deletePost(item.id);
+      setTitleNotice('');
+      setBtnNotice('');
+      setActiveMenuId(null);
+      setIsVisibleNotice(false);
+      refetch();
+    } catch (error) {
+      console.error('Error deleting post:', error);
+    }
+  }
+
+  async function handleDeleteNotMyPost() {
+    try {
+      await deleteFeedPost(item.id);
+      setTitleNotice('');
+      setBtnNotice('');
+      setActiveMenuId(null);
+      setIsVisibleNotice(false);
+      await refetch();
+    } catch (error) {
+      console.error('Error deleting post:', error);
+    }
+  }
+
+  async function handleSaveOrUnSavePost() {
+    try {
+      if (item?.is_saved) {
+        await unSavePost(item.id);
+        showSuccessToast('The post was successfully deleted from saved posts');
+      } else {
+        await savePost(item.id);
+        showSuccessToast('The post was successfully saved');
+      }
+      setActiveMenuId(null);
+      refetch && refetch();
+      toggleFeedSavePost && toggleFeedSavePost(item.id);
+    } catch (error) {
+      console.error('Error save post:', error);
+    }
+  }
+
+  function parseFilters(filterString: string | null) {
+    if (!filterString) {
+      return {
+        brightness: 1,
+        contrast: 1,
+        saturation: 1,
+        sharpness: 0,
+        rotation: 0,
+        colorHue: 0
+      };
+    }
+
+    try {
+      const validJsonString = filterString.replace(/'/g, '"');
+      const filters = JSON.parse(validJsonString);
+
+      return {
+        brightness: filters.brightness ?? 1,
+        contrast: filters.contrast ?? 1,
+        saturation: filters.saturation ?? 1,
+        sharpness: filters.sharpness ?? 0,
+        rotation: filters.rotation ?? 0,
+        colorHue: filters.colorHue ?? 0
+      };
+    } catch (error) {
+      console.error('Failed to parse filters:', filterString, error);
+      return {
+        brightness: 1,
+        contrast: 1,
+        saturation: 1,
+        sharpness: 0,
+        rotation: 0,
+        colorHue: 0
+      };
+    }
+  }
+
+  async function handleAddReactionToPost(smile: string) {
+    try {
+      const data = {
+        post_id: item.id,
+        reaction: smile
+      };
+
+      await addReactionToPost(data);
+      await refetchReactions();
+    } catch (e) {
+      console.error('Error add reaction: ' + e);
+    }
+  }
+
+  async function handleDeleteReactionToPost() {
+    try {
+      await deleteReactionFromPost(item.id);
+      await refetchReactions();
+    } catch (e) {
+      console.error('Error delete reaction: ' + e);
+    }
+  }
+
+  function handleClickReaction(clickSmile: string) {
+    if (dataReactions && clickSmile === dataReactions.my_reaction) {
+      handleDeleteReactionToPost();
+    } else {
+      handleAddReactionToPost(clickSmile);
+    }
+  }
+
+  const freeImages = item.post_images.filter(
+    image =>
+      !image.images.is_paid &&
+      image?.images?.payment_data?.price === null &&
+      isMedia(image.images.image_url)
+  );
+
+  function handleRedirectToProfile() {
+    if (user?.user_id === item?.profile_data?.user_id) {
+      navigation.navigate('MyProfile', {
+        screen: 'Profile',
+        params: { sentContactEmail: false }
+      });
+    } else {
+      navigation.navigate('PublicProfile', {
+        screen: 'Profile',
+        params: {
+          id: item?.profile_data?.user_id
+        }
+      });
+    }
   }
 
   useEffect(() => {
@@ -305,11 +491,7 @@ const ProfilePosts = ({
             text: 'Edit',
             handleClick: () => {
               setActiveMenuId(null);
-              //@ts-ignore
-              navigation.navigate('EditPostScreen', {
-                postId: item.id,
-                refetch
-              });
+              navigation.navigate('EditPost', { postId: item.id });
             }
           },
           {
@@ -368,184 +550,6 @@ const ProfilePosts = ({
 
     setPostBtns(newBtns);
   }, [isSave, isPin, isFeed, item]);
-
-  const handleClickDeletePost = () => {
-    setTitleNotice('You are going to delete your post. Are you sure?');
-    setBtnNotice('DELETE');
-    setActiveMenuId(null);
-    setIsVisibleNotice(true);
-  };
-
-  const handleOpenSheet = useCallback(() => {
-    sheetRef.current?.present();
-    setActiveMenuId(null);
-  }, []);
-
-  const handleOpenPinSheet = useCallback(() => {
-    pinRef.current?.present();
-    setActiveMenuId(null);
-  }, []);
-
-  const handleOpenShareSheet = useCallback((id: number) => {
-    setPostShareId(id);
-    setIsOpenShare(true);
-    shareRef.current?.present();
-    setActiveMenuId(null);
-  }, []);
-
-  const isMedia = (url: string) => {
-    const imageExtensions = /\.(jpg|jpeg|png|gif|bmp|webp)$/i;
-    const videoExtensions = /\.(mp4|mov|avi|wmv|flv|mkv|webm|ogg)$/i;
-
-    return imageExtensions.test(url) || videoExtensions.test(url);
-    // const imageExtensions = /\.(jpg|jpeg|png|gif|bmp|webp)$/i;
-    // return imageExtensions.test(url);
-  };
-
-  const isFile = (url: string) => {
-    const fileExtensions = /\.(pdf|docx|xlsx|txt)$/i;
-    return fileExtensions.test(url);
-  };
-
-  const handleActiveMenu = (id: number) => {
-    setActiveMenuId(id === activeMenuId ? null : id);
-  };
-
-  const handleDeletePost = async () => {
-    try {
-      const response = await deletePost(item.id);
-      setTitleNotice('');
-      setBtnNotice('');
-      setActiveMenuId(null);
-      setIsVisibleNotice(false);
-      refetch();
-    } catch (error) {
-      console.error('Error deleting post:', error);
-    }
-  };
-
-  async function handleDeleteNotMyPost() {
-    try {
-      await deleteFeedPost(item.id);
-      setTitleNotice('');
-      setBtnNotice('');
-      setActiveMenuId(null);
-      setIsVisibleNotice(false);
-      await refetch();
-    } catch (error) {
-      console.error('Error deleting post:', error);
-    }
-  }
-
-  async function handleSaveOrUnSavePost() {
-    try {
-      if (item?.is_saved) {
-        await unSavePost(item.id);
-        showSuccessToast('The post was successfully deleted from saved posts');
-      } else {
-        await savePost(item.id);
-        showSuccessToast('The post was successfully saved');
-      }
-      setActiveMenuId(null);
-      refetch && refetch();
-      toggleFeedSavePost && toggleFeedSavePost(item.id);
-    } catch (error) {
-      console.error('Error save post:', error);
-    }
-  }
-
-  const parseFilters = (filterString: string | null) => {
-    if (!filterString) {
-      return {
-        brightness: 1,
-        contrast: 1,
-        saturation: 1,
-        sharpness: 0,
-        rotation: 0,
-        colorHue: 0
-      };
-    }
-
-    try {
-      const validJsonString = filterString.replace(/'/g, '"');
-      const filters = JSON.parse(validJsonString);
-
-      return {
-        brightness: filters.brightness ?? 1,
-        contrast: filters.contrast ?? 1,
-        saturation: filters.saturation ?? 1,
-        sharpness: filters.sharpness ?? 0,
-        rotation: filters.rotation ?? 0,
-        colorHue: filters.colorHue ?? 0
-      };
-    } catch (error) {
-      console.error('Failed to parse filters:', filterString, error);
-      return {
-        brightness: 1,
-        contrast: 1,
-        saturation: 1,
-        sharpness: 0,
-        rotation: 0,
-        colorHue: 0
-      };
-    }
-  };
-
-  async function handleAddReactionToPost(smile: string) {
-    try {
-      const data = {
-        post_id: item.id,
-        reaction: smile
-      };
-
-      await addReactionToPost(data);
-      await refetchReactions();
-    } catch (e) {
-      console.error('Error add reaction: ' + e);
-    }
-  }
-
-  async function handleDeleteReactionToPost() {
-    try {
-      await deleteReactionFromPost(item.id);
-      await refetchReactions();
-    } catch (e) {
-      console.error('Error delete reaction: ' + e);
-    }
-  }
-
-  function handleClickReaction(clickSmile: string) {
-    //@ts-ignore
-    if (dataReactions && clickSmile === dataReactions.my_reaction) {
-      handleDeleteReactionToPost();
-    } else {
-      handleAddReactionToPost(clickSmile);
-    }
-  }
-
-  const freeImages = item.post_images.filter(
-    image =>
-      !image.images.is_paid &&
-      image?.images?.payment_data?.price === null &&
-      isMedia(image.images.image_url)
-  );
-
-  function handleRedirectToProfile() {
-    if (user?.user_id === item?.profile_data?.user_id) {
-      //@ts-ignore
-      navigation.navigate('MyProfile', {
-        screen: 'Profile'
-      });
-    } else {
-      //@ts-ignore
-      navigation.navigate('PublicProfile', {
-        screen: 'Profile',
-        params: {
-          id: item?.profile_data?.user_id
-        }
-      });
-    }
-  }
 
   return (
     <View>
@@ -829,16 +833,12 @@ const ProfilePosts = ({
             gap: 8
           }}>
           {dataReactions &&
-            //@ts-ignore
             dataReactions?.reactions?.map((item: ReactionPostItem, index) => (
               <TouchableOpacity
                 key={index}
                 className={`p-1 rounded-md ${
-                  //@ts-ignore
                   dataReactions?.my_reaction &&
-                  //@ts-ignore
                   smileData.includes(dataReactions.my_reaction) &&
-                  //@ts-ignore
                   item.reaction === dataReactions.my_reaction &&
                   'bg-gray-3'
                 }`}
@@ -877,6 +877,6 @@ const ProfilePosts = ({
       />
     </View>
   );
-};
+}
 
 export default ProfilePosts;

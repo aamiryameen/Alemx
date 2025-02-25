@@ -1,12 +1,14 @@
 import React from 'react';
+
 import { Dimensions, View } from 'react-native';
+
 import {
   Canvas,
   Image as SkiaImage,
   useImage,
-  ColorMatrix,
+  ColorMatrix
 } from '@shopify/react-native-skia';
-import LoadingModal from 'components/modals/loading';
+
 import { MediaFile } from 'navigation/screens/add-post';
 
 interface ImageWithFiltersProps {
@@ -21,7 +23,9 @@ interface ImageWithFiltersProps {
   minHeight?: number;
 }
 
-const ImageWithFilters = ({
+const { width } = Dimensions.get('window');
+
+function ImageWithFilters({
   photo,
   brightness,
   contrast,
@@ -30,13 +34,12 @@ const ImageWithFilters = ({
   rotation,
   colorHue,
   height,
-  minHeight,
-}: ImageWithFiltersProps) => {
-  const { width } = Dimensions.get('window');
+  minHeight
+}: ImageWithFiltersProps) {
   const image = useImage(photo?.uri || '');
   const finalHeight = minHeight ? Math.max(height, minHeight) : height;
 
-  const applyColorFilters = () => {
+  function applyColorFilters() {
     const brightnessMatrix = [
       brightness,
       0,
@@ -57,7 +60,7 @@ const ImageWithFilters = ({
       0,
       0,
       1,
-      0,
+      0
     ];
 
     const contrastMatrix = [
@@ -80,7 +83,7 @@ const ImageWithFilters = ({
       0,
       0,
       1,
-      0,
+      0
     ];
 
     const saturationMatrix = [
@@ -103,20 +106,20 @@ const ImageWithFilters = ({
       0,
       0,
       1,
-      0,
+      0
     ];
 
     const hueRotationMatrix = applyHueRotation(colorHue);
 
     const combinedMatrix = multiplyMatrices(
       multiplyMatrices(brightnessMatrix, contrastMatrix),
-      multiplyMatrices(saturationMatrix, hueRotationMatrix),
+      multiplyMatrices(saturationMatrix, hueRotationMatrix)
     );
 
     return combinedMatrix;
-  };
+  }
 
-  const applyHueRotation = (hueDegrees: number): number[] => {
+  function applyHueRotation(hueDegrees: number): number[] {
     const hue = (hueDegrees * Math.PI) / 180;
     const cosH = Math.cos(hue);
     const sinH = Math.sin(hue);
@@ -141,50 +144,68 @@ const ImageWithFilters = ({
       0,
       0,
       1,
-      0,
+      0
     ];
-  };
+  }
 
-  const multiplyMatrices = (a: number[], b: number[]): number[] => {
+  function multiplyMatrices(a: number[], b: number[]): number[] {
     const result = new Array(20).fill(0);
+
     for (let row = 0; row < 4; row++) {
       for (let col = 0; col < 5; col++) {
-        result[row * 5 + col] =
-          //@ts-ignore
-          a[row * 5 + 0] * b[col + 0] +
-          //@ts-ignore
-          a[row * 5 + 1] * b[col + 5] +
-          //@ts-ignore
-          a[row * 5 + 2] * b[col + 10] +
-          //@ts-ignore
-          a[row * 5 + 3] * b[col + 15] +
-          //@ts-ignore
-          (col === 4 ? a[row * 5 + 4] : 0);
+        const aValue0 = a[row * 5 + 0];
+        const aValue1 = a[row * 5 + 1];
+        const aValue2 = a[row * 5 + 2];
+        const aValue3 = a[row * 5 + 3];
+        const aValue4 = a[row * 5 + 4];
+        const bValue0 = b[col + 0];
+        const bValue1 = b[col + 5];
+        const bValue2 = b[col + 10];
+        const bValue3 = b[col + 15];
+
+        if (
+          aValue0 !== undefined &&
+          aValue1 !== undefined &&
+          aValue2 !== undefined &&
+          aValue3 !== undefined &&
+          aValue4 !== undefined &&
+          bValue0 !== undefined &&
+          bValue1 !== undefined &&
+          bValue2 !== undefined &&
+          bValue3 !== undefined
+        ) {
+          result[row * 5 + col] =
+            aValue0 * bValue0 +
+            aValue1 * bValue1 +
+            aValue2 * bValue2 +
+            aValue3 * bValue3 +
+            (col === 4 ? aValue4 : 0);
+        }
       }
     }
     return result;
-  };
+  }
 
   return (
-    <View className="justify-center items-center overflow-hidden rounded-3xl">
+    <View className='justify-center items-center overflow-hidden rounded-3xl'>
       {image && (
         <Canvas
           style={{ width: '100%', height: finalHeight, borderRadius: 24 }}>
           <SkiaImage
             image={image}
-            fit="cover"
+            fit='cover'
             rect={{
               x: 0,
               y: 0,
               width: width * 0.95,
-              height: finalHeight,
+              height: finalHeight
             }}
             transform={[
               { translateX: (width * 0.95) / 2 },
               { translateY: finalHeight / 2 },
               { rotate: (rotation * Math.PI) / 180 },
               { translateX: -(width * 0.95) / 2 },
-              { translateY: -finalHeight / 2 },
+              { translateY: -finalHeight / 2 }
             ]}
           />
           <ColorMatrix matrix={applyColorFilters()} />
@@ -192,6 +213,6 @@ const ImageWithFilters = ({
       )}
     </View>
   );
-};
+}
 
 export default ImageWithFilters;

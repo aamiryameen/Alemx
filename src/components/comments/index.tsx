@@ -6,19 +6,24 @@ import {
   useRef,
   useState
 } from 'react';
+
 import {
   View,
   Dimensions,
   TextInput,
   TouchableOpacity,
   Text,
-  FlatList,
   Keyboard,
-  Image
+  Image,
+  NativeSyntheticEvent,
+  NativeScrollEvent
 } from 'react-native';
-import { launchImageLibrary } from 'react-native-image-picker';
 import { ScrollView } from 'react-native-gesture-handler';
+
+import { useNavigation } from '@react-navigation/native';
+
 import axios from 'axios';
+import { launchImageLibrary } from 'react-native-image-picker';
 
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
@@ -26,33 +31,33 @@ import ActionSheet from 'components/bottom-sheets/action-sheet';
 import IconButton from 'components/icon-button';
 import UserAvatar from 'components/avatar/user';
 import TextSecondary from 'components/typography/text-secondary';
+import TextPrimary from 'components/typography/text-primary';
+import Caption from 'components/typography/caption';
 import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
 import NoticeModal from 'components/NoticeModal';
 import LoadingModal from 'components/modals/loading';
 import DropdownTagUsers from 'components/dropdown-tag-users';
 import EmojiOverlay from 'components/chat/emoji-overlay';
+import CommentTagText from 'components/CommentTagText';
 import AnimatedReplies from './replies-wrapper';
-import TextPrimary from 'components/typography/text-primary';
-import Caption from 'components/typography/caption';
+
+import useUser from 'store/user';
 
 import useRefetchPostComments from 'services/posts/get-comments';
 import { createPostComment } from 'services/posts/create-comment';
 import { createReplyPostComment } from 'services/posts/create-reply-comment';
 import { likePostComment } from 'services/posts/like-comment';
 import { unlikePostComment } from 'services/posts/unlike-comment';
-import {
-  fetchReplyComments,
-  refetchComments
-} from 'services/posts/get-reply-comments';
-import { UserConfig } from 'services/user/config';
+import { fetchReplyComments } from 'services/posts/get-reply-comments';
 import { deletePostComment } from 'services/posts/delete-comment';
+import { PostConfig } from 'services/posts/config';
 
 import { REPLY_COMMENTS_LIMIT } from 'lib/constants/pagination';
+import { COLORS } from 'lib/colors';
+import { BASE_URL } from '@env';
 import client from 'lib/utils/client';
 import { timeAgo } from 'lib/utils/date';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
-import { COLORS } from 'lib/colors';
-import { BASE_URL } from '@env';
 import { getAccessToken } from 'lib/utils/user';
 
 import TelegramIcon from 'assets/svgs/telegram.svg';
@@ -73,13 +78,10 @@ import StarIcon from 'assets/svgs/star.svg';
 import ShuffleIcon from 'assets/svgs/shuffle.svg';
 import FilterIcon from 'assets/svgs/filter-type-2.svg';
 import AttachIcon from 'assets/svgs/attachment.svg';
-import CommentTagText from 'components/CommentTagText';
-import { useNavigation } from '@react-navigation/native';
-import useUser from 'store/user';
-import { PostConfig } from 'services/posts/config';
+import { MediaFile } from 'types/form/adv-form';
 
 interface CommentsData {
-  sheetRef: LegacyRef<BottomSheetModal>;
+  sheetRef: React.RefObject<BottomSheetModal> | null;
   postId: number;
   isSheetOpen: boolean;
 }
@@ -97,7 +99,7 @@ export interface CommentsItemData {
   is_liked: boolean;
   comment_id: number;
   username: string;
-  comment_media: any;
+  comment_media: string;
   is_my_comment: boolean;
   mentions?: Record<
     string,
@@ -147,14 +149,15 @@ export interface CommentMediaSendData {
   height: number;
 }
 
+const screenHeight = Dimensions.get('window').height;
+const sheetHeight = screenHeight * 0.85;
+
 function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
-  const screenHeight = Dimensions.get('window').height;
-  const sheetHeight = screenHeight * 0.85;
   const [activeReplyUser, setActiveReplyUser] = useState<{
     id: number;
     name: string;
   } | null>(null);
-  const [valueComment, setValueComment] = useState<string>('');
+  const [valueComment, setValueComment] = useState('');
   const [activeCommentMenu, setActiveCommentMenu] =
     useState<CommentsItemData | null>(null);
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
@@ -198,17 +201,18 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
     }
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  const handleReply = (id: number, name: string) => {
+  function handleReply(id: number, name: string) {
     setActiveReplyUser({
       id,
       name
     });
-  };
+  }
 
   const handleSheetDismiss = useCallback(() => {
-    //@ts-ignore
-    sheetRef.current?.dismiss();
-  }, []);
+    if (sheetRef?.current) {
+      sheetRef.current.dismiss();
+    }
+  }, [sheetRef]);
 
   const myCommentsBtns: PopupButtonsData[] = [
     {
@@ -299,61 +303,21 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
     }
   ];
 
-  const toggleExpandComment = (commentId: number) => {
+  function toggleExpandComment(commentId: number) {
     setExpandedComments(prev =>
       prev.includes(commentId)
         ? prev.filter(id => id !== commentId)
         : [...prev, commentId]
     );
-  };
+  }
 
-  useEffect(() => {
-    if (isSheetOpen) {
-      refetchPostComments();
-    }
-  }, [sort]);
-
-  useEffect(() => {
-    if (data?.pages) {
-      const commentsData = data.pages.flatMap(page =>
-        page.comments.map(comment => ({
-          id: comment.comment_id,
-          created_at: comment.created_at,
-          comment_text: comment.comment_text,
-          reply_count: comment.reply_count,
-          user_id: comment.user_id,
-          likes_count: comment.likes_count,
-          user_photo: comment.user_photo || null,
-          user_name: comment.user_name,
-          nickname: comment.nickname,
-          is_liked: comment.is_liked,
-          comment_id: comment.comment_id,
-          username: comment.username,
-          comment_media: comment.comment_media,
-          is_my_comment: comment.is_my_comment,
-          mentions: comment.mentions
-        }))
-      );
-
-      const totalComments = data.pages.reduce(
-        (total, page) => total + page.total_comments,
-        0
-      );
-
-      setComments({
-        total_comments: totalComments,
-        comments: commentsData
-      });
-    }
-  }, [data]);
-
-  const handleCreateComment = async () => {
+  async function handleCreateComment() {
     setIsLoadingUpload(true);
     try {
       if (valueComment) {
         const token = getAccessToken();
 
-        const uploadImage = async (image: any) => {
+        const uploadImage = async (image: MediaFile) => {
           const wallpaperFile = {
             uri: image.uri,
             fileName: image.fileName,
@@ -416,16 +380,16 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
     } finally {
       setIsLoadingUpload(false);
     }
-  };
+  }
 
-  const handleCreateReplyComment = async () => {
+  async function handleCreateReplyComment() {
     setIsLoadingUpload(true);
 
     try {
       if (valueComment && activeReplyUser) {
         const token = getAccessToken();
 
-        const uploadImage = async (image: any) => {
+        const uploadImage = async (image: MediaFile) => {
           const wallpaperFile = {
             uri: image.uri,
             fileName: image.fileName,
@@ -491,9 +455,9 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
     } finally {
       setIsLoadingUpload(false);
     }
-  };
+  }
 
-  const handleLikeReplyCommentsToggle = async (id: number) => {
+  async function handleLikeReplyCommentsToggle(id: number) {
     try {
       setReplyComments(prevComments => {
         return prevComments.map(comment => ({
@@ -528,9 +492,9 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
     } catch (e) {
       console.error('Error toggling like: ' + e);
     }
-  };
+  }
 
-  const handlePickImages = () => {
+  function handlePickImages() {
     launchImageLibrary(
       {
         mediaType: 'photo',
@@ -579,9 +543,9 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
         setMediaFileSend(selectedFile);
       }
     );
-  };
+  }
 
-  const handleLikeCommentsToggle = async (id: number) => {
+  async function handleLikeCommentsToggle(id: number) {
     try {
       setComments(prevComments => {
         if (!prevComments) return null;
@@ -616,9 +580,9 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
     } catch (e) {
       console.error('Error toggling like: ' + e);
     }
-  };
+  }
 
-  const handleFetchReplyComments = async (comment_id: number) => {
+  async function handleFetchReplyComments(comment_id: number) {
     try {
       const comment = replyComments.find(c => c.comment_id === comment_id);
       const page = comment ? comment.currentPage : 1;
@@ -633,21 +597,27 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
 
           if (commentIndex !== -1) {
             const updatedComments = [...prevComments];
-            //@ts-ignore
-            updatedComments[commentIndex] = {
-              ...updatedComments[commentIndex],
-              replies: [
-                //@ts-ignore
-                ...updatedComments[commentIndex].replies,
-                ...newReplies
-              ],
-              currentPage: page + 1
-            };
+
+            if (updatedComments[commentIndex]) {
+              updatedComments[commentIndex] = {
+                ...updatedComments[commentIndex],
+                replies: [
+                  ...(updatedComments[commentIndex].replies ?? []),
+                  ...newReplies
+                ],
+                currentPage: page + 1
+              };
+            }
+
             return updatedComments;
           } else {
             return [
               ...prevComments,
-              { comment_id, replies: newReplies, currentPage: 1 }
+              {
+                comment_id: comment_id ?? 0,
+                replies: newReplies,
+                currentPage: 1
+              }
             ];
           }
         });
@@ -655,9 +625,9 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
     } catch (error) {
       console.error('Error fetching comments:', error);
     }
-  };
+  }
 
-  const handleLoadMoreReplies = async (comment_id: number) => {
+  async function handleLoadMoreReplies(comment_id: number) {
     setVisibleRepliesCount(prev => ({
       ...prev,
       [comment_id]:
@@ -700,21 +670,27 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
 
             if (commentIndex !== -1) {
               const updatedComments = [...prevComments];
-              //@ts-ignore
-              updatedComments[commentIndex] = {
-                ...updatedComments[commentIndex],
-                replies: [
-                  //@ts-ignore
-                  ...updatedComments[commentIndex].replies,
-                  ...newReplies
-                ],
-                currentPage: page + 1
-              };
+
+              if (updatedComments[commentIndex]) {
+                updatedComments[commentIndex] = {
+                  ...updatedComments[commentIndex],
+                  replies: [
+                    ...(updatedComments[commentIndex].replies ?? []),
+                    ...newReplies
+                  ],
+                  currentPage: page + 1
+                };
+              }
+
               return updatedComments;
             } else {
               return [
                 ...prevComments,
-                { comment_id, replies: newReplies, currentPage: 2 }
+                {
+                  comment_id: comment_id ?? -1,
+                  replies: newReplies,
+                  currentPage: 2
+                }
               ];
             }
           });
@@ -727,27 +703,27 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
     } catch (error) {
       console.error('Error loading more comments:', error);
     }
-  };
+  }
 
-  const handleCloseReplyComments = (comment_id: number) => {
+  async function handleCloseReplyComments(comment_id: number) {
     toggleExpandComment(comment_id);
 
     setReplyComments(prevComments =>
       prevComments.filter(comment => comment.comment_id !== comment_id)
     );
-  };
+  }
 
-  const handleTextChange = (text: string) => {
+  function handleTextChange(text: string) {
     if (selectedUser && !text.includes(`@${selectedUser}`)) {
       setSelectedUser(null);
     }
     setValueComment(text);
-  };
+  }
 
-  const handleUserSelect = (user: string) => {
+  function handleUserSelect(user: string) {
     setSelectedUser(user);
     setValueComment(prev => prev.replace(/@\w*$/, `@${user} `));
-  };
+  }
 
   function handleEmojiPicker() {
     setIsEmojiPickerShowing(!isEmojiPickerShowing);
@@ -767,7 +743,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
     setValueComment(valueComment + emojis);
   }
 
-  const handleDeleteComment = async () => {
+  async function handleDeleteComment() {
     try {
       if (activeCommentMenu) {
         await deletePostComment(activeCommentMenu?.id);
@@ -778,23 +754,23 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
     } catch (e) {
       console.error('Erorr delete comment: ' + e);
     }
-  };
+  }
 
-  const handleScroll = (event: any) => {
+  function handleScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
     const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent;
 
     if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 20) {
       loadMoreComments();
     }
-  };
+  }
 
   function handleRedirectToProfileUser(user_id: string) {
     handleSheetDismiss();
 
     if (user?.user_id === user_id) {
-      //@ts-ignore
       navigation.navigate('MyProfile', {
-        screen: 'Profile'
+        screen: 'Profile',
+        params: { sentContactEmail: false }
       });
     } else {
       navigation.navigate('PublicProfile', {
@@ -805,6 +781,46 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
       });
     }
   }
+
+  useEffect(() => {
+    if (isSheetOpen) {
+      refetchPostComments();
+    }
+  }, [sort]);
+
+  useEffect(() => {
+    if (data?.pages) {
+      const commentsData = data.pages.flatMap(page =>
+        page.comments.map(comment => ({
+          id: comment.comment_id,
+          created_at: comment.created_at,
+          comment_text: comment.comment_text,
+          reply_count: comment.reply_count,
+          user_id: comment.user_id,
+          likes_count: comment.likes_count,
+          user_photo: comment.user_photo || null,
+          user_name: comment.user_name,
+          nickname: comment.nickname,
+          is_liked: comment.is_liked,
+          comment_id: comment.comment_id,
+          username: comment.username,
+          comment_media: comment.comment_media,
+          is_my_comment: comment.is_my_comment,
+          mentions: comment.mentions
+        }))
+      );
+
+      const totalComments = data.pages.reduce(
+        (total, page) => total + page.total_comments,
+        0
+      );
+
+      setComments({
+        total_comments: totalComments,
+        comments: commentsData
+      });
+    }
+  }, [data]);
 
   return (
     <ActionSheet
@@ -833,7 +849,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
           </IconButton>
           <PopupButtons
             isOpen={isOpenFilterMenu}
-            st={`top-[20px] right-[30px] w-[170px] h-auto z-100`}
+            st='top-[20px] right-[30px] w-[170px] h-auto z-100'
             data={filtersBtns}
             styles={{ rowGap: 8 }}
           />
@@ -870,7 +886,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
                       setActiveCommentMenu(null);
                       setIsOpenFilterMenu(false);
                     }}>
-                    <View className={`py-4`}>
+                    <View className='py-4'>
                       <View>
                         <View className='flex-row items-center'>
                           <UserAvatar
@@ -1000,7 +1016,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
                     </View>
                     <PopupButtons
                       isOpen={activeCommentMenu?.id === item.id}
-                      st={`top-[15px] right-[110px] w-[122px] h-auto z-10`}
+                      st='top-[15px] right-[110px] w-[122px] h-auto z-10'
                       data={
                         item?.is_my_comment ? myCommentsBtns : otherCommentsBtns
                       }
