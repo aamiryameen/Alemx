@@ -1,26 +1,32 @@
-import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import ActionSheet from 'components/bottom-sheets/action-sheet';
 import React, { RefObject, useEffect, useState } from 'react';
+
 import {
   View,
-  Platform,
   PermissionsAndroid,
   TouchableOpacity,
   Text,
+  Permission
 } from 'react-native';
 import Geolocation from '@react-native-community/geolocation';
 import MapView, { Marker } from 'react-native-maps';
+
+import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+
+import ActionSheet from 'components/bottom-sheets/action-sheet';
+
 import { IS_ANDROID } from 'lib/constants/platform';
 
-const AddPostLocation = ({
-  sheetRef,
-  isStory = false,
-  handleSaveLocation,
-}: {
+interface AddPostLocationProps {
   sheetRef: RefObject<BottomSheetModalMethods>;
   isStory?: boolean;
   handleSaveLocation?: (latitude: number, longitude: number) => void;
-}) => {
+}
+
+function AddPostLocation({
+  sheetRef,
+  isStory = false,
+  handleSaveLocation
+}: AddPostLocationProps) {
   const [location, setLocation] = useState<{
     latitude: number;
     longitude: number;
@@ -32,7 +38,7 @@ const AddPostLocation = ({
       try {
         if (IS_ANDROID) {
           const granted = await PermissionsAndroid.request(
-            PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION as any,
+            PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION as Permission
           );
           if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
             console.error('Permission denied');
@@ -49,13 +55,12 @@ const AddPostLocation = ({
       Geolocation.getCurrentPosition(
         position => {
           const { latitude, longitude } = position.coords;
-          //@ts-ignore
           setLocation({ latitude, longitude });
         },
         error => {
           console.error('Error getting location:', error.message);
         },
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
       );
     };
 
@@ -64,7 +69,7 @@ const AddPostLocation = ({
 
   return (
     <ActionSheet height={isStory ? 560 : 490} ref={sheetRef} isLine>
-      <View className="flex flex-row w-full mt-3">
+      <View className='flex flex-row w-full mt-3'>
         <TouchableOpacity
           className={`flex-1 justify-center items-center border-b h-8 ${
             activeBtn === 'map' ? 'border-red-1' : 'border-transparent'
@@ -91,24 +96,20 @@ const AddPostLocation = ({
         </TouchableOpacity>
       </View>
       {activeBtn === 'map' ? (
-        <View className="flex-1 mt-[20px] rounded-lg max-h-[382px] overflow-hidden">
+        <View className='flex-1 mt-[20px] rounded-lg max-h-[382px] overflow-hidden'>
           {location ? (
             <MapView
-              className="flex-1"
+              className='flex-1'
               initialRegion={{
-                //@ts-ignore
                 latitude: location.latitude,
-                //@ts-ignore
                 longitude: location.longitude,
                 latitudeDelta: 0.0922,
-                longitudeDelta: 0.0421,
+                longitudeDelta: 0.0421
               }}>
               <Marker
                 coordinate={{
-                  //@ts-ignore
                   latitude: location.latitude,
-                  //@ts-ignore
-                  longitude: location.longitude,
+                  longitude: location.longitude
                 }}
               />
             </MapView>
@@ -118,21 +119,20 @@ const AddPostLocation = ({
         <></>
       )}
       {isStory && (
-        <View className="flex flex-row w-full items-center mt-6">
+        <View className='flex flex-row w-full items-center mt-6'>
           <TouchableOpacity
-            className={`flex-1 justify-center items-center bg-red-1 h-[49px] rounded-lg`}
+            className='flex-1 justify-center items-center bg-red-1 h-[49px] rounded-lg'
             onPress={() => {
               if (handleSaveLocation && location) {
                 handleSaveLocation(location?.latitude, location?.longitude);
               }
             }}>
-            <Text className="font-inter text-sm font-semibold text-lm-primary">
+            <Text className='font-inter text-sm font-semibold text-lm-primary'>
               SET LOCATION
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            className={`flex-1 justify-center items-center border  border-red-1 h-[49px] rounded-lg ml-2`}>
-            <Text className="font-inter text-sm font-semibold text-lm-primary">
+          <TouchableOpacity className='flex-1 justify-center items-center border  border-red-1 h-[49px] rounded-lg ml-2'>
+            <Text className='font-inter text-sm font-semibold text-lm-primary'>
               SAVE FOR LATER
             </Text>
           </TouchableOpacity>
@@ -140,6 +140,6 @@ const AddPostLocation = ({
       )}
     </ActionSheet>
   );
-};
+}
 
 export default AddPostLocation;

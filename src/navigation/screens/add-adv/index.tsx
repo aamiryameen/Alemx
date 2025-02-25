@@ -611,6 +611,8 @@ function AddAdvScreen({ route }: RootStackScreenProps<'AddAdv'>) {
           status: 'DRAFT'
         };
 
+        console.log('advData: ' + JSON.stringify(advData, null, 2));
+
         const response = await createAdv(advData as AddAdvDataSend);
 
         if (response.data.success) {
@@ -635,6 +637,8 @@ function AddAdvScreen({ route }: RootStackScreenProps<'AddAdv'>) {
         try {
           setIsLoading(true);
           const response = await getOnePost(postId);
+
+          console.log('response: ' + JSON.stringify(response, null, 2));
 
           if (response?.data?.post) {
             const post = response?.data?.post;
@@ -679,7 +683,7 @@ function AddAdvScreen({ route }: RootStackScreenProps<'AddAdv'>) {
                     }.${fileType?.toLowerCase()}`;
 
                     return {
-                      id: image.id.toString(),
+                      id: image.image_id.toString(),
                       uri: image.images?.image_url || '',
                       fileName: fileName,
                       fileSize: 0,
@@ -711,7 +715,7 @@ function AddAdvScreen({ route }: RootStackScreenProps<'AddAdv'>) {
                     }.${fileType?.toLowerCase()}`;
 
                     return {
-                      id: image.id.toString(),
+                      id: image.image_id.toString(),
                       uri: image.images?.image_url || '',
                       fileName: fileName,
                       fileSize: 0,

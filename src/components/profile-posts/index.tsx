@@ -1,22 +1,9 @@
-import React, {
-  useRef,
-  useState,
-  useEffect,
-  useCallback,
-} from 'react';
-import {
-  Text,
-  View,
-  Image,
-  Dimensions,
-  TouchableOpacity,
-} from 'react-native';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
+import { Text, View, Image, Dimensions, TouchableOpacity } from 'react-native';
 import Video from 'react-native-video';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import ReanimatedCarousel from 'react-native-reanimated-carousel';
 import { useNavigation } from '@react-navigation/native';
-
-import { PostData } from 'types/services/posts';
 
 import UserAvatar from 'components/avatar/user';
 import PostControllers from 'components/post-controllers';
@@ -24,47 +11,71 @@ import NoticeModal from 'components/NoticeModal';
 import ImageWithFilters from 'components/photo-filters';
 import SelectPinSections from 'components/select-pin-sections';
 import SharePostActionSheet from 'components/share-post-action-sheet';
+import SetPostPrice from 'components/set-post-price';
+import ModalWantByPost from 'components/modal-want-by-post';
+import MenuSheet from 'components/bottom-sheets/menu-sheet';
+import MenuSheetButton, {
+  MenuSheetButtonProps
+} from 'components/menu-sheet-button';
 
+import { PostData } from 'types/services/posts';
+
+import useReactionsPost, {
+  ReactionPostItem
+} from 'services/posts/get-reactions-post';
 import { deletePost } from 'services/posts/delete-post';
 import { savePost } from 'services/posts/save-post';
 import { unSavePost } from 'services/posts/unsave-post';
+import { deleteFeedPost } from 'services/posts/delete-feed-post';
 import { getProfile } from 'services/user';
+import useFollow from 'services/user/use-follow';
+import { addReactionToPost } from 'services/posts/add-reaction-to-post';
+import { deleteReactionFromPost } from 'services/posts/delete-reaction-from-post';
+import useUser from 'store/user';
 
 import { IS_ANDROID } from 'lib/constants/platform';
 import { timeAgo } from 'lib/utils/date';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 
 import { MediaFile } from 'navigation/screens/add-post';
+import { smileData } from 'components/post-controllers/smile-data';
 
 import PointsIcon from 'assets/svgs/points.svg';
 import DocumentIcon from 'assets/svgs/document.svg';
 import PinIcon from 'assets/svgs/pin.svg';
 import UnPinIcon from 'assets/svgs/unpin.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
-import MoneyIcon from 'assets/svgs/money.svg';
-import ShareIcon from 'assets/svgs/share-story.svg';
-import ArchiveIcon from 'assets/svgs/archive.svg';
-import DownloadIcon from 'assets/svgs/download.svg';
 import EditIcon from 'assets/svgs/edit.svg';
 import LocationIcon from 'assets/svgs/location.svg';
 import SaveIcon from 'assets/svgs/saved.svg';
 import SaveFullIcon from 'assets/svgs/saved-full.svg';
-import GroupPeopleIcon from 'assets/svgs/group-people.svg';
 import FollowIcon from 'assets/svgs/follow.svg';
-import useReactionsPost, {
-  ReactionPostItem
-} from 'services/posts/get-reactions-post';
-import { smileData } from 'components/post-controllers/smile-data';
-import { addReactionToPost } from 'services/posts/add-reaction-to-post';
-import { deleteReactionFromPost } from 'services/posts/delete-reaction-from-post';
-import useUser from 'store/user';
-import { deleteFeedPost } from 'services/posts/delete-feed-post';
-import useFollow from 'services/user/use-follow';
-import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
-import SetPostPrice from 'components/set-post-price';
-import ModalWantByPost from 'components/modal-want-by-post';
-import MenuSheet from 'components/bottom-sheets/menu-sheet';
-import MenuSheetButton, { MenuSheetButtonProps } from 'components/menu-sheet-button';
 
+interface CustomError extends Error {
+  response?: {
+    data?: {
+      error?: string;
+    };
+  };
+}
+
+interface ProfilePostProps {
+  item: PostData;
+  refetch: () => void;
+  isSave?: boolean;
+  isPin?: boolean;
+  isFeed?: boolean;
+  handleUnPinPost?: (postId: number, section_id: number) => void;
+  sectionId?: number;
+  isPublic?: boolean;
+  toggleFeedLike?: (value: number) => void;
+  toggleFeedSavePost?: (value: number) => void;
+}
+
+const quantity = 80;
+const { width } = Dimensions.get('window');
+const itemWidth = width * 0.875;
+const isBuy = false;
 
 const ProfilePosts = ({
   item,
@@ -77,24 +88,10 @@ const ProfilePosts = ({
   isPublic = false,
   toggleFeedLike,
   toggleFeedSavePost
-}: {
-  item: PostData;
-  refetch: () => void;
-  isSave?: boolean;
-  isPin?: boolean;
-  isFeed?: boolean;
-  handleUnPinPost?: (postId: number, section_id: number) => void;
-  sectionId?: number;
-  isPublic?: boolean;
-  toggleFeedLike?: (value: number) => void;
-  toggleFeedSavePost?: (value: number) => void;
-}) => {
+}: ProfilePostProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeFreeSlide, setActiveFreeSlide] = useState<number>(0);
   const [activePaidSlide, setActivePaidSlide] = useState<number>(0);
-  const quantity = 80;
-  const { width } = Dimensions.get('window');
-  const itemWidth = width * 0.875;
   const truncatedText =
     item?.caption?.length > quantity
       ? item?.caption.substring(0, quantity) + '...'
@@ -106,7 +103,6 @@ const ProfilePosts = ({
   const sheetRef = useRef<BottomSheetModal>(null);
   const pinRef = useRef<BottomSheetModal>(null);
   const shareRef = useRef<BottomSheetModal>(null);
-  const isBuy = false;
   const navigation = useNavigation();
   const [postShareId, setPostShareId] = useState<number | null>(null);
   const [isOpenShare, setIsOpenShare] = useState(false);
@@ -118,7 +114,7 @@ const ProfilePosts = ({
   const [postBtns, setPostBtns] = useState<MenuSheetButtonProps[]>([]);
   const setUser = useUser(state => state.setUser);
 
-  const menuSheetRef = useRef<BottomSheetModal>(null)
+  const menuSheetRef = useRef<BottomSheetModal>(null);
 
   const isVideo = (item: string) => {
     const isVideoExtension = item
@@ -189,7 +185,7 @@ const ProfilePosts = ({
         {isVideo(item.images.image_url) ? (
           <Image
             source={require('assets/images/pause-video.webp')}
-            className={`h-[236px] rounded-2xl`}
+            className='h-[236px] rounded-2xl'
             resizeMode='cover'
             style={{
               width: itemWidth
@@ -202,7 +198,7 @@ const ProfilePosts = ({
             style={{
               width: itemWidth
             }}
-            className={`h-[236px] rounded-2xl`}
+            className='h-[236px] rounded-2xl'
             resizeMode='cover'
             blurRadius={50}
           />
@@ -224,8 +220,7 @@ const ProfilePosts = ({
           setUser(res.data);
         }
       },
-      onError: error => {
-        // @ts-ignore
+      onError: (error: CustomError) => {
         const errorMessage = error?.response?.data?.error;
         showErrorToast(errorMessage);
       }
@@ -311,11 +306,7 @@ const ProfilePosts = ({
             text: 'Edit',
             onPress: () => {
               handleMenuClose();
-              //@ts-ignore
-              navigation.navigate('EditPostScreen', {
-                postId: item.id,
-                refetch
-              });
+              navigation.navigate('EditPost', { postId: item.id });
             }
           },
           {
@@ -388,7 +379,7 @@ const ProfilePosts = ({
   }, []);
 
   const handleOpenPinSheet = useCallback(() => {
-    handleMenuClose()
+    handleMenuClose();
     pinRef.current?.present();
   }, []);
 
@@ -531,7 +522,6 @@ const ProfilePosts = ({
   }
 
   function handleClickReaction(clickSmile: string) {
-    //@ts-ignore
     if (dataReactions && clickSmile === dataReactions.my_reaction) {
       handleDeleteReactionToPost();
     } else {
@@ -548,12 +538,11 @@ const ProfilePosts = ({
 
   function handleRedirectToProfile() {
     if (user?.user_id === item?.profile_data?.user_id) {
-      //@ts-ignore
       navigation.navigate('MyProfile', {
-        screen: 'Profile'
+        screen: 'Profile',
+        params: { sentContactEmail: false }
       });
     } else {
-      //@ts-ignore
       navigation.navigate('PublicProfile', {
         screen: 'Profile',
         params: {
@@ -645,7 +634,7 @@ const ProfilePosts = ({
                 scrollAnimationDuration={250}
                 loop={false}
                 panGestureHandlerProps={{
-                  activeOffsetX: [-10, 10],
+                  activeOffsetX: [-10, 10]
                 }}
               />
             )}
@@ -746,7 +735,7 @@ const ProfilePosts = ({
                     .map(image => image)}
                   renderItem={renderBlurItem}
                   panGestureHandlerProps={{
-                    activeOffsetX: [-10, 10],
+                    activeOffsetX: [-10, 10]
                   }}
                   width={width}
                   height={236}
@@ -841,7 +830,7 @@ const ProfilePosts = ({
         />
         {/* <PopupButtons
           isOpen={activeMenuId === item.id}
-          st={`top-[30px] right-[50px] w-[182px] h-auto z-10`}
+          st='top-[30px] right-[50px] w-[182px] h-auto z-10'
           data={postBtns}
           styles={{ rowGap: 8 }}
         /> */}
@@ -851,16 +840,12 @@ const ProfilePosts = ({
             gap: 8
           }}>
           {dataReactions &&
-            //@ts-ignore
             dataReactions?.reactions?.map((item: ReactionPostItem, index) => (
               <TouchableOpacity
                 key={index}
                 className={`p-1 rounded-md ${
-                  //@ts-ignore
                   dataReactions?.my_reaction &&
-                  //@ts-ignore
                   smileData.includes(dataReactions.my_reaction) &&
-                  //@ts-ignore
                   item.reaction === dataReactions.my_reaction &&
                   'bg-gray-3'
                 }`}
@@ -898,7 +883,7 @@ const ProfilePosts = ({
         photoLink={item?.post_images[0]?.images?.image_url || ''}
       />
       <MenuSheet ref={menuSheetRef} height={postBtns.length * 50}>
-        {postBtns.map((btn) => (
+        {postBtns.map(btn => (
           <MenuSheetButton
             key={btn.text}
             icon={btn.icon}
