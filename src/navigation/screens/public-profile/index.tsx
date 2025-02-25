@@ -57,6 +57,7 @@ import SendMoneyIcon from 'assets/svgs/send-money.svg';
 import ReceiveMoneyIcon from 'assets/svgs/receive-money.svg';
 import StarIcon from 'assets/svgs/empty-star.svg';
 import StarFullIcon from 'assets/svgs/star.svg';
+import { useMutation } from '@tanstack/react-query';
 
 function PublicProfileScreen({
   route,
@@ -100,25 +101,16 @@ function PublicProfileScreen({
       text: 'Receive Money',
       handleClick: () => {}
     },
-    publicUser?.is_star
-      ? {
-          icon: (
-            <View className='pl-[3px]'>
-              <StarIcon color='rgba(113, 113, 113, 1)' width={20} height={20} />
-            </View>
-          ),
-          text: 'Remove a star',
-          handleClick: () => handleDeleteStarUser()
-        }
-      : {
-          icon: (
-            <View className='pl-[3px]'>
-              <StarIcon color='rgba(113, 113, 113, 1)' width={20} height={20} />
-            </View>
-          ),
-          text: 'Given a star',
-          handleClick: () => handleAssignStarUser()
-        }
+    {
+      icon: (
+        <View className='pl-[3px]'>
+          <StarIcon color='rgba(113, 113, 113, 1)' width={20} height={20} />
+        </View>
+      ),
+      text: publicUser?.is_star ? 'Remove a star' : 'Given a star',
+      handleClick: () =>
+        publicUser?.is_star ? handleDeleteStarUser() : handleAssignStarUser()
+    }
   ];
   const { data: dataQr } = useQRLink();
   const referralLink = dataQr?.data?.link;
@@ -205,25 +197,43 @@ function PublicProfileScreen({
     });
   }
 
-  async function handleAssignStarUser() {
-    try {
-      await addStarUser(publicUser?.user_id as string);
-      await refetch();
+  const mutationAdd = useMutation({
+    mutationFn: async (userId: string) => {
+      await addStarUser(userId);
+    },
+    onSuccess: () => {
+      refetch();
       showSuccessToast('You have successfully given a star to a user');
       setIsVisibleMenu(false);
-    } catch (e) {
+    },
+    onError: (e: any) => {
       console.log('Error delete stared user: ' + e);
+    }
+  });
+
+  async function handleAssignStarUser() {
+    if (publicUser?.user_id) {
+      mutationAdd.mutate(publicUser.user_id);
     }
   }
 
-  async function handleDeleteStarUser() {
-    try {
-      await deleteStarUser(publicUser?.user_id as string);
-      await refetch();
+  const mutationDelete = useMutation({
+    mutationFn: async (userId: string) => {
+      await deleteStarUser(userId);
+    },
+    onSuccess: () => {
+      refetch();
       showSuccessToast('You have successfully removed a star from the user');
       setIsVisibleMenu(false);
-    } catch (e) {
+    },
+    onError: (e: any) => {
       console.log('Error delete stared user: ' + e);
+    }
+  });
+
+  async function handleDeleteStarUser() {
+    if (publicUser?.user_id) {
+      mutationDelete.mutate(publicUser.user_id);
     }
   }
 

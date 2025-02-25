@@ -15,18 +15,28 @@ import useStarredUsers from 'services/user/get-starred-users';
 import { deleteStarUser } from 'services/user/delete-star-user';
 
 import { showSuccessToast } from 'lib/utils/toast';
+import { useMutation } from '@tanstack/react-query';
 
 function StarredUsersScreen() {
   const navigation = useNavigation();
   const { data, isLoading, refetch } = useStarredUsers();
 
-  async function handleDeleteStarUser(profile_id: string) {
-    try {
-      await deleteStarUser(profile_id);
-      await refetch();
+  const mutationDelete = useMutation({
+    mutationFn: async (userId: string) => {
+      await deleteStarUser(userId);
+    },
+    onSuccess: () => {
+      refetch();
       showSuccessToast('You have successfully removed a star from the user');
-    } catch (e) {
+    },
+    onError: (e: any) => {
       console.log('Error delete stared user: ' + e);
+    }
+  });
+
+  async function handleDeleteStarUser(profile_id: string) {
+    if (profile_id) {
+      mutationDelete.mutate(profile_id);
     }
   }
 
