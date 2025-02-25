@@ -1,28 +1,33 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  View,
-  StatusBar,
-  ScrollView,
-  TouchableOpacity,
-  Text
-} from 'react-native';
+
+import { View, StatusBar, TouchableOpacity, Text } from 'react-native';
 import {
   SafeAreaView,
   useSafeAreaInsets
 } from 'react-native-safe-area-context';
-import useUser from 'store/user';
-import useToggle from 'hooks/useToggle';
+
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { FlashList } from '@shopify/flash-list';
+
+import ProfileScreenAvatar from 'components/profile-screen-avatar';
 import IconButton from 'components/icon-button';
 import Title from 'components/typography/title';
 import SuccessModal from 'components/modals/success-modal';
 import StyledFastImage from 'components/styled/fast-image';
-import ProfileScreenAvatar from 'components/profile-screen-avatar';
-import type { MyProfileStackScreenProps } from 'types/navigation';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import ProfileQr from '../profile-qr';
-import ProfileReferral from '../profile-referral';
 import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
 import ProfilePosts from 'components/profile-posts';
+import TextSecondary from 'components/typography/text-secondary';
+
+import type { MyProfileStackScreenProps } from 'types/navigation';
+
+import useUser from 'store/user';
+import useToggle from 'hooks/useToggle';
+import useUserPosts from 'services/posts/get-user-posts';
+import useRefetchPhotosPosts from 'services/posts/get-photos-posts';
+import useRefetchVideosPosts from 'services/posts/get-videos-posts';
+
+import ProfileQr from '../profile-qr';
+import ProfileReferral from '../profile-referral';
 
 import EditIcon from 'assets/svgs/edit.svg';
 import LinkIcon from 'assets/svgs/linkLight.svg';
@@ -34,11 +39,6 @@ import SavedIcon from 'assets/svgs/saved.svg';
 import EmailIcon from 'assets/svgs/email-sec.svg';
 import PointsIcon from 'assets/svgs/points.svg';
 import PinIcon from 'assets/svgs/pin.svg';
-import useUserPosts from 'services/posts/get-user-posts';
-import useRefetchPhotosPosts from 'services/posts/get-photos-posts';
-import useRefetchVideosPosts from 'services/posts/get-videos-posts';
-import TextSecondary from 'components/typography/text-secondary';
-import { FlashList } from '@shopify/flash-list';
 
 function MyProfileScreen({
   navigation,
@@ -52,11 +52,7 @@ function MyProfileScreen({
     {
       id: 1,
       text: 'Stories',
-      handleClick: () =>
-        //@ts-ignore
-        navigation.navigate('MyStories', {
-          screen: 'MyStoriesScreen'
-        })
+      handleClick: () => navigation.navigate('MyStoriesScreen')
     },
     {
       id: 2,
@@ -70,9 +66,8 @@ function MyProfileScreen({
   const { top } = useSafeAreaInsets();
   const user = useUser(state => state.user);
   const [selectedTabId, setSelectedTabId] = useState(PROFILE_TAB_BTNS[0]?.id!);
-  const [isActiveSendMenu, setIsActiveSendMenu] = useState<boolean>(false);
-  const [isActiveControllersMenu, setIsActiveControllersMenu] =
-    useState<boolean>(false);
+  const [isActiveSendMenu, setIsActiveSendMenu] = useState(false);
+  const [isActiveControllersMenu, setIsActiveControllersMenu] = useState(false);
   const sheetProfileRef = useRef<BottomSheetModal>(null);
   const sheetReferralRef = useRef<BottomSheetModal>(null);
   const {
@@ -166,11 +161,7 @@ function MyProfileScreen({
     {
       icon: <EmailIcon />,
       text: 'Contact support',
-      // @ts-ignore
-      handleClick: () =>
-        navigation.navigate('ContactSupport' as any, {
-          screen: 'ContactSupportScreen'
-        })
+      handleClick: () => navigation.navigate('ContactSupport')
     }
   ];
 
@@ -178,10 +169,7 @@ function MyProfileScreen({
     route: 'EditProfile' | 'MyFollowings' | 'MyFollowers' | 'Contact'
   ) {
     if (route === 'Contact') {
-      //@ts-ignore
-      navigation.navigate('ContactSupport', {
-        screen: 'ContactForm'
-      });
+      navigation.navigate('ContactForm');
     } else {
       navigation.navigate(route);
     }
@@ -274,7 +262,7 @@ function MyProfileScreen({
             />
           </View>
         </View>
-        <View>
+        <View className='mt-[-40px]'>
           <ProfileScreenAvatar
             category={user?.category!}
             onPress={handleSeePhoto}

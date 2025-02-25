@@ -11,16 +11,13 @@ const Stack = createNativeStackNavigator<ContactSupportStackParamList>();
 function ContactSupportStack() {
   return (
     <Stack.Navigator
-      initialRouteName="ContactSupport"
+      initialRouteName='ContactSupport'
       screenOptions={{
-        headerShown: false,
+        headerShown: false
       }}>
-      {/* @ts-ignore */}
-      <Stack.Screen name="ContactSupport" component={ContactSupportScreen} />
-      {/* @ts-ignore */}
-      <Stack.Screen name="FAQ" component={FAQScreen} />
-      {/* @ts-ignore */}
-      <Stack.Screen name="ContactForm" component={ContactFormScreen} />
+      <Stack.Screen name='ContactSupport' component={ContactSupportScreen} />
+      <Stack.Screen name='FAQ' component={FAQScreen} />
+      <Stack.Screen name='ContactForm' component={ContactFormScreen} />
     </Stack.Navigator>
   );
 }

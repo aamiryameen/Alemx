@@ -11,17 +11,17 @@ import MyFollowingsScreen from 'navigation/screens/my-followings';
 import ChangePasswordStack from 'navigation/stacks/change-password';
 import type { MyProfileStackParamList } from 'types/navigation';
 import BlackListScreen from 'navigation/screens/black-list';
-import ContactSupportScreen from 'navigation/screens/contact-support';
 import FAQScreen from 'navigation/screens/faq';
-import ContactSupportStack from '../contact-support';
 import SavedPostsScreen from 'navigation/screens/saved-posts';
 import NotificationsSettingsScreen from 'navigation/screens/notifications-settings';
-import EditPostScreen from 'navigation/screens/edit-post';
 import AttentionSettingsScreen from 'navigation/screens/attention-settings';
 import PinSectionScreen from 'navigation/screens/pin-section';
 import PinSectionsScreen from 'navigation/screens/pin-sections';
 import StarredUsersScreen from 'navigation/screens/starred-users';
 import PurchasedContentScreen from 'navigation/screens/purchased-content';
+import ContactSupportScreen from 'navigation/screens/contact-support';
+import ContactFormScreen from 'navigation/screens/contact-form';
+import MyStoriesScreen from 'navigation/screens/my-stories';
 
 const Stack = createNativeStackNavigator<MyProfileStackParamList>();
 
@@ -39,7 +39,7 @@ function MyProfileStack() {
           component={ChangePasswordStack}
         />
         <Stack.Screen name='ChangeEmailStack' component={ChangeEmailStack} />
-        <Stack.Screen name='ContactSupport' component={ContactSupportStack} />
+        {/* <Stack.Screen name='ContactSupport' component={ContactSupportStack} /> */}
         <Stack.Screen name='BlackList' component={BlackListScreen} />
         <Stack.Screen
           name='AttentionSettings'
@@ -57,6 +57,10 @@ function MyProfileStack() {
           name='NotificationsSettings'
           component={NotificationsSettingsScreen}
         />
+        <Stack.Screen name='ContactSupport' component={ContactSupportScreen} />
+        <Stack.Screen name='FAQ' component={FAQScreen} />
+        <Stack.Screen name='ContactForm' component={ContactFormScreen} />
+        <Stack.Screen name='MyStoriesScreen' component={MyStoriesScreen} />
       </Stack.Group>
       <Stack.Screen
         name='MyFollowings'

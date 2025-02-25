@@ -3,7 +3,6 @@ import React, { useCallback, useRef, useState } from 'react';
 import {
   View,
   StatusBar,
-  ScrollView,
   BackHandler,
   Text,
   TouchableOpacity
@@ -18,14 +17,6 @@ import { Portal } from '@gorhom/portal';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list';
 
-import useUser from 'store/user';
-import useProfileById from 'services/user/use-profile-by-id';
-import useQRLink from 'services/user/use-qr-link';
-import { blockUser } from 'services/user/block-user';
-import useUserPosts from 'services/posts/get-user-posts';
-
-import PublicProfileChatButton from './chat';
-import PublicProfileFollowButton from './follow';
 import ProfileScreenAvatar from 'components/profile-screen-avatar';
 import Title from 'components/typography/title';
 import IconButton from 'components/icon-button';
@@ -35,8 +26,27 @@ import LoadingModal from 'components/modals/loading';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 import ShareLinks from 'components/shareLinks';
 import StyledFastImage from 'components/styled/fast-image';
+import ProfilePosts from 'components/profile-posts';
+import TextSecondary from 'components/typography/text-secondary';
 
 import type { PublicProfileStackScreenProps } from 'types/navigation';
+
+import useUser from 'store/user';
+import useProfileById from 'services/user/use-profile-by-id';
+import useQRLink from 'services/user/use-qr-link';
+import { blockUser } from 'services/user/block-user';
+import useUserPosts from 'services/posts/get-user-posts';
+import useRefetchPhotosPosts from 'services/posts/get-photos-posts';
+import useRefetchVideosPosts from 'services/posts/get-videos-posts';
+import { addStarUser } from 'services/user/assign-starred-user';
+import { deleteStarUser } from 'services/user/delete-star-user';
+
+import { IS_ANDROID } from 'lib/constants/platform';
+import { PROFILE_TAB_BUTTONS } from 'lib/constants/profile-tab-buttons';
+import { showSuccessToast } from 'lib/utils/toast';
+
+import PublicProfileChatButton from './chat';
+import PublicProfileFollowButton from './follow';
 
 import BackIcon from 'assets/svgs/arrow-left-sec.svg';
 import PointsIcon from 'assets/svgs/points.svg';
@@ -45,15 +55,8 @@ import MoneyIcon from 'assets/svgs/money.svg';
 import ShareIcon from 'assets/svgs/share-story.svg';
 import SendMoneyIcon from 'assets/svgs/send-money.svg';
 import ReceiveMoneyIcon from 'assets/svgs/receive-money.svg';
-
-import { IS_ANDROID } from 'lib/constants/platform';
-import { ALEMX_REWARD_LABEL } from 'lib/constants/alemx-symbol';
-import { PROFILE_TAB_BUTTONS } from 'lib/constants/profile-tab-buttons';
-import { showSuccessToast } from 'lib/utils/toast';
-import ProfilePosts from 'components/profile-posts';
-import TextSecondary from 'components/typography/text-secondary';
-import useRefetchPhotosPosts from 'services/posts/get-photos-posts';
-import useRefetchVideosPosts from 'services/posts/get-videos-posts';
+import StarIcon from 'assets/svgs/empty-star.svg';
+import StarFullIcon from 'assets/svgs/star.svg';
 
 function PublicProfileScreen({
   route,
@@ -66,7 +69,7 @@ function PublicProfileScreen({
     PROFILE_TAB_BUTTONS[0]?.id!
   );
   const user = useUser(state => state.user);
-  const { data: publicUser, isLoading } = useProfileById({ id, save });
+  const { data: publicUser, isLoading, refetch } = useProfileById({ id, save });
   const { top } = useSafeAreaInsets();
   const isOwner = user?.user_id == id;
   const [isVisibleNotice, setIsVisibleNotice] = useState<boolean>(false);
@@ -96,7 +99,26 @@ function PublicProfileScreen({
       icon: <ReceiveMoneyIcon />,
       text: 'Receive Money',
       handleClick: () => {}
-    }
+    },
+    publicUser?.is_star
+      ? {
+          icon: (
+            <View className='pl-[3px]'>
+              <StarIcon color='rgba(113, 113, 113, 1)' width={20} height={20} />
+            </View>
+          ),
+          text: 'Remove a star',
+          handleClick: () => handleDeleteStarUser()
+        }
+      : {
+          icon: (
+            <View className='pl-[3px]'>
+              <StarIcon color='rgba(113, 113, 113, 1)' width={20} height={20} />
+            </View>
+          ),
+          text: 'Given a star',
+          handleClick: () => handleAssignStarUser()
+        }
   ];
   const { data: dataQr } = useQRLink();
   const referralLink = dataQr?.data?.link;
@@ -176,10 +198,33 @@ function PublicProfileScreen({
       handleBackToHome();
     }
   }
+
   function handleNavigatePress(route: 'Followings' | 'Followers') {
     navigation.navigate(route, {
       user_id: id
     });
+  }
+
+  async function handleAssignStarUser() {
+    try {
+      await addStarUser(publicUser?.user_id as string);
+      await refetch();
+      showSuccessToast('You have successfully given a star to a user');
+      setIsVisibleMenu(false);
+    } catch (e) {
+      console.log('Error delete stared user: ' + e);
+    }
+  }
+
+  async function handleDeleteStarUser() {
+    try {
+      await deleteStarUser(publicUser?.user_id as string);
+      await refetch();
+      showSuccessToast('You have successfully removed a star from the user');
+      setIsVisibleMenu(false);
+    } catch (e) {
+      console.log('Error delete stared user: ' + e);
+    }
   }
 
   function handleBackToHome() {
@@ -207,34 +252,12 @@ function PublicProfileScreen({
     );
   }
 
-  useFocusEffect(
-    useCallback(() => {
-      const onBackPress = () => {
-        const canGoBack = navigation.canGoBack();
-
-        if (canGoBack) {
-          return false;
-        } else {
-          handleBackToHome();
-          return true;
-        }
-      };
-
-      const subscription = BackHandler.addEventListener(
-        'hardwareBackPress',
-        onBackPress
-      );
-
-      return () => subscription.remove();
-    }, [navigation])
-  );
-
-  const handleVisibleNotice = () => {
+  function handleVisibleNotice() {
     setIsVisibleNotice(true);
     setIsVisibleMenu(false);
-  };
+  }
 
-  const formatNumber = (num: number): string => {
+  function formatNumber(num: number): string {
     if (num >= 1000) {
       const formatted = (num / 1000).toFixed(1);
       return `${
@@ -242,13 +265,13 @@ function PublicProfileScreen({
       }K`;
     }
     return num.toString();
-  };
+  }
 
   const handleCloseSheet = useCallback(() => {
     sheetRef.current?.dismiss();
   }, []);
 
-  const handleBlockUser = async () => {
+  async function handleBlockUser() {
     try {
       await blockUser(publicUser?.id as string);
       setIsVisibleNotice(false);
@@ -256,7 +279,7 @@ function PublicProfileScreen({
     } catch (error) {
       console.error('Error deleting post:', error);
     }
-  };
+  }
 
   async function allRefetch() {
     await refetchUserPosts();
@@ -283,15 +306,25 @@ function PublicProfileScreen({
             className='w-10 h-10 absolute left-4 '>
             <BackIcon />
           </IconButton>
-          <View>
+          <View className='mt-[-40px]'>
             <ProfileScreenAvatar
               onPress={handleAvatarPress}
               category={publicUser?.category}
               imageUrl={publicUser?.profile_photo}
             />
-            <Title className='text-2xl text-center mt-4'>
-              {publicUser?.username}
-            </Title>
+            <View className='flex-row items-center justify-center'>
+              <Title className='text-2xl text-center mt-4'>
+                {publicUser?.username}
+              </Title>
+              {publicUser?.is_star && (
+                <StarFullIcon
+                  color='#FFC700'
+                  width={20}
+                  height={20}
+                  className='mt-[18px]'
+                />
+              )}
+            </View>
             {publicUser?.description && (
               <Text className='font-inter text-xs font-medium text-center text-gray-5 mt-1'>
                 {publicUser?.description}
@@ -440,6 +473,28 @@ function PublicProfileScreen({
     data: [],
     loadMore: () => {}
   };
+
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        const canGoBack = navigation.canGoBack();
+
+        if (canGoBack) {
+          return false;
+        } else {
+          handleBackToHome();
+          return true;
+        }
+      };
+
+      const subscription = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onBackPress
+      );
+
+      return () => subscription.remove();
+    }, [navigation])
+  );
 
   return isLoading ? (
     <LoadingModal />

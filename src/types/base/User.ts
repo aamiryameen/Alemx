@@ -1,5 +1,4 @@
 import type { BaseEntity } from 'types/common/BaseEntity';
-import type { AccountStatus } from 'types/base/AccountStatus';
 import type { UserCategory } from 'types/common/UserCategorization';
 
 export type User = BaseEntity & {
@@ -37,4 +36,5 @@ export type User = BaseEntity & {
   total_posts: number;
   total_likes: number;
   interests: string;
+  is_star: boolean;
 };
