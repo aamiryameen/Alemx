@@ -30,3 +30,5 @@
 -keep class org.webrtc.** { *; }
 
 -keep class io.realm.**  { * ;  }
+
+-dontwarn io.branch.**

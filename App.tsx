@@ -6,7 +6,6 @@ import { StatusBar } from 'react-native';
 import { Provider } from 'react-redux';
 import branch from 'react-native-branch';
 import BootSplash from 'react-native-bootsplash';
-import DeviceInfo from 'react-native-device-info';
 import { enableFreeze } from 'react-native-screens';
 import NetInfo from '@react-native-community/netinfo';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -17,10 +16,6 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import useUser from '@store/user';
 import { COLORS } from 'lib/colors';
-import {
-  IS_IOS,
-  IS_ANDROID,
-} from 'lib/constants/platform';
 import {
   getAccessToken,
   clearUserCredentials,
@@ -75,26 +70,26 @@ function App() {
     })();
   }, [navigationReady, initializing]);
 
+  // useEffect(() => {
+  //   if (IS_IOS) return;
+
+  //   async function fetchInstallReferrer() {
+  //     try {
+  //       const referrer = await DeviceInfo.getInstallReferrer();
+
+  //       if (!!referrer && referrer.length < 10) {
+  //         secureStorage.set(StorageConfig.installReferrer, referrer);
+  //       }
+  //     } catch (error) {
+  //       console.error('Error fetching install referrer:', error);
+  //     }
+  //   };
+
+  //   fetchInstallReferrer();
+  // }, []);
+
   useEffect(() => {
-    if (IS_IOS) return;
-
-    async function fetchInstallReferrer() {
-      try {
-        const referrer = await DeviceInfo.getInstallReferrer();
-
-        if (!!referrer && referrer.length < 10) {
-          secureStorage.set(StorageConfig.installReferrer, referrer);
-        }
-      } catch (error) {
-        console.error('Error fetching install referrer:', error);
-      }
-    };
-
-    fetchInstallReferrer();
-  }, []);
-
-  useEffect(() => {
-    if (IS_ANDROID) return;
+    // if (IS_ANDROID) return;
 
     const unsubscribe = branch.subscribe(async ({ error, params }) => {
       if (error) {
@@ -158,11 +153,6 @@ function App() {
                     {!hasNetConnection && <Offline setHasNetConnection={setHasNetConnection} />}
                     <ToastContainer />
                   </>
-                  // <WagmiConfig config={wagmiConfig}>
-                  //   <RootContainer />
-                  //   <Web3Modal />
-                  //   <ToastContainer />
-                  // </WagmiConfig>
                 )}  
               </BottomSheetModalProvider>
             </NavigationContainer>
