@@ -1,5 +1,6 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { AxiosError } from 'axios';
 
 import {
   getFCMToken,
@@ -35,6 +36,7 @@ import AdCampaignsScreen from 'navigation/screens/ad-campaigns';
 import PreviewCompanyScreen from 'navigation/screens/preview-company';
 import RefundCompanyScreen from 'navigation/screens/refund-company';
 import ChoosePublicationScreen from 'navigation/screens/choose-publication';
+import EditAdvScreen from 'navigation/screens/edit-adv';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -71,8 +73,11 @@ function RootContainer() {
 
           await sendFcmToken(fcmToken);
         } catch (error) {
-          // @ts-ignore
-          console.log(error.response.data);
+          if (error instanceof AxiosError) {
+            console.log(error.response?.data);
+          } else {
+            console.log('An unexpected error occurred:', error);
+          }
         }
       })();
     }
@@ -133,6 +138,7 @@ function RootContainer() {
           <Stack.Screen name='PreviewStory' component={PreviewStoryScreen} />
           <Stack.Screen name='AddStory' component={AddStoryScreen} />
           <Stack.Screen name='AddAdv' component={AddAdvScreen} />
+          <Stack.Screen name='EditAdv' component={EditAdvScreen} />
           <Stack.Screen
             name='ChoosePublication'
             component={ChoosePublicationScreen}

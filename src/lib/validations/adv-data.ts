@@ -8,7 +8,7 @@ export const advSchema = z.object({
   userLocation: z.string(),
   descr: z.string(),
   hastags: z.array(z.string()),
-  media: z.array(mediaFileSchema).nonempty(),
+  media: z.array(mediaFileSchema),
   totalCost: z.number(),
   targetAction: z.enum(['Reach', 'Engagement', 'Go to profile']),
   repeatForUser: z.enum(['Once', 'Twice a week', 'Three times a week']),

@@ -34,7 +34,10 @@ async function getCampaings() {
     return undefined;
   }
 
-  return res.data as CampaingData[];
+  return res.data as {
+    data: CampaingData[];
+    success: boolean;
+  };
 }
 
 function useCampaings() {
