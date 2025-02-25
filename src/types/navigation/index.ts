@@ -38,14 +38,14 @@ export type WalletStackParamList = {
 };
 
 export type StoriesStackParamList = {
-  ContactSupport: undefined;
   BlockAccessStory: { storyId: string };
+  MyStoriesScreen: undefined;
 };
 
 export type ContactSupportStackParamList = {
-  ContactSupport: undefined;
   FAQ: undefined;
   ContactForm: undefined;
+  ContactSupport: undefined;
 };
 
 export type ReelsStackParamList = {
@@ -103,6 +103,10 @@ export type MyProfileStackParamList = {
   NotificationsSettings: undefined;
   PinSections: undefined;
   PinSection: { sectionId: string };
+  ContactSupport: undefined;
+  FAQ: undefined;
+  ContactForm: undefined;
+  MyStoriesScreen: undefined;
 };
 
 export type PublicProfileStackParamList = {
