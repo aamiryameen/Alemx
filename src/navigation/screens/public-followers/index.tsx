@@ -1,4 +1,3 @@
-// react
 import React, {
   useMemo,
   useState,
@@ -33,7 +32,7 @@ function PublicFollowersScreen({
   const user_id = route.params?.user_id;
   const [searchText, setSearchText] = useState('');
   const searchValue = useDeferredValue(searchText);
-  const [activeMenuId, setActiveMenuId] = useState<any | null>(null);
+  const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
 
   const { data, isLoading } = useFollowers({
     user_id,
@@ -53,7 +52,6 @@ function PublicFollowersScreen({
 
     const userJid = userJidData?.userJid || '';
 
-    //@ts-ignore
     navigation.navigate('BottomTabs', {
       screen: 'ChatsStack',
       params: {
@@ -75,7 +73,7 @@ function PublicFollowersScreen({
     {
       icon: <ChatIcon color='rgba(113, 113, 113, 1)' />,
       text: 'Send message',
-      handleClick: () => handleRedirectToChat(activeMenuId)
+      handleClick: () => handleRedirectToChat(activeMenuId as string)
     },
     {
       icon: <BlockIcon />,

@@ -1,17 +1,21 @@
+import { ScrollView, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { useNavigation, useRoute } from '@react-navigation/native';
+
 import LoadingModal from 'components/modals/loading';
 import ProfilePosts from 'components/profile-posts';
 import ScreenHeader from 'components/screen-header';
-import { ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
 import useGetViewPost from 'services/posts/get-view-post';
 
-function PostScreen() {
+import type { PostData } from 'types/services/posts';
+import type { RootStackScreenProps } from 'types/navigation';
+
+function PostScreen({ route }: RootStackScreenProps<'Post'>) {
   const navigation = useNavigation();
-  const route = useRoute();
-  //@ts-ignore
   const { postId } = route.params;
-  const { data, isLoading, refetch } = useGetViewPost(postId);
+  const { data, isLoading, refetch } = useGetViewPost(parseFloat(postId));
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom']}>
@@ -23,7 +27,7 @@ function PostScreen() {
       {data && (
         <ScrollView className='mx-4' showsVerticalScrollIndicator={false}>
           <ProfilePosts
-            item={data?.data.post as any}
+            item={data?.data.post as PostData}
             refetch={refetch}
             isFeed
           />

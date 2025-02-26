@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
-import useUser from 'store/user';
-
 import useCurrentStories, {
   getNextPrevStory
 } from 'services/stories/get-current-stories';
@@ -11,28 +9,29 @@ import { StoriesData } from '../add-story';
 
 import PreviewStory from 'navigation/preview-story';
 
-import { RootStackScreenProps } from 'types/navigation';
-import { User } from 'types/base/User';
+import type { RootStackScreenProps } from 'types/navigation';
+import type { User } from 'types/base/User';
+import type { StoryData, StoryDataItem } from 'types/services/story';
 
 import LoadingModal from 'components/modals/loading';
 
-const PreviewStoryScreen = () => {
+const PreviewStoryScreen = ({
+  route
+}: RootStackScreenProps<'PreviewStory'>) => {
   const navigation =
     useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
-  const route = useRoute();
-  //@ts-ignore
-  const { userId, profileIds } = route.params;
+  const userId = route?.params?.userId;
   const { data, isLoading } = useCurrentStories(userId);
   const [previewStory, setPreviewStory] = useState<StoriesData | null>(null);
   const [user, setUser] = useState<User | null>(null);
 
-  const transformStory = (story: any) => {
+  function transformStory(story: { success: boolean; data: StoryData }) {
     if (!story?.data?.stories || !Array.isArray(story.data.stories)) {
       return null;
     }
 
-    const allImages = story.data.stories.flatMap((storyItem: any) =>
-      (storyItem.story_images || [])?.map((image: any) => ({
+    const allImages = story.data.stories.flatMap((storyItem: StoryDataItem) =>
+      (storyItem.story_images || [])?.map(image => ({
         content: {
           path: image.images.image_url || '',
           isRawPhoto: false,
@@ -59,43 +58,18 @@ const PreviewStoryScreen = () => {
       file: null,
       date: new Date(date)
     };
-  };
+  }
 
-  useEffect(() => {
-    //@ts-ignore
-    if (data && data.success) {
-      try {
-        const transformed = transformStory(data as any);
-        setPreviewStory(transformed);
-
-        //@ts-ignore
-        if (data.data?.profile) {
-          //@ts-ignore
-          const { id, user_id, username, nickname, profile_photo } =
-            data.data.profile;
-          //@ts-ignore
-          setUser({
-            id,
-            user_id,
-            username,
-            nickname,
-            profile_photo: profile_photo || ''
-          });
-        }
-      } catch (error) {
-        console.error('Error:', error);
-      }
-    }
-  }, [data]);
-
-  const handleFetchStories = async (userId: number) => {
+  async function handleFetchStories(userId: number) {
     const data = await getNextPrevStory(userId);
 
-    const transformed = transformStory(data as any);
-    setPreviewStory(transformed);
-  };
+    const transformed = transformStory(
+      data as { success: boolean; data: StoryData }
+    );
+    setPreviewStory(transformed as StoriesData);
+  }
 
-  const handleCustomTapLeft = async (userId: string) => {
+  async function handleCustomTapLeft(userId: string) {
     // const currentIndex = profileIds.indexOf(userId);
 
     // if (currentIndex > 0) {
@@ -105,9 +79,9 @@ const PreviewStoryScreen = () => {
     //   handleClose();
     // }
     handleClose();
-  };
+  }
 
-  const handleCustomTapRight = async (userId: string) => {
+  async function handleCustomTapRight(userId: string) {
     // const currentIndex = profileIds.indexOf(userId);
 
     // if (currentIndex < profileIds.length - 1) {
@@ -118,12 +92,37 @@ const PreviewStoryScreen = () => {
     // }
 
     handleClose();
-  };
+  }
 
-  const handleClose = () => {
+  function handleClose() {
     navigation.goBack();
     setPreviewStory(null);
-  };
+  }
+
+  useEffect(() => {
+    if (data && data.success) {
+      try {
+        const transformed = transformStory(
+          data as { success: boolean; data: StoryData }
+        );
+        setPreviewStory(transformed as StoriesData);
+
+        if (data.data?.profile) {
+          const { id, user_id, username, nickname, profile_photo } =
+            data.data.profile;
+          setUser({
+            id,
+            user_id,
+            username,
+            nickname,
+            profile_photo: profile_photo || ''
+          } as unknown as User);
+        }
+      } catch (error) {
+        console.error('Error:', error);
+      }
+    }
+  }, [data]);
 
   if (isLoading || previewStory === null) {
     return <LoadingModal />;

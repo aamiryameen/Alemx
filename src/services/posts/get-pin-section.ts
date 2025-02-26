@@ -2,7 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 
 import client from 'lib/utils/client';
 import { QUERY_KEYS } from 'lib/constants/query-keys';
-import { PostData } from 'types/services/posts';
+
+import type { PostData } from 'types/services/posts';
+
 import { PostConfig } from './config';
 
 async function getPinSections(section_id: string) {
@@ -11,13 +13,25 @@ async function getPinSections(section_id: string) {
   );
 
   if (res.data.success === false) {
-    return [];
+    return {
+      data: {
+        posts: [],
+        total_posts: 0
+      }
+    };
   }
 
   return res.data as {
-    posts: PostData[];
-    total_posts: number;
-  }[];
+    data: {
+      posts: {
+        id: 8;
+        profile_id: 15;
+        section_id: 7;
+        post: PostData;
+      }[];
+      total_posts: number;
+    };
+  };
 }
 
 function usePinSectionPosts(sectionId: string) {

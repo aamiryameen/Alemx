@@ -9,8 +9,6 @@ import React, {
 import { Text, TouchableOpacity, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
-import HomeWidget from '../home-widget';
-import BalanceWidget from '../home-widget/balance';
 import type { TabsScreenProps } from 'types/navigation';
 import ExchangeIcon from 'assets/svgs/exchange.svg';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -23,7 +21,6 @@ import WalletIcon from 'assets/svgs/wallet.svg';
 import CardIcon from 'assets/svgs/card.svg';
 import ArrowLineIcon from 'assets/svgs/arrow-line.svg';
 import MessageIcon from 'assets/svgs/message.svg';
-import { COLORS } from 'lib/colors';
 import useUser from 'store/user';
 import useQRLink from 'services/user/use-qr-link';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -51,8 +48,6 @@ interface Coin {
 }
 
 function HomeWidgets() {
-  const navigation =
-    useNavigation<TabsScreenProps<'HomeStack'>['navigation']>();
   const [coins, setCoins] = useState<Coin[] | null>(null);
   const { data, isLoading } = useWalletBalance({
     asset_symbol: ALEMX_POINT_SYMBOL
@@ -62,9 +57,45 @@ function HomeWidgets() {
   const { data: dataQr } = useQRLink();
   const referralLink = dataQr?.data?.link;
   const sheetRef = useRef<BottomSheetModal>(null);
+  const user = useUser(state => state.user);
+  const recentChatData = useRecentChatData() || [];
+
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
   }, []);
+
+  function formatPrice(price: number) {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: 2
+    }).format(price);
+  }
+
+  function formatChangePercent(percent: string | number): string {
+    const formattedPercent =
+      typeof percent === 'string'
+        ? parseFloat(percent).toFixed(2)
+        : percent.toFixed(2);
+
+    const numericPercent = parseFloat(formattedPercent);
+
+    return numericPercent > 0 ? `+${formattedPercent}` : formattedPercent;
+  }
+
+  const filteredRecentChatData = useMemo(() => {
+    const uniqueChatData = Array.from(
+      new Map(recentChatData.map(item => [item.userJid, item])).values()
+    );
+
+    return uniqueChatData;
+  }, [recentChatData]);
+
+  async function initGetChats() {
+    if (getHasNextRecentChatPage()) {
+      await fetchRecentChats();
+    }
+  }
 
   useEffect(() => {
     const fetchData = async () => {
@@ -74,7 +105,7 @@ function HomeWidgets() {
         );
         const data = await response.json();
 
-        const coins: Coin[] = data.data.map((coin: any) => ({
+        const coins: Coin[] = data.data.map((coin: Coin) => ({
           id: coin.id,
           rank: coin.rank,
           symbol: coin.symbol,
@@ -91,48 +122,12 @@ function HomeWidgets() {
 
         setCoins(coins);
       } catch (error) {
-        console.error('Ошибка при запросе:', error);
+        console.error('Error:', error);
       }
     };
 
     fetchData();
   }, []);
-
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      maximumFractionDigits: 2
-    }).format(price);
-  };
-
-  const formatChangePercent = (percent: string | number): string => {
-    const formattedPercent =
-      typeof percent === 'string'
-        ? parseFloat(percent).toFixed(2)
-        : percent.toFixed(2);
-
-    const numericPercent = parseFloat(formattedPercent);
-
-    return numericPercent > 0 ? `+${formattedPercent}` : formattedPercent;
-  };
-
-  const user = useUser(state => state.user);
-  const recentChatData = useRecentChatData() || [];
-
-  const filteredRecentChatData = useMemo(() => {
-    const uniqueChatData = Array.from(
-      new Map(recentChatData.map(item => [item.userJid, item])).values()
-    );
-
-    return uniqueChatData;
-  }, [recentChatData]);
-
-  async function initGetChats() {
-    if (getHasNextRecentChatPage()) {
-      await fetchRecentChats();
-    }
-  }
 
   useEffect(() => {
     initGetChats();

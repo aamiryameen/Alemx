@@ -4,6 +4,34 @@ import client from 'lib/utils/client';
 import { UserConfig } from 'services/user/config';
 import { QUERY_KEYS } from 'lib/constants/query-keys';
 import { StoryConfig } from './config';
+import { boolean } from 'zod';
+
+export interface StoryResponceImages {
+  id: number;
+  story_id: number;
+  image_id: number;
+  images: {
+    id: number;
+    is_paid: boolean;
+    created: string;
+    updated: string;
+    image_url: string;
+    filters: Record<string, unknown>;
+    payment_data: Record<string, unknown>;
+    image_texts: {
+      text_id: number;
+      image_id: number;
+      id: number;
+      texts: {
+        text: string;
+        x_align: number;
+        y_align: number;
+        id: number;
+        status: string;
+      };
+    }[];
+  };
+}
 
 export interface StoryResponceData {
   id: number;
@@ -15,39 +43,17 @@ export interface StoryResponceData {
   created: string;
   status: string;
   story_musics: unknown[];
-  story_images: {
-    id: number;
-    story_id: number;
-    image_id: number;
-    images: {
-      id: number;
-      is_paid: boolean;
-      created: string;
-      updated: string;
-      image_url: string;
-      filters: Record<string, unknown>;
-      payment_data: Record<string, unknown>;
-      image_texts: {
-        text_id: number;
-        image_id: number;
-        id: number;
-        texts: {
-          text: string;
-          x_align: number;
-          y_align: number;
-          id: number;
-          status: string;
-        };
-      }[];
-    };
-  }[];
+  story_images: StoryResponceImages[];
 }
 
 async function getMyStories() {
   const res = await client.get(`${StoryConfig.getStories}`);
 
   if (res.data.success === false) {
-    return [];
+    return {
+      data: [],
+      success: boolean
+    };
   }
 
   return res.data as {
