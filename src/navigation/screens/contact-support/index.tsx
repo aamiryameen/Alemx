@@ -10,7 +10,7 @@ import {
 
 import ScreenHeader from 'components/screen-header';
 
-import SaraAvatar from 'assets/svgs/sara-avatar.svg';
+// import SaraAvatar from 'assets/svgs/sara-avatar.svg';
 
 type ScreenProps = CompositeScreenProps<
   RootStackScreenProps<'MyProfile'>,
@@ -35,7 +35,8 @@ function ContactSupportScreen({ navigation }: ScreenProps) {
         st='flex-row justify-between'
         textStyles='text-center'
       />
-      <ScrollView>
+      <View className='flex-1' />
+      {/* <ScrollView>
         <View className='items-center mt-12'>
           <View className='border-[26px] border-[#c11b171a] rounded-full'>
             <View className='border-[15px] border-[#c11b1733] rounded-full'>
@@ -57,7 +58,7 @@ function ContactSupportScreen({ navigation }: ScreenProps) {
         <Text className='font-inter text-sm font-semibold text-lm-primary'>
           START CHAT WITH SARA
         </Text>
-      </TouchableOpacity>
+      </TouchableOpacity> */}
       <View className='flex-row items-center mx-4 mb-1'>
         <TouchableOpacity
           className='rounded-lg justify-center items-center flex-1 h-[49px] mt-2 border border-red-1'
@@ -68,7 +69,6 @@ function ContactSupportScreen({ navigation }: ScreenProps) {
         </TouchableOpacity>
         <TouchableOpacity
           className='rounded-lg justify-center items-center w-[126px] h-[49px] ml-2 mt-2 border border-red-1'
-          // onPress={() => navigation.navigate('FAQ')}>
           onPress={handleNavigateToFAQ}>
           <Text className='font-inter text-sm font-semibold text-lm-primary'>
             FAQ
