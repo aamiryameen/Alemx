@@ -1,24 +1,30 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { TouchableOpacity, View, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
 import UserAvatar from 'components/avatar/user';
 import SearchBar from 'components/ui/search-bar';
 import Caption from 'components/typography/caption';
 import LoadingIndicator from 'components/loading-indicator';
-import { useRoute } from '@react-navigation/native';
-import { RootStackScreenProps, StoriesStackParamList } from 'types/navigation';
 import IconButton from 'components/icon-button';
+
+import { RootStackScreenProps } from 'types/navigation';
+
 import EyeIcon from 'assets/svgs/light-eye.svg';
 import OffEyeIcon from 'assets/svgs/off-eye.svg';
-import useUserBlockAccess from 'services/stories/get-user-stories';
+
+import useUserBlockAccess, {
+  Follower
+} from 'services/stories/get-user-stories';
 import { blockAccessUser } from 'services/stories/block-user';
 import { unBlockAccessUser } from 'services/stories/unblock-user';
 
-function BlockAccessStory({ navigation }: RootStackScreenProps<'MyProfile'>) {
+function BlockAccessStory({
+  navigation,
+  route
+}: RootStackScreenProps<'BlockAccessStory'>) {
   const [searchText, setSearchText] = useState('');
-  const route = useRoute();
-  //@ts-ignore
-  const { storyId } = route.params;
+  const storyId = route?.params?.storyId;
   const { data, isLoading, refetch } = useUserBlockAccess(storyId);
   const [filteredUsers, setFilteredUsers] = useState<
     {
@@ -32,36 +38,17 @@ function BlockAccessStory({ navigation }: RootStackScreenProps<'MyProfile'>) {
 
   const searchValue = searchText;
 
-  useEffect(() => {
-    //@ts-ignore
-    if (data?.followers) {
-      if (!searchValue.trim()) {
-        //@ts-ignore
-        setFilteredUsers(data.followers);
-      } else {
-        //@ts-ignore
-        const filtered = data.followers.filter((item: Follower) =>
-          item.username
-            .trim()
-            .toLowerCase()
-            .includes(searchValue.toLowerCase()),
-        );
-        setFilteredUsers(filtered);
-      }
-    }
-  }, [data, searchValue]);
-
   const handleSearchValueChange = useCallback((newValue: string) => {
     setSearchText(newValue);
   }, []);
 
-  const highlightText = ({
+  function highlightText({
     text,
-    highlight,
+    highlight
   }: {
     text: string;
     highlight: string;
-  }): JSX.Element => {
+  }): JSX.Element {
     if (!highlight.trim()) {
       return <Text>{text}</Text>;
     }
@@ -77,17 +64,17 @@ function BlockAccessStory({ navigation }: RootStackScreenProps<'MyProfile'>) {
             </Text>
           ) : (
             <Text key={index}>{part}</Text>
-          ),
+          )
         )}
       </Text>
     );
-  };
+  }
 
-  const handleBlockUser = async (blocked_id: string) => {
+  async function handleBlockUser(blocked_id: string) {
     try {
       const data = {
         blocked_id,
-        story_id: storyId,
+        story_id: storyId
       };
 
       await blockAccessUser(data);
@@ -97,19 +84,19 @@ function BlockAccessStory({ navigation }: RootStackScreenProps<'MyProfile'>) {
         prevUsers.map(user =>
           user.user_id === blocked_id
             ? { ...user, is_blocked: !user.is_blocked }
-            : user,
-        ),
+            : user
+        )
       );
     } catch (e) {
       console.error('Error block user: ' + e);
     }
-  };
+  }
 
-  const handleUnBlockUser = async (blocked_id: string) => {
+  async function handleUnBlockUser(blocked_id: string) {
     try {
       const data = {
         blocked_id,
-        story_id: storyId,
+        story_id: storyId
       };
 
       await unBlockAccessUser(data);
@@ -119,45 +106,58 @@ function BlockAccessStory({ navigation }: RootStackScreenProps<'MyProfile'>) {
         prevUsers.map(user =>
           user.user_id === blocked_id
             ? { ...user, is_blocked: !user.is_blocked }
-            : user,
-        ),
+            : user
+        )
       );
     } catch (e) {
       console.error('Error block user: ' + JSON.stringify(e, null, 2));
     }
-  };
+  }
+
+  useEffect(() => {
+    if (data?.followers) {
+      if (!searchValue.trim()) {
+        setFilteredUsers(data.followers);
+      } else {
+        const filtered = data.followers.filter((item: Follower) =>
+          item.username.trim().toLowerCase().includes(searchValue.toLowerCase())
+        );
+        setFilteredUsers(filtered);
+      }
+    }
+  }, [data, searchValue]);
 
   return (
-    <SafeAreaView className="flex-1" edges={['bottom']}>
-      <View className="mx-3 mt-1">
+    <SafeAreaView className='flex-1' edges={['top', 'left', 'right']}>
+      <View className='mx-3 mt-1'>
         <SearchBar
           value={searchText}
           handleValueChange={handleSearchValueChange}
         />
       </View>
-      <View className="flex-1 mt-5 px-3">
+      <View className='flex-1 mt-5 px-3'>
         {isLoading ? (
           <LoadingIndicator />
         ) : (
           <>
             {filteredUsers?.map(item => (
-              <View key={item.user_id} className="relative">
+              <View key={item.user_id} className='relative'>
                 <TouchableOpacity
                   onPress={() =>
                     navigation.navigate('PublicProfile', {
                       screen: 'Profile',
                       params: {
-                        id: item.user_id,
-                      },
+                        id: item.user_id
+                      }
                     })
                   }
-                  className="flex-row items-center justify-between p-3 bg-secondary-bg rounded-lg mb-3 border border-gray-2">
-                  <View className="flex-row items-center">
-                    <View className="relative">
+                  className='flex-row items-center justify-between p-3 bg-secondary-bg rounded-lg mb-3 border border-gray-2'>
+                  <View className='flex-row items-center'>
+                    <View className='relative'>
                       <UserAvatar
-                        className="w-10 h-10"
+                        className='w-10 h-10'
                         source={{ uri: item.profile_photo! }}
-                        category="GRAY"
+                        category='GRAY'
                       />
                       <View
                         className={`w-[10px] h-[10px] rounded-full ${
@@ -165,17 +165,17 @@ function BlockAccessStory({ navigation }: RootStackScreenProps<'MyProfile'>) {
                         } absolute right-0 bottom-0`}
                       />
                     </View>
-                    <Caption className="font-inter text-sm font-light text-gray-5 ml-3">
+                    <Caption className='font-inter text-sm font-light text-gray-5 ml-3'>
                       {highlightText({
                         text: item.username,
-                        highlight: searchValue,
+                        highlight: searchValue
                       })}
                     </Caption>
                   </View>
                   {item.is_blocked ? (
                     <IconButton
                       onPress={() => handleUnBlockUser(item?.user_id)}>
-                      <OffEyeIcon color="white" />
+                      <OffEyeIcon color='white' />
                     </IconButton>
                   ) : (
                     <IconButton onPress={() => handleBlockUser(item?.user_id)}>

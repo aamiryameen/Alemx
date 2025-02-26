@@ -1,45 +1,61 @@
 import React, { useRef, useCallback, useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
-import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
-import Toast from 'react-native-toast-message';
+import { useFocusEffect } from '@react-navigation/native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { useFocusEffect } from '@react-navigation/native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
+import Toast from 'react-native-toast-message';
 
 import useUser from 'store/user';
-import Button from 'components/button';
+
 import useToggle from 'hooks/useToggle';
+
 import { fillProfile } from 'services/user';
+
+import Button from 'components/button';
 import Title from 'components/typography/title';
 import IconButton from 'components/icon-button';
-import { showErrorToast } from 'lib/utils/toast';
-import { GENDER_DATA } from 'lib/constants/gender';
 import TextInput from 'components/form/text-input';
 import DateInput from 'components/form/date-input';
-import { IS_ANDROID } from 'lib/constants/platform';
-import { getBirthdateAge, getDateForBirthdate } from 'lib/utils/date';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
-import TextSmall from 'components/typography/text-small';
-import { requestCameraPermission } from 'lib/utils/camera';
 import ImagePickerContainer from 'components/image-picker';
 import StyledFastImage from 'components/styled/fast-image';
+import TextSmall from 'components/typography/text-small';
 import TextPrimary from 'components/typography/text-primary';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
+
+import { showErrorToast } from 'lib/utils/toast';
+import { getBirthdateAge, getDateForBirthdate } from 'lib/utils/date';
+import { requestCameraPermission } from 'lib/utils/camera';
+
+import { GENDER_DATA } from 'lib/constants/gender';
+import { IS_ANDROID } from 'lib/constants/platform';
+
 import { fillProfileSchema } from 'lib/validations/fill-profile';
+
 import type { Gender } from 'types/common/Gender';
 import type { RootStackScreenProps } from 'types/navigation';
 import type { FillProfileFormData } from 'types/form/fill-profile';
+
 import CloseIcon from 'assets/svgs/close.svg';
 
 const maxDate = new Date();
 
-function FillProfileScreen({route}: RootStackScreenProps<'FillProfile'>) {
+interface ErrorResponse {
+  response?: {
+    data?: {
+      error?: string;
+    };
+    message?: string;
+  };
+}
+
+function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
   const profileData = route.params?.profileData;
   const setUser = useUser(state => state.setUser);
-
   const [dateOpen, toggleDateOpen] = useToggle(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [profilePhotoError, setProfilePhotoError] = useState(false);
@@ -51,12 +67,12 @@ function FillProfileScreen({route}: RootStackScreenProps<'FillProfile'>) {
     setValue,
     setError,
     handleSubmit,
-    formState: {errors},
+    formState: { errors }
   } = useForm<FillProfileFormData>({
-    resolver: zodResolver(fillProfileSchema),
+    resolver: zodResolver(fillProfileSchema)
   });
 
-  const formData = useWatch({control});
+  const formData = useWatch({ control });
 
   const gender = formData.gender;
   const isValid = fillProfileSchema.safeParse(formData).success;
@@ -73,7 +89,7 @@ function FillProfileScreen({route}: RootStackScreenProps<'FillProfile'>) {
 
         const result = await launchFunc({
           mediaType: 'photo',
-          presentationStyle: 'fullScreen',
+          presentationStyle: 'fullScreen'
         });
 
         const firstFile = result?.assets?.[0];
@@ -91,21 +107,21 @@ function FillProfileScreen({route}: RootStackScreenProps<'FillProfile'>) {
         if (!hasFileWithDimensions && !result.didCancel) {
           Toast.show({
             type: 'error',
-            text1: 'This file can not be selected',
+            text1: 'This file can not be selected'
           });
         }
 
         if (result.errorCode) {
           Toast.show({
             type: 'error',
-            text1: 'Camera can not be used in this device',
+            text1: 'Camera can not be used in this device'
           });
         }
       } catch (err) {
         console.warn(err);
       }
     },
-    [profilePhotoError],
+    [profilePhotoError]
   );
 
   const handleDateConfirm = useCallback((date: Date) => {
@@ -125,7 +141,7 @@ function FillProfileScreen({route}: RootStackScreenProps<'FillProfile'>) {
 
       pickerSheetRef.current?.dismiss();
     },
-    [gender],
+    [gender]
   );
 
   function handleRemoveBirhtdate() {
@@ -135,7 +151,7 @@ function FillProfileScreen({route}: RootStackScreenProps<'FillProfile'>) {
   async function handleContinue(data: FillProfileFormData) {
     if (data.birthdate) {
       const age = getBirthdateAge(data.birthdate);
-  
+
       if (age < 18) {
         setError('birthdate', { message: 'Age must be 18 or older' });
 
@@ -156,19 +172,19 @@ function FillProfileScreen({route}: RootStackScreenProps<'FillProfile'>) {
     if (data.profile_photo) {
       const fileWithName = {
         ...data.profile_photo,
-        name: data.profile_photo.fileName,
+        name: data.profile_photo.fileName
       };
 
       requestFormData.append('profile_photo', fileWithName);
     }
 
-    const {nickname, username, gender, birthdate} = data;
+    const { nickname, username, gender, birthdate } = data;
 
     const requestData = {
       nickname,
       username,
-      ...(gender ? {gender} : {}),
-      ...(birthdate ? {birthdate: getDateForBirthdate(birthdate)} : {}),
+      ...(gender ? { gender } : {}),
+      ...(birthdate ? { birthdate: getDateForBirthdate(birthdate) } : {})
     };
 
     requestFormData.append('data', JSON.stringify(requestData));
@@ -189,10 +205,10 @@ function FillProfileScreen({route}: RootStackScreenProps<'FillProfile'>) {
       setIsSubmitting(false);
 
       const errorMessage =
-        // @ts-ignore
-        error?.response?.data?.error ?? error?.response?.message;
+        (error && (error as ErrorResponse)?.response?.data?.error) ??
+        (error && (error as ErrorResponse)?.response?.message);
 
-      showErrorToast(errorMessage);
+      showErrorToast(errorMessage as string);
     }
   }
 
@@ -202,54 +218,55 @@ function FillProfileScreen({route}: RootStackScreenProps<'FillProfile'>) {
         setValue('nickname', profileData.nickname);
         setValue('username', profileData.username);
       }
-    }, [profileData, setValue]),
+    }, [profileData, setValue])
   );
 
   return (
-    <SafeAreaView className="flex-1">
+    <SafeAreaView className='flex-1'>
       {isSubmitting && <LoadingModal />}
       <KeyboardAvoid>
-        <View className="items-center justify-center mt-10">
+        <View className='items-center justify-center mt-10'>
           <StyledFastImage
-            className="h-[26px] w-[95px]"
+            className='h-[26px] w-[95px]'
             source={require('assets/images/logo-primary.webp')}
           />
         </View>
-        <Title className="text-center mt-8 mb-2">Fill Your Profile</Title>
-        <View className="mx-5 mt-8">
+        <Title className='text-center mt-8 mb-2'>Fill Your Profile</Title>
+        <View className='mx-5 mt-8'>
           <ImagePickerContainer
             file={formData.profile_photo}
             className={`self-center ${profilePhotoError ? 'mb-2' : 'mb-8'}`}
             handleChooseCameraOrGallery={handleChooseCameraOrGallery}
           />
           {profilePhotoError && (
-            <TextSmall className="text-red text-center mb-4">
+            <TextSmall className='text-red text-center mb-4'>
               Profile photo is required
             </TextSmall>
           )}
           <TextInput
-            name="nickname"
+            name='nickname'
             control={control}
             error={errors.nickname}
-            placeholder="Nickname *"
+            placeholder='Nickname *'
           />
           <TextInput
-            name="username"
+            name='username'
             control={control}
             error={errors.username}
-            placeholder="Name, surname *"
+            placeholder='Name, surname *'
           />
-          <View className="flex-row space-x-2 items-start mb-3">
+          <View className='flex-row space-x-2 items-start mb-3'>
             <TouchableOpacity
               onPress={handlePresentPickerSheet}
-              className="flex-1 border border-brdr-primary-lm rounded-2xl justify-center h-14">
+              className='flex-1 border border-brdr-primary-lm rounded-2xl justify-center h-14'>
               <TextPrimary
-                className={`capitalize ml-5 ${!gender && 'text-txt-dm-secondary'}`}
-              >
+                className={`capitalize ml-5 ${
+                  !gender && 'text-txt-dm-secondary'
+                }`}>
                 {gender || 'Gender'}
               </TextPrimary>
             </TouchableOpacity>
-            <View className="flex-1">
+            <View className='flex-1'>
               <DateInput
                 open={dateOpen}
                 date={formData?.birthdate ?? maxDate}
@@ -261,9 +278,11 @@ function FillProfileScreen({route}: RootStackScreenProps<'FillProfile'>) {
                 error={errors.birthdate}
                 endIcon={
                   formData?.birthdate ? (
-                    <IconButton onPress={handleRemoveBirhtdate} className='mr-2'>
-                    <CloseIcon />
-                  </IconButton>
+                    <IconButton
+                      onPress={handleRemoveBirhtdate}
+                      className='mr-2'>
+                      <CloseIcon />
+                    </IconButton>
                   ) : undefined
                 }
               />
@@ -274,7 +293,7 @@ function FillProfileScreen({route}: RootStackScreenProps<'FillProfile'>) {
           </Button>
         </View>
       </KeyboardAvoid>
-      <ActionSheet height={200} title="Gender" ref={pickerSheetRef}>
+      <ActionSheet height={200} title='Gender' ref={pickerSheetRef}>
         {GENDER_DATA.map(item => {
           const selected = item.value == gender;
           return (
@@ -284,7 +303,7 @@ function FillProfileScreen({route}: RootStackScreenProps<'FillProfile'>) {
               className={`w-full h-12 justify-center rounded-md mt-4 ${
                 selected && 'bg-secondary-bg'
               }`}>
-              <TextPrimary className="ml-5">{item.name}</TextPrimary>
+              <TextPrimary className='ml-5'>{item.name}</TextPrimary>
             </TouchableOpacity>
           );
         })}

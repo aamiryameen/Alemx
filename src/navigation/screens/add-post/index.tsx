@@ -1,9 +1,5 @@
-import DescriptionPost from 'components/description-post';
-import GalleryViewer from 'components/gallery-viewer';
-import HashtagsPost from 'components/hashtags-post';
-import ScreenHeader from 'components/screen-header';
-import ToggleSwitch from 'components/toggle-switch';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+
 import {
   Text,
   View,
@@ -11,37 +7,51 @@ import {
   ScrollView,
   Dimensions
 } from 'react-native';
-import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
+import {
+  CameraOptions,
+  launchCamera,
+  launchImageLibrary
+} from 'react-native-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Toast from 'react-native-toast-message';
+import * as DocumentPicker from 'react-native-document-picker';
+
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useNavigation } from '@react-navigation/native';
+
+import DescriptionPost from 'components/description-post';
+import GalleryViewer from 'components/gallery-viewer';
+import HashtagsPost from 'components/hashtags-post';
+import ScreenHeader from 'components/screen-header';
+import ToggleSwitch from 'components/toggle-switch';
 import PostMediaBtns from 'components/post-media-btns';
 import TogglePrice from 'components/toggle-price';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import PostGallery from 'components/post-gallery';
 import AddPostLocation from 'components/add-post-location';
-import * as DocumentPicker from 'react-native-document-picker';
-import axios from 'axios';
-import { getAccessToken } from 'lib/utils/user';
-import { BASE_URL } from '@env';
-import { PostConfig } from 'services/posts/config';
 import LoadingModal from 'components/modals/loading';
-import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
-import Toast from 'react-native-toast-message';
-import { fetchLocationData } from 'services/location';
-import { useNavigation } from '@react-navigation/native';
-import { requestCameraPermission } from 'lib/utils/camera';
-import { IS_ANDROID } from 'lib/constants/platform';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 import TextPrimary from 'components/typography/text-primary';
+import Caption from 'components/typography/caption';
+import IconButton from 'components/icon-button';
+
+import { LocationDataResponse } from 'types/form/adv-form';
+import type { AddPostSendData } from 'types/services/post';
 
 import CameraIcon from 'assets/svgs/camera.svg';
 import GalleryIcon from 'assets/svgs/gallery.svg';
-import Caption from 'components/typography/caption';
-import IconButton from 'components/icon-button';
 import CloseIcon from 'assets/svgs/close.svg';
 import AttachIcon from 'assets/svgs/attachment.svg';
+
+import { getAccessToken } from 'lib/utils/user';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
+import { fetchLocationData } from 'services/location';
+import { requestCameraPermission } from 'lib/utils/camera';
+import { IS_ANDROID } from 'lib/constants/platform';
 import { bytesToKB } from 'lib/utils/bytes-to-kb';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
-import { LocationDataResponse } from 'types/form/adv-form';
+
+import { uploadPostImage } from 'services/posts/upload-image';
+import { addPost } from 'services/posts/add-post';
 
 export interface MediaFile {
   id: string;
@@ -88,9 +98,14 @@ export interface PaidContentData {
   file: PostFileData[];
 }
 
+const fileMargin = 12;
+const screenHorizontalPadding = 20;
+const width = Dimensions.get('screen').width;
+const fileWidth = (width - screenHorizontalPadding * 2 - fileMargin) / 2;
+
 function AddPostScreen() {
   const [activePlan, setActivePlan] = useState<'free' | 'paid'>('free');
-  const [isFilters, setIsFilters] = useState<boolean>(false);
+  const [isFilters, setIsFilters] = useState(false);
   const sheetRef = useRef<BottomSheetModal>(null);
   const [freeContent, setFreeContent] = useState<FreeContentData>({
     descr: '',
@@ -107,16 +122,12 @@ function AddPostScreen() {
   });
   const [location, setLocation] = useState<LocationDataResponse | null>(null);
   const [activePhoto, setActivePhoto] = useState<MediaFile | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState(false);
   const uploadedImageIdsRef = useRef<number[]>([]);
   const navigation = useNavigation();
   const ref = useRef<BottomSheetModal>(null);
-  const fileMargin = 12;
-  const screenHorizontalPadding = 20;
-  const width = Dimensions.get('screen').width;
-  const fileWidth = (width - screenHorizontalPadding * 2 - fileMargin) / 2;
 
-  const handleChangeDescr = (newValue: string, isFree: boolean) => {
+  function handleChangeDescr(newValue: string, isFree: boolean) {
     if (isFree) {
       setFreeContent(prevContent => ({
         ...prevContent,
@@ -128,32 +139,32 @@ function AddPostScreen() {
         descr: newValue
       }));
     }
-  };
+  }
 
-  const handleAddHashtag = (value: string) => {
+  function handleAddHashtag(value: string) {
     setFreeContent(prevContent => ({
       ...prevContent,
       hashtags: [...freeContent.hashtags, value]
     }));
-  };
+  }
 
-  const removeHashtagByIndex = (index: number) => {
+  function removeHashtagByIndex(index: number) {
     setFreeContent(prevContent => {
       const updatedHashtags = prevContent.hashtags.filter(
         (_, idx) => idx !== index
       );
       return { ...prevContent, hashtags: updatedHashtags };
     });
-  };
+  }
 
-  const toggleAllowComments = () => {
+  function toggleAllowComments() {
     setFreeContent(prevState => ({
       ...prevState,
       allowComments: !prevState.allowComments
     }));
-  };
+  }
 
-  const handlePickImages = (isFree: boolean) => {
+  function handlePickImages(isFree: boolean) {
     launchImageLibrary(
       {
         mediaType: 'photo',
@@ -185,9 +196,9 @@ function AddPostScreen() {
 
           if (isFree) {
             if (freeContent.media.length + freeContent.file.length + 1 <= 10) {
-              setFreeContent((prevContent: any) => ({
+              setFreeContent(prevContent => ({
                 ...prevContent,
-                media: [...prevContent.media, ...selectedFiles]
+                media: [...prevContent.media, ...(selectedFiles as MediaFile[])]
               }));
             } else {
               showErrorToast(
@@ -196,9 +207,9 @@ function AddPostScreen() {
             }
           } else {
             if (paidContent.media.length + paidContent.file.length + 1 <= 10) {
-              setPaidContent((prevContent: any) => ({
+              setPaidContent(prevContent => ({
                 ...prevContent,
-                media: [...prevContent.media, ...selectedFiles]
+                media: [...prevContent.media, ...(selectedFiles as MediaFile[])]
               }));
             } else {
               showErrorToast(
@@ -209,9 +220,9 @@ function AddPostScreen() {
         }
       }
     );
-  };
+  }
 
-  const handleChangePrice = (newValue: string) => {
+  function handleChangePrice(newValue: string) {
     const numericValue = parseFloat(newValue.replace(/[^0-9.]/g, ''));
     if (!isNaN(numericValue)) {
       setPaidContent(prevContent => ({
@@ -224,9 +235,9 @@ function AddPostScreen() {
         price: 0
       }));
     }
-  };
+  }
 
-  const handlePlusOrMinus = (operation: '+' | '-') => {
+  function handlePlusOrMinus(operation: '+' | '-') {
     setPaidContent(prevContent => ({
       ...prevContent,
       price:
@@ -236,13 +247,13 @@ function AddPostScreen() {
           ? prevContent.price - 5
           : prevContent.price
     }));
-  };
+  }
 
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
   }, []);
 
-  const handlePhotoCLick = (value: MediaFile) => {
+  function handlePhotoCLick(value: MediaFile) {
     if (value) {
       if (value.id === activePhoto?.id) {
         setActivePhoto(null);
@@ -250,9 +261,9 @@ function AddPostScreen() {
         setActivePhoto(value);
       }
     }
-  };
+  }
 
-  const handlePickFiles = async (isFree: boolean) => {
+  async function handlePickFiles(isFree: boolean) {
     try {
       const response = await DocumentPicker.pick({
         type: [
@@ -278,9 +289,9 @@ function AddPostScreen() {
 
       if (isFree) {
         if (freeContent.media.length + freeContent.file.length + 1 <= 10) {
-          setFreeContent((prevContent: any) => ({
+          setFreeContent(prevContent => ({
             ...prevContent,
-            file: [...(prevContent.file ?? []), ...fileData]
+            file: [...(prevContent.file ?? []), ...(fileData as PostFileData[])]
           }));
         } else {
           showErrorToast(
@@ -289,9 +300,9 @@ function AddPostScreen() {
         }
       } else {
         if (paidContent.media.length + paidContent.file.length + 1 <= 10) {
-          setPaidContent((prevContent: any) => ({
+          setPaidContent(prevContent => ({
             ...prevContent,
-            file: [...(prevContent.file ?? []), ...fileData]
+            file: [...(prevContent.file ?? []), ...(fileData as PostFileData[])]
           }));
         } else {
           showErrorToast(
@@ -306,9 +317,9 @@ function AddPostScreen() {
         console.error('File picker error: ', err);
       }
     }
-  };
+  }
 
-  const updatePhoto = (updatedPhoto: MediaFile) => {
+  function updatePhoto(updatedPhoto: MediaFile) {
     if (freeContent.media.some(item => item.id === updatedPhoto.id)) {
       setFreeContent(prev => ({
         ...prev,
@@ -326,9 +337,9 @@ function AddPostScreen() {
     }
     setActivePhoto(updatedPhoto);
     setIsFilters(false);
-  };
+  }
 
-  const addLocationToPost = async (latitude: number, longitude: number) => {
+  async function addLocationToPost(latitude: number, longitude: number) {
     try {
       const data = await fetchLocationData(latitude, longitude);
       setLocation(data);
@@ -339,12 +350,11 @@ function AddPostScreen() {
 
       showSuccessToast('Location added successfully');
     } catch (error) {
-      //@ts-ignore
-      showErrorToast(error.message || 'Failed to fetch location data');
+      showErrorToast('Failed to fetch location data');
     }
-  };
+  }
 
-  const createPost = async () => {
+  async function createPost() {
     if (activePlan === 'paid' && paidContent.price === 0) {
       showErrorToast('Price for paid content is not specified');
     } else {
@@ -353,9 +363,9 @@ function AddPostScreen() {
         const token = getAccessToken();
 
         const uploadImage = async (
-          image: any,
+          image: MediaFile,
           isPaid: boolean,
-          additionalData: any = {}
+          additionalData = {}
         ) => {
           const wallpaperFile = {
             uri: image.uri,
@@ -390,16 +400,7 @@ function AddPostScreen() {
 
           formData.append('filters', JSON.stringify(filters));
 
-          const response = await axios.post(
-            `${BASE_URL}${PostConfig.uploadImage}`,
-            formData,
-            {
-              headers: {
-                'Content-Type': 'multipart/form-data',
-                'x-token': token
-              }
-            }
-          );
+          const response = await uploadPostImage(formData);
 
           if (response.data.success) {
             uploadedImageIdsRef.current.push(response.data.data.id);
@@ -439,7 +440,7 @@ function AddPostScreen() {
         }
 
         if (uploadedImageIdsRef.current.length > 0) {
-          const postData: any = {
+          const postData: AddPostSendData = {
             is_paid: paidContent.price > 0,
             images: uploadedImageIdsRef.current
           };
@@ -474,16 +475,7 @@ function AddPostScreen() {
             postData.paid_caption = paidContent.descr;
           }
 
-          const response = await axios.post(
-            `https://api-dev.alemx.com/posts`,
-            JSON.stringify(postData),
-            {
-              headers: {
-                'Content-Type': 'application/json',
-                'x-token': token
-              }
-            }
-          );
+          const response = await addPost(postData as AddPostSendData);
 
           if (response.data.success) {
             navigation.goBack();
@@ -494,13 +486,13 @@ function AddPostScreen() {
         }
 
         showSuccessToast('The post is successfully creating');
-      } catch (error: any) {
+      } catch (error) {
         console.log('error: ' + JSON.stringify(error, null, 2));
       } finally {
         setIsLoading(false);
       }
     }
-  };
+  }
 
   const handleChooseCamera = useCallback(
     async (type: 'photo' | 'video', isFree: boolean) => {
@@ -514,7 +506,7 @@ function AddPostScreen() {
           presentationStyle: 'fullScreen'
         };
 
-        const result = await launchCamera(options as any);
+        const result = await launchCamera(options as CameraOptions);
 
         const selectedFiles = result?.assets
           ? result.assets.map(asset => ({
@@ -536,14 +528,14 @@ function AddPostScreen() {
 
         if (selectedFiles.length > 0) {
           if (isFree) {
-            setFreeContent((prevContent: any) => ({
+            setFreeContent(prevContent => ({
               ...prevContent,
-              media: [...prevContent.media, ...selectedFiles]
+              media: [...prevContent.media, ...(selectedFiles as MediaFile[])]
             }));
           } else {
-            setPaidContent((prevContent: any) => ({
+            setPaidContent(prevContent => ({
               ...prevContent,
-              media: [...prevContent.media, ...selectedFiles]
+              media: [...prevContent.media, ...(selectedFiles as MediaFile[])]
             }));
           }
         } else {
@@ -585,19 +577,19 @@ function AddPostScreen() {
     type === 'video' && handleChooseCamera('video', activePlan === 'free');
   }
 
-  const handleRemoveFreeImage = (id: string) => {
+  function handleRemoveFreeImage(id: string) {
     setFreeContent(prevData => ({
       ...prevData,
       media: prevData.media.filter(image => image.id !== id)
     }));
-  };
+  }
 
-  const handleRemovePaidImage = (id: string) => {
+  function handleRemovePaidImage(id: string) {
     setPaidContent(prevData => ({
       ...prevData,
       media: prevData.media.filter(image => image.id !== id)
     }));
-  };
+  }
 
   function handleRemoveFiles(id: string, isFree: boolean) {
     if (isFree) {
@@ -614,8 +606,7 @@ function AddPostScreen() {
   }
 
   return (
-    //@ts-ignore
-    <>
+    <View className='flex-1'>
       {isLoading && <LoadingModal />}
       {!isFilters ? (
         <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
@@ -862,7 +853,7 @@ function AddPostScreen() {
           <PostGallery photo={activePhoto} onSave={updatePhoto} />
         </SafeAreaView>
       )}
-    </>
+    </View>
   );
 }
 

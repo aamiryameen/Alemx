@@ -58,6 +58,8 @@ import { IS_ANDROID } from 'lib/constants/platform';
 import { getAccessToken } from 'lib/utils/user';
 import { capitalizeFirstLetter } from 'lib/utils/capitalize-first-letter';
 import { advInterestsData } from 'lib/constants/adv-interests';
+import { isVideo } from 'lib/utils/is-video';
+import { isFile } from 'lib/utils/is-file';
 
 import { MediaFile } from 'navigation/screens/add-post';
 import type { AdvData, LocationDataResponse } from 'types/form/adv-form';
@@ -140,11 +142,6 @@ function EditAdvScreen({ route }: RootStackScreenProps<'EditAdv'>) {
     }[]
   >([]);
   const { refetch } = useCampaings();
-
-  function isFile(url: string) {
-    const fileExtensions = /\.(pdf|docx|xlsx|txt)$/i;
-    return fileExtensions.test(url);
-  }
 
   function handleChangeDescr(descr: string) {
     setValue('descr', descr);
@@ -451,16 +448,6 @@ function EditAdvScreen({ route }: RootStackScreenProps<'EditAdv'>) {
 
     setActiveScreen('Preview');
     startAnimation();
-  }
-
-  function isVideo(item: string) {
-    const isVideoExtension = item
-      ? ['.mp4', '.mov', '.avi', '.mkv', '.webm', '.flv'].some(ext =>
-          item.endsWith(ext)
-        )
-      : false;
-
-    return isVideoExtension;
   }
 
   const renderPreviewItem = ({ item }: { item: MediaFile }) => {

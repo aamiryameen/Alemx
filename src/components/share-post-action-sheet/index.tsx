@@ -1,13 +1,12 @@
-import {
-  LegacyRef,
-  useCallback,
-  useDeferredValue,
-  useMemo,
-  useState
-} from 'react';
+import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
+import {
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+  ScrollView
+} from 'react-native';
 
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
@@ -16,25 +15,33 @@ import IconButton from 'components/icon-button';
 import UserAvatar from 'components/avatar/user';
 import ShareLinks from 'components/shareLinks';
 
-import SearchIcon from 'assets/svgs/search.svg';
-
 import useSavedSearchResults from 'services/user/use-saved-search';
 import useSearchUsers from 'services/user/use-search-users';
+import useUser from 'store/user';
 
-import { SAVED_SEARCH_USERS_LIMIT } from 'lib/constants/pagination';
+import { getProfileForChat } from 'services/user/get-profile-for-chat';
 import { addPostToMyFeed } from 'services/posts/add-to-my-feed';
+
 import { showSuccessToast } from 'lib/utils/toast';
 import { handleSendSharePost } from 'lib/mirrorfly-utils';
-import { SearchedUserType } from 'types/services/user';
-import useUser from 'store/user';
-import { getProfileForChat } from 'services/user/get-profile-for-chat';
+import { SAVED_SEARCH_USERS_LIMIT } from 'lib/constants/pagination';
+
+import type { SearchedUserType } from 'types/services/user';
+
+import SearchIcon from 'assets/svgs/search.svg';
 
 interface SharePostActionSheetProps {
-  sheetRef: LegacyRef<BottomSheetModal>;
+  sheetRef: React.RefObject<BottomSheetModal> | null;
   id: number | null;
   isOpen: boolean;
   isFeed?: boolean;
   photoLink: string;
+}
+
+interface UserSearchProps {
+  users: SearchedUserType[];
+  searchText: string;
+  handleSendMessage: (value: SearchedUserType, save: boolean) => void;
 }
 
 function SharePostActionSheet({
@@ -49,9 +56,9 @@ function SharePostActionSheet({
   const searchValue = useDeferredValue(searchText);
   const me = useUser(state => state.user);
 
-  const handleClickSearch = () => {
+  function handleClickSearch() {
     setIsSearch(!isSearch);
-  };
+  }
 
   const { data: savedUsersData, isLoading: savedUsersLoading } =
     useSavedSearchResults();
@@ -81,13 +88,11 @@ function SharePostActionSheet({
     SAVED_SEARCH_USERS_LIMIT
   ]);
 
-  const handleCloseWindow = () => {
-    //@ts-ignore
+  function handleCloseWindow() {
     if (sheetRef && sheetRef.current) {
-      //@ts-ignore
       sheetRef.current.dismiss();
     }
-  };
+  }
 
   async function handleAddToMyFeed() {
     try {
@@ -133,8 +138,7 @@ function SharePostActionSheet({
     <ActionSheet ref={sheetRef} height={317} isLine>
       {isSearch ? (
         <View className='relative z-50'>
-          <View
-            className={`flex-row items-center justify-between bg-primary-bg h-[40px] border border-gray-2 px-4 rounded-lg pr-[36px]`}>
+          <View className='flex-row items-center justify-between bg-primary-bg h-[40px] border border-gray-2 px-4 rounded-lg pr-[36px]'>
             <TextInput
               value={searchText}
               onChangeText={handleSearchValueChange}
@@ -147,7 +151,7 @@ function SharePostActionSheet({
             </IconButton>
           </View>
           <UserSearch
-            users={users}
+            users={users as SearchedUserType[]}
             searchText={searchText}
             handleSendMessage={handleSendMessage}
           />
@@ -201,17 +205,15 @@ const UserSearch = ({
   users,
   searchText,
   handleSendMessage
-}: {
-  users: any;
-  searchText: string;
-  handleSendMessage: (value: SearchedUserType, save: boolean) => void;
-}) => {
+}: UserSearchProps) => {
   const deferredSearchText = useDeferredValue(searchText);
+
+  console.log('users: ' + JSON.stringify(users, null, 2));
 
   const filteredUsers = useMemo(() => {
     if (!users) return [];
 
-    return users.filter((user: any) =>
+    return users.filter(user =>
       user.nickname.toLowerCase().includes(deferredSearchText.toLowerCase())
     );
   }, [deferredSearchText, users]);
@@ -222,7 +224,7 @@ const UserSearch = ({
     filteredUsers.length > 0 && (
       <View className='absolute top-12 left-0 h-auto max-h-[224px] overflow-hidden w-full'>
         <ScrollView className='bg-blue-10 h-full max-h-[224px] px-4 rounded-lg border border-blue-2'>
-          {filteredUsers.map((item: any, index: number) => (
+          {filteredUsers.map((item, index: number) => (
             <TouchableOpacity
               key={index}
               className={`flex-row items-center py-2 ${

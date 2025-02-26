@@ -9,9 +9,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
-import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
+import {
+  CameraOptions,
+  launchCamera,
+  launchImageLibrary
+} from 'react-native-image-picker';
 
-import { useRoute } from '@react-navigation/native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import * as DocumentPicker from 'react-native-document-picker';
 import axios from 'axios';
@@ -30,28 +33,31 @@ import TextPrimary from 'components/typography/text-primary';
 import Caption from 'components/typography/caption';
 import IconButton from 'components/icon-button';
 
-import { RootStackScreenProps, StoriesStackParamList } from 'types/navigation';
-import { MediaFile, PostFileData } from '../add-post';
+import type { RootStackScreenProps } from 'types/navigation';
+import type { LocationDataResponse } from 'types/form/adv-form';
+import type { EditPostDataSend } from 'types/services/post';
+import type { MediaFile } from '../add-post';
+
+import { IS_ANDROID } from 'lib/constants/platform';
+import { requestCameraPermission } from 'lib/utils/camera';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
+import { getAccessToken } from 'lib/utils/user';
+import { generateUniqueId } from 'lib/utils/generateUniqueId';
+import { isMedia } from 'lib/utils/is-media';
+import { isFile } from 'lib/utils/is-file';
+
+import { fetchLocationData } from 'services/location';
+import { getOnePost } from 'services/posts/get-one-post';
+import useUserPosts from 'services/posts/get-user-posts';
+import useRefetchPhotosPosts from 'services/posts/get-photos-posts';
+import useRefetchVideosPosts from 'services/posts/get-videos-posts';
+import { uploadPostImage } from 'services/posts/upload-image';
+import { editPost } from 'services/posts/edit-post';
 
 import CameraIcon from 'assets/svgs/camera.svg';
 import GalleryIcon from 'assets/svgs/gallery.svg';
 import CloseIcon from 'assets/svgs/close.svg';
 import AttachIcon from 'assets/svgs/attachment.svg';
-
-import { IS_ANDROID } from 'lib/constants/platform';
-import { requestCameraPermission } from 'lib/utils/camera';
-import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
-import { fetchLocationData } from 'services/location';
-import { getOnePost } from 'services/posts/get-one-post';
-import { getAccessToken } from 'lib/utils/user';
-import { generateUniqueId } from 'lib/utils/generateUniqueId';
-import { PostConfig } from 'services/posts/config';
-import useUserPosts from 'services/posts/get-user-posts';
-import useRefetchPhotosPosts from 'services/posts/get-photos-posts';
-import useRefetchVideosPosts from 'services/posts/get-videos-posts';
-
-import { BASE_URL } from '@env';
-import { LocationDataResponse } from 'types/form/adv-form';
 
 interface PostData {
   caption: string;
@@ -78,28 +84,30 @@ interface PostCustomData {
   caption: string;
   allow_comments: boolean;
   hashtags: string[];
-  // file: PostFileData[];
   post_images: MediaFile[];
 }
 
-function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
-  const route = useRoute();
-  //@ts-ignore
-  const { postId } = route.params;
+const fileMargin = 12;
+const screenHorizontalPadding = 20;
+const width = Dimensions.get('screen').width;
+const fileWidth = (width - screenHorizontalPadding * 2 - fileMargin) / 2;
+
+function EdiePostScreen({
+  navigation,
+  route
+}: RootStackScreenProps<'EditPost'>) {
+  const postId = route?.params?.postId;
   const [isLoading, setIsLoading] = useState(true);
   const [activePhoto, setActivePhoto] = useState<MediaFile | null>(null);
   const ref = useRef<BottomSheetModal>(null);
   const sheetRef = useRef<BottomSheetModal>(null);
   const [location, setLocation] = useState<LocationDataResponse | null>(null);
-  const [isFilters, setIsFilters] = useState<boolean>(false);
+  const [isFilters, setIsFilters] = useState(false);
   const uploadedImageIdsRef = useRef<number[]>([]);
   const [post, setPost] = useState<PostData>();
   const postIDS: number[] =
     post?.post_images.map(postImage => postImage.id) || [];
-  const fileMargin = 12;
-  const screenHorizontalPadding = 20;
-  const width = Dimensions.get('screen').width;
-  const fileWidth = (width - screenHorizontalPadding * 2 - fileMargin) / 2;
+
   const { refetchUserPosts } = useUserPosts();
   const { refetchPhotosPosts } = useRefetchPhotosPosts(1, 1);
   const { refetchVideosPosts } = useRefetchVideosPosts(1, 1);
@@ -111,78 +119,6 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
     // file: [],
     post_images: []
   });
-
-  useEffect(() => {
-    const fetchPost = async () => {
-      try {
-        const response = await getOnePost(postId);
-
-        if (response?.data?.post) {
-          const post = response.data.post;
-
-          const transformedPost: PostCustomData = {
-            caption: post.caption || '',
-            allow_comments: post.allow_comments || true,
-            hashtags: post.hashtags,
-            post_images:
-              post.post_images?.map(image => {
-                const isImage = isFile(image.images?.image_url);
-                const fileType = image.images.image_url
-                  .split('.')
-                  .pop()
-                  ?.toUpperCase();
-                const fileName = `${
-                  image.images.image_url.split('/').pop()?.split('.')[0]
-                }.${fileType?.toLowerCase()}`;
-
-                return {
-                  id: image.id.toString(),
-                  uri: image.images?.image_url || '',
-                  fileName: isImage ? fileName : '',
-                  fileSize: 0,
-                  type:
-                    isImage && fileType
-                      ? `image/${fileType.toLowerCase()}`
-                      : '',
-                  width: 0,
-                  height: 0,
-                  brightness: 1,
-                  contrast: 1,
-                  saturation: 1,
-                  sharpness: 0,
-                  rotation: 0,
-                  colorHue: 0
-                };
-              }) || []
-          };
-
-          setPostData(transformedPost);
-          setPost(post);
-          if (response?.data?.post?.location) {
-            //@ts-ignore
-            setLocation({
-              lat: response?.data?.post?.location?.latitude.toString(),
-              lon: response?.data?.post?.location?.longitude.toString(),
-              name: response?.data?.post?.location?.name,
-              address: {
-                city: response?.data?.post?.location?.city,
-                state: response?.data?.post?.location?.state,
-                country: response?.data?.post?.location?.country
-              }
-            });
-          }
-        } else {
-          console.error('Incorrect response structure:', response);
-        }
-      } catch (error) {
-        console.error('Error loading the post:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchPost();
-  }, [postId]);
 
   const handleChangeDescr = (value: string) => {
     if (postData) {
@@ -255,9 +191,16 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
             : [];
 
           if (postData.post_images.length < 10) {
-            setPostData((prevContent: any) => ({
+            setPostData(prevContent => ({
               ...prevContent,
-              post_images: [...prevContent.post_images, ...selectedFiles]
+              post_images: [
+                ...prevContent.post_images,
+                ...(selectedFiles.map(file => ({
+                  ...file,
+                  height: file.height ?? 0,
+                  width: file.width ?? 0
+                })) as MediaFile[])
+              ]
             }));
           } else {
             showErrorToast(
@@ -280,7 +223,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
         presentationStyle: 'fullScreen'
       };
 
-      const result = await launchCamera(options as any);
+      const result = await launchCamera(options as CameraOptions);
       const selectedFiles = result?.assets
         ? result.assets.map(asset => ({
             id: generateUniqueId(),
@@ -300,9 +243,16 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
         : [];
 
       if (selectedFiles.length > 0) {
-        setPostData((prevContent: any) => ({
+        setPostData(prevContent => ({
           ...prevContent,
-          post_images: [...prevContent.post_images, ...selectedFiles]
+          post_images: [
+            ...prevContent.post_images,
+            ...(selectedFiles.map(file => ({
+              ...file,
+              height: file.height ?? 0,
+              width: file.width ?? 0
+            })) as MediaFile[])
+          ]
         }));
       } else {
         if (!result.didCancel) {
@@ -370,9 +320,12 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
       );
 
       if (postData.post_images.length < 10) {
-        setPostData((prevContent: any) => ({
+        setPostData(prevContent => ({
           ...prevContent,
-          post_images: [...(prevContent.post_images ?? []), ...fileData]
+          post_images: [
+            ...((prevContent.post_images ?? []) as MediaFile[]),
+            ...(fileData as MediaFile[])
+          ]
         }));
       } else {
         showErrorToast(
@@ -403,8 +356,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
 
       showSuccessToast('Location added successfully');
     } catch (error) {
-      //@ts-ignore
-      showErrorToast(error.message || 'Failed to fetch location data');
+      showErrorToast('Failed to fetch location data');
     }
   };
 
@@ -433,14 +385,15 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
     }));
   };
 
-  async function editPost() {
+  async function handleEditPost() {
     const newImages: MediaFile[] = [];
 
     const postImages = postData.post_images.map(postImage => {
-      //@ts-ignore
-      const matchingImage = post.post_images.find(
-        tempImage => tempImage.id === parseFloat(postImage.id)
-      );
+      const matchingImage =
+        post &&
+        post.post_images.find(
+          tempImage => tempImage.id === parseFloat(postImage.id)
+        );
 
       if (matchingImage) {
         return {
@@ -508,9 +461,9 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
       const token = getAccessToken();
 
       const uploadImage = async (
-        image: any,
+        image: MediaFile,
         isPaid: boolean,
-        additionalData: any = {}
+        additionalData = {}
       ) => {
         const wallpaperFile = {
           uri: image.uri,
@@ -545,16 +498,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
 
         formData.append('filters', JSON.stringify(filters));
 
-        const response = await axios.post(
-          `${BASE_URL}${PostConfig.uploadImage}`,
-          formData,
-          {
-            headers: {
-              'Content-Type': 'multipart/form-data',
-              'x-token': token
-            }
-          }
-        );
+        const response = await uploadPostImage(formData);
 
         if (response.data.success) {
           uploadedImageIdsRef.current.push(response.data.data.id);
@@ -578,24 +522,15 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
         return postImage;
       });
 
+      console.log('finalPost: ' + JSON.stringify(finalPost, null, 2));
+
       if (finalPost.post_images.length === 0) {
         showErrorToast('Cannot edit post without images');
         setIsLoading(false);
         return;
       }
 
-      const response = await axios.patch(
-        `${BASE_URL}/posts/${postId}`,
-        JSON.stringify(finalPost),
-        {
-          headers: {
-            'Content-Type': 'application/json',
-            'x-token': token
-          }
-        }
-      );
-
-      console.log('finalPost: ' + JSON.stringify(finalPost, null, 2));
+      const response = await editPost(finalPost as EditPostDataSend, postId);
 
       if (response.data.success) {
         navigation.goBack();
@@ -605,7 +540,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
       await refetchPhotosPosts();
       await refetchVideosPosts();
       showSuccessToast('The post is successfully edited');
-    } catch (error: any) {
+    } catch (error) {
       showErrorToast(`Error when uploading images or creating post`);
       console.log('error123: ' + JSON.stringify(error, null, 2));
     } finally {
@@ -613,19 +548,76 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
     }
   }
 
-  const isFile = (url: string) => {
-    const fileExtensions = /\.(pdf|docx|xlsx|txt)$/i;
-    return fileExtensions.test(url);
-  };
+  useEffect(() => {
+    const fetchPost = async () => {
+      try {
+        const response = await getOnePost(postId);
 
-  const isMedia = (url: string) => {
-    const imageExtensions = /\.(jpg|jpeg|png|gif|bmp|webp)$/i;
-    const videoExtensions = /\.(mp4|mov|avi|wmv|flv|mkv|webm|ogg)$/i;
+        if (response?.data?.post) {
+          const post = response.data.post;
 
-    return imageExtensions.test(url) || videoExtensions.test(url);
-    // const imageExtensions = /\.(jpg|jpeg|png|gif|bmp|webp)$/i;
-    // return imageExtensions.test(url);
-  };
+          const transformedPost: PostCustomData = {
+            caption: post.caption || '',
+            allow_comments: post.allow_comments || true,
+            hashtags: post.hashtags,
+            post_images:
+              post.post_images?.map(image => {
+                const isImage = isFile(image.images?.image_url);
+                const fileType = image.images.image_url
+                  .split('.')
+                  .pop()
+                  ?.toUpperCase();
+                const fileName = `${
+                  image.images.image_url.split('/').pop()?.split('.')[0]
+                }.${fileType?.toLowerCase()}`;
+
+                return {
+                  id: image.id.toString(),
+                  uri: image.images?.image_url || '',
+                  fileName: isImage ? fileName : '',
+                  fileSize: 0,
+                  type:
+                    isImage && fileType
+                      ? `image/${fileType.toLowerCase()}`
+                      : '',
+                  width: 0,
+                  height: 0,
+                  brightness: 1,
+                  contrast: 1,
+                  saturation: 1,
+                  sharpness: 0,
+                  rotation: 0,
+                  colorHue: 0
+                };
+              }) || []
+          };
+
+          setPostData(transformedPost);
+          setPost(post);
+          if (response?.data?.post?.location) {
+            setLocation({
+              lat: response?.data?.post?.location?.latitude.toString(),
+              lon: response?.data?.post?.location?.longitude.toString(),
+              name: response?.data?.post?.location?.name,
+              address: {
+                city: response?.data?.post?.location?.city,
+                state: response?.data?.post?.location?.state,
+                country: response?.data?.post?.location?.country
+              }
+            });
+          }
+        } else {
+          console.error('Incorrect response structure:', response);
+        }
+      } catch (error) {
+        console.error('Error loading the post:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchPost();
+  }, [postId]);
 
   return isLoading ? (
     <LoadingModal />
@@ -719,7 +711,7 @@ function EdiePostScreen({ navigation }: RootStackScreenProps<'MyProfile'>) {
             </TouchableOpacity>
             <TouchableOpacity
               className={`flex-1 justify-center items-center h-12 bg-red-1 rounded`}
-              onPress={editPost}
+              onPress={handleEditPost}
               // disabled={isLoading}>
             >
               <Text className='font-inter text-sm font-normal text-lm-primary'>

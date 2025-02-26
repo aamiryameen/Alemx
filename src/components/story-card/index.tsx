@@ -1,23 +1,23 @@
 import React from 'react';
+
 import { Image, Text, TouchableOpacity, View } from 'react-native';
 import Video from 'react-native-video';
-import IconButton from 'components/icon-button';
+
 import { useNavigation } from '@react-navigation/native';
+
+import IconButton from 'components/icon-button';
+
+import { StoriesData, StoryMusic } from 'navigation/screens/add-story';
+
+import { getDateInfoToStory } from 'lib/utils/date';
+import { isVideo } from 'lib/utils/is-video';
+
 import PointsIcon from 'assets/svgs/points-shadow.svg';
 import PenIcon from 'assets/svgs/pen.svg';
 import LockIcon from 'assets/svgs/lock.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
-import { getDateInfoToStory } from 'lib/utils/date';
-import { StoriesData, StoryMusic } from 'navigation/screens/add-story';
 
-const StoryCard = ({
-  item,
-  isSaved = false,
-  handleClickStory,
-  handleOpenMenu,
-  activeStoryMenu,
-  handleClickDelete
-}: {
+interface StoryCardProps {
   item: {
     music: StoryMusic | null;
     story: StoriesData;
@@ -30,23 +30,21 @@ const StoryCard = ({
   handleOpenMenu: (value: string) => void;
   handleClickDelete: (value: string) => void;
   activeStoryMenu: string;
-}) => {
+}
+
+const StoryCard = ({
+  item,
+  isSaved = false,
+  handleClickStory,
+  handleOpenMenu,
+  activeStoryMenu,
+  handleClickDelete
+}: StoryCardProps) => {
   const navigation = useNavigation();
   const { day, month } = getDateInfoToStory(item.story.date);
 
   const handleNavigateToBlockAccessStory = (storyId: string) => {
-    //@ts-ignore
     navigation.navigate('BlockAccessStory', { storyId });
-  };
-
-  const isVideo = (uri: string) => {
-    const isVideoExtension = uri
-      ? ['.mp4', '.mov', '.avi', '.mkv', '.webm', '.flv'].some(ext =>
-          uri.endsWith(ext)
-        )
-      : false;
-
-    return isVideoExtension;
   };
 
   const firstContent = item.story?.content?.[0];
