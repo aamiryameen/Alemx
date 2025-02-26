@@ -1,39 +1,34 @@
 import React, {
   memo,
-  useCallback,
-  useEffect,
-  useMemo,
   useRef,
-  useState
+  useMemo,
+  useEffect,
+  useCallback,
 } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-
-import HomeWidget from '../home-widget';
-import BalanceWidget from '../home-widget/balance';
-import type { TabsScreenProps } from 'types/navigation';
-import ExchangeIcon from 'assets/svgs/exchange.svg';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ScrollView } from 'react-native-gesture-handler';
-import useWalletBalance from 'services/wallet/use-wallet-balance';
-import { ALEMX_POINT_SYMBOL } from 'lib/constants/alemx-symbol';
+
 //@ts-ignore
 import QRCodeStyled from 'react-native-qrcode-styled';
 
-import WalletIcon from 'assets/svgs/wallet.svg';
-import CardIcon from 'assets/svgs/card.svg';
-import ArrowLineIcon from 'assets/svgs/arrow-line.svg';
-import MessageIcon from 'assets/svgs/message.svg';
-import { COLORS } from 'lib/colors';
-import useUser from 'store/user';
-import useQRLink from 'services/user/use-qr-link';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import ProfileQr from 'navigation/screens/profile-qr';
 import {
   fetchRecentChats,
   getHasNextRecentChatPage
 } from 'lib/mirrorfly-utils';
-import { useRecentChatData } from 'store/redux/reduxHook';
+import useUser from 'store/user';
+import useQRLink from 'services/user/use-qr-link';
+import ProfileQr from 'navigation/screens/profile-qr';
 import UserAvatar from 'components/avatar/user';
+import { useRecentChatData } from 'store/redux/reduxHook';
+import { ALEMX_POINT_SYMBOL } from 'lib/constants/alemx-symbol';
+import useWalletBalance from 'services/wallet/use-wallet-balance';
+import type { TabsScreenProps } from 'types/navigation';
+import WalletIcon from 'assets/svgs/wallet.svg';
+import MessageIcon from 'assets/svgs/message.svg';
+// import CardIcon from 'assets/svgs/card.svg';
+// import ArrowLineIcon from 'assets/svgs/arrow-line.svg';
+
 
 interface Coin {
   id: string;
@@ -51,71 +46,15 @@ interface Coin {
 }
 
 function HomeWidgets() {
-  const navigation =
-    useNavigation<TabsScreenProps<'HomeStack'>['navigation']>();
-  const [coins, setCoins] = useState<Coin[] | null>(null);
+  // const [coins, setCoins] = useState<Coin[] | null>(null);
   const { data, isLoading } = useWalletBalance({
     asset_symbol: ALEMX_POINT_SYMBOL
   });
   const balanceData = data?.data?.[0];
   const balance = balanceData?.funding_balance?.available_balance ?? 0;
+
   const { data: dataQr } = useQRLink();
   const referralLink = dataQr?.data?.link;
-  const sheetRef = useRef<BottomSheetModal>(null);
-  const handleOpenSheet = useCallback(() => {
-    sheetRef.current?.present();
-  }, []);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await fetch(
-          'https://api.coincap.io/v2/assets?ids=bitcoin,ethereum'
-        );
-        const data = await response.json();
-
-        const coins: Coin[] = data.data.map((coin: any) => ({
-          id: coin.id,
-          rank: coin.rank,
-          symbol: coin.symbol,
-          name: coin.name,
-          supply: coin.supply,
-          maxSupply: coin.maxSupply,
-          marketCapUsd: coin.marketCapUsd,
-          volumeUsd24Hr: coin.volumeUsd24Hr,
-          priceUsd: coin.priceUsd,
-          changePercent24Hr: coin.changePercent24Hr,
-          vwap24Hr: coin.vwap24Hr,
-          explorer: coin.explorer
-        }));
-
-        setCoins(coins);
-      } catch (error) {
-        console.error('Ошибка при запросе:', error);
-      }
-    };
-
-    fetchData();
-  }, []);
-
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      maximumFractionDigits: 2
-    }).format(price);
-  };
-
-  const formatChangePercent = (percent: string | number): string => {
-    const formattedPercent =
-      typeof percent === 'string'
-        ? parseFloat(percent).toFixed(2)
-        : percent.toFixed(2);
-
-    const numericPercent = parseFloat(formattedPercent);
-
-    return numericPercent > 0 ? `+${formattedPercent}` : formattedPercent;
-  };
 
   const user = useUser(state => state.user);
   const recentChatData = useRecentChatData() || [];
@@ -127,6 +66,62 @@ function HomeWidgets() {
 
     return uniqueChatData;
   }, [recentChatData]);
+
+  const sheetRef = useRef<BottomSheetModal>(null);
+  const handleOpenSheet = useCallback(() => {
+    sheetRef.current?.present();
+  }, []);
+
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     try {
+  //       const response = await fetch(
+  //         'https://api.coincap.io/v2/assets?ids=bitcoin,ethereum'
+  //       );
+  //       const data = await response.json();
+
+  //       const coins: Coin[] = data.data.map((coin: any) => ({
+  //         id: coin.id,
+  //         rank: coin.rank,
+  //         symbol: coin.symbol,
+  //         name: coin.name,
+  //         supply: coin.supply,
+  //         maxSupply: coin.maxSupply,
+  //         marketCapUsd: coin.marketCapUsd,
+  //         volumeUsd24Hr: coin.volumeUsd24Hr,
+  //         priceUsd: coin.priceUsd,
+  //         changePercent24Hr: coin.changePercent24Hr,
+  //         vwap24Hr: coin.vwap24Hr,
+  //         explorer: coin.explorer
+  //       }));
+
+  //       setCoins(coins);
+  //     } catch (error) {
+  //       console.error('Ошибка при запросе:', error);
+  //     }
+  //   };
+
+  //   fetchData();
+  // }, []);
+
+  // const formatPrice = (price: number) => {
+  //   return new Intl.NumberFormat('en-US', {
+  //     style: 'currency',
+  //     currency: 'USD',
+  //     maximumFractionDigits: 2
+  //   }).format(price);
+  // };
+
+  // const formatChangePercent = (percent: string | number): string => {
+  //   const formattedPercent =
+  //     typeof percent === 'string'
+  //       ? parseFloat(percent).toFixed(2)
+  //       : percent.toFixed(2);
+
+  //   const numericPercent = parseFloat(formattedPercent);
+
+  //   return numericPercent > 0 ? `+${formattedPercent}` : formattedPercent;
+  // };
 
   async function initGetChats() {
     if (getHasNextRecentChatPage()) {
@@ -140,7 +135,7 @@ function HomeWidgets() {
 
   return (
     <View className='flex-1 relative my-4 flex-row flex-wrap'>
-      <View className='w-1/2 h-[175px] pr-1 pb-2'>
+      {/* <View className='w-1/2 h-[175px] pr-1 pb-2'>
         <View className='bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4 pt-12'>
           <View className='absolute top-4 left-4 flex-row items-center'>
             <Text className='mr-2 font-inter text-xs font-normal text-gray-5'>
@@ -173,8 +168,8 @@ function HomeWidgets() {
             </View>
           </ScrollView>
         </View>
-      </View>
-      <View className='w-1/2 h-[175px] pl-1 pb-2'>
+      </View> */}
+      {/* <View className='w-1/2 h-[175px] pl-1 pb-2'>
         <View className='bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4'>
           <View className='flex-row items-center justify-end'>
             <ExchangeIcon />
@@ -235,13 +230,13 @@ function HomeWidgets() {
             ))}
           </ScrollView>
         </View>
-      </View>
-      <View className='w-1/2 h-[175px] pr-1 pb-2'>
+      </View> */}
+      <View className='w-full h-[175px] pr-1 pb-2'>
         <View className='bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4'>
           <View className='flex-row items-center absolute top-4 left-4'>
             <WalletIcon color='#4E455A' width={22} height={22} />
             <Text className='ml-2 font-inter text-xs font-normal text-gray-5'>
-              WALLET
+              BALANCE
             </Text>
           </View>
           <View>
@@ -251,24 +246,24 @@ function HomeWidgets() {
             <Text className='font-inter text-base font-semibold text-lm-primary mt-2'>
               {balance} ALEM
             </Text>
-            <View className='flex-row items-center mt-2'>
+            {/* <View className='flex-row items-center mt-2'>
               <ArrowLineIcon color='#00AB6D' width={16} height={16} />
               <Text className='font-inter text-xs font-semibold text text-green-1'>
                 -4,21 (0,24%)
               </Text>
-            </View>
+            </View> */}
           </View>
         </View>
       </View>
-      <View className='w-1/2 h-[175px] pl-1 pb-2'>
+      <View className='w-full h-[175px] pl-1 pb-2'>
         <View className='bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4'>
-          <View className='flex-row items-center justify-end'>
+          <View className='flex-row items-center justify-start'>
             <MessageIcon color='#4E455A' />
             <Text className='ml-2 font-inter text-xs font-normal text-gray-5'>
               MESSENGER
             </Text>
           </View>
-          <ScrollView className='flex-col mt-2'>
+          <ScrollView className='flex-col mt-5'>
             {filteredRecentChatData.map(chat => (
               <View key={chat.msgId} className='flex-row items-center mb-2'>
                 <UserAvatar
