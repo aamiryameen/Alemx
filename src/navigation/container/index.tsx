@@ -1,10 +1,11 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { AxiosError } from 'axios';
 
 import {
   getFCMToken,
   listenForegroundNotifications,
-  requestNotificationPermission,
+  requestNotificationPermission
 } from 'lib/utils/fcm-messaging';
 import useUser from 'store/user';
 import { COLORS } from 'lib/colors';
@@ -23,6 +24,20 @@ import { ACCOUNT_STATUS_DATA } from 'lib/constants/account-status';
 import { sendFcmToken } from 'services/notification/send-fcm-token';
 import type { RootStackParamList } from 'types/navigation';
 import AddStoryScreen from 'navigation/screens/add-story';
+import StoryStack from 'navigation/stacks/story';
+import {
+  registerMirrorFlyUser,
+  setMirrorFlyProfileData
+} from 'services/mirrorfly';
+import PreviewStoryScreen from 'navigation/screens/preview-story';
+import PostScreen from 'navigation/screens/post';
+import AddAdvScreen from 'navigation/screens/add-adv';
+import AdCampaignsScreen from 'navigation/screens/ad-campaigns';
+import PreviewCompanyScreen from 'navigation/screens/preview-company';
+import RefundCompanyScreen from 'navigation/screens/refund-company';
+import ChoosePublicationScreen from 'navigation/screens/choose-publication';
+import EditAdvScreen from 'navigation/screens/edit-adv';
+import EditPostScreen from 'navigation/screens/edit-post';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -34,13 +49,13 @@ function RootContainer() {
 
   const userStatusActive = useMemo(
     () => user?.account_status === ACCOUNT_STATUS_DATA.active,
-    [user],
+    [user]
   );
 
   const initialRouteName = useMemo(
     () =>
       user ? (userStatusActive ? 'BottomTabs' : 'FillProfile') : 'AuthStack',
-    [],
+    []
   );
 
   useEffect(() => {
@@ -59,8 +74,11 @@ function RootContainer() {
 
           await sendFcmToken(fcmToken);
         } catch (error) {
-          // @ts-ignore
-          console.log(error.response.data);
+          if (error instanceof AxiosError) {
+            console.log(error.response?.data);
+          } else {
+            console.log('An unexpected error occurred:', error);
+          }
         }
       })();
     }
@@ -74,50 +92,84 @@ function RootContainer() {
     }
   }, [loggedIn, hasNotificationPermission]);
 
+  useEffect(() => {
+    if (user) {
+      async function registerUser() {
+        try {
+          const res = await registerMirrorFlyUser(user?.user_id!);
+
+          if (res) {
+            await setMirrorFlyProfileData({
+              nickName: user?.nickname || '',
+              email: user?.email || '',
+              image: user?.profile_photo || ''
+            });
+          }
+        } catch (error) {
+          console.log(error);
+        }
+      }
+
+      registerUser();
+    }
+  }, [user]);
+
   return (
     <Stack.Navigator
       initialRouteName={initialRouteName}
       screenOptions={{
         headerShown: false,
-        navigationBarColor: COLORS.primaryBg,
+        navigationBarColor: COLORS.primaryBg
       }}>
-      {/* <Stack.Screen
-        name='FaceEnrollment'
-        component={FaceEnrollmentScreen}
-      /> */}
       {!user && (
         <>
-          <Stack.Screen name="AuthStack" component={AuthStack} />
+          <Stack.Screen name='AuthStack' component={AuthStack} />
         </>
       )}
       {user && !userStatusActive && (
-        <Stack.Screen name="FillProfile" component={FillProfileScreen} />
+        <Stack.Screen name='FillProfile' component={FillProfileScreen} />
       )}
       {user && userStatusActive && (
         <>
-          <Stack.Screen name="BottomTabs" component={BottomTabs} />
-          <Stack.Screen name="MyProfile" component={MyProfileStack} />
-          <Stack.Screen name="PublicProfile" component={PublicProfileStack} />
-          <Stack.Screen name="WatchAndEarn" component={WatchAndEarnScreen} />
-          <Stack.Screen name="AddPost" component={AddPostScreen as any} />
-          <Stack.Screen name="AddStory" component={AddStoryScreen} />
+          <Stack.Screen name='BottomTabs' component={BottomTabs} />
+          <Stack.Screen name='MyProfile' component={MyProfileStack} />
+          <Stack.Screen name='PublicProfile' component={PublicProfileStack} />
+          <Stack.Screen name='WatchAndEarn' component={WatchAndEarnScreen} />
+          <Stack.Screen name='AddPost' component={AddPostScreen} />
+          <Stack.Screen name='EditPost' component={EditPostScreen} />
+          <Stack.Screen name='PreviewStory' component={PreviewStoryScreen} />
+          <Stack.Screen name='AddStory' component={AddStoryScreen} />
+          <Stack.Screen name='AddAdv' component={AddAdvScreen} />
+          <Stack.Screen name='EditAdv' component={EditAdvScreen} />
           <Stack.Screen
-            name="Stories"
+            name='ChoosePublication'
+            component={ChoosePublicationScreen}
+          />
+          <Stack.Screen name='AdCampaigns' component={AdCampaignsScreen} />
+          <Stack.Screen
+            name='PreviewCompany'
+            component={PreviewCompanyScreen}
+          />
+          <Stack.Screen name='RefundCompany' component={RefundCompanyScreen} />
+          <Stack.Screen name='MyStories' component={StoryStack} />
+          <Stack.Screen
+            name='Stories'
             component={StoriesScreen}
             options={{
-              animation: 'fade',
+              animation: 'fade'
             }}
           />
-          <Stack.Screen name="UsersSearch" component={UsersSearchScreen} />
-          <Stack.Screen name="Notifications" component={NotificationsScreen} />
+          <Stack.Screen name='UsersSearch' component={UsersSearchScreen} />
+          <Stack.Screen name='Notifications' component={NotificationsScreen} />
           <Stack.Screen
-            name="ImageGallery"
+            name='ImageGallery'
             component={GalleryScreen}
             options={{
               animation: 'fade',
-              gestureEnabled: false,
+              gestureEnabled: false
             }}
           />
+          <Stack.Screen name='Post' component={PostScreen} />
         </>
       )}
     </Stack.Navigator>

@@ -15,6 +15,7 @@ import { UserReferred } from 'types/services/user';
 import ListEmpty from 'components/list-empty';
 import useReferredUsers from 'services/user/get-referred-users';
 import ReferredUser from '../user-referred';
+import { IS_ANDROID } from 'lib/constants/platform';
 
 const ProfileReferral = ({
   sheetRef,
@@ -107,11 +108,15 @@ const ProfileReferral = ({
               />
             )}
           </View>
-          <View className="flex-1 max-h-[120px]">
+          <View
+            className={`flex-1 ${
+              IS_ANDROID ? 'max-h-[120px]' : 'max-h-[150px]'
+            }`}>
             <ShareLinks
               referralLink={referralLink}
               title="Send via..."
               gapInside={11}
+              handleCloseSheet={handleCloseWindow}
             />
           </View>
         </View>

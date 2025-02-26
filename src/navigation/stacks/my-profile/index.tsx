@@ -9,9 +9,19 @@ import EditProfileScreen from 'navigation/screens/edit-profile';
 import MyFollowersScreen from 'navigation/screens/my-followers';
 import MyFollowingsScreen from 'navigation/screens/my-followings';
 import ChangePasswordStack from 'navigation/stacks/change-password';
-import ContactSupportStack from 'navigation/stacks/contact-support';
 import type { MyProfileStackParamList } from 'types/navigation';
-
+import BlackListScreen from 'navigation/screens/black-list';
+import FAQScreen from 'navigation/screens/faq';
+import SavedPostsScreen from 'navigation/screens/saved-posts';
+import NotificationsSettingsScreen from 'navigation/screens/notifications-settings';
+import AttentionSettingsScreen from 'navigation/screens/attention-settings';
+import PinSectionScreen from 'navigation/screens/pin-section';
+import PinSectionsScreen from 'navigation/screens/pin-sections';
+import StarredUsersScreen from 'navigation/screens/starred-users';
+import PurchasedContentScreen from 'navigation/screens/purchased-content';
+import ContactSupportScreen from 'navigation/screens/contact-support';
+import ContactFormScreen from 'navigation/screens/contact-form';
+import MyStoriesScreen from 'navigation/screens/my-stories';
 
 const Stack = createNativeStackNavigator<MyProfileStackParamList>();
 
@@ -20,29 +30,37 @@ function MyProfileStack() {
     <Stack.Navigator initialRouteName='Profile'>
       <Stack.Group
         screenOptions={{
-          headerShown: false,
-        }}
-      >
-        <Stack.Screen
-          name='Profile'
-          component={MyProfileScreen}
-        />
-        <Stack.Screen
-          name='EditProfile'
-          component={EditProfileScreen}
-        />
+          headerShown: false
+        }}>
+        <Stack.Screen name='Profile' component={MyProfileScreen} />
+        <Stack.Screen name='EditProfile' component={EditProfileScreen} />
         <Stack.Screen
           name='ChangePasswordStack'
           component={ChangePasswordStack}
         />
+        <Stack.Screen name='ChangeEmailStack' component={ChangeEmailStack} />
+        {/* <Stack.Screen name='ContactSupport' component={ContactSupportStack} /> */}
+        <Stack.Screen name='BlackList' component={BlackListScreen} />
         <Stack.Screen
-          name='ChangeEmailStack'
-          component={ChangeEmailStack}
+          name='AttentionSettings'
+          component={AttentionSettingsScreen}
         />
+        <Stack.Screen name='StarredUsers' component={StarredUsersScreen} />
+        <Stack.Screen name='SavedPosts' component={SavedPostsScreen} />
         <Stack.Screen
-          name='ContactSupport'
-          component={ContactSupportStack}
+          name='PurchasedContent'
+          component={PurchasedContentScreen}
         />
+        <Stack.Screen name='PinSections' component={PinSectionsScreen} />
+        <Stack.Screen name='PinSection' component={PinSectionScreen} />
+        <Stack.Screen
+          name='NotificationsSettings'
+          component={NotificationsSettingsScreen}
+        />
+        <Stack.Screen name='ContactSupport' component={ContactSupportScreen} />
+        <Stack.Screen name='FAQ' component={FAQScreen} />
+        <Stack.Screen name='ContactForm' component={ContactFormScreen} />
+        <Stack.Screen name='MyStoriesScreen' component={MyStoriesScreen} />
       </Stack.Group>
       <Stack.Screen
         name='MyFollowings'
@@ -64,7 +82,7 @@ function MyProfileStack() {
         options={{
           headerShown: false,
           animation: 'fade',
-          gestureEnabled: false,
+          gestureEnabled: false
         }}
       />
     </Stack.Navigator>

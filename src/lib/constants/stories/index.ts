@@ -4,7 +4,7 @@ export type Story = {
   id: number;
   source: Source;
   count: number;
-}
+};
 
 export const STORIES: Story[] = [
   {
@@ -20,6 +20,6 @@ export const STORIES: Story[] = [
   {
     id: 2,
     count: 1,
-    source: require('assets/images/story-7.png'),
+    source: require('assets/images/story-8.png'),
   },
 ];

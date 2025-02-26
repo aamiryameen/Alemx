@@ -88,7 +88,7 @@ function OTPChangePasswordScreen({ navigation, route }: ChangePasswordStackScree
       await sendOTP({
         identity: user?.email!,
         purpose: 'CHANGE_PASSWORD',
-        user_id: user?.id!,
+        user_id: user?.user_id!,
       });
     } catch (err) {
       // @ts-ignore

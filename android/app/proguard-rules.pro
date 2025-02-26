@@ -25,3 +25,10 @@
 -keep class com.android.installreferrer.api.** {
   *;
 }
+
+-keep class com.cloudwebrtc.webrtc.** { *; }
+-keep class org.webrtc.** { *; }
+
+-keep class io.realm.**  { * ;  }
+
+-dontwarn io.branch.**

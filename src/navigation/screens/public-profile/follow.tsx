@@ -1,5 +1,5 @@
 import React from 'react';
-import { TouchableOpacity } from 'react-native';
+import { Text, TouchableOpacity } from 'react-native';
 import Toast from 'react-native-toast-message';
 
 import useUser from 'store/user';
@@ -15,7 +15,6 @@ import useMyFollowings from 'services/user/use-my-followings';
 import PlusIcon from 'assets/svgs/plus.svg';
 import CheckIcon from 'assets/svgs/check-small.svg';
 
-
 interface Props {
   userId: string;
   username: string;
@@ -25,15 +24,9 @@ interface Props {
 function PublicProfileFollowButton({ userId, isFollowing, username }: Props) {
   const setUser = useUser(state => state.setUser);
 
-  const {
-    mutate: follow,
-    isPending: followPending,
-  } = useFollow();
+  const { mutate: follow, isPending: followPending } = useFollow();
 
-  const {
-    mutate: unfollow,
-    isPending: unfollowPending,
-  } = useUnfollow();
+  const { mutate: unfollow, isPending: unfollowPending } = useUnfollow();
 
   const { refetch: refetchFollowings } = useMyFollowings();
   const { refetch: refetchPublicProfile } = useProfileById({ id: userId });
@@ -48,7 +41,9 @@ function PublicProfileFollowButton({ userId, isFollowing, username }: Props) {
 
         Toast.show({
           type: 'success',
-          text1: isFollowing ? `${username} unfollowed` : `Now you are following ${username}`,
+          text1: isFollowing
+            ? `${username} unfollowed`
+            : `Now you are following ${username}`,
         });
 
         const res = await getProfile();
@@ -57,7 +52,7 @@ function PublicProfileFollowButton({ userId, isFollowing, username }: Props) {
           setUser(res.data);
         }
       },
-      onError: (error) => {
+      onError: error => {
         // @ts-ignore
         const errorMessage = error?.response?.data?.error;
 
@@ -70,16 +65,11 @@ function PublicProfileFollowButton({ userId, isFollowing, username }: Props) {
     <>
       {(followPending || unfollowPending) && <LoadingModal />}
       <TouchableOpacity
-        onPress={handlePress}
-        className={`
-          absolute top-14 right-2 flex-row items-center justify-center w-28 py-1.5 rounded-lg
-          ${!isFollowing && 'bg-blue-500'}
-        `}
-      >
-        {isFollowing ? <CheckIcon stroke={COLORS.white} /> : <PlusIcon />}
-        <TextPrimary className='ml-1.5'>
-          {isFollowing ? 'Following' : 'Follow'}
-        </TextPrimary>
+        className="bg-red-1 rounded-lg justify-center items-center h-12 flex-1"
+        onPress={handlePress}>
+        <Text className="font-inter text-sm font-semibold text-lm-primary">
+          {isFollowing ? 'UNFOLLOW' : 'FOLLOW'}
+        </Text>
       </TouchableOpacity>
     </>
   );

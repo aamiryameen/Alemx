@@ -22,8 +22,10 @@ import type { AuthStackScreenProps } from 'types/navigation';
 import EyeIcon from 'assets/svgs/eye.svg';
 import LockIcon from 'assets/svgs/lock.svg';
 
-
-function ResetPasswordScreen({ navigation, route }: AuthStackScreenProps<'ResetPassword'>) {
+function ResetPasswordScreen({
+  navigation,
+  route,
+}: AuthStackScreenProps<'ResetPassword'>) {
   const reset_token = route.params.reset_token;
   const user_id = route.params.user_id;
 
@@ -33,12 +35,15 @@ function ResetPasswordScreen({ navigation, route }: AuthStackScreenProps<'ResetP
   const {
     control,
     handleSubmit,
-    formState: { errors, isValid, isSubmitting }
+    formState: { errors, isValid, isSubmitting },
   } = useForm<ResetPasswordFormData>({
     resolver: zodResolver(resetPasswordSchema),
   });
 
-  async function handleConfirm({ new_password, password_confirm }: ResetPasswordFormData) {
+  async function handleConfirm({
+    new_password,
+    password_confirm,
+  }: ResetPasswordFormData) {
     if (new_password != password_confirm) {
       Toast.show({
         type: 'error',
@@ -64,53 +69,50 @@ function ResetPasswordScreen({ navigation, route }: AuthStackScreenProps<'ResetP
   }
 
   return (
-    <SafeAreaView className='flex-1'>
+    <SafeAreaView className="flex-1">
       {isSubmitting && <LoadingModal />}
       <KeyboardAvoid>
-        <View className='items-center justify-center mt-10'>
+        <View className="items-center justify-center mt-10">
           <StyledFastImage
-            className='h-[26px] w-[95px]'
+            className="h-[26px] w-[95px]"
             source={require('assets/images/logo-primary.webp')}
           />
         </View>
-        <Title className='text-center mt-10 mb-3'>
-          New Password
-        </Title>
-        <TextSecondary className='text-center mb-5'>
+        <Title className="text-center mt-10 mb-3">New Password</Title>
+        <TextSecondary className="text-center mb-5">
           Set your new password
         </TextSecondary>
-        <View className='mx-5'>
+        <View className="mx-5">
           <TextInput
             control={control}
-            name='new_password'
-            startIcon={<LockIcon />}
+            name="new_password"
+            startIcon={<LockIcon color="#cdd0db33" />}
             endIcon={
-              <IconButton className='w-10 pr-2' onPress={toggleSecureText}>
+              <IconButton className="w-10 pr-2" onPress={toggleSecureText}>
                 <EyeIcon />
               </IconButton>
             }
             error={errors.new_password}
-            placeholder='Your new password'
+            placeholder="Your new password"
             secureTextEntry={secureText}
-          /> 
+          />
           <TextInput
             control={control}
-            name='password_confirm'
-            startIcon={<LockIcon />}
+            name="password_confirm"
+            startIcon={<LockIcon color="#cdd0db33" />}
             endIcon={
-              <IconButton className='w-10 pr-2' onPress={toggleSecureTextTwo}>
+              <IconButton className="w-10 pr-2" onPress={toggleSecureTextTwo}>
                 <EyeIcon />
               </IconButton>
             }
             error={errors.password_confirm}
-            placeholder='Confirm your new password'
+            placeholder="Confirm your new password"
             secureTextEntry={secureTextTwo}
           />
           <Button
-            className='mt-3'
+            className="mt-3"
             disabled={!isValid}
-            onPress={handleSubmit(handleConfirm)}
-          >
+            onPress={handleSubmit(handleConfirm)}>
             Confirm
           </Button>
         </View>

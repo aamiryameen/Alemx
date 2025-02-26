@@ -14,9 +14,12 @@ import { StickerPack as StickerPackType } from 'types/base/StickerPack';
 
 interface Props {
   onSelect: (item: any) => void;
+  image: string;
+  nickName: string;
+  userId: string;
 }
 
-function StickerOverlay({ onSelect }: Props) {
+function StickerOverlay({ onSelect, image, nickName, userId }: Props) {
   const [selectedPackId, setSelectedPackId] = useState<number | undefined>(undefined);
 
   const {
@@ -46,7 +49,10 @@ function StickerOverlay({ onSelect }: Props) {
             contentContainerStyle={{ paddingLeft: 5 }}
           />
           <Stickers
+            image={image}
+            nickName={nickName}
             selectedPackid={selectedPackId || stickers[0]?.id!}
+            userId={userId}
           />
         </>
       )}

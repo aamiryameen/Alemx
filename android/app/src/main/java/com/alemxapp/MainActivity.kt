@@ -12,7 +12,7 @@ import expo.modules.ReactActivityDelegateWrapper
 
 class MainActivity : ReactActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        FacebookSdk.setApplicationId("1054857973079905") 
+        FacebookSdk.setApplicationId("1177885057033674") 
         FacebookSdk.sdkInitialize(this)
         AppEventsLogger.activateApp(application)
 

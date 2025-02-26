@@ -1,6 +1,6 @@
 import type {
   CompositeScreenProps,
-  NavigatorScreenParams,
+  NavigatorScreenParams
 } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
@@ -37,6 +37,17 @@ export type WalletStackParamList = {
   EarningHistory: undefined;
 };
 
+export type StoriesStackParamList = {
+  BlockAccessStory: { storyId: string };
+  MyStoriesScreen: undefined;
+};
+
+export type ContactSupportStackParamList = {
+  FAQ: undefined;
+  ContactForm: undefined;
+  ContactSupport: undefined;
+};
+
 export type ReelsStackParamList = {
   Reels: undefined;
 };
@@ -50,15 +61,9 @@ export type ChatsStackParamList = {
   };
 };
 
-export type ContactSupportStackParamList = {
-  ContactForm: undefined;
-  ImageGallery: {
-    images: string[];
-  };
-};
-
 export type ChangePasswordStackParamList = {
   Password: undefined;
+  ForgotPassword: undefined;
   OTP: {
     email: string;
     new_password: string;
@@ -84,12 +89,24 @@ export type MyProfileStackParamList = {
   EditProfile: undefined;
   ChangePasswordStack: ChangePasswordStackParamList;
   ChangeEmailStack: ChangeEmailStackParamList;
+  ContactSupportStack: ContactSupportStackParamList;
   MyFollowings: undefined;
   MyFollowers: undefined;
   ImageGallery: {
     images: string[];
   };
-  ContactSupport: NavigatorScreenParams<ContactSupportStackParamList>;
+  BlackList: undefined;
+  AttentionSettings: undefined;
+  StarredUsers: undefined;
+  SavedPosts: undefined;
+  PurchasedContent: undefined;
+  NotificationsSettings: undefined;
+  PinSections: undefined;
+  PinSection: { sectionId: string };
+  ContactSupport: undefined;
+  FAQ: undefined;
+  ContactForm: undefined;
+  MyStoriesScreen: undefined;
 };
 
 export type PublicProfileStackParamList = {
@@ -115,6 +132,7 @@ export type BottomTabsParamList = {
   ActionButton: undefined;
   ReelsStack: NavigatorScreenParams<ReelsStackParamList>;
   ChatsStack: NavigatorScreenParams<ChatsStackParamList>;
+  StoryStack: NavigatorScreenParams<StoriesStackParamList>;
 };
 
 export type RootStackParamList = {
@@ -134,10 +152,17 @@ export type RootStackParamList = {
   BottomTabs: NavigatorScreenParams<BottomTabsParamList>;
   WatchAndEarn: undefined;
   AddPost: undefined;
+  EditPost: { postId: number };
   AddStory: undefined;
+  AddAdv: { postId?: number } | undefined;
+  EditAdv: { advId: number };
+  AdCampaigns: undefined;
+  PreviewCompany: undefined;
+  RefundCompany: undefined;
+  ChoosePublication: undefined;
+  MyStories: NavigatorScreenParams<StoriesStackParamList>;
   Stories: {
     id: number;
-    count: number;
   };
   MyProfile: NavigatorScreenParams<MyProfileStackParamList>;
   PublicProfile: NavigatorScreenParams<PublicProfileStackParamList>;
@@ -146,6 +171,8 @@ export type RootStackParamList = {
   ImageGallery: {
     images: string[];
   };
+  PreviewStory: { userId: number; profileIds: number[] };
+  Post: { postId: string };
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =
@@ -161,12 +188,8 @@ export type MyProfileStackScreenProps<T extends keyof MyProfileStackParamList> =
   NativeStackScreenProps<MyProfileStackParamList, T>;
 
 export type PublicProfileStackScreenProps<
-  T extends keyof PublicProfileStackParamList,
+  T extends keyof PublicProfileStackParamList
 > = NativeStackScreenProps<PublicProfileStackParamList, T>;
-
-export type ContactSupportStackScreenProps<
-  T extends keyof ContactSupportStackParamList,
-> = NativeStackScreenProps<ContactSupportStackParamList, T>;
 
 export type WalletStackScreenProps<T extends keyof WalletStackParamList> =
   NativeStackScreenProps<WalletStackParamList, T>;
@@ -175,11 +198,11 @@ export type ChatsStackScreenProps<T extends keyof ChatsStackParamList> =
   NativeStackScreenProps<ChatsStackParamList, T>;
 
 export type ChangePasswordStackScreenProps<
-  T extends keyof ChangePasswordStackParamList,
+  T extends keyof ChangePasswordStackParamList
 > = NativeStackScreenProps<ChangePasswordStackParamList, T>;
 
 export type ChangeEmailStackScreenProps<
-  T extends keyof ChangeEmailStackParamList,
+  T extends keyof ChangeEmailStackParamList
 > = NativeStackScreenProps<ChangeEmailStackParamList, T>;
 
 export type HomeStackScreenProps<T extends keyof HomeStackParamList> =

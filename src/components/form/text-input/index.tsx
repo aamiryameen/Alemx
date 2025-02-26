@@ -5,17 +5,12 @@ import {
   TextInputProps,
   TextInput as Input,
 } from 'react-native';
-import {
-  Control,
-  FieldError,
-  useController,
-} from 'react-hook-form';
+import { Control, FieldError, useController } from 'react-hook-form';
 
 import { COLORS } from 'lib/colors';
 import useToggle from 'hooks/useToggle';
 import Caption from 'components/typography/caption';
 import TextPrimary from 'components/typography/text-primary';
-
 
 interface Props extends TextInputProps {
   name: string;
@@ -24,6 +19,8 @@ interface Props extends TextInputProps {
   startIcon?: React.ReactNode;
   endIcon?: React.ReactNode;
   label?: string;
+  labelClassName?: string;
+  wrapperClassName?: string;
 }
 
 function TextInput({
@@ -34,6 +31,8 @@ function TextInput({
   endIcon,
   startIcon,
   className,
+  labelClassName,
+  wrapperClassName,
   ...rest
 }: Props) {
   const ref = useRef<Input>(null);
@@ -47,9 +46,7 @@ function TextInput({
   return (
     <>
       {!!label && (
-        <TextPrimary className='mb-2'>
-          {label}
-        </TextPrimary>
+        <TextPrimary className={`mb-2 ${labelClassName}`}>{label}</TextPrimary>
       )}
       <Pressable
         onPress={ref.current?.focus}
@@ -57,12 +54,10 @@ function TextInput({
           flex-row items-center w-full h-14 border border-brdr-primary-lm rounded-2xl mb-3
           ${focused && 'border-primary'}
           ${error && 'border-red mb-1.5'}
-        `}
-      >
+          ${wrapperClassName}
+        `}>
         {startIcon && (
-          <View className='w-10 h-full justify-center pl-4'>
-            {startIcon}
-          </View>
+          <View className="w-10 h-full justify-center pl-4">{startIcon}</View>
         )}
         <Input
           ref={ref}
@@ -81,11 +76,7 @@ function TextInput({
         />
         {endIcon}
       </Pressable>
-      {error && (
-        <Caption className='mb-2'>
-          {error.message}
-        </Caption>
-      )}
+      {error && <Caption className="mb-2">{error.message}</Caption>}
     </>
   );
 }

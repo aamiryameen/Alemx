@@ -42,7 +42,7 @@ export type ChangeIdentityRes = {
   };
 };
 
-export type OAUTH_PROVIDERTYPE = 'google' | 'apple' | 'facebook';
+export type OAUTH_PROVIDERTYPE = 'google' | 'apple' | 'facebook' | 'twitter';
 
 export type OauthLoginReqData = {
   provider: OAUTH_PROVIDERTYPE;
@@ -92,6 +92,9 @@ export interface ReferredUsersResponse {
 
 export type UserPublicProfile = User & {
   total_earned: number;
+  is_following: boolean;
+  total_posts: number;
+  total_likes: number;
 };
 
 export type GetPublicProfileResponse = {

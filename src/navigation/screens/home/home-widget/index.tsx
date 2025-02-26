@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, PressableProps, View } from 'react-native';
 import type { SvgProps } from 'react-native-svg';
 
+import { COLORS } from 'lib/colors';
 import TextPrimary from 'components/typography/text-primary';
 // import DotsIcon from 'assets/svgs/dots-horizontal.svg';
 
@@ -26,7 +27,7 @@ function HomeWidget({ className, Icon, title, children, ...rest }: Props) {
           <TextPrimary className='text-lg font-int-semibold uppercase mr-2 top-[1px]'>
             {title}
           </TextPrimary>
-          <Icon width={24} height={24} />
+          <Icon width={30} height={30} stroke={COLORS.txtDmPrimary} />
           {/* <DotsIcon width={18} height={18} /> */}
         </View>
       {children}

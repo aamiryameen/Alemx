@@ -34,7 +34,6 @@ import EyeIcon from 'assets/svgs/eye.svg';
 import LockIcon from 'assets/svgs/lock.svg';
 import EmailIcon from 'assets/svgs/email.svg';
 
-
 type ScreenProps = CompositeScreenProps<
   AuthStackScreenProps<'Login'>,
   RootStackScreenProps<'AuthStack'>
@@ -124,8 +123,9 @@ function LoginScreen({ navigation }: ScreenProps) {
     } catch (error) {
       toggleIsSubmitting();
 
-      // @ts-ignore
-      const errorMessage = error?.response?.data?.error ?? error?.response?.message;
+      const errorMessage =
+        // @ts-ignore
+        error?.response?.data?.error ?? error?.response?.message;
 
       showErrorToast(errorMessage);
     }
@@ -136,70 +136,67 @@ function LoginScreen({ navigation }: ScreenProps) {
   }
 
   return (
-    <SafeAreaView className='flex-1'>
+    <SafeAreaView className="flex-1">
       {isSubmitting && <LoadingModal />}
       <KeyboardAvoid>
-        <View className='items-center justify-center mt-10'>
+        <View className="items-center justify-center mt-10">
           <StyledFastImage
-            className='h-[26px] w-[95px]'
+            className="h-[26px] w-[95px]"
             source={require('assets/images/logo-primary.webp')}
           />
         </View>
-        <Title className='text-center mt-10 mb-3'>
-          Welcome Back
-        </Title>
-        <TextSecondary className='text-center mx-16 mb-10'>
-          We are excited to have you back, can't wait to see what you've been up to
+        <Title className="text-center mt-10 mb-3">Welcome Back</Title>
+        <TextSecondary className="text-center mx-16 mb-10">
+          We are excited to have you back, can't wait to see what you've been up
+          to
         </TextSecondary>
-        <SocialLoginContainer authType='login' />
-        <View className='flex-row items-center mt-8 mx-10'>
-          <View className='flex-1 w-full h-[1px] bg-black' />
-          <TextTertiary className='font-int-medium text-center mx-3 bottom-0.5'>
+        <SocialLoginContainer authType="login" />
+        <View className="flex-row items-center mt-8 mx-10">
+          <View className="flex-1 w-full h-[1px] bg-black" />
+          <TextTertiary className="font-int-medium text-center mx-3 bottom-0.5">
             or login with email
           </TextTertiary>
-          <View className='flex-1 w-full h-[1px] bg-black' />
+          <View className="flex-1 w-full h-[1px] bg-black" />
         </View>
-        <View className='mx-5 mt-10'>
+        <View className="mx-5 mt-10">
           <TextInput
             control={control}
-            name='email'
+            name="email"
             startIcon={<EmailIcon />}
             error={errors.email}
-            placeholder='Enter your email'
-            autoCapitalize='none'
-            keyboardType='email-address'
+            placeholder="Enter your email"
+            autoCapitalize="none"
+            keyboardType="email-address"
           />
           <TextInput
             control={control}
-            name='password'
-            startIcon={<LockIcon />}
+            name="password"
+            startIcon={<LockIcon color="#cdd0db33" />}
             endIcon={
-              <IconButton className='w-10 pr-2' onPress={toggleSecureText}>
+              <IconButton className="w-10 pr-2" onPress={toggleSecureText}>
                 <EyeIcon />
               </IconButton>
             }
             error={errors.password}
-            placeholder='Enter your password'
+            placeholder="Enter your password"
             secureTextEntry={secureText}
-            autoCapitalize='none'
-          /> 
-          <TextButton className='items-end mb-5' onPress={handleForgotPasswordPress}>
+            autoCapitalize="none"
+          />
+          <TextButton
+            className="items-end mb-5"
+            onPress={handleForgotPasswordPress}>
             Forgot password?
           </TextButton>
-          <Button
-            onPress={handleSubmit(handleLogin)}
-            disabled={!isValid}
-          >
+          <Button onPress={handleSubmit(handleLogin)} disabled={!isValid}>
             Login
           </Button>
           <TouchableOpacity
             onPress={handleCreatePress}
-            className='flex-row items-center justify-center mt-10'
-          >
-            <TextSecondary className='text-base font-int-medium mr-1'>
+            className="flex-row items-center justify-center mt-10">
+            <TextSecondary className="text-base font-int-medium mr-1">
               Don't have an account?
             </TextSecondary>
-            <TextSecondary className='text-base font-int-medium text-primary'>
+            <TextSecondary className="text-base font-int-medium text-primary">
               Create one
             </TextSecondary>
           </TouchableOpacity>

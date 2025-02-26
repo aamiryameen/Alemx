@@ -11,14 +11,13 @@ import type { EarnedAlem } from 'types/base/EarnedAlem';
 import type { WalletStackScreenProps } from 'types/navigation';
 import ArrowRightIcon from 'assets/svgs/arrow-right.svg';
 
-
 // const DATA = [
 //   {
 //     id: '0',
 //     name: 'Bitcon BTC',
 //     amount: '$55.50',
 //     date: '17.06.2024 • 12:32',
-//     imageUrl: require('assets/images/bitcoin.png'), 
+//     imageUrl: require('assets/images/bitcoin.png'),
 //   },
 //   {
 //     id: '1',
@@ -37,19 +36,21 @@ import ArrowRightIcon from 'assets/svgs/arrow-right.svg';
 // ];
 
 function MyTransactions() {
-  const navigation = useNavigation<WalletStackScreenProps<'Wallet'>['navigation']>();
+  const navigation =
+    useNavigation<WalletStackScreenProps<'Wallet'>['navigation']>();
 
-  const {
-    data: transactionsData,
-    isLoading: transactionsLoading,
-  } = useTransactions();
+  const { data: transactionsData, isLoading: transactionsLoading } =
+    useTransactions();
 
   const transactions = useMemo(() => {
-    return transactionsData?.pages.map(i => i.data.data).flat().slice(0, 5);
+    return transactionsData?.pages
+      .map(i => i.data.data)
+      .flat()
+      .slice(0, 5);
   }, [transactionsData]);
 
   const renderTransaction = useCallback(({ item }: { item: EarnedAlem }) => {
-    return <TransactionCard transaction={item} />
+    return <TransactionCard transaction={item} />;
   }, []);
 
   function handleViewAllPress() {
@@ -59,17 +60,12 @@ function MyTransactions() {
   return (
     <>
       <View className='flex-row items-center justify-between mb-3 mt-8 pr-5'>
-        <Headline>
-          Attention seconds
-        </Headline>
+        <Headline>Attention seconds</Headline>
         <TouchableOpacity
           className='flex-row items-center'
-          onPress={handleViewAllPress}
-        >
-          <TextPrimary className='mr-1'>
-            View all
-          </TextPrimary>
-          <ArrowRightIcon width={20} height={20} />
+          onPress={handleViewAllPress}>
+          <TextPrimary className='mr-1'>View all</TextPrimary>
+          <ArrowRightIcon width={20} height={20} color='#CDD0DB' />
         </TouchableOpacity>
       </View>
       <View className='flex-1 min-w-[2px] min-h-[2px] pr-5'>

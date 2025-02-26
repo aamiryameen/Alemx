@@ -34,4 +34,5 @@ export const COLORS = {
   brdrPrimaryLm: '#393939',
   brdrPrimaryDm: '#1E2026',
   bgDarkRedBlue: '#231B29',
+  dartWhite: '#ffffff4d',
 } as const;

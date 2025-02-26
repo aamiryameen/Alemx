@@ -1,39 +1,87 @@
-import React from 'react';
-import { View } from 'react-native';
-// import { FlashList } from '@shopify/flash-list';
+import React, { useEffect, useState } from 'react';
+import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+
+import useUser from 'store/user';
+import useFeedStories from 'services/stories/get-feed-stories';
+import { RootStackScreenProps } from 'types/navigation';
 
 import HomeStoryCard from './story';
-import { STORIES } from 'lib/constants/stories';
-// import { HOME_STORY_CARD_HEIGHT } from 'lib/constants/home-utils';
+import UserAvatar from 'components/avatar/user';
 
+import PlusIcon from 'assets/svgs/plus.svg';
 
 function HomePageStories() {
-  // const renderStory = useCallback(({ item }: { item: Story }) => {
-  //   return <HomeStoryCard count={item.count} id={item.id} source={item.source} />;
-  // }, []);
+  const user = useUser(state => state.user);
+  const navigation =
+    useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
+  const { data } = useFeedStories();
+  const [profileIds, setProfileIds] = useState<number[]>([]);
+  const [cachedData, setCachedData] = useState<any[]>([]);
+
+  useEffect(() => {
+    //@ts-ignore
+    if (data?.data && Array.isArray(data.data)) {
+      //@ts-ignore
+      const ids = data.data.map(item => item.profile.id);
+      setProfileIds(ids);
+
+      //@ts-ignore
+      setCachedData(data.data);
+    }
+  }, [data]);
+
+  const handleNavigateToAddStory = () => {
+    navigation.navigate('AddStory' as any, {
+      screen: 'AddStoryScreen',
+    });
+  };
+
+  //@ts-ignore
+  const displayData = cachedData.length > 0 ? cachedData : data?.data;
 
   return (
-    <View className='flex-row w-full space-x-3'>
-      {STORIES.map((story) => (
-        <View key={story.id} className='flex-1 w-1/3'>
-          <HomeStoryCard
-            count={story.count}
-            id={`${story.id}`}
-            source={story.source}
-            // className={`${story.id === 1 ? 'mr-1.5' : story.id === 2 ? 'mx-1.5' : 'ml-1.5'}`}
-          />
-        </View>
-      ))}
-      {/* <FlashList
-        data={STORIES}
-        renderItem={renderStory}
-        estimatedItemSize={HOME_STORY_CARD_HEIGHT}
-        horizontal
-        bounces={false}
-        showsHorizontalScrollIndicator={false}
-        ItemSeparatorComponent={() => <View className='w-2 h-full' />}
-      /> */}
-    </View>
+    <ScrollView
+      className="flex-row w-full"
+      horizontal
+      showsHorizontalScrollIndicator={false}>
+      <View className="pr-1 w-[134px]">
+        <TouchableOpacity
+          className="w-full h-[224px] border border-blue-9 border-dashed rounded-2xl relative pt-3 px-3 pb-6"
+          onPress={handleNavigateToAddStory}>
+          <View className="flex-row items-center">
+            <UserAvatar
+              category={'GRAY'}
+              className="w-8 h-8"
+              source={{ uri: user?.profile_photo }}
+            />
+            <Text className="ml-2 font-[AristaProAlternate] text-[11px] font-semibold text-lm-primary">
+              Me
+            </Text>
+          </View>
+          <View className="flex-1 justify-start items-center relative">
+            <Image
+              className="absolute w-[100px] h-[100px] top-[10px] left-[50%]"
+              style={{ transform: [{ translateX: -50 }] }}
+              source={require('assets/images/Xbg.png')}
+            />
+          </View>
+          <View className="flex-col justify-center items-center text-center">
+            <PlusIcon width={16} height={16} />
+            <Text className="font-inter text-[12px] font-normal text-gray-5 mt-2">
+              Add story
+            </Text>
+          </View>
+        </TouchableOpacity>
+      </View>
+      {Array.isArray(displayData) &&
+        displayData.length > 0 &&
+        displayData.map(item => (
+          <View className=" w-[134px] px-1" key={item.id}>
+            <HomeStoryCard item={item} profileIds={profileIds} />
+          </View>
+        ))}
+    </ScrollView>
   );
 }
 

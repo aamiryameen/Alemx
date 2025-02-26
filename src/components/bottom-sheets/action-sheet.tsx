@@ -1,9 +1,12 @@
-import React, {useMemo, forwardRef, useCallback, ForwardedRef} from 'react';
-import {View} from 'react-native';
-import {BottomSheetModal, BottomSheetBackdropProps} from '@gorhom/bottom-sheet';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import React, { useMemo, forwardRef, useCallback, ForwardedRef } from 'react';
+import { View } from 'react-native';
+import {
+  BottomSheetModal,
+  BottomSheetBackdropProps,
+} from '@gorhom/bottom-sheet';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {COLORS} from 'lib/colors';
+import { COLORS } from 'lib/colors';
 import IconButton from 'components/icon-button';
 import Headline from 'components/typography/headline';
 import StyledSheetModal from 'components/styled/bottom-sheet';
@@ -16,10 +19,11 @@ interface Props {
   children: React.ReactNode;
   title?: string;
   isLine?: boolean;
+  bg?: string;
 }
 
 function ActionSheet(
-  {children, height, title, isLine = false}: Props,
+  { children, height, title, isLine = false, bg }: Props,
   ref: ForwardedRef<BottomSheetModal>,
 ) {
   const insets = useSafeAreaInsets();
@@ -27,7 +31,7 @@ function ActionSheet(
     typeof height === 'number' ? height + insets.bottom : height;
   const snapPoints = useMemo(() => [sheetHeight], [sheetHeight]);
 
-  const {handleSheetPositionChange} = useBottomSheetBackHandler(
+  const { handleSheetPositionChange } = useBottomSheetBackHandler(
     ref as React.RefObject<BottomSheetModal | null>,
   );
 
@@ -50,7 +54,7 @@ function ActionSheet(
       backdropComponent={renderBackdrop}
       onChange={handleSheetPositionChange}
       className="rounded-3xl overflow-hidden"
-      backgroundStyle={{backgroundColor: COLORS.primaryBg}}>
+      backgroundStyle={{ backgroundColor: bg ? bg : COLORS.primaryBg }}>
       <View className={isLine ? 'flex-1 px-4 py-0' : 'flex-1 px-5 py-6'}>
         <View className="flex-row items-center relative py-1">
           {!isLine && (

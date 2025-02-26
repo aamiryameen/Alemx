@@ -1,37 +1,38 @@
-import React, {useRef, useCallback, useState} from 'react';
-import {View, TouchableOpacity} from 'react-native';
-import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
+import React, { useRef, useCallback, useState } from 'react';
+import { View, TouchableOpacity } from 'react-native';
+import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import Toast from 'react-native-toast-message';
-import {useForm, useWatch} from 'react-hook-form';
-import {zodResolver} from '@hookform/resolvers/zod';
-import {BottomSheetModal} from '@gorhom/bottom-sheet';
-import {useFocusEffect} from '@react-navigation/native';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import { useForm, useWatch } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useFocusEffect } from '@react-navigation/native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import useUser from 'store/user';
 import Button from 'components/button';
 import useToggle from 'hooks/useToggle';
-import {fillProfile} from 'services/user';
+import { fillProfile } from 'services/user';
 import Title from 'components/typography/title';
-import {showErrorToast} from 'lib/utils/toast';
+import IconButton from 'components/icon-button';
+import { showErrorToast } from 'lib/utils/toast';
+import { GENDER_DATA } from 'lib/constants/gender';
 import TextInput from 'components/form/text-input';
-import {GENDER_DATA} from 'lib/constants/gender';
 import DateInput from 'components/form/date-input';
-import {IS_ANDROID} from 'lib/constants/platform';
-import {getDateForBirthdate} from 'lib/utils/date';
+import { IS_ANDROID } from 'lib/constants/platform';
+import { getBirthdateAge, getDateForBirthdate } from 'lib/utils/date';
 import LoadingModal from 'components/modals/loading';
 import KeyboardAvoid from 'components/keyboard-avoid';
 import TextSmall from 'components/typography/text-small';
-import {requestCameraPermission} from 'lib/utils/camera';
+import { requestCameraPermission } from 'lib/utils/camera';
 import ImagePickerContainer from 'components/image-picker';
 import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
-import {fillProfileSchema} from 'lib/validations/fill-profile';
-import type {Gender} from 'types/common/Gender';
-import type {RootStackScreenProps} from 'types/navigation';
-import type {FillProfileFormData} from 'types/form/fill-profile';
-import {getAccessToken} from 'lib/utils/user';
+import { fillProfileSchema } from 'lib/validations/fill-profile';
+import type { Gender } from 'types/common/Gender';
+import type { RootStackScreenProps } from 'types/navigation';
+import type { FillProfileFormData } from 'types/form/fill-profile';
+import CloseIcon from 'assets/svgs/close.svg';
 
 const maxDate = new Date();
 
@@ -48,6 +49,7 @@ function FillProfileScreen({route}: RootStackScreenProps<'FillProfile'>) {
   const {
     control,
     setValue,
+    setError,
     handleSubmit,
     formState: {errors},
   } = useForm<FillProfileFormData>({
@@ -107,7 +109,7 @@ function FillProfileScreen({route}: RootStackScreenProps<'FillProfile'>) {
   );
 
   const handleDateConfirm = useCallback((date: Date) => {
-    setValue('birthdate', date);
+    setValue('birthdate', date, { shouldValidate: true });
     toggleDateOpen();
   }, []);
 
@@ -126,7 +128,21 @@ function FillProfileScreen({route}: RootStackScreenProps<'FillProfile'>) {
     [gender],
   );
 
+  function handleRemoveBirhtdate() {
+    setValue('birthdate', null, { shouldValidate: true });
+  }
+
   async function handleContinue(data: FillProfileFormData) {
+    if (data.birthdate) {
+      const age = getBirthdateAge(data.birthdate);
+  
+      if (age < 18) {
+        setError('birthdate', { message: 'Age must be 18 or older' });
+
+        return;
+      }
+    }
+
     if (!data.profile_photo?.uri) {
       setProfilePhotoError(true);
 
@@ -215,35 +231,41 @@ function FillProfileScreen({route}: RootStackScreenProps<'FillProfile'>) {
             name="nickname"
             control={control}
             error={errors.nickname}
-            placeholder="Choose nickname *"
+            placeholder="Nickname *"
           />
           <TextInput
             name="username"
             control={control}
             error={errors.username}
-            placeholder="Enter your name, surname *"
+            placeholder="Name, surname *"
           />
-          <View className="flex-row space-x-2 mb-3">
+          <View className="flex-row space-x-2 items-start mb-3">
             <TouchableOpacity
               onPress={handlePresentPickerSheet}
-              className="flex-1 border border-brdr-primary-lm rounded-2xl justify-center">
+              className="flex-1 border border-brdr-primary-lm rounded-2xl justify-center h-14">
               <TextPrimary
-                className={`capitalize ml-5 ${
-                  !gender && 'text-txt-dm-secondary'
-                }`}>
-                {gender || 'Gender *'}
+                className={`capitalize ml-5 ${!gender && 'text-txt-dm-secondary'}`}
+              >
+                {gender || 'Gender'}
               </TextPrimary>
             </TouchableOpacity>
             <View className="flex-1">
               <DateInput
                 open={dateOpen}
                 date={formData?.birthdate ?? maxDate}
-                selectedDate={formData?.birthdate}
+                selectedDate={formData?.birthdate!}
                 maximumDate={maxDate}
                 onCancel={toggleDateOpen}
                 onConfirm={handleDateConfirm}
                 togglePicker={toggleDateOpen}
                 error={errors.birthdate}
+                endIcon={
+                  formData?.birthdate ? (
+                    <IconButton onPress={handleRemoveBirhtdate} className='mr-2'>
+                    <CloseIcon />
+                  </IconButton>
+                  ) : undefined
+                }
               />
             </View>
           </View>
