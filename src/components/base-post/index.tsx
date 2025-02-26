@@ -2,45 +2,43 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Dimensions, Image, Text, TouchableOpacity, View } from 'react-native';
 import Video from 'react-native-video';
 import ReanimatedCarousel from 'react-native-reanimated-carousel';
+import { useNavigation } from '@react-navigation/native';
 
-import { PostData } from 'types/services/posts';
+import type { PostData } from 'types/services/posts';
+import type { RootStackScreenProps } from 'types/navigation';
 
 import ImageWithFilters from 'components/photo-filters';
 
 import { IS_ANDROID } from 'lib/constants/platform';
+import { isVideo } from 'lib/utils/is-video';
+import { isMedia } from 'lib/utils/is-media';
+import { isFile } from 'lib/utils/is-file';
 
 import { MediaFile } from 'navigation/screens/add-post';
 
 import DocumentIcon from 'assets/svgs/document.svg';
-import { useNavigation } from '@react-navigation/native';
-import { RootStackScreenProps } from 'types/navigation';
 
-const BasePost = ({ item }: { item: PostData }) => {
+interface BasePostProps {
+  item: PostData;
+}
+
+const quantity = 80;
+const { width } = Dimensions.get('window');
+const itemWidth = width * 0.875;
+const isBuy = false;
+
+const BasePost = ({ item }: BasePostProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
-  const [activeFreeSlide, setActiveFreeSlide] = useState<number>(0);
-  const [activePaidSlide, setActivePaidSlide] = useState<number>(0);
-  const quantity = 80;
-  const { width } = Dimensions.get('window');
-  const itemWidth = width * 0.875;
+  const [activeFreeSlide, setActiveFreeSlide] = useState(0);
+  const [activePaidSlide, setActivePaidSlide] = useState(0);
   const truncatedText =
     item?.caption?.length > quantity
       ? item?.caption.substring(0, quantity) + '...'
       : item?.caption;
-  const isBuy = false;
   const navigation =
     useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
 
-  const isVideo = (item: string) => {
-    const isVideoExtension = item
-      ? ['.mp4', '.mov', '.avi', '.mkv', '.webm', '.flv'].some(ext =>
-          item.endsWith(ext)
-        )
-      : false;
-
-    return isVideoExtension;
-  };
-
-  const renderItem = ({ item }: { item: PostData['post_images'][0] }) => {
+  function renderItem({ item }: { item: PostData['post_images'][0] }) {
     const filters = parseFilters(item.images.filters);
     const photo: MediaFile = {
       id: item.id.toString(),
@@ -88,9 +86,9 @@ const BasePost = ({ item }: { item: PostData }) => {
         )}
       </View>
     );
-  };
+  }
 
-  const renderBlurItem = ({ item }: { item: PostData['post_images'][0] }) => {
+  function renderBlurItem({ item }: { item: PostData['post_images'][0] }) {
     return (
       <View
         className={`${
@@ -99,7 +97,7 @@ const BasePost = ({ item }: { item: PostData }) => {
         {isVideo(item.images.image_url) ? (
           <Image
             source={require('assets/images/pause-video.webp')}
-            className={`h-[236px] rounded-2xl`}
+            className='h-[236px] rounded-2xl'
             resizeMode='cover'
             style={{
               width: itemWidth
@@ -112,30 +110,16 @@ const BasePost = ({ item }: { item: PostData }) => {
             style={{
               width: itemWidth
             }}
-            className={`h-[236px] rounded-2xl`}
+            className='h-[236px] rounded-2xl'
             resizeMode='cover'
             blurRadius={50}
           />
         )}
       </View>
     );
-  };
+  }
 
-  const isMedia = (url: string) => {
-    const imageExtensions = /\.(jpg|jpeg|png|gif|bmp|webp)$/i;
-    const videoExtensions = /\.(mp4|mov|avi|wmv|flv|mkv|webm|ogg)$/i;
-
-    return imageExtensions.test(url) || videoExtensions.test(url);
-    // const imageExtensions = /\.(jpg|jpeg|png|gif|bmp|webp)$/i;
-    // return imageExtensions.test(url);
-  };
-
-  const isFile = (url: string) => {
-    const fileExtensions = /\.(pdf|docx|xlsx|txt)$/i;
-    return fileExtensions.test(url);
-  };
-
-  const parseFilters = (filterString: string | null) => {
+  function parseFilters(filterString: string | null) {
     if (!filterString) {
       return {
         brightness: 1,
@@ -170,7 +154,7 @@ const BasePost = ({ item }: { item: PostData }) => {
         colorHue: 0
       };
     }
-  };
+  }
 
   const freeImages = item.post_images.filter(
     image =>

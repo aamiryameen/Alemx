@@ -54,6 +54,8 @@ import { generateUniqueId } from 'lib/utils/generateUniqueId';
 import { requestCameraPermission } from 'lib/utils/camera';
 import { advInterestsData } from 'lib/constants/adv-interests';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
+import { isVideo } from 'lib/utils/is-video';
+import { isFile } from 'lib/utils/is-file';
 
 import { CustomMarker } from 'lib/constants/purchased-content-filter';
 import { IS_ANDROID } from 'lib/constants/platform';
@@ -121,11 +123,6 @@ function AddAdvScreen({ route }: RootStackScreenProps<'AddAdv'>) {
     watch('file')?.map(postFile => Number(postFile.id)) || [];
   const navigation = useNavigation();
   const { refetch } = useCampaings();
-
-  function isFile(url: string) {
-    const fileExtensions = /\.(pdf|docx|xlsx|txt)$/i;
-    return fileExtensions.test(url);
-  }
 
   function handleChangeDescr(descr: string) {
     setValue('descr', descr);
@@ -432,16 +429,6 @@ function AddAdvScreen({ route }: RootStackScreenProps<'AddAdv'>) {
 
     setActiveScreen('Preview');
     startAnimation();
-  }
-
-  function isVideo(item: string) {
-    const isVideoExtension = item
-      ? ['.mp4', '.mov', '.avi', '.mkv', '.webm', '.flv'].some(ext =>
-          item.endsWith(ext)
-        )
-      : false;
-
-    return isVideoExtension;
   }
 
   const renderPreviewItem = ({ item }: { item: MediaFile }) => {

@@ -1,36 +1,27 @@
 import React from 'react';
+
 import { Pressable, Text, TouchableOpacity, View } from 'react-native';
 import Modal from 'react-native-modal';
 import { BlurView } from '@react-native-community/blur';
 import FastImage from 'react-native-fast-image';
+import Video from 'react-native-video';
+
 import UserAvatar from 'components/avatar/user';
+import IconButton from 'components/icon-button';
+
+import { isVideo } from 'lib/utils/is-video';
+
 import ArrowIcon from 'assets/svgs/arrow-right.svg';
 import CloseIcon from 'assets/svgs/close.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
-import IconButton from 'components/icon-button';
-import Video from 'react-native-video';
 
-function ViewMediaPopup({
-  isOpen,
-  setIsOpen,
-  media
-}: {
+interface ViewMediaPopupProps {
   isOpen: boolean;
   setIsOpen: () => void;
   media: string;
-}) {
-  const isVideo = (item: string) => {
-    const isVideoMimeType = item ? item.startsWith('video') : false;
+}
 
-    const isVideoExtension = item
-      ? ['.mp4', '.mov', '.avi', '.mkv', '.webm', '.flv'].some(ext =>
-          item.endsWith(ext)
-        )
-      : false;
-
-    return isVideoMimeType || isVideoExtension;
-  };
-
+function ViewMediaPopup({ isOpen, setIsOpen, media }: ViewMediaPopupProps) {
   return (
     <Modal
       isVisible={isOpen}

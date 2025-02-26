@@ -24,7 +24,6 @@ import { ACCOUNT_STATUS_DATA } from 'lib/constants/account-status';
 import { sendFcmToken } from 'services/notification/send-fcm-token';
 import type { RootStackParamList } from 'types/navigation';
 import AddStoryScreen from 'navigation/screens/add-story';
-import StoryStack from 'navigation/stacks/story';
 import {
   registerMirrorFlyUser,
   setMirrorFlyProfileData
@@ -38,6 +37,7 @@ import RefundCompanyScreen from 'navigation/screens/refund-company';
 import ChoosePublicationScreen from 'navigation/screens/choose-publication';
 import EditAdvScreen from 'navigation/screens/edit-adv';
 import EditPostScreen from 'navigation/screens/edit-post';
+import BlockAccessStory from 'navigation/screens/block-access-story';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -141,6 +141,7 @@ function RootContainer() {
           <Stack.Screen name='AddStory' component={AddStoryScreen} />
           <Stack.Screen name='AddAdv' component={AddAdvScreen} />
           <Stack.Screen name='EditAdv' component={EditAdvScreen} />
+          <Stack.Screen name='BlockAccessStory' component={BlockAccessStory} />
           <Stack.Screen
             name='ChoosePublication'
             component={ChoosePublicationScreen}
@@ -151,7 +152,6 @@ function RootContainer() {
             component={PreviewCompanyScreen}
           />
           <Stack.Screen name='RefundCompany' component={RefundCompanyScreen} />
-          <Stack.Screen name='MyStories' component={StoryStack} />
           <Stack.Screen
             name='Stories'
             component={StoriesScreen}
