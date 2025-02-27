@@ -9,7 +9,7 @@ import IconButton from 'components/icon-button';
 import TwitterBtn from 'assets/svgs/twitter-btn.svg';
 
 import { oauthLogin, oauthRegister } from 'services/user';
-import { oauthRedirectUrl } from 'services/user/oauth-redirect-url';
+import { getOauthRedirectUrl } from 'services/user/oauth-redirect-url';
 
 import useUser from 'store/user';
 
@@ -30,7 +30,7 @@ const TwitterSignInButtonAndorid = ({ authType }: { authType: string }) => {
   const handleRegister = async () => {
     setIsLoading(true);
     try {
-      const response = await oauthRedirectUrl(authType);
+      const response = await getOauthRedirectUrl(authType);
       const redirectUrl = response.data;
       setAuthUrl(redirectUrl);
       setWebViewVisible(true);
@@ -141,7 +141,7 @@ const TwitterSignInButtonAndorid = ({ authType }: { authType: string }) => {
 `;
 
   return (
-    <View>
+    <>
       {isLoading && <LoadingModal />}
       <IconButton
         onPress={handleRegister}
@@ -172,7 +172,7 @@ const TwitterSignInButtonAndorid = ({ authType }: { authType: string }) => {
           />
         </Modal>
       )}
-    </View>
+    </>
   );
 };
 

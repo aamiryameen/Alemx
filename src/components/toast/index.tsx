@@ -14,10 +14,11 @@ import WarningIcon from 'assets/svgs/warning-icon.svg';
 
 interface ToastContentProps {
   icon: React.ReactNode;
+  text1: string;
   text2: string;
 }
 
-function ToastContent({ icon, text2 }: ToastContentProps) {
+function ToastContent({ icon, text1, text2 }: ToastContentProps) {
   return (
     <View className='w-full px-4 max-h-16'>
       <View className='w-full h-auto border border-gray-2 rounded-lg'>
@@ -31,26 +32,44 @@ function ToastContent({ icon, text2 }: ToastContentProps) {
             }}>
             <View className='flex-row items-center'>
               {icon}
-              <Text
-                className='font-inter font-light text-sm text-lm-primary'
-                numberOfLines={1}
-                ellipsizeMode='tail'
-                style={{ flexShrink: 1 }}>
-                {text2}
-              </Text>
+              <View className='flex-col'>
+                <Text
+                  className='font-inter font-normal text-sm text-lm-primary'
+                  numberOfLines={1}
+                  ellipsizeMode='tail'
+                  style={{ flexShrink: 1 }}>
+                  {text1}
+                </Text>
+                <Text
+                  className='font-inter font-light text-xs text-lm-primary'
+                  numberOfLines={1}
+                  ellipsizeMode='tail'
+                  style={{ flexShrink: 1 }}>
+                  {text2}
+                </Text>
+              </View>
             </View>
           </BlurView>
         ) : (
           <View className='p-4 rounded-lg bg-[#6a6f7d]'>
             <View className='flex-row items-center'>
               {icon}
-              <Text
-                className='font-inter font-light text-sm text-lm-primary'
-                numberOfLines={1}
-                ellipsizeMode='tail'
-                style={{ flexShrink: 1 }}>
-                {text2}
-              </Text>
+              <View className='flex-col'>
+                <Text
+                  className='font-inter font-normal text-sm text-lm-primary'
+                  numberOfLines={1}
+                  ellipsizeMode='tail'
+                  style={{ flexShrink: 1 }}>
+                  {text1}
+                </Text>
+                <Text
+                  className='font-inter font-light text-xs text-lm-primary'
+                  numberOfLines={1}
+                  ellipsizeMode='tail'
+                  style={{ flexShrink: 1 }}>
+                  {text2}
+                </Text>
+              </View>
             </View>
           </View>
         )}
@@ -64,16 +83,25 @@ function ToastContainer() {
 
   const toastConfig = {
     success: ({ text1, text2 }: { text1: string; text2: string }) => (
-      <ToastContent icon={<SuccessIcon className='mr-2' />} text2={text2} />
+      <ToastContent
+        icon={<SuccessIcon className='mr-2' />}
+        text1={text1}
+        text2={text2}
+      />
     ),
     error: ({ text1, text2 }: { text1: string; text2: string }) => (
       <ToastContent
         icon={<ErrorIcon className='mr-2' width={32} height={32} />}
+        text1={text1}
         text2={text2}
       />
     ),
     warning: ({ text1, text2 }: { text1: string; text2: string }) => (
-      <ToastContent icon={<WarningIcon className='mr-2' />} text2={text2} />
+      <ToastContent
+        icon={<WarningIcon className='mr-2' width={32} height={32} />}
+        text1={text1}
+        text2={text2}
+      />
     )
   };
 

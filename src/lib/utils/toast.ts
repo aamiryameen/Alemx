@@ -19,7 +19,7 @@ export function showSuccessToast(text2?: string) {
 export function showWarningToast(text2?: string) {
   Toast.show({
     type: 'warning',
-    text1: 'Success!',
+    text1: 'Warning!',
     ...(text2 ? { text2 } : {})
   });
 }

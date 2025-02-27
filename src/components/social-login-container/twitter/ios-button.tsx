@@ -10,7 +10,7 @@ import IconButton from 'components/icon-button';
 import TwitterBtn from 'assets/svgs/twitter-btn.svg';
 import { oauthLogin, oauthRegister } from 'services/user';
 import useFieldLinkAuth from 'store/link';
-import { oauthRedirectUrl } from 'services/user/oauth-redirect-url';
+import { getOauthRedirectUrl } from 'services/user/oauth-redirect-url';
 
 import type {
   OauthLoginReqData,
@@ -31,7 +31,7 @@ const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
   async function handleRegister() {
     setIsLoading(true);
     try {
-      const response = await oauthRedirectUrl(authType);
+      const response = await getOauthRedirectUrl(authType);
       const redirectUrl = response.data;
       setAuthUrl(redirectUrl);
       setWebViewVisible(true);
@@ -143,7 +143,7 @@ const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
   }, [fieldLinkAuth]);
 
   return (
-    <View className=' flex-row'>
+    <View className='flex-row'>
       {isLoading && <LoadingModal />}
       <IconButton
         onPress={handleRegister}
