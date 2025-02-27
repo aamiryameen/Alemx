@@ -4,7 +4,6 @@ export const PostConfig = {
   deleteReactionFromPost: '/posts/delete-reaction/',
   uploadImage: '/posts/upload-image',
   createPost: '/posts',
-  oauthRedirectUrl: '/user/oauth-redirect-url',
   userPosts: '/posts/user-posts',
   deletePost: '/posts',
   getOnePost: '/posts',

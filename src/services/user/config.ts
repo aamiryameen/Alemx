@@ -41,5 +41,6 @@ export const UserConfig = {
   feedPosts: '/feed/',
   starredUsers: '/user/star-users',
   deleteStarredUsers: '/user/delete-star-user/',
-  addStarredUsers: '/user/create-star-user/'
+  addStarredUsers: '/user/create-star-user/',
+  oauthRedirectUrl: '/user/oauth-redirect-url'
 } as const;

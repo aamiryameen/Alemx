@@ -1,34 +1,36 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
+
 import { Modal, View } from 'react-native';
 import { WebView } from 'react-native-webview';
-import axios from 'axios';
+
 import LoadingModal from 'components/modals/loading';
-import useUser from 'store/user';
-import { useNavigation } from '@react-navigation/native';
-import { RootStackScreenProps } from 'types/navigation';
-import { BASE_URL } from '@env';
-import { PostConfig } from 'services/posts/config';
-import { showErrorToast } from 'lib/utils/toast';
 import IconButton from 'components/icon-button';
+
 import TwitterBtn from 'assets/svgs/twitter-btn.svg';
+
 import { oauthLogin, oauthRegister } from 'services/user';
+import { oauthRedirectUrl } from 'services/user/oauth-redirect-url';
+
+import useUser from 'store/user';
+
+import { showErrorToast } from 'lib/utils/toast';
+
+import type {
+  OauthLoginReqData,
+  OauthRegisterReqData
+} from 'types/services/user';
 
 const TwitterSignInButtonAndorid = ({ authType }: { authType: string }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [webViewVisible, setWebViewVisible] = useState(false);
   const [authUrl, setAuthUrl] = useState<string | null>(null);
   const setUser = useUser(state => state.setUser);
-  const navigation =
-    useNavigation<RootStackScreenProps<'AuthStack'>['navigation']>();
   const webViewRef = useRef<WebView>(null);
 
   const handleRegister = async () => {
     setIsLoading(true);
     try {
-      const response = await axios.get(
-        `${BASE_URL}${PostConfig.oauthRedirectUrl}`,
-        { params: { provider: 'twitter', purpose: authType } }
-      );
+      const response = await oauthRedirectUrl(authType);
       const redirectUrl = response.data;
       setAuthUrl(redirectUrl);
       setWebViewVisible(true);
@@ -39,7 +41,9 @@ const TwitterSignInButtonAndorid = ({ authType }: { authType: string }) => {
     }
   };
 
-  const handleWebViewNavigationStateChange = async (navState: any) => {
+  const handleWebViewNavigationStateChange = async (navState: {
+    url: string;
+  }) => {
     const { url } = navState;
 
     if (url.startsWith('alemx://register')) {
@@ -59,15 +63,14 @@ const TwitterSignInButtonAndorid = ({ authType }: { authType: string }) => {
         } as const;
 
         const res = await oauthRegister({
-          //@ts-ignore
-          data,
+          data: data as OauthRegisterReqData,
           idToken: tempSession!
         });
 
         if (res && res.data && res.success) {
           setUser(res.data);
         } else {
-          showErrorToast('Unable to login right now');
+          showErrorToast('Unable to register right now');
         }
       } else {
         showErrorToast(`Unexpected URL format: ${url}`);
@@ -89,8 +92,7 @@ const TwitterSignInButtonAndorid = ({ authType }: { authType: string }) => {
         } as const;
 
         const res = await oauthLogin({
-          // @ts-ignore
-          data,
+          data: data as OauthLoginReqData,
           idToken: tempSession!
         });
 
@@ -139,7 +141,7 @@ const TwitterSignInButtonAndorid = ({ authType }: { authType: string }) => {
 `;
 
   return (
-    <View className='ml-3'>
+    <View>
       {isLoading && <LoadingModal />}
       <IconButton
         onPress={handleRegister}
