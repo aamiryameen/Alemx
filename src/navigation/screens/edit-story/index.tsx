@@ -1,5 +1,5 @@
-import ScreenHeader from 'components/screen-header';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+
 import {
   Alert,
   Dimensions,
@@ -11,23 +11,44 @@ import {
   View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import ReanimatedCarousel from 'react-native-reanimated-carousel';
+
+import ReanimatedCarousel, {
+  CarouselRenderItem
+} from 'react-native-reanimated-carousel';
 import Video from 'react-native-video';
-import { StoriesContentData, StoriesData, StoryMusic } from '../add-story';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import * as DocumentPicker from 'react-native-document-picker';
+
+import ScreenHeader from 'components/screen-header';
 import IconButton from 'components/icon-button';
 import AddPostLocation from 'components/add-post-location';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+
+import { fetchLocationData } from 'services/location';
+
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
+import { generateUniqueId } from 'lib/utils/generateUniqueId';
+
+import type { StoriesContentData, StoriesData, StoryMusic } from '../add-story';
+import type { LocationDataResponse } from 'types/form/adv-form';
 
 import PlusIcon from 'assets/svgs/plus.svg';
 import MusicIcon from 'assets/svgs/music.svg';
 import ArrowRightIcon from 'assets/svgs/arrow-right.svg';
 import LocationIcon from 'assets/svgs/location.svg';
-import FileIcon from 'assets/svgs/file.svg';
-import { fetchLocationData } from 'services/location';
-import * as DocumentPicker from 'react-native-document-picker';
-import { generateUniqueId } from 'lib/utils/generateUniqueId';
-import { LocationDataResponse } from 'types/form/adv-form';
+
+interface EditStoryProps {
+  handleBack: () => void;
+  stories: StoriesData;
+  setStories: (stories: StoriesData) => void;
+  setStep: (step: number) => void;
+  createStory: () => void;
+  location: LocationDataResponse | null;
+  setLocation: (value: LocationDataResponse | null) => void;
+  music: StoryMusic | null;
+  setMusic: (value: StoryMusic | null) => void;
+}
+
+const { width } = Dimensions.get('window');
 
 const EditStory = ({
   handleBack,
@@ -39,35 +60,15 @@ const EditStory = ({
   setLocation,
   music,
   setMusic
-}: {
-  handleBack: () => void;
-  stories: StoriesData;
-  setStories: (stories: StoriesData) => void;
-  setStep: (step: number) => void;
-  createStory: () => void;
-  location: LocationDataResponse | null;
-  setLocation: (value: LocationDataResponse | null) => void;
-  music: StoryMusic | null;
-  setMusic: (value: StoryMusic | null) => void;
-}) => {
+}: EditStoryProps) => {
   const [activeSlide, setActiveSlide] = useState<{
     index: number;
     slide: StoriesContentData;
   } | null>(null);
-  const { width } = Dimensions.get('window');
-  const [newTextValue, setNewTextValue] = useState<string>('');
+  const [newTextValue, setNewTextValue] = useState('');
   const sheetRef = useRef<BottomSheetModal>(null);
 
-  useEffect(() => {
-    if (stories.content.length > 0) {
-      setActiveSlide({
-        index: 0,
-        slide: stories.content[0] as StoriesContentData
-      });
-    }
-  }, [stories]);
-
-  const renderItem = ({ item }: { item: StoriesContentData }) => {
+  function renderItem({ item }: { item: StoriesContentData }) {
     if (!item || !item.content || !item.content.uri) {
       console.warn('Invalid item:', item);
       return null;
@@ -112,14 +113,14 @@ const EditStory = ({
         )}
       </View>
     );
-  };
+  }
 
-  const handleSnapToItem = (index: number) => {
+  function handleSnapToItem(index: number) {
     const selectedSlide = stories.content[index];
     setActiveSlide({ index, slide: selectedSlide as StoriesContentData });
-  };
+  }
 
-  const addCommentToStory = () => {
+  function addCommentToStory() {
     if (!activeSlide || !newTextValue.trim()) {
       return;
     }
@@ -143,9 +144,9 @@ const EditStory = ({
       content: updatedStories
     });
     setNewTextValue('');
-  };
+  }
 
-  const deleteCommentFromStory = (commentIndex: number) => {
+  function deleteCommentFromStory(commentIndex: number) {
     if (!activeSlide) {
       return;
     }
@@ -168,9 +169,9 @@ const EditStory = ({
       ...stories,
       content: updatedStories
     });
-  };
+  }
 
-  const addMusicToStory = async () => {
+  async function addMusicToStory() {
     if (!activeSlide) {
       showErrorToast('No active story selected.');
       return;
@@ -183,7 +184,7 @@ const EditStory = ({
 
       const newMusic: StoryMusic = {
         id: generateUniqueId(),
-        fileCopyUri: result.fileCopyUri,
+        fileCopyUri: result.fileCopyUri ?? '',
         fileSize: result.size || 0,
         fileName: result.name || 'unknown',
         type: result.type || 'unknown',
@@ -200,60 +201,13 @@ const EditStory = ({
         showErrorToast('Failed to pick a file.');
       }
     }
-  };
-
-  const addFileToStory = async () => {
-    try {
-      const response = await DocumentPicker.pick({
-        type: [DocumentPicker.types.allFiles],
-        allowMultiSelection: true
-      });
-
-      const fileData =
-        response.length === 1
-          ? {
-              //@ts-ignore
-              id: generateUniqueId(),
-              //@ts-ignore
-              fileSize: response[0].size,
-              //@ts-ignore
-              fileName: response[0].name,
-              //@ts-ignore
-              type: response[0].type,
-              //@ts-ignore
-              uri: response[0].uri,
-              height: 0,
-              width: 0
-            }
-          : response.map((file: DocumentPicker.DocumentPickerResponse) => ({
-              id: generateUniqueId(),
-              fileSize: file.size,
-              fileName: file.name,
-              type: file.type,
-              uri: file.uri,
-              height: 0,
-              width: 0
-            }));
-
-      setStories({
-        ...stories,
-        //@ts-ignore
-        file: fileData
-      });
-    } catch (err) {
-      if (DocumentPicker.isCancel(err)) {
-        console.log('User cancelled file picker');
-      } else {
-        console.error('File picker error: ', err);
-      }
-    }
-  };
+  }
 
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
   }, []);
 
-  const addLocationToStory = async (latitude: number, longitude: number) => {
+  async function addLocationToStory(latitude: number, longitude: number) {
     try {
       const data = await fetchLocationData(latitude, longitude);
       setLocation(data);
@@ -268,16 +222,24 @@ const EditStory = ({
 
       showSuccessToast('Location added successfully');
     } catch (error) {
-      //@ts-ignore
-      showErrorToast(error.message || 'Failed to fetch location data');
+      showErrorToast('Failed to fetch location data');
     }
-  };
+  }
 
-  const handlePressPublish = () => {
+  function handlePressPublish() {
     if (createStory) {
       createStory();
     }
-  };
+  }
+
+  useEffect(() => {
+    if (stories.content.length > 0) {
+      setActiveSlide({
+        index: 0,
+        slide: stories.content[0] as StoriesContentData
+      });
+    }
+  }, [stories]);
 
   return (
     <SafeAreaView
@@ -288,7 +250,7 @@ const EditStory = ({
         <View className='px-[5px]'>
           <ReanimatedCarousel
             data={stories.content}
-            renderItem={renderItem as any}
+            renderItem={renderItem as CarouselRenderItem<StoriesContentData>}
             width={width}
             height={324}
             onSnapToItem={handleSnapToItem}

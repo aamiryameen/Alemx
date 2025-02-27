@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
+import type { StoryData } from 'types/services/story';
+
 import client from 'lib/utils/client';
 import { QUERY_KEYS } from 'lib/constants/query-keys';
 
@@ -14,7 +16,7 @@ async function getCurrentStories(user_id: number) {
     return null;
   }
 
-  return res.data as any;
+  return res.data as { success: boolean; data: StoryData };
 }
 
 function useCurrentStories(user_id: number) {
@@ -31,7 +33,7 @@ export async function getNextPrevStory(userId: number) {
     );
     return response.data;
   } catch (error) {
-    console.error('Ошибка при получении историй:', error);
+    console.error('Error get stories:', error);
     return null;
   }
 }
