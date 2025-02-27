@@ -125,6 +125,19 @@ interface CustomError {
   };
 }
 
+interface InitialData {
+  name: string;
+  surname: string;
+  nickname: string;
+  gender: string;
+  birthdate: Date | null;
+  info: string;
+  link: {
+    name: string;
+    link: string;
+  };
+}
+
 function EditProfileScreen({
   navigation
 }: MyProfileStackScreenProps<'EditProfile'>) {
@@ -139,6 +152,18 @@ function EditProfileScreen({
   const [isSendingOTP, setIsSendingOTP] = useState(false);
   const [isChangeEmail, setIsChangeEmail] = useState(false);
   const { data: dataCustomLink, isLoading } = useCustomLink();
+  const [initialData, setInitialData] = useState<InitialData>({
+    name: '',
+    surname: '',
+    nickname: '',
+    gender: '',
+    birthdate: new Date(),
+    info: '',
+    link: {
+      name: '',
+      link: ''
+    }
+  });
 
   const {
     control,
@@ -187,6 +212,7 @@ function EditProfileScreen({
   const sheetRef = useRef<BottomSheetModal>(null);
   const [sheetType, setSheetType] = useState<'delete' | 'logout' | null>(null);
   const [isPending, toggleIsPending] = useToggle(false);
+  const [isChanged, setIsChanged] = useState(false);
 
   const links: PopupButtonsData[] = [
     {
@@ -641,6 +667,59 @@ function EditProfileScreen({
     }
   }, []);
 
+  useEffect(() => {
+    const currentData = {
+      name: watch('name'),
+      surname: watch('surname'),
+      nickname: watch('nickname'),
+      gender: watch('gender'),
+      birthdate: watch('birthdate'),
+      info: watch('info'),
+      link: {
+        name: watch('link.name'),
+        link: watch('link.link')
+      }
+    };
+
+    setInitialData(currentData);
+  }, []);
+
+  useEffect(() => {
+    const currentData = {
+      name: watch('name'),
+      surname: watch('surname'),
+      nickname: watch('nickname'),
+      gender: watch('gender'),
+      birthdate: watch('birthdate'),
+      info: watch('info'),
+      link: {
+        name: watch('link.name'),
+        link: watch('link.link')
+      }
+    };
+
+    const isDataChanged =
+      currentData.name !== initialData.name ||
+      currentData.surname !== initialData.surname ||
+      currentData.nickname !== initialData.nickname ||
+      currentData.gender !== initialData.gender ||
+      currentData.birthdate !== initialData.birthdate ||
+      currentData.info !== initialData.info ||
+      currentData.link.name !== initialData.link.name ||
+      currentData.link.link !== initialData.link.link;
+
+    setIsChanged(isDataChanged);
+  }, [
+    watch('name'),
+    watch('surname'),
+    watch('nickname'),
+    watch('gender'),
+    watch('birthdate'),
+    watch('info'),
+    watch('link.name'),
+    watch('link.link')
+  ]);
+
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <StatusBar translucent backgroundColor='transparent' />
@@ -970,6 +1049,7 @@ function EditProfileScreen({
           </View>
           <TouchableOpacity
             className='bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-9'
+            disabled={!isChanged}
             onPress={handleSubmit(handleSaveChanges)}>
             <Text className='font-inter text-sm font-semibold text-lm-primary'>
               UPDATE PROFILE
