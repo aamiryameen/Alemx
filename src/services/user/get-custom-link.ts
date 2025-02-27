@@ -8,7 +8,7 @@ async function getCustomLink() {
   const res = await client.get(UserConfig.getCustomLink);
 
   if (res.data.success === false) {
-    return undefined;
+    return null;
   }
 
   return res.data as {
@@ -22,7 +22,7 @@ async function getCustomLink() {
 function useCustomLink() {
   return useQuery({
     queryKey: [QUERY_KEYS.customLink],
-    queryFn: getCustomLink,
+    queryFn: getCustomLink
   });
 }
 
