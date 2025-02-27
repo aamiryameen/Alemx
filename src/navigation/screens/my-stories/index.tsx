@@ -7,9 +7,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import useToggle from 'hooks/useToggle';
 import useUser from 'store/user';
 
-import useMyStories, {
-  StoryResponceImages
-} from 'services/stories/get-my-stories';
+import useMyStories from 'services/stories/get-my-stories';
 import { deleteStory } from 'services/stories/delete-story';
 
 import { showSuccessToast } from 'lib/utils/toast';
@@ -24,7 +22,8 @@ import StoryCard from 'components/story-card';
 import PreviewStory from 'navigation/preview-story';
 import TextSecondary from 'components/typography/text-secondary';
 
-import { StoriesData, StoryMusic } from '../add-story';
+import type { StoriesData, StoryMusic } from '../add-story';
+import type { StoryResponceImages } from 'types/services/story';
 
 import FilterIcon from 'assets/svgs/filter-type-2.svg';
 import CalendarIcon from 'assets/svgs/calendar.svg';
@@ -34,12 +33,6 @@ export interface MyStoriesData {
   url: string;
   date: Date;
 }
-
-interface MyStoryTransformedData {
-  music: string | null;
-  story: StoriesData;
-}
-[];
 
 function MyStoriesScreen() {
   const [activeTab, setActiveTab] = useState<'my' | 'saved'>('my');

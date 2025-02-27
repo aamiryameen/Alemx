@@ -46,6 +46,8 @@ import FlashIcon from 'assets/svgs/flash.svg';
 import CloseIcon from 'assets/svgs/closeTiny.svg';
 import ReverseIcon from 'assets/svgs/reverse.svg';
 import GalleryIcon from 'assets/svgs/gallery-story.svg';
+import { uploadStoryContent } from 'services/stories/upload-story-content';
+import { addStory } from 'services/stories/add-story';
 
 export interface RecordStoryData {
   uri: string;
@@ -399,16 +401,7 @@ const AddStoryScreen = () => {
           formData.append('data', JSON.stringify({ texts: [] }));
         }
 
-        const response = await axios.post(
-          `${BASE_URL}${StoryConfig.uploadStoriesContent}`,
-          formData,
-          {
-            headers: {
-              'Content-Type': 'multipart/form-data',
-              'x-token': token
-            }
-          }
-        );
+        const response = await uploadStoryContent(formData);
 
         if (response.data.success) {
           uploadedImageIdsRef.current.push(response.data.data.id);
@@ -456,16 +449,7 @@ const AddStoryScreen = () => {
           formData.append('music_file', musicWithName);
         }
 
-        const response = await axios.post(
-          `${BASE_URL}${StoryConfig.createStory}/`,
-          formData,
-          {
-            headers: {
-              'Content-Type': 'multipart/form-data',
-              'x-token': token
-            }
-          }
-        );
+        const response = await addStory(formData);
 
         if (response.data.success) {
           navigation.goBack();
