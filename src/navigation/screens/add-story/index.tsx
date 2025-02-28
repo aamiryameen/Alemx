@@ -48,6 +48,7 @@ import ReverseIcon from 'assets/svgs/reverse.svg';
 import GalleryIcon from 'assets/svgs/gallery-story.svg';
 import { uploadStoryContent } from 'services/stories/upload-story-content';
 import { addStory } from 'services/stories/add-story';
+import { IS_IOS } from 'lib/constants/platform';
 
 export interface RecordStoryData {
   uri: string;
@@ -650,12 +651,12 @@ const AddStoryScreen = () => {
           </View>
           <IconButton
             onPress={() => navigation.goBack()}
-            className='absolute top-5 right-[18px]'>
+            className={`absolute ${IS_IOS ? 'top-8' : 'top-5'} right-[18px]`}>
             <CloseIcon />
           </IconButton>
           <IconButton
             onPress={() => setFlashOn(prev => !prev)}
-            className='absolute top-5 left-[18px]'>
+            className={`absolute ${IS_IOS ? 'top-8' : 'top-5'} left-[18px]`}>
             <FlashIcon />
           </IconButton>
           <IconButton

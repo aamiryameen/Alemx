@@ -139,7 +139,6 @@ function EditProfileScreen({
   const [isSendingOTP, setIsSendingOTP] = useState(false);
   const [isChangeEmail, setIsChangeEmail] = useState(false);
   const { data: dataCustomLink, isLoading } = useCustomLink();
-
   const {
     control,
     handleSubmit,
@@ -147,7 +146,7 @@ function EditProfileScreen({
     setValue,
     setError,
     clearErrors,
-    formState: { errors, isSubmitting }
+    formState: { errors, isSubmitting, dirtyFields }
   } = useForm<UserData>({
     defaultValues: {
       avatar: user?.profile_photo,
@@ -187,6 +186,7 @@ function EditProfileScreen({
   const sheetRef = useRef<BottomSheetModal>(null);
   const [sheetType, setSheetType] = useState<'delete' | 'logout' | null>(null);
   const [isPending, toggleIsPending] = useToggle(false);
+  const isChanged = Object.keys(dirtyFields).length > 0;
 
   const links: PopupButtonsData[] = [
     {
@@ -970,6 +970,7 @@ function EditProfileScreen({
           </View>
           <TouchableOpacity
             className='bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-9'
+            disabled={!isChanged}
             onPress={handleSubmit(handleSaveChanges)}>
             <Text className='font-inter text-sm font-semibold text-lm-primary'>
               UPDATE PROFILE
