@@ -186,7 +186,7 @@ function EditProfileScreen({
   const sheetRef = useRef<BottomSheetModal>(null);
   const [sheetType, setSheetType] = useState<'delete' | 'logout' | null>(null);
   const [isPending, toggleIsPending] = useToggle(false);
-  const [isChanged, setIsChanged] = useState(false);
+  const isChanged = Object.keys(dirtyFields).length > 0;
 
   const links: PopupButtonsData[] = [
     {
@@ -640,10 +640,6 @@ function EditProfileScreen({
       setDescription(user.description || '');
     }
   }, []);
-
-  useEffect(() => {
-    setIsChanged(Object.keys(dirtyFields).length > 0);
-  }, [dirtyFields]);
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
