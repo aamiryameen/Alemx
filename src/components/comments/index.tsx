@@ -308,67 +308,67 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
   async function handleCreateComment() {
     setIsLoadingUpload(true);
     try {
-      if (valueComment) {
-        const token = getAccessToken();
+      // if (valueComment) {
+      const token = getAccessToken();
 
-        const uploadImage = async (image: MediaFile) => {
-          const wallpaperFile = {
-            uri: image.uri,
-            fileName: image.fileName,
-            fileSize: image.fileSize,
-            type: image.type,
-            height: image.height,
-            width: image.width
-          };
+      const uploadImage = async (image: MediaFile) => {
+        const wallpaperFile = {
+          uri: image.uri,
+          fileName: image.fileName,
+          fileSize: image.fileSize,
+          type: image.type,
+          height: image.height,
+          width: image.width
+        };
 
-          const formData = new FormData();
+        const formData = new FormData();
 
-          const fileWithName = {
-            ...wallpaperFile,
-            name: wallpaperFile.fileName
-          };
+        const fileWithName = {
+          ...wallpaperFile,
+          name: wallpaperFile.fileName
+        };
 
-          formData.append('image', fileWithName);
+        formData.append('image', fileWithName);
 
-          const response = await axios.post(
-            `${BASE_URL}${PostConfig.commentUploadImage}`,
-            formData,
-            {
-              headers: {
-                'Content-Type': 'multipart/form-data',
-                'x-token': token
-              }
+        const response = await axios.post(
+          `${BASE_URL}${PostConfig.commentUploadImage}`,
+          formData,
+          {
+            headers: {
+              'Content-Type': 'multipart/form-data',
+              'x-token': token
             }
-          );
-
-          if (response.data.success) {
-            uploadedImageIdsRef.current = response.data.data.id;
           }
-        };
+        );
 
-        if (mediaFileSend) {
-          await uploadImage(mediaFileSend);
+        if (response.data.success) {
+          uploadedImageIdsRef.current = response.data.data.id;
         }
+      };
 
-        const data: {
-          post_id: number;
-          content: string;
-          image_id?: number;
-        } = {
-          post_id: postId,
-          content: valueComment
-        };
-
-        if (uploadedImageIdsRef?.current) {
-          data.image_id = uploadedImageIdsRef.current;
-        }
-
-        await createPostComment(data);
-        refetchPostComments();
-        setValueComment('');
-        setMediaFileSend(null);
-        uploadedImageIdsRef.current = null;
+      if (mediaFileSend) {
+        await uploadImage(mediaFileSend);
       }
+
+      const data: {
+        post_id: number;
+        content: string;
+        image_id?: number;
+      } = {
+        post_id: postId,
+        content: valueComment
+      };
+
+      if (uploadedImageIdsRef?.current) {
+        data.image_id = uploadedImageIdsRef.current;
+      }
+
+      await createPostComment(data);
+      refetchPostComments();
+      setValueComment('');
+      setMediaFileSend(null);
+      uploadedImageIdsRef.current = null;
+      // }
     } catch (e) {
       console.error('Error create comment: ' + e);
     } finally {
@@ -1135,7 +1135,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
               onFocus={handleCloseEmojiWindow}
             />
           </View>
-          {valueComment ? (
+          {valueComment || mediaFileSend ? (
             <IconButton
               onPress={
                 activeReplyUser ? handleCreateReplyComment : handleCreateComment

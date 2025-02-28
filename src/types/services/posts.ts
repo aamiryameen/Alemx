@@ -28,6 +28,8 @@ export interface PostData {
     username: string;
     nickname: string;
     profile_photo: string | null;
+    is_stared: boolean;
+    is_followed: boolean;
   };
   post_images: {
     id: number;

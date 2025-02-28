@@ -32,6 +32,7 @@ import useFollow from 'services/user/use-follow';
 import { addReactionToPost } from 'services/posts/add-reaction-to-post';
 import { deleteReactionFromPost } from 'services/posts/delete-reaction-from-post';
 import useUser from 'store/user';
+import useUnfollow from 'services/user/use-unfollow';
 
 import { IS_ANDROID } from 'lib/constants/platform';
 import { timeAgo } from 'lib/utils/date';
@@ -114,6 +115,7 @@ const ProfilePosts = ({
   );
   const user = useUser(state => state.user);
   const { mutate: follow } = useFollow();
+  const { mutate: unfollow } = useUnfollow();
   const [postBtns, setPostBtns] = useState<MenuSheetButtonProps[]>([]);
   const setUser = useUser(state => state.setUser);
 
@@ -203,10 +205,15 @@ const ProfilePosts = ({
   function handleFollow() {
     handleMenuClose();
 
-    follow(item?.profile_data?.user_id, {
+    const isFollowed = item?.profile_data?.is_followed;
+    const changeFollowFunc = isFollowed ? unfollow : follow;
+
+    changeFollowFunc(item?.profile_data?.user_id, {
       onSuccess: async () => {
         showSuccessToast(
-          `Now you are following ${item?.profile_data?.username}`
+          isFollowed
+            ? `${item?.profile_data?.username} unfollowed`
+            : `Now you are following ${item?.profile_data?.username}`
         );
         const res = await getProfile();
         if (res?.success && res?.data) {
@@ -263,7 +270,7 @@ const ProfilePosts = ({
           // },
           {
             icon: <FollowIcon color='rgba(113, 113, 113, 1)' />,
-            text: 'Follow',
+            text: item?.profile_data?.is_followed ? 'Unfollow' : 'Follow',
             onPress: () => handleFollow()
           },
           {
@@ -465,7 +472,6 @@ const ProfilePosts = ({
         colorHue: filters.colorHue ?? 0
       };
     } catch (error) {
-      console.error('Failed to parse filters:', filterString, error);
       return {
         brightness: 1,
         contrast: 1,

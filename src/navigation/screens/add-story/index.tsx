@@ -28,16 +28,11 @@ import PreviewStory from 'navigation/preview-story';
 
 import { useNavigation } from '@react-navigation/native';
 
-import { StoryConfig } from 'services/stories/config';
-
 import useUser from 'store/user';
 
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import { getAccessToken } from 'lib/utils/user';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
-
-import axios from 'axios';
-import { BASE_URL } from '@env';
 
 import type { LocationDataResponse } from 'types/form/adv-form';
 
@@ -116,7 +111,7 @@ export interface StoryMusic {
 const MAX_RECORDING_TIME = 60000;
 const zoomLevels = [1, 2, 3];
 
-const AddStoryScreen = () => {
+function AddStoryScreen() {
   const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
   const cameraRef = useRef<Camera>(null);
@@ -138,6 +133,8 @@ const AddStoryScreen = () => {
   const [location, setLocation] = useState<LocationDataResponse | null>(null);
   const user = useUser(state => state.user);
   const [music, setMusic] = useState<StoryMusic | null>(null);
+  const [hasPermission, setHasPermission] = useState(false);
+  const [cameraKey, setCameraKey] = useState(0);
 
   const animatedProps = useAnimatedProps(() => {
     const strokeDashoffset = 2 * Math.PI * 75 * (1 - progress.value);
@@ -163,6 +160,9 @@ const AddStoryScreen = () => {
 
     if (cameraPermission === 'denied' || microphonePermission === 'denied') {
       showErrorToast('Camera or Microphone permission not granted.');
+    } else {
+      setHasPermission(true);
+      setCameraKey(prevKey => prevKey + 1);
     }
   }
 
@@ -564,9 +564,10 @@ const AddStoryScreen = () => {
       {step === 1 && (
         <View className='relatie flex-1 justify-center'>
           <Camera
+            key={cameraKey}
             ref={cameraRef}
             device={device}
-            isActive={true}
+            isActive={hasPermission}
             video={true}
             photo={true}
             audio={true}
@@ -699,6 +700,6 @@ const AddStoryScreen = () => {
       )}
     </>
   );
-};
+}
 
 export default AddStoryScreen;
