@@ -847,7 +847,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
             styles={{ rowGap: 8 }}
           />
         </View>
-        {isLoading || isLoadingUpload ? (
+        {isLoading ? (
           <ScrollView className='flex-1 mt-4'>
             {Array.from(
               {

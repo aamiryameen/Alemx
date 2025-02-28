@@ -125,19 +125,6 @@ interface CustomError {
   };
 }
 
-interface InitialData {
-  name: string;
-  surname: string;
-  nickname: string;
-  gender: string;
-  birthdate: Date | null;
-  info: string;
-  link: {
-    name: string;
-    link: string;
-  };
-}
-
 function EditProfileScreen({
   navigation
 }: MyProfileStackScreenProps<'EditProfile'>) {
@@ -152,19 +139,6 @@ function EditProfileScreen({
   const [isSendingOTP, setIsSendingOTP] = useState(false);
   const [isChangeEmail, setIsChangeEmail] = useState(false);
   const { data: dataCustomLink, isLoading } = useCustomLink();
-  const [initialData, setInitialData] = useState<InitialData>({
-    name: '',
-    surname: '',
-    nickname: '',
-    gender: '',
-    birthdate: new Date(),
-    info: '',
-    link: {
-      name: '',
-      link: ''
-    }
-  });
-
   const {
     control,
     handleSubmit,
@@ -172,7 +146,7 @@ function EditProfileScreen({
     setValue,
     setError,
     clearErrors,
-    formState: { errors, isSubmitting }
+    formState: { errors, isSubmitting, dirtyFields }
   } = useForm<UserData>({
     defaultValues: {
       avatar: user?.profile_photo,
@@ -668,57 +642,8 @@ function EditProfileScreen({
   }, []);
 
   useEffect(() => {
-    const currentData = {
-      name: watch('name'),
-      surname: watch('surname'),
-      nickname: watch('nickname'),
-      gender: watch('gender'),
-      birthdate: watch('birthdate'),
-      info: watch('info'),
-      link: {
-        name: watch('link.name'),
-        link: watch('link.link')
-      }
-    };
-
-    setInitialData(currentData);
-  }, []);
-
-  useEffect(() => {
-    const currentData = {
-      name: watch('name'),
-      surname: watch('surname'),
-      nickname: watch('nickname'),
-      gender: watch('gender'),
-      birthdate: watch('birthdate'),
-      info: watch('info'),
-      link: {
-        name: watch('link.name'),
-        link: watch('link.link')
-      }
-    };
-
-    const isDataChanged =
-      currentData.name !== initialData.name ||
-      currentData.surname !== initialData.surname ||
-      currentData.nickname !== initialData.nickname ||
-      currentData.gender !== initialData.gender ||
-      currentData.birthdate !== initialData.birthdate ||
-      currentData.info !== initialData.info ||
-      currentData.link.name !== initialData.link.name ||
-      currentData.link.link !== initialData.link.link;
-
-    setIsChanged(isDataChanged);
-  }, [
-    watch('name'),
-    watch('surname'),
-    watch('nickname'),
-    watch('gender'),
-    watch('birthdate'),
-    watch('info'),
-    watch('link.name'),
-    watch('link.link')
-  ]);
+    setIsChanged(Object.keys(dirtyFields).length > 0);
+  }, [dirtyFields]);
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
