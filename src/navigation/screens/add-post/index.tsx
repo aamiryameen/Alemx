@@ -243,7 +243,7 @@ function AddPostScreen() {
       price:
         operation === '+'
           ? prevContent.price + 5
-          : operation === '-' && prevContent.price > 5
+          : operation === '-' && prevContent.price > 0
           ? prevContent.price - 5
           : prevContent.price
     }));
