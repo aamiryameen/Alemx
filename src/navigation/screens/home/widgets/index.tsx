@@ -1,10 +1,4 @@
-import React, {
-  memo,
-  useRef,
-  useMemo,
-  useEffect,
-  useCallback,
-} from 'react';
+import React, { memo, useRef, useMemo, useEffect, useCallback } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -28,7 +22,6 @@ import WalletIcon from 'assets/svgs/wallet.svg';
 import MessageIcon from 'assets/svgs/message.svg';
 // import CardIcon from 'assets/svgs/card.svg';
 // import ArrowLineIcon from 'assets/svgs/arrow-line.svg';
-
 
 interface Coin {
   id: string;

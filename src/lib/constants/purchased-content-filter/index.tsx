@@ -25,13 +25,15 @@ function PurchasedContentFilter({
   sheetRef,
   handleClose
 }: PurchasedContentFilterData) {
-  const [selectedStartDate, setSelectedStartDate] = useState(null);
-  const [selectedEndDate, setSelectedEndDate] = useState(null);
+  const [selectedStartDate, setSelectedStartDate] = useState<string | null>(
+    null
+  );
+  const [selectedEndDate, setSelectedEndDate] = useState<string | null>(null);
   const [isVisibleCalendar, setIsVisibleCalendar] = useState(false);
   const [priceRange, setPriceRange] = useState([0, 1000]);
   const [sizeRange, setSizeRange] = useState([0, 1000]);
 
-  function onDayPress(day: any) {
+  function onDayPress(day: { dateString: string; timestamp: number }) {
     if (!selectedStartDate || (selectedStartDate && selectedEndDate)) {
       setSelectedStartDate(day.dateString);
       setSelectedEndDate(null);
@@ -45,10 +47,16 @@ function PurchasedContentFilter({
   }
 
   function getMarkedDates() {
-    const markedDates = {};
+    const markedDates: {
+      [key: string]: {
+        startingDay?: boolean;
+        endingDay?: boolean;
+        color: string;
+        textColor: string;
+      };
+    } = {};
 
     if (selectedStartDate) {
-      //@ts-ignore
       markedDates[selectedStartDate] = {
         startingDay: true,
         color: '#9A2337',
@@ -57,7 +65,6 @@ function PurchasedContentFilter({
     }
 
     if (selectedEndDate) {
-      //@ts-ignore
       markedDates[selectedEndDate] = {
         endingDay: true,
         color: '#9A2337',
@@ -73,8 +80,7 @@ function PurchasedContentFilter({
 
       while (startDate < endDate) {
         const dateStr = startDate.toISOString().split('T')[0];
-        //@ts-ignore
-        markedDates[dateStr] = {
+        markedDates[dateStr as string] = {
           color: '#522929',
           textColor: 'white'
         };

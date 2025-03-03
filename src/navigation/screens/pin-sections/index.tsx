@@ -3,7 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CompositeScreenProps } from '@react-navigation/native';
 import {
   MyProfileStackScreenProps,
-  RootStackScreenProps,
+  RootStackScreenProps
 } from 'types/navigation';
 import ScreenHeader from 'components/screen-header';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
@@ -75,9 +75,9 @@ function PinSectionsScreen({ navigation }: ScreenProps) {
   };
 
   return (
-    <SafeAreaView className="flex-1" edges={['bottom']}>
+    <SafeAreaView className='flex-1' edges={['bottom']}>
       <ScreenHeader
-        title="Pin sections"
+        title='Pin sections'
         customHandle={() => navigation.goBack()}
         rightElement={
           <IconButton onPress={handleOpenSheet}>
@@ -86,16 +86,15 @@ function PinSectionsScreen({ navigation }: ScreenProps) {
         }
       />
       {isLoading && <LoadingModal />}
-      <View className="mx-4 mt-3">
-        {/* @ts-ignore */}
+      <View className='mx-4 mt-3'>
         {data?.data?.map((item, index) => (
           <TouchableOpacity
             key={index}
-            onPress={() => handleNavigateToSection(item?.id)}
-            className="flex-row items-center justify-between bg-secondary-bg rounded-lg mb-3 border border-gray-2 px-4 py-3">
-            <View className="flex-row items-center">
+            onPress={() => handleNavigateToSection(item?.id.toString())}
+            className='flex-row items-center justify-between bg-secondary-bg rounded-lg mb-3 border border-gray-2 px-4 py-3'>
+            <View className='flex-row items-center'>
               <FolderIcon width={24} height={24} />
-              <Text className="ml-2 font-sans text-base font-normal text-lm-primary">
+              <Text className='ml-2 font-sans text-base font-normal text-lm-primary'>
                 {item.section_name}
               </Text>
             </View>
@@ -104,35 +103,35 @@ function PinSectionsScreen({ navigation }: ScreenProps) {
                 setVisibleNotice(true);
                 setSelectedDeleteId(item.section_name);
               }}>
-              <TrashIcon color="white" width={22} height={22} />
+              <TrashIcon color='white' width={22} height={22} />
             </IconButton>
           </TouchableOpacity>
         ))}
       </View>
       <ActionSheet ref={sheetRef} height={IS_ANDROID ? 290 : 260} isLine>
-        <View className="flex-col">
-          <Text className="font-inter text-sm font-normal text-gray-5 mt-6 mb-2">
+        <View className='flex-col'>
+          <Text className='font-inter text-sm font-normal text-gray-5 mt-6 mb-2'>
             Section name
           </Text>
           <TextInput
             value={inputValue}
             onChangeText={setInputValue}
-            placeholder="Section name"
-            placeholderTextColor="#ffffff33"
-            className="rounded-lg h-[48px] bg-blue-6 border-gray-2 text-lm-primary font-inter text-sm font-normal pl-4"
+            placeholder='Section name'
+            placeholderTextColor='#ffffff33'
+            className='rounded-lg h-[48px] bg-blue-6 border-gray-2 text-lm-primary font-inter text-sm font-normal pl-4'
           />
         </View>
         <TouchableOpacity
-          className="bg-red-1 rounded-lg justify-center items-center h-[49px] mt-9"
+          className='bg-red-1 rounded-lg justify-center items-center h-[49px] mt-9'
           onPress={handleCreateSection}>
-          <Text className="font-inter text-sm font-semibold text-lm-primary">
+          <Text className='font-inter text-sm font-semibold text-lm-primary'>
             Create section
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          className="rounded-lg justify-center items-center h-[49px] mt-2"
+          className='rounded-lg justify-center items-center h-[49px] mt-2'
           onPress={handleCloseSheet}>
-          <Text className="font-inter text-sm font-semibold text-lm-primary">
+          <Text className='font-inter text-sm font-semibold text-lm-primary'>
             Cancel
           </Text>
         </TouchableOpacity>
@@ -140,9 +139,9 @@ function PinSectionsScreen({ navigation }: ScreenProps) {
       <NoticeModal
         isOpen={visibleNotice}
         setIsOpen={setVisibleNotice}
-        type="bad"
-        title="You are going to delete section. Are you sure?"
-        btnText="DELETE"
+        type='bad'
+        title='You are going to delete section. Are you sure?'
+        btnText='DELETE'
         handleBtnClick={handleDeleteSection}
       />
     </SafeAreaView>

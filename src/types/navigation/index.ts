@@ -37,11 +37,6 @@ export type WalletStackParamList = {
   EarningHistory: undefined;
 };
 
-export type StoriesStackParamList = {
-  BlockAccessStory: { storyId: string };
-  MyStoriesScreen: undefined;
-};
-
 export type ContactSupportStackParamList = {
   FAQ: undefined;
   ContactForm: undefined;
@@ -132,7 +127,6 @@ export type BottomTabsParamList = {
   ActionButton: undefined;
   ReelsStack: NavigatorScreenParams<ReelsStackParamList>;
   ChatsStack: NavigatorScreenParams<ChatsStackParamList>;
-  StoryStack: NavigatorScreenParams<StoriesStackParamList>;
 };
 
 export type RootStackParamList = {
@@ -160,7 +154,6 @@ export type RootStackParamList = {
   PreviewCompany: undefined;
   RefundCompany: undefined;
   ChoosePublication: undefined;
-  MyStories: NavigatorScreenParams<StoriesStackParamList>;
   Stories: {
     id: number;
   };
@@ -173,6 +166,7 @@ export type RootStackParamList = {
   };
   PreviewStory: { userId: number; profileIds: number[] };
   Post: { postId: string };
+  BlockAccessStory: { storyId: string };
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =

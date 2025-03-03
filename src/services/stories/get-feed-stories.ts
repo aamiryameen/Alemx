@@ -5,6 +5,7 @@ import { QUERY_KEYS } from 'lib/constants/query-keys';
 
 import { UserConfig } from 'services/user/config';
 import { StoryConfig } from './config';
+import { boolean } from 'zod';
 
 export interface StoryItemData {
   profile: {
@@ -32,10 +33,16 @@ async function getFeedStories() {
   const res = await client.get(StoryConfig.feedStories);
 
   if (res.data.success === false) {
-    return [];
+    return {
+      data: [],
+      success: boolean
+    };
   }
 
-  return res.data as StoryItemData[];
+  return res.data as {
+    data: StoryItemData[];
+    success: boolean;
+  };
 }
 
 function useFeedStories() {

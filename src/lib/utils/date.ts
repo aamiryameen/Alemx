@@ -171,7 +171,9 @@ export function getBirthdateAge(date: Date) {
 }
 
 export function timeAgo(dateString: string) {
-  return dayjs(dateString).fromNow(false);
+  const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+  return dayjs.utc(dateString).tz(userTimezone).fromNow(false);
 }
 
 export function formatFilterDate(inputDate: string): string {

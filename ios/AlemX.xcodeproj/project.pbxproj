@@ -19,6 +19,7 @@
 		A0D9E61D2CB14DC59E11DD69 /* Inter-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4BAECFC7D15048B7A477A0C3 /* Inter-Regular.ttf */; };
 		ABB1C6D214E3BFC456CFAF3A /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B7D2B2BF2ACACE0EB69F350 /* ExpoModulesProvider.swift */; };
 		B99B345C2BD7E90000239B2B /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = B99B345B2BD7E8FF00239B2B /* GoogleService-Info.plist */; };
+		B9D49FA02D7193C3001704CB /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = B9D49F9F2D7193C3001704CB /* GoogleService-Info.plist */; };
 		B9D9EECF2CE362AC003A7873 /* branch.json in Resources */ = {isa = PBXBuildFile; fileRef = B9D9EECE2CE362AC003A7873 /* branch.json */; };
 		C2780AE0C5D242719F5EF4D4 /* Inter-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 64A751FC06E145AF9B145DFE /* Inter-Bold.ttf */; };
 		C9E6C44B50A4DB5605574D38 /* Pods_Alemx_AlemxTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 25C6C79C8094372FA1446587 /* Pods_Alemx_AlemxTests.framework */; };
@@ -62,6 +63,7 @@
 		B230C5F001F0B1D5BE805519 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = Alemx/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		B96B5C312C65FD06002BB6CB /* Alemx.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = Alemx.entitlements; path = Alemx/Alemx.entitlements; sourceTree = "<group>"; };
 		B99B345B2BD7E8FF00239B2B /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		B9D49F9F2D7193C3001704CB /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		B9D9EECE2CE362AC003A7873 /* branch.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = branch.json; path = ../branch.json; sourceTree = "<group>"; };
 		C347723E5B2D456BBC95C39E /* Inter-Light.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter-Light.ttf"; path = "../assets/fonts/Inter-Light.ttf"; sourceTree = "<group>"; };
 		D46B19E197002EB1A35C0D41 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-Alemx-AlemxTests/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
@@ -164,6 +166,7 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
+				B9D49F9F2D7193C3001704CB /* GoogleService-Info.plist */,
 				13B07FAE1A68108700A75B9A /* Alemx */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				00E356EF1AD99517003FC87E /* AlemxTests */,
@@ -281,7 +284,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "AlemX" */;
+			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "Alemx" */;
 			compatibilityVersion = "Xcode 12.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -317,6 +320,7 @@
 				FECDC03FFCC24CA1A535E807 /* BootSplash.storyboard in Resources */,
 				B99B345C2BD7E90000239B2B /* GoogleService-Info.plist in Resources */,
 				C2780AE0C5D242719F5EF4D4 /* Inter-Bold.ttf in Resources */,
+				B9D49FA02D7193C3001704CB /* GoogleService-Info.plist in Resources */,
 				17D2D3BA851F42A4A34F4A9D /* Inter-Light.ttf in Resources */,
 				580BAF796DAE45969141078B /* Inter-Medium.ttf in Resources */,
 				A0D9E61D2CB14DC59E11DD69 /* Inter-Regular.ttf in Resources */,
@@ -615,8 +619,8 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Alemx/Alemx.entitlements;
-				CURRENT_PROJECT_VERSION = 15;
-				DEVELOPMENT_TEAM = UUA5GPAK6J;
+				CURRENT_PROJECT_VERSION = 24;
+				DEVELOPMENT_TEAM = 7B457JY35G;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Alemx/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Alemx;
@@ -625,7 +629,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1.4;
+				MARKETING_VERSION = 1.1.94;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -652,8 +656,8 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Alemx/Alemx.entitlements;
-				CURRENT_PROJECT_VERSION = 15;
-				DEVELOPMENT_TEAM = UUA5GPAK6J;
+				CURRENT_PROJECT_VERSION = 24;
+				DEVELOPMENT_TEAM = 7B457JY35G;
 				INFOPLIST_FILE = Alemx/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Alemx;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.social-networking";
@@ -661,7 +665,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1.4;
+				MARKETING_VERSION = 1.1.94;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -764,10 +768,7 @@
 					"-DFOLLY_USE_LIBCPP=1",
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				USE_HERMES = true;
@@ -850,10 +851,7 @@
 					"-DFOLLY_USE_LIBCPP=1",
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				USE_HERMES = true;
@@ -882,7 +880,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "AlemX" */ = {
+		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "Alemx" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				83CBBA201A601CBA00E9B192 /* Debug */,

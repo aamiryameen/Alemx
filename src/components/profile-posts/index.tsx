@@ -32,10 +32,14 @@ import useFollow from 'services/user/use-follow';
 import { addReactionToPost } from 'services/posts/add-reaction-to-post';
 import { deleteReactionFromPost } from 'services/posts/delete-reaction-from-post';
 import useUser from 'store/user';
+import useUnfollow from 'services/user/use-unfollow';
 
 import { IS_ANDROID } from 'lib/constants/platform';
 import { timeAgo } from 'lib/utils/date';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
+import { isVideo } from 'lib/utils/is-video';
+import { isMedia } from 'lib/utils/is-media';
+import { isFile } from 'lib/utils/is-file';
 
 import { MediaFile } from 'navigation/screens/add-post';
 import { smileData } from 'components/post-controllers/smile-data';
@@ -90,16 +94,16 @@ const ProfilePosts = ({
   toggleFeedSavePost
 }: ProfilePostProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
-  const [activeFreeSlide, setActiveFreeSlide] = useState<number>(0);
-  const [activePaidSlide, setActivePaidSlide] = useState<number>(0);
+  const [activeFreeSlide, setActiveFreeSlide] = useState(0);
+  const [activePaidSlide, setActivePaidSlide] = useState(0);
   const truncatedText =
     item?.caption?.length > quantity
       ? item?.caption.substring(0, quantity) + '...'
       : item?.caption;
-  const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
-  const [isVisibleNotice, setIsVisibleNotice] = useState<boolean>(false);
-  const [titleNotice, setTitleNotice] = useState<string>('');
-  const [btnNotice, setBtnNotice] = useState<string>('');
+  const [isModalVisible, setIsModalVisible] = useState(false);
+  const [isVisibleNotice, setIsVisibleNotice] = useState(false);
+  const [titleNotice, setTitleNotice] = useState('');
+  const [btnNotice, setBtnNotice] = useState('');
   const sheetRef = useRef<BottomSheetModal>(null);
   const pinRef = useRef<BottomSheetModal>(null);
   const shareRef = useRef<BottomSheetModal>(null);
@@ -111,20 +115,11 @@ const ProfilePosts = ({
   );
   const user = useUser(state => state.user);
   const { mutate: follow } = useFollow();
+  const { mutate: unfollow } = useUnfollow();
   const [postBtns, setPostBtns] = useState<MenuSheetButtonProps[]>([]);
   const setUser = useUser(state => state.setUser);
 
   const menuSheetRef = useRef<BottomSheetModal>(null);
-
-  const isVideo = (item: string) => {
-    const isVideoExtension = item
-      ? ['.mp4', '.mov', '.avi', '.mkv', '.webm', '.flv'].some(ext =>
-          item.endsWith(ext)
-        )
-      : false;
-
-    return isVideoExtension;
-  };
 
   const renderItem = ({ item }: { item: PostData['post_images'][0] }) => {
     const filters = parseFilters(item.images.filters);
@@ -210,10 +205,15 @@ const ProfilePosts = ({
   function handleFollow() {
     handleMenuClose();
 
-    follow(item?.profile_data?.user_id, {
+    const isFollowed = item?.profile_data?.is_followed;
+    const changeFollowFunc = isFollowed ? unfollow : follow;
+
+    changeFollowFunc(item?.profile_data?.user_id, {
       onSuccess: async () => {
         showSuccessToast(
-          `Now you are following ${item?.profile_data?.username}`
+          isFollowed
+            ? `${item?.profile_data?.username} unfollowed`
+            : `Now you are following ${item?.profile_data?.username}`
         );
         const res = await getProfile();
         if (res?.success && res?.data) {
@@ -270,7 +270,7 @@ const ProfilePosts = ({
           // },
           {
             icon: <FollowIcon color='rgba(113, 113, 113, 1)' />,
-            text: 'Follow',
+            text: item?.profile_data?.is_followed ? 'Unfollow' : 'Follow',
             onPress: () => handleFollow()
           },
           {
@@ -397,20 +397,6 @@ const ProfilePosts = ({
     menuSheetRef.current?.dismiss();
   }, []);
 
-  const isMedia = (url: string) => {
-    const imageExtensions = /\.(jpg|jpeg|png|gif|bmp|webp)$/i;
-    const videoExtensions = /\.(mp4|mov|avi|wmv|flv|mkv|webm|ogg)$/i;
-
-    return imageExtensions.test(url) || videoExtensions.test(url);
-    // const imageExtensions = /\.(jpg|jpeg|png|gif|bmp|webp)$/i;
-    // return imageExtensions.test(url);
-  };
-
-  const isFile = (url: string) => {
-    const fileExtensions = /\.(pdf|docx|xlsx|txt)$/i;
-    return fileExtensions.test(url);
-  };
-
   // const handleActiveMenu = (id: number) => {
   //   setActiveMenuId(id === activeMenuId ? null : id);
   // };
@@ -486,7 +472,6 @@ const ProfilePosts = ({
         colorHue: filters.colorHue ?? 0
       };
     } catch (error) {
-      console.error('Failed to parse filters:', filterString, error);
       return {
         brightness: 1,
         contrast: 1,

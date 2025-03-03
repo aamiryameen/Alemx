@@ -1,76 +1,44 @@
 import React, { useRef, useState, useCallback, useEffect } from 'react';
+
 import { View, StatusBar, TouchableOpacity, Text } from 'react-native';
+import {
+  SafeAreaView,
+  useSafeAreaInsets
+} from 'react-native-safe-area-context';
+
 import {
   launchCamera,
   launchImageLibrary,
   type Asset
 } from 'react-native-image-picker';
-import {
-  SafeAreaView,
-  useSafeAreaInsets
-} from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useForm, useWatch } from 'react-hook-form';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
-import {
-  getDateForBirthdate,
-  getLeftDateFromSeconds,
-  createDateFromBirthdate,
-  getBirthdateAge
-} from 'lib/utils/date';
-import useUser from 'store/user';
+import Title from 'components/typography/title';
+import IconButton from 'components/icon-button';
+import TextInput from 'components/form/text-input';
+import DateInput from 'components/form/date-input';
+import Caption from 'components/typography/caption';
+import LoadingModal from 'components/modals/loading';
+import KeyboardAvoid from 'components/keyboard-avoid';
+import StyledFastImage from 'components/styled/fast-image';
+import ImagePickerContainer from 'components/image-picker';
+import TextPrimary from 'components/typography/text-primary';
+import ActionSheet from 'components/bottom-sheets/action-sheet';
+import Accordion from 'components/accordion';
+import ToggleSwitch from 'components/toggle-switch';
+import NoticeModal from 'components/NoticeModal';
+import { PopupButtonsData } from 'components/popup-buttons';
+
 import { sendOTP } from 'services/otp';
-import useToggle from 'hooks/useToggle';
 import {
   deleteAccount,
   editDescriptionProfile,
   editProfile,
   logout
 } from 'services/user';
-import Title from 'components/typography/title';
-import IconButton from 'components/icon-button';
-import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
-import TextInput from 'components/form/text-input';
-import DateInput from 'components/form/date-input';
-import { GENDER_DATA } from 'lib/constants/gender';
-import Caption from 'components/typography/caption';
-import { IS_ANDROID } from 'lib/constants/platform';
-import LoadingModal from 'components/modals/loading';
-import KeyboardAvoid from 'components/keyboard-avoid';
-import NicknameInput from 'components/form/nickname-input';
-import StyledFastImage from 'components/styled/fast-image';
-import { requestCameraPermission } from 'lib/utils/camera';
-import ImagePickerContainer from 'components/image-picker';
-import TextPrimary from 'components/typography/text-primary';
-import ActionSheet from 'components/bottom-sheets/action-sheet';
-import { editProfileSchema } from 'lib/validations/edit-profile';
-import type { User } from 'types/base/User';
-import type { Gender } from 'types/common/Gender';
-import type { EditProfileFormData } from 'types/form/edit-profile';
-import type { MyProfileStackScreenProps } from 'types/navigation';
-import GalleryIcon from 'assets/svgs/gallery.svg';
-import BackIcon from 'assets/svgs/arrow-left-sec.svg';
-import { BlurView } from '@react-native-community/blur';
-import PenIcon from 'assets/svgs/pen.svg';
-import SettingsIcon from 'assets/svgs/settings.svg';
-import SuccessIcon from 'assets/svgs/success-tick.svg';
-import CloseIcon from 'assets/svgs/plus.svg';
-import CalendarIcon from 'assets/svgs/calendar.svg';
-import StarIcon from 'assets/svgs/empty-star.svg';
-import Accordion from 'components/accordion';
-import { PopupButtonsData } from 'components/popup-buttons';
-import ArchiveIcon from 'assets/svgs/archive.svg';
-import PurchasedIcon from 'assets/svgs/purchased.svg';
-import CancelIcon from 'assets/svgs/cancel.svg';
-import VerifyIcon from 'assets/svgs/verify.svg';
-import LogoutIcon from 'assets/svgs/logout.svg';
-import TrashIcon from 'assets/svgs/trash.svg';
-import ToggleSwitch from 'components/toggle-switch';
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
-import { clearGoogleCredentials } from 'lib/utils/google-auth';
-import { clearUserCredentials } from 'lib/utils/user';
-import NoticeModal from 'components/NoticeModal';
 import {
   switcherBalance,
   switcherLastMounthProfit,
@@ -84,6 +52,43 @@ import {
 } from 'services/user/switchers-funtions';
 import useCustomLink from 'services/user/get-custom-link';
 import { createCustomLink } from 'services/user/create-custom-link';
+
+import useUser from 'store/user';
+
+import {
+  getDateForBirthdate,
+  getLeftDateFromSeconds,
+  createDateFromBirthdate,
+  getBirthdateAge
+} from 'lib/utils/date';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
+import { requestCameraPermission } from 'lib/utils/camera';
+import { clearGoogleCredentials } from 'lib/utils/google-auth';
+import { clearUserCredentials } from 'lib/utils/user';
+
+import useToggle from 'hooks/useToggle';
+
+import { GENDER_DATA } from 'lib/constants/gender';
+import { IS_ANDROID } from 'lib/constants/platform';
+
+import type { User } from 'types/base/User';
+import type { Gender } from 'types/common/Gender';
+import type { MyProfileStackScreenProps } from 'types/navigation';
+
+import GalleryIcon from 'assets/svgs/gallery.svg';
+import BackIcon from 'assets/svgs/arrow-left-sec.svg';
+import PenIcon from 'assets/svgs/pen.svg';
+import SettingsIcon from 'assets/svgs/settings.svg';
+import SuccessIcon from 'assets/svgs/success-tick.svg';
+import CloseIcon from 'assets/svgs/plus.svg';
+import CalendarIcon from 'assets/svgs/calendar.svg';
+import StarIcon from 'assets/svgs/empty-star.svg';
+import ArchiveIcon from 'assets/svgs/archive.svg';
+import PurchasedIcon from 'assets/svgs/purchased.svg';
+import CancelIcon from 'assets/svgs/cancel.svg';
+import VerifyIcon from 'assets/svgs/verify.svg';
+import LogoutIcon from 'assets/svgs/logout.svg';
+import TrashIcon from 'assets/svgs/trash.svg';
 
 interface UserData {
   avatar: string | null | any;
@@ -112,6 +117,14 @@ interface ProfilePermission {
   onlineThird: boolean;
 }
 
+interface CustomError {
+  response?: {
+    data?: {
+      error?: string | { message: string; expire: number };
+    };
+  };
+}
+
 function EditProfileScreen({
   navigation
 }: MyProfileStackScreenProps<'EditProfile'>) {
@@ -124,9 +137,8 @@ function EditProfileScreen({
   const { top } = useSafeAreaInsets();
   const pickerSheetRef = useRef<BottomSheetModal>(null);
   const [isSendingOTP, setIsSendingOTP] = useState(false);
-  const [isChangeEmail, setIsChangeEmail] = useState<boolean>(false);
+  const [isChangeEmail, setIsChangeEmail] = useState(false);
   const { data: dataCustomLink, isLoading } = useCustomLink();
-
   const {
     control,
     handleSubmit,
@@ -134,14 +146,13 @@ function EditProfileScreen({
     setValue,
     setError,
     clearErrors,
-    formState: { errors, isSubmitting }
+    formState: { errors, isSubmitting, dirtyFields }
   } = useForm<UserData>({
     defaultValues: {
       avatar: user?.profile_photo,
       name: user?.username.split(' ')[0],
       surname:
-        //@ts-ignore
-        user?.username.split(' ').length > 1
+        user && user?.username.split(' ').length > 1
           ? user?.username.split(' ')[1]
           : '',
       nickname: user?.nickname,
@@ -169,41 +180,13 @@ function EditProfileScreen({
   const formData = useWatch({ control });
   const gender = formData.gender;
   const dateOfBirth = formData.birthdate;
-  const [isVisibleNotice, setIsVisibleNotice] = useState<boolean>(false);
-  const [description, setDescription] = useState<string>('');
-  const [isLoadingSwitchers, setIsLoadingSwitchers] = useState<boolean>(false);
+  const [isVisibleNotice, setIsVisibleNotice] = useState(false);
+  const [description, setDescription] = useState('');
+  const [isLoadingSwitchers, setIsLoadingSwitchers] = useState(false);
   const sheetRef = useRef<BottomSheetModal>(null);
   const [sheetType, setSheetType] = useState<'delete' | 'logout' | null>(null);
   const [isPending, toggleIsPending] = useToggle(false);
-
-  useEffect(() => {
-    if (dataCustomLink) {
-      setValue('link.name', dataCustomLink.link_type || '');
-      setValue('link.link', dataCustomLink.link_url || '');
-    }
-  }, [dataCustomLink]);
-
-  useEffect(() => {
-    if (user) {
-      const showOnline = user?.show_online;
-      const showNoOneSeesWhenYouWereLastOnline =
-        user?.show_no_one_sees_when_you_were_last_online;
-
-      setPermission({
-        privateProfile: user?.private_profile,
-        showMyStars: user?.show_my_stars,
-        showWhenIType: user?.show_when_i_type,
-        balance: user?.show_balance,
-        lastMonthProfit: user?.show_last_mounth_profit,
-        totalEarned: user?.show_total_earned,
-        onlineFirst: showOnline && showNoOneSeesWhenYouWereLastOnline,
-        onlineSecond: showOnline && !showNoOneSeesWhenYouWereLastOnline,
-        onlineThird: !showOnline && !showNoOneSeesWhenYouWereLastOnline
-      });
-
-      setDescription(user.description || '');
-    }
-  }, []);
+  const isChanged = Object.keys(dirtyFields).length > 0;
 
   const links: PopupButtonsData[] = [
     {
@@ -253,7 +236,7 @@ function EditProfileScreen({
     }
   ];
 
-  const togglePermission = async (
+  async function togglePermission(
     key:
       | 'privateProfile'
       | 'showMyStars'
@@ -264,7 +247,7 @@ function EditProfileScreen({
       | 'onlineFirst'
       | 'onlineSecond'
       | 'onlineThird'
-  ) => {
+  ) {
     try {
       setIsLoadingSwitchers(true);
 
@@ -283,21 +266,47 @@ function EditProfileScreen({
       } else {
         setPermission(prevState => ({
           ...prevState,
-          //@ts-ignore
           [key]: !prevState[key]
         }));
       }
 
       const switcherFunctions: Record<string, () => Promise<User>> = {
-        privateProfile: switchPrivateProfile as any,
-        showMyStars: switcherShowMyStars as any,
-        showWhenIType: switcherShowWhenIType as any,
-        balance: switcherBalance as any,
-        lastMonthProfit: switcherLastMounthProfit as any,
-        totalEarned: switcherTotalEarned as any,
-        onlineFirst: switcherOnlineAndAllSeeWhen as any,
-        onlineSecond: switcherOnlineAndNoOneSeeWhen as any,
-        onlineThird: switchernoShowOnlineAndNoOneSeeWhen as any
+        privateProfile: async () => {
+          const user = await switchPrivateProfile();
+          return user as unknown as User;
+        },
+        showMyStars: async () => {
+          const user = await switcherShowMyStars();
+          return user as unknown as User;
+        },
+        showWhenIType: async () => {
+          const user = await switcherShowWhenIType();
+          return user as unknown as User;
+        },
+        balance: async () => {
+          const user = await switcherBalance();
+          return user as unknown as User;
+        },
+        lastMonthProfit: async () => {
+          const user = await switcherLastMounthProfit();
+          return user as unknown as User;
+        },
+        totalEarned: async () => {
+          const user = await switcherTotalEarned();
+          return user as unknown as User;
+        },
+        onlineFirst: async () => {
+          const user = await switcherOnlineAndAllSeeWhen();
+          return user as unknown as User;
+        },
+        onlineSecond: async () => {
+          const user = await switcherOnlineAndNoOneSeeWhen();
+          return user as unknown as User;
+        },
+        onlineThird: async () => {
+          const user = await switchernoShowOnlineAndNoOneSeeWhen();
+          return user as unknown as User;
+        }
       };
 
       if (switcherFunctions[key]) {
@@ -319,7 +328,7 @@ function EditProfileScreen({
     } finally {
       setIsLoadingSwitchers(false);
     }
-  };
+  }
 
   const handleImagePickerPress = useCallback(
     async (type: 'profile' | 'wallpaper') => {
@@ -524,7 +533,6 @@ function EditProfileScreen({
 
   function handleChangePassword() {
     navigation.navigate('ChangePasswordStack', {
-      //@ts-ignore
       screen: 'Password'
     });
   }
@@ -542,20 +550,18 @@ function EditProfileScreen({
       setIsSendingOTP(false);
 
       navigation.navigate('ChangeEmailStack', {
-        //@ts-ignore
         screen: 'OldEmailOTP'
       });
     } catch (err) {
       setIsSendingOTP(false);
 
-      // @ts-ignore
-      const error = err?.response?.data?.error;
+      const error = (err as CustomError).response?.data?.error;
 
       if (typeof error === 'string') {
         showErrorToast(error);
       }
 
-      if (error?.message && error?.expire) {
+      if (typeof error !== 'string' && error?.message && error?.expire) {
         const errorMessage = getLeftDateFromSeconds(error?.expire);
         showErrorToast(`${error?.message}, ${errorMessage}`);
       }
@@ -605,6 +611,35 @@ function EditProfileScreen({
       toggleIsPending();
     }
   }
+
+  useEffect(() => {
+    if (dataCustomLink) {
+      setValue('link.name', dataCustomLink.link_type || '');
+      setValue('link.link', dataCustomLink.link_url || '');
+    }
+  }, [dataCustomLink]);
+
+  useEffect(() => {
+    if (user) {
+      const showOnline = user?.show_online;
+      const showNoOneSeesWhenYouWereLastOnline =
+        user?.show_no_one_sees_when_you_were_last_online;
+
+      setPermission({
+        privateProfile: user?.private_profile,
+        showMyStars: user?.show_my_stars,
+        showWhenIType: user?.show_when_i_type,
+        balance: user?.show_balance,
+        lastMonthProfit: user?.show_last_mounth_profit,
+        totalEarned: user?.show_total_earned,
+        onlineFirst: showOnline && showNoOneSeesWhenYouWereLastOnline,
+        onlineSecond: showOnline && !showNoOneSeesWhenYouWereLastOnline,
+        onlineThird: !showOnline && !showNoOneSeesWhenYouWereLastOnline
+      });
+
+      setDescription(user.description || '');
+    }
+  }, []);
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
@@ -935,6 +970,7 @@ function EditProfileScreen({
           </View>
           <TouchableOpacity
             className='bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-9'
+            disabled={!isChanged}
             onPress={handleSubmit(handleSaveChanges)}>
             <Text className='font-inter text-sm font-semibold text-lm-primary'>
               UPDATE PROFILE

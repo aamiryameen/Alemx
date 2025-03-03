@@ -1,47 +1,37 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Modal, Text, TouchableOpacity, View } from 'react-native';
+
+import { Modal, View } from 'react-native';
 import { WebView } from 'react-native-webview';
-import axios from 'axios';
+
 import LoadingModal from 'components/modals/loading';
 import useUser from 'store/user';
-import { useNavigation } from '@react-navigation/native';
-import { RootStackScreenProps } from 'types/navigation';
-import { getAccessToken, setUserCredentials } from 'lib/utils/user';
-import { BASE_URL } from '@env';
-import { PostConfig } from 'services/posts/config';
 import { showErrorToast } from 'lib/utils/toast';
 import IconButton from 'components/icon-button';
 import TwitterBtn from 'assets/svgs/twitter-btn.svg';
 import { oauthLogin, oauthRegister } from 'services/user';
 import useFieldLinkAuth from 'store/link';
+import { getOauthRedirectUrl } from 'services/user/oauth-redirect-url';
+
+import type {
+  OauthLoginReqData,
+  OauthRegisterReqData
+} from 'types/services/user';
 
 const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [webViewVisible, setWebViewVisible] = useState(false);
   const [authUrl, setAuthUrl] = useState<string | null>(null);
   const setUser = useUser(state => state.setUser);
-  const navigation =
-    useNavigation<RootStackScreenProps<'AuthStack'>['navigation']>();
   const fieldLinkAuth = useFieldLinkAuth(state => state.fieldLinkAuth);
   const clearFieldLinkAuth = useFieldLinkAuth(
     state => state.clearFieldLinkAuth
   );
   const webViewRef = useRef<WebView>(null);
 
-  useEffect(() => {
-    if (fieldLinkAuth.startsWith('alemx://')) {
-      setWebViewVisible(false);
-      handleWebViewNavigationStateChange();
-    }
-  }, [fieldLinkAuth]);
-
-  const handleRegister = async () => {
+  async function handleRegister() {
     setIsLoading(true);
     try {
-      const response = await axios.get(
-        `${BASE_URL}${PostConfig.oauthRedirectUrl}`,
-        { params: { provider: 'twitter', purpose: authType } }
-      );
+      const response = await getOauthRedirectUrl(authType);
       const redirectUrl = response.data;
       setAuthUrl(redirectUrl);
       setWebViewVisible(true);
@@ -50,9 +40,9 @@ const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }
 
-  const handleWebViewNavigationStateChange = async () => {
+  async function handleWebViewNavigationStateChange() {
     if (fieldLinkAuth.startsWith('alemx://register')) {
       const parts = fieldLinkAuth.replace('alemx://register/', '').split('/');
 
@@ -67,10 +57,10 @@ const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
           } as const;
 
           const res = await oauthRegister({
-            //@ts-ignore
-            data,
+            data: data as OauthRegisterReqData,
             idToken: tempSession!
           });
+          clearFieldLinkAuth();
 
           if (res && res.data && res.success) {
             setUser(res.data);
@@ -78,12 +68,7 @@ const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
             showErrorToast('Unable to login right now');
           }
         } catch (error) {
-          // @ts-ignore
-          const errorMessage = error?.response?.data.error;
-
-          showErrorToast(errorMessage);
-        } finally {
-          clearFieldLinkAuth();
+          showErrorToast('Unable to register right now');
         }
       }
     }
@@ -97,17 +82,16 @@ const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
         const userId = parts[0];
         const tempSession = parts[1];
 
-        // @ts-ignore
         const data = {
           provider: 'twitter',
           user_id: userId
         } as const;
 
         const res = await oauthLogin({
-          // @ts-ignore
-          data,
+          data: data as OauthLoginReqData,
           idToken: tempSession!
         });
+        clearFieldLinkAuth();
 
         if (res && res.data && res.success) {
           setUser(res.data);
@@ -116,7 +100,7 @@ const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
         }
       }
     }
-  };
+  }
 
   const injectCustomSVGButton = `
   (function() {
@@ -151,8 +135,15 @@ const TwitterSignInButtonIOS = ({ authType }: { authType: string }) => {
   })();
 `;
 
+  useEffect(() => {
+    if (fieldLinkAuth.startsWith('alemx://')) {
+      setWebViewVisible(false);
+      handleWebViewNavigationStateChange();
+    }
+  }, [fieldLinkAuth]);
+
   return (
-    <View className='ml-3 flex-row'>
+    <View className='flex-row'>
       {isLoading && <LoadingModal />}
       <IconButton
         onPress={handleRegister}

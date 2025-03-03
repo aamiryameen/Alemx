@@ -22,7 +22,8 @@ import StoryCard from 'components/story-card';
 import PreviewStory from 'navigation/preview-story';
 import TextSecondary from 'components/typography/text-secondary';
 
-import { StoriesData, StoryMusic } from '../add-story';
+import type { StoriesData, StoryMusic } from '../add-story';
+import type { StoryResponceImages } from 'types/services/story';
 
 import FilterIcon from 'assets/svgs/filter-type-2.svg';
 import CalendarIcon from 'assets/svgs/calendar.svg';
@@ -38,11 +39,11 @@ function MyStoriesScreen() {
   const sheetRef = useRef<BottomSheetModal>(null);
   const [dateOpen, toggleDateOpen] = useToggle(false);
   const [searchText, setSearchText] = useState('');
-  const [isPreview, setIsPreview] = useState<boolean>(false);
+  const [isPreview, setIsPreview] = useState(false);
   const [previewStory, setPreviewStory] = useState<StoriesData | null>(null);
-  const [activeStoryMenu, setActiveStoryMenu] = useState<string>('');
+  const [activeStoryMenu, setActiveStoryMenu] = useState('');
   const { data, isLoading, error, refetch } = useMyStories();
-  const [isVisibleNotice, setIsVisibleNotice] = useState<boolean>(false);
+  const [isVisibleNotice, setIsVisibleNotice] = useState(false);
   const [selectedDeleteId, setSelectedDeleteId] = useState<string | null>(null);
   const user = useUser(state => state.user);
   const [music, setMusic] = useState<StoryMusic | null>(null);
@@ -59,10 +60,10 @@ function MyStoriesScreen() {
     setSearchText(newValue);
   }, []);
 
-  const handleClickStory = (item: {
+  function handleClickStory(item: {
     music: StoryMusic | null;
     story: StoriesData;
-  }) => {
+  }) {
     if (item) {
       if (item.music) {
         setMusic(item.music);
@@ -70,18 +71,16 @@ function MyStoriesScreen() {
       setPreviewStory(item.story);
       setIsPreview(true);
     }
-  };
+  }
 
   const transformedStories = useMemo(() => {
-    //@ts-ignore
     if (data?.success) {
       try {
-        //@ts-ignore
-        const transformed = data.data.map((story: sny) => {
+        const transformed = data.data.map(story => {
           const storyImages = story.story_images || [];
           const storyMusics = story.story_musics || [];
 
-          const content = storyImages.map((image: any) => ({
+          const content = storyImages.map((image: StoryResponceImages) => ({
             content: {
               path: image.images.image_url || '',
               isRawPhoto: false,
@@ -95,7 +94,7 @@ function MyStoriesScreen() {
               type: 'image'
             },
             text:
-              image.images.image_texts?.map((textItem: any) => ({
+              image.images.image_texts?.map(textItem => ({
                 text: textItem.texts?.text || '',
                 x: textItem.texts?.x_align || 0,
                 y: textItem.texts?.y_align || 0
@@ -103,14 +102,14 @@ function MyStoriesScreen() {
             type: 'upload'
           }));
 
-          const storyData: StoriesData = {
+          const storyData = {
             id: story.story_id,
             content,
             file: null,
             date: new Date(story.created)
           };
 
-          const musicData: StoryMusic | null =
+          const musicData =
             storyMusics.length > 0
               ? {
                   id: storyMusics[0].musics.id.toString(),
@@ -135,20 +134,20 @@ function MyStoriesScreen() {
     return [];
   }, [data]);
 
-  const handleOpenStoryMenu = (id: string) => {
+  function handleOpenStoryMenu(id: string) {
     if (activeStoryMenu === id) {
       setActiveStoryMenu('');
     } else {
       setActiveStoryMenu(id);
     }
-  };
+  }
 
-  const handleClickDelete = (id: string) => {
+  function handleClickDelete(id: string) {
     setIsVisibleNotice(true);
     setSelectedDeleteId(id);
-  };
+  }
 
-  const handleDeleteStory = async () => {
+  async function handleDeleteStory() {
     try {
       if (selectedDeleteId) {
         await deleteStory(selectedDeleteId);
@@ -160,13 +159,13 @@ function MyStoriesScreen() {
     } catch (e) {
       console.error('Error delete story: ' + JSON.stringify(e, null, 2));
     }
-  };
+  }
 
-  const handleClose = () => {
+  function handleClose() {
     setPreviewStory(null);
     setMusic(null);
     setIsPreview(false);
-  };
+  }
 
   return !isPreview ? (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
@@ -209,9 +208,14 @@ function MyStoriesScreen() {
         <ScrollView>
           {transformedStories.length > 0 ? (
             <View className='flex-1 flex-row items-center flex-wrap mx-3 mt-[21px]'>
-              {transformedStories.map((item: any) => (
+              {transformedStories.map(item => (
                 <StoryCard
-                  item={item}
+                  item={
+                    item as {
+                      music: StoryMusic | null;
+                      story: StoriesData;
+                    }
+                  }
                   key={item.story.id}
                   handleClickStory={handleClickStory}
                   handleOpenMenu={handleOpenStoryMenu}

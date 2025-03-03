@@ -6,12 +6,16 @@ import {
   TouchableOpacityProps,
   View
 } from 'react-native';
+
 import { useNavigation } from '@react-navigation/native';
 
 import { isTablet } from 'lib/utils/is-tablet';
+import { isVideo } from 'lib/utils/is-video';
+
 import { StoryItemData } from 'services/stories/get-feed-stories';
 
 import UserAvatar from 'components/avatar/user';
+
 import Video from 'react-native-video';
 
 interface HomeStoryCardProps extends TouchableOpacityProps {
@@ -28,16 +32,6 @@ function HomeStoryCard({ item, profileIds }: HomeStoryCardProps) {
       userId: item?.profile?.id,
       profileIds: profileIds
     });
-  };
-
-  const isVideo = (item: string) => {
-    const isVideoExtension = item
-      ? ['.mp4', '.mov', '.avi', '.mkv', '.webm', '.flv'].some(ext =>
-          item.endsWith(ext)
-        )
-      : false;
-
-    return isVideoExtension;
   };
 
   return (

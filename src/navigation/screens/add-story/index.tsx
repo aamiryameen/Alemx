@@ -1,48 +1,49 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+
 import {
   View,
-  Alert,
   TouchableOpacity,
-  StyleSheet,
   Text,
   ScrollView,
-  Image,
   PanResponder,
   Animated as AnimatedRN
 } from 'react-native';
+
 import { Camera, useCameraDevices } from 'react-native-vision-camera';
 import { launchImageLibrary } from 'react-native-image-picker';
-
-import Svg, { Circle } from 'react-native-svg';
 import Animated, {
   useSharedValue,
   useAnimatedProps,
   withTiming,
   runOnJS
 } from 'react-native-reanimated';
+import FastImage from 'react-native-fast-image';
+
+import Svg, { Circle } from 'react-native-svg';
+
 import LoadingModal from 'components/modals/loading';
-import { useNavigation } from '@react-navigation/native';
 import IconButton from 'components/icon-button';
-import RNFS from 'react-native-fs';
+import EditStory from '../edit-story';
+import PreviewStory from 'navigation/preview-story';
+
+import { useNavigation } from '@react-navigation/native';
+
+import useUser from 'store/user';
+
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
+import { getAccessToken } from 'lib/utils/user';
+import { generateUniqueId } from 'lib/utils/generateUniqueId';
+
+import type { LocationDataResponse } from 'types/form/adv-form';
 
 import RecordIcon from 'assets/svgs/record.svg';
 import FlashIcon from 'assets/svgs/flash.svg';
 import CloseIcon from 'assets/svgs/closeTiny.svg';
 import ReverseIcon from 'assets/svgs/reverse.svg';
 import GalleryIcon from 'assets/svgs/gallery-story.svg';
-import EditStory from '../edit-story';
-import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
-import PreviewStory from 'navigation/preview-story';
-import { getAccessToken } from 'lib/utils/user';
-import { BASE_URL } from '@env';
-import axios from 'axios';
-import { UserConfig } from 'services/user/config';
-import useUser from 'store/user';
-import { generateUniqueId } from 'lib/utils/generateUniqueId';
-import { StoryConfig } from 'services/stories/config';
-import FastImage from 'react-native-fast-image';
-import Video from 'react-native-video';
-import { LocationDataResponse } from 'types/form/adv-form';
+import { uploadStoryContent } from 'services/stories/upload-story-content';
+import { addStory } from 'services/stories/add-story';
+import { IS_IOS } from 'lib/constants/platform';
 
 export interface RecordStoryData {
   uri: string;
@@ -98,7 +99,7 @@ export interface StoriesData {
 
 export interface StoryMusic {
   id: string;
-  fileCopyUri: any;
+  fileCopyUri: string;
   fileSize: number;
   fileName: string;
   type: string;
@@ -107,9 +108,12 @@ export interface StoryMusic {
   width: number;
 }
 
-const AddStoryScreen = () => {
+const MAX_RECORDING_TIME = 60000;
+const zoomLevels = [1, 2, 3];
+
+function AddStoryScreen() {
   const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-  const MAX_RECORDING_TIME = 60000;
+
   const cameraRef = useRef<Camera>(null);
   const devices = useCameraDevices();
   const [cameraPosition, setCameraPosition] = useState<'front' | 'back'>(
@@ -122,14 +126,15 @@ const AddStoryScreen = () => {
   const navigation = useNavigation();
   const [flashOn, setFlashOn] = useState(false);
   const [zoom, setZoom] = useState(1);
-  const zoomLevels = [1, 2, 3];
   let pressTimeout: NodeJS.Timeout;
-  const [step, setStep] = useState<number>(1);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [step, setStep] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
   const uploadedImageIdsRef = useRef<number[]>([]);
   const [location, setLocation] = useState<LocationDataResponse | null>(null);
   const user = useUser(state => state.user);
   const [music, setMusic] = useState<StoryMusic | null>(null);
+  const [hasPermission, setHasPermission] = useState(false);
+  const [cameraKey, setCameraKey] = useState(0);
 
   const animatedProps = useAnimatedProps(() => {
     const strokeDashoffset = 2 * Math.PI * 75 * (1 - progress.value);
@@ -138,27 +143,30 @@ const AddStoryScreen = () => {
     };
   });
 
-  const getImageFormat = (uri: string): string => {
+  function getImageFormat(uri: string): string {
     const extension = uri.split('.').pop();
     return extension ? extension.toLowerCase() : '';
-  };
+  }
 
-  const getFileNameWithType = (uri: string): string => {
+  function getFileNameWithType(uri: string): string {
     const segments = uri.split('/');
     const fileName = segments.pop();
     return fileName ? fileName : '';
-  };
+  }
 
-  const requestPermissions = async () => {
+  async function requestPermissions() {
     const cameraPermission = await Camera.requestCameraPermission();
     const microphonePermission = await Camera.requestMicrophonePermission();
 
     if (cameraPermission === 'denied' || microphonePermission === 'denied') {
       showErrorToast('Camera or Microphone permission not granted.');
+    } else {
+      setHasPermission(true);
+      setCameraKey(prevKey => prevKey + 1);
     }
-  };
+  }
 
-  const openGallery = async () => {
+  async function openGallery() {
     try {
       const result = await launchImageLibrary({
         mediaType: 'mixed',
@@ -189,17 +197,19 @@ const AddStoryScreen = () => {
           file: null
         }));
 
-        //@ts-ignore
-        setStories(prevStories => {
+        setStories((prevStories: StoriesData | undefined) => {
           if (prevStories) {
             return {
               ...prevStories,
-              content: [...prevStories.content, ...newContents]
+              content: [
+                ...prevStories.content,
+                ...newContents
+              ] as StoriesContentData[]
             };
           } else {
             return {
               id: generateUniqueId(),
-              content: newContents,
+              content: newContents as StoriesContentData[],
               date: new Date(),
               file: null
             };
@@ -212,9 +222,9 @@ const AddStoryScreen = () => {
       console.error('Error opening gallery:', error);
       showErrorToast('Failed to open gallery.');
     }
-  };
+  }
 
-  const takePhoto = async () => {
+  async function takePhoto() {
     if (!cameraRef.current) return;
 
     try {
@@ -260,9 +270,9 @@ const AddStoryScreen = () => {
     } catch (error) {
       console.error('Photo capture error:', error);
     }
-  };
+  }
 
-  const startRecording = async () => {
+  async function startRecording() {
     if (!cameraRef.current) return;
 
     try {
@@ -317,9 +327,9 @@ const AddStoryScreen = () => {
       console.error('Start recording error:', error);
       setIsRecording(false);
     }
-  };
+  }
 
-  const stopRecording = async () => {
+  async function stopRecording() {
     if (!isRecording || !cameraRef.current) return;
     try {
       await cameraRef.current.stopRecording();
@@ -328,42 +338,27 @@ const AddStoryScreen = () => {
     }
     setIsRecording(false);
     progress.value = withTiming(0, { duration: 300 });
-  };
+  }
 
-  const handlePressIn = () => {
+  function handlePressIn() {
     pressTimeout = setTimeout(() => {
       startRecording();
       progress.value = withTiming(1, { duration: MAX_RECORDING_TIME }, () => {
         runOnJS(stopRecording)();
       });
     }, 200);
-  };
+  }
 
-  const handlePressOut = () => {
+  function handlePressOut() {
     clearTimeout(pressTimeout);
     if (isRecording) {
       stopRecording();
     } else {
       takePhoto();
     }
-  };
+  }
 
-  useEffect(() => {
-    requestPermissions();
-  }, []);
-
-  useEffect(() => {
-    if (isRecording) {
-      const timeout = setTimeout(() => {
-        stopRecording();
-        setStep(2);
-      }, MAX_RECORDING_TIME);
-
-      return () => clearTimeout(timeout);
-    }
-  }, [isRecording]);
-
-  const createStory = async () => {
+  async function createStory() {
     try {
       setIsLoading(true);
       const token = getAccessToken();
@@ -407,16 +402,7 @@ const AddStoryScreen = () => {
           formData.append('data', JSON.stringify({ texts: [] }));
         }
 
-        const response = await axios.post(
-          `${BASE_URL}${StoryConfig.uploadStoriesContent}`,
-          formData,
-          {
-            headers: {
-              'Content-Type': 'multipart/form-data',
-              'x-token': token
-            }
-          }
-        );
+        const response = await uploadStoryContent(formData);
 
         if (response.data.success) {
           uploadedImageIdsRef.current.push(response.data.data.id);
@@ -464,16 +450,7 @@ const AddStoryScreen = () => {
           formData.append('music_file', musicWithName);
         }
 
-        const response = await axios.post(
-          `${BASE_URL}${StoryConfig.createStory}/`,
-          formData,
-          {
-            headers: {
-              'Content-Type': 'multipart/form-data',
-              'x-token': token
-            }
-          }
-        );
+        const response = await addStory(formData);
 
         if (response.data.success) {
           navigation.goBack();
@@ -484,13 +461,13 @@ const AddStoryScreen = () => {
       }
 
       showSuccessToast('The story is successfully created');
-    } catch (error: any) {
+    } catch (error) {
       console.log('error: ' + JSON.stringify(error, null, 2));
       showErrorToast('Failed to create the story');
     } finally {
       setIsLoading(false);
     }
-  };
+  }
 
   const renderItem = useCallback((item: StoriesContentData, index: number) => {
     if (!item || !item.content || !item.content.uri) return null;
@@ -542,15 +519,42 @@ const AddStoryScreen = () => {
     );
   }, []);
 
-  const handleRemoveStory = (uri: string) => {
-    setStories((prev: any) => {
-      const updatedStories = prev.content.filter(
-        //@ts-ignore
-        story => story.content.uri !== uri
-      );
-      return { ...prev, content: updatedStories };
+  function handleRemoveStory(uri: string) {
+    setStories((prev: StoriesData | undefined) => {
+      if (prev) {
+        const updatedStories = prev.content.filter(
+          (story: StoriesContentData) => story.content.uri !== uri
+        );
+        return {
+          ...prev,
+          content: updatedStories,
+          id: prev.id || generateUniqueId()
+        } as StoriesData;
+      } else {
+        return {
+          content: [],
+          id: generateUniqueId(),
+          date: new Date(),
+          file: null
+        } as StoriesData;
+      }
     });
-  };
+  }
+
+  useEffect(() => {
+    requestPermissions();
+  }, []);
+
+  useEffect(() => {
+    if (isRecording) {
+      const timeout = setTimeout(() => {
+        stopRecording();
+        setStep(2);
+      }, MAX_RECORDING_TIME);
+
+      return () => clearTimeout(timeout);
+    }
+  }, [isRecording]);
 
   return !device || isLoading ? (
     <LoadingModal />
@@ -560,9 +564,10 @@ const AddStoryScreen = () => {
       {step === 1 && (
         <View className='relatie flex-1 justify-center'>
           <Camera
+            key={cameraKey}
             ref={cameraRef}
             device={device}
-            isActive={true}
+            isActive={hasPermission}
             video={true}
             photo={true}
             audio={true}
@@ -647,24 +652,24 @@ const AddStoryScreen = () => {
           </View>
           <IconButton
             onPress={() => navigation.goBack()}
-            className='absolute top-5 right-[18px]'>
+            className={`absolute ${IS_IOS ? 'top-8' : 'top-5'} right-[18px]`}>
             <CloseIcon />
           </IconButton>
           <IconButton
             onPress={() => setFlashOn(prev => !prev)}
-            className={`absolute top-5 left-[18px]`}>
+            className={`absolute ${IS_IOS ? 'top-8' : 'top-5'} left-[18px]`}>
             <FlashIcon />
           </IconButton>
           <IconButton
             onPress={() =>
               setCameraPosition(prev => (prev === 'back' ? 'front' : 'back'))
             }
-            className={`absolute bottom-[41px] right-[28px]`}>
+            className='absolute bottom-[41px] right-[28px]'>
             <ReverseIcon />
           </IconButton>
           <IconButton
             onPress={openGallery}
-            className={`absolute bottom-[41px] left-[28px]`}>
+            className='absolute bottom-[41px] left-[28px]'>
             <GalleryIcon />
           </IconButton>
         </View>
@@ -695,6 +700,6 @@ const AddStoryScreen = () => {
       )}
     </>
   );
-};
+}
 
 export default AddStoryScreen;
