@@ -1,86 +1,138 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Dimensions,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import FastImage from 'react-native-fast-image';
 import LinearGradient from 'react-native-linear-gradient';
+import ReanimatedCarousel from 'react-native-reanimated-carousel';
+import Video from 'react-native-video';
 
 import ScreenHeader from 'components/screen-header';
 import PieChartComponent from 'components/pie-chart';
 import NoticeModal from 'components/NoticeModal';
+import ImageWithFilters from 'components/photo-filters';
+import LoadingModal from 'components/modals/loading';
 
-import { RootStackScreenProps } from 'types/navigation';
+import useCampaingStatistics from 'services/adv/get-campaing-statistics';
 
-function PreviewCompanyScreen() {
+import { IS_ANDROID } from 'lib/constants/platform';
+import { isVideo } from 'lib/utils/is-video';
+import { parseFilters } from 'lib/utils/parse-filters';
+
+import type { MediaFile } from '../add-post';
+import type { RootStackScreenProps } from 'types/navigation';
+
+interface ImageProps {
+  id: number;
+  image_id: number;
+  post_id: number;
+  images: {
+    id: number;
+    is_paid: boolean;
+    filters: string;
+    image_url: string;
+    payment_data: {
+      price: number | null;
+      asset: string | null;
+    };
+  };
+}
+
+interface RenderPreviewItemProps {
+  item: ImageProps;
+}
+
+const width = Dimensions.get('screen').width;
+const itemWidth = width * 0.875;
+
+function PreviewCompanyScreen({
+  route
+}: RootStackScreenProps<'PreviewCompany'>) {
+  const advId = route?.params?.advId;
+  const { data, isLoading, isError } = useCampaingStatistics(advId);
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
   const navigation =
     useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
-  const tempData = {
-    name: 'Campaign 1',
-    img: 'https://s3-alpha-sig.figma.com/img/b80c/b5e7/86d15a0776c364b271109a02058861e4?Expires=1740960000&Key-Pair-Id=APKAQ4GOSFWCW27IBOMQ&Signature=cdEo7GQyHRgQ2nGnqBAJzDG9NZuolJH-FxVhl6w~F9D6~03buw2Ugnqa1hiuSfOBNDC4AWNjJ~PRuww22TteqkQKRtEnD0COCNh1E-QqtAVOlRzyuKbugESeliGsKVF58zH6l5rZlzWMOMsBLrLyOR6CTeS4QeYjofxxmaKNgE6Jd78fmua-Tsna6GdyFMZGhJP3NERqi8weOH~CKHVGu~3CIVp1zxNrBA5fUgWW9qSljx~esjoNarxZYLmYfZIplPCgAP7jFls7e3Y4rHKbx42ypreDNp3BEFVSxfsCl9oAjqjIzXDKmzy9o3cNDtB19YyUkD0Ec0oZBfH39sU0Yw__',
-    descr: 'Pro an invenire urbanitas dissentiet, vim suscipit facilisis ei.',
-    uniqueViews: 1500,
-    reach: 500,
-    interactions: 324,
-    percentMale: 42,
-    percentFemale: 58,
-    userLocations: [
-      {
-        title: 'Dubai',
-        percent: 50
-      },
-      {
-        title: 'Baku',
-        percent: 40
-      },
-      {
-        title: 'Thailand',
-        percent: 10
-      }
-    ],
-    usersAge: [
-      {
-        title: '18-24',
-        percent: 100
-      },
-      {
-        title: '25-34',
-        percent: 30
-      },
-      {
-        title: '35-44',
-        percent: 25
-      },
-      {
-        title: '45-54',
-        percent: 40
-      },
-      {
-        title: '55-74',
-        percent: 50
-      },
-      {
-        title: '75+',
-        percent: 1
-      }
-    ]
-  };
+
+  function renderPreviewItem({ item }: RenderPreviewItemProps) {
+    const filters = parseFilters(item.images.filters);
+    const photo: MediaFile = {
+      id: item.id.toString(),
+      uri: item.images.image_url,
+      brightness: filters.brightness,
+      contrast: filters.contrast,
+      saturation: filters.saturation,
+      sharpness: filters.sharpness,
+      rotation: filters.rotation,
+      colorHue: filters.colorHue,
+      height: 0,
+      width: 0
+    };
+
+    return (
+      <View
+        className={`${
+          IS_ANDROID ? 'ml-[0px] mr-[53px]' : 'ml-[27px] mr-[32px]'
+        } min-h-[215px] rounded-full`}>
+        {isVideo(item?.images?.image_url) ? (
+          <Video
+            source={{ uri: item?.images?.image_url }}
+            style={{
+              width: itemWidth,
+              height: '100%'
+            }}
+            resizeMode='cover'
+            repeat
+            controls={false}
+            className='rounded-2xl overflow-hidden'
+            volume={0}
+          />
+        ) : (
+          <ImageWithFilters
+            photo={photo}
+            brightness={photo.brightness as number}
+            contrast={photo.contrast as number}
+            saturation={photo.saturation as number}
+            sharpness={photo.sharpness as number}
+            rotation={photo.rotation as number}
+            colorHue={photo.colorHue as number}
+            height={215}
+            minHeight={215}
+          />
+        )}
+      </View>
+    );
+  }
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
-      <ScreenHeader title={tempData?.name} />
+      {isLoading && <LoadingModal />}
+      <ScreenHeader title={data?.data?.post?.caption as string} />
       <ScrollView className='flex-1'>
-        <FastImage
-          className='h-[215px] rounded-2xl mx-4'
-          source={{
-            uri: tempData.img,
-            priority: FastImage.priority.normal
-          }}
-          resizeMode={FastImage.resizeMode.cover}
-        />
+        <View className='relative overflow ml-[-12.5px]'>
+          <ReanimatedCarousel
+            data={
+              (data?.data?.post?.post_images as unknown as ImageProps[]) || []
+            }
+            renderItem={renderPreviewItem}
+            width={width + 30}
+            height={215}
+            scrollAnimationDuration={250}
+            loop={false}
+            style={{
+              zIndex: -10,
+              marginTop: 20
+            }}
+          />
+        </View>
         <Text className='font-inter font-normal text-[16px] text-lm-primary mx-4 mt-6'>
-          {tempData.descr}
+          {data?.data?.post?.caption || ''}
         </Text>
         <View className='flex-row items-center justify-between mx-4 h-[137px] mt-[39px]'>
           <View className='bg-dm-primary border border-gray-2 rounded-lg h-full flex-1 p-4 flex-col justify-between'>
@@ -88,10 +140,10 @@ function PreviewCompanyScreen() {
               Completed unique views
             </Text>
             <Text className='font-inter font-semibold text-[32px] text-lm-primary'>
-              {tempData?.uniqueViews}
+              {data?.data?.unique_users}
             </Text>
             <Text className='font-inter font-normal text-[14px] text-gray-11'>
-              out of 2000
+              out of {data?.data?.unique_users_required}
             </Text>
           </View>
           <View className='bg-dm-primary border border-gray-2 rounded-lg h-full flex-1 mx-2 p-4 flex-col justify-between'>
@@ -99,7 +151,7 @@ function PreviewCompanyScreen() {
               Reach
             </Text>
             <Text className='font-inter font-semibold text-[32px] text-lm-primary'>
-              {tempData?.reach}
+              {data?.data?.reach}
             </Text>
           </View>
           <View className='bg-dm-primary border border-gray-2 rounded-lg h-full flex-1 p-4 flex-col justify-between'>
@@ -107,7 +159,7 @@ function PreviewCompanyScreen() {
               Interactions
             </Text>
             <Text className='font-inter font-semibold text-[32px] text-lm-primary'>
-              {tempData?.interactions}
+              {data?.data?.interactions}
             </Text>
           </View>
         </View>
@@ -115,7 +167,7 @@ function PreviewCompanyScreen() {
           <Text className='text-gray-11 font-inter font-normal text-[14px]'>
             Genders
           </Text>
-          <View className='flex-row items-center mr-[74px] mt-[9px]'>
+          <View className='flex-row items-center mr-[84px] mt-[9px]'>
             <Text className='font-inter font-normal text-[11px] text-lm-primary'>
               Male
             </Text>
@@ -127,11 +179,11 @@ function PreviewCompanyScreen() {
                 height: 24,
                 borderRadius: 8,
                 marginHorizontal: 10,
-                width: `${tempData.percentMale}%`
+                width: `${data?.data?.male_percentage as number}%`
               }}
             />
             <Text className='font-inter font-bold text-[11px] text-lm-primary'>
-              {tempData.percentMale}%
+              {data?.data?.male_percentage}%
             </Text>
           </View>
           <View className='flex-row items-center mr-[84px] mt-[5px]'>
@@ -146,11 +198,11 @@ function PreviewCompanyScreen() {
                 height: 24,
                 borderRadius: 8,
                 marginHorizontal: 10,
-                width: `${tempData.percentFemale}%`
+                width: `${data?.data?.female_percentage as number}%`
               }}
             />
             <Text className='font-inter font-bold text-[11px] text-lm-primary'>
-              {tempData.percentFemale}%
+              {data?.data?.female_percentage}%
             </Text>
           </View>
         </View>
@@ -159,7 +211,7 @@ function PreviewCompanyScreen() {
             <Text className='text-gray-11 font-inter font-normal text-[14px] mb-4'>
               Genders
             </Text>
-            <PieChartComponent data={tempData?.userLocations} />
+            <PieChartComponent data={data?.data?.country_percent} />
           </View>
           <View className='bg-dm-primary border border-gray-2 rounded-lg h-full flex-1 p-4 ml-1 relative'>
             <Text className='text-gray-11 font-inter font-normal text-[14px]'>
@@ -169,19 +221,23 @@ function PreviewCompanyScreen() {
               className='flex-row mt-4'
               horizontal
               showsHorizontalScrollIndicator={false}>
-              {tempData?.usersAge.map((item, index) => (
-                <View className='relative items-center'>
-                  <View className='h-[115px] w-[4px] bg-blue-13 justify-end'>
-                    <View
-                      style={{ height: (item.percent / 100) * 125 }}
-                      className='w-full bg-yellow-3'
-                    />
-                  </View>
-                  <Text className='font-inter text-[11px] text-lm-primary font-normal rotate-[-45deg] mt-3'>
-                    {item.title}
-                  </Text>
-                </View>
-              ))}
+              {data?.data?.age_percentages &&
+                Object.entries(data.data.age_percentages).length > 0 &&
+                Object.entries(data.data.age_percentages).map(
+                  ([title, percent], index) => (
+                    <View className='relative items-center' key={index}>
+                      <View className='h-[115px] w-[4px] bg-blue-13 justify-end'>
+                        <View
+                          style={{ height: (percent / 100) * 125 }}
+                          className='w-full bg-yellow-3'
+                        />
+                      </View>
+                      <Text className='font-inter text-[11px] text-lm-primary font-normal rotate-[-45deg] mt-3'>
+                        {title}
+                      </Text>
+                    </View>
+                  )
+                )}
             </ScrollView>
           </View>
         </View>
