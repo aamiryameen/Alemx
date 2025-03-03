@@ -45,19 +45,7 @@ import SaveIcon from 'assets/svgs/saved.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
 import OffEyeIcon from 'assets/svgs/off-eye.svg';
 
-const PreviewStory = ({
-  stories,
-  setStories,
-  handleClose,
-  release = false,
-  preview = false,
-  handleBack,
-  createStory,
-  user,
-  music,
-  customTapLeft,
-  customTapRight
-}: {
+interface PreviewStoryProps {
   stories: StoriesData;
   setStories: (value: StoriesData) => void;
   handleClose: () => void;
@@ -69,8 +57,23 @@ const PreviewStory = ({
   music: StoryMusic | null;
   customTapLeft?: (value: string) => void;
   customTapRight?: (value: string) => void;
-}) => {
-  const MAX_PREVIEW_TIME = 10000;
+}
+
+const MAX_PREVIEW_TIME = 10000;
+
+function PreviewStory({
+  stories,
+  setStories,
+  handleClose,
+  release = false,
+  preview = false,
+  handleBack,
+  createStory,
+  user,
+  music,
+  customTapLeft,
+  customTapRight
+}: PreviewStoryProps) {
   const [currentStoryIndex, setCurrentStoryIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [videoDuration, setVideoDuration] = useState<number | null>(null);
@@ -81,14 +84,14 @@ const PreviewStory = ({
   let longPressTimer = useRef<NodeJS.Timeout | null>(null);
   const { width, height } = Dimensions.get('window');
   const [isMuted, setIsMuted] = useState(false);
-  const [isLike, setIsLike] = useState<boolean>(false);
-  const [isVisibleHearts, setIsVisibleHearts] = useState<boolean>(false);
+  const [isLike, setIsLike] = useState(false);
+  const [isVisibleHearts, setIsVisibleHearts] = useState(false);
   const [musicPlayer, setMusicPlayer] = useState<Sound | null>(null);
-  const [isActieMenuRelease, setIsActieMenuRelease] = useState<boolean>(false);
+  const [isActieMenuRelease, setIsActieMenuRelease] = useState(false);
 
   const activeStory = stories.content[currentStoryIndex] || null;
 
-  const startAnimation = (duration: number) => {
+  function startAnimation(duration: number) {
     remainingTime.current = duration;
     Animated.timing(progressAnim, {
       toValue: 1,
@@ -109,9 +112,9 @@ const PreviewStory = ({
         }
       }
     });
-  };
+  }
 
-  const getPathFromUri = async (uri: string) => {
+  async function getPathFromUri(uri: string) {
     if (uri.startsWith('content://')) {
       const destPath = `${
         RNFS.TemporaryDirectoryPath
@@ -120,9 +123,9 @@ const PreviewStory = ({
       return destPath;
     }
     return uri;
-  };
+  }
 
-  const playMusic = async (story: any) => {
+  async function playMusic(story: any) {
     await stopAllMusic();
 
     if (music) {
@@ -142,19 +145,15 @@ const PreviewStory = ({
 
       setMusicPlayer(sound);
     }
-  };
+  }
 
-  const syncMusicVolume = () => {
+  function syncMusicVolume() {
     if (musicPlayer) {
       musicPlayer.setVolume(isMuted ? 0 : 1);
     }
-  };
+  }
 
-  useEffect(() => {
-    syncMusicVolume();
-  }, [isMuted]);
-
-  const stopMusic = async () => {
+  async function stopMusic() {
     return new Promise<void>(resolve => {
       if (musicPlayer) {
         musicPlayer.stop(() => {
@@ -166,13 +165,13 @@ const PreviewStory = ({
         resolve();
       }
     });
-  };
+  }
 
-  const stopAllMusic = async () => {
+  async function stopAllMusic() {
     await stopMusic();
-  };
+  }
 
-  const syncMusicWithVideo = (isPlaying: boolean) => {
+  function syncMusicWithVideo(isPlaying: boolean) {
     if (musicPlayer) {
       if (isPlaying) {
         musicPlayer.play();
@@ -180,49 +179,18 @@ const PreviewStory = ({
         musicPlayer.pause();
       }
     }
-  };
+  }
 
-  useEffect(() => {
-    const manageMusic = async () => {
-      if (!activeStory) return;
-
-      await playMusic(activeStory);
-
-      const isVideo =
-        activeStory.content.uri.endsWith('.mp4') ||
-        activeStory.content.uri.endsWith('.mov') ||
-        activeStory.content.uri.endsWith('.avi');
-
-      const duration =
-        isVideo && videoDuration ? videoDuration * 1000 : MAX_PREVIEW_TIME;
-
-      startAnimation(duration);
-    };
-
-    manageMusic();
-
-    return () => {
-      stopMusic();
-      progressAnim.stopAnimation();
-    };
-  }, [currentStoryIndex, videoDuration, activeStory]);
-
-  useEffect(() => {
-    return () => {
-      stopMusic();
-    };
-  }, []);
-
-  const handlePressIn = () => {
+  function handlePressIn() {
     longPressTimer.current = setTimeout(() => {
       setIsPaused(true);
       setIsLongPress(true);
       progressAnim.stopAnimation();
       syncMusicWithVideo(false);
     }, 200);
-  };
+  }
 
-  const handlePressOut = () => {
+  function handlePressOut() {
     if (longPressTimer.current) clearTimeout(longPressTimer.current);
 
     if (isLongPress) {
@@ -231,9 +199,9 @@ const PreviewStory = ({
       startAnimation(remainingTime.current);
       syncMusicWithVideo(true);
     }
-  };
+  }
 
-  const handleTapLeft = async () => {
+  async function handleTapLeft() {
     if (!isLongPress) {
       await stopMusic();
       if (currentStoryIndex > 0) {
@@ -249,9 +217,9 @@ const PreviewStory = ({
       }
       videoPlayerRef.current?.seek(0);
     }
-  };
+  }
 
-  const handleTapRight = async () => {
+  async function handleTapRight() {
     if (!isLongPress) {
       await stopMusic();
       if (currentStoryIndex < stories.content.length - 1) {
@@ -264,9 +232,9 @@ const PreviewStory = ({
         customTapRight && customTapRight(user?.id as string);
       }
     }
-  };
+  }
 
-  const renderStoryContent = () => {
+  function renderStoryContent() {
     if (!activeStory || !activeStory.content) return null;
 
     const isVideo =
@@ -300,9 +268,9 @@ const PreviewStory = ({
         style={{ width: width, height: height, resizeMode: 'cover' }}
       />
     );
-  };
+  }
 
-  const togglePause = () => {
+  function togglePause() {
     if (!isPaused) {
       longPressTimer.current = setTimeout(() => {
         setIsPaused(true);
@@ -320,9 +288,9 @@ const PreviewStory = ({
         syncMusicWithVideo(true);
       }
     }
-  };
+  }
 
-  const handleLike = () => {
+  function handleLike() {
     setIsLike(!isLike);
 
     if (!isLike) {
@@ -332,9 +300,9 @@ const PreviewStory = ({
         setIsVisibleHearts(false);
       }, 5000);
     }
-  };
+  }
 
-  const renderComments = () => {
+  function renderComments() {
     if (!activeStory || !activeStory.text) return null;
 
     return activeStory.text.map((comment, index) => {
@@ -366,9 +334,9 @@ const PreviewStory = ({
         </Text>
       );
     });
-  };
+  }
 
-  const updateCommentPosition = (index: number, dx: number, dy: number) => {
+  function updateCommentPosition(index: number, dx: number, dy: number) {
     if (!stories) {
       console.error('Stories is undefined or null');
       return;
@@ -399,9 +367,9 @@ const PreviewStory = ({
     updatedStories.content[0].text[index] = updatedComment;
 
     setStories(updatedStories);
-  };
+  }
 
-  const saveCommentPosition = (index: number) => {
+  function saveCommentPosition(index: number) {
     if (!stories) {
       console.error('Stories is undefined or null');
       return;
@@ -417,7 +385,7 @@ const PreviewStory = ({
       x: comment.x,
       y: comment.y
     });
-  };
+  }
 
   const storyBtns: PopupButtonsData[] = [
     {
@@ -437,11 +405,46 @@ const PreviewStory = ({
     }
   ];
 
-  const handlePressPublish = () => {
+  function handlePressPublish() {
     if (createStory) {
       createStory();
     }
-  };
+  }
+
+  useEffect(() => {
+    syncMusicVolume();
+  }, [isMuted]);
+
+  useEffect(() => {
+    const manageMusic = async () => {
+      if (!activeStory) return;
+
+      await playMusic(activeStory);
+
+      const isVideo =
+        activeStory.content.uri.endsWith('.mp4') ||
+        activeStory.content.uri.endsWith('.mov') ||
+        activeStory.content.uri.endsWith('.avi');
+
+      const duration =
+        isVideo && videoDuration ? videoDuration * 1000 : MAX_PREVIEW_TIME;
+
+      startAnimation(duration);
+    };
+
+    manageMusic();
+
+    return () => {
+      stopMusic();
+      progressAnim.stopAnimation();
+    };
+  }, [currentStoryIndex, videoDuration, activeStory]);
+
+  useEffect(() => {
+    return () => {
+      stopMusic();
+    };
+  }, []);
 
   return (
     <View className='relative flex-1'>
@@ -565,51 +568,53 @@ const PreviewStory = ({
           </Text> */}
         </View>
       </View>
-      <View
-        className={`absolute right-4 z-10 ${
-          release
-            ? IS_IOS
-              ? 'bottom-[180px]'
-              : 'bottom-[150px]'
-            : 'bottom-[216px]'
-        }`}>
-        <IconButton>
-          <ShareIcon color='white' />
-        </IconButton>
-        <TouchableOpacity
-          className='flex-col items-center relative mt-5'
-          onPress={handleLike}>
-          {isVisibleHearts && (
-            <View className='absolute bottom-[40px] flex-row items-center justify-center mt-2'>
-              <FastImage
-                style={{ width: 100, height: 100 }}
-                source={{
-                  uri: 'https://media.tenor.com/_I6ysFj9dn0AAAAi/heart.gif',
-                  priority: FastImage.priority.normal
-                }}
-                resizeMode={FastImage.resizeMode.contain}
-              />
-            </View>
-          )}
-          {isLike ? (
-            <HeartFullIcon width={37} height={34} />
-          ) : (
-            <HeartIcon width={37} height={34} />
-          )}
-          <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
-            12k
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity className='flex-col items-center mt-4'>
-          <ChatIcon />
-          <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
-            292
-          </Text>
-        </TouchableOpacity>
-      </View>
+      {release && (
+        <View
+          className={`absolute right-4 z-10 ${
+            release
+              ? IS_IOS
+                ? 'bottom-[180px]'
+                : 'bottom-[150px]'
+              : 'bottom-[216px]'
+          }`}>
+          <IconButton>
+            <ShareIcon color='white' />
+          </IconButton>
+          <TouchableOpacity
+            className='flex-col items-center relative mt-5'
+            onPress={handleLike}>
+            {isVisibleHearts && (
+              <View className='absolute bottom-[40px] flex-row items-center justify-center mt-2'>
+                <FastImage
+                  style={{ width: 100, height: 100 }}
+                  source={{
+                    uri: 'https://media.tenor.com/_I6ysFj9dn0AAAAi/heart.gif',
+                    priority: FastImage.priority.normal
+                  }}
+                  resizeMode={FastImage.resizeMode.contain}
+                />
+              </View>
+            )}
+            {isLike ? (
+              <HeartFullIcon width={37} height={34} />
+            ) : (
+              <HeartIcon width={37} height={34} />
+            )}
+            <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
+              12k
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity className='flex-col items-center mt-4'>
+            <ChatIcon />
+            <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
+              292
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
       {!release && (
         <TouchableOpacity
-          className='absolute bottom-[216px] left-4 flex-row items-center'
+          className='absolute bottom-[146px] left-4 flex-row items-center'
           onPress={handleClose}>
           <PenIcon color='white' />
           <Text className='font-inter text-xs font-normal text-lm-primary'>
@@ -621,16 +626,18 @@ const PreviewStory = ({
         className={`absolute ${
           IS_IOS ? 'bottom-[42px]' : 'bottom-3'
         } left-0 w-full`}>
-        <View className='flex-row items-center justify-between bg-primary-bg h-[51px] border border-gray-2 mx-4 px-5 rounded-lg'>
-          <TextInput
-            placeholder='Type comment ...'
-            className='font-inter text-sm font-normal w-[200px] text-lm-primary'
-            placeholderTextColor='background: rgba(255, 255, 255, 0.3)'
-          />
-          <IconButton>
-            <TelegramIcon />
-          </IconButton>
-        </View>
+        {release && (
+          <View className='flex-row items-center justify-between bg-primary-bg h-[51px] border border-gray-2 mx-4 px-5 rounded-lg'>
+            <TextInput
+              placeholder='Type comment ...'
+              className='font-inter text-sm font-normal w-[200px] text-lm-primary'
+              placeholderTextColor='background: rgba(255, 255, 255, 0.3)'
+            />
+            <IconButton>
+              <TelegramIcon />
+            </IconButton>
+          </View>
+        )}
         {!release && (
           <TouchableOpacity
             className='bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-4'
@@ -691,6 +698,6 @@ const PreviewStory = ({
       {renderComments()}
     </View>
   );
-};
+}
 
 export default PreviewStory;
