@@ -1,13 +1,11 @@
 import { useNavigation } from '@react-navigation/native';
 import { Text, TouchableOpacity, View } from 'react-native';
-import FastImage from 'react-native-fast-image';
 
 import IconButton from 'components/icon-button';
 
 import { RootStackScreenProps } from 'types/navigation';
 
 import MoreInfoIcon from 'assets/svgs/more-info.svg';
-import MoreInfoFullIcon from 'assets/svgs/more-info-full.svg';
 
 import { CampaingData } from 'services/adv/get-campaings';
 import { getFullDate } from 'lib/utils/date';
@@ -24,7 +22,7 @@ function InReviewTab({ item, handleOpenSheet }: InReviewTabProps) {
   return (
     <TouchableOpacity
       className='py-3 px-4 bg-dm-primary border border-gray-2 rounded-lg flex-row items-center justify-between'
-      onPress={() => navigation.navigate('PreviewCompany')}>
+      onPress={() => navigation.navigate('PreviewCompany', { advId: item.id })}>
       <View className='flex-row items-center'>
         {/* <FastImage
           className='w-10 h-10 rounded'

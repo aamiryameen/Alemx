@@ -151,7 +151,7 @@ export type RootStackParamList = {
   AddAdv: { postId?: number } | undefined;
   EditAdv: { advId: number };
   AdCampaigns: undefined;
-  PreviewCompany: undefined;
+  PreviewCompany: { advId: number };
   RefundCompany: undefined;
   ChoosePublication: undefined;
   Stories: {
