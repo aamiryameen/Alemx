@@ -15,7 +15,6 @@ import { ScrollView } from 'react-native-gesture-handler';
 
 import { useNavigation } from '@react-navigation/native';
 
-import axios from 'axios';
 import { launchImageLibrary } from 'react-native-image-picker';
 
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -43,15 +42,13 @@ import { likePostComment } from 'services/posts/like-comment';
 import { unlikePostComment } from 'services/posts/unlike-comment';
 import { fetchReplyComments } from 'services/posts/get-reply-comments';
 import { deletePostComment } from 'services/posts/delete-comment';
-import { PostConfig } from 'services/posts/config';
+import { replyComment } from 'services/posts/reply-comment';
+import { uploadCommentsImage } from 'services/posts/upload-comments-image';
 
 import { REPLY_COMMENTS_LIMIT } from 'lib/constants/pagination';
 import { COLORS } from 'lib/colors';
-import { BASE_URL } from '@env';
-import client from 'lib/utils/client';
 import { timeAgo } from 'lib/utils/date';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
-import { getAccessToken } from 'lib/utils/user';
 
 import type { MediaFile } from 'types/form/adv-form';
 
@@ -308,9 +305,6 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
   async function handleCreateComment() {
     setIsLoadingUpload(true);
     try {
-      // if (valueComment) {
-      const token = getAccessToken();
-
       const uploadImage = async (image: MediaFile) => {
         const wallpaperFile = {
           uri: image.uri,
@@ -330,16 +324,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
 
         formData.append('image', fileWithName);
 
-        const response = await axios.post(
-          `${BASE_URL}${PostConfig.commentUploadImage}`,
-          formData,
-          {
-            headers: {
-              'Content-Type': 'multipart/form-data',
-              'x-token': token
-            }
-          }
-        );
+        const response = await uploadCommentsImage(formData);
 
         if (response.data.success) {
           uploadedImageIdsRef.current = response.data.data.id;
@@ -368,7 +353,6 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
       setValueComment('');
       setMediaFileSend(null);
       uploadedImageIdsRef.current = null;
-      // }
     } catch (e) {
       console.error('Error create comment: ' + e);
     } finally {
@@ -380,9 +364,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
     setIsLoadingUpload(true);
 
     try {
-      if (valueComment && activeReplyUser) {
-        const token = getAccessToken();
-
+      if (activeReplyUser) {
         const uploadImage = async (image: MediaFile) => {
           const wallpaperFile = {
             uri: image.uri,
@@ -402,16 +384,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
 
           formData.append('image', fileWithName);
 
-          const response = await axios.post(
-            `${BASE_URL}${PostConfig.commentUploadImage}`,
-            formData,
-            {
-              headers: {
-                'Content-Type': 'multipart/form-data',
-                'x-token': token
-              }
-            }
-          );
+          const response = await uploadCommentsImage(formData);
 
           if (response.data.success) {
             uploadedReplyImageIdsRef.current = response.data.data.id;
@@ -632,30 +605,16 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
       const comment = replyComments.find(c => c.comment_id === comment_id);
 
       if (!comment) {
-        console.error(`Comment with ID ${comment_id} not found`);
         return;
       }
 
       const page = comment.currentPage;
-      console.log(`Loading page ${page} for comment ${comment_id}`);
 
-      const res = await client.get(
-        `${PostConfig.replyComments}${comment_id}/`,
-        {
-          params: {
-            page: page,
-            limit: REPLY_COMMENTS_LIMIT
-          }
-        }
-      );
+      const res = await replyComment(comment_id, page);
 
       const newReplies = res.data;
 
       if (Array.isArray(newReplies)) {
-        console.log(
-          `Loaded ${newReplies.length} replies for comment ${comment_id}`
-        );
-
         if (newReplies.length > 0) {
           setReplyComments(prevComments => {
             const commentIndex = prevComments.findIndex(
