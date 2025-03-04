@@ -1,11 +1,10 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import {
   Animated,
   Dimensions,
   Easing,
   Image,
   PanResponder,
-  Platform,
   Text,
   TextInput,
   TouchableOpacity,
@@ -19,12 +18,16 @@ import { IS_IOS } from 'lib/constants/platform';
 import RNFS from 'react-native-fs';
 import Sound from 'react-native-sound';
 
-import { User } from 'types/base/User';
 import { StoriesData, StoryMusic } from 'navigation/screens/add-story';
 
 import UserAvatar from 'components/avatar/user';
 import IconButton from 'components/icon-button';
-import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
+import MenuSheet from 'components/bottom-sheets/menu-sheet';
+import MenuSheetButton from 'components/menu-sheet-button';
+
+import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
+import type { User } from 'types/base/User';
+import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 import CloseIcon from 'assets/svgs/closeTiny.svg';
 import PlayIcon from 'assets/svgs/play.svg';
@@ -87,9 +90,12 @@ function PreviewStory({
   const [isLike, setIsLike] = useState(false);
   const [isVisibleHearts, setIsVisibleHearts] = useState(false);
   const [musicPlayer, setMusicPlayer] = useState<Sound | null>(null);
-  const [isActieMenuRelease, setIsActieMenuRelease] = useState(false);
-
   const activeStory = stories.content[currentStoryIndex] || null;
+  const menuSheetRef = useRef<BottomSheetModal>(null);
+
+  const handleMenuPress = useCallback(() => {
+    menuSheetRef.current?.present();
+  }, []);
 
   function startAnimation(duration: number) {
     remainingTime.current = duration;
@@ -387,21 +393,18 @@ function PreviewStory({
     });
   }
 
-  const storyBtns: PopupButtonsData[] = [
+  const storyBtns: MenuSheetButtonProps[] = [
     {
       icon: <SaveIcon />,
-      text: 'Save Story',
-      handleClick: () => {}
+      text: 'Save Story'
     },
     {
       icon: <FlagIcon />,
-      text: 'Report',
-      handleClick: () => {}
+      text: 'Report'
     },
     {
       icon: <OffEyeIcon color='rgba(113, 113, 113, 1)' />,
-      text: 'Hide',
-      handleClick: () => {}
+      text: 'Hide'
     }
   ];
 
@@ -683,17 +686,21 @@ function PreviewStory({
           className={`absolute left-4 ${
             IS_IOS ? 'bottom-[115px]' : 'bottom-[85px]'
           } rotate-90`}
-          onPress={() => setIsActieMenuRelease(!isActieMenuRelease)}>
+          onPress={handleMenuPress}>
           <PointsIcon color='white' />
         </IconButton>
       )}
       {release && (
-        <PopupButtons
-          isOpen={isActieMenuRelease}
-          st='bottom-[85px] left-[50px] w-[182px] h-auto'
-          data={storyBtns}
-          styles={{ rowGap: 8 }}
-        />
+        <MenuSheet ref={menuSheetRef} height={storyBtns.length * 50}>
+          {storyBtns.map(btn => (
+            <MenuSheetButton
+              key={btn.text}
+              icon={btn.icon}
+              text={btn.text}
+              onPress={btn.onPress}
+            />
+          ))}
+        </MenuSheet>
       )}
       {renderComments()}
     </View>

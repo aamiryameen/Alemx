@@ -8,15 +8,18 @@ import React, {
 
 import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 
 import UserAvatar from 'components/avatar/user';
 import SearchBar from 'components/ui/search-bar';
 import Caption from 'components/typography/caption';
 import LoadingIndicator from 'components/loading-indicator';
 import useFollowers from 'services/user/use-user-followers';
-import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
+import MenuSheet from 'components/bottom-sheets/menu-sheet';
+import MenuSheetButton from 'components/menu-sheet-button';
 
 import type { PublicProfileStackScreenProps } from 'types/navigation';
+import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 import SDK from 'lib/mirrorfly-sdk';
 
@@ -33,6 +36,7 @@ function PublicFollowersScreen({
   const [searchText, setSearchText] = useState('');
   const searchValue = useDeferredValue(searchText);
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
+  const menuSheetRef = useRef<BottomSheetModal>(null);
 
   const { data, isLoading } = useFollowers({
     user_id,
@@ -45,6 +49,11 @@ function PublicFollowersScreen({
 
   const handleSearchValueChange = useCallback((newValue: string) => {
     setSearchText(newValue);
+  }, []);
+
+  const handleMenuPress = useCallback((id: string) => {
+    menuSheetRef.current?.present();
+    setActiveMenuId(id);
   }, []);
 
   function handleRedirectToChat(userId: string) {
@@ -64,21 +73,19 @@ function PublicFollowersScreen({
     });
   }
 
-  const otherBtns: PopupButtonsData[] = [
+  const otherBtns: MenuSheetButtonProps[] = [
     {
       icon: <MoneyIcon color='#717171' />,
-      text: 'Send money',
-      handleClick: () => {}
+      text: 'Send money'
     },
     {
       icon: <ChatIcon color='rgba(113, 113, 113, 1)' />,
       text: 'Send message',
-      handleClick: () => handleRedirectToChat(activeMenuId as string)
+      onPress: () => handleRedirectToChat(activeMenuId as string)
     },
     {
       icon: <BlockIcon />,
-      text: 'Block',
-      handleClick: () => {}
+      text: 'Block'
     }
   ];
 
@@ -121,7 +128,7 @@ function PublicFollowersScreen({
                   </View>
                   <TouchableOpacity
                     className='rotate-90'
-                    onPress={() => setActiveMenuId(item.user_id)}>
+                    onPress={() => handleMenuPress(item.user_id)}>
                     <PointsIcon
                       color='rgba(113, 113, 113, 1)'
                       height={24}
@@ -129,12 +136,16 @@ function PublicFollowersScreen({
                     />
                   </TouchableOpacity>
                 </TouchableOpacity>
-                <PopupButtons
-                  isOpen={activeMenuId === item.user_id}
-                  data={otherBtns}
-                  styles={{ rowGap: 8 }}
-                  st='z-50 right-[45px] top-[20px]'
-                />
+                <MenuSheet ref={menuSheetRef} height={otherBtns.length * 50}>
+                  {otherBtns.map(btn => (
+                    <MenuSheetButton
+                      key={btn.text}
+                      icon={btn.icon}
+                      text={btn.text}
+                      onPress={btn.onPress}
+                    />
+                  ))}
+                </MenuSheet>
               </View>
             ))}
           </View>
