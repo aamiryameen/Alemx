@@ -1,9 +1,7 @@
-import React, { useCallback, useState, useEffect, useMemo } from 'react';
-
+import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
 import { FlashList } from '@shopify/flash-list';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import HomeWidgets from './widgets';
 import HomePageStories from './stories';
@@ -16,6 +14,8 @@ import useFeedPosts from 'services/posts/get-feed-posts';
 function HomeScreen() {
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useFeedPosts();
+
+  const ref = useRef<FlashList<''> | null>(null)
 
   const [posts, setPosts] = useState<any[]>([]);
   const [isOpenStartNotice, setIsOpenStarsNotice] = useState(false);
@@ -38,6 +38,13 @@ function HomeScreen() {
       fetchNextPage();
     }
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  function handleScrollToIndex(index: number) {
+    ref?.current?.scrollToIndex({
+      index,
+      animated: true,
+    });
+  }
 
   const toggleFeedLike = useCallback(
     (postId: number) => {
@@ -77,13 +84,15 @@ function HomeScreen() {
       <FlashList
         data={posts}
         estimatedItemSize={200}
+        ref={ref}
         keyExtractor={item => item.id.toString()}
-        renderItem={({ item }) => (
+        renderItem={({ item, index }) => (
           <View className='px-4'>
             <ProfilePosts
               item={item}
               refetch={() => {}}
               isFeed
+              handleScrollToIndex={() => handleScrollToIndex(index)}
               toggleFeedLike={toggleFeedLike}
               toggleFeedSavePost={toggleFeedSavePost}
             />
