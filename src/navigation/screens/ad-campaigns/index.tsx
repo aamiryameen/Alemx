@@ -9,10 +9,12 @@ import { FlashList } from '@shopify/flash-list';
 
 import ScreenHeader from 'components/screen-header';
 import IconButton from 'components/icon-button';
-import PopupButtons, { type PopupButtonsData } from 'components/popup-buttons';
+import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 import LoadingModal from 'components/modals/loading';
 import TextSecondary from 'components/typography/text-secondary';
+import MenuSheet from 'components/bottom-sheets/menu-sheet';
+import MenuSheetButton from 'components/menu-sheet-button';
 
 import type { RootStackScreenProps } from 'types/navigation';
 
@@ -29,7 +31,6 @@ function AdCampaignsScreen() {
   const [selectedTab, setSelectedTab] = useState<(typeof tabs)[number]>(
     tabs[0]
   );
-  const [isVisibleMenu, setIsVisibleMenu] = useState(false);
   const navigation =
     useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
   const [actionSheetItem, setActionSheetItem] = useState<CampaingData | null>(
@@ -37,8 +38,19 @@ function AdCampaignsScreen() {
   );
   const sheetRef = useRef<BottomSheetModal>(null);
   const { data: dataCampaings, isLoading } = useCampaings();
+  const menuSheetRef = useRef<BottomSheetModal>(null);
 
-  const menuBtns: PopupButtonsData[] = [
+  const handleMenuPress = useCallback(() => {
+    menuSheetRef.current?.present();
+  }, []);
+
+  const handleSheetDismiss = useCallback(() => {
+    if (menuSheetRef?.current) {
+      menuSheetRef.current.dismiss();
+    }
+  }, [menuSheetRef]);
+
+  const menuBtns: MenuSheetButtonProps[] = [
     {
       icon: (
         <View className='mb-[1px]'>
@@ -46,9 +58,9 @@ function AdCampaignsScreen() {
         </View>
       ),
       text: 'Create new ad',
-      handleClick: () => {
+      onPress: () => {
         navigation.navigate('AddAdv');
-        setIsVisibleMenu(false);
+        handleSheetDismiss();
       }
     },
     {
@@ -58,9 +70,9 @@ function AdCampaignsScreen() {
         </View>
       ),
       text: 'Use existing publication',
-      handleClick: () => {
+      onPress: () => {
         navigation.navigate('ChoosePublication');
-        setIsVisibleMenu(false);
+        handleSheetDismiss();
       }
     }
   ];
@@ -243,16 +255,20 @@ function AdCampaignsScreen() {
       <View className='relative bg-red'>
         <IconButton
           className='bg-red p-4 rounded-full w-16 h-16 justify-center items-center absolute bottom-6 right-6'
-          onPress={() => setIsVisibleMenu(!isVisibleMenu)}>
+          onPress={handleMenuPress}>
           <PlusIcon />
         </IconButton>
-        <PopupButtons
-          isOpen={isVisibleMenu}
-          st='bottom-[110px] right-[27px] w-[228px] h-auto z-100'
-          data={menuBtns}
-          styles={{ rowGap: 8 }}
-        />
       </View>
+      <MenuSheet ref={menuSheetRef} height={menuBtns.length * 50}>
+        {menuBtns.map(btn => (
+          <MenuSheetButton
+            key={btn.text}
+            icon={btn.icon}
+            text={btn.text}
+            onPress={btn.onPress}
+          />
+        ))}
+      </MenuSheet>
       <ActionSheet height={296} ref={sheetRef} isLine>
         <Text className='font-inter font-normal text-[20px] text-lm-primary text-center mt-6'>
           {actionSheetItem?.campaign_name}
