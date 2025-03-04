@@ -257,7 +257,7 @@ const ProfilePosts = ({
         newBtns = [
           {
             icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
-            text: item?.is_saved ? 'Usnave post' : 'Save post',
+            text: item?.is_saved ? 'Unsave post' : 'Save post',
             onPress: () => handleSaveOrUnSavePost()
           },
           {
@@ -280,7 +280,7 @@ const ProfilePosts = ({
           },
           {
             icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
-            text: item?.is_saved ? 'Usnave post' : 'Save post',
+            text: item?.is_saved ? 'Unsave post' : 'Save post',
             onPress: () => handleSaveOrUnSavePost()
           },
           {
@@ -299,7 +299,7 @@ const ProfilePosts = ({
       newBtns = [
         {
           icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
-          text: item?.is_saved ? 'Usnave post' : 'Save post',
+          text: item?.is_saved ? 'Unsave post' : 'Save post',
           onPress: () => handleSaveOrUnSavePost()
         }
       ];
@@ -337,7 +337,7 @@ const ProfilePosts = ({
           // },
           {
             icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
-            text: item?.is_saved ? 'Usnave post' : 'Save post',
+            text: item?.is_saved ? 'Unsave post' : 'Save post',
             onPress: () => handleSaveOrUnSavePost()
           }
         ];
