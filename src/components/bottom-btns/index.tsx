@@ -26,8 +26,8 @@ function BottomBtns({ menuSheetRef }: BottomBtnsProps) {
     {
       icon: <PostIcon />,
       text: 'Create Post',
-      onPress: (e: GestureResponderEvent) => {
-        e.preventDefault();
+      onPress: (e?: GestureResponderEvent) => {
+        e?.preventDefault();
         handleSheetDismiss();
         navigation.navigate('AddPost' as any, {
           screen: 'AddPostScreen'
@@ -37,8 +37,8 @@ function BottomBtns({ menuSheetRef }: BottomBtnsProps) {
     {
       icon: <CopyIcon />,
       text: 'Create Story',
-      onPress: (e: GestureResponderEvent) => {
-        e.preventDefault();
+      onPress: (e?: GestureResponderEvent) => {
+        e?.preventDefault();
         handleSheetDismiss();
         navigation.navigate('AddStory' as any, {
           screen: 'AddStoryScreen'
@@ -48,8 +48,8 @@ function BottomBtns({ menuSheetRef }: BottomBtnsProps) {
     {
       icon: <SoundIcon />,
       text: 'Adv Campaigns',
-      onPress: (e: GestureResponderEvent) => {
-        e.preventDefault();
+      onPress: (e?: GestureResponderEvent) => {
+        e?.preventDefault();
         handleSheetDismiss();
         navigation.navigate('AdCampaigns' as any, {
           screen: 'AdCampaignsScreen'
