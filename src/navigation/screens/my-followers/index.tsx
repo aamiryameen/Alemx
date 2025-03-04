@@ -5,12 +5,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CompositeScreenProps } from '@react-navigation/native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import type { MenuSheetButtonProps } from 'components/popup-buttons';
 
 import UserAvatar from 'components/avatar/user';
 import SearchBar from 'components/ui/search-bar';
 import Caption from 'components/typography/caption';
 import LoadingIndicator from 'components/loading-indicator';
-import { PopupButtonsData } from 'components/popup-buttons';
 import MenuSheet from 'components/bottom-sheets/menu-sheet';
 import MenuSheetButton from 'components/menu-sheet-button';
 
@@ -55,41 +55,41 @@ function MyFollowersScreen({ navigation }: ScreenProps) {
     setSearchText(newValue);
   }, []);
 
-  const followersBtns: PopupButtonsData[] = [
+  const followersBtns: MenuSheetButtonProps[] = [
     {
       icon: <MoneyIcon color='#717171' />,
       text: 'Send money',
-      handleClick: () => {}
+      onPress: () => {}
     },
     {
       icon: <MessageIcon color='rgba(113, 113, 113, 1)' />,
       text: 'Send message',
-      handleClick: () => {}
+      onPress: () => {}
     },
     {
       icon: <FlagIcon />,
       text: 'Report',
-      handleClick: () => {}
+      onPress: () => {}
     },
     {
       icon: <HideIcon />,
       text: 'Hide my stories',
-      handleClick: () => {}
+      onPress: () => {}
     },
     {
       icon: <TrashIcon color='rgba(113, 113, 113, 1)' />,
       text: 'Remove',
-      handleClick: () => {}
+      onPress: () => {}
     },
     {
       icon: <ShareIcon color='rgba(113, 113, 113, 1)' width={24} height={24} />,
       text: 'Share',
-      handleClick: () => {}
+      onPress: () => {}
     },
     {
       icon: <BLockIcon color='rgba(113, 113, 113, 1)' />,
       text: 'Block',
-      handleClick: () => {}
+      onPress: () => {}
     }
   ];
 
@@ -152,9 +152,7 @@ function MyFollowersScreen({ navigation }: ScreenProps) {
             key={btn.text}
             icon={btn.icon}
             text={btn.text}
-            onPress={
-              btn.handleEventClick ? btn.handleEventClick : btn.handleClick
-            }
+            onPress={btn.onPress}
           />
         ))}
       </MenuSheet>

@@ -1,10 +1,11 @@
-import React, { useCallback, useRef, useState } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import React from 'react';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
-import BottomBtns from 'components/bottom-btns';
 import ChatsStack from 'navigation/stacks/chats';
+
+import TabBarActionButton from 'components/tab-bar-action-button';
 
 import { COLORS } from 'lib/colors';
 import HomeStack from 'navigation/stacks/home';
@@ -14,10 +15,8 @@ import { navigationRef } from 'lib/utils/navigation';
 import { showTabBarOnChats, showTabBarOnWallet } from 'lib/utils/bottom-tabs';
 
 import type { BottomTabsParamList } from 'types/navigation';
-import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 import HomeIcon from 'assets/svgs/home.svg';
-import BtnPlusIcon from 'assets/svgs/btnPlus.svg';
 import ChatIcon from 'assets/svgs/chat.svg';
 import WalletIcon from 'assets/svgs/wallet.svg';
 
@@ -33,11 +32,6 @@ const TabBarCircle = ({ focused }: { focused: boolean }) => (
 
 function BottomTabs() {
   const { bottom } = useSafeAreaInsets();
-  const menuSheetRef = useRef<BottomSheetModal>(null);
-
-  const handleMenuPress = useCallback(() => {
-    menuSheetRef.current?.present();
-  }, []);
 
   return (
     <>
@@ -82,14 +76,7 @@ function BottomTabs() {
           name='ActionButton'
           component={() => null}
           options={{
-            tabBarButton: props => (
-              <TouchableOpacity
-                {...props}
-                className='justify-center items-center top-[-15px]'
-                onPress={handleMenuPress}>
-                <BtnPlusIcon color='#4E455A' />
-              </TouchableOpacity>
-            )
+            tabBarButton: props => <TabBarActionButton {...props} />
           }}
         />
         <Tab.Screen
@@ -144,7 +131,6 @@ function BottomTabs() {
           }}
         />
       </Tab.Navigator>
-      <BottomBtns menuSheetRef={menuSheetRef} />
     </>
   );
 }

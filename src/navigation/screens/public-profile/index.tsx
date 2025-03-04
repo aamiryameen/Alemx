@@ -15,12 +15,12 @@ import {
 import { CommonActions, useFocusEffect } from '@react-navigation/native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list';
+import type { MenuSheetButtonProps } from 'components/popup-buttons';
 import { useMutation } from '@tanstack/react-query';
 
 import ProfileScreenAvatar from 'components/profile-screen-avatar';
 import Title from 'components/typography/title';
 import IconButton from 'components/icon-button';
-import { PopupButtonsData } from 'components/popup-buttons';
 import NoticeModal from 'components/NoticeModal';
 import LoadingModal from 'components/modals/loading';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
@@ -75,21 +75,21 @@ function PublicProfileScreen({
   const isOwner = user?.user_id == id;
   const [isVisibleNotice, setIsVisibleNotice] = useState<boolean>(false);
   const sheetRef = useRef<BottomSheetModal>(null);
-  const profileBtns: PopupButtonsData[] = [
+  const profileBtns: MenuSheetButtonProps[] = [
     {
       icon: <BlockIcon />,
       text: 'Block User',
-      handleClick: () => handleVisibleNotice()
+      onPress: () => handleVisibleNotice()
     },
     {
       icon: <MoneyIcon color='#717171' />,
       text: 'Attention Price',
-      handleClick: () => {}
+      onPress: () => {}
     },
     {
       icon: <ShareIcon color='rgba(113, 113, 113, 1)' width={24} height={24} />,
       text: 'Share Profile',
-      handleClick: () => {
+      onPress: () => {
         handleSheetDismiss();
         handleOpenSheet();
       }
@@ -97,12 +97,12 @@ function PublicProfileScreen({
     {
       icon: <SendMoneyIcon />,
       text: 'Send Money',
-      handleClick: () => {}
+      onPress: () => {}
     },
     {
       icon: <ReceiveMoneyIcon />,
       text: 'Receive Money',
-      handleClick: () => {}
+      onPress: () => {}
     },
     {
       icon: (
@@ -111,7 +111,7 @@ function PublicProfileScreen({
         </View>
       ),
       text: publicUser?.is_star ? 'Remove a star' : 'Given a star',
-      handleClick: () =>
+      onPress: () =>
         publicUser?.is_star ? handleDeleteStarUser() : handleAssignStarUser()
     }
   ];
@@ -545,9 +545,7 @@ function PublicProfileScreen({
             key={btn.text}
             icon={btn.icon}
             text={btn.text}
-            onPress={
-              btn.handleEventClick ? btn.handleEventClick : btn.handleClick
-            }
+            onPress={btn.onPress}
           />
         ))}
       </MenuSheet>

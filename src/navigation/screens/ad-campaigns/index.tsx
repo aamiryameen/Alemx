@@ -9,7 +9,7 @@ import { FlashList } from '@shopify/flash-list';
 
 import ScreenHeader from 'components/screen-header';
 import IconButton from 'components/icon-button';
-import { type PopupButtonsData } from 'components/popup-buttons';
+import type { MenuSheetButtonProps } from 'components/popup-buttons';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 import LoadingModal from 'components/modals/loading';
 import TextSecondary from 'components/typography/text-secondary';
@@ -50,7 +50,7 @@ function AdCampaignsScreen() {
     }
   }, [menuSheetRef]);
 
-  const menuBtns: PopupButtonsData[] = [
+  const menuBtns: MenuSheetButtonProps[] = [
     {
       icon: (
         <View className='mb-[1px]'>
@@ -58,7 +58,7 @@ function AdCampaignsScreen() {
         </View>
       ),
       text: 'Create new ad',
-      handleClick: () => {
+      onPress: () => {
         navigation.navigate('AddAdv');
         handleSheetDismiss();
       }
@@ -70,7 +70,7 @@ function AdCampaignsScreen() {
         </View>
       ),
       text: 'Use existing publication',
-      handleClick: () => {
+      onPress: () => {
         navigation.navigate('ChoosePublication');
         handleSheetDismiss();
       }
@@ -265,9 +265,7 @@ function AdCampaignsScreen() {
             key={btn.text}
             icon={btn.icon}
             text={btn.text}
-            onPress={
-              btn.handleEventClick ? btn.handleEventClick : btn.handleClick
-            }
+            onPress={btn.onPress}
           />
         ))}
       </MenuSheet>

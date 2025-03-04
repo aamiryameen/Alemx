@@ -25,7 +25,7 @@ import UserAvatar from 'components/avatar/user';
 import TextSecondary from 'components/typography/text-secondary';
 import TextPrimary from 'components/typography/text-primary';
 import Caption from 'components/typography/caption';
-import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
+import PopupButtons, { MenuSheetButtonProps } from 'components/popup-buttons';
 import NoticeModal from 'components/NoticeModal';
 import DropdownTagUsers from 'components/dropdown-tag-users';
 import EmojiOverlay from 'components/chat/emoji-overlay';
@@ -205,33 +205,33 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
     }
   }, [sheetRef]);
 
-  const myCommentsBtns: PopupButtonsData[] = [
+  const myCommentsBtns: MenuSheetButtonProps[] = [
     {
       icon: <EditIcon color='#717171' />,
       text: 'Edit',
-      handleClick: () => {}
+      onPress: () => {}
     },
     {
       icon: <TrashIcon color='#717171' />,
       text: 'Delete',
-      handleClick: () => setIsVisibleNotice(true)
+      onPress: () => setIsVisibleNotice(true)
     }
   ];
 
-  const otherCommentsBtns: PopupButtonsData[] = [
+  const otherCommentsBtns: MenuSheetButtonProps[] = [
     {
       icon: <FlagIcon color='#717171' />,
       text: 'Report',
-      handleClick: () => {}
+      onPress: () => {}
     },
     {
       icon: <BlockIcon color='#717171' />,
       text: 'Block',
-      handleClick: () => setIsVisibleNotice(true)
+      onPress: () => setIsVisibleNotice(true)
     }
   ];
 
-  const filtersBtns: PopupButtonsData[] = [
+  const filtersBtns: MenuSheetButtonProps[] = [
     {
       icon: (
         <ShuffleIcon
@@ -241,7 +241,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
         />
       ),
       text: 'Mixed Sorting',
-      handleClick: () => {
+      onPress: () => {
         setSort('hybrid');
         setIsOpenFilterMenu(false);
       }
@@ -255,7 +255,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
         />
       ),
       text: 'Newest First',
-      handleClick: () => {
+      onPress: () => {
         setSort('newest');
         setIsOpenFilterMenu(false);
       }
@@ -271,7 +271,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
         </View>
       ),
       text: 'Oldest First',
-      handleClick: () => {
+      onPress: () => {
         setSort('oldest');
         setIsOpenFilterMenu(false);
       }
@@ -287,7 +287,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
         </View>
       ),
       text: 'Most Popular',
-      handleClick: () => {
+      onPress: () => {
         setSort('popularity');
         setIsOpenFilterMenu(false);
       }

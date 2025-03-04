@@ -8,13 +8,13 @@ import {
 
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list';
+import type { MenuSheetButtonProps } from 'components/popup-buttons';
 
 import ProfileScreenAvatar from 'components/profile-screen-avatar';
 import IconButton from 'components/icon-button';
 import Title from 'components/typography/title';
 import SuccessModal from 'components/modals/success-modal';
 import StyledFastImage from 'components/styled/fast-image';
-import { PopupButtonsData } from 'components/popup-buttons';
 import ProfilePosts from 'components/profile-posts';
 import TextSecondary from 'components/typography/text-secondary';
 import MenuSheet from 'components/bottom-sheets/menu-sheet';
@@ -140,11 +140,11 @@ function MyProfileScreen({
 
   const [successModalVisible, toggleSuccessModalVisible] = useToggle(false);
 
-  const referralBtns: PopupButtonsData[] = [
+  const referralBtns: MenuSheetButtonProps[] = [
     {
       icon: <LinkIcon />,
       text: 'Send referral link',
-      handleClick: () => {
+      onPress: () => {
         sheetReferralRef.current?.present();
         handleSendMenuDismiss();
       }
@@ -152,18 +152,18 @@ function MyProfileScreen({
     {
       icon: <ProfileIcon />,
       text: 'Send profile link',
-      handleClick: () => {
+      onPress: () => {
         sheetProfileRef.current?.present();
         handleSendMenuDismiss();
       }
     }
   ];
 
-  const controllersBtns: PopupButtonsData[] = [
+  const controllersBtns: MenuSheetButtonProps[] = [
     {
       icon: <EditIcon color='rgba(113, 113, 113, 1)' />,
       text: 'Edit Profile',
-      handleClick: () => {
+      onPress: () => {
         handleNavigatePress('EditProfile');
         handleControllersDismiss();
       }
@@ -171,7 +171,7 @@ function MyProfileScreen({
     {
       icon: <PurchasedIcon color='#717171' />,
       text: 'Purchased content',
-      handleClick: () => {
+      onPress: () => {
         navigation.navigate('PurchasedContent');
         handleControllersDismiss();
       }
@@ -179,7 +179,7 @@ function MyProfileScreen({
     {
       icon: <SavedIcon />,
       text: 'Saved posts',
-      handleClick: () => {
+      onPress: () => {
         navigation.navigate('SavedPosts');
         handleControllersDismiss();
       }
@@ -187,7 +187,7 @@ function MyProfileScreen({
     {
       icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
       text: 'Pin sections',
-      handleClick: () => {
+      onPress: () => {
         navigation.navigate('PinSections');
         handleControllersDismiss();
       }
@@ -195,7 +195,7 @@ function MyProfileScreen({
     {
       icon: <EmailIcon />,
       text: 'Contact support',
-      handleClick: () => {
+      onPress: () => {
         navigation.navigate('ContactSupport');
         handleControllersDismiss();
       }
@@ -441,9 +441,7 @@ function MyProfileScreen({
             key={btn.text}
             icon={btn.icon}
             text={btn.text}
-            onPress={
-              btn.handleEventClick ? btn.handleEventClick : btn.handleClick
-            }
+            onPress={btn.onPress}
           />
         ))}
       </MenuSheet>
@@ -453,9 +451,7 @@ function MyProfileScreen({
             key={btn.text}
             icon={btn.icon}
             text={btn.text}
-            onPress={
-              btn.handleEventClick ? btn.handleEventClick : btn.handleClick
-            }
+            onPress={btn.onPress}
           />
         ))}
       </MenuSheet>

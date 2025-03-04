@@ -8,13 +8,13 @@ import React, {
 
 import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import type { MenuSheetButtonProps } from 'components/popup-buttons';
 
 import UserAvatar from 'components/avatar/user';
 import SearchBar from 'components/ui/search-bar';
 import Caption from 'components/typography/caption';
 import LoadingIndicator from 'components/loading-indicator';
 import useFollowers from 'services/user/use-user-followers';
-import { PopupButtonsData } from 'components/popup-buttons';
 import MenuSheet from 'components/bottom-sheets/menu-sheet';
 import MenuSheetButton from 'components/menu-sheet-button';
 
@@ -73,21 +73,21 @@ function PublicFollowersScreen({
     });
   }
 
-  const otherBtns: PopupButtonsData[] = [
+  const otherBtns: MenuSheetButtonProps[] = [
     {
       icon: <MoneyIcon color='#717171' />,
       text: 'Send money',
-      handleClick: () => {}
+      onPress: () => {}
     },
     {
       icon: <ChatIcon color='rgba(113, 113, 113, 1)' />,
       text: 'Send message',
-      handleClick: () => handleRedirectToChat(activeMenuId as string)
+      onPress: () => handleRedirectToChat(activeMenuId as string)
     },
     {
       icon: <BlockIcon />,
       text: 'Block',
-      handleClick: () => {}
+      onPress: () => {}
     }
   ];
 
@@ -144,11 +144,7 @@ function PublicFollowersScreen({
                       key={btn.text}
                       icon={btn.icon}
                       text={btn.text}
-                      onPress={
-                        btn.handleEventClick
-                          ? btn.handleEventClick
-                          : btn.handleClick
-                      }
+                      onPress={btn.onPress}
                     />
                   ))}
                 </MenuSheet>

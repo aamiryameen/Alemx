@@ -30,7 +30,8 @@ import ActionSheet from 'components/bottom-sheets/action-sheet';
 import Accordion from 'components/accordion';
 import ToggleSwitch from 'components/toggle-switch';
 import NoticeModal from 'components/NoticeModal';
-import { PopupButtonsData } from 'components/popup-buttons';
+
+import type { MenuSheetButtonProps } from 'components/popup-buttons';
 
 import { sendOTP } from 'services/otp';
 import {
@@ -188,51 +189,51 @@ function EditProfileScreen({
   const [isPending, toggleIsPending] = useToggle(false);
   const isChanged = Object.keys(dirtyFields).length > 0;
 
-  const links: PopupButtonsData[] = [
+  const links: MenuSheetButtonProps[] = [
     {
       icon: <ArchiveIcon color='white' />,
       text: 'Archive',
-      handleClick: () => {}
+      onPress: () => {}
     },
     {
       icon: <PurchasedIcon color='white' />,
       text: 'Ads intensity',
-      handleClick: () => {}
+      onPress: () => {}
     },
     {
       icon: <CancelIcon color='white' />,
       text: 'Black list',
-      handleClick: () => navigation.navigate('BlackList')
+      onPress: () => navigation.navigate('BlackList')
     },
     {
       icon: <VerifyIcon />,
       text: 'Change password',
-      handleClick: () => handleChangePassword()
+      onPress: () => handleChangePassword()
     },
     {
       icon: <SettingsIcon />,
       text: 'Notification settings',
-      handleClick: () => navigation.navigate('NotificationsSettings')
+      onPress: () => navigation.navigate('NotificationsSettings')
     },
     {
       icon: <SettingsIcon />,
       text: 'Attention Settings',
-      handleClick: () => navigation.navigate('AttentionSettings')
+      onPress: () => navigation.navigate('AttentionSettings')
     },
     {
       icon: <StarIcon color='white' width={18} height={18} className='mx-1' />,
       text: 'Starred Users',
-      handleClick: () => navigation.navigate('StarredUsers')
+      onPress: () => navigation.navigate('StarredUsers')
     },
     {
       icon: <LogoutIcon />,
       text: 'Logout',
-      handleClick: () => handleOpenModalNotice('logout')
+      onPress: () => handleOpenModalNotice('logout')
     },
     {
       icon: <TrashIcon color='white' />,
       text: 'Delete account',
-      handleClick: () => handleOpenModalNotice('delete')
+      onPress: () => handleOpenModalNotice('delete')
     }
   ];
 
@@ -957,9 +958,7 @@ function EditProfileScreen({
                 <TouchableOpacity
                   className='flex-row items-center'
                   key={index}
-                  onPress={
-                    item.handleEventClick ? item.handleClick : item.handleClick
-                  }>
+                  onPress={item.onPress}>
                   {item.icon}
                   <Text className='font-inter text-sm font-normal ml-2 text-gray-5'>
                     {item.text}

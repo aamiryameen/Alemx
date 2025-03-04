@@ -2,15 +2,16 @@ import { useCallback } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
-import { PopupButtonsData } from 'components/popup-buttons';
 import MenuSheet from 'components/bottom-sheets/menu-sheet';
 import MenuSheetButton from 'components/menu-sheet-button';
 
 import type { RootStackScreenProps } from 'types/navigation';
+import type { MenuSheetButtonProps } from 'components/popup-buttons';
 
 import PostIcon from 'assets/svgs/postChat.svg';
 import CopyIcon from 'assets/svgs/copyLight.svg';
 import SoundIcon from 'assets/svgs/sound.svg';
+import { GestureResponderEvent } from 'react-native';
 
 interface BottomBtnsProps {
   menuSheetRef: React.RefObject<BottomSheetModal> | null;
@@ -20,12 +21,14 @@ function BottomBtns({ menuSheetRef }: BottomBtnsProps) {
   const navigation =
     useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
 
-  const bottomBtns: PopupButtonsData[] = [
+  const bottomBtns: MenuSheetButtonProps[] = [
     {
       icon: <PostIcon />,
       text: 'Create Post',
-      handleEventClick: e => {
-        e.preventDefault();
+      onPress: (e?: GestureResponderEvent) => {
+        if (e) {
+          e.preventDefault();
+        }
         handleSheetDismiss();
         navigation.navigate('AddPost' as any, {
           screen: 'AddPostScreen'
@@ -35,8 +38,10 @@ function BottomBtns({ menuSheetRef }: BottomBtnsProps) {
     {
       icon: <CopyIcon />,
       text: 'Create Story',
-      handleEventClick: e => {
-        e.preventDefault();
+      onPress: (e?: GestureResponderEvent) => {
+        if (e) {
+          e.preventDefault();
+        }
         handleSheetDismiss();
         navigation.navigate('AddStory' as any, {
           screen: 'AddStoryScreen'
@@ -46,8 +51,10 @@ function BottomBtns({ menuSheetRef }: BottomBtnsProps) {
     {
       icon: <SoundIcon />,
       text: 'Adv Campaigns',
-      handleEventClick: e => {
-        e.preventDefault();
+      onPress: (e?: GestureResponderEvent) => {
+        if (e) {
+          e.preventDefault();
+        }
         handleSheetDismiss();
         navigation.navigate('AdCampaigns' as any, {
           screen: 'AdCampaignsScreen'
@@ -69,9 +76,7 @@ function BottomBtns({ menuSheetRef }: BottomBtnsProps) {
           key={btn.text}
           icon={btn.icon}
           text={btn.text}
-          onPress={
-            btn.handleEventClick ? btn.handleEventClick : btn.handleClick
-          }
+          onPress={btn.onPress}
         />
       ))}
     </MenuSheet>

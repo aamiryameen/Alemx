@@ -24,8 +24,8 @@ import UserAvatar from 'components/avatar/user';
 import IconButton from 'components/icon-button';
 import MenuSheet from 'components/bottom-sheets/menu-sheet';
 import MenuSheetButton from 'components/menu-sheet-button';
-import { PopupButtonsData } from 'components/popup-buttons';
 
+import type { MenuSheetButtonProps } from 'components/popup-buttons';
 import type { User } from 'types/base/User';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 
@@ -393,21 +393,21 @@ function PreviewStory({
     });
   }
 
-  const storyBtns: PopupButtonsData[] = [
+  const storyBtns: MenuSheetButtonProps[] = [
     {
       icon: <SaveIcon />,
       text: 'Save Story',
-      handleClick: () => {}
+      onPress: () => {}
     },
     {
       icon: <FlagIcon />,
       text: 'Report',
-      handleClick: () => {}
+      onPress: () => {}
     },
     {
       icon: <OffEyeIcon color='rgba(113, 113, 113, 1)' />,
       text: 'Hide',
-      handleClick: () => {}
+      onPress: () => {}
     }
   ];
 
@@ -700,9 +700,7 @@ function PreviewStory({
               key={btn.text}
               icon={btn.icon}
               text={btn.text}
-              onPress={
-                btn.handleEventClick ? btn.handleEventClick : btn.handleClick
-              }
+              onPress={btn.onPress}
             />
           ))}
         </MenuSheet>
