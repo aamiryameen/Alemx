@@ -25,7 +25,7 @@ import IconButton from 'components/icon-button';
 import MenuSheet from 'components/bottom-sheets/menu-sheet';
 import MenuSheetButton from 'components/menu-sheet-button';
 
-import type { MenuSheetButtonProps } from 'components/popup-buttons';
+import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 import type { User } from 'types/base/User';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 
@@ -396,18 +396,15 @@ function PreviewStory({
   const storyBtns: MenuSheetButtonProps[] = [
     {
       icon: <SaveIcon />,
-      text: 'Save Story',
-      onPress: () => {}
+      text: 'Save Story'
     },
     {
       icon: <FlagIcon />,
-      text: 'Report',
-      onPress: () => {}
+      text: 'Report'
     },
     {
       icon: <OffEyeIcon color='rgba(113, 113, 113, 1)' />,
-      text: 'Hide',
-      onPress: () => {}
+      text: 'Hide'
     }
   ];
 

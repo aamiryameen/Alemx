@@ -25,7 +25,7 @@ import UserAvatar from 'components/avatar/user';
 import TextSecondary from 'components/typography/text-secondary';
 import TextPrimary from 'components/typography/text-primary';
 import Caption from 'components/typography/caption';
-import PopupButtons, { MenuSheetButtonProps } from 'components/popup-buttons';
+import PopupButtons from 'components/popup-buttons';
 import NoticeModal from 'components/NoticeModal';
 import DropdownTagUsers from 'components/dropdown-tag-users';
 import EmojiOverlay from 'components/chat/emoji-overlay';
@@ -51,6 +51,7 @@ import { timeAgo } from 'lib/utils/date';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
 
 import type { MediaFile } from 'types/form/adv-form';
+import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 
 import TelegramIcon from 'assets/svgs/telegram.svg';
 import MicrophoneIcon from 'assets/svgs/microphone.svg';
@@ -208,8 +209,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
   const myCommentsBtns: MenuSheetButtonProps[] = [
     {
       icon: <EditIcon color='#717171' />,
-      text: 'Edit',
-      onPress: () => {}
+      text: 'Edit'
     },
     {
       icon: <TrashIcon color='#717171' />,
@@ -221,8 +221,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
   const otherCommentsBtns: MenuSheetButtonProps[] = [
     {
       icon: <FlagIcon color='#717171' />,
-      text: 'Report',
-      onPress: () => {}
+      text: 'Report'
     },
     {
       icon: <BlockIcon color='#717171' />,

@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  GestureResponderEvent,
   StyleProp,
   Text,
   TouchableOpacity,
@@ -8,11 +7,7 @@ import {
   ViewStyle
 } from 'react-native';
 
-export interface MenuSheetButtonProps {
-  icon: React.JSX.Element;
-  text: string;
-  onPress?: (e?: GestureResponderEvent) => void;
-}
+import { MenuSheetButtonProps } from 'components/menu-sheet-button';
 
 const PopupButtons = ({
   isOpen,

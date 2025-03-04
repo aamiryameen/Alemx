@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CompositeScreenProps } from '@react-navigation/native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import type { MenuSheetButtonProps } from 'components/popup-buttons';
+import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 
 import UserAvatar from 'components/avatar/user';
 import SearchBar from 'components/ui/search-bar';
@@ -58,38 +58,31 @@ function MyFollowersScreen({ navigation }: ScreenProps) {
   const followersBtns: MenuSheetButtonProps[] = [
     {
       icon: <MoneyIcon color='#717171' />,
-      text: 'Send money',
-      onPress: () => {}
+      text: 'Send money'
     },
     {
       icon: <MessageIcon color='rgba(113, 113, 113, 1)' />,
-      text: 'Send message',
-      onPress: () => {}
+      text: 'Send message'
     },
     {
       icon: <FlagIcon />,
-      text: 'Report',
-      onPress: () => {}
+      text: 'Report'
     },
     {
       icon: <HideIcon />,
-      text: 'Hide my stories',
-      onPress: () => {}
+      text: 'Hide my stories'
     },
     {
       icon: <TrashIcon color='rgba(113, 113, 113, 1)' />,
-      text: 'Remove',
-      onPress: () => {}
+      text: 'Remove'
     },
     {
       icon: <ShareIcon color='rgba(113, 113, 113, 1)' width={24} height={24} />,
-      text: 'Share',
-      onPress: () => {}
+      text: 'Share'
     },
     {
       icon: <BLockIcon color='rgba(113, 113, 113, 1)' />,
-      text: 'Block',
-      onPress: () => {}
+      text: 'Block'
     }
   ];
 

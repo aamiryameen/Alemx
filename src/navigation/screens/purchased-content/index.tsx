@@ -7,7 +7,7 @@ import Video from 'react-native-video';
 
 import { CompositeScreenProps } from '@react-navigation/native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import type { MenuSheetButtonProps } from 'components/popup-buttons';
+import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 
 import ScreenHeader from 'components/screen-header';
 import SearchBar from 'components/ui/search-bar';
@@ -104,13 +104,11 @@ function PurchasedContentScreen({ navigation }: ScreenProps) {
   const btns: MenuSheetButtonProps[] = [
     {
       icon: <PenIcon color='#717171' />,
-      text: 'Rename',
-      onPress: () => {}
+      text: 'Rename'
     },
     {
       icon: <TrashIcon color='#717171' />,
-      text: 'Delete',
-      onPress: () => {}
+      text: 'Delete'
     }
   ];
 

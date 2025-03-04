@@ -8,7 +8,7 @@ import {
 
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list';
-import type { MenuSheetButtonProps } from 'components/popup-buttons';
+import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 
 import ProfileScreenAvatar from 'components/profile-screen-avatar';
 import IconButton from 'components/icon-button';
@@ -161,7 +161,7 @@ function MyProfileScreen({
 
   const controllersBtns: MenuSheetButtonProps[] = [
     {
-      icon: <EditIcon color='rgba(113, 113, 113, 1)' />,
+      icon: <EditIcon color='rgba(113, 113, 113, 1)' className='ml-1' />,
       text: 'Edit Profile',
       onPress: () => {
         handleNavigatePress('EditProfile');

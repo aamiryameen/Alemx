@@ -15,7 +15,7 @@ import {
 import { CommonActions, useFocusEffect } from '@react-navigation/native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list';
-import type { MenuSheetButtonProps } from 'components/popup-buttons';
+import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 import { useMutation } from '@tanstack/react-query';
 
 import ProfileScreenAvatar from 'components/profile-screen-avatar';
@@ -83,8 +83,7 @@ function PublicProfileScreen({
     },
     {
       icon: <MoneyIcon color='#717171' />,
-      text: 'Attention Price',
-      onPress: () => {}
+      text: 'Attention Price'
     },
     {
       icon: <ShareIcon color='rgba(113, 113, 113, 1)' width={24} height={24} />,
@@ -96,13 +95,11 @@ function PublicProfileScreen({
     },
     {
       icon: <SendMoneyIcon />,
-      text: 'Send Money',
-      onPress: () => {}
+      text: 'Send Money'
     },
     {
       icon: <ReceiveMoneyIcon />,
-      text: 'Receive Money',
-      onPress: () => {}
+      text: 'Receive Money'
     },
     {
       icon: (

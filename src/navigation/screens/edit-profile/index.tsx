@@ -31,7 +31,7 @@ import Accordion from 'components/accordion';
 import ToggleSwitch from 'components/toggle-switch';
 import NoticeModal from 'components/NoticeModal';
 
-import type { MenuSheetButtonProps } from 'components/popup-buttons';
+import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 
 import { sendOTP } from 'services/otp';
 import {
@@ -192,13 +192,11 @@ function EditProfileScreen({
   const links: MenuSheetButtonProps[] = [
     {
       icon: <ArchiveIcon color='white' />,
-      text: 'Archive',
-      onPress: () => {}
+      text: 'Archive'
     },
     {
       icon: <PurchasedIcon color='white' />,
-      text: 'Ads intensity',
-      onPress: () => {}
+      text: 'Ads intensity'
     },
     {
       icon: <CancelIcon color='white' />,

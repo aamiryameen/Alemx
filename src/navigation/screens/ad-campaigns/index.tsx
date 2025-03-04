@@ -9,7 +9,7 @@ import { FlashList } from '@shopify/flash-list';
 
 import ScreenHeader from 'components/screen-header';
 import IconButton from 'components/icon-button';
-import type { MenuSheetButtonProps } from 'components/popup-buttons';
+import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 import LoadingModal from 'components/modals/loading';
 import TextSecondary from 'components/typography/text-secondary';

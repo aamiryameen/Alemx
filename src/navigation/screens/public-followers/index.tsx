@@ -8,7 +8,7 @@ import React, {
 
 import { ScrollView, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import type { MenuSheetButtonProps } from 'components/popup-buttons';
+import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 
 import UserAvatar from 'components/avatar/user';
 import SearchBar from 'components/ui/search-bar';
@@ -76,8 +76,7 @@ function PublicFollowersScreen({
   const otherBtns: MenuSheetButtonProps[] = [
     {
       icon: <MoneyIcon color='#717171' />,
-      text: 'Send money',
-      onPress: () => {}
+      text: 'Send money'
     },
     {
       icon: <ChatIcon color='rgba(113, 113, 113, 1)' />,
@@ -86,8 +85,7 @@ function PublicFollowersScreen({
     },
     {
       icon: <BlockIcon />,
-      text: 'Block',
-      onPress: () => {}
+      text: 'Block'
     }
   ];
 

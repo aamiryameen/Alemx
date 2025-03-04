@@ -1,4 +1,6 @@
 import { useCallback } from 'react';
+import { GestureResponderEvent } from 'react-native';
+
 import { useNavigation } from '@react-navigation/native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
@@ -6,12 +8,11 @@ import MenuSheet from 'components/bottom-sheets/menu-sheet';
 import MenuSheetButton from 'components/menu-sheet-button';
 
 import type { RootStackScreenProps } from 'types/navigation';
-import type { MenuSheetButtonProps } from 'components/popup-buttons';
+import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 
 import PostIcon from 'assets/svgs/postChat.svg';
 import CopyIcon from 'assets/svgs/copyLight.svg';
 import SoundIcon from 'assets/svgs/sound.svg';
-import { GestureResponderEvent } from 'react-native';
 
 interface BottomBtnsProps {
   menuSheetRef: React.RefObject<BottomSheetModal> | null;
@@ -25,10 +26,8 @@ function BottomBtns({ menuSheetRef }: BottomBtnsProps) {
     {
       icon: <PostIcon />,
       text: 'Create Post',
-      onPress: (e?: GestureResponderEvent) => {
-        if (e) {
-          e.preventDefault();
-        }
+      onPress: (e: GestureResponderEvent) => {
+        e.preventDefault();
         handleSheetDismiss();
         navigation.navigate('AddPost' as any, {
           screen: 'AddPostScreen'
@@ -38,10 +37,8 @@ function BottomBtns({ menuSheetRef }: BottomBtnsProps) {
     {
       icon: <CopyIcon />,
       text: 'Create Story',
-      onPress: (e?: GestureResponderEvent) => {
-        if (e) {
-          e.preventDefault();
-        }
+      onPress: (e: GestureResponderEvent) => {
+        e.preventDefault();
         handleSheetDismiss();
         navigation.navigate('AddStory' as any, {
           screen: 'AddStoryScreen'
@@ -51,10 +48,8 @@ function BottomBtns({ menuSheetRef }: BottomBtnsProps) {
     {
       icon: <SoundIcon />,
       text: 'Adv Campaigns',
-      onPress: (e?: GestureResponderEvent) => {
-        if (e) {
-          e.preventDefault();
-        }
+      onPress: (e: GestureResponderEvent) => {
+        e.preventDefault();
         handleSheetDismiss();
         navigation.navigate('AdCampaigns' as any, {
           screen: 'AdCampaignsScreen'
