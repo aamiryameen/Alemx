@@ -16,9 +16,9 @@ function TabBarActionButton() {
 
   return (
     <TouchableOpacity
-      className='justify-center items-center top-[-4px]'
+      className='justify-center items-center top-[-15px]'
       onPress={handleMenuPress}>
-      <BtnPlusIcon color='#4E455A' />
+      <BtnPlusIcon color='#4E455A' width={32} height={32} />
       <BottomBtns menuSheetRef={menuSheetRef} />
     </TouchableOpacity>
   );

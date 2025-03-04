@@ -72,6 +72,24 @@ function HomeScreen() {
     [posts]
   );
 
+  const toggleFeedFollow = useCallback(
+    (postId: number) => {
+      const updatedPosts = posts.map(post =>
+        post.id === postId
+          ? {
+              ...post,
+              profile_data: {
+                ...post.profile_data,
+                is_followed: !post.profile_data.is_followed
+              }
+            }
+          : post
+      );
+      setPosts(updatedPosts);
+    },
+    [posts]
+  );
+
   return (
     <SafeAreaView className='flex-1' edges={['left', 'right']}>
       <FlashList
@@ -86,6 +104,7 @@ function HomeScreen() {
               isFeed
               toggleFeedLike={toggleFeedLike}
               toggleFeedSavePost={toggleFeedSavePost}
+              toggleFeedFollow={toggleFeedFollow}
             />
           </View>
         )}
