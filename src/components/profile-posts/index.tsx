@@ -75,6 +75,7 @@ interface ProfilePostProps {
   isPublic?: boolean;
   toggleFeedLike?: (value: number) => void;
   toggleFeedSavePost?: (value: number) => void;
+  handleScrollToIndex?: () => void;
 }
 
 const quantity = 80;
@@ -92,7 +93,8 @@ const ProfilePosts = ({
   sectionId,
   isPublic = false,
   toggleFeedLike,
-  toggleFeedSavePost
+  toggleFeedSavePost,
+  handleScrollToIndex,
 }: ProfilePostProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeFreeSlide, setActiveFreeSlide] = useState(0);
@@ -121,6 +123,8 @@ const ProfilePosts = ({
   const setUser = useUser(state => state.setUser);
 
   const menuSheetRef = useRef<BottomSheetModal>(null);
+
+  const [showMoreTags, setShowMoreTags] = useState(false);
 
   const renderItem = ({ item }: { item: PostData['post_images'][0] }) => {
     const filters = parseFilters(item.images.filters);
@@ -758,15 +762,31 @@ const ProfilePosts = ({
         )}
         {item?.hashtags?.length > 0 && (
           <View className='flex-row items-center flex-wrap mx-4 mt-5'>
-            {item?.hashtags?.map((hashtag, index) => (
-              <View className='flex flex-row y-[5.5px] px-[12px] pr-[8px] bg-blue-2 mr-2 rounded h-7 items-center mt-2'>
+            {(showMoreTags ? item?.hashtags : item?.hashtags?.slice(0, 8))?.map((hashtag, index) => (
+              <View className='flex flex-row mr-1 rounded items-center'>
                 <Text
                   key={index}
-                  className='mr-1 text-sm font-inter font-normal text-lm-primary'>
+                  className='mr-1 text-sm font-int-medium font-normal text-blue-4'>
                   #{hashtag}
                 </Text>
               </View>
             ))}
+            {item?.hashtags?.length > 5 && (
+              <TouchableOpacity
+                onPress={() => {
+                  setShowMoreTags(pre => !pre)
+
+                  if (showMoreTags) {
+                    handleScrollToIndex?.();
+                  }
+                }}
+                className='flex flex-row rounded items-center bg-blue-9 px-2 py-0.5'
+              >
+                <Text className='text-[13px] font-int-medium font-normal text-txt-dm-primary'>
+                 + {showMoreTags ? 'show less' : `${item?.hashtags?.length - 5}more`}
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
         )}
         <PostControllers
