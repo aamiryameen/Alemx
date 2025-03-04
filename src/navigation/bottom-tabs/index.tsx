@@ -1,8 +1,11 @@
-import React, { useState } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import React from 'react';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { useNavigation } from '@react-navigation/native';
+
+import ChatsStack from 'navigation/stacks/chats';
+
+import TabBarActionButton from 'components/tab-bar-action-button';
 
 import { COLORS } from 'lib/colors';
 import HomeStack from 'navigation/stacks/home';
@@ -10,18 +13,12 @@ import { IS_IOS } from 'lib/constants/platform';
 import WalletStack from 'navigation/stacks/wallet';
 import { navigationRef } from 'lib/utils/navigation';
 import { showTabBarOnChats, showTabBarOnWallet } from 'lib/utils/bottom-tabs';
-import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
-import type {
-  BottomTabsParamList,
-  RootStackScreenProps,
-} from 'types/navigation';
+
+import type { BottomTabsParamList } from 'types/navigation';
+
 import HomeIcon from 'assets/svgs/home.svg';
 import ChatIcon from 'assets/svgs/chat.svg';
 import WalletIcon from 'assets/svgs/wallet.svg';
-
-import BtnPlusIcon from 'assets/svgs/btnPlus.svg';
-import ChatsStack from 'navigation/stacks/chats';
-import BottomBtns from 'components/bottom-btns';
 
 const Tab = createBottomTabNavigator<BottomTabsParamList>();
 
@@ -35,7 +32,6 @@ const TabBarCircle = ({ focused }: { focused: boolean }) => (
 
 function BottomTabs() {
   const { bottom } = useSafeAreaInsets();
-  const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
 
   return (
     <>
@@ -50,7 +46,7 @@ function BottomTabs() {
             shadowColor: COLORS.gray50,
             shadowOpacity: 0.1,
             shadowRadius: 0.1,
-            elevation: 5,
+            elevation: 5
           },
           tabBarActiveTintColor: COLORS.lightBlue,
           tabBarInactiveTintColor: COLORS.txtDmPrimary,
@@ -58,69 +54,62 @@ function BottomTabs() {
           tabBarHideOnKeyboard: true,
           tabBarLabelStyle: {
             fontSize: 12,
-            fontFamily: 'Inter-Medium',
-          },
+            fontFamily: 'Inter-Medium'
+          }
         }}
-        initialRouteName="HomeStack">
+        initialRouteName='HomeStack'>
         <Tab.Screen
-          name="HomeStack"
+          name='HomeStack'
           component={HomeStack}
           options={{
             tabBarIcon: ({ focused }) => (
-              <View className="justify-center items-center">
+              <View className='justify-center items-center'>
                 <HomeIcon color={focused ? 'white' : '#4E455A'} />
                 <TabBarCircle focused={focused} />
               </View>
             ),
             tabBarLabel: () => null,
-            headerShown: false,
+            headerShown: false
           }}
         />
         <Tab.Screen
-          name="ActionButton"
+          name='ActionButton'
           component={() => null}
           options={{
-            tabBarButton: props => (
-              <TouchableOpacity
-                {...props}
-                className="justify-center items-center top-[-15px]"
-                onPress={() => setIsModalVisible(!isModalVisible)}>
-                <BtnPlusIcon color={isModalVisible ? 'white' : '#4E455A'} />
-              </TouchableOpacity>
-            ),
+            tabBarButton: props => <TabBarActionButton {...props} />
           }}
         />
         <Tab.Screen
-          name="WalletStack"
+          name='WalletStack'
           component={WalletStack}
           options={({ route }) => {
             return {
               tabBarIcon: ({ focused }) => (
-                <View className="justify-center items-center">
+                <View className='justify-center items-center'>
                   <WalletIcon color={focused ? 'white' : '#4E455A'} />
                   <TabBarCircle focused={focused} />
                 </View>
               ),
               tabBarLabel: () => null,
               headerShown: false,
-              ...showTabBarOnWallet(route),
+              ...showTabBarOnWallet(route)
             };
           }}
         />
         <Tab.Screen
-          name="ChatsStack"
+          name='ChatsStack'
           component={ChatsStack}
           options={({ route }) => {
             return {
               tabBarIcon: ({ focused }) => (
-                <View className="justify-center items-center">
+                <View className='justify-center items-center'>
                   <ChatIcon color={focused ? 'white' : '#4E455A'} />
                   <TabBarCircle focused={focused} />
                 </View>
               ),
               tabBarLabel: () => null,
               headerShown: false,
-              ...showTabBarOnChats(route),
+              ...showTabBarOnChats(route)
             };
           }}
           listeners={{
@@ -133,19 +122,15 @@ function BottomTabs() {
                   {
                     name: 'ChatsStack',
                     params: {
-                      screen: 'Chats',
-                    },
-                  },
-                ],
+                      screen: 'Chats'
+                    }
+                  }
+                ]
               });
-            },
+            }
           }}
         />
       </Tab.Navigator>
-      <BottomBtns
-        isModalVisible={isModalVisible}
-        setIsModalVisible={setIsModalVisible}
-      />
     </>
   );
 }

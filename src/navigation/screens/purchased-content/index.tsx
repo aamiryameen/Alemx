@@ -1,34 +1,33 @@
 import React, { useMemo, useState, useCallback, useRef } from 'react';
-import {
-  findNodeHandle,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  UIManager,
-  View
-} from 'react-native';
+
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import FastImage from 'react-native-fast-image';
+import Video from 'react-native-video';
 
 import { CompositeScreenProps } from '@react-navigation/native';
-import {
-  MyProfileStackScreenProps,
-  RootStackScreenProps
-} from 'types/navigation';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
+
 import ScreenHeader from 'components/screen-header';
 import SearchBar from 'components/ui/search-bar';
 import IconButton from 'components/icon-button';
+import ViewMediaPopup from 'components/view-media-popup';
+import MenuSheet from 'components/bottom-sheets/menu-sheet';
+import MenuSheetButton from 'components/menu-sheet-button';
+
+import PurchasedContentFilter from 'lib/constants/purchased-content-filter';
+
+import type {
+  MyProfileStackScreenProps,
+  RootStackScreenProps
+} from 'types/navigation';
+
 import FilterIcon from 'assets/svgs/filter-type-2.svg';
 import DocumentIcon from 'assets/svgs/document.svg';
 import PointsIcon from 'assets/svgs/points.svg';
-import FastImage from 'react-native-fast-image';
-import Video from 'react-native-video';
-import { Portal } from '@gorhom/portal';
-import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
 import PenIcon from 'assets/svgs/pen.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
-import ViewMediaPopup from 'components/view-media-popup';
-import PurchasedContentFilter from 'lib/constants/purchased-content-filter';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 type ScreenProps = CompositeScreenProps<
   RootStackScreenProps<'MyProfile'>,
@@ -38,7 +37,6 @@ type ScreenProps = CompositeScreenProps<
 function PurchasedContentScreen({ navigation }: ScreenProps) {
   const [activeTab, setActiveTab] = useState<'content' | 'profit'>('content');
   const [searchText, setSearchText] = useState('');
-  const [activeMenu, setActiveMenu] = useState<number | null>(null);
   const [data, setData] = useState({
     files: [
       {
@@ -89,6 +87,11 @@ function PurchasedContentScreen({ navigation }: ScreenProps) {
   const [isVisiblePopup, setIsVisiblePopup] = useState(false);
   const [activeMedia, setActiveMedia] = useState<string | null>(null);
   const filterRef = useRef<BottomSheetModal>(null);
+  const menuSheetRef = useRef<BottomSheetModal>(null);
+
+  const handleMenuPress = useCallback(() => {
+    menuSheetRef.current?.present();
+  }, []);
 
   const handleSearchValueChange = useCallback((newValue: string) => {
     setSearchText(newValue);
@@ -98,29 +101,14 @@ function PurchasedContentScreen({ navigation }: ScreenProps) {
     return `$${amount.toFixed(2)}`;
   };
 
-  function handleOpenMenu(id: any) {
-    if (activeMenu === id) {
-      setActiveMenu(null);
-      return;
-    }
-
-    setActiveMenu(id);
-  }
-
-  function closeMenu() {
-    setActiveMenu(null);
-  }
-
-  const btns: PopupButtonsData[] = [
+  const btns: MenuSheetButtonProps[] = [
     {
       icon: <PenIcon color='#717171' />,
-      text: 'Rename',
-      handleClick: () => {}
+      text: 'Rename'
     },
     {
       icon: <TrashIcon color='#717171' />,
-      text: 'Delete',
-      handleClick: () => {}
+      text: 'Delete'
     }
   ];
 
@@ -190,10 +178,7 @@ function PurchasedContentScreen({ navigation }: ScreenProps) {
           </IconButton>
         </View>
         <ScrollView showsVerticalScrollIndicator={false}>
-          <TouchableOpacity
-            className='mt-4'
-            activeOpacity={1}
-            onPress={closeMenu}>
+          <View className='mt-4'>
             <View className='flex-row items-center'>
               <Text className='font-inter text-xs font-normal text-lm-primary'>
                 DOCUMENTS
@@ -227,29 +212,14 @@ function PurchasedContentScreen({ navigation }: ScreenProps) {
                   <Text className='font-inter text-xs font-medium text-lm-primary'>
                     {formatCurrency(file.price)}
                   </Text>
-                  <IconButton
-                    className='rotate-90'
-                    onPress={() => handleOpenMenu(file.id)}>
-                    <PointsIcon
-                      color={activeMenu === file.id ? 'white' : '#717171'}
-                      width={22}
-                      height={22}
-                    />
+                  <IconButton className='rotate-90' onPress={handleMenuPress}>
+                    <PointsIcon color='#717171' width={22} height={22} />
                   </IconButton>
-                  <PopupButtons
-                    isOpen={activeMenu === file.id}
-                    st={`top-[18px] right-[35px] w-[166px] h-auto`}
-                    data={btns}
-                    styles={{ rowGap: 8 }}
-                  />
                 </View>
               ))}
             </View>
-          </TouchableOpacity>
-          <TouchableOpacity
-            className='mt-6'
-            activeOpacity={1}
-            onPress={closeMenu}>
+          </View>
+          <View className='mt-6'>
             <View className='flex-row items-center'>
               <Text className='font-inter text-xs font-normal text-lm-primary'>
                 PHOTOS
@@ -274,23 +244,14 @@ function PurchasedContentScreen({ navigation }: ScreenProps) {
                   />
                   <IconButton
                     className='absolute top-[10px] right-[10px] bg-gray-12 rotate-90 w-6 h-6'
-                    onPress={() => handleOpenMenu(photo.id)}>
+                    onPress={handleMenuPress}>
                     <PointsIcon color='white' width={18} height={18} />
                   </IconButton>
-                  <PopupButtons
-                    isOpen={activeMenu === photo.id}
-                    st={`top-[5px] right-[43px] w-[142px] h-auto`}
-                    data={btns}
-                    styles={{ rowGap: 8 }}
-                  />
                 </TouchableOpacity>
               ))}
             </View>
-          </TouchableOpacity>
-          <TouchableOpacity
-            className='mt-6'
-            activeOpacity={1}
-            onPress={closeMenu}>
+          </View>
+          <View className='mt-6'>
             <View className='flex-row items-center'>
               <Text className='font-inter text-xs font-normal text-lm-primary'>
                 VIDEOS
@@ -319,19 +280,13 @@ function PurchasedContentScreen({ navigation }: ScreenProps) {
                   />
                   <IconButton
                     className='absolute top-[10px] right-[10px] bg-gray-12 rotate-90 w-6 h-6'
-                    onPress={() => handleOpenMenu(video.id)}>
+                    onPress={handleMenuPress}>
                     <PointsIcon color='white' width={18} height={18} />
                   </IconButton>
-                  <PopupButtons
-                    isOpen={activeMenu === video.id}
-                    st={`top-[5px] right-[43px] w-[142px] h-auto`}
-                    data={btns}
-                    styles={{ rowGap: 8 }}
-                  />
                 </TouchableOpacity>
               ))}
             </View>
-          </TouchableOpacity>
+          </View>
         </ScrollView>
         <ViewMediaPopup
           isOpen={isVisiblePopup}
@@ -342,6 +297,16 @@ function PurchasedContentScreen({ navigation }: ScreenProps) {
           sheetRef={filterRef}
           handleClose={handleCloseFilterSheet}
         />
+        <MenuSheet ref={menuSheetRef} height={btns.length * 50}>
+          {btns.map(btn => (
+            <MenuSheetButton
+              key={btn.text}
+              icon={btn.icon}
+              text={btn.text}
+              onPress={btn.onPress}
+            />
+          ))}
+        </MenuSheet>
       </View>
     </SafeAreaView>
   );

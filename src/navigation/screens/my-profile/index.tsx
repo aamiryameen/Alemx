@@ -8,15 +8,17 @@ import {
 
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list';
+import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 
 import ProfileScreenAvatar from 'components/profile-screen-avatar';
 import IconButton from 'components/icon-button';
 import Title from 'components/typography/title';
 import SuccessModal from 'components/modals/success-modal';
 import StyledFastImage from 'components/styled/fast-image';
-import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
 import ProfilePosts from 'components/profile-posts';
 import TextSecondary from 'components/typography/text-secondary';
+import MenuSheet from 'components/bottom-sheets/menu-sheet';
+import MenuSheetButton from 'components/menu-sheet-button';
 
 import type { MyProfileStackScreenProps } from 'types/navigation';
 
@@ -66,8 +68,6 @@ function MyProfileScreen({
   const { top } = useSafeAreaInsets();
   const user = useUser(state => state.user);
   const [selectedTabId, setSelectedTabId] = useState(PROFILE_TAB_BTNS[0]?.id!);
-  const [isActiveSendMenu, setIsActiveSendMenu] = useState(false);
-  const [isActiveControllersMenu, setIsActiveControllersMenu] = useState(false);
   const sheetProfileRef = useRef<BottomSheetModal>(null);
   const sheetReferralRef = useRef<BottomSheetModal>(null);
   const {
@@ -97,6 +97,28 @@ function MyProfileScreen({
   const posts = userPostData?.pages.flatMap(page => page.data.posts) || [];
   const photosPosts = photosPostData?.pages.flatMap(page => page) || [];
   const photosVideos = videosPostData?.pages.flatMap(page => page) || [];
+  const sendMenuSheetRef = useRef<BottomSheetModal>(null);
+  const controllersSheetRef = useRef<BottomSheetModal>(null);
+
+  const handleSendMenuPress = useCallback(() => {
+    sendMenuSheetRef.current?.present();
+  }, []);
+
+  const handleControllersPress = useCallback(() => {
+    controllersSheetRef.current?.present();
+  }, []);
+
+  const handleSendMenuDismiss = useCallback(() => {
+    if (sendMenuSheetRef?.current) {
+      sendMenuSheetRef.current.dismiss();
+    }
+  }, [sendMenuSheetRef]);
+
+  const handleControllersDismiss = useCallback(() => {
+    if (controllersSheetRef?.current) {
+      controllersSheetRef.current.dismiss();
+    }
+  }, [controllersSheetRef]);
 
   const loadMoreUsers = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -118,50 +140,65 @@ function MyProfileScreen({
 
   const [successModalVisible, toggleSuccessModalVisible] = useToggle(false);
 
-  const referralBtns: PopupButtonsData[] = [
+  const referralBtns: MenuSheetButtonProps[] = [
     {
       icon: <LinkIcon />,
       text: 'Send referral link',
-      handleClick: () => {
+      onPress: () => {
         sheetReferralRef.current?.present();
-        setIsActiveSendMenu(false);
+        handleSendMenuDismiss();
       }
     },
     {
       icon: <ProfileIcon />,
       text: 'Send profile link',
-      handleClick: () => {
+      onPress: () => {
         sheetProfileRef.current?.present();
-        setIsActiveSendMenu(false);
+        handleSendMenuDismiss();
       }
     }
   ];
 
-  const controllersBtns: PopupButtonsData[] = [
+  const controllersBtns: MenuSheetButtonProps[] = [
     {
-      icon: <EditIcon color='rgba(113, 113, 113, 1)' />,
+      icon: <EditIcon color='rgba(113, 113, 113, 1)' className='ml-1' />,
       text: 'Edit Profile',
-      handleClick: () => handleNavigatePress('EditProfile')
+      onPress: () => {
+        handleNavigatePress('EditProfile');
+        handleControllersDismiss();
+      }
     },
     {
       icon: <PurchasedIcon color='#717171' />,
       text: 'Purchased content',
-      handleClick: () => navigation.navigate('PurchasedContent')
+      onPress: () => {
+        navigation.navigate('PurchasedContent');
+        handleControllersDismiss();
+      }
     },
     {
       icon: <SavedIcon />,
       text: 'Saved posts',
-      handleClick: () => navigation.navigate('SavedPosts')
+      onPress: () => {
+        navigation.navigate('SavedPosts');
+        handleControllersDismiss();
+      }
     },
     {
       icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
       text: 'Pin sections',
-      handleClick: () => navigation.navigate('PinSections')
+      onPress: () => {
+        navigation.navigate('PinSections');
+        handleControllersDismiss();
+      }
     },
     {
       icon: <EmailIcon />,
       text: 'Contact support',
-      handleClick: () => navigation.navigate('ContactSupport')
+      onPress: () => {
+        navigation.navigate('ContactSupport');
+        handleControllersDismiss();
+      }
     }
   ];
 
@@ -227,39 +264,18 @@ function MyProfileScreen({
         <View className='absolute z-50 top-[78px] right-4 flex flex-col gap-5'>
           <View className='relative'>
             <IconButton
-              onPress={() => {
-                setIsActiveSendMenu(!isActiveSendMenu);
-                setIsActiveControllersMenu(false);
-              }}
-              className={`w-10 h-10 bg-dark-blue backdrop-blur-[10%] rounded-full z-50
-      border ${isActiveSendMenu ? 'border-red' : 'border-transparent'}`}>
+              onPress={handleSendMenuPress}
+              className='w-10 h-10 bg-dark-blue backdrop-blur-[10%] rounded-full z-50'>
               <SendIcon />
             </IconButton>
-            <PopupButtons
-              isOpen={isActiveSendMenu}
-              st='top-[2px] right-[46px] w-[182px] h-[104px]'
-              data={referralBtns}
-              styles={{ rowGap: 8 }}
-            />
           </View>
           <View className='relative'>
             <IconButton
-              onPress={() => {
-                setIsActiveControllersMenu(!isActiveControllersMenu);
-                setIsActiveSendMenu(false);
-              }}
-              className={`w-10 h-10 bg-dark-blue backdrop-blur-[10%] rounded-full z-50
-          border ${
-            isActiveControllersMenu ? 'border-red' : 'border-transparent'
-          } rotate-90`}>
+              onPress={handleControllersPress}
+              className='w-10 h-10 bg-dark-blue backdrop-blur-[10%] rounded-full z-50
+           rotate-90'>
               <PointsIcon width={18} height={18} color='white' />
             </IconButton>
-            <PopupButtons
-              isOpen={isActiveControllersMenu}
-              st='top-[2px] right-[46px] w-[182px] h-auto'
-              data={controllersBtns}
-              styles={{ rowGap: 8 }}
-            />
           </View>
         </View>
         <View className='mt-[-40px]'>
@@ -412,7 +428,6 @@ function MyProfileScreen({
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}
       />
-
       <SuccessModal
         isVisible={successModalVisible}
         onClose={toggleSuccessModalVisible}
@@ -420,6 +435,26 @@ function MyProfileScreen({
       />
       <ProfileQr sheetRef={sheetProfileRef} />
       <ProfileReferral sheetRef={sheetReferralRef} />
+      <MenuSheet ref={sendMenuSheetRef} height={referralBtns.length * 50}>
+        {referralBtns.map(btn => (
+          <MenuSheetButton
+            key={btn.text}
+            icon={btn.icon}
+            text={btn.text}
+            onPress={btn.onPress}
+          />
+        ))}
+      </MenuSheet>
+      <MenuSheet ref={controllersSheetRef} height={controllersBtns.length * 50}>
+        {controllersBtns.map(btn => (
+          <MenuSheetButton
+            key={btn.text}
+            icon={btn.icon}
+            text={btn.text}
+            onPress={btn.onPress}
+          />
+        ))}
+      </MenuSheet>
     </SafeAreaView>
   );
 }

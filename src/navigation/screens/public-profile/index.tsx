@@ -13,14 +13,14 @@ import {
 } from 'react-native-safe-area-context';
 
 import { CommonActions, useFocusEffect } from '@react-navigation/native';
-import { Portal } from '@gorhom/portal';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list';
+import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
+import { useMutation } from '@tanstack/react-query';
 
 import ProfileScreenAvatar from 'components/profile-screen-avatar';
 import Title from 'components/typography/title';
 import IconButton from 'components/icon-button';
-import PopupButtons, { PopupButtonsData } from 'components/popup-buttons';
 import NoticeModal from 'components/NoticeModal';
 import LoadingModal from 'components/modals/loading';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
@@ -28,6 +28,8 @@ import ShareLinks from 'components/shareLinks';
 import StyledFastImage from 'components/styled/fast-image';
 import ProfilePosts from 'components/profile-posts';
 import TextSecondary from 'components/typography/text-secondary';
+import MenuSheet from 'components/bottom-sheets/menu-sheet';
+import MenuSheetButton from 'components/menu-sheet-button';
 
 import type { PublicProfileStackScreenProps } from 'types/navigation';
 
@@ -57,7 +59,6 @@ import SendMoneyIcon from 'assets/svgs/send-money.svg';
 import ReceiveMoneyIcon from 'assets/svgs/receive-money.svg';
 import StarIcon from 'assets/svgs/empty-star.svg';
 import StarFullIcon from 'assets/svgs/star.svg';
-import { useMutation } from '@tanstack/react-query';
 
 function PublicProfileScreen({
   route,
@@ -65,7 +66,6 @@ function PublicProfileScreen({
 }: PublicProfileStackScreenProps<'Profile'>) {
   const id = route.params?.id;
   const save = route.params?.save;
-  const [isVisibleMenu, setIsVisibleMenu] = useState<boolean>(false);
   const [selectedTabId, setSelectedTabId] = useState(
     PROFILE_TAB_BUTTONS[0]?.id!
   );
@@ -75,31 +75,31 @@ function PublicProfileScreen({
   const isOwner = user?.user_id == id;
   const [isVisibleNotice, setIsVisibleNotice] = useState<boolean>(false);
   const sheetRef = useRef<BottomSheetModal>(null);
-  const profileBtns: PopupButtonsData[] = [
+  const profileBtns: MenuSheetButtonProps[] = [
     {
       icon: <BlockIcon />,
       text: 'Block User',
-      handleClick: () => handleVisibleNotice()
+      onPress: () => handleVisibleNotice()
     },
     {
       icon: <MoneyIcon color='#717171' />,
-      text: 'Attention Price',
-      handleClick: () => {}
+      text: 'Attention Price'
     },
     {
       icon: <ShareIcon color='rgba(113, 113, 113, 1)' width={24} height={24} />,
       text: 'Share Profile',
-      handleClick: () => handleOpenSheet()
+      onPress: () => {
+        handleSheetDismiss();
+        handleOpenSheet();
+      }
     },
     {
       icon: <SendMoneyIcon />,
-      text: 'Send Money',
-      handleClick: () => {}
+      text: 'Send Money'
     },
     {
       icon: <ReceiveMoneyIcon />,
-      text: 'Receive Money',
-      handleClick: () => {}
+      text: 'Receive Money'
     },
     {
       icon: (
@@ -108,7 +108,7 @@ function PublicProfileScreen({
         </View>
       ),
       text: publicUser?.is_star ? 'Remove a star' : 'Given a star',
-      handleClick: () =>
+      onPress: () =>
         publicUser?.is_star ? handleDeleteStarUser() : handleAssignStarUser()
     }
   ];
@@ -151,6 +151,7 @@ function PublicProfileScreen({
   const posts = userPostData?.pages.flatMap(page => page.data.posts) || [];
   const photosPosts = photosPostData?.pages.flatMap(page => page) || [];
   const photosVideos = videosPostData?.pages.flatMap(page => page) || [];
+  const menuSheetRef = useRef<BottomSheetModal>(null);
 
   const loadMoreUsers = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -172,8 +173,17 @@ function PublicProfileScreen({
 
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
-    setIsVisibleMenu(false);
   }, []);
+
+  const handleMenuPress = useCallback(() => {
+    menuSheetRef.current?.present();
+  }, []);
+
+  const handleSheetDismiss = useCallback(() => {
+    if (menuSheetRef?.current) {
+      menuSheetRef.current.dismiss();
+    }
+  }, [menuSheetRef]);
 
   function handleAvatarPress() {
     navigation.navigate('ImageGallery', {
@@ -204,7 +214,7 @@ function PublicProfileScreen({
     onSuccess: () => {
       refetch();
       showSuccessToast('You have successfully given a star to a user');
-      setIsVisibleMenu(false);
+      handleSheetDismiss();
     },
     onError: (e: any) => {
       console.log('Error delete stared user: ' + e);
@@ -224,7 +234,7 @@ function PublicProfileScreen({
     onSuccess: () => {
       refetch();
       showSuccessToast('You have successfully removed a star from the user');
-      setIsVisibleMenu(false);
+      handleSheetDismiss();
     },
     onError: (e: any) => {
       console.log('Error delete stared user: ' + e);
@@ -264,7 +274,7 @@ function PublicProfileScreen({
 
   function handleVisibleNotice() {
     setIsVisibleNotice(true);
-    setIsVisibleMenu(false);
+    handleSheetDismiss();
   }
 
   function formatNumber(num: number): string {
@@ -417,25 +427,9 @@ function PublicProfileScreen({
                 <PublicProfileChatButton userId={id} />
                 <IconButton
                   className='relative border border-red-3 h-12 w-12 rounded-lg ml-4'
-                  onPress={() => setIsVisibleMenu(!isVisibleMenu)}>
+                  onPress={handleMenuPress}>
                   <PointsIcon color='white' width={24} height={24} />
                 </IconButton>
-                <Portal>
-                  <View
-                    style={{
-                      position: 'absolute',
-                      top: 350,
-                      right: 250,
-                      zIndex: 50
-                    }}>
-                    <PopupButtons
-                      isOpen={isVisibleMenu}
-                      data={profileBtns}
-                      styles={{ rowGap: 8 }}
-                      st=''
-                    />
-                  </View>
-                </Portal>
               </View>
             )}
             {!publicUser?.private_profile && (
@@ -542,6 +536,16 @@ function PublicProfileScreen({
         handleBtnClick={handleBlockUser}
         type='bad'
       />
+      <MenuSheet ref={menuSheetRef} height={profileBtns.length * 50}>
+        {profileBtns.map(btn => (
+          <MenuSheetButton
+            key={btn.text}
+            icon={btn.icon}
+            text={btn.text}
+            onPress={btn.onPress}
+          />
+        ))}
+      </MenuSheet>
       <ActionSheet ref={sheetRef} height={176} isLine>
         <View className='flex-1 max-h-[155px] pt-4'>
           <ShareLinks
