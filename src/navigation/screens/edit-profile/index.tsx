@@ -1,16 +1,25 @@
-import React, { useRef, useState, useCallback, useEffect } from 'react';
-
-import { View, StatusBar, TouchableOpacity, Text } from 'react-native';
+import React, {
+  useRef,
+  useState,
+  useEffect,
+  useCallback,
+} from 'react';
+import {
+  View,
+  Text,
+  StatusBar,
+  TouchableOpacity,
+} from 'react-native';
 import {
   SafeAreaView,
   useSafeAreaInsets
 } from 'react-native-safe-area-context';
-
 import {
   launchCamera,
   launchImageLibrary,
-  type Asset
+  type Asset,
 } from 'react-native-image-picker';
+import messaging from '@react-native-firebase/messaging';
 import Toast from 'react-native-toast-message';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useForm, useWatch } from 'react-hook-form';
@@ -55,27 +64,27 @@ import useCustomLink from 'services/user/get-custom-link';
 import { createCustomLink } from 'services/user/create-custom-link';
 
 import useUser from 'store/user';
-
+import {
+  mirrorflyLogout,
+  logoutClearVariables,
+} from 'services/mirrorfly';
+import { wait } from 'lib/utils/wait';
 import {
   getDateForBirthdate,
   getLeftDateFromSeconds,
   createDateFromBirthdate,
-  getBirthdateAge
+  getBirthdateAge,
 } from 'lib/utils/date';
+import useToggle from 'hooks/useToggle';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import { requestCameraPermission } from 'lib/utils/camera';
 import { clearGoogleCredentials } from 'lib/utils/google-auth';
 import { clearUserCredentials } from 'lib/utils/user';
-
-import useToggle from 'hooks/useToggle';
-
 import { GENDER_DATA } from 'lib/constants/gender';
 import { IS_ANDROID } from 'lib/constants/platform';
-
 import type { User } from 'types/base/User';
 import type { Gender } from 'types/common/Gender';
 import type { MyProfileStackScreenProps } from 'types/navigation';
-
 import GalleryIcon from 'assets/svgs/gallery.svg';
 import BackIcon from 'assets/svgs/arrow-left-sec.svg';
 import PenIcon from 'assets/svgs/pen.svg';
@@ -602,6 +611,16 @@ function EditProfileScreen({
       }
 
       clearUserCredentials();
+
+      await messaging().deleteToken();
+
+      const res = await mirrorflyLogout();
+      if (res === 200) {
+        wait(1000).then(() => {
+          logoutClearVariables();
+        });
+      }
+
       toggleIsPending();
 
       setUser(null);
