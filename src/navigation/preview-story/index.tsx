@@ -94,12 +94,8 @@ function PreviewStory({
   const [musicPlayer, setMusicPlayer] = useState<Sound | null>(null);
   const activeStory = stories.content[currentStoryIndex] || null;
   const menuSheetRef = useRef<BottomSheetModal>(null);
-  const me = useUser(state => state.user);
-
-  const handleMenuPress = useCallback(() => {
-    menuSheetRef.current?.present();
-    Keyboard.dismiss();
-  }, []);
+  const ownerUser = useUser(state => state.user);
+  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
 
   function startAnimation(duration: number) {
     remainingTime.current = duration;
@@ -418,6 +414,13 @@ function PreviewStory({
     }
   }
 
+  const handleMenuPress = useCallback(() => {
+    menuSheetRef.current?.present();
+    if (isKeyboardVisible) {
+      Keyboard.dismiss();
+    }
+  }, [isKeyboardVisible]);
+
   useEffect(() => {
     syncMusicVolume();
   }, [isMuted]);
@@ -450,6 +453,22 @@ function PreviewStory({
   useEffect(() => {
     return () => {
       stopMusic();
+    };
+  }, []);
+
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      () => setKeyboardVisible(true)
+    );
+    const keyboardDidHideListener = Keyboard.addListener(
+      'keyboardDidHide',
+      () => setKeyboardVisible(false)
+    );
+
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
     };
   }, []);
 
@@ -575,7 +594,7 @@ function PreviewStory({
           </Text> */}
         </View>
       </View>
-      {release && me?.id !== user?.id && (
+      {release && ownerUser?.id !== user?.id && (
         <View
           className={`absolute right-4 z-10 ${
             release
@@ -633,7 +652,7 @@ function PreviewStory({
         className={`absolute ${
           IS_IOS ? 'bottom-[42px]' : 'bottom-3'
         } left-0 w-full`}>
-        {release && me?.id !== user?.id && (
+        {release && ownerUser?.id !== user?.id && (
           <View className='flex-row items-center justify-between bg-primary-bg h-[51px] border border-gray-2 mx-4 px-5 rounded-lg'>
             <TextInput
               placeholder='Type comment ...'
@@ -669,7 +688,7 @@ function PreviewStory({
       </View>
       {release && (
         <View>
-          {user?.id === me?.id ? (
+          {user?.id === ownerUser?.id ? (
             <View
               className={`flex flex-row items-center h-[41px] px-3 bg-gray-7 rounded-xl absolute right-4 ${
                 IS_IOS ? 'bottom-[60px]' : 'bottom-[40px]'
@@ -689,7 +708,7 @@ function PreviewStory({
           ) : (
             <View
               className={`flex flex-row items-center h-[41px] px-3 bg-gray-7 rounded-xl absolute right-4 ${
-                IS_IOS ? 'bottom-[110px]' : 'bottom-[80px]'
+                IS_IOS ? 'bottom-[110px]' : 'bottom-[150px]'
               }`}>
               <TouchableOpacity>
                 <DollarBtnIcon color='rgba(255, 199, 0, 1)' />
@@ -708,7 +727,7 @@ function PreviewStory({
       )}
       {release && (
         <View>
-          {user?.id === me?.id ? (
+          {user?.id === ownerUser?.id ? (
             <IconButton
               className={`absolute left-4 ${
                 IS_IOS ? 'bottom-[65px]' : 'bottom-[45px]'
@@ -719,7 +738,7 @@ function PreviewStory({
           ) : (
             <IconButton
               className={`absolute left-4 ${
-                IS_IOS ? 'bottom-[115px]' : 'bottom-[85px]'
+                IS_IOS ? 'bottom-[115px]' : 'bottom-[155px]'
               } rotate-90`}
               onPress={handleMenuPress}>
               <PointsIcon color='white' />

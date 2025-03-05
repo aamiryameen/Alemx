@@ -77,7 +77,7 @@ function BottomTabs() {
           component={() => null}
           options={{
             tabBarButton: props => (
-              <View {...props} className='bg-red'>
+              <View {...props}>
                 <TabBarActionButton />
               </View>
             )
