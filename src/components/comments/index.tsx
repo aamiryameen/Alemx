@@ -49,6 +49,7 @@ import { REPLY_COMMENTS_LIMIT } from 'lib/constants/pagination';
 import { COLORS } from 'lib/colors';
 import { timeAgo } from 'lib/utils/date';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
+import { IS_IOS } from 'lib/constants/platform';
 
 import type { MediaFile } from 'types/form/adv-form';
 import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
@@ -76,6 +77,7 @@ interface CommentsData {
   sheetRef: React.RefObject<BottomSheetModal> | null;
   postId: number;
   isSheetOpen: boolean;
+  allowComments: boolean;
 }
 
 export interface CommentsItemData {
@@ -144,7 +146,12 @@ export interface CommentMediaSendData {
 const screenHeight = Dimensions.get('window').height;
 const sheetHeight = screenHeight * 0.85;
 
-function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
+function Comments({
+  sheetRef,
+  postId,
+  isSheetOpen,
+  allowComments = true
+}: CommentsData) {
   const [activeReplyUser, setActiveReplyUser] = useState<{
     id: number;
     name: string;
@@ -781,13 +788,15 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
       isLine
       bg='rgba(36, 36, 57, 1)'>
       <TouchableOpacity
-        className={`flex-1 ${isEmojiPickerShowing && 'mb-[30px]'}`}
+        className={`flex-1 ${
+          isEmojiPickerShowing && (IS_IOS ? 'mb-[30px]' : 'mb-[15px]')
+        } mx-[-16px]`}
         onPress={() => {
           setIsOpenFilterMenu(false);
           setActiveCommentMenu(null);
         }}
         activeOpacity={1}>
-        <View className='flex-row items-center justify-between relative'>
+        <View className='flex-row items-center justify-between relative mx-4'>
           <Text className='font-sans text-lg font-normal text-lm-primary mt-1'>
             {comments?.total_comments} Comments
           </Text>
@@ -806,7 +815,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
           />
         </View>
         {isLoading ? (
-          <ScrollView className='flex-1 mt-4'>
+          <ScrollView className='flex-1 mt-4 mx-4'>
             {Array.from(
               {
                 length: 10
@@ -838,7 +847,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
             )}
           </ScrollView>
         ) : (
-          <View className='flex-1'>
+          <View className='flex-1 mx-4'>
             {comments && comments?.comments?.length > 0 ? (
               <ScrollView
                 className='mt-4 mx-[-8px] -z-10'
@@ -1044,7 +1053,7 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
             )}
           </View>
         )}
-        <View className='relative w-full'>
+        <View className='relative w-full mx-4'>
           <DropdownTagUsers
             st='bottom-1 left-0 z-10'
             valueSearch={valueComment}
@@ -1075,8 +1084,15 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
           )}
         </View>
         <View
-          className={`flex-row items-center justify-between bg-primary-bg h-[48px] border border-gray-2 px-5 rounded-lg ${
-            !isEmojiPickerShowing ? 'mb-[35px]' : 'mb-[15px]'
+          style={[!allowComments && { pointerEvents: 'none' }]}
+          className={`mx-4 relative flex-row items-center justify-between bg-primary-bg h-[48px] border border-gray-2 pl-5 ${
+            valueComment ? 'pr-[36px]' : 'pr-[70px]'
+          } rounded-lg ${
+            !isEmojiPickerShowing
+              ? IS_IOS
+                ? 'mb-[35px]'
+                : 'mb-[15px]'
+              : 'mb-[5px]'
           }`}>
           <View className='flex-row items-center'>
             <IconButton onPress={handleEmojiPicker}>
@@ -1088,28 +1104,32 @@ function Comments({ sheetRef, postId, isSheetOpen }: CommentsData) {
               value={valueComment}
               onChangeText={handleTextChange}
               placeholder='Type comment ...'
-              className='font-inter text-sm font-normal w-[200px] text-lm-primary ml-4 mb-1'
+              className='font-inter text-sm font-normal w-[200px] text-lm-primary ml-4 mb-1 flex-1 mr-1'
               placeholderTextColor='rgba(255, 255, 255, 0.3)'
               onFocus={handleCloseEmojiWindow}
             />
           </View>
-          {valueComment || mediaFileSend ? (
-            <IconButton
-              onPress={
-                activeReplyUser ? handleCreateReplyComment : handleCreateComment
-              }>
-              <TelegramIcon />
-            </IconButton>
-          ) : (
-            <View className='flex-row items-center'>
-              <IconButton onPress={handlePickImages}>
-                <ClipIcon />
+          <View>
+            {valueComment || mediaFileSend ? (
+              <IconButton
+                onPress={
+                  activeReplyUser
+                    ? handleCreateReplyComment
+                    : handleCreateComment
+                }>
+                <TelegramIcon />
               </IconButton>
-              <IconButton className='ml-4'>
-                <MicrophoneIcon />
-              </IconButton>
-            </View>
-          )}
+            ) : (
+              <View className='flex-row items-center'>
+                <IconButton onPress={handlePickImages}>
+                  <ClipIcon />
+                </IconButton>
+                <IconButton className='ml-4'>
+                  <MicrophoneIcon />
+                </IconButton>
+              </View>
+            )}
+          </View>
         </View>
         <NoticeModal
           isOpen={isVisibleNotice}

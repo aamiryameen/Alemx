@@ -3,6 +3,9 @@ import { Text, TouchableOpacity, View } from 'react-native';
 
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
+import { likePost } from 'services/posts/like-post';
+import { unlikePost } from 'services/posts/unlike-post';
+
 import { PostData } from 'types/services/posts';
 
 import Comments from 'components/comments';
@@ -19,8 +22,6 @@ import ScheduleBtnIcon from 'assets/svgs/scheduleBtn.svg';
 import MoneyIcon from 'assets/svgs/money.svg';
 
 import { smileData } from './smile-data';
-import { likePost } from 'services/posts/like-post';
-import { unlikePost } from 'services/posts/unlike-post';
 
 interface PostControllersData {
   st: string;
@@ -52,13 +53,13 @@ function PostControllers({
     setIsSheetOpen(true);
   }, []);
 
-  const handleCLickMenu = (value: 'money' | 'smile') => {
+  function handleCLickMenu(value: 'money' | 'smile') {
     if (visibleMenu === value) {
       setVisibleMenu(null);
     } else {
       setVisibleMenu(value);
     }
-  };
+  }
 
   function handleClickReaction(smile: string) {
     handleAddReactionToPost(smile);
@@ -194,6 +195,7 @@ function PostControllers({
         sheetRef={sheetRef}
         postId={post?.id}
         isSheetOpen={isSheetOpen}
+        allowComments={post.allow_comments}
       />
     </View>
   );

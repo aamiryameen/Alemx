@@ -75,6 +75,7 @@ interface ProfilePostProps {
   isPublic?: boolean;
   toggleFeedLike?: (value: number) => void;
   toggleFeedSavePost?: (value: number) => void;
+  toggleFeedFollow?: (value: number) => void;
 }
 
 const quantity = 80;
@@ -92,7 +93,8 @@ const ProfilePosts = ({
   sectionId,
   isPublic = false,
   toggleFeedLike,
-  toggleFeedSavePost
+  toggleFeedSavePost,
+  toggleFeedFollow
 }: ProfilePostProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeFreeSlide, setActiveFreeSlide] = useState(0);
@@ -226,6 +228,7 @@ const ProfilePosts = ({
         showErrorToast(errorMessage);
       }
     });
+    toggleFeedFollow && toggleFeedFollow(item.id);
   }
 
   useEffect(() => {
