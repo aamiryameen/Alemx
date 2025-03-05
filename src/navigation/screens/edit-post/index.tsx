@@ -522,14 +522,6 @@ function EdiePostScreen({
         return postImage;
       });
 
-      console.log('finalPost: ' + JSON.stringify(finalPost, null, 2));
-
-      if (finalPost.post_images.length === 0) {
-        showErrorToast('Cannot edit post without images');
-        setIsLoading(false);
-        return;
-      }
-
       const response = await editPost(finalPost as EditPostDataSend, postId);
 
       if (response.data.success) {
@@ -558,7 +550,7 @@ function EdiePostScreen({
 
           const transformedPost: PostCustomData = {
             caption: post.caption || '',
-            allow_comments: post.allow_comments || true,
+            allow_comments: post.allow_comments,
             hashtags: post.hashtags,
             post_images:
               post.post_images?.map(image => {

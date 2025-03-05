@@ -75,6 +75,7 @@ interface ProfilePostProps {
   isPublic?: boolean;
   toggleFeedLike?: (value: number) => void;
   toggleFeedSavePost?: (value: number) => void;
+  toggleFeedFollow?: (value: number) => void;
   handleScrollToIndex?: () => void;
 }
 
@@ -94,6 +95,7 @@ const ProfilePosts = ({
   isPublic = false,
   toggleFeedLike,
   toggleFeedSavePost,
+  toggleFeedFollow,
   handleScrollToIndex,
 }: ProfilePostProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -230,6 +232,7 @@ const ProfilePosts = ({
         showErrorToast(errorMessage);
       }
     });
+    toggleFeedFollow && toggleFeedFollow(item.id);
   }
 
   useEffect(() => {
@@ -257,7 +260,7 @@ const ProfilePosts = ({
         newBtns = [
           {
             icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
-            text: item?.is_saved ? 'Usnave post' : 'Save post',
+            text: item?.is_saved ? 'Unsave post' : 'Save post',
             onPress: () => handleSaveOrUnSavePost()
           },
           {
@@ -280,7 +283,7 @@ const ProfilePosts = ({
           },
           {
             icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
-            text: item?.is_saved ? 'Usnave post' : 'Save post',
+            text: item?.is_saved ? 'Unsave post' : 'Save post',
             onPress: () => handleSaveOrUnSavePost()
           },
           {
@@ -299,7 +302,7 @@ const ProfilePosts = ({
       newBtns = [
         {
           icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
-          text: item?.is_saved ? 'Usnave post' : 'Save post',
+          text: item?.is_saved ? 'Unsave post' : 'Save post',
           onPress: () => handleSaveOrUnSavePost()
         }
       ];
@@ -337,7 +340,7 @@ const ProfilePosts = ({
           // },
           {
             icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
-            text: item?.is_saved ? 'Usnave post' : 'Save post',
+            text: item?.is_saved ? 'Unsave post' : 'Save post',
             onPress: () => handleSaveOrUnSavePost()
           }
         ];
