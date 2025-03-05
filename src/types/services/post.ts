@@ -21,6 +21,7 @@ export interface AddPostSendData {
   price?: number;
   asset?: string;
   paid_caption?: string;
+  allow_comments: boolean;
 }
 
 export interface EditPostDataSend {

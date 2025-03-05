@@ -4,6 +4,7 @@ import {
   Dimensions,
   Easing,
   Image,
+  Keyboard,
   PanResponder,
   Text,
   TextInput,
@@ -23,6 +24,7 @@ import { StoriesData, StoryMusic } from 'navigation/screens/add-story';
 import UserAvatar from 'components/avatar/user';
 import IconButton from 'components/icon-button';
 import MenuSheet from 'components/bottom-sheets/menu-sheet';
+import useUser from 'store/user';
 import MenuSheetButton from 'components/menu-sheet-button';
 
 import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
@@ -92,10 +94,7 @@ function PreviewStory({
   const [musicPlayer, setMusicPlayer] = useState<Sound | null>(null);
   const activeStory = stories.content[currentStoryIndex] || null;
   const menuSheetRef = useRef<BottomSheetModal>(null);
-
-  const handleMenuPress = useCallback(() => {
-    menuSheetRef.current?.present();
-  }, []);
+  const ownerUser = useUser(state => state.user);
 
   function startAnimation(duration: number) {
     remainingTime.current = duration;
@@ -414,6 +413,13 @@ function PreviewStory({
     }
   }
 
+  const handleMenuPress = useCallback(() => {
+    menuSheetRef.current?.present();
+    if (Keyboard.isVisible()) {
+      Keyboard.dismiss();
+    }
+  }, []);
+
   useEffect(() => {
     syncMusicVolume();
   }, [isMuted]);
@@ -571,7 +577,7 @@ function PreviewStory({
           </Text> */}
         </View>
       </View>
-      {release && (
+      {release && ownerUser?.id !== user?.id && (
         <View
           className={`absolute right-4 z-10 ${
             release
@@ -603,15 +609,15 @@ function PreviewStory({
             ) : (
               <HeartIcon width={37} height={34} />
             )}
-            <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
+            {/* <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
               12k
-            </Text>
+            </Text> */}
           </TouchableOpacity>
           <TouchableOpacity className='flex-col items-center mt-4'>
             <ChatIcon />
-            <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
+            {/* <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
               292
-            </Text>
+            </Text> */}
           </TouchableOpacity>
         </View>
       )}
@@ -629,7 +635,7 @@ function PreviewStory({
         className={`absolute ${
           IS_IOS ? 'bottom-[42px]' : 'bottom-3'
         } left-0 w-full`}>
-        {release && (
+        {release && ownerUser?.id !== user?.id && (
           <View className='flex-row items-center justify-between bg-primary-bg h-[51px] border border-gray-2 mx-4 px-5 rounded-lg'>
             <TextInput
               placeholder='Type comment ...'
@@ -664,31 +670,64 @@ function PreviewStory({
         )}
       </View>
       {release && (
-        <View
-          className={`flex flex-row items-center h-[41px] px-3 bg-gray-7 rounded-xl absolute right-4 ${
-            IS_IOS ? 'bottom-[110px]' : 'bottom-[80px]'
-          }`}>
-          <TouchableOpacity>
-            <DollarBtnIcon color='rgba(255, 199, 0, 1)' />
-          </TouchableOpacity>
-          <View className='w-[1px] h-6 bg-blue-2 mx-3' />
-          <TouchableOpacity>
-            <BtcBtnIcon />
-          </TouchableOpacity>
-          <View className='w-[1px] h-6 bg-blue-2 mx-3' />
-          <TouchableOpacity>
-            <ScheduleBtnIcon />
-          </TouchableOpacity>
+        <View>
+          {user?.id === ownerUser?.id ? (
+            <View
+              className={`flex flex-row items-center h-[41px] px-3 bg-gray-7 rounded-xl absolute right-4 ${
+                IS_IOS ? 'bottom-[60px]' : 'bottom-[40px]'
+              }`}>
+              <TouchableOpacity>
+                <DollarBtnIcon color='rgba(255, 199, 0, 1)' />
+              </TouchableOpacity>
+              <View className='w-[1px] h-6 bg-blue-2 mx-3' />
+              <TouchableOpacity>
+                <BtcBtnIcon />
+              </TouchableOpacity>
+              <View className='w-[1px] h-6 bg-blue-2 mx-3' />
+              <TouchableOpacity>
+                <ScheduleBtnIcon />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View
+              className={`flex flex-row items-center h-[41px] px-3 bg-gray-7 rounded-xl absolute right-4 ${
+                IS_IOS ? 'bottom-[110px]' : 'bottom-[150px]'
+              }`}>
+              <TouchableOpacity>
+                <DollarBtnIcon color='rgba(255, 199, 0, 1)' />
+              </TouchableOpacity>
+              <View className='w-[1px] h-6 bg-blue-2 mx-3' />
+              <TouchableOpacity>
+                <BtcBtnIcon />
+              </TouchableOpacity>
+              <View className='w-[1px] h-6 bg-blue-2 mx-3' />
+              <TouchableOpacity>
+                <ScheduleBtnIcon />
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
       )}
       {release && (
-        <IconButton
-          className={`absolute left-4 ${
-            IS_IOS ? 'bottom-[115px]' : 'bottom-[85px]'
-          } rotate-90`}
-          onPress={handleMenuPress}>
-          <PointsIcon color='white' />
-        </IconButton>
+        <View>
+          {user?.id === ownerUser?.id ? (
+            <IconButton
+              className={`absolute left-4 ${
+                IS_IOS ? 'bottom-[65px]' : 'bottom-[45px]'
+              } rotate-90`}
+              onPress={handleMenuPress}>
+              <PointsIcon color='white' />
+            </IconButton>
+          ) : (
+            <IconButton
+              className={`absolute left-4 ${
+                IS_IOS ? 'bottom-[115px]' : 'bottom-[155px]'
+              } rotate-90`}
+              onPress={handleMenuPress}>
+              <PointsIcon color='white' />
+            </IconButton>
+          )}
+        </View>
       )}
       {release && (
         <MenuSheet ref={menuSheetRef} height={storyBtns.length * 50}>
