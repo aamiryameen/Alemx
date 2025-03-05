@@ -85,8 +85,5 @@ web-build/
 !.yarn/sdks
 !.yarn/versions
 
-# Yarn yml
-.yarnrc.yml
-
 # Branch
 branch.json
