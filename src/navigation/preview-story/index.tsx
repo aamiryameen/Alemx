@@ -95,7 +95,6 @@ function PreviewStory({
   const activeStory = stories.content[currentStoryIndex] || null;
   const menuSheetRef = useRef<BottomSheetModal>(null);
   const ownerUser = useUser(state => state.user);
-  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
 
   function startAnimation(duration: number) {
     remainingTime.current = duration;
@@ -416,10 +415,10 @@ function PreviewStory({
 
   const handleMenuPress = useCallback(() => {
     menuSheetRef.current?.present();
-    if (isKeyboardVisible) {
+    if (Keyboard.isVisible()) {
       Keyboard.dismiss();
     }
-  }, [isKeyboardVisible]);
+  }, []);
 
   useEffect(() => {
     syncMusicVolume();
@@ -453,22 +452,6 @@ function PreviewStory({
   useEffect(() => {
     return () => {
       stopMusic();
-    };
-  }, []);
-
-  useEffect(() => {
-    const keyboardDidShowListener = Keyboard.addListener(
-      'keyboardDidShow',
-      () => setKeyboardVisible(true)
-    );
-    const keyboardDidHideListener = Keyboard.addListener(
-      'keyboardDidHide',
-      () => setKeyboardVisible(false)
-    );
-
-    return () => {
-      keyboardDidShowListener.remove();
-      keyboardDidHideListener.remove();
     };
   }, []);
 
