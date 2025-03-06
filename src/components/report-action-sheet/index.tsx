@@ -27,11 +27,9 @@ function ReportActionSheet({ sheetRef }: ReportActionSheetProps) {
   const [reason, setReason] = useState<(typeof reasons)[number] | null>(null);
 
   const handleCloseMenuSheet = useCallback(() => {
-    if (sheetRef?.current) {
-      sheetRef.current.dismiss();
-      setReason(null);
-    }
-  }, [sheetRef]);
+    sheetRef?.current?.dismiss();
+    setReason(null);
+  }, []);
 
   return (
     <ActionSheet

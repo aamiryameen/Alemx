@@ -3,16 +3,12 @@ import { useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
-
 import { changeAdvIntensity } from 'services/user/change-adv-intensity';
-
 import { showSuccessToast } from 'lib/utils/toast';
-
 import ScreenHeader from 'components/screen-header';
 import useUser from 'store/user';
-
 import type { User } from 'types/base/User';
-
+import type { UserIntensityData } from 'types/services/user';
 import SuccessIcon from 'assets/svgs/success-tick.svg';
 
 const types = ['Easy', 'Middle', 'Pro', 'Do not show'] as const;
@@ -20,20 +16,21 @@ const types = ['Easy', 'Middle', 'Pro', 'Do not show'] as const;
 function AdsIntensityScreen() {
   const user = useUser(state => state.user);
   const setUser = useUser(state => state.setUser);
-  const [type, setType] = useState<'Easy' | 'Middle' | 'Pro' | 'Do not show'>(
+  const [type, setType] = useState<(typeof types)[number]>(
     capitalizeFirstLetterAdIntersity(user?.ad_intensity || '') || types[0]
   );
   const navigation = useNavigation();
 
   function capitalizeFirstLetterAdIntersity(
     input: string
-  ): 'Easy' | 'Middle' | 'Pro' | 'Do not show' | undefined {
+  ): (typeof types)[number] | undefined {
     const capitalized =
       input.charAt(0).toUpperCase() + input.slice(1).toLowerCase();
-    if (
-      types.includes(capitalized as 'Easy' | 'Middle' | 'Pro' | 'Do not show')
-    ) {
-      return capitalized as 'Easy' | 'Middle' | 'Pro' | 'Do not show';
+
+    const validType = types.find(type => type === capitalized);
+
+    if (validType) {
+      return validType;
     }
     return undefined;
   }
@@ -55,7 +52,7 @@ function AdsIntensityScreen() {
   async function handleChageType() {
     try {
       const res = await changeAdvIntensity(
-        getUppercaseType(type) as 'EASY' | 'MIDDLE' | 'POR' | 'WITHOUT'
+        getUppercaseType(type) as UserIntensityData
       );
 
       if (res) {

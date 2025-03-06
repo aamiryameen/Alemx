@@ -1,5 +1,6 @@
 import type { BaseEntity } from 'types/common/BaseEntity';
 import type { UserCategory } from 'types/common/UserCategorization';
+import type { UserIntensityData } from 'types/services/user';
 
 export type User = BaseEntity & {
   id: string;
@@ -37,5 +38,5 @@ export type User = BaseEntity & {
   total_likes: number;
   interests: string;
   is_star: boolean;
-  ad_intensity: 'EASY' | 'MIDDLE' | 'PRO' | 'WITHOUT' | null;
+  ad_intensity: UserIntensityData | null;
 };

@@ -1,31 +1,23 @@
 import React, { memo, useRef, useMemo, useEffect, useCallback } from 'react';
-import { useNavigation } from '@react-navigation/native';
-
 import { Text, TouchableOpacity, View } from 'react-native';
-import { ScrollView } from 'react-native-gesture-handler';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { ScrollView } from 'react-native-gesture-handler';
 
 //@ts-ignore
 import QRCodeStyled from 'react-native-qrcode-styled';
+
 import {
   fetchRecentChats,
   getHasNextRecentChatPage
 } from 'lib/mirrorfly-utils';
 import useUser from 'store/user';
 import useQRLink from 'services/user/use-qr-link';
-import useWalletBalance from 'services/wallet/use-wallet-balance';
-
 import ProfileQr from 'navigation/screens/profile-qr';
 import UserAvatar from 'components/avatar/user';
 import { useRecentChatData } from 'store/redux/reduxHook';
-
 import { ALEMX_POINT_SYMBOL } from 'lib/constants/alemx-symbol';
-
-import type {
-  ChatsStackScreenProps,
-  WalletStackScreenProps
-} from 'types/navigation';
-
+import useWalletBalance from 'services/wallet/use-wallet-balance';
+import type { TabsScreenProps } from 'types/navigation';
 import WalletIcon from 'assets/svgs/wallet.svg';
 import MessageIcon from 'assets/svgs/message.svg';
 // import CardIcon from 'assets/svgs/card.svg';
@@ -53,10 +45,6 @@ function HomeWidgets() {
   });
   const balanceData = data?.data?.[0];
   const balance = balanceData?.funding_balance?.available_balance ?? 0;
-  const navigationChats =
-    useNavigation<ChatsStackScreenProps<'Chats'>['navigation']>();
-  const navigationWallet =
-    useNavigation<WalletStackScreenProps<'Wallet'>['navigation']>();
 
   const { data: dataQr } = useQRLink();
   const referralLink = dataQr?.data?.link;
@@ -132,22 +120,6 @@ function HomeWidgets() {
     if (getHasNextRecentChatPage()) {
       await fetchRecentChats();
     }
-  }
-
-  function handleNavigateToChat(
-    selectedUserId: any,
-    chatUser: any,
-    timestamp: any
-  ) {
-    navigationChats.navigate('Messages', {
-      userId: selectedUserId,
-      chatUser,
-      timestamp
-    });
-  }
-
-  function handleNavigateToWallet() {
-    navigationWallet.navigate('Wallet');
   }
 
   useEffect(() => {
@@ -253,9 +225,7 @@ function HomeWidgets() {
         </View>
       </View> */}
       <View className='w-full h-[175px] pr-1 pb-2'>
-        <TouchableOpacity
-          className='bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4'
-          onPress={handleNavigateToWallet}>
+        <View className='bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4'>
           <View className='flex-row items-center absolute top-4 left-4'>
             <WalletIcon color='#4E455A' width={22} height={22} />
             <Text className='ml-2 font-inter text-xs font-normal text-gray-5'>
@@ -276,7 +246,7 @@ function HomeWidgets() {
               </Text>
             </View> */}
           </View>
-        </TouchableOpacity>
+        </View>
       </View>
       <View className='w-full h-[175px] pl-1 pb-2'>
         <View className='bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4'>
@@ -288,16 +258,7 @@ function HomeWidgets() {
           </View>
           <ScrollView className='flex-col mt-5'>
             {filteredRecentChatData.map(chat => (
-              <TouchableOpacity
-                key={chat.msgId}
-                className='flex-row items-center mb-2'
-                onPress={() =>
-                  handleNavigateToChat(
-                    chat.fromUserId,
-                    chat.fromUserJid,
-                    chat.timestamp
-                  )
-                }>
+              <View key={chat.msgId} className='flex-row items-center mb-2'>
                 <UserAvatar
                   category={'GRAY'}
                   className='w-6 h-6'
@@ -315,7 +276,7 @@ function HomeWidgets() {
                       : chat?.msgBody?.message}
                   </Text>
                 </View>
-              </TouchableOpacity>
+              </View>
             ))}
           </ScrollView>
         </View>
