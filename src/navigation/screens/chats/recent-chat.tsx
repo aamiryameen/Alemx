@@ -1,12 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
+  Text,
   TouchableOpacity,
   TouchableOpacityProps,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 import SDK from 'lib/mirrorfly-sdk';
+import FadedView from 'components/moti/faded-view';
 import Caption from 'components/typography/caption';
 import StyledFastImage from 'components/styled/fast-image';
 import ChatOnlineDot from 'components/chat/chat-online-dot';
@@ -49,7 +51,8 @@ function RecentChat({
   msgStatus,
   ...rest
 }: Props) {
-  const isSticker = message.includes('stck/')
+  const isSticker = message?.includes('stck/');
+  const isSharedPostLink = message?.startsWith('post-share-link');
   const navigation = useNavigation<ChatsStackScreenProps<'Chats'>['navigation']>();
 
   const [lastSeenLoading, setLastSeenLoading] = useState(false);
@@ -120,7 +123,7 @@ function RecentChat({
       `}
       {...rest}
     >
-      <View className='flex-row gap-2'>
+      <FadedView className='flex-row gap-2'>
         <View className='relative'>
           <StyledFastImage
             className='w-10 h-10 rounded-full'
@@ -131,16 +134,26 @@ function RecentChat({
         <View className='flex-1'>
           <TextPrimary
             numberOfLines={1}
-            className='text-sm font-int-regular mb-0.5'
+            className='text-sm font-int-semibold mb-0.5'
           >
             {nickName}
           </TextPrimary>
           <TextSecondary
             numberOfLines={1}
-            className={`text-xs text-txt-lm-tertiary ${isTyping && 'text-[#00AB6D] font-int-semibold'}`}
+            className={`text-xs text-txt-dm-primary font-int-regular ${isTyping && 'text-[#00AB6D] font-int-semibold'}`}
           >
             {isTyping && 'typing...'}
-            {!isTyping && (`${lastIsFromMe ? 'You: ' : ''}${isSticker ? 'Sent sticker' : type == 'audio' ? 'Sent voice message' : message}`)}
+            {!isTyping && (
+              <>
+                {lastIsFromMe && (
+                  <Text className='font-int-medium'>
+                    You:{' '}
+                  </Text>
+                )}
+                {
+                  isSticker ? 'Sent sticker' : isSharedPostLink ? 'Link to post' : type == 'audio' ? 'Sent voice message' : message}
+              </>
+            )}
           </TextSecondary>
         </View>
         <View className='items-end'>
@@ -149,7 +162,7 @@ function RecentChat({
           </Caption>
           {lastIsFromMe && getMessageStatusIcon(msgStatus)}
         </View>
-      </View>
+      </FadedView>
     </TouchableOpacity>
   );
 }
