@@ -196,7 +196,8 @@ function EditProfileScreen({
     },
     {
       icon: <PurchasedIcon color='white' />,
-      text: 'Ads intensity'
+      text: 'Ads intensity',
+      onPress: () => navigation.navigate('AdsIntensity')
     },
     {
       icon: <CancelIcon color='white' />,
@@ -757,7 +758,7 @@ function EditProfileScreen({
                         <IconButton
                           onPress={handleChangeEmailPress}
                           className='w-6 h-6'>
-                          <SuccessIcon />
+                          <SuccessIcon color='white' />
                         </IconButton>
                         <IconButton
                           className='rotate-45 ml-2 w-6 h-6'
