@@ -269,7 +269,9 @@ function HomeWidgets() {
                     {chat?.metadata?.nickNames.split('-').pop()}
                   </Text>
                   <Text className='font-inter text-sm font-medium text-gray-5'>
-                    {chat?.msgBody?.message.startsWith('post-share-link')
+                    {chat?.msgBody?.message.startsWith('stck/')
+                      ? 'Sent sticker'
+                      : chat?.msgBody?.message.startsWith('post-share-link')
                       ? 'Link to post'
                       : chat?.msgBody?.message}
                   </Text>
