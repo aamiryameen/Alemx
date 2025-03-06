@@ -133,3 +133,5 @@ export type GetFollowersResponse = BaseApiResponse<{
 export type GetQRResponse = BaseApiResponse<{
   link: string;
 }>;
+
+export type UserIntensityData = 'EASY' | 'MIDDLE' | 'PRO' | 'WITHOUT';

@@ -22,6 +22,7 @@ import PurchasedContentScreen from 'navigation/screens/purchased-content';
 import ContactSupportScreen from 'navigation/screens/contact-support';
 import ContactFormScreen from 'navigation/screens/contact-form';
 import MyStoriesScreen from 'navigation/screens/my-stories';
+import AdsIntensityScreen from 'navigation/screens/ads-intensity/idex';
 
 const Stack = createNativeStackNavigator<MyProfileStackParamList>();
 
@@ -41,6 +42,7 @@ function MyProfileStack() {
         <Stack.Screen name='ChangeEmailStack' component={ChangeEmailStack} />
         {/* <Stack.Screen name='ContactSupport' component={ContactSupportStack} /> */}
         <Stack.Screen name='BlackList' component={BlackListScreen} />
+        <Stack.Screen name='AdsIntensity' component={AdsIntensityScreen} />
         <Stack.Screen
           name='AttentionSettings'
           component={AttentionSettingsScreen}

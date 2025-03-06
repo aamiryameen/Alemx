@@ -639,7 +639,7 @@ function PreviewStory({
           <View className='flex-row items-center justify-between bg-primary-bg h-[51px] border border-gray-2 mx-4 px-5 rounded-lg'>
             <TextInput
               placeholder='Type comment ...'
-              className='font-inter text-sm font-normal w-[200px] text-lm-primary'
+              className='font-inter text-sm font-normal w-[200px] text-lm-primary flex-1 mr-2'
               placeholderTextColor='background: rgba(255, 255, 255, 0.3)'
             />
             <IconButton>

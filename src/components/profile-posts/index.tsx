@@ -96,7 +96,7 @@ const ProfilePosts = ({
   toggleFeedLike,
   toggleFeedSavePost,
   toggleFeedFollow,
-  handleScrollToIndex,
+  handleScrollToIndex
 }: ProfilePostProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeFreeSlide, setActiveFreeSlide] = useState(0);
@@ -123,10 +123,9 @@ const ProfilePosts = ({
   const { mutate: unfollow } = useUnfollow();
   const [postBtns, setPostBtns] = useState<MenuSheetButtonProps[]>([]);
   const setUser = useUser(state => state.setUser);
-
   const menuSheetRef = useRef<BottomSheetModal>(null);
-
   const [showMoreTags, setShowMoreTags] = useState(false);
+  const [showMoreReactions, setShowMoreReactions] = useState(false);
 
   const renderItem = ({ item }: { item: PostData['post_images'][0] }) => {
     const filters = parseFilters(item.images.filters);
@@ -765,28 +764,32 @@ const ProfilePosts = ({
         )}
         {item?.hashtags?.length > 0 && (
           <View className='flex-row items-center flex-wrap mx-4 mt-5'>
-            {(showMoreTags ? item?.hashtags : item?.hashtags?.slice(0, 8))?.map((hashtag, index) => (
-              <View className='flex flex-row mr-1 rounded items-center'>
-                <Text
-                  key={index}
-                  className='mr-1 text-sm font-int-medium font-normal text-blue-4'>
-                  #{hashtag}
-                </Text>
-              </View>
-            ))}
+            {(showMoreTags ? item?.hashtags : item?.hashtags?.slice(0, 8))?.map(
+              (hashtag, index) => (
+                <View className='flex flex-row mr-1 rounded items-center'>
+                  <Text
+                    key={index}
+                    className='mr-1 text-sm font-int-medium font-normal text-blue-4'>
+                    #{hashtag}
+                  </Text>
+                </View>
+              )
+            )}
             {item?.hashtags?.length > 5 && (
               <TouchableOpacity
                 onPress={() => {
-                  setShowMoreTags(pre => !pre)
+                  setShowMoreTags(pre => !pre);
 
                   if (showMoreTags) {
                     handleScrollToIndex?.();
                   }
                 }}
-                className='flex flex-row rounded items-center bg-blue-9 px-2 py-0.5'
-              >
+                className='flex flex-row rounded items-center bg-blue-9 px-2 py-0.5'>
                 <Text className='text-[13px] font-int-medium font-normal text-txt-dm-primary'>
-                 + {showMoreTags ? 'show less' : `${item?.hashtags?.length - 5}more`}
+                  +{' '}
+                  {showMoreTags
+                    ? 'show less'
+                    : `${item?.hashtags?.length - 5} more`}
                 </Text>
               </TouchableOpacity>
             )}
@@ -801,33 +804,49 @@ const ProfilePosts = ({
           refetch={refetch}
           toggleFeedLike={toggleFeedLike}
         />
-        {/* <PopupButtons
-          isOpen={activeMenuId === item.id}
-          st='top-[30px] right-[50px] w-[182px] h-auto z-10'
-          data={postBtns}
-          styles={{ rowGap: 8 }}
-        /> */}
         <View
           className='flex-row items-center mt-3 mx-4 flex-wrap'
           style={{
             gap: 8
           }}>
-          {dataReactions &&
-            dataReactions?.reactions?.map((item: ReactionPostItem, index) => (
-              <TouchableOpacity
-                key={index}
-                className={`p-1 rounded-md ${
-                  dataReactions?.my_reaction &&
-                  smileData.includes(dataReactions.my_reaction) &&
-                  item.reaction === dataReactions.my_reaction &&
-                  'bg-gray-3'
-                }`}
-                onPress={() => handleClickReaction(item.reaction)}>
-                <Text className='font-inter text-sm font-normal text-lm-primary'>
-                  {item?.reaction} {item?.reaction_count}
-                </Text>
-              </TouchableOpacity>
-            ))}
+          {(showMoreReactions
+            ? dataReactions?.reactions
+            : dataReactions?.reactions?.slice(0, 4)
+          )?.map((item, index) => (
+            <TouchableOpacity
+              key={index}
+              className={`p-1 rounded-md ${
+                dataReactions?.my_reaction &&
+                smileData.includes(dataReactions.my_reaction) &&
+                item.reaction === dataReactions.my_reaction &&
+                'bg-gray-3'
+              }`}
+              onPress={() => handleClickReaction(item.reaction)}>
+              <Text className='font-inter text-sm font-normal text-lm-primary'>
+                {item?.reaction} {item?.reaction_count}
+              </Text>
+            </TouchableOpacity>
+          ))}
+          {dataReactions && dataReactions?.reactions?.length > 5 && (
+            <TouchableOpacity
+              onPress={() => {
+                setShowMoreReactions(pre => !pre);
+
+                if (showMoreReactions) {
+                  handleScrollToIndex?.();
+                }
+              }}
+              className='flex flex-row rounded items-center bg-blue-9 px-2 py-0.5'>
+              <Text className='text-[13px] font-int-medium font-normal text-txt-dm-primary'>
+                +{' '}
+                {showMoreReactions
+                  ? 'show less'
+                  : `${
+                      dataReactions && dataReactions?.reactions?.length - 5
+                    } more`}
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
       </View>
       <ModalWantByPost
