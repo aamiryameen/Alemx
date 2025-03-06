@@ -1,13 +1,14 @@
 import React, { RefObject, useCallback } from 'react';
-import useUser from 'store/user';
-import useQRLink from 'services/user/use-qr-link';
-import ActionSheet from 'components/bottom-sheets/action-sheet';
 import { View } from 'react-native';
 //@ts-ignore
 import QRCodeStyled from 'react-native-qrcode-styled';
-import UserAvatar from 'components/avatar/user';
-import ShareLinks from 'components/shareLinks';
+
+import useUser from 'store/user';
 import { COLORS } from 'lib/colors';
+import ShareLinks from 'components/shareLinks';
+import UserAvatar from 'components/avatar/user';
+import ActionSheet from 'components/bottom-sheets/action-sheet';
+import useMyReferralLink from 'services/user/use-referral-link';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 
 const ProfileQr = ({
@@ -15,16 +16,17 @@ const ProfileQr = ({
 }: {
   sheetRef: RefObject<BottomSheetModalMethods>;
 }) => {
-  const { data, isLoading } = useQRLink();
   const user = useUser(state => state.user);
-  const referralLink = data?.data?.link;
+  
+  const { data: referralData, isLoading } = useMyReferralLink();
+  const referralLink = referralData?.data?.url;
 
   const handleCloseSheet = useCallback(() => {
     sheetRef.current?.dismiss();
   }, []);
 
   return (
-    data?.data?.link &&
+    referralLink &&
     !isLoading && (
       <ActionSheet height={580} ref={sheetRef} isLine>
         <View className="self-center mt-[60px] mb-[36px] pt-[67px] w-[258px] h-[297px] flex items-center bg-lm-primary rounded-[16px] relative">
