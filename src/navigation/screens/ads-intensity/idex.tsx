@@ -11,38 +11,21 @@ import type { User } from 'types/base/User';
 import type { UserIntensityData } from 'types/services/user';
 import SuccessIcon from 'assets/svgs/success-tick.svg';
 
-const types = ['Easy', 'Middle', 'Pro', 'Do not show'] as const;
+const types = ['EASY', 'MIDDLE', 'PRO', 'WITHOUT'] as const;
 
 function AdsIntensityScreen() {
   const user = useUser(state => state.user);
   const setUser = useUser(state => state.setUser);
-  const [type, setType] = useState<(typeof types)[number]>(
-    capitalizeFirstLetterAdIntersity(user?.ad_intensity || '') || types[0]
+  const [type, setType] = useState<UserIntensityData>(
+    user?.ad_intensity || types[0]
   );
   const navigation = useNavigation();
 
-  function capitalizeFirstLetterAdIntersity(
-    input: string
-  ): (typeof types)[number] | undefined {
-    const capitalized =
-      input.charAt(0).toUpperCase() + input.slice(1).toLowerCase();
-
-    const validType = types.find(type => type === capitalized);
-
-    if (validType) {
-      return validType;
+  function transformType(type: UserIntensityData) {
+    if (type === 'WITHOUT') {
+      return 'Do not show';
     }
-    return undefined;
-  }
-
-  function getUppercaseType(
-    type: 'Easy' | 'Middle' | 'Pro' | 'Do not show'
-  ): string {
-    if (type === 'Do not show') {
-      return 'WITHOUT';
-    }
-
-    return type.toUpperCase();
+    return type.charAt(0).toUpperCase() + type.slice(1).toLowerCase();
   }
 
   function handleBack() {
@@ -51,16 +34,12 @@ function AdsIntensityScreen() {
 
   async function handleChageType() {
     try {
-      const res = await changeAdvIntensity(
-        getUppercaseType(type) as UserIntensityData
-      );
-
+      const res = await changeAdvIntensity(type);
       if (res) {
         setUser({
           ...(user as User),
           ...res
         });
-
         showSuccessToast(
           'You have successfully replaced Advertising Intensity'
         );
@@ -85,7 +64,7 @@ function AdsIntensityScreen() {
             className='flex-row items-center justify-between p-4 border-b border-gray-2'
             onPress={() => setType(item)}>
             <Text className='font-inter font-light text-sm text-gray-1'>
-              {item}
+              {transformType(item)}
             </Text>
             <View
               className={`rounded-full border ${
