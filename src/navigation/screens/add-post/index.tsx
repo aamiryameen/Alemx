@@ -439,50 +439,46 @@ function AddPostScreen() {
           }
         }
 
-        if (uploadedImageIdsRef.current.length > 0) {
-          const postData: AddPostSendData = {
-            is_paid: paidContent.price > 0,
-            images: uploadedImageIdsRef.current
-          };
+        const postData: AddPostSendData = {
+          is_paid: paidContent.price > 0,
+          images: uploadedImageIdsRef.current,
+          allow_comments: freeContent.allowComments
+        };
 
-          if (freeContent.descr) {
-            postData.caption = freeContent.descr;
-          } else {
-            postData.caption = '';
-          }
-
-          if (freeContent.hashtags?.length > 0) {
-            postData.hashtags = freeContent.hashtags;
-          }
-
-          if (location) {
-            postData.location = {
-              name: location.display_name || '',
-              city: location.address?.city || '',
-              state: location.address?.state || '',
-              country: location.address?.country || '',
-              latitude: location.lat || '',
-              longitude: location.lon || ''
-            };
-          }
-
-          if (paidContent.price > 0) {
-            postData.price = paidContent.price;
-            postData.asset = 'ALEM';
-          }
-
-          if (paidContent.descr) {
-            postData.paid_caption = paidContent.descr;
-          }
-
-          const response = await addPost(postData as AddPostSendData);
-
-          if (response.data.success) {
-            navigation.goBack();
-          }
+        if (freeContent.descr) {
+          postData.caption = freeContent.descr;
         } else {
-          showErrorToast(`The post should include a picture and a caption`);
-          return;
+          postData.caption = '';
+        }
+
+        if (freeContent.hashtags?.length > 0) {
+          postData.hashtags = freeContent.hashtags;
+        }
+
+        if (location) {
+          postData.location = {
+            name: location.display_name || '',
+            city: location.address?.city || '',
+            state: location.address?.state || '',
+            country: location.address?.country || '',
+            latitude: location.lat || '',
+            longitude: location.lon || ''
+          };
+        }
+
+        if (paidContent.price > 0) {
+          postData.price = paidContent.price;
+          postData.asset = 'ALEM';
+        }
+
+        if (paidContent.descr) {
+          postData.paid_caption = paidContent.descr;
+        }
+
+        const response = await addPost(postData as AddPostSendData);
+
+        if (response.data.success) {
+          navigation.goBack();
         }
 
         showSuccessToast('The post is successfully creating');
@@ -605,6 +601,14 @@ function AddPostScreen() {
     }
   }
 
+  function handleClickPaidContent() {
+    if (!freeContent.allowComments) {
+      toggleAllowComments();
+    }
+
+    setActivePlan('paid');
+  }
+
   return (
     <View className='flex-1'>
       {isLoading && <LoadingModal />}
@@ -628,7 +632,7 @@ function AddPostScreen() {
               className={`flex-1 justify-center items-center border-b h-8 ${
                 activePlan === 'paid' ? 'border-red-1' : 'border-transparent'
               }`}
-              onPress={() => setActivePlan('paid')}>
+              onPress={handleClickPaidContent}>
               <Text
                 className={`text-xs font-normal ${
                   activePlan === 'paid' ? 'opacity-100' : 'opacity-30'

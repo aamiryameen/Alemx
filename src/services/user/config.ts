@@ -42,5 +42,6 @@ export const UserConfig = {
   starredUsers: '/user/star-users',
   deleteStarredUsers: '/user/delete-star-user/',
   addStarredUsers: '/user/create-star-user/',
-  oauthRedirectUrl: '/user/oauth-redirect-url'
+  oauthRedirectUrl: '/user/oauth-redirect-url',
+  changeAdvIntensity: '/user/set_ad_intensity?intensity='
 } as const;
