@@ -12,11 +12,9 @@ import {
   NativeScrollEvent
 } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
-
 import { useNavigation } from '@react-navigation/native';
-
+import FastImage from 'react-native-fast-image';
 import { launchImageLibrary } from 'react-native-image-picker';
-
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 import ActionSheet from 'components/bottom-sheets/action-sheet';
@@ -741,6 +739,54 @@ function Comments({
     }
   }
 
+  async function handleSendSticker(url: string) {
+    setIsLoadingUpload(true);
+    try {
+      const data: {
+        post_id: number;
+        content: string;
+      } = {
+        post_id: postId,
+        content: `stck/${url}`
+      };
+
+      await createPostComment(data);
+      refetchPostComments();
+      setIsEmojiPickerShowing(false);
+    } catch (e) {
+      console.error('Error send sticker: ' + e);
+    } finally {
+      setIsLoadingUpload(false);
+    }
+  }
+
+  async function handleSendReplySticker(url: string) {
+    setIsLoadingUpload(true);
+
+    try {
+      if (activeReplyUser) {
+        const data: {
+          post_id: number;
+          comment_id: number;
+          content: string;
+        } = {
+          post_id: postId,
+          content: `stck/${url}`,
+          comment_id: activeReplyUser?.id
+        };
+
+        await createReplyPostComment(data);
+        setActiveReplyUser(null);
+        refetchPostComments();
+        setIsEmojiPickerShowing(false);
+      }
+    } catch (e) {
+      console.error('Error send reply sticker: ' + e);
+    } finally {
+      setIsLoadingUpload(false);
+    }
+  }
+
   useEffect(() => {
     if (isSheetOpen) {
       refetchPostComments();
@@ -900,18 +946,37 @@ function Comments({
                               </View>
                             </View>
                             {item.comment_media && (
-                              <Image
-                                source={{ uri: item.comment_media }}
+                              <FastImage
                                 className='w-[140px] h-[115px] object-cover mt-3 rounded-2xl'
+                                source={{
+                                  uri: item.comment_media,
+                                  priority: FastImage.priority.normal
+                                }}
+                                resizeMode={FastImage.resizeMode.cover}
                               />
                             )}
                             {item.comment_text && (
-                              <CommentTagText
-                                item={item}
-                                handleRedirectToProfileUser={
-                                  handleRedirectToProfileUser
-                                }
-                              />
+                              <View>
+                                {item.comment_text.startsWith('stck/') ? (
+                                  <FastImage
+                                    className='w-[140px] h-[115px] object-cover mt-3 rounded-2xl'
+                                    source={{
+                                      uri: item.comment_text?.split(
+                                        'stck/'
+                                      )?.[1],
+                                      priority: FastImage.priority.normal
+                                    }}
+                                    resizeMode={FastImage.resizeMode.cover}
+                                  />
+                                ) : (
+                                  <CommentTagText
+                                    item={item}
+                                    handleRedirectToProfileUser={
+                                      handleRedirectToProfileUser
+                                    }
+                                  />
+                                )}
+                              </View>
                             )}
                           </View>
                           <AnimatedReplies
@@ -1061,7 +1126,7 @@ function Comments({
           />
           {mediaFileSend && (
             <View
-              className={`flex-row flex-wrap justify-end bg-dm-primary absolute  right-0 -z-10 rounded-md ${
+              className={`flex-row flex-wrap justify-end bg-dm-primary absolute  right-8 -z-10 rounded-md ${
                 activeReplyUser ? 'bottom-11' : 'bottom-1'
               }`}>
               <TouchableOpacity
@@ -1086,7 +1151,7 @@ function Comments({
         <View
           style={[!allowComments && { pointerEvents: 'none' }]}
           className={`mx-4 relative flex-row items-center justify-between bg-primary-bg h-[48px] border border-gray-2 pl-5 ${
-            valueComment ? 'pr-[36px]' : 'pr-[70px]'
+            valueComment ? 'pr-[72px]' : 'pr-[72px]'
           } rounded-lg ${
             !isEmojiPickerShowing
               ? IS_IOS
@@ -1104,7 +1169,7 @@ function Comments({
               value={valueComment}
               onChangeText={handleTextChange}
               placeholder='Type comment ...'
-              className='font-inter text-sm font-normal w-[200px] text-lm-primary ml-4 mb-1 flex-1 mr-1'
+              className='font-inter text-sm font-normal text-lm-primary ml-4 mb-1 flex-1 mr-1'
               placeholderTextColor='rgba(255, 255, 255, 0.3)'
               onFocus={handleCloseEmojiWindow}
             />
@@ -1112,6 +1177,7 @@ function Comments({
           <View>
             {valueComment || mediaFileSend ? (
               <IconButton
+                className='ml-[32px]'
                 onPress={
                   activeReplyUser
                     ? handleCreateReplyComment
@@ -1148,6 +1214,9 @@ function Comments({
           image={''}
           nickName={''}
           userId={''}
+          sendStickerComment={
+            activeReplyUser ? handleSendReplySticker : handleSendSticker
+          }
         />
       </TouchableOpacity>
     </ActionSheet>

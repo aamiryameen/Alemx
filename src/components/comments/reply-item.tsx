@@ -1,5 +1,5 @@
 import { Image, Text, View } from 'react-native';
-
+import FastImage from 'react-native-fast-image';
 import { ReplyCommentItemData } from '.';
 import IconButton from 'components/icon-button';
 import ReplyCommentTagText from 'components/ReplyCommentTagText';
@@ -39,16 +39,33 @@ const ReplyItem = ({
         </View>
       </View>
       {reply.reply_media && (
-        <Image
-          source={{ uri: reply.reply_media }}
+        <FastImage
           className='w-[140px] h-[115px] object-cover mt-3 rounded-2xl'
+          source={{
+            uri: reply.reply_media,
+            priority: FastImage.priority.normal
+          }}
+          resizeMode={FastImage.resizeMode.cover}
         />
       )}
       {reply.reply_text && (
-        <ReplyCommentTagText
-          item={reply}
-          handleRedirectToProfileUser={handleRedirectToProfileUser}
-        />
+        <View>
+          {reply.reply_text.startsWith('stck/') ? (
+            <FastImage
+              className='w-[140px] h-[115px] object-cover mt-3 rounded-2xl'
+              source={{
+                uri: reply.reply_text?.split('stck/')?.[1],
+                priority: FastImage.priority.normal
+              }}
+              resizeMode={FastImage.resizeMode.cover}
+            />
+          ) : (
+            <ReplyCommentTagText
+              item={reply}
+              handleRedirectToProfileUser={handleRedirectToProfileUser}
+            />
+          )}
+        </View>
       )}
     </View>
     <View className='flex-col'>
