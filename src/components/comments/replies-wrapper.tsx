@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, View } from 'react-native';
-import { ReplyCommentsData } from '.';
+
 import ReplyItem from './reply-item';
+
+import type { ReplyCommentsData } from '.';
 
 interface AnimatedRepliesProps {
   item: any;
   visibleRepliesCount: any;
   expandedComments: any;
   replyComments: ReplyCommentsData[];
-  handleLikeReplyCommentsToggle: (value: number) => void;
+  handleLikeReplyCommentsToggle: (value: number, is_liked: boolean) => void;
   handleRedirectToProfileUser: (value: string) => void;
 }
 

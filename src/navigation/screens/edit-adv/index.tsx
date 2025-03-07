@@ -60,6 +60,12 @@ import { capitalizeFirstLetter } from 'lib/utils/capitalize-first-letter';
 import { advInterestsData } from 'lib/constants/adv-interests';
 import { isVideo } from 'lib/utils/is-video';
 import { isFile } from 'lib/utils/is-file';
+import {
+  formatAdvTargetAction,
+  formatTimesToRepeat,
+  parseAdvTargetAction,
+  parseTimesToRepeat
+} from 'lib/utils/types-adv-fields';
 
 import { MediaFile } from 'navigation/screens/add-post';
 import type { AdvData, LocationDataResponse } from 'types/form/adv-form';
@@ -106,6 +112,7 @@ function EditAdvScreen({ route }: RootStackScreenProps<'EditAdv'>) {
     }
   });
   const advId = route?.params?.advId;
+  console.log('advId: ' + advId);
   const [activePhoto, setActivePhoto] = useState<MediaFile | null>(null);
   const ref = useRef<BottomSheetModal>(null);
   const sheetRef = useRef<BottomSheetModal>(null);
@@ -507,8 +514,6 @@ function EditAdvScreen({ route }: RootStackScreenProps<'EditAdv'>) {
 
     try {
       setIsLoading(true);
-      const token = getAccessToken();
-
       const uploadImage = async (
         image: MediaFile,
         isPaid: boolean,
@@ -554,7 +559,6 @@ function EditAdvScreen({ route }: RootStackScreenProps<'EditAdv'>) {
         }
       };
 
-      // images
       if (data.media && data.media.length > 0) {
         const validPostImageIDs = postImageIDS
           .filter(id => id !== null)
@@ -567,7 +571,6 @@ function EditAdvScreen({ route }: RootStackScreenProps<'EditAdv'>) {
         }
       }
 
-      // files
       if (data.file && data.file.length > 0) {
         const validPostFileIDs = postFileIDS
           .filter(id => id !== null)
@@ -641,14 +644,11 @@ function EditAdvScreen({ route }: RootStackScreenProps<'EditAdv'>) {
           },
           campaign_name: data.name ? data.name : '',
           unique_users: data.uniqueUsers ? data.uniqueUsers : 0,
-          target_action: data.targetAction?.toUpperCase() as
-            | 'REACH'
-            | 'ENGAGEMENT'
-            | 'GO TO PROFILE',
-          times_to_repeat: data.repeatForUser?.toUpperCase() as
+          target_action: formatAdvTargetAction(data.targetAction),
+          times_to_repeat: formatTimesToRepeat(data.repeatForUser) as
             | 'ONCE'
-            | 'TWICE A WEEK'
-            | 'THREE TIMES A WEEK',
+            | 'TWICE'
+            | 'THREE',
           gender: data.gender?.toUpperCase() as 'ALL' | 'MALE' | 'FEMALE',
           place_to_publish: data.placeToPublish?.toUpperCase() as
             | 'FEED'
@@ -660,6 +660,8 @@ function EditAdvScreen({ route }: RootStackScreenProps<'EditAdv'>) {
           max_age: data.maxAge ? data.maxAge : 100,
           status: 'DRAFT'
         };
+
+        console.log('advData: ' + JSON.stringify(advData, null, 2));
 
         const response = await editAdv(advData, advId);
 
@@ -685,8 +687,6 @@ function EditAdvScreen({ route }: RootStackScreenProps<'EditAdv'>) {
       try {
         setIsLoading(true);
         const response = await getOneCampaing(advId);
-
-        console.log('responseEdit: ' + JSON.stringify(response, null, 2));
 
         if (response?.data) {
           const adv = response?.data;
@@ -807,20 +807,19 @@ function EditAdvScreen({ route }: RootStackScreenProps<'EditAdv'>) {
           if (adv?.target_action) {
             setValue(
               'targetAction',
-              capitalizeFirstLetter(adv?.target_action) as
-                | 'Reach'
-                | 'Engagement'
-                | 'Go to profile'
+
+              parseAdvTargetAction(
+                adv?.target_action as 'REACH' | 'ENGAGEMENT' | 'GO_TO_PROFILE'
+              )
             );
           }
 
           if (adv?.times_to_repeat) {
             setValue(
               'repeatForUser',
-              capitalizeFirstLetter(adv?.times_to_repeat) as
-                | 'Once'
-                | 'Twice a week'
-                | 'Three times a week'
+              parseTimesToRepeat(
+                adv?.times_to_repeat as 'ONCE' | 'TWICE' | 'THREE'
+              )
             );
           }
 
@@ -845,13 +844,11 @@ function EditAdvScreen({ route }: RootStackScreenProps<'EditAdv'>) {
 
           setAgeRange([adv?.min_age, adv?.max_age]);
 
-          if (
-            adv &&
-            typeof adv === 'object' &&
-            'interests' in adv &&
-            Array.isArray(adv.interests)
-          ) {
-            setValue('interests', adv.interests);
+          if ((adv?.interests as { interests: string[] })?.interests) {
+            setValue(
+              'interests',
+              (adv.interests as { interests: string[] }).interests
+            );
           }
 
           if (adv?.place_to_publish) {
@@ -865,7 +862,7 @@ function EditAdvScreen({ route }: RootStackScreenProps<'EditAdv'>) {
           }
         }
       } catch (error) {
-        console.error('Error loading the post:', error);
+        console.error('Error loading the post2:', error);
       } finally {
         setIsLoading(false);
       }
