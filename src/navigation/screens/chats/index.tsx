@@ -37,14 +37,11 @@ function ChatsScreen() {
 
       const splittedImages = item?.metadata?.images?.split('-p-');
       const splittedNickNames = item?.metadata?.nickNames?.split('-n-');
-      const message = item.msgBody?.message?.startsWith('post-share-link')
-        ? 'Link to post'
-        : item.msgBody?.message || '';
 
       return (
         <RecentChat
           date={item.createdAt}
-          message={message}
+          message={item.msgBody?.message || ''}
           chatUser={item.fromUserJid}
           timestamp={item.timestamp}
           selectedUserId={item.fromUserId}

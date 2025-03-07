@@ -40,11 +40,12 @@ export async function displayRemoteNotificationAsync({
   let channelIdData = await notifee.createChannel(channelId);
 
   const isSticker = body?.startsWith('stck/');
+  const isSharedPostLink = body?.startsWith('post-share-link');
 
   let notification = {
     id: id,
     title: title,
-    body: isSticker ? 'Sent sticker' : body,
+    body: isSticker ? 'Sent sticker' : isSharedPostLink ? 'Shared a link to post' : body,
     data: {
       fromUserJID: jid,
     },

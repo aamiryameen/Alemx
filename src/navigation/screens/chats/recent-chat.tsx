@@ -151,7 +151,7 @@ function RecentChat({
                   </Text>
                 )}
                 {
-                  isSticker ? 'Sent sticker' : isSharedPostLink ? 'Link to post' : type == 'audio' ? 'Sent voice message' : message}
+                  isSticker ? 'Sent sticker' : isSharedPostLink ? 'Shared a link to post' : type == 'audio' ? 'Sent voice message' : message}
               </>
             )}
           </TextSecondary>
