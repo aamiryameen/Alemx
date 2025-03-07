@@ -1,6 +1,7 @@
 import React, { memo, useRef, useCallback } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useNavigation } from '@react-navigation/native';
 
 //@ts-ignore
 import QRCodeStyled from 'react-native-qrcode-styled';
@@ -11,6 +12,7 @@ import useReferralLink from 'services/user/use-referral-link';
 import { ALEMX_POINT_SYMBOL } from 'lib/constants/alemx-symbol';
 import useWalletBalance from 'services/wallet/use-wallet-balance';
 import WalletIcon from 'assets/svgs/wallet.svg';
+import type { TabsScreenProps } from 'types/navigation';
 // import CardIcon from 'assets/svgs/card.svg';
 // import ArrowLineIcon from 'assets/svgs/arrow-line.svg';
 
@@ -31,6 +33,8 @@ import WalletIcon from 'assets/svgs/wallet.svg';
 
 function HomeWidgets() {
   // const [coins, setCoins] = useState<Coin[] | null>(null);
+  const navigation = useNavigation<TabsScreenProps<'HomeStack'>['navigation']>();
+
   const { data, isLoading } = useWalletBalance({
     asset_symbol: ALEMX_POINT_SYMBOL
   });
@@ -44,6 +48,12 @@ function HomeWidgets() {
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
   }, []);
+
+  function handleBalancePress() {
+    navigation.navigate('WalletStack', {
+      screen: 'Wallet',
+    });
+  }
 
   // useEffect(() => {
   //   const fetchData = async () => {
@@ -194,7 +204,11 @@ function HomeWidgets() {
           </ScrollView>
         </View>
       </View> */}
-      <View className='w-full h-[175px] pr-1 pb-2'>
+      <TouchableOpacity
+        activeOpacity={0.7}
+        onPress={handleBalancePress}
+        className='w-full h-[175px] pr-1 pb-2'
+      >
         <View className='bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4'>
           <View className='flex-row items-center absolute top-4 left-4'>
             <WalletIcon color='#4E455A' width={22} height={22} />
@@ -217,7 +231,7 @@ function HomeWidgets() {
             </View> */}
           </View>
         </View>
-      </View>
+      </TouchableOpacity>
       <MessengerWidget />
       <TouchableOpacity
         className='absolute w-[70px] h-[70px] top-[135px] left-[50%] bg-black-7 rounded-3xl justify-center items-center'
