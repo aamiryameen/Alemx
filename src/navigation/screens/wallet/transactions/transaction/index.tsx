@@ -7,6 +7,7 @@ import TextPrimary from 'components/typography/text-primary';
 import { TRANSACTION_TYPE_DATA } from 'lib/constants/transaction-type';
 import type { EarnedAlem } from 'types/base/EarnedAlem';
 import ClockIcon from 'assets/svgs/clock.svg';
+import FadedView from 'components/moti/faded-view';
 
 
 interface Props {
@@ -17,7 +18,7 @@ function TransactionCard({ transaction }: Props) {
   const isExpenditure = transaction?.amount?.toString?.()?.includes('-');
 
   return (
-    <View
+    <FadedView
       className='h-[72px] flex-row items-center bg-secondary-bg px-3 mb-4 rounded-[20px]'
     >
       <View className='flex-1 ml-2'>
@@ -43,7 +44,7 @@ function TransactionCard({ transaction }: Props) {
           </View>
         </View>
       )}
-    </View>
+    </FadedView>
   );
 }
 
