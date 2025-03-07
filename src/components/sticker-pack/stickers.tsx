@@ -28,7 +28,8 @@ interface Props {
   image: string;
   nickName: string;
   userId: string;
-  sendStickerComment?: (value: string) => void;
+  isComments?: boolean;
+  onSelect: (value: string) => void;
 }
 
 function Stickers({
@@ -36,7 +37,8 @@ function Stickers({
   image,
   nickName,
   userId,
-  sendStickerComment
+  isComments,
+  onSelect
 }: Props) {
   const user = useUser(state => state.user);
   const [showBuyModal, toggleBuyModal] = useToggle(false);
@@ -53,8 +55,8 @@ function Stickers({
     ({ item }: { item: Sticker }) => (
       <Pressable
         onPress={() =>
-          sendStickerComment
-            ? sendStickerComment(item.stickerImg)
+          isComments
+            ? onSelect(item.stickerImg)
             : handleSendSticker(item.stickerImg)
         }
         disabled={!data?.bought}

@@ -14,7 +14,7 @@ interface Props {
   image: string;
   nickName: string;
   userId: string;
-  sendStickerComment?: (value: string) => void;
+  isComments?: boolean;
 }
 
 function StickerOverlay({
@@ -22,7 +22,7 @@ function StickerOverlay({
   image,
   nickName,
   userId,
-  sendStickerComment
+  isComments
 }: Props) {
   const [selectedPackId, setSelectedPackId] = useState<number | undefined>(
     undefined
@@ -62,7 +62,8 @@ function StickerOverlay({
             nickName={nickName}
             selectedPackid={selectedPackId || stickers[0]?.id!}
             userId={userId}
-            sendStickerComment={sendStickerComment}
+            isComments={isComments}
+            onSelect={onSelect}
           />
         </>
       )}

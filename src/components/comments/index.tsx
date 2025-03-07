@@ -696,8 +696,14 @@ function Comments({
     setIsEmojiPickerShowing(false);
   }
 
-  function handleEmojiSelect(...emojis: [string]) {
-    setValueComment(valueComment + emojis);
+  function handleEmojiSelect(emojis: string) {
+    if (emojis.startsWith('https://')) {
+      activeReplyUser
+        ? handleSendReplySticker(emojis)
+        : handleSendSticker(emojis);
+    } else {
+      setValueComment(valueComment + emojis);
+    }
   }
 
   async function handleDeleteComment() {
@@ -1214,9 +1220,7 @@ function Comments({
           image={''}
           nickName={''}
           userId={''}
-          sendStickerComment={
-            activeReplyUser ? handleSendReplySticker : handleSendSticker
-          }
+          isComments
         />
       </TouchableOpacity>
     </ActionSheet>

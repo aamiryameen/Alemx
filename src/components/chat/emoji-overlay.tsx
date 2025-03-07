@@ -31,6 +31,7 @@ import IconButton from 'components/icon-button';
 import BackSpaceIcon from 'assets/svgs/backspace.svg';
 import Caption from 'components/typography/caption';
 import StickerOverlay from '../sticker-pack/sticker-overlay';
+import { formatMillisecondsToTime } from 'lib/utils/chat';
 
 const groupedAndSorted = groupBy(
   orderBy(filteredEmojis, 'sort_order'),
@@ -63,7 +64,7 @@ interface EmojiOverlayProps {
   image: string;
   nickName: string;
   userId: string;
-  sendStickerComment?: (value: string) => void;
+  isComments?: boolean;
 }
 
 function TabBarCustom({
@@ -144,7 +145,7 @@ const EmojiOverlay = ({
   image,
   nickName,
   userId,
-  sendStickerComment
+  isComments = false
 }: EmojiOverlayProps) => {
   const layout = useWindowDimensions();
   const translateY = useRef(new Animated.Value(layout.height)).current;
@@ -256,7 +257,7 @@ const EmojiOverlay = ({
             image={image}
             nickName={nickName}
             userId={userId}
-            sendStickerComment={sendStickerComment}
+            isComments={isComments}
           />
         )}
       </Animated.View>
