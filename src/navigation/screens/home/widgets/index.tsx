@@ -1,4 +1,4 @@
-import React, { memo, useRef, useMemo, useEffect, useCallback } from 'react';
+import React, { memo, useRef, useCallback } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
@@ -7,10 +7,10 @@ import QRCodeStyled from 'react-native-qrcode-styled';
 
 import MessengerWidget from '../messenger';
 import ProfileQr from 'navigation/screens/profile-qr';
+import useReferralLink from 'services/user/use-referral-link';
 import { ALEMX_POINT_SYMBOL } from 'lib/constants/alemx-symbol';
 import useWalletBalance from 'services/wallet/use-wallet-balance';
 import WalletIcon from 'assets/svgs/wallet.svg';
-import useMyReferralLink from 'services/user/use-referral-link';
 // import CardIcon from 'assets/svgs/card.svg';
 // import ArrowLineIcon from 'assets/svgs/arrow-line.svg';
 
@@ -37,7 +37,7 @@ function HomeWidgets() {
   const balanceData = data?.data?.[0];
   const balance = balanceData?.funding_balance?.available_balance ?? 0;
 
-  const { data: referralData  } = useMyReferralLink();
+  const { data: referralData  } = useReferralLink();
   const referralLink = referralData?.data?.url;
   
   const sheetRef = useRef<BottomSheetModal>(null);
@@ -222,7 +222,8 @@ function HomeWidgets() {
       <TouchableOpacity
         className='absolute w-[70px] h-[70px] top-[135px] left-[50%] bg-black-7 rounded-3xl justify-center items-center'
         style={{ transform: [{ translateX: -35 }] }}
-        onPress={handleOpenSheet}>
+        onPress={handleOpenSheet}
+      >
         <QRCodeStyled
           data={referralLink}
           style={{ backgroundColor: 'transparent' }}
