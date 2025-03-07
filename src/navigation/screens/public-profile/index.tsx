@@ -1,5 +1,4 @@
 import React, { useCallback, useRef, useState } from 'react';
-
 import {
   View,
   StatusBar,
@@ -11,45 +10,39 @@ import {
   SafeAreaView,
   useSafeAreaInsets
 } from 'react-native-safe-area-context';
-
-import { CommonActions, useFocusEffect } from '@react-navigation/native';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list';
-import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 import { useMutation } from '@tanstack/react-query';
-
-import ProfileScreenAvatar from 'components/profile-screen-avatar';
-import Title from 'components/typography/title';
-import IconButton from 'components/icon-button';
-import NoticeModal from 'components/NoticeModal';
-import LoadingModal from 'components/modals/loading';
-import ActionSheet from 'components/bottom-sheets/action-sheet';
-import ShareLinks from 'components/shareLinks';
-import StyledFastImage from 'components/styled/fast-image';
-import ProfilePosts from 'components/profile-posts';
-import TextSecondary from 'components/typography/text-secondary';
-import MenuSheet from 'components/bottom-sheets/menu-sheet';
-import MenuSheetButton from 'components/menu-sheet-button';
-
-import type { PublicProfileStackScreenProps } from 'types/navigation';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { CommonActions, useFocusEffect } from '@react-navigation/native';
+import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 
 import useUser from 'store/user';
-import useProfileById from 'services/user/use-profile-by-id';
-import useQRLink from 'services/user/use-qr-link';
+import PublicProfileChatButton from './chat';
+import ShareLinks from 'components/shareLinks';
+import Title from 'components/typography/title';
+import IconButton from 'components/icon-button';
+import PublicProfileFollowButton from './follow';
+import NoticeModal from 'components/NoticeModal';
+import { showSuccessToast } from 'lib/utils/toast';
+import { IS_ANDROID } from 'lib/constants/platform';
+import ProfilePosts from 'components/profile-posts';
+import LoadingModal from 'components/modals/loading';
 import { blockUser } from 'services/user/block-user';
 import useUserPosts from 'services/posts/get-user-posts';
-import useRefetchPhotosPosts from 'services/posts/get-photos-posts';
-import useRefetchVideosPosts from 'services/posts/get-videos-posts';
+import StyledFastImage from 'components/styled/fast-image';
+import MenuSheetButton from 'components/menu-sheet-button';
+import MenuSheet from 'components/bottom-sheets/menu-sheet';
+import useProfileById from 'services/user/use-profile-by-id';
+import useReferralLink from 'services/user/use-referral-link';
+import ActionSheet from 'components/bottom-sheets/action-sheet';
 import { addStarUser } from 'services/user/assign-starred-user';
 import { deleteStarUser } from 'services/user/delete-star-user';
-
-import { IS_ANDROID } from 'lib/constants/platform';
+import TextSecondary from 'components/typography/text-secondary';
+import ProfileScreenAvatar from 'components/profile-screen-avatar';
+import useRefetchPhotosPosts from 'services/posts/get-photos-posts';
+import useRefetchVideosPosts from 'services/posts/get-videos-posts';
 import { PROFILE_TAB_BUTTONS } from 'lib/constants/profile-tab-buttons';
-import { showSuccessToast } from 'lib/utils/toast';
-
-import PublicProfileChatButton from './chat';
-import PublicProfileFollowButton from './follow';
-
+import type { PublicProfileStackScreenProps } from 'types/navigation';
 import BackIcon from 'assets/svgs/arrow-left-sec.svg';
 import PointsIcon from 'assets/svgs/points.svg';
 import BlockIcon from 'assets/svgs/block.svg';
@@ -60,21 +53,31 @@ import ReceiveMoneyIcon from 'assets/svgs/receive-money.svg';
 import StarIcon from 'assets/svgs/empty-star.svg';
 import StarFullIcon from 'assets/svgs/star.svg';
 
+
 function PublicProfileScreen({
   route,
   navigation
 }: PublicProfileStackScreenProps<'Profile'>) {
   const id = route.params?.id;
   const save = route.params?.save;
+
+  const { top } = useSafeAreaInsets();
+  const sheetRef = useRef<BottomSheetModal>(null);
   const [selectedTabId, setSelectedTabId] = useState(
     PROFILE_TAB_BUTTONS[0]?.id!
   );
+
   const user = useUser(state => state.user);
-  const { data: publicUser, isLoading, refetch } = useProfileById({ id, save });
-  const { top } = useSafeAreaInsets();
   const isOwner = user?.user_id == id;
+
+  const { data: publicUser, isLoading, refetch } = useProfileById({ id, save });
   const [isVisibleNotice, setIsVisibleNotice] = useState<boolean>(false);
-  const sheetRef = useRef<BottomSheetModal>(null);
+
+  const { data: referralData } = useReferralLink({
+    user_id: publicUser?.user_id,
+  });
+  const referralLink = referralData?.data?.url;
+
   const profileBtns: MenuSheetButtonProps[] = [
     {
       icon: <BlockIcon />,
@@ -112,8 +115,7 @@ function PublicProfileScreen({
         publicUser?.is_star ? handleDeleteStarUser() : handleAssignStarUser()
     }
   ];
-  const { data: dataQr } = useQRLink();
-  const referralLink = dataQr?.data?.link;
+
   const {
     data: userPostData,
     isLoading: isLoadingUserPost,
