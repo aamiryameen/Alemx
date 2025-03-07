@@ -4,7 +4,7 @@ import React, {
   useState,
   useEffect,
   useCallback,
-  SetStateAction,
+  SetStateAction
 } from 'react';
 import {
   Text,
@@ -14,13 +14,9 @@ import {
   Keyboard,
   Pressable,
   TouchableOpacity,
-  useWindowDimensions,
+  useWindowDimensions
 } from 'react-native';
-import {
-  Route,
-  TabView,
-  NavigationState,
-} from 'react-native-tab-view';
+import { Route, TabView, NavigationState } from 'react-native-tab-view';
 import Graphemer from 'graphemer';
 import { mapValues } from 'lodash-es/object';
 import { groupBy, orderBy } from 'lodash-es/collection';
@@ -28,35 +24,54 @@ import { groupBy, orderBy } from 'lodash-es/collection';
 import {
   filteredEmojis,
   charFromEmojiObj,
-  DEFAULT_EMOJI_SIZE,
+  DEFAULT_EMOJI_SIZE
 } from 'lib/utils/emoji';
 import { COLORS } from 'lib/colors';
 import IconButton from 'components/icon-button';
 import BackSpaceIcon from 'assets/svgs/backspace.svg';
 import Caption from 'components/typography/caption';
 import StickerOverlay from '../sticker-pack/sticker-overlay';
+import { formatMillisecondsToTime } from 'lib/utils/chat';
 
+const groupedAndSorted = groupBy(
+  orderBy(filteredEmojis, 'sort_order'),
+  'category'
+);
+const emojisByCategory = mapValues(groupedAndSorted, group =>
+  group.map(charFromEmojiObj)
+);
 
-const groupedAndSorted = groupBy(orderBy(filteredEmojis, 'sort_order'), 'category');
-const emojisByCategory = mapValues(groupedAndSorted, group => group.map(charFromEmojiObj));
-
-const emojiCategoriesTabs = Object.entries(emojisByCategory).map(([key, value]) => ({
-  tabLabel: value[0],
-  category: key,
-}));
+const emojiCategoriesTabs = Object.entries(emojisByCategory).map(
+  ([key, value]) => ({
+    tabLabel: value[0],
+    category: key
+  })
+);
 
 type TabBarCustomProps = {
-  navigationState: NavigationState<Route>,
-  setIndex: Dispatch<SetStateAction<number>>,
-  state: string,
-  setState: Dispatch<SetStateAction<string>>,
+  navigationState: NavigationState<Route>;
+  setIndex: Dispatch<SetStateAction<number>>;
+  state: string;
+  setState: Dispatch<SetStateAction<string>>;
 };
+
+interface EmojiOverlayProps {
+  state: string;
+  setState: (value: string) => void;
+  visible: boolean;
+  onClose: () => void;
+  onSelect: (value: string) => void;
+  image: string;
+  nickName: string;
+  userId: string;
+  isComments?: boolean;
+}
 
 function TabBarCustom({
   state,
   setState,
   setIndex,
-  navigationState,
+  navigationState
 }: TabBarCustomProps) {
   const splitter = new Graphemer();
 
@@ -75,15 +90,18 @@ function TabBarCustom({
           <Pressable
             key={route.title}
             onPress={() => setIndex(index)}
-            className={`items-center justify-center pb-1 ${isActive && 'border-b border-b-light-blue'}`}
-          >
-            <Text style={{ fontSize: 18, color: 'black', fontWeight: 'bold' }}>{route.title}</Text>
+            className={`items-center justify-center pb-1 ${
+              isActive && 'border-b border-b-light-blue'
+            }`}>
+            <Text style={{ fontSize: 18, color: 'black', fontWeight: 'bold' }}>
+              {route.title}
+            </Text>
           </Pressable>
-         );
+        );
       })}
       <View className='items-center justify-center mr-1'>
         <IconButton onPress={handleBackspacePress}>
-          <BackSpaceIcon />  
+          <BackSpaceIcon />
         </IconButton>
       </View>
     </View>
@@ -97,7 +115,7 @@ const EmojiCategory = ({ category, onSelect }: { category: string }) => {
     fontSize: DEFAULT_EMOJI_SIZE - 4,
     color: 'black',
     textAlign: 'center',
-    padding: 5,
+    padding: 5
   } as const;
 
   const renderEmoji = ({ item }) => {
@@ -118,7 +136,17 @@ const EmojiCategory = ({ category, onSelect }: { category: string }) => {
   );
 };
 
-const EmojiOverlay = ({ state, setState, onClose, visible, onSelect, image, nickName, userId }) => {
+const EmojiOverlay = ({
+  state,
+  setState,
+  onClose,
+  visible,
+  onSelect,
+  image,
+  nickName,
+  userId,
+  isComments = false
+}: EmojiOverlayProps) => {
   const layout = useWindowDimensions();
   const translateY = useRef(new Animated.Value(layout.height)).current;
 
@@ -128,8 +156,8 @@ const EmojiOverlay = ({ state, setState, onClose, visible, onSelect, image, nick
   const [routes] = useState(
     emojiCategoriesTabs.map(tab => ({
       key: tab.category,
-      title: tab.tabLabel,
-    })),
+      title: tab.tabLabel
+    }))
   );
 
   useEffect(() => {
@@ -137,13 +165,13 @@ const EmojiOverlay = ({ state, setState, onClose, visible, onSelect, image, nick
       Animated.timing(translateY, {
         toValue: 0,
         duration: 300,
-        useNativeDriver: true,
+        useNativeDriver: true
       }).start();
     } else {
       Animated.timing(translateY, {
         toValue: layout.height,
         duration: 300,
-        useNativeDriver: true,
+        useNativeDriver: true
       }).start();
     }
   }, [visible, translateY, layout.height]);
@@ -151,16 +179,25 @@ const EmojiOverlay = ({ state, setState, onClose, visible, onSelect, image, nick
   const renderScene = useCallback(
     ({ route }) => {
       if (route.key === emojiCategoriesTabs[index].category) {
-        const { category } = emojiCategoriesTabs.find(tab => tab.category === route.key);
+        const { category } = emojiCategoriesTabs.find(
+          tab => tab.category === route.key
+        );
         return <EmojiCategory category={category} onSelect={onSelect} />;
       }
       return null;
     },
-    [index, onSelect],
+    [index, onSelect]
   );
 
   const renderTabBar = useCallback(
-    (props) => <TabBarCustom setIndex={setIndex} setState={setState} state={state} {...props} />,
+    props => (
+      <TabBarCustom
+        setIndex={setIndex}
+        setState={setState}
+        state={state}
+        {...props}
+      />
+    ),
     [setIndex, setState, state]
   );
 
@@ -172,13 +209,13 @@ const EmojiOverlay = ({ state, setState, onClose, visible, onSelect, image, nick
 
   const animationContainerStyle = [
     {
-        backgroundColor: COLORS.secondaryBg,
-        bottom: 0,
-        left: 0,
-        right: 0,
-        height: '40%',
+      backgroundColor: COLORS.secondaryBg,
+      bottom: 0,
+      left: 0,
+      right: 0,
+      height: '40%'
     },
-    { transform: [{ translateY }] },
+    { transform: [{ translateY }] }
   ];
 
   animationContainerStyle.pop();
@@ -188,23 +225,21 @@ const EmojiOverlay = ({ state, setState, onClose, visible, onSelect, image, nick
       <Animated.View style={animationContainerStyle}>
         <View className='flex-row items-center ml-4 my-2'>
           <TouchableOpacity
-            className={`py-2 px-3 rounded-md mr-3 bg-[#2F324B] ${selectedTab === 'emoji' ? 'opacity-100' : 'opacity-40'}`}
+            className={`py-2 px-3 rounded-md mr-3 bg-[#2F324B] ${
+              selectedTab === 'emoji' ? 'opacity-100' : 'opacity-40'
+            }`}
             disabled={selectedTab === 'emoji'}
-            onPress={() => setSelectedTab('emoji')}
-          >
-            <Caption className='text-white'>
-              Emoji
-            </Caption>
+            onPress={() => setSelectedTab('emoji')}>
+            <Caption className='text-white'>Emoji</Caption>
           </TouchableOpacity>
           <TouchableOpacity
-            className={`py-2 px-3 rounded-md bg-[#2F324B] ${selectedTab === 'sticker' ? 'opacity-100' : 'opacity-40'}`}
+            className={`py-2 px-3 rounded-md bg-[#2F324B] ${
+              selectedTab === 'sticker' ? 'opacity-100' : 'opacity-40'
+            }`}
             disabled={selectedTab === 'sticker'}
-            onPress={() => setSelectedTab('sticker')}
-          >
-            <Caption className='text-white'>
-              Stickers
-            </Caption>  
-          </TouchableOpacity> 
+            onPress={() => setSelectedTab('sticker')}>
+            <Caption className='text-white'>Stickers</Caption>
+          </TouchableOpacity>
         </View>
         {selectedTab === 'emoji' && (
           <TabView
@@ -217,11 +252,17 @@ const EmojiOverlay = ({ state, setState, onClose, visible, onSelect, image, nick
           />
         )}
         {selectedTab === 'sticker' && (
-          <StickerOverlay onSelect={onSelect} image={image} nickName={nickName} userId={userId} />
+          <StickerOverlay
+            onSelect={onSelect}
+            image={image}
+            nickName={nickName}
+            userId={userId}
+            isComments={isComments}
+          />
         )}
       </Animated.View>
     </>
   );
-}
+};
 
 export default EmojiOverlay;
