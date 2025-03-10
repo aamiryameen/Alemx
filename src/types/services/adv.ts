@@ -46,8 +46,8 @@ export interface AddAdvDataSend {
   };
   campaign_name: string;
   unique_users: number;
-  target_action: 'REACH' | 'ENGAGEMENT' | 'GO TO PROFILE';
-  times_to_repeat: 'ONCE' | 'TWICE A WEEK' | 'THREE TIMES A WEEK';
+  target_action: 'REACH' | 'ENGAGEMENT' | 'GO_TO_PROFILE';
+  times_to_repeat: 'ONCE' | 'TWICE' | 'THREE';
   gender: 'ALL' | 'MALE' | 'FEMALE';
   place_to_publish: 'FEED' | 'POST' | 'STORY';
   interests:
@@ -72,8 +72,8 @@ export interface EditAdvDataSend {
   };
   campaign_name: string;
   unique_users: number;
-  target_action: 'REACH' | 'ENGAGEMENT' | 'GO TO PROFILE';
-  times_to_repeat: 'ONCE' | 'TWICE A WEEK' | 'THREE TIMES A WEEK';
+  target_action: 'REACH' | 'ENGAGEMENT' | 'GO_TO_PROFILE';
+  times_to_repeat: 'ONCE' | 'TWICE' | 'THREE';
   gender: 'ALL' | 'MALE' | 'FEMALE';
   place_to_publish: 'FEED' | 'POST' | 'STORY';
   interests:
