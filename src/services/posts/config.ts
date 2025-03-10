@@ -32,5 +32,6 @@ export const PostConfig = {
   addToMyFeed: '/posts/repost_to_my_feed',
   likePost: '/posts/like-post',
   unlikePost: '/posts/unlike-post',
-  deleteFeedPost: '/posts/remove_repost_from_my_feed/'
+  deleteFeedPost: '/posts/remove_repost_from_my_feed/',
+  editComment: '/posts/edit-comment/'
 } as const;

@@ -1,4 +1,4 @@
-import { Image, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { ReplyCommentItemData } from '.';
 import IconButton from 'components/icon-button';
@@ -12,7 +12,7 @@ import HeartFullIcon from 'assets/svgs/heartFull.svg';
 
 interface ReplyItemProps {
   reply: ReplyCommentItemData;
-  handleLikeReplyCommentsToggle: (value: number) => void;
+  handleLikeReplyCommentsToggle: (value: number, is_liked: boolean) => void;
   handleRedirectToProfileUser: (value: string) => void;
 }
 
@@ -70,11 +70,17 @@ const ReplyItem = ({
     </View>
     <View className='flex-col'>
       {reply?.is_liked ? (
-        <IconButton onPress={() => handleLikeReplyCommentsToggle(reply?.id)}>
+        <IconButton
+          onPress={() =>
+            handleLikeReplyCommentsToggle(reply?.comment_id, reply?.is_liked)
+          }>
           <HeartFullIcon />
         </IconButton>
       ) : (
-        <IconButton onPress={() => handleLikeReplyCommentsToggle(reply?.id)}>
+        <IconButton
+          onPress={() =>
+            handleLikeReplyCommentsToggle(reply?.comment_id, reply?.is_liked)
+          }>
           <HeartIcon />
         </IconButton>
       )}

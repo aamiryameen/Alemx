@@ -70,6 +70,7 @@ import StarIcon from 'assets/svgs/star.svg';
 import ShuffleIcon from 'assets/svgs/shuffle.svg';
 import FilterIcon from 'assets/svgs/filter-type-2.svg';
 import AttachIcon from 'assets/svgs/attachment.svg';
+import { editPosComment } from 'services/posts/edit-comment';
 
 interface CommentsData {
   sheetRef: React.RefObject<BottomSheetModal> | null;
@@ -91,7 +92,7 @@ export interface CommentsItemData {
   is_liked: boolean;
   comment_id: number;
   username: string;
-  comment_media: string;
+  comment_media: string | null;
   is_my_comment: boolean;
   mentions?: Record<
     string,
@@ -191,6 +192,8 @@ function Comments({
   const scrollViewRef = useRef(null);
   const navigation = useNavigation();
   const user = useUser(state => state.user);
+  const [activeEditComment, setActiveEditComment] =
+    useState<CommentsItemData | null>(null);
 
   const loadMoreComments = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -203,6 +206,21 @@ function Comments({
       id,
       name
     });
+    setActiveEditComment(null);
+  }
+
+  function handleEdit() {
+    setActiveEditComment(activeCommentMenu);
+    setActiveReplyUser(null);
+    setActiveCommentMenu(null);
+
+    if (mediaFileSend) {
+      setMediaFileSend(null);
+    }
+
+    if (valueComment) {
+      setValueComment('');
+    }
   }
 
   const handleSheetDismiss = useCallback(() => {
@@ -214,7 +232,8 @@ function Comments({
   const myCommentsBtns: MenuSheetButtonProps[] = [
     {
       icon: <EditIcon color='#717171' />,
-      text: 'Edit'
+      text: 'Edit',
+      onPress: () => handleEdit()
     },
     {
       icon: <TrashIcon color='#717171' />,
@@ -428,13 +447,19 @@ function Comments({
     }
   }
 
-  async function handleLikeReplyCommentsToggle(id: number) {
+  async function handleLikeReplyCommentsToggle(id: number, is_liked: boolean) {
     try {
+      if (is_liked) {
+        await unlikePostComment(id);
+      } else {
+        await likePostComment(id);
+      }
+
       setReplyComments(prevComments => {
         return prevComments.map(comment => ({
           ...comment,
           replies: comment.replies.map(reply => {
-            if (reply.id === id) {
+            if (reply.comment_id === id) {
               return {
                 ...reply,
                 is_liked: !reply.is_liked,
@@ -447,19 +472,6 @@ function Comments({
           })
         }));
       });
-
-      const reply = replyComments
-        .flatMap(comment => comment.replies)
-        .find(reply => reply.id === id);
-
-      if (reply) {
-        if (reply.is_liked) {
-          await unlikePostComment(id);
-        } else {
-          await likePostComment(id);
-        }
-        refetchPostComments();
-      }
     } catch (e) {
       console.error('Error toggling like: ' + e);
     }
@@ -512,6 +524,10 @@ function Comments({
         };
 
         setMediaFileSend(selectedFile);
+
+        if (activeEditComment?.comment_media) {
+          handleDeleteEditCommentPhoto();
+        }
       }
     );
   }
@@ -612,50 +628,34 @@ function Comments({
         return;
       }
 
-      const page = comment.currentPage;
+      const currentReplies = comment.replies || [];
+      const nextPage = comment.currentPage + 1;
 
-      const res = await replyComment(comment_id, page);
-
+      const res = await replyComment(comment_id, nextPage);
       const newReplies = res.data;
 
-      if (Array.isArray(newReplies)) {
-        if (newReplies.length > 0) {
-          setReplyComments(prevComments => {
-            const commentIndex = prevComments.findIndex(
-              c => c.comment_id === comment_id
-            );
-
-            if (commentIndex !== -1) {
-              const updatedComments = [...prevComments];
-
-              if (updatedComments[commentIndex]) {
-                updatedComments[commentIndex] = {
-                  ...updatedComments[commentIndex],
+      if (Array.isArray(newReplies) && newReplies.length > 0) {
+        setReplyComments(prevComments =>
+          prevComments.map(c =>
+            c.comment_id === comment_id
+              ? {
+                  ...c,
                   replies: [
-                    ...(updatedComments[commentIndex].replies ?? []),
-                    ...newReplies
+                    ...currentReplies,
+                    ...newReplies.filter(
+                      newReply =>
+                        !currentReplies.some(
+                          reply => reply.comment_id === newReply.comment_id
+                        )
+                    )
                   ],
-                  currentPage: page + 1
-                };
-              }
-
-              return updatedComments;
-            } else {
-              return [
-                ...prevComments,
-                {
-                  comment_id: comment_id ?? -1,
-                  replies: newReplies,
-                  currentPage: 2
+                  currentPage: nextPage
                 }
-              ];
-            }
-          });
-        } else {
-          console.warn(`No new replies found for comment ${comment_id}.`);
-        }
+              : c
+          )
+        );
       } else {
-        console.error(`Expected an array, but got:`, newReplies);
+        console.warn(`No new replies found for comment ${comment_id}.`);
       }
     } catch (error) {
       console.error('Error loading more comments:', error);
@@ -791,6 +791,85 @@ function Comments({
     } finally {
       setIsLoadingUpload(false);
     }
+  }
+
+  async function handleEditComment() {
+    setIsLoadingUpload(true);
+    try {
+      if (activeEditComment) {
+        const uploadImage = async (image: MediaFile) => {
+          const wallpaperFile = {
+            uri: image.uri,
+            fileName: image.fileName,
+            fileSize: image.fileSize,
+            type: image.type,
+            height: image.height,
+            width: image.width
+          };
+
+          const formData = new FormData();
+
+          const fileWithName = {
+            ...wallpaperFile,
+            name: wallpaperFile.fileName
+          };
+
+          formData.append('image', fileWithName);
+
+          const response = await uploadCommentsImage(formData);
+
+          if (response.data.success) {
+            uploadedImageIdsRef.current = response.data.data.id;
+          }
+        };
+
+        if (mediaFileSend && !activeEditComment?.comment_media) {
+          await uploadImage(mediaFileSend);
+        }
+
+        const data: {
+          comment_id: number;
+          content: string;
+          image_id: number | null;
+        } = {
+          comment_id: activeEditComment?.comment_id,
+          content: valueComment,
+          image_id: uploadedImageIdsRef.current
+            ? uploadedImageIdsRef.current
+            : null
+        };
+
+        if (uploadedImageIdsRef?.current) {
+          data.image_id = uploadedImageIdsRef.current;
+        }
+
+        await editPosComment(data);
+        refetchPostComments();
+        setValueComment('');
+        setActiveEditComment(null);
+        setMediaFileSend(null);
+        uploadedImageIdsRef.current = null;
+      }
+    } catch (e) {
+      console.error('Error create comment: ' + e);
+    } finally {
+      setIsLoadingUpload(false);
+    }
+  }
+
+  function handleDeleteEditCommentPhoto() {
+    setActiveEditComment(prevState => {
+      if (prevState) {
+        return { ...prevState, comment_media: null };
+      }
+      return prevState;
+    });
+  }
+
+  function handleCloseEditComment() {
+    setActiveEditComment(null);
+    setMediaFileSend(null);
+    setValueComment('');
   }
 
   useEffect(() => {
@@ -1122,6 +1201,16 @@ function Comments({
                 </IconButton>
               </View>
             )}
+            {activeEditComment && (
+              <View className='h-[34px] bg-blue-8 w-full rounded-lg flex-row items-center justify-between px-3 mb-1'>
+                <Text className='font-inter text-[14px] font-normal text-gray-5'>
+                  Edit comment
+                </Text>
+                <IconButton onPress={handleCloseEditComment}>
+                  <CloseIcon width={16} height={16} />
+                </IconButton>
+              </View>
+            )}
           </View>
         )}
         <View className='relative w-full mx-4'>
@@ -1133,7 +1222,11 @@ function Comments({
           {mediaFileSend && (
             <View
               className={`flex-row flex-wrap justify-end bg-dm-primary absolute  right-8 -z-10 rounded-md ${
-                activeReplyUser ? 'bottom-11' : 'bottom-1'
+                activeEditComment
+                  ? 'bottom-[45px]'
+                  : activeReplyUser
+                  ? 'bottom-11'
+                  : 'bottom-1'
               }`}>
               <TouchableOpacity
                 key={mediaFileSend.uri}
@@ -1151,6 +1244,21 @@ function Comments({
                   <CloseIcon width={16} height={16} />
                 </IconButton>
               </TouchableOpacity>
+            </View>
+          )}
+          {activeEditComment?.comment_media && (
+            <View className='flex-row flex-wrap justify-end bg-blue-8  absolute  right-8 -z-10 rounded-md p-1 bottom-[45px]'>
+              <FastImage
+                className='w-[50px] h-[40px] object-cover rounded mr-2'
+                source={{
+                  uri: activeEditComment?.comment_media,
+                  priority: FastImage.priority.normal
+                }}
+                resizeMode={FastImage.resizeMode.cover}
+              />
+              <IconButton onPress={handleDeleteEditCommentPhoto}>
+                <CloseIcon width={16} height={16} />
+              </IconButton>
             </View>
           )}
         </View>
@@ -1185,7 +1293,9 @@ function Comments({
               <IconButton
                 className='ml-[32px]'
                 onPress={
-                  activeReplyUser
+                  activeEditComment
+                    ? handleEditComment
+                    : activeReplyUser
                     ? handleCreateReplyComment
                     : handleCreateComment
                 }>
