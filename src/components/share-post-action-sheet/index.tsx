@@ -5,7 +5,8 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-  ScrollView
+  ScrollView,
+  Dimensions
 } from 'react-native';
 
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -44,6 +45,9 @@ interface UserSearchProps {
   handleSendMessage: (value: SearchedUserType, save: boolean) => void;
 }
 
+const screenHeight = Dimensions.get('window').height;
+const sheetHeight = screenHeight * 0.85;
+
 function SharePostActionSheet({
   sheetRef,
   id,
@@ -55,6 +59,7 @@ function SharePostActionSheet({
   const [searchText, setSearchText] = useState('');
   const searchValue = useDeferredValue(searchText);
   const me = useUser(state => state.user);
+  const [isFocus, setIsFocus] = useState(false);
 
   function handleClickSearch() {
     setIsSearch(!isSearch);
@@ -135,68 +140,84 @@ function SharePostActionSheet({
   }
 
   return (
-    <ActionSheet ref={sheetRef} height={317} isLine>
-      {isSearch ? (
-        <View className='relative z-50'>
-          <View className='flex-row items-center justify-between bg-primary-bg h-[40px] border border-gray-2 px-4 rounded-lg pr-[36px]'>
-            <TextInput
-              value={searchText}
-              onChangeText={handleSearchValueChange}
-              placeholder='Search ...'
-              className='font-inter text-sm font-normal w-full h-[40px] text-lm-primary mb-1 '
-              placeholderTextColor='rgba(255, 255, 255, 0.3)'
-            />
-            <IconButton onPress={handleClickSearch}>
-              <SearchIcon />
-            </IconButton>
-          </View>
-          <UserSearch
-            users={users as SearchedUserType[]}
-            searchText={searchText}
-            handleSendMessage={handleSendMessage}
+    <ActionSheet
+      ref={sheetRef}
+      height={isFocus ? sheetHeight : 317}
+      isLine
+      onSheetClose={() => {
+        setIsSearch(false);
+        setSearchText('');
+        setIsFocus(false);
+      }}>
+      <View className='flex-1 flex-col justify-between'>
+        <View className='mb-4'>
+          {isSearch ? (
+            <View className='relative z-50'>
+              <View className='flex-row items-center justify-between bg-primary-bg h-[40px] border border-gray-2 px-4 rounded-lg pr-[36px]'>
+                <TextInput
+                  value={searchText}
+                  onChangeText={handleSearchValueChange}
+                  placeholder='Search ...'
+                  className='font-inter text-sm font-normal w-full h-[40px] text-lm-primary mb-1 '
+                  placeholderTextColor='rgba(255, 255, 255, 0.3)'
+                  onFocus={() => setIsFocus(true)}
+                  onBlur={() => setIsFocus(false)}
+                />
+                <IconButton onPress={handleClickSearch}>
+                  <SearchIcon />
+                </IconButton>
+              </View>
+              <UserSearch
+                users={users as SearchedUserType[]}
+                searchText={searchText}
+                handleSendMessage={handleSendMessage}
+              />
+            </View>
+          ) : (
+            <View className='flex-row justify-between items-center h-[40px]'>
+              <Text className='font-inter text-base font-normal text-lm-primary'>
+                Share
+              </Text>
+              <IconButton onPress={handleClickSearch}>
+                <SearchIcon />
+              </IconButton>
+            </View>
+          )}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            className='max-h-[96px] mt-4'>
+            {savedUsersData &&
+              savedUsersData?.data?.users?.map((item, index) => (
+                <TouchableOpacity
+                  key={index}
+                  className={`flex-col ${
+                    savedUsersData?.data?.users.length - 1 !== index && 'pr-5'
+                  } items-center`}
+                  onPress={() => handleSendMessage(item, true)}>
+                  <UserAvatar
+                    category={'GRAY'}
+                    className='w-12 h-12'
+                    source={{ uri: item?.profile_photo as string }}
+                  />
+                  <Text className='font-arista-pro-alternate text-xs font-light text-lm-primary mt-2'>
+                    {item.nickname}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+          </ScrollView>
+        </View>
+        <View className='flex-1 max-h-[200px] border-t border-blue-2'>
+          <ShareLinks
+            referralLink={`https://staging-api.alemx.com/post/${id}`}
+            gapInside={25}
+            handleCloseSheet={() => {}}
+            isPost
+            isFeed={isFeed}
+            handleAddToMyFeed={handleAddToMyFeed}
           />
         </View>
-      ) : (
-        <View className='flex-row justify-between items-center h-[40px]'>
-          <Text className='font-inter text-base font-normal text-lm-primary'>
-            Share
-          </Text>
-          <IconButton onPress={handleClickSearch}>
-            <SearchIcon />
-          </IconButton>
-        </View>
-      )}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        className='border-b border-blue-2 max-h-[96px] mt-4'>
-        {savedUsersData &&
-          savedUsersData?.data?.users?.map((item, index) => (
-            <TouchableOpacity
-              key={index}
-              className={`flex-col ${
-                savedUsersData?.data?.users.length - 1 !== index && 'pr-5'
-              } items-center`}
-              onPress={() => handleSendMessage(item, true)}>
-              <UserAvatar
-                category={'GRAY'}
-                className='w-12 h-12'
-                source={{ uri: item?.profile_photo as string }}
-              />
-              <Text className='font-arista-pro-alternate text-xs font-light text-lm-primary mt-2'>
-                {item.nickname}
-              </Text>
-            </TouchableOpacity>
-          ))}
-      </ScrollView>
-      <ShareLinks
-        referralLink={`https://staging-api.alemx.com/post/${id}`}
-        gapInside={25}
-        handleCloseSheet={() => {}}
-        isPost
-        isFeed={isFeed}
-        handleAddToMyFeed={handleAddToMyFeed}
-      />
+      </View>
     </ActionSheet>
   );
 }
@@ -207,8 +228,6 @@ const UserSearch = ({
   handleSendMessage
 }: UserSearchProps) => {
   const deferredSearchText = useDeferredValue(searchText);
-
-  console.log('users: ' + JSON.stringify(users, null, 2));
 
   const filteredUsers = useMemo(() => {
     if (!users) return [];
@@ -222,8 +241,8 @@ const UserSearch = ({
     deferredSearchText &&
     Array.isArray(filteredUsers) &&
     filteredUsers.length > 0 && (
-      <View className='absolute top-12 left-0 h-auto max-h-[224px] overflow-hidden w-full'>
-        <ScrollView className='bg-blue-10 h-full max-h-[224px] px-4 rounded-lg border border-blue-2'>
+      <View className='absolute top-12 left-0 h-auto max-h-[490px] overflow-hidden w-full'>
+        <ScrollView className='bg-blue-10 h-full max-h-[490px] px-4 rounded-lg border border-blue-2'>
           {filteredUsers.map((item, index: number) => (
             <TouchableOpacity
               key={index}

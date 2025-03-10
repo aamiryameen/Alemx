@@ -133,8 +133,6 @@ function AddStoryScreen() {
   const [location, setLocation] = useState<LocationDataResponse | null>(null);
   const user = useUser(state => state.user);
   const [music, setMusic] = useState<StoryMusic | null>(null);
-  const [hasPermission, setHasPermission] = useState(false);
-  const [cameraKey, setCameraKey] = useState(0);
 
   const animatedProps = useAnimatedProps(() => {
     const strokeDashoffset = 2 * Math.PI * 75 * (1 - progress.value);
@@ -154,17 +152,14 @@ function AddStoryScreen() {
     return fileName ? fileName : '';
   }
 
-  async function requestPermissions() {
+  const requestPermissions = async () => {
     const cameraPermission = await Camera.requestCameraPermission();
     const microphonePermission = await Camera.requestMicrophonePermission();
 
     if (cameraPermission === 'denied' || microphonePermission === 'denied') {
       showErrorToast('Camera or Microphone permission not granted.');
-    } else {
-      setHasPermission(true);
-      setCameraKey(prevKey => prevKey + 1);
     }
-  }
+  };
 
   async function openGallery() {
     try {
@@ -564,10 +559,9 @@ function AddStoryScreen() {
       {step === 1 && (
         <View className='relatie flex-1 justify-center'>
           <Camera
-            key={cameraKey}
             ref={cameraRef}
             device={device}
-            isActive={hasPermission}
+            isActive={true}
             video={true}
             photo={true}
             audio={true}

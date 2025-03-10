@@ -22,6 +22,8 @@ export interface PostData {
     longitude: number;
   };
   is_saved: boolean;
+  is_ads: boolean;
+  is_rec: boolean;
   updated: string;
   profile_data: {
     user_id: string;
