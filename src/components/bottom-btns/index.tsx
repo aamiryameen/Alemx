@@ -3,6 +3,9 @@ import { GestureResponderEvent } from 'react-native';
 
 import { useNavigation } from '@react-navigation/native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { Camera } from 'react-native-vision-camera';
+
+import { showErrorToast } from 'lib/utils/toast';
 
 import MenuSheet from 'components/bottom-sheets/menu-sheet';
 import MenuSheetButton from 'components/menu-sheet-button';
@@ -22,6 +25,17 @@ function BottomBtns({ menuSheetRef }: BottomBtnsProps) {
   const navigation =
     useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
 
+  const handleNavigateToAddStory = async () => {
+    const cameraPermission = await Camera.requestCameraPermission();
+    const microphonePermission = await Camera.requestMicrophonePermission();
+
+    if (cameraPermission === 'denied' || microphonePermission === 'denied') {
+      showErrorToast('Camera or Microphone permission not granted.');
+    } else {
+      navigation.navigate('AddStory');
+    }
+  };
+
   const bottomBtns: MenuSheetButtonProps[] = [
     {
       icon: <PostIcon />,
@@ -29,9 +43,7 @@ function BottomBtns({ menuSheetRef }: BottomBtnsProps) {
       onPress: (e?: GestureResponderEvent) => {
         e?.preventDefault();
         handleSheetDismiss();
-        navigation.navigate('AddPost' as any, {
-          screen: 'AddPostScreen'
-        });
+        navigation.navigate('AddPost');
       }
     },
     {
@@ -40,9 +52,7 @@ function BottomBtns({ menuSheetRef }: BottomBtnsProps) {
       onPress: (e?: GestureResponderEvent) => {
         e?.preventDefault();
         handleSheetDismiss();
-        navigation.navigate('AddStory' as any, {
-          screen: 'AddStoryScreen'
-        });
+        handleNavigateToAddStory();
       }
     },
     {

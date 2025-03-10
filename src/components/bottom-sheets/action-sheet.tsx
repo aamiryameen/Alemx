@@ -2,16 +2,18 @@ import React, { useMemo, forwardRef, useCallback, ForwardedRef } from 'react';
 import { View } from 'react-native';
 import {
   BottomSheetModal,
-  BottomSheetBackdropProps,
+  BottomSheetBackdropProps
 } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { COLORS } from 'lib/colors';
+import useBottomSheetBackHandler from 'hooks/useBottomSheetBackHandler';
+
 import IconButton from 'components/icon-button';
 import Headline from 'components/typography/headline';
 import StyledSheetModal from 'components/styled/bottom-sheet';
 import SheetBackrop from 'components/bottom-sheets/sheet-backdrop';
-import useBottomSheetBackHandler from 'hooks/useBottomSheetBackHandler';
+
 import ArrowLeftIcon from 'assets/svgs/arrow-left.svg';
 
 interface Props {
@@ -20,11 +22,12 @@ interface Props {
   title?: string;
   isLine?: boolean;
   bg?: string;
+  onSheetClose?: () => void;
 }
 
 function ActionSheet(
-  { children, height, title, isLine = false, bg }: Props,
-  ref: ForwardedRef<BottomSheetModal>,
+  { children, height, title, isLine = false, bg, onSheetClose }: Props,
+  ref: ForwardedRef<BottomSheetModal>
 ) {
   const insets = useSafeAreaInsets();
   const sheetHeight =
@@ -32,12 +35,12 @@ function ActionSheet(
   const snapPoints = useMemo(() => [sheetHeight], [sheetHeight]);
 
   const { handleSheetPositionChange } = useBottomSheetBackHandler(
-    ref as React.RefObject<BottomSheetModal | null>,
+    ref as React.RefObject<BottomSheetModal | null>
   );
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => <SheetBackrop {...props} />,
-    [],
+    []
   );
 
   const handleCloseSheet = useCallback(() => {
@@ -53,23 +56,24 @@ function ActionSheet(
       handleComponent={null}
       backdropComponent={renderBackdrop}
       onChange={handleSheetPositionChange}
-      className="rounded-3xl overflow-hidden"
+      className='rounded-3xl overflow-hidden'
+      onDismiss={onSheetClose}
       backgroundStyle={{ backgroundColor: bg ? bg : COLORS.primaryBg }}>
       <View className={isLine ? 'flex-1 px-4 py-0' : 'flex-1 px-5 py-6'}>
-        <View className="flex-row items-center relative py-1">
+        <View className='flex-row items-center relative py-1'>
           {!isLine && (
             <IconButton
               onPress={handleCloseSheet}
-              className="absolute left-0 top-2 z-50">
+              className='absolute left-0 top-2 z-50'>
               <ArrowLeftIcon />
             </IconButton>
           )}
           {isLine && (
-            <View className="flex justify-center items-center w-[100%]">
-              <View className="h-[4px] w-[100px] bg-gray-85 opacity-10" />
+            <View className='flex justify-center items-center w-[100%]'>
+              <View className='h-[4px] w-[100px] bg-gray-85 opacity-10' />
             </View>
           )}
-          <Headline className="flex-1 text-center font-int-semibold">
+          <Headline className='flex-1 text-center font-int-semibold'>
             {title}
           </Headline>
         </View>

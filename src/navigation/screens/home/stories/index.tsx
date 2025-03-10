@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { Camera } from 'react-native-vision-camera';
+
+import { showErrorToast } from 'lib/utils/toast';
 
 import useUser from 'store/user';
 import useFeedStories, {
@@ -21,9 +24,16 @@ function HomePageStories() {
   const [profileIds, setProfileIds] = useState<number[]>([]);
   const [cachedData, setCachedData] = useState<StoryItemData[]>([]);
 
-  function handleNavigateToAddStory() {
-    navigation.navigate('AddStory');
-  }
+  const handleNavigateToAddStory = async () => {
+    const cameraPermission = await Camera.requestCameraPermission();
+    const microphonePermission = await Camera.requestMicrophonePermission();
+
+    if (cameraPermission === 'denied' || microphonePermission === 'denied') {
+      showErrorToast('Camera or Microphone permission not granted.');
+    } else {
+      navigation.navigate('AddStory');
+    }
+  };
 
   const displayData = cachedData.length > 0 ? cachedData : data?.data;
 
