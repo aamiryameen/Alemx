@@ -56,6 +56,10 @@ import { advInterestsData } from 'lib/constants/adv-interests';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import { isVideo } from 'lib/utils/is-video';
 import { isFile } from 'lib/utils/is-file';
+import {
+  formatAdvTargetAction,
+  formatTimesToRepeat
+} from 'lib/utils/types-adv-fields';
 
 import { CustomMarker } from 'lib/constants/purchased-content-filter';
 import { IS_ANDROID } from 'lib/constants/platform';
@@ -586,8 +590,8 @@ function AddAdvScreen({ route }: RootStackScreenProps<'AddAdv'>) {
           },
           campaign_name: data.name,
           unique_users: data.uniqueUsers || 0,
-          target_action: data.targetAction?.toUpperCase() || 'REACH',
-          times_to_repeat: data.repeatForUser?.toUpperCase() || 'ONCE',
+          target_action: formatAdvTargetAction(data.targetAction) || 'REACH',
+          times_to_repeat: formatTimesToRepeat(data.repeatForUser) || 'ONCE',
           gender:
             data.gender?.toUpperCase() || ('ALL' as 'All' | 'Male' | 'Female'),
           place_to_publish: data.placeToPublish?.toUpperCase() || 'FEED',
@@ -597,8 +601,6 @@ function AddAdvScreen({ route }: RootStackScreenProps<'AddAdv'>) {
           max_age: data.maxAge || 100,
           status: 'DRAFT'
         };
-
-        console.log('advData: ' + JSON.stringify(advData, null, 2));
 
         const response = await createAdv(advData as AddAdvDataSend);
 
@@ -624,8 +626,6 @@ function AddAdvScreen({ route }: RootStackScreenProps<'AddAdv'>) {
         try {
           setIsLoading(true);
           const response = await getOnePost(postId);
-
-          console.log('response: ' + JSON.stringify(response, null, 2));
 
           if (response?.data?.post) {
             const post = response?.data?.post;
