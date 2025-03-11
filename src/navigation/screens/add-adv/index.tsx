@@ -439,13 +439,13 @@ function AddAdvScreen({ route }: RootStackScreenProps<'AddAdv'>) {
     return (
       <View
         className={`${
-          IS_ANDROID ? 'ml-[0px] mr-[53px]' : 'ml-[27px] mr-[32px]'
+          IS_ANDROID ? 'ml-[35px] mr-[36px]' : 'ml-[27px] mr-[32px]'
         } min-h-[367px] rounded-full`}>
         {isVideo(item?.uri) ? (
           <Video
             source={{ uri: item?.uri }}
             style={{
-              width: itemWidth,
+              width: itemWidth + 8,
               height: '100%'
             }}
             resizeMode='cover'
