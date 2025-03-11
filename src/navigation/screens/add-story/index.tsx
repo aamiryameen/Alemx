@@ -502,14 +502,16 @@ function AddStoryScreen() {
         style={{ transform: [{ translateY: pan.y }] }}
         {...panResponder.panHandlers}
         className='w-[60px] h-[100px] mr-4 rounded-xl '>
-        <FastImage
-          className='w-full h-full rounded-xl'
-          source={{
-            uri,
-            priority: FastImage.priority.normal
-          }}
-          resizeMode={FastImage.resizeMode.cover}
-        />
+        <TouchableOpacity onPress={() => setStep(3)}>
+          <FastImage
+            className='w-full h-full rounded-xl'
+            source={{
+              uri,
+              priority: FastImage.priority.normal
+            }}
+            resizeMode={FastImage.resizeMode.cover}
+          />
+        </TouchableOpacity>
       </AnimatedRN.View>
     );
   }, []);
