@@ -623,7 +623,9 @@ function PreviewStory({
       )}
       {!release && (
         <TouchableOpacity
-          className='absolute bottom-[146px] left-4 flex-row items-center'
+          className={`${
+            IS_IOS ? 'bottom-[176px]' : 'bottom-[146px]'
+          } absolute left-4 flex-row items-center`}
           onPress={handleClose}>
           <PenIcon color='white' />
           <Text className='font-inter text-xs font-normal text-lm-primary'>
