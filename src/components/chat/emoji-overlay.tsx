@@ -28,10 +28,11 @@ import {
 } from 'lib/utils/emoji';
 import { COLORS } from 'lib/colors';
 import IconButton from 'components/icon-button';
-import BackSpaceIcon from 'assets/svgs/backspace.svg';
 import Caption from 'components/typography/caption';
 import StickerOverlay from '../sticker-pack/sticker-overlay';
-import { formatMillisecondsToTime } from 'lib/utils/chat';
+import CloseIcon from 'assets/svgs/close.svg';
+import BackSpaceIcon from 'assets/svgs/backspace.svg';
+
 
 const groupedAndSorted = groupBy(
   orderBy(filteredEmojis, 'sort_order'),
@@ -223,23 +224,30 @@ const EmojiOverlay = ({
   return (
     <>
       <Animated.View style={animationContainerStyle}>
-        <View className='flex-row items-center ml-4 my-2'>
-          <TouchableOpacity
-            className={`py-2 px-3 rounded-md mr-3 bg-[#2F324B] ${
-              selectedTab === 'emoji' ? 'opacity-100' : 'opacity-40'
-            }`}
-            disabled={selectedTab === 'emoji'}
-            onPress={() => setSelectedTab('emoji')}>
-            <Caption className='text-white'>Emoji</Caption>
-          </TouchableOpacity>
-          <TouchableOpacity
-            className={`py-2 px-3 rounded-md bg-[#2F324B] ${
-              selectedTab === 'sticker' ? 'opacity-100' : 'opacity-40'
-            }`}
-            disabled={selectedTab === 'sticker'}
-            onPress={() => setSelectedTab('sticker')}>
-            <Caption className='text-white'>Stickers</Caption>
-          </TouchableOpacity>
+        <View className='flex-row items-center justify-between mx-3 my-2'>
+          <View className='flex-1 flex-row'>
+            <TouchableOpacity
+              className={`py-2 px-3 rounded-md mr-3 bg-[#2F324B] ${
+                selectedTab === 'emoji' ? 'opacity-100' : 'opacity-40'
+              }`}
+              disabled={selectedTab === 'emoji'}
+              onPress={() => setSelectedTab('emoji')}
+            >
+              <Caption className='text-white'>Emoji</Caption>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className={`py-2 px-3 rounded-md bg-[#2F324B] ${
+                selectedTab === 'sticker' ? 'opacity-100' : 'opacity-40'
+              }`}
+              disabled={selectedTab === 'sticker'}
+              onPress={() => setSelectedTab('sticker')}
+            >
+              <Caption className='text-white'>Stickers</Caption>
+            </TouchableOpacity>
+          </View>
+          <IconButton onPress={onClose}>
+            <CloseIcon />
+          </IconButton>
         </View>
         {selectedTab === 'emoji' && (
           <TabView
