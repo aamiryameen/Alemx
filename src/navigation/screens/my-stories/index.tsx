@@ -291,6 +291,7 @@ function MyStoriesScreen() {
       release
       user={user}
       music={music}
+      customTapRight={() => setIsPreview(false)}
     />
   );
 }
