@@ -7,5 +7,12 @@ export const StoryConfig = {
   blockAccessUser: '/stories/block-user',
   unBlockAccessUser: '/stories/unblock-user',
   feedStories: '/stories/get-following-stories-baners/',
-  currentStory: '/stories/current/'
+  currentStory: '/stories/current/',
+  storyReaction: '/stories/reaction',
+  likeStory: '/stories/like?story_id=',
+  getStoryComments: '/stories/comments/',
+  getStoryReplyComments: '/stories/reply-comment/',
+  storyCreateComment: '/stories/comment',
+  storyCreateReplyComment: '/stories/comment/reply',
+  unlikeStory: '/stories/unlike?story_id='
 } as const;

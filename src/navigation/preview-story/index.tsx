@@ -49,6 +49,9 @@ import PointsIcon from 'assets/svgs/points.svg';
 import SaveIcon from 'assets/svgs/saved.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
 import OffEyeIcon from 'assets/svgs/off-eye.svg';
+import { smileData } from 'components/post-controllers/smile-data';
+import { createStoryComment } from 'services/stories/create-story-comment';
+import { showSuccessToast } from 'lib/utils/toast';
 
 interface PreviewStoryProps {
   stories: StoriesData;
@@ -95,6 +98,8 @@ function PreviewStory({
   const activeStory = stories.content[currentStoryIndex] || null;
   const menuSheetRef = useRef<BottomSheetModal>(null);
   const ownerUser = useUser(state => state.user);
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+  const [textComment, setTextComment] = useState('');
 
   function startAnimation(duration: number) {
     remainingTime.current = duration;
@@ -420,6 +425,40 @@ function PreviewStory({
     }
   }, []);
 
+  function handleKeyboardClose() {
+    if (Keyboard.isVisible()) {
+      Keyboard.dismiss();
+    }
+    setIsKeyboardVisible(false);
+    handlePressOut();
+  }
+
+  function handleChangeText(value: string) {
+    setTextComment(value);
+  }
+
+  async function handleCreateComment() {
+    try {
+      if (textComment) {
+        const data: {
+          story_id: number;
+          content: string;
+          image_id?: number;
+        } = {
+          story_id: parseFloat(activeStory?.content?.id as string),
+          content: textComment
+        };
+
+        await createStoryComment(data);
+        showSuccessToast(`You've successfully left a comment on the story`);
+        setTextComment('');
+        handleKeyboardClose();
+      }
+    } catch (e) {
+      console.error('Error create comment: ' + e);
+    }
+  }
+
   useEffect(() => {
     syncMusicVolume();
   }, [isMuted]);
@@ -455,8 +494,29 @@ function PreviewStory({
     };
   }, []);
 
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      () => {
+        setIsKeyboardVisible(true);
+        handlePressIn();
+      }
+    );
+
+    return () => {
+      keyboardDidShowListener.remove();
+    };
+  }, []);
+
   return (
     <View className='relative flex-1'>
+      {isKeyboardVisible && (
+        <TouchableOpacity
+          activeOpacity={1}
+          onPress={handleKeyboardClose}
+          className='w-full h-full absolute bg-[#00000059] z-40 justify-center items-center'
+        />
+      )}
       {renderStoryContent()}
       <View
         className={`absolute ${
@@ -638,13 +698,16 @@ function PreviewStory({
           IS_IOS ? 'bottom-[42px]' : 'bottom-3'
         } left-0 w-full`}>
         {release && ownerUser?.id !== user?.id && (
-          <View className='flex-row items-center justify-between bg-primary-bg h-[51px] border border-gray-2 mx-4 px-5 rounded-lg'>
+          <View className='flex-row items-center justify-between bg-primary-bg h-[51px] border border-gray-2 mx-4 px-5 rounded-lg z-50'>
             <TextInput
               placeholder='Type comment ...'
               className='font-inter text-sm font-normal w-[200px] text-lm-primary flex-1 mr-2'
               placeholderTextColor='background: rgba(255, 255, 255, 0.3)'
+              secureTextEntry={true}
+              value={textComment}
+              onChangeText={handleChangeText}
             />
-            <IconButton>
+            <IconButton onPress={handleCreateComment}>
               <TelegramIcon />
             </IconButton>
           </View>
@@ -672,12 +735,12 @@ function PreviewStory({
         )}
       </View>
       {release && (
-        <View>
+        <View
+          className={`absolute right-4 ${
+            IS_IOS ? 'bottom-[110px]' : 'bottom-[90px]'
+          }`}>
           {user?.id === ownerUser?.id ? (
-            <View
-              className={`flex flex-row items-center h-[41px] px-3 bg-gray-7 rounded-xl absolute right-4 ${
-                IS_IOS ? 'bottom-[60px]' : 'bottom-[40px]'
-              }`}>
+            <View className='flex flex-row items-center h-[41px] px-3 bg-gray-7 rounded-xl'>
               <TouchableOpacity>
                 <DollarBtnIcon color='rgba(255, 199, 0, 1)' />
               </TouchableOpacity>
@@ -691,10 +754,7 @@ function PreviewStory({
               </TouchableOpacity>
             </View>
           ) : (
-            <View
-              className={`flex flex-row items-center h-[41px] px-3 bg-gray-7 rounded-xl absolute right-4 ${
-                IS_IOS ? 'bottom-[110px]' : 'bottom-[150px]'
-              }`}>
+            <View className='flex flex-row items-center h-[41px] px-3 bg-gray-7 rounded-xl'>
               <TouchableOpacity>
                 <DollarBtnIcon color='rgba(255, 199, 0, 1)' />
               </TouchableOpacity>

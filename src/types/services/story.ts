@@ -20,6 +20,9 @@ export interface StoryDataItem {
     latitude: string | null | undefined;
     longitude: string | null | undefined;
   } | null;
+  total_likes: number;
+  total_comments: number;
+  is_liked: boolean;
   story_images: {
     story_id: number;
     image_id: number;
