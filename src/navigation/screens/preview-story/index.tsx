@@ -30,30 +30,34 @@ const PreviewStoryScreen = ({
       return null;
     }
 
-    const allImages = story.data.stories.flatMap((storyItem: StoryDataItem) =>
-      (storyItem.story_images || [])?.map(image => ({
-        content: {
-          path: image.images.image_url || '',
-          isRawPhoto: false,
-          height: 1200,
-          orientation: 'portrait',
-          width: 1920,
-          uri: image.images.image_url || '',
-          id: image.images.id?.toString() || '0',
-          fileName: 'image.png',
-          fileSize: 0,
-          type: 'image'
-        },
-        text: null,
-        type: 'upload'
-      }))
+    const allImages = story.data.stories.flatMap(
+      (storyItem: StoryDataItem, index: number) =>
+        (storyItem.story_images || [])?.map(image => ({
+          content: {
+            path: image.images.image_url || '',
+            isRawPhoto: false,
+            height: 1200,
+            orientation: 'portrait',
+            width: 1920,
+            uri: image.images.image_url || '',
+            id: story.data.stories[index]?.id || '0',
+            fileName: 'image.png',
+            fileSize: 0,
+            type: 'image'
+          },
+          text: null,
+          type: 'upload',
+          totalLikes: story.data.stories[index]?.total_likes,
+          totalComments: story.data.stories[index]?.total_comments,
+          isLiked: story.data.stories[index]?.is_liked
+        }))
     );
 
     const firstStory = story.data.stories[0];
     const date = firstStory?.story_music?.[0]?.created || Date.now();
 
     return {
-      id: firstStory?.story_id || '0',
+      id: firstStory?.id || '0',
       content: allImages,
       file: null,
       date: new Date(date)
