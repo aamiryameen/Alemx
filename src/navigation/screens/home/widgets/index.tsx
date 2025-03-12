@@ -1,69 +1,59 @@
-import React, { memo, useRef, useMemo, useEffect, useCallback } from 'react';
+import React, { memo, useRef, useCallback } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { ScrollView } from 'react-native-gesture-handler';
+import { useNavigation } from '@react-navigation/native';
 
 //@ts-ignore
 import QRCodeStyled from 'react-native-qrcode-styled';
 
-import {
-  fetchRecentChats,
-  getHasNextRecentChatPage
-} from 'lib/mirrorfly-utils';
-import useUser from 'store/user';
-import useQRLink from 'services/user/use-qr-link';
+import MessengerWidget from '../messenger';
 import ProfileQr from 'navigation/screens/profile-qr';
-import UserAvatar from 'components/avatar/user';
-import { useRecentChatData } from 'store/redux/reduxHook';
+import useReferralLink from 'services/user/use-referral-link';
 import { ALEMX_POINT_SYMBOL } from 'lib/constants/alemx-symbol';
 import useWalletBalance from 'services/wallet/use-wallet-balance';
-import type { TabsScreenProps } from 'types/navigation';
 import WalletIcon from 'assets/svgs/wallet.svg';
-import MessageIcon from 'assets/svgs/message.svg';
+import type { TabsScreenProps } from 'types/navigation';
 // import CardIcon from 'assets/svgs/card.svg';
 // import ArrowLineIcon from 'assets/svgs/arrow-line.svg';
 
-interface Coin {
-  id: string;
-  rank: string;
-  symbol: string;
-  name: string;
-  supply: string;
-  maxSupply: string | null;
-  marketCapUsd: string;
-  volumeUsd24Hr: string;
-  priceUsd: string;
-  changePercent24Hr: string;
-  vwap24Hr: string;
-  explorer: string;
-}
+// interface Coin {
+//   id: string;
+//   rank: string;
+//   symbol: string;
+//   name: string;
+//   supply: string;
+//   maxSupply: string | null;
+//   marketCapUsd: string;
+//   volumeUsd24Hr: string;
+//   priceUsd: string;
+//   changePercent24Hr: string;
+//   vwap24Hr: string;
+//   explorer: string;
+// }
 
 function HomeWidgets() {
   // const [coins, setCoins] = useState<Coin[] | null>(null);
+  const navigation = useNavigation<TabsScreenProps<'HomeStack'>['navigation']>();
+
   const { data, isLoading } = useWalletBalance({
     asset_symbol: ALEMX_POINT_SYMBOL
   });
   const balanceData = data?.data?.[0];
   const balance = balanceData?.funding_balance?.available_balance ?? 0;
 
-  const { data: dataQr } = useQRLink();
-  const referralLink = dataQr?.data?.link;
-
-  const user = useUser(state => state.user);
-  const recentChatData = useRecentChatData() || [];
-
-  const filteredRecentChatData = useMemo(() => {
-    const uniqueChatData = Array.from(
-      new Map(recentChatData.map(item => [item.userJid, item])).values()
-    );
-
-    return uniqueChatData;
-  }, [recentChatData]);
-
+  const { data: referralData  } = useReferralLink();
+  const referralLink = referralData?.data?.url;
+  
   const sheetRef = useRef<BottomSheetModal>(null);
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
   }, []);
+
+  function handleBalancePress() {
+    navigation.navigate('WalletStack', {
+      screen: 'Wallet',
+    });
+  }
 
   // useEffect(() => {
   //   const fetchData = async () => {
@@ -115,16 +105,6 @@ function HomeWidgets() {
 
   //   return numericPercent > 0 ? `+${formattedPercent}` : formattedPercent;
   // };
-
-  async function initGetChats() {
-    if (getHasNextRecentChatPage()) {
-      await fetchRecentChats();
-    }
-  }
-
-  useEffect(() => {
-    initGetChats();
-  }, [user?.user_id]);
 
   return (
     <View className='flex-1 relative my-4 flex-row flex-wrap'>
@@ -224,7 +204,11 @@ function HomeWidgets() {
           </ScrollView>
         </View>
       </View> */}
-      <View className='w-full h-[175px] pr-1 pb-2'>
+      <TouchableOpacity
+        activeOpacity={0.7}
+        onPress={handleBalancePress}
+        className='w-full h-[175px] pr-1 pb-2'
+      >
         <View className='bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4'>
           <View className='flex-row items-center absolute top-4 left-4'>
             <WalletIcon color='#4E455A' width={22} height={22} />
@@ -247,44 +231,13 @@ function HomeWidgets() {
             </View> */}
           </View>
         </View>
-      </View>
-      <View className='w-full h-[175px] pl-1 pb-2'>
-        <View className='bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4'>
-          <View className='flex-row items-center justify-start'>
-            <MessageIcon color='#4E455A' />
-            <Text className='ml-2 font-inter text-xs font-normal text-gray-5'>
-              MESSENGER
-            </Text>
-          </View>
-          <ScrollView className='flex-col mt-5'>
-            {filteredRecentChatData.map(chat => (
-              <View key={chat.msgId} className='flex-row items-center mb-2'>
-                <UserAvatar
-                  category={'GRAY'}
-                  className='w-6 h-6'
-                  source={{ uri: chat?.profileDetails?.image }}
-                />
-                <View className='ml-2'>
-                  <Text className='font-inter text-sm font-medium text-lm-primary'>
-                    {chat?.metadata?.nickNames.split('-').pop()}
-                  </Text>
-                  <Text className='font-inter text-sm font-medium text-gray-5'>
-                    {chat?.msgBody?.message.startsWith('stck/')
-                      ? 'Sent sticker'
-                      : chat?.msgBody?.message.startsWith('post-share-link')
-                      ? 'Link to post'
-                      : chat?.msgBody?.message}
-                  </Text>
-                </View>
-              </View>
-            ))}
-          </ScrollView>
-        </View>
-      </View>
+      </TouchableOpacity>
+      <MessengerWidget />
       <TouchableOpacity
         className='absolute w-[70px] h-[70px] top-[135px] left-[50%] bg-black-7 rounded-3xl justify-center items-center'
         style={{ transform: [{ translateX: -35 }] }}
-        onPress={handleOpenSheet}>
+        onPress={handleOpenSheet}
+      >
         <QRCodeStyled
           data={referralLink}
           style={{ backgroundColor: 'transparent' }}

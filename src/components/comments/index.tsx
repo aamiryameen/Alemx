@@ -1319,7 +1319,7 @@ function Comments({
               />
             </View>
             <View>
-              {valueComment || mediaFileSend ? (
+              {!!(valueComment.trim()) || mediaFileSend ? (
                 <IconButton
                   className='ml-[32px]'
                   onPress={

@@ -25,11 +25,14 @@ import CHAT_CONFIG from 'lib/chat/config';
 import EmojiOverlay from './emoji-overlay';
 import IconButton from 'components/icon-button';
 import SendIcon from 'assets/svgs/send-btn.svg';
-import { audioRecord } from 'lib/constants/chat';
-import { useAudioRecording, useTextMessage } from '@store/redux/reduxHook';
+// import { audioRecord } from 'lib/constants/chat';
+import {
+  // useAudioRecording,
+  useTextMessage,
+} from '@store/redux/reduxHook';
 import { setTextMessage } from '@store/redux/draftSlice';
 import { handleSendTextMessage } from 'lib/mirrorfly-utils';
-import AudioRecorderButton from 'components/audio-recorder';
+// import AudioRecorderButton from 'components/audio-recorder';
 import EmojiIcon from 'assets/svgs/emoji-icon.svg';
 
 export const chatInputRef = createRef<TextInput>();
@@ -44,7 +47,7 @@ interface Props {
 function ChatInput({ chatUser, image, nickName, userId }: Props) {
   const user = useUser(state => state.user);
   const [isTyping, setIsTyping] = useState(false);
-  const isAudioRecording = useAudioRecording(userId);
+  // const isAudioRecording = useAudioRecording(userId);
 
   const dispatch = useDispatch();
   const message = useTextMessage(userId) || '';
@@ -118,10 +121,11 @@ function ChatInput({ chatUser, image, nickName, userId }: Props) {
   const RenderTextInput = useMemo(() => (
     <>
       <View
-        className={`flex-1 flex-row items-center h-12 p-2 mx-1 relative ${(isAudioRecording !== audioRecord.RECORDING && isAudioRecording !== audioRecord.PAUSED) && 'border rounded-lg border-brdr-primary-lm'}`}
+        className='flex-1 flex-row items-center h-12 p-2 mx-1 relative border rounded-lg border-brdr-primary-lm'
+          // ${(isAudioRecording !== audioRecord.RECORDING && isAudioRecording !== audioRecord.PAUSED) && 'border rounded-lg border-brdr-primary-lm'}
       >
-        {(isAudioRecording !== audioRecord.RECORDING && isAudioRecording !== audioRecord.PAUSED) && (
-          <>
+        {/* {(isAudioRecording !== audioRecord.RECORDING && isAudioRecording !== audioRecord.PAUSED) && (
+          <> */}
             <IconButton className='mr-1' onPress={handleEmojiPicker}>
               <EmojiIcon
                 stroke={isEmojiPickerShowing ? COLORS.lightBlue : COLORS.txtDmSecondary}
@@ -137,18 +141,18 @@ function ChatInput({ chatUser, image, nickName, userId }: Props) {
               onFocus={handleCloseEmojiWindow}
               className='flex-1 min-h-5 h-12 text-txt-dm-primary font-int-regular'
             />
-        {renderSendButton}
-          </>
-        )}
-        <AudioRecorderButton
+            {renderSendButton}
+          {/* </>
+        )} */}
+        {/* <AudioRecorderButton
           image={image}
           userId={userId}
           nickName={nickName}
           chatUser={chatUser}
-        />
+        /> */}
       </View>
     </>
-  ), [message, isEmojiPickerShowing, isAudioRecording]);
+  ), [message, isEmojiPickerShowing]);
 
   useFocusEffect(
     useCallback(() => {

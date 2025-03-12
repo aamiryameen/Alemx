@@ -4,16 +4,17 @@ import React, {
   useEffect,
   useCallback,
 } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
-import RecentChat from 'navigation/screens/chats/recent-chat';
 
 import useUser from 'store/user';
 import { fetchRecentChats } from 'lib/mirrorfly-utils';
 import { useRecentChatData } from 'store/redux/reduxHook';
 import LoadingIndicator from 'components/loading-indicator';
 import TextPrimary from 'components/typography/text-primary';
+import RecentChat from 'navigation/screens/chats/recent-chat';
 import type { MFRecentChat } from 'types/mf-sdk';
+import MessageIcon from 'assets/svgs/message.svg';
 
 
 function MessengerWidget() {
@@ -29,18 +30,6 @@ function MessengerWidget() {
 
     return uniqueChatData;
   }, [recentChatData]);
-
-  async function initGetChats() {
-    try {
-      await fetchRecentChats();
-
-      setDataIsFetched(true);
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setIsFetchingRecentChats(false);
-    }
-  }
 
   const renderRecentChat = useCallback(({ item }: { item: MFRecentChat }) => {
     const splittedUserIds = item.metadata?.userIds?.split('-u-');
@@ -68,10 +57,22 @@ function MessengerWidget() {
     )
   }, [filteredRecentChatData, user?.user_id]);
 
+  async function initGetChats() {
+    setIsFetchingRecentChats(true);
+
+    try {
+      await fetchRecentChats();
+
+      setIsFetchingRecentChats(false);
+      setDataIsFetched(true);
+    } catch (error) {
+      setIsFetchingRecentChats(false);
+      console.log(error);
+    }
+  }
+
   useEffect(() => {
     if ((filteredRecentChatData && filteredRecentChatData.length > 0) || dataIsFetched) return;
-
-    setIsFetchingRecentChats(true);
 
     const timeout = setTimeout(() => {
       initGetChats();
@@ -81,27 +82,35 @@ function MessengerWidget() {
   }, [filteredRecentChatData, dataIsFetched]);
 
   return (
-    <>
-      {isFetchingRecentChats && <LoadingIndicator />}
-      {!isFetchingRecentChats && (
-        <FlashList
-          data={filteredRecentChatData?.slice(0, 5)}
-          renderItem={renderRecentChat}
-          extraData={filteredRecentChatData}
-          bounces={false}
-          showsVerticalScrollIndicator={false}
-          estimatedItemSize={63}
-          ItemSeparatorComponent={() => <View className='w-full h-2' />}
-        />
-      )}
-      {!isFetchingRecentChats && filteredRecentChatData.length === 0 && (
-        <View className='flex-1'>
-          <TextPrimary className='text-center'>
-            No chat yet.
-          </TextPrimary>
+    <View className='w-full h-[200px] pl-1 pb-2'>
+      <View className='bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col p-4'>
+        <View className='flex-row items-center'>
+          <MessageIcon color='#4E455A' />
+          <Text className='ml-2 font-inter text-xs font-normal text-gray-5'>
+            MESSENGER
+          </Text>
         </View>
-      )}
-    </>
+        {isFetchingRecentChats && <LoadingIndicator />}
+        {!isFetchingRecentChats && (
+          <FlashList
+            data={filteredRecentChatData?.slice(0, 2)}
+            renderItem={renderRecentChat}
+            extraData={filteredRecentChatData}
+            bounces={false}
+            showsVerticalScrollIndicator={false}
+            estimatedItemSize={63}
+            ItemSeparatorComponent={() => <View className='w-full h-2' />}
+          />
+        )}
+        {!isFetchingRecentChats && filteredRecentChatData.length === 0 && (
+          <View className='flex-1'>
+            <TextPrimary className='text-center'>
+              No chat yet.
+            </TextPrimary>
+          </View>
+        )}
+      </View>
+    </View>
   );
 }
 
