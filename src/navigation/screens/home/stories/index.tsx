@@ -15,7 +15,6 @@ import HomeStoryCard from './story';
 import UserAvatar from 'components/avatar/user';
 
 import PlusIcon from 'assets/svgs/plus.svg';
-import useRefetchStories from 'store/refetch-stories';
 
 function HomePageStories() {
   const user = useUser(state => state.user);
@@ -24,7 +23,6 @@ function HomePageStories() {
   const { data, refetch } = useFeedStories();
   const [profileIds, setProfileIds] = useState<number[]>([]);
   const [cachedData, setCachedData] = useState<StoryItemData[]>([]);
-  const isRefetchStories = useRefetchStories(state => state.isRefetchStories);
 
   const handleNavigateToAddStory = async () => {
     const cameraPermission = await Camera.requestCameraPermission();
@@ -47,10 +45,6 @@ function HomePageStories() {
       setCachedData(data.data);
     }
   }, [data]);
-
-  useEffect(() => {
-    refetch();
-  }, [isRefetchStories]);
 
   return (
     <ScrollView

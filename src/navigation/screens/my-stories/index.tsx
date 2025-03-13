@@ -27,7 +27,6 @@ import type { StoryResponceImages } from 'types/services/story';
 
 import FilterIcon from 'assets/svgs/filter-type-2.svg';
 import CalendarIcon from 'assets/svgs/calendar.svg';
-import useRefetchStories from 'store/refetch-stories';
 
 interface MyStoriesData {
   music: null;
@@ -77,9 +76,6 @@ function MyStoriesScreen() {
   const [music, setMusic] = useState<StoryMusic | null>(null);
   const [isLoadingDelete, setIsLoadingDelete] = useState(false);
   const [stories, setStories] = useState<MyStoriesData[]>([]);
-  const setIsRefetchStories = useRefetchStories(
-    state => state.setIsRefetchStories
-  );
 
   const handleCloseSheet = useCallback(() => {
     sheetRef.current?.dismiss();
@@ -184,7 +180,6 @@ function MyStoriesScreen() {
     try {
       if (selectedDeleteId) {
         await deleteStory(selectedDeleteId);
-        setIsRefetchStories();
 
         setStories(prevStories =>
           prevStories.filter(story => story.story.id !== selectedDeleteId)
