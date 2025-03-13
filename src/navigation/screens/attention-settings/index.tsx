@@ -1,16 +1,19 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
 import { CompositeScreenProps } from '@react-navigation/native';
-import {
+
+import type {
   MyProfileStackScreenProps,
-  RootStackScreenProps,
+  RootStackScreenProps
 } from 'types/navigation';
+
 import ScreenHeader from 'components/screen-header';
+
 import { changeInterestsUser } from 'services/user/change-interests';
-import { showSuccessToast } from 'lib/utils/toast';
 import useUser from 'store/user';
+
+import { showSuccessToast } from 'lib/utils/toast';
 
 type ScreenProps = CompositeScreenProps<
   RootStackScreenProps<'MyProfile'>,
@@ -29,34 +32,13 @@ function AttentionSettingsScreen({ navigation }: ScreenProps) {
     'Education',
     'Food',
     'Gadgets',
-    'Healthcare',
+    'Healthcare'
   ];
   const [activeAttions, setAttions] = useState<string[]>([]);
   const user = useUser(state => state.user);
   const { updateUserField } = useUser();
 
-  useEffect(() => {
-    if (user?.interests && user.interests !== 'None') {
-      try {
-        const validJsonString = user.interests.replace(/'/g, '"');
-
-        const parsedInterests = JSON.parse(validJsonString);
-
-        if (
-          parsedInterests?.interests &&
-          Array.isArray(parsedInterests.interests)
-        ) {
-          setAttions(parsedInterests.interests);
-        }
-      } catch (error) {
-        console.error('Ошибка парсинга interests:', error);
-      }
-    } else {
-      setAttions([]);
-    }
-  }, []);
-
-  const handleCLickAttention = (action: string) => {
+  function handleCLickAttention(action: string) {
     setAttions(prevActions => {
       if (prevActions.includes(action)) {
         return prevActions.filter(a => a !== action);
@@ -64,12 +46,12 @@ function AttentionSettingsScreen({ navigation }: ScreenProps) {
         return [...prevActions, action];
       }
     });
-  };
+  }
 
-  const handleChangeAttentions = async () => {
+  async function handleChangeAttentions() {
     try {
       const data = {
-        interests: activeAttions,
+        interests: activeAttions
       };
 
       await changeInterestsUser(data);
@@ -86,29 +68,50 @@ function AttentionSettingsScreen({ navigation }: ScreenProps) {
     } catch (e) {
       console.error('Error change interests: ' + e);
     }
-  };
+  }
+
+  useEffect(() => {
+    if (user?.interests && user.interests !== 'None') {
+      try {
+        const validJsonString = user.interests.replace(/'/g, '"');
+
+        const parsedInterests = JSON.parse(validJsonString);
+
+        if (
+          parsedInterests?.interests &&
+          Array.isArray(parsedInterests.interests)
+        ) {
+          setAttions(parsedInterests.interests);
+        }
+      } catch (error) {
+        console.error('Parsing error:', error);
+      }
+    } else {
+      setAttions([]);
+    }
+  }, []);
 
   return (
     <SafeAreaView
-      className="flex-1"
+      className='flex-1'
       edges={['bottom', 'left', 'right']}
       style={{ paddingBottom: 130 }}>
       <ScreenHeader
-        title="Paid Attention Settings"
+        title='Paid Attention Settings'
         customHandle={() => navigation.goBack()}
       />
-      <View className="bg-dm-primary rounded-2xl mx-4 px-4 pt-[43px] pb-4 border border-gray-2 flex-col justify-between h-full ">
-        <View className="px-5">
-          <Text className="font-sans text-xl font-normal text-center text-lm-primary">
+      <View className='bg-dm-primary rounded-2xl mx-4 px-4 pt-[43px] pb-4 border border-gray-2 flex-col justify-between h-full '>
+        <View className='px-5'>
+          <Text className='font-sans text-xl font-normal text-center text-lm-primary'>
             Attention Filter
           </Text>
-          <Text className="font-sans text-base font-light text-center text-gray-14 mt-4">
+          <Text className='font-sans text-base font-light text-center text-gray-14 mt-4'>
             Set up your interests to choose subjects you want to pay attention
           </Text>
           <View
-            className="flex-row flex-wrap justify-center mt-12"
+            className='flex-row flex-wrap justify-center mt-12'
             style={{
-              gap: 12,
+              gap: 12
             }}>
             {attentionData?.map((item, index) => (
               <TouchableOpacity
@@ -129,16 +132,16 @@ function AttentionSettingsScreen({ navigation }: ScreenProps) {
         </View>
         <View>
           <TouchableOpacity
-            className="bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-9"
+            className='bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-9'
             onPress={handleChangeAttentions}>
-            <Text className="font-inter text-sm font-semibold text-lm-primary">
+            <Text className='font-inter text-sm font-semibold text-lm-primary'>
               CHANGE ATTENTIONS
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            className="rounded-lg justify-center items-center h-[49px] mt-2"
+            className='rounded-lg justify-center items-center h-[49px] mt-2'
             onPress={() => navigation.goBack()}>
-            <Text className="font-inter text-sm font-semibold text-lm-primary">
+            <Text className='font-inter text-sm font-semibold text-lm-primary'>
               Cancel
             </Text>
           </TouchableOpacity>
