@@ -27,6 +27,8 @@ import { parseFilters } from 'lib/utils/parse-filters';
 
 import type { MediaFile } from '../add-post';
 import type { RootStackScreenProps } from 'types/navigation';
+import { stopCampaign } from 'services/adv/stop-campaign';
+import { showSuccessToast } from 'lib/utils/toast';
 
 interface ImageProps {
   id: number;
@@ -108,6 +110,16 @@ function PreviewCompanyScreen({
         )}
       </View>
     );
+  }
+
+  async function handleStopCampaign() {
+    try {
+      await stopCampaign(data?.data?.campaign_id as number);
+      showSuccessToast(`You've successfully stop the company`);
+      navigation.goBack();
+    } catch (e) {
+      console.log('Error stop campaign: ' + e);
+    }
   }
 
   return (
@@ -261,7 +273,7 @@ function PreviewCompanyScreen({
         setIsOpen={setIsVisibleNotice}
         title='You are going to stop your ad campaign. Are you sure?'
         btnText='STOP CAMPAIGN'
-        handleBtnClick={() => {}}
+        handleBtnClick={handleStopCampaign}
         type='bad'
       />
     </SafeAreaView>
