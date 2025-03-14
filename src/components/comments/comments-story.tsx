@@ -487,7 +487,6 @@ function CommentsStory({
       },
       response => {
         if (response.didCancel) {
-          console.log('User cancelled image picker');
           return;
         }
         if (response.errorCode) {
@@ -576,9 +575,6 @@ function CommentsStory({
       const comment = replyComments.find(c => c.comment_id === comment_id);
       const page = comment ? comment.currentPage : 1;
 
-      console.log('comment_id: ' + comment_id);
-      console.log('page: ' + page);
-
       const newReplies = await fetchReplyStoryComments(comment_id, page);
 
       if (newReplies.length > 0) {
@@ -616,7 +612,6 @@ function CommentsStory({
       }
     } catch (error) {
       console.error('Error fetching comments:', error);
-      console.log('error: ' + JSON.stringify(error, null, 2));
     }
   }
 

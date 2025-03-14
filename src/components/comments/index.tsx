@@ -488,7 +488,6 @@ function Comments({
       },
       response => {
         if (response.didCancel) {
-          console.log('User cancelled image picker');
           return;
         }
         if (response.errorCode) {
