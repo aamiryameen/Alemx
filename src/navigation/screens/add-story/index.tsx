@@ -44,6 +44,7 @@ import GalleryIcon from 'assets/svgs/gallery-story.svg';
 import { uploadStoryContent } from 'services/stories/upload-story-content';
 import { addStory } from 'services/stories/add-story';
 import { IS_IOS } from 'lib/constants/platform';
+import useFeedStories from 'services/stories/get-feed-stories';
 
 export interface RecordStoryData {
   uri: string;
@@ -133,6 +134,7 @@ function AddStoryScreen() {
   const [location, setLocation] = useState<LocationDataResponse | null>(null);
   const user = useUser(state => state.user);
   const [music, setMusic] = useState<StoryMusic | null>(null);
+  const { refetch } = useFeedStories();
 
   const animatedProps = useAnimatedProps(() => {
     const strokeDashoffset = 2 * Math.PI * 75 * (1 - progress.value);
@@ -356,8 +358,6 @@ function AddStoryScreen() {
   async function createStory() {
     try {
       setIsLoading(true);
-      const token = getAccessToken();
-
       const uploadImage = async (
         image: {
           uri: string;
@@ -449,6 +449,7 @@ function AddStoryScreen() {
 
         if (response.data.success) {
           navigation.goBack();
+          await refetch();
         }
       } else {
         showErrorToast(`The story should include a content`);
