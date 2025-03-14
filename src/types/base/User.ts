@@ -39,4 +39,11 @@ export type User = BaseEntity & {
   interests: string;
   is_star: boolean;
   ad_intensity: UserIntensityData | null;
+  notify_likes: boolean;
+  notify_comment_on_my_post: boolean;
+  notify_reply_to_my_comment: boolean;
+  notify_mention: boolean;
+  notify_reaction_on_my_post: boolean;
+  notify_new_sub: boolean;
+  notify_important_events: boolean;
 };
