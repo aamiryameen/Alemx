@@ -33,7 +33,6 @@ import StickerOverlay from '../sticker-pack/sticker-overlay';
 import CloseIcon from 'assets/svgs/close.svg';
 import BackSpaceIcon from 'assets/svgs/backspace.svg';
 
-
 const groupedAndSorted = groupBy(
   orderBy(filteredEmojis, 'sort_order'),
   'category'
@@ -62,9 +61,9 @@ interface EmojiOverlayProps {
   visible: boolean;
   onClose: () => void;
   onSelect: (value: string) => void;
-  image: string;
-  nickName: string;
-  userId: string;
+  image?: string;
+  nickName?: string;
+  userId?: string;
   isComments?: boolean;
 }
 
@@ -231,8 +230,7 @@ const EmojiOverlay = ({
                 selectedTab === 'emoji' ? 'opacity-100' : 'opacity-40'
               }`}
               disabled={selectedTab === 'emoji'}
-              onPress={() => setSelectedTab('emoji')}
-            >
+              onPress={() => setSelectedTab('emoji')}>
               <Caption className='text-white'>Emoji</Caption>
             </TouchableOpacity>
             <TouchableOpacity
@@ -240,8 +238,7 @@ const EmojiOverlay = ({
                 selectedTab === 'sticker' ? 'opacity-100' : 'opacity-40'
               }`}
               disabled={selectedTab === 'sticker'}
-              onPress={() => setSelectedTab('sticker')}
-            >
+              onPress={() => setSelectedTab('sticker')}>
               <Caption className='text-white'>Stickers</Caption>
             </TouchableOpacity>
           </View>

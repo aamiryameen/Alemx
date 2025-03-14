@@ -30,7 +30,7 @@ async function fetchStoryComments({
     }
   });
 
-  return res.data as StoryCommentsResponse;
+  return res.data;
 }
 
 function useStoryComments(

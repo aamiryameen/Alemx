@@ -16,11 +16,9 @@ export const fetchReplyComments = async (
     });
 
     if (res.data === undefined || res.data === null) {
-      console.error('API returned undefined or null response:', res);
       return [];
     }
 
-    console.log(`Fetched ${res.data.length} replies for comment ${comment_id}`);
     return res.data;
   } catch (error) {
     console.error('Error fetching comments:', error);
@@ -36,8 +34,5 @@ export const loadMoreComments = async (
   comment_id: number,
   currentPage: number
 ): Promise<any[]> => {
-  console.log(
-    `Loading more comments for comment ${comment_id}, page ${currentPage + 1}`
-  );
   return await fetchReplyComments(comment_id, currentPage);
 };

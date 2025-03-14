@@ -1357,10 +1357,6 @@ function Comments({
             visible={isEmojiPickerShowing}
             onClose={handleCloseEmojiWindow}
             onSelect={handleEmojiSelect}
-            image={''}
-            nickName={''}
-            // userId={''}
-            userId={''}
             isComments
           />
         </TouchableOpacity>
