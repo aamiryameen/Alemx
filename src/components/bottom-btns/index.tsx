@@ -55,17 +55,17 @@ function BottomBtns({ menuSheetRef }: BottomBtnsProps) {
         handleNavigateToAddStory();
       }
     },
-    {
-      icon: <SoundIcon />,
-      text: 'Adv Campaigns',
-      onPress: (e?: GestureResponderEvent) => {
-        e?.preventDefault();
-        handleSheetDismiss();
-        navigation.navigate('AdCampaigns' as any, {
-          screen: 'AdCampaignsScreen'
-        });
-      }
-    }
+    // {
+    //   icon: <SoundIcon />,
+    //   text: 'Adv Campaigns',
+    //   onPress: (e?: GestureResponderEvent) => {
+    //     e?.preventDefault();
+    //     handleSheetDismiss();
+    //     navigation.navigate('AdCampaigns' as any, {
+    //       screen: 'AdCampaignsScreen'
+    //     });
+    //   }
+    // }
   ];
 
   const handleSheetDismiss = useCallback(() => {
