@@ -168,14 +168,14 @@ function MyProfileScreen({
         handleControllersDismiss();
       }
     },
-    {
-      icon: <PurchasedIcon color='#717171' />,
-      text: 'Purchased content',
-      onPress: () => {
-        navigation.navigate('PurchasedContent');
-        handleControllersDismiss();
-      }
-    },
+    // {
+    //   icon: <PurchasedIcon color='#717171' />,
+    //   text: 'Purchased content',
+    //   onPress: () => {
+    //     navigation.navigate('PurchasedContent');
+    //     handleControllersDismiss();
+    //   }
+    // },
     {
       icon: <SavedIcon />,
       text: 'Saved posts',
@@ -290,7 +290,7 @@ function MyProfileScreen({
               {user?.description}
             </Text>
           )}
-          <View className='mx-4 bg-dark-blue-3 py-4 px-[10px] rounded-lg flex-row items-center justify-between mt-6'>
+          {/* <View className='mx-4 bg-dark-blue-3 py-4 px-[10px] rounded-lg flex-row items-center justify-between mt-6'>
             <View className='w-1/3 items-center'>
               <Text className='font-inter text-2xl font-medium text-lm-primary'>
                 *****
@@ -315,7 +315,7 @@ function MyProfileScreen({
                 Total earned
               </Text>
             </View>
-          </View>
+          </View> */}
           <View className='mx-8 rounded-lg flex-row items-center justify-between mt-6'>
             <TouchableOpacity className='items-center'>
               <Text className='font-inter text-base font-medium text-lm-primary'>
