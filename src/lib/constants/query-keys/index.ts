@@ -33,5 +33,6 @@ export const QUERY_KEYS = {
   commentsUsers: 'comments-users',
   getReactionsPost: 'get-reactions-post',
   getStarredUsers: 'get-starred-users',
-  getCampaignStatistics: 'get-campaign-statistics'
+  getCampaignStatistics: 'get-campaign-statistics',
+  getStoryComments: 'get-story-comments'
 } as const;

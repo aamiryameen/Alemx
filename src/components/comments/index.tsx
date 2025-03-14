@@ -956,7 +956,7 @@ function Comments({
             setActiveCommentMenu(null);
           }}
           activeOpacity={1}>
-          <View className='flex-row items-center justify-between relative mx-4'>
+          <View className='flex-row items-center justify-between relative mx-4 z-50'>
             <Text className='font-sans text-lg font-normal text-lm-primary mt-1'>
               {comments?.total_comments} Comments
             </Text>
@@ -1319,7 +1319,7 @@ function Comments({
               />
             </View>
             <View>
-              {!!(valueComment.trim()) || mediaFileSend ? (
+              {!!valueComment.trim() || mediaFileSend ? (
                 <IconButton
                   className='ml-[32px]'
                   onPress={
