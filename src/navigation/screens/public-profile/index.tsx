@@ -84,10 +84,10 @@ function PublicProfileScreen({
       text: 'Block User',
       onPress: () => handleVisibleNotice()
     },
-    {
-      icon: <MoneyIcon color='#717171' />,
-      text: 'Attention Price'
-    },
+    // {
+    //   icon: <MoneyIcon color='#717171' />,
+    //   text: 'Attention Price'
+    // },
     {
       icon: <ShareIcon color='rgba(113, 113, 113, 1)' width={24} height={24} />,
       text: 'Share Profile',
@@ -96,14 +96,14 @@ function PublicProfileScreen({
         handleOpenSheet();
       }
     },
-    {
-      icon: <SendMoneyIcon />,
-      text: 'Send Money'
-    },
-    {
-      icon: <ReceiveMoneyIcon />,
-      text: 'Receive Money'
-    },
+    // {
+    //   icon: <SendMoneyIcon />,
+    //   text: 'Send Money'
+    // },
+    // {
+    //   icon: <ReceiveMoneyIcon />,
+    //   text: 'Receive Money'
+    // },
     {
       icon: (
         <View className='pl-[3px]'>
@@ -352,7 +352,7 @@ function PublicProfileScreen({
                 {publicUser?.description}
               </Text>
             )}
-            <View className='mx-4 bg-dark-blue-3 py-4 px-[10px] rounded-lg flex-row items-center justify-between mt-6'>
+            {/* <View className='mx-4 bg-dark-blue-3 py-4 px-[10px] rounded-lg flex-row items-center justify-between mt-6'>
               <View className='w-1/3 items-center'>
                 <Text className='font-inter text-2xl font-medium text-lm-primary'>
                   *****
@@ -377,7 +377,7 @@ function PublicProfileScreen({
                   Total earned
                 </Text>
               </View>
-            </View>
+            </View> */}
             <View className='mx-8 rounded-lg flex-row items-center justify-between mt-6'>
               <TouchableOpacity className='items-center'>
                 <Text className='font-inter text-base font-medium text-lm-primary'>
