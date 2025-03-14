@@ -14,5 +14,9 @@ export const StoryConfig = {
   getStoryReplyComments: '/stories/reply-comment/',
   storyCreateComment: '/stories/comment',
   storyCreateReplyComment: '/stories/comment/reply',
-  unlikeStory: '/stories/unlike?story_id='
+  unlikeStory: '/stories/unlike?story_id=',
+  likeStoryComment: '/stories/like-comment?comment_id=',
+  unlikeStoryComment: '/stories/unlike-comment?comment_id=',
+  editComment: '/stories/edit-comment',
+  deleteComment: '/stories/delete-comment/'
 } as const;

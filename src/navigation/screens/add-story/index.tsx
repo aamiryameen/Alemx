@@ -81,6 +81,9 @@ export interface StoriesContentData {
       }[]
     | null;
   type: 'upload' | 'record';
+  totalLikes?: number;
+  totalComments?: number;
+  isLiked?: boolean;
 }
 
 export interface StoriesData {
@@ -96,6 +99,9 @@ export interface StoriesData {
     fileSize: number;
     type: string;
   } | null;
+  totalLikes?: number;
+  totalComments?: number;
+  isLiked?: boolean;
 }
 
 export interface StoryMusic {
