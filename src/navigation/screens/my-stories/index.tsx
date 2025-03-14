@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, useEffect } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -28,10 +28,37 @@ import type { StoryResponceImages } from 'types/services/story';
 import FilterIcon from 'assets/svgs/filter-type-2.svg';
 import CalendarIcon from 'assets/svgs/calendar.svg';
 
-export interface MyStoriesData {
-  id: string;
-  url: string;
-  date: Date;
+interface MyStoriesData {
+  music: null;
+  story: {
+    id: string;
+    content: {
+      content: {
+        path: string;
+        isRawPhoto: boolean;
+        height: number;
+        orientation: string;
+        width: number;
+        uri: string;
+        id: string;
+        fileName: string;
+        fileSize: number;
+        type: string;
+      };
+      text:
+        | {
+            text: string;
+            x_align: number;
+            y_align: number;
+            id: number;
+            status: string;
+          }[]
+        | null;
+      type: string;
+    }[];
+    file: null;
+    date: Date;
+  };
 }
 
 function MyStoriesScreen() {
@@ -42,11 +69,13 @@ function MyStoriesScreen() {
   const [isPreview, setIsPreview] = useState(false);
   const [previewStory, setPreviewStory] = useState<StoriesData | null>(null);
   const [activeStoryMenu, setActiveStoryMenu] = useState('');
-  const { data, isLoading, error, refetch } = useMyStories();
+  const { data } = useMyStories();
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
   const [selectedDeleteId, setSelectedDeleteId] = useState<string | null>(null);
   const user = useUser(state => state.user);
   const [music, setMusic] = useState<StoryMusic | null>(null);
+  const [isLoadingDelete, setIsLoadingDelete] = useState(false);
+  const [stories, setStories] = useState<MyStoriesData[]>([]);
 
   const handleCloseSheet = useCallback(() => {
     sheetRef.current?.dismiss();
@@ -73,7 +102,7 @@ function MyStoriesScreen() {
     }
   }
 
-  const transformedStories = useMemo(() => {
+  useEffect(() => {
     if (data?.success) {
       try {
         const transformed = data.data.map(story => {
@@ -126,12 +155,11 @@ function MyStoriesScreen() {
           return { music: musicData, story: storyData };
         });
 
-        return transformed;
+        setStories(transformed as unknown as MyStoriesData[]);
       } catch (error) {
         console.error('Error during data conversion:', error);
       }
     }
-    return [];
   }, [data]);
 
   function handleOpenStoryMenu(id: string) {
@@ -148,16 +176,23 @@ function MyStoriesScreen() {
   }
 
   async function handleDeleteStory() {
+    setIsLoadingDelete(true);
     try {
       if (selectedDeleteId) {
         await deleteStory(selectedDeleteId);
-        await refetch();
+
+        setStories(prevStories =>
+          prevStories.filter(story => story.story.id !== selectedDeleteId)
+        );
+
         setSelectedDeleteId('');
         setIsVisibleNotice(false);
         showSuccessToast('Story successfully deleted');
       }
     } catch (e) {
       console.error('Error delete story: ' + JSON.stringify(e, null, 2));
+    } finally {
+      setIsLoadingDelete(false);
     }
   }
 
@@ -206,15 +241,12 @@ function MyStoriesScreen() {
       </View>
       {activeTab === 'my' && (
         <ScrollView>
-          {transformedStories.length > 0 ? (
+          {stories.length > 0 ? (
             <View className='flex-1 flex-row items-center flex-wrap mx-3 mt-[21px]'>
-              {transformedStories.map(item => (
+              {stories.map(item => (
                 <StoryCard
                   item={
-                    item as {
-                      music: StoryMusic | null;
-                      story: StoriesData;
-                    }
+                    item as { music: StoryMusic | null; story: StoriesData }
                   }
                   key={item.story.id}
                   handleClickStory={handleClickStory}
@@ -281,6 +313,7 @@ function MyStoriesScreen() {
         btnText='DELETE'
         handleBtnClick={handleDeleteStory}
         type='bad'
+        isDisabled={isLoadingDelete}
       />
     </SafeAreaView>
   ) : (

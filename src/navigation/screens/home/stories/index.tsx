@@ -20,7 +20,7 @@ function HomePageStories() {
   const user = useUser(state => state.user);
   const navigation =
     useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
-  const { data } = useFeedStories();
+  const { data, refetch } = useFeedStories();
   const [profileIds, setProfileIds] = useState<number[]>([]);
   const [cachedData, setCachedData] = useState<StoryItemData[]>([]);
 

@@ -47,6 +47,7 @@ function PostControllers({
   const [visibleMenu, setVisibleMenu] = useState<'smile' | 'money' | null>(
     null
   );
+  const [isLoadingLikePost, setIsLoadingLikePost] = useState(false);
 
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
@@ -67,6 +68,8 @@ function PostControllers({
   }
 
   async function handleLike() {
+    setIsLoadingLikePost(true);
+
     try {
       if (post?.is_liked) {
         await unlikePost(post?.id);
@@ -77,7 +80,9 @@ function PostControllers({
       await refetch();
       toggleFeedLike && toggleFeedLike(post?.id);
     } catch (e) {
-      console.error('Error like post: ' + e);
+      console.log('Error like post: ' + e);
+    } finally {
+      setIsLoadingLikePost(false);
     }
   }
 
@@ -86,7 +91,8 @@ function PostControllers({
       <View className='flex flex-row items-center h-[41px] px-3 bg-gray-7 rounded-xl'>
         <TouchableOpacity
           className='flex flex-row items-center'
-          onPress={handleLike}>
+          onPress={handleLike}
+          disabled={isLoadingLikePost}>
           {post?.is_liked ? <HeartFullIcon /> : <HeartIcon />}
           <Text className='font-inter text-sm font-normal text-lm-primary ml-2'>
             {post?.total_likes}
