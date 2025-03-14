@@ -4,7 +4,7 @@ import { QUERY_KEYS } from 'lib/constants/query-keys';
 import { COMMENTS_LIMIT } from 'lib/constants/pagination';
 import { PostConfig } from './config';
 
-interface Comment {
+export interface Comment {
   id: number;
   user_id: string;
   user_photo: string;
