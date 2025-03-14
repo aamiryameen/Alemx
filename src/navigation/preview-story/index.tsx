@@ -15,6 +15,7 @@ import {
 import Video from 'react-native-video';
 import FastImage from 'react-native-fast-image';
 import { IS_IOS } from 'lib/constants/platform';
+import { showSuccessToast } from 'lib/utils/toast';
 
 import RNFS from 'react-native-fs';
 import Sound from 'react-native-sound';
@@ -26,8 +27,15 @@ import IconButton from 'components/icon-button';
 import MenuSheet from 'components/bottom-sheets/menu-sheet';
 import useUser from 'store/user';
 import MenuSheetButton from 'components/menu-sheet-button';
-
+import { smileData } from 'components/post-controllers/smile-data';
 import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
+import CommentsStory from 'components/comments/comments-story';
+
+import { createStoryComment } from 'services/stories/create-story-comment';
+import { reactionStory } from 'services/stories/reaction-story';
+import { unlikeStory } from 'services/stories/unlike-story';
+import { likeStory } from 'services/stories/like-story';
+
 import type { User } from 'types/base/User';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 
@@ -49,9 +57,6 @@ import PointsIcon from 'assets/svgs/points.svg';
 import SaveIcon from 'assets/svgs/saved.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
 import OffEyeIcon from 'assets/svgs/off-eye.svg';
-import { smileData } from 'components/post-controllers/smile-data';
-import { createStoryComment } from 'services/stories/create-story-comment';
-import { showSuccessToast } from 'lib/utils/toast';
 
 interface PreviewStoryProps {
   stories: StoriesData;
@@ -65,6 +70,32 @@ interface PreviewStoryProps {
   music: StoryMusic | null;
   customTapLeft?: (value: string) => void;
   customTapRight?: (value: string) => void;
+}
+
+interface ActiveStoryData {
+  content: {
+    path: string;
+    isRawPhoto: boolean;
+    height: number;
+    orientation: string;
+    width: number;
+    uri: string;
+    id: number;
+    fileName: string;
+    fileSize: number;
+    type: string;
+  };
+  text:
+    | {
+        text: string;
+        x: number;
+        y: number;
+      }[]
+    | null;
+  type: string;
+  totalLikes: number;
+  totalComments: number;
+  isLiked: boolean;
 }
 
 const MAX_PREVIEW_TIME = 10000;
@@ -93,13 +124,20 @@ function PreviewStory({
   const { width, height } = Dimensions.get('window');
   const [isMuted, setIsMuted] = useState(false);
   const [isLike, setIsLike] = useState(false);
-  const [isVisibleHearts, setIsVisibleHearts] = useState(false);
   const [musicPlayer, setMusicPlayer] = useState<Sound | null>(null);
-  const activeStory = stories.content[currentStoryIndex] || null;
+  const activeStory: ActiveStoryData =
+    (stories.content[currentStoryIndex] as unknown as ActiveStoryData) || null;
   const menuSheetRef = useRef<BottomSheetModal>(null);
   const ownerUser = useUser(state => state.user);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
   const [textComment, setTextComment] = useState('');
+  const sheetRef = useRef<BottomSheetModal>(null);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+
+  const handleOpenSheet = useCallback(() => {
+    sheetRef.current?.present();
+    setIsSheetOpen(true);
+  }, []);
 
   function startAnimation(duration: number) {
     remainingTime.current = duration;
@@ -302,14 +340,6 @@ function PreviewStory({
 
   function handleLike() {
     setIsLike(!isLike);
-
-    if (!isLike) {
-      setIsVisibleHearts(true);
-
-      setTimeout(() => {
-        setIsVisibleHearts(false);
-      }, 5000);
-    }
   }
 
   function renderComments() {
@@ -445,7 +475,7 @@ function PreviewStory({
           content: string;
           image_id?: number;
         } = {
-          story_id: parseFloat(activeStory?.content?.id as string),
+          story_id: parseFloat(activeStory?.content?.id as unknown as string),
           content: textComment
         };
 
@@ -456,6 +486,72 @@ function PreviewStory({
       }
     } catch (e) {
       console.error('Error create comment: ' + e);
+    }
+  }
+
+  async function handleClickReaction(smile: string) {
+    if (activeStory) {
+      try {
+        const data: {
+          story_id: number;
+          reaction: string;
+        } = {
+          story_id: activeStory?.content?.id,
+          reaction: smile
+        };
+
+        await reactionStory(data);
+        handleKeyboardClose();
+      } catch (e) {
+        console.log('Error reaction story: ' + e);
+      }
+    }
+  }
+
+  async function handleLikeStory() {
+    if (activeStory) {
+      try {
+        const currentStory = stories.content.find(
+          story => Number(story.content.id) === activeStory.content.id
+        );
+
+        if (currentStory) {
+          currentStory.totalLikes = currentStory.totalLikes || 0;
+
+          if (currentStory.isLiked) {
+            await unlikeStory(currentStory.content.id);
+            currentStory.isLiked = false;
+            currentStory.totalLikes -= 1;
+            showSuccessToast("You've successfully unliked a story");
+          } else {
+            await likeStory(currentStory.content.id);
+            currentStory.isLiked = true;
+            currentStory.totalLikes += 1;
+            showSuccessToast("You've successfully liked the story");
+          }
+
+          setStories((prevStories: StoriesData) => {
+            const updatedContent = prevStories.content.map(story =>
+              story.content.id === currentStory.content.id
+                ? currentStory
+                : story
+            );
+
+            return {
+              ...prevStories,
+              content: updatedContent,
+              id: prevStories.id,
+              file: prevStories.file,
+              date: prevStories.date,
+              totalLikes: prevStories.totalLikes,
+              totalComments: prevStories.totalComments,
+              isLiked: prevStories.isLiked
+            } as StoriesData;
+          });
+        }
+      } catch (e) {
+        console.log('Error reaction story: ' + e);
+      }
     }
   }
 
@@ -508,14 +604,31 @@ function PreviewStory({
     };
   }, []);
 
+  useEffect(() => {
+    if (isSheetOpen) {
+      handlePressIn();
+    } else {
+      handlePressOut();
+    }
+  }, [isSheetOpen]);
+
   return (
     <View className='relative flex-1'>
       {isKeyboardVisible && (
         <TouchableOpacity
           activeOpacity={1}
           onPress={handleKeyboardClose}
-          className='w-full h-full absolute bg-[#00000059] z-40 justify-center items-center'
-        />
+          className='w-full h-full absolute bg-[#00000059] z-40 justify-center items-center'>
+          <View className='flex-row flex-wrap mx-[65px]'>
+            {smileData.map((item, index) => (
+              <TouchableOpacity
+                key={index}
+                onPress={() => handleClickReaction(item)}>
+                <Text className='text-[24px] m-2'>{item}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </TouchableOpacity>
       )}
       {renderStoryContent()}
       <View
@@ -598,18 +711,17 @@ function PreviewStory({
             : 'top-[31px]'
         } right-4 flex-row items-center`}
         style={{ columnGap: 16 }}>
-        <IconButton onPress={() => setIsMuted(!isMuted)} className=''>
+        <IconButton onPress={() => setIsMuted(!isMuted)}>
           {isMuted ? <NoValumeIcon /> : <ValumeIcon />}
         </IconButton>
-        <IconButton onPress={togglePause} className=''>
+        <IconButton onPress={togglePause}>
           {!isPaused ? <PauseIcon /> : <PlayIcon />}
         </IconButton>
         <IconButton
           onPress={() => {
             stopMusic();
             handleBack ? handleBack() : handleClose();
-          }}
-          className=''>
+          }}>
           <CloseIcon />
         </IconButton>
       </View>
@@ -633,11 +745,11 @@ function PreviewStory({
             {user?.username || ''}
           </Text>
           {/* <Text className="font-inter text-xs font-normal text-gray-5">
-            1h ago+
-          </Text> */}
+        1h ago+
+      </Text> */}
         </View>
       </View>
-      {release && ownerUser?.id !== user?.id && (
+      {release && ownerUser?.id != user?.id && (
         <View
           className={`absolute right-4 z-10 ${
             release
@@ -647,37 +759,27 @@ function PreviewStory({
               : 'bottom-[216px]'
           }`}>
           <IconButton>
-            <ShareIcon color='white' />
+            <ShareIcon color='white' width={38} height={38} />
           </IconButton>
           <TouchableOpacity
             className='flex-col items-center relative mt-5'
-            onPress={handleLike}>
-            {isVisibleHearts && (
-              <View className='absolute bottom-[40px] flex-row items-center justify-center mt-2'>
-                <FastImage
-                  style={{ width: 100, height: 100 }}
-                  source={{
-                    uri: 'https://media.tenor.com/_I6ysFj9dn0AAAAi/heart.gif',
-                    priority: FastImage.priority.normal
-                  }}
-                  resizeMode={FastImage.resizeMode.contain}
-                />
-              </View>
-            )}
-            {isLike ? (
+            onPress={handleLikeStory}>
+            {activeStory?.isLiked ? (
               <HeartFullIcon width={37} height={34} />
             ) : (
               <HeartIcon width={37} height={34} />
             )}
-            {/* <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
-              12k
-            </Text> */}
+            <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
+              {activeStory.totalLikes}
+            </Text>
           </TouchableOpacity>
-          <TouchableOpacity className='flex-col items-center mt-4'>
+          <TouchableOpacity
+            className='flex-col items-center mt-4'
+            onPress={handleOpenSheet}>
             <ChatIcon />
-            {/* <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
-              292
-            </Text> */}
+            <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
+              {activeStory.totalComments}
+            </Text>
           </TouchableOpacity>
         </View>
       )}
@@ -697,7 +799,7 @@ function PreviewStory({
         className={`absolute ${
           IS_IOS ? 'bottom-[42px]' : 'bottom-3'
         } left-0 w-full`}>
-        {release && ownerUser?.id !== user?.id && (
+        {release && ownerUser?.id != user?.id && (
           <View className='flex-row items-center justify-between bg-primary-bg h-[51px] border border-gray-2 mx-4 px-5 rounded-lg z-50'>
             <TextInput
               placeholder='Type comment ...'
@@ -734,7 +836,7 @@ function PreviewStory({
           </TouchableOpacity>
         )}
       </View>
-      {release && (
+      {release && ownerUser?.id != user?.id && (
         <View
           className={`absolute right-4 ${
             IS_IOS ? 'bottom-[110px]' : 'bottom-[90px]'
@@ -770,7 +872,7 @@ function PreviewStory({
           )}
         </View>
       )}
-      {release && (
+      {release && ownerUser?.id != user?.id && (
         <View>
           {user?.id === ownerUser?.id ? (
             <IconButton
@@ -804,6 +906,12 @@ function PreviewStory({
         </MenuSheet>
       )}
       {renderComments()}
+      <CommentsStory
+        sheetRef={sheetRef}
+        storyId={parseFloat(activeStory?.content?.id as unknown as string)}
+        isSheetOpen={isSheetOpen}
+        setIsSheetOpen={setIsSheetOpen}
+      />
     </View>
   );
 }

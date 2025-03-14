@@ -24,6 +24,7 @@ const PreviewStoryScreen = ({
   const { data, isLoading } = useCurrentStories(userId);
   const [previewStory, setPreviewStory] = useState<StoriesData | null>(null);
   const [user, setUser] = useState<User | null>(null);
+  const [showLoading, setShowLoading] = useState(true);
 
   function transformStory(story: { success: boolean; data: StoryData }) {
     if (!story?.data?.stories || !Array.isArray(story.data.stories)) {
@@ -128,11 +129,17 @@ const PreviewStoryScreen = ({
     }
   }, [data]);
 
-  if (isLoading || previewStory === null) {
-    return <LoadingModal />;
-  }
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowLoading(false);
+    }, 500);
 
-  return (
+    return () => clearTimeout(timer);
+  }, []);
+
+  return showLoading || isLoading || previewStory === null ? (
+    <LoadingModal />
+  ) : (
     <PreviewStory
       stories={previewStory as StoriesData}
       setStories={setPreviewStory}
