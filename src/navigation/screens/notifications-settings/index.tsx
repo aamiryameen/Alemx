@@ -116,13 +116,7 @@ function NotificationsSettingsScreen({ navigation }: ScreenProps) {
 
       setUser({
         ...(user as User),
-        notify_likes: data.notify_likes,
-        notify_comment_on_my_post: data.notify_comment_on_my_post,
-        notify_reply_to_my_comment: data.notify_reply_to_my_comment,
-        notify_mention: data.notify_mention,
-        notify_reaction_on_my_post: data.notify_reaction_on_my_post,
-        notify_new_sub: data.notify_new_sub,
-        notify_important_events: data.notify_important_events
+        ...data
       });
 
       navigation.goBack();
