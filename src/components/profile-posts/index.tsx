@@ -1,5 +1,12 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
-import { Text, View, Image, Dimensions, TouchableOpacity } from 'react-native';
+import {
+  Text,
+  View,
+  Image,
+  Dimensions,
+  TouchableOpacity,
+  Linking
+} from 'react-native';
 import Video from 'react-native-video';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import ReanimatedCarousel from 'react-native-reanimated-carousel';
@@ -615,9 +622,10 @@ const ProfilePosts = ({
                 isFile(image.images.image_url)
             )
             .map((image, index) => (
-              <View
+              <TouchableOpacity
                 key={index}
-                className='flex flex-row items-center mt-6 ml-4'>
+                className='flex flex-row items-center mt-6 ml-4'
+                onPress={() => Linking.openURL(image.images.image_url)}>
                 <DocumentIcon />
                 <View className='ml-3'>
                   <Text className='font-inter text-sm font-normal text-txt-dm-primary'>
@@ -633,7 +641,7 @@ const ProfilePosts = ({
                       ?.toUpperCase()} File`}
                   </Text>
                 </View>
-              </View>
+              </TouchableOpacity>
             ))}
         </View>
         <View>
@@ -764,17 +772,18 @@ const ProfilePosts = ({
         )}
         {item?.hashtags?.length > 0 && (
           <View className='flex-row items-center flex-wrap mx-4 mt-5'>
-            {(showMoreTags ? item?.hashtags : item?.hashtags?.slice(0, 20))?.map(
-              (hashtag, index) => (
-                <View className='flex flex-row mr-1 rounded items-center'>
-                  <Text
-                    key={index}
-                    className='mr-1 text-sm font-int-medium font-normal text-blue-4'>
-                    #{hashtag}
-                  </Text>
-                </View>
-              )
-            )}
+            {(showMoreTags
+              ? item?.hashtags
+              : item?.hashtags?.slice(0, 20)
+            )?.map((hashtag, index) => (
+              <View className='flex flex-row mr-1 rounded items-center'>
+                <Text
+                  key={index}
+                  className='mr-1 text-sm font-int-medium font-normal text-blue-4'>
+                  #{hashtag}
+                </Text>
+              </View>
+            ))}
             {item?.hashtags?.length > 20 && (
               <TouchableOpacity
                 onPress={() => {

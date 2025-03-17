@@ -358,134 +358,141 @@ function AddPostScreen() {
     if (activePlan === 'paid' && paidContent.price === 0) {
       showErrorToast('Price for paid content is not specified');
     } else {
-      try {
-        setIsLoading(true);
-        const token = getAccessToken();
+      if (
+        (freeContent.descr && freeContent.descr.trim() !== '') ||
+        freeContent.media.length > 0
+      ) {
+        try {
+          setIsLoading(true);
+          const token = getAccessToken();
 
-        const uploadImage = async (
-          image: MediaFile,
-          isPaid: boolean,
-          additionalData = {}
-        ) => {
-          const wallpaperFile = {
-            uri: image.uri,
-            fileName: image.fileName,
-            fileSize: image.fileSize,
-            type: image.type,
-            height: image.height,
-            width: image.width
+          const uploadImage = async (
+            image: MediaFile,
+            isPaid: boolean,
+            additionalData = {}
+          ) => {
+            const wallpaperFile = {
+              uri: image.uri,
+              fileName: image.fileName,
+              fileSize: image.fileSize,
+              type: image.type,
+              height: image.height,
+              width: image.width
+            };
+
+            const filters = {
+              brightness: image.brightness ?? 1,
+              contrast: image.contrast ?? 1,
+              saturation: image.saturation ?? 1,
+              sharpness: image.sharpness ?? 0,
+              rotation: image.rotation ?? 0,
+              colorHue: image.colorHue ?? 0
+            };
+
+            const formData = new FormData();
+            formData.append(
+              'data',
+              JSON.stringify({ is_paid: isPaid, ...additionalData })
+            );
+
+            const fileWithName = {
+              ...wallpaperFile,
+              name: wallpaperFile.fileName
+            };
+
+            formData.append('image', fileWithName);
+
+            formData.append('filters', JSON.stringify(filters));
+
+            const response = await uploadPostImage(formData);
+
+            if (response.data.success) {
+              uploadedImageIdsRef.current.push(response.data.data.id);
+            }
           };
 
-          const filters = {
-            brightness: image.brightness ?? 1,
-            contrast: image.contrast ?? 1,
-            saturation: image.saturation ?? 1,
-            sharpness: image.sharpness ?? 0,
-            rotation: image.rotation ?? 0,
-            colorHue: image.colorHue ?? 0
+          // images
+          if (freeContent.media.length > 0) {
+            for (const image of freeContent.media) {
+              await uploadImage(image, false);
+            }
+          }
+
+          if (paidContent.media.length > 0) {
+            for (const image of paidContent.media) {
+              await uploadImage(image, true, {
+                price: paidContent.price,
+                asset: 'ALEM'
+              });
+            }
+          }
+
+          // files
+          if (freeContent.file.length > 0) {
+            for (const file of freeContent.file) {
+              await uploadImage(file, false);
+            }
+          }
+
+          if (paidContent.file.length > 0) {
+            for (const file of paidContent.file) {
+              await uploadImage(file, true, {
+                price: paidContent.price,
+                asset: 'ALEM'
+              });
+            }
+          }
+
+          const postData: AddPostSendData = {
+            is_paid: paidContent.price > 0,
+            images: uploadedImageIdsRef.current,
+            allow_comments: freeContent.allowComments
           };
 
-          const formData = new FormData();
-          formData.append(
-            'data',
-            JSON.stringify({ is_paid: isPaid, ...additionalData })
-          );
+          if (freeContent.descr) {
+            postData.caption = freeContent.descr;
+          } else {
+            postData.caption = '';
+          }
 
-          const fileWithName = {
-            ...wallpaperFile,
-            name: wallpaperFile.fileName
-          };
+          if (freeContent.hashtags?.length > 0) {
+            postData.hashtags = freeContent.hashtags;
+          }
 
-          formData.append('image', fileWithName);
+          if (location) {
+            postData.location = {
+              name: location.display_name || '',
+              city: location.address?.city || '',
+              state: location.address?.state || '',
+              country: location.address?.country || '',
+              latitude: location.lat || '',
+              longitude: location.lon || ''
+            };
+          }
 
-          formData.append('filters', JSON.stringify(filters));
+          if (paidContent.price > 0) {
+            postData.price = paidContent.price;
+            postData.asset = 'ALEM';
+          }
 
-          const response = await uploadPostImage(formData);
+          if (paidContent.descr) {
+            postData.paid_caption = paidContent.descr;
+          }
+
+          const response = await addPost(postData as AddPostSendData);
 
           if (response.data.success) {
-            uploadedImageIdsRef.current.push(response.data.data.id);
+            navigation.goBack();
           }
-        };
 
-        // images
-        if (freeContent.media.length > 0) {
-          for (const image of freeContent.media) {
-            await uploadImage(image, false);
-          }
+          showSuccessToast('The post is successfully creating');
+        } catch (error) {
+          console.log('error: ' + JSON.stringify(error, null, 2));
+        } finally {
+          setIsLoading(false);
         }
-
-        if (paidContent.media.length > 0) {
-          for (const image of paidContent.media) {
-            await uploadImage(image, true, {
-              price: paidContent.price,
-              asset: 'ALEM'
-            });
-          }
-        }
-
-        // files
-        if (freeContent.file.length > 0) {
-          for (const file of freeContent.file) {
-            await uploadImage(file, false);
-          }
-        }
-
-        if (paidContent.file.length > 0) {
-          for (const file of paidContent.file) {
-            await uploadImage(file, true, {
-              price: paidContent.price,
-              asset: 'ALEM'
-            });
-          }
-        }
-
-        const postData: AddPostSendData = {
-          is_paid: paidContent.price > 0,
-          images: uploadedImageIdsRef.current,
-          allow_comments: freeContent.allowComments
-        };
-
-        if (freeContent.descr) {
-          postData.caption = freeContent.descr;
-        } else {
-          postData.caption = '';
-        }
-
-        if (freeContent.hashtags?.length > 0) {
-          postData.hashtags = freeContent.hashtags;
-        }
-
-        if (location) {
-          postData.location = {
-            name: location.display_name || '',
-            city: location.address?.city || '',
-            state: location.address?.state || '',
-            country: location.address?.country || '',
-            latitude: location.lat || '',
-            longitude: location.lon || ''
-          };
-        }
-
-        if (paidContent.price > 0) {
-          postData.price = paidContent.price;
-          postData.asset = 'ALEM';
-        }
-
-        if (paidContent.descr) {
-          postData.paid_caption = paidContent.descr;
-        }
-
-        const response = await addPost(postData as AddPostSendData);
-
-        if (response.data.success) {
-          navigation.goBack();
-        }
-
-        showSuccessToast('The post is successfully creating');
-      } catch (error) {
-        console.log('error: ' + JSON.stringify(error, null, 2));
-      } finally {
-        setIsLoading(false);
+      } else {
+        showErrorToast('The post should contain a description or picture');
       }
     }
   }
@@ -578,6 +585,10 @@ function AddPostScreen() {
       ...prevData,
       media: prevData.media.filter(image => image.id !== id)
     }));
+
+    if (id === activePhoto?.id) {
+      setActivePhoto(null);
+    }
   }
 
   function handleRemovePaidImage(id: string) {
@@ -585,6 +596,10 @@ function AddPostScreen() {
       ...prevData,
       media: prevData.media.filter(image => image.id !== id)
     }));
+
+    if (id === activePhoto?.id) {
+      setActivePhoto(null);
+    }
   }
 
   function handleRemoveFiles(id: string, isFree: boolean) {

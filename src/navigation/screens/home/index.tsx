@@ -1,4 +1,10 @@
-import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
+import React, {
+  useMemo,
+  useState,
+  useEffect,
+  useCallback,
+  useRef
+} from 'react';
 import { View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -9,16 +15,21 @@ import AttentionButton from 'components/attention-button';
 import ProfilePosts from 'components/profile-posts';
 import StarsNotice from 'components/stars-notice';
 
+import { showSuccessToast } from 'lib/utils/toast';
+
 import useFeedPosts from 'services/posts/get-feed-posts';
+import AdPost from 'components/ad-post';
+import { campaignView } from 'services/adv/campaign-view';
 
 function HomeScreen() {
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useFeedPosts();
-
-  const ref = useRef<FlashList<''> | null>(null)
-
+  const ref = useRef<FlashList<''> | null>(null);
   const [posts, setPosts] = useState<any[]>([]);
   const [isOpenStartNotice, setIsOpenStarsNotice] = useState(false);
+  const [activeIdAdv, setActiveIdAdv] = useState<number | null>(null);
+  const viewedAdsRef = useRef(new Set<number>());
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const postsData = useMemo(() => {
     if (data) {
@@ -42,7 +53,7 @@ function HomeScreen() {
   function handleScrollToIndex(index: number) {
     ref?.current?.scrollToIndex({
       index,
-      animated: true,
+      animated: true
     });
   }
 
@@ -97,6 +108,48 @@ function HomeScreen() {
     [posts]
   );
 
+  const viewabilityConfig = useRef({
+    minimumViewTime: 0,
+    itemVisiblePercentThreshold: 75
+  }).current;
+
+  const handleSkipAds = () => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    setActiveIdAdv(null);
+  };
+
+  const onViewableItemsChanged = useCallback(({ viewableItems }) => {
+    const adPost = viewableItems.find(item => item.item.is_ads);
+    if (adPost) {
+      const adId = adPost.item.id;
+
+      if (!viewedAdsRef.current.has(adId)) {
+        viewedAdsRef.current.add(adId);
+        setActiveIdAdv(adId);
+        handleScrollToIndex(adPost.index);
+
+        if (timeoutRef.current) {
+          clearTimeout(timeoutRef.current);
+        }
+
+        timeoutRef.current = setTimeout(async () => {
+          setActiveIdAdv(null);
+          timeoutRef.current = null;
+
+          try {
+            await campaignView(adId);
+            showSuccessToast('You have successfully watched the ad');
+          } catch (e) {
+            console.log('Error watch adv: ' + e);
+          }
+        }, 10000);
+      }
+    }
+  }, []);
+
   return (
     <SafeAreaView className='flex-1' edges={['left', 'right']}>
       <FlashList
@@ -106,15 +159,23 @@ function HomeScreen() {
         keyExtractor={item => item.id.toString()}
         renderItem={({ item, index }) => (
           <View className='px-4'>
-            <ProfilePosts
-              item={item}
-              refetch={() => {}}
-              isFeed
-              handleScrollToIndex={() => handleScrollToIndex(index)}
-              toggleFeedLike={toggleFeedLike}
-              toggleFeedSavePost={toggleFeedSavePost}
-              toggleFeedFollow={toggleFeedFollow}
-            />
+            {item?.is_ads ? (
+              <AdPost
+                item={item}
+                setActiveIdAdv={setActiveIdAdv}
+                handleSkipAds={handleSkipAds}
+              />
+            ) : (
+              <ProfilePosts
+                item={item}
+                refetch={() => {}}
+                isFeed
+                handleScrollToIndex={() => handleScrollToIndex(index)}
+                toggleFeedLike={toggleFeedLike}
+                toggleFeedSavePost={toggleFeedSavePost}
+                toggleFeedFollow={toggleFeedFollow}
+              />
+            )}
           </View>
         )}
         ListFooterComponent={<View />}
@@ -127,6 +188,12 @@ function HomeScreen() {
         }
         onEndReached={loadMorePosts}
         onEndReachedThreshold={0.5}
+        onViewableItemsChanged={onViewableItemsChanged}
+        viewabilityConfig={viewabilityConfig}
+        viewabilityConfigCallbackPairs={
+          useRef([{ viewabilityConfig, onViewableItemsChanged }]).current
+        }
+        scrollEnabled={!activeIdAdv}
       />
       <StarsNotice
         isOpen={isOpenStartNotice}
