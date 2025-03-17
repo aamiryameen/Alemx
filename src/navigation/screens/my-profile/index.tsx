@@ -19,6 +19,7 @@ import ProfilePosts from 'components/profile-posts';
 import TextSecondary from 'components/typography/text-secondary';
 import MenuSheet from 'components/bottom-sheets/menu-sheet';
 import MenuSheetButton from 'components/menu-sheet-button';
+import TextPrimary from 'components/typography/text-primary';
 
 import type { MyProfileStackScreenProps } from 'types/navigation';
 
@@ -294,7 +295,12 @@ function MyProfileScreen({
             onPress={handleSeePhoto}
             imageUrl={user?.profile_photo}
           />
-          <Title className='text-2xl text-center mt-4'>{user?.username}</Title>
+          <Title className='text-2xl text-center mt-4'>
+            {user?.username}
+          </Title>
+          <TextPrimary className='text-center text-blue-500 mb-1'>
+            @{user?.nickname}
+          </TextPrimary>
           {user?.description && (
             <Text className='font-inter text-xs font-medium text-center text-gray-5 mt-1'>
               {user?.description}
