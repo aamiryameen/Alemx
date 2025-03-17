@@ -13,7 +13,7 @@ import SharePostActionSheet from 'components/share-post-action-sheet';
 import MenuSheet from 'components/bottom-sheets/menu-sheet';
 import MenuSheetButton from 'components/menu-sheet-button';
 
-import { PostData } from 'types/services/posts';
+import type { PostData } from 'types/services/posts';
 
 import useReactionsPost, {
   ReactionPostItem
@@ -21,12 +21,14 @@ import useReactionsPost, {
 import { addReactionToPost } from 'services/posts/add-reaction-to-post';
 import { deleteReactionFromPost } from 'services/posts/delete-reaction-from-post';
 import useUser from 'store/user';
+import { notInterest } from 'services/adv/not-interest';
 
 import { IS_ANDROID, IS_IOS } from 'lib/constants/platform';
 import { timeAgo } from 'lib/utils/date';
 import { isVideo } from 'lib/utils/is-video';
 import { isMedia } from 'lib/utils/is-media';
 import { parseFilters } from 'lib/utils/parse-filters';
+import { showSuccessToast } from 'lib/utils/toast';
 
 import { MediaFile } from 'navigation/screens/add-post';
 import { smileData } from 'components/post-controllers/smile-data';
@@ -47,13 +49,15 @@ import PauseIcon from 'assets/svgs/pause.svg';
 
 interface AdPostProps {
   item: PostData;
+  setActiveIdAdv: (value: number | null) => void;
+  handleSkipAds: () => void;
 }
 
 const quantity = 80;
 const { width } = Dimensions.get('window');
 const itemWidth = width * 0.875;
 
-const AdPost = ({ item }: AdPostProps) => {
+const AdPost = ({ item, setActiveIdAdv, handleSkipAds }: AdPostProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const truncatedText =
     item?.caption?.length > quantity
@@ -74,12 +78,15 @@ const AdPost = ({ item }: AdPostProps) => {
     {
       icon: <SmileIcon />,
       text: `I'm not interested`,
-      onPress: () => {}
+      onPress: () => handleNotInterested()
     },
     {
       icon: <SkipIcon />,
       text: 'Skip ads',
-      onPress: () => {}
+      onPress: () => {
+        handleCloseMenuSheet();
+        handleSkipAds();
+      }
     },
     {
       icon: <FlagIcon />,
@@ -92,6 +99,18 @@ const AdPost = ({ item }: AdPostProps) => {
       onPress: () => {}
     }
   ];
+
+  async function handleNotInterested() {
+    if (item?.id) {
+      try {
+        await notInterest(item?.id);
+        showSuccessToast('This ad will no longer be shown to you');
+        handleCloseMenuSheet();
+      } catch (e) {
+        console.log('Error send report: ' + e);
+      }
+    }
+  }
 
   const renderItem = ({ item }: { item: PostData['post_images'][0] }) => {
     const filters = parseFilters(item.images.filters);
@@ -471,7 +490,7 @@ const AdPost = ({ item }: AdPostProps) => {
           />
         ))}
       </MenuSheet>
-      <ReportActionSheet sheetRef={reportRef} />
+      <ReportActionSheet sheetRef={reportRef} advId={item?.id} />
     </View>
   );
 };

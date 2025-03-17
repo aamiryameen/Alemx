@@ -1,6 +1,13 @@
 import React from 'react';
-import { Linking, Text, TouchableOpacity, View } from 'react-native';
-import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+
+import {
+  Linking,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View
+} from 'react-native';
+
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import Clipboard from '@react-native-clipboard/clipboard';
 import Share from 'react-native-share';
@@ -14,25 +21,24 @@ import Viber from 'assets/svgs/viber.svg';
 import More from 'assets/svgs/more.svg';
 import FeedIcon from 'assets/svgs/feed.svg';
 import SharePostIcon from 'assets/svgs/share-post.svg';
-import { addPostToMyFeed } from 'services/posts/add-to-my-feed';
 
-const ShareLinks = ({
-  referralLink,
-  title,
-  gapInside,
-  handleCloseSheet,
-  isPost = false,
-  isFeed = false,
-  handleAddToMyFeed
-}: {
+interface ShareLinksProps {
   referralLink: string | undefined;
   title?: string;
-  gapInside: number;
   handleCloseSheet: () => void;
   isPost?: boolean;
   isFeed?: boolean;
   handleAddToMyFeed?: () => void;
-}) => {
+}
+
+const ShareLinks = ({
+  referralLink,
+  title,
+  handleCloseSheet,
+  isPost = false,
+  isFeed = false,
+  handleAddToMyFeed
+}: ShareLinksProps) => {
   const platforms = [
     {
       name: 'Whatsapp',
@@ -69,7 +75,7 @@ const ShareLinks = ({
     }
   ];
 
-  const handleCopy = () => {
+  function handleCopy() {
     if (!referralLink) {
       showErrorToast('Referral link is missing!');
       return;
@@ -78,9 +84,9 @@ const ShareLinks = ({
     Clipboard.setString(referralLink);
     handleCloseSheet();
     showSuccessToast('Referral link has been successfully copied');
-  };
+  }
 
-  const openLink = (url: string) => {
+  function openLink(url: string) {
     if (!referralLink) {
       showErrorToast('Referral link is missing!');
       return;
@@ -93,9 +99,9 @@ const ShareLinks = ({
       console.error('Error opening link:', error);
       showErrorToast('Failed to open link. Please try again.');
     }
-  };
+  }
 
-  const shareMoreLink = async () => {
+  async function shareMoreLink() {
     try {
       const shareOptions = {
         title: 'Share profile',
@@ -106,23 +112,14 @@ const ShareLinks = ({
     } catch (error) {
       console.log('Error sharing:', error);
     }
-  };
+  }
 
   return (
-    <>
-      <Text
-        className={`text-base font-normal leading-[19.36px] text-lm-primary`}>
+    <View className='flex-1'>
+      <Text className='text-base font-normal leading-[19.36px] text-lm-primary mb-3'>
         {title}
       </Text>
-      <BottomSheetScrollView
-        horizontal={true}
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{
-          flexDirection: 'row',
-          gap: 20,
-          marginTop: gapInside,
-          maxHeight: 90
-        }}>
+      <ScrollView className='flex-row flex-1 gap-[20px]' horizontal>
         {isPost && isFeed && (
           <TouchableOpacity
             className='flex flex-col'
@@ -168,8 +165,8 @@ const ShareLinks = ({
             </Text>
           </TouchableOpacity>
         )}
-      </BottomSheetScrollView>
-    </>
+      </ScrollView>
+    </View>
   );
 };
 
