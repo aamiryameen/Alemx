@@ -23,7 +23,6 @@ export function parseFilters(filterString: string | null) {
       colorHue: filters.colorHue ?? 0
     };
   } catch (error) {
-    console.error('Failed to parse filters:', filterString, error);
     return {
       brightness: 1,
       contrast: 1,
