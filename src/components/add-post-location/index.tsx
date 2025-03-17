@@ -68,8 +68,8 @@ function AddPostLocation({
   }, []);
 
   return (
-    <ActionSheet height={isStory ? 560 : 490} ref={sheetRef} isLine>
-      <View className='flex flex-row w-full mt-3'>
+    <ActionSheet height={isStory ? 520 : 450} ref={sheetRef} isLine>
+      {/* <View className='flex flex-row w-full mt-3'>
         <TouchableOpacity
           className={`flex-1 justify-center items-center border-b h-8 ${
             activeBtn === 'map' ? 'border-red-1' : 'border-transparent'
@@ -94,7 +94,7 @@ function AddPostLocation({
             Saved Geo
           </Text>
         </TouchableOpacity>
-      </View>
+      </View> */}
       {activeBtn === 'map' ? (
         <View className='flex-1 mt-[20px] rounded-lg max-h-[382px] overflow-hidden'>
           {location ? (
@@ -131,11 +131,11 @@ function AddPostLocation({
               SET LOCATION
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity className='flex-1 justify-center items-center border  border-red-1 h-[49px] rounded-lg ml-2'>
+          {/* <TouchableOpacity className='flex-1 justify-center items-center border  border-red-1 h-[49px] rounded-lg ml-2'>
             <Text className='font-inter text-sm font-semibold text-lm-primary'>
               SAVE FOR LATER
             </Text>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </View>
       )}
     </ActionSheet>

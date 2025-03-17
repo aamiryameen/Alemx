@@ -1,10 +1,7 @@
-import React, {
-  useMemo,
-  useState,
-  RefObject,
-  useCallback,
-} from 'react';
+import React, { useMemo, useState, RefObject, useCallback } from 'react';
+
 import { Text, View, TouchableOpacity } from 'react-native';
+
 import { FlashList } from '@shopify/flash-list';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import Clipboard from '@react-native-clipboard/clipboard';
@@ -13,18 +10,23 @@ import useUser from 'store/user';
 import ReferredUser from '../user-referred';
 import ListEmpty from 'components/list-empty';
 import ShareLinks from 'components/shareLinks';
-import { showErrorToast } from 'lib/utils/toast';
 import SearchBar from 'components/ui/search-bar';
-import { IS_ANDROID } from 'lib/constants/platform';
 import LoadingIndicator from 'components/loading-indicator';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
+
+import { showErrorToast } from 'lib/utils/toast';
+import { IS_ANDROID } from 'lib/constants/platform';
+
 import useReferredUsers from 'services/user/get-referred-users';
 import useReferralLink from 'services/user/use-referral-link';
+
 import type { UserReferred } from 'types/services/user';
+
 import CloneIcon from 'assets/svgs/clone.svg';
 
-
-function ProfileReferralSheet({ sheetRef }: {
+function ProfileReferralSheet({
+  sheetRef
+}: {
   sheetRef: RefObject<BottomSheetModal>;
 }) {
   const { data, isLoading } = useReferralLink();
@@ -38,7 +40,7 @@ function ProfileReferralSheet({ sheetRef }: {
     data: dataUsers,
     isLoading: isLoadingUsers,
     fetchNextPage,
-    hasNextPage,
+    hasNextPage
   } = useReferredUsers();
 
   const users = useMemo(() => {
@@ -57,7 +59,7 @@ function ProfileReferralSheet({ sheetRef }: {
     ({ item }: { item: UserReferred }) => (
       <ReferredUser user={item} handleClose={handleDismissSheet} />
     ),
-    [],
+    []
   );
 
   const loadMoreUsers = useCallback(() => {
@@ -119,11 +121,13 @@ function ProfileReferralSheet({ sheetRef }: {
               />
             )}
           </View>
-          <View className={`flex-1 ${IS_ANDROID ? 'max-h-[120px]' : 'max-h-[150px]'}`}>
+          <View
+            className={`flex-1 ${
+              IS_ANDROID ? 'max-h-[120px]' : 'max-h-[150px]'
+            }`}>
             <ShareLinks
               referralLink={referralLink}
               title='Send via...'
-              gapInside={11}
               handleCloseSheet={handleDismissSheet}
             />
           </View>
