@@ -19,6 +19,7 @@ import ProfilePosts from 'components/profile-posts';
 import TextSecondary from 'components/typography/text-secondary';
 import MenuSheet from 'components/bottom-sheets/menu-sheet';
 import MenuSheetButton from 'components/menu-sheet-button';
+import TextPrimary from 'components/typography/text-primary';
 
 import type { MyProfileStackScreenProps } from 'types/navigation';
 
@@ -36,11 +37,13 @@ import LinkIcon from 'assets/svgs/linkLight.svg';
 import SendIcon from 'assets/svgs/send.svg';
 import ProfileIcon from 'assets/svgs/profileLight.svg';
 import BackIcon from 'assets/svgs/arrow-left-sec.svg';
-import PurchasedIcon from 'assets/svgs/purchased.svg';
+// import PurchasedIcon from 'assets/svgs/purchased.svg';
 import SavedIcon from 'assets/svgs/saved.svg';
 import EmailIcon from 'assets/svgs/email-sec.svg';
 import PointsIcon from 'assets/svgs/points.svg';
 import PinIcon from 'assets/svgs/pin.svg';
+import FlagIcon from 'assets/svgs/flag.svg';
+
 
 function MyProfileScreen({
   navigation,
@@ -196,10 +199,18 @@ function MyProfileScreen({
       icon: <EmailIcon />,
       text: 'Contact support',
       onPress: () => {
-        navigation.navigate('ContactSupport');
+        navigation.navigate('ContactForm');
         handleControllersDismiss();
-      }
-    }
+      },
+    },
+    {
+      icon: <FlagIcon />,
+      text: 'FAQ',
+      onPress: () => {
+        navigation.navigate('FAQ');
+        handleControllersDismiss();
+      },
+    },
   ];
 
   function handleNavigatePress(
@@ -284,7 +295,12 @@ function MyProfileScreen({
             onPress={handleSeePhoto}
             imageUrl={user?.profile_photo}
           />
-          <Title className='text-2xl text-center mt-4'>{user?.username}</Title>
+          <Title className='text-2xl text-center mt-4'>
+            {user?.username}
+          </Title>
+          <TextPrimary className='text-center text-blue-500 mb-1'>
+            @{user?.nickname}
+          </TextPrimary>
           {user?.description && (
             <Text className='font-inter text-xs font-medium text-center text-gray-5 mt-1'>
               {user?.description}

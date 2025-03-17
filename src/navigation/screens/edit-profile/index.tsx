@@ -986,9 +986,13 @@ function EditProfileScreen({
             </View>
           </View>
           <TouchableOpacity
-            className='bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-9'
             disabled={!isChanged}
-            onPress={handleSubmit(handleSaveChanges)}>
+            onPress={handleSubmit(handleSaveChanges)}
+            className={`
+              bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-9
+              ${isChanged ? 'opacity-100' : 'opacity-50'}
+            `}
+          >
             <Text className='font-inter text-sm font-semibold text-lm-primary'>
               UPDATE PROFILE
             </Text>
