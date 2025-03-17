@@ -893,7 +893,7 @@ function EditProfileScreen({
                   />
                 </View>
               </View>
-              <Accordion title='Show my AlemX earnings' st='mx-4' hiddenLine>
+              {/* <Accordion title='Show my AlemX earnings' st='mx-4' hiddenLine>
                 <View className='px-8'>
                   <View className='flex-row items-center justify-between py-5 pt-2'>
                     <Text className='font-inter text-sm font-normal text-gray-5'>
@@ -924,7 +924,7 @@ function EditProfileScreen({
                   </View>
                 </View>
                 <View className='border-b border-blue-2 mx-4 mt-4' />
-              </Accordion>
+              </Accordion> */}
               <Accordion title='Last Seen & Online' st='mx-4' hiddenLine>
                 <View className='px-8'>
                   <View className='flex-row items-center justify-between pb-3 pt-2'>
