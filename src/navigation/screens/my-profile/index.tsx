@@ -41,7 +41,7 @@ import BackIcon from 'assets/svgs/arrow-left-sec.svg';
 import SavedIcon from 'assets/svgs/saved.svg';
 import EmailIcon from 'assets/svgs/email-sec.svg';
 import PointsIcon from 'assets/svgs/points.svg';
-import PinIcon from 'assets/svgs/pin.svg';
+// import PinIcon from 'assets/svgs/pin.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
 
 
@@ -187,14 +187,14 @@ function MyProfileScreen({
         handleControllersDismiss();
       }
     },
-    {
-      icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
-      text: 'Pin sections',
-      onPress: () => {
-        navigation.navigate('PinSections');
-        handleControllersDismiss();
-      }
-    },
+    // {
+    //   icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
+    //   text: 'Pin sections',
+    //   onPress: () => {
+    //     navigation.navigate('PinSections');
+    //     handleControllersDismiss();
+    //   }
+    // },
     {
       icon: <EmailIcon />,
       text: 'Contact support',
