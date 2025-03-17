@@ -18,7 +18,7 @@ function TermsAndConditionsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <TextPrimary className='text-txt-lm-tertiary'>
-          Effective Date: November 10, 2024
+          Effective Date: March 17, 2025
           {'\n'} {'\n'}
           1. Introduction
           Welcome to Alemx!
@@ -51,64 +51,97 @@ function TermsAndConditionsScreen() {
           • Respect the privacy of other users.
           • Avoid spamming or harassing others.
           • Obtain permission before sharing other users’ content or personal information.
-          9. In-App Points and Usage Restrictions
-          9.1 Alem Seconds: In-App Points
+          9. Stories and Posts
+          As part of the Alemx platform’s social features, users may create and share content in the form of Stories and Posts.
+          {'\n'} {'\n'}
+          9.1 Stories
+          Stories are short-form content (text, images, video, or a combination) that are visible to other users for a limited time (typically 24 hours) unless otherwise stated.
+          {'\n'} {'\n'}
+          You understand that your posted stories may be viewed, replied to, or shared within the app by other users, depending on your privacy settings.
+          {'\n'} {'\n'}
+          Alemx reserves the right to moderate or remove any story content that violates community guidelines or applicable laws.
+          {'\n'} {'\n'}
+          9.2 Posts
+          Posts may include text, images, videos, hashtags, locations, and other metadata. Users can pin selected posts to the top of their profile to highlight important or favourite content.
+          {'\n'} {'\n'}
+          Posts are displayed in your public profile (unless marked private) and may be visible in feeds, discovery sections, or search results.
+          {'\n'} {'\n'}
+          9.3 Ownership and Responsibility
+          You retain ownership of your Stories and Posts, but by submitting them to the Alemx platform, you grant us a license to use, display, and distribute that content within the platform as described in Section 7.
+          {'\n'} {'\n'}
+          You are solely responsible for the accuracy of any content you post, including tags, descriptions, and locations.
+          {'\n'} {'\n'}
+          9.4 Prohibited Content
+          You agree not to post content that is:
+          {'\n'} {'\n'}
+          • Harassing, offensive, pornographic, defamatory, or otherwise unlawful;
+          • Spammy or misleading;
+          • Violative of another person’s privacy, intellectual property, or data rights.
+          9.5 Content Visibility and Deletion
+          You may delete your Stories or Posts at any time through your profile.
+          {'\n'} {'\n'}
+          Alemx may retain copies of deleted content for a limited time for audit, moderation, or legal purposes, as detailed in Section 9 (Data Access and Retention).
+          {'\n'} {'\n'}
+          10. In-App Points and Usage Restrictions
+          10.1 Alem Seconds: In-App Points
           Alem Seconds is an in-app points system within the Alemx platform that incentives users for completing educational module "Watch and Learn" for financial literacy. Additionally, users can accrue Alem Seconds through our Referral Program by inviting friends to join the platform, thereby fostering a collaborative learning community. By spurring users with Alem Seconds for their referrals, Alemx platform cultivates a community of “brand advocates” who are motivated to share their knowledge and experiences with others. This organic promotion enhances brand loyalty and encourages continuous engagement within the platform.
           {'\n'} {'\n'}
           • Usage of Alem Seconds: Alem Seconds can only be utilized within the Alemx platform. Users may redeem these points exclusively to unlock or acquire unique stickers available in the Messenger feature of the Alemx platform.
           • Non-Transferability: Alem Seconds are non-transferable and cannot be exchanged for cash or any other form of currency outside the Alemx platform.
           • Visibility of Accrued Alem Seconds: accrued Alem Seconds will be credited to user’s balance and will be visible on the Balance screen report of the Alemx platform.
           • Modification of Points System: The company reserves the right to modify, suspend, or terminate the Alem Seconds program at any time, with or without notice. Any changes will be communicated to users through the app or via email.
-          9.2 Referral Program Features and Usage
+          10.2 Referral Program Features and Usage
           The Alemx platform offers a Referral Program designed to encourage users to invite friends and family to join the community. By participating in this program, users can accrue in-app rewards known as Alem Seconds, which can be used within the platform.
           {'\n'} {'\n'}
-          9.2.1 Eligibility
+          10.2.1Eligibility
+          {'\n'} {'\n'}
           • To participate in the Referral Program, users must have an active Alemx account.
           • Referrals must be new users who have not previously registered on the Alemx platform.
-          9.2.2 Referral Link Sharing
+          10.2.2 Referral Link Sharing
           • Users are encouraged to share their unique referral links through social media, email, or other communication channels.
           • Users must not engage in spammy or aggressive marketing tactics when sharing their referral links. Any misuse may result in suspension or termination of the user’s account.
-          9.2.3 Modifications and Termination
+          10.2.3 Modifications and Termination
           • Alemx reserves the right to modify or discontinue the Referral Program at any time without prior notice.
           • Any changes to the Referral Program will be communicated to users via the platform or email.
           • Users have the right to opt out of the referral program at any time. To do this, an email needs to be sent with request to our customer support team at support@alemx.com. User needs to include the name, and the email address associated with his/her account, and clearly indicate that wishes to withdraw from the referral program.
           {'\n'} {'\n'}
-          9.2.4 Compliance with Terms
+          10.2.4 Compliance with Terms
           • By participating in the Referral Program, users agree to comply with these Terms and Conditions.
           • Failure to adhere to these terms may result in forfeiture of earned Alem Seconds and possible account suspension.
-          9.3 “Watch and Learn” Feature
+          10.3 “Watch and Learn” Feature
           The Educational “Watch and Learn” Feature within the Alemx platform allows users to accrue in-app rewards(incentives), known as Alem Seconds, by completing designated educational modules for Financial Literacy. Alem Seconds serve as non-transferable in-app points that can only be used within the Alemx platform.
           {'\n'} {'\n'}
           By engaging with eligible educational content in the “Watch and Learn” section, users accumulate Alem Seconds as recognition for their commitment to enhancing their financial literacy and knowledge. This process is governed by Alemx’s Proof-of-Attention (PoA) mechanism, which acknowledges users' efforts in learning and personal development on everyday base. Alem Seconds can be spent on unlocking or acquiring exclusive stickers available in the Messenger feature within the platform (in the future, the range of opportunities will expand). Alem Seconds will be granted only after you successfully complete the required interactions (e.g., to answer correctly in the shortest).
           {'\n'} {'\n'}
-          9.3.1 Participation Requirements
+          10.3.1 Participation Requirements
+          {'\n'} {'\n'}
           • Users must have an active Alemx account to access the "Watch and Learn" feature.
           • Participation in the educational modules is voluntary but encouraged to maximize learning opportunities.
-          9.3.2 Reward Structure
+          10.3.2 Reward Structure 
           Users will receive Alem Seconds for completing specific tasks within the "Watch and Learn" feature, including:
           {'\n'} {'\n'}
-          o Watching educational Questions with 4 possible answers among which there is one correct answer
-          o Successfully answering quiz question related to the content
-          9.3.3 Modifications
+          • Watching educational Questions with 4 possible answers among which there is one correct answer
+          • Successfully answering quiz question related to the content
+          10.3.3 Modifications
           • Alemx reserves the right to modify or discontinue the "Watch and Learn" feature (the Educational Incentives program) and its incentive structure at any time without prior notice.
           • Any changes will be communicated to users via the platform or email.
           {'\n'} {'\n'}
-          9.3.4 Compliance
+          10.3.4 Compliance
           • By participating in the "Watch and Learn" feature, users agree to comply with these Terms and Conditions as well as any additional guidelines provided by Alemx. By agreeing to these Terms and Conditions, you acknowledge and consent to the use of the Educational Incentives feature, including the accruing of Alem Seconds in accordance with the rules and limitations specified by Alemx.
           • If users have any concerns about "Watch and Learn" feature, users can contact and provide feedback directly through the app or by contacting Alemx customer support team at support@alemx.com.
           {'\n'} {'\n'}
           Please Note: Alem Seconds hold no cash value, are non-exchangeable for fiat or other currencies, and may not be withdrawn or used outside the Alemx platform.
           {'\n'} {'\n'}
-          10. Proof-of-Attention (PoA) Protocol
+          11. Proof-of-Attention (PoA) Protocol
           {'\n'} {'\n'}
           The Proof-of-Attention (PoA) protocol is a unique mechanism within the Alemx platform that recognizes and rewards users for their knowledge development, logical thinking, building self-confidence. It encourages players to expand and organize their knowledge about the finance world. It allows participants to apply their knowledge across various subjects, enhancing their intellectual abilities. Players encounter questions that require logical analysis and critical thinking. This helps develop problem-solving skills and decision-making abilities.
           {'\n'} {'\n'}
           By participating in the Alemx platform, you agree to be bound by the rules and mechanics of the PoA protocol.
           {'\n'} {'\n'}
-          10.1 How PoA Works
+          11.1 How PoA Works
           Through PoA, users are spurred with the platform’s in-app points (Alem Seconds) for participating in the educational module "Watch and Learn", which focuses on financial literacy. Each interaction—whether it involves engaging with educational content or answering quiz questions—accrues Alem Seconds based on the correctness of their answers and the level of their engagement. This system allows users to receive rewards simply by dedicating their time and attention to acquiring and enhancing their financial knowledge. Furthermore, users can accumulate Alem Seconds through the referral program by inviting friends to join the platform, which helps cultivate a collaborative learning community. These points are intended to boost user engagement and motivate learning.
           {'\n'} {'\n'}
-          10.2 Content-Based Incentive Reward Mechanism:
+          11.2 Content-Based Incentive Reward Mechanism:
           By using the Alemx platform, users can accrue Alem Seconds under the following conditions:
           {'\n'} {'\n'}
           • Registration
@@ -118,26 +151,26 @@ function TermsAndConditionsScreen() {
           o When a new user registers using an existing user's referral link, the referring user will receive 20 Alem Seconds.
           • Watch and Learn
           Users enter the educational module "Watch and Learn" where a timer starts at 25 seconds. They need select one answer within this time frame, reinforcing their understanding of financial concepts.
-          o If correct, they receive 25 Alem Seconds along with a notification stating: "This is the correct answer! You get 25 Alem Seconds," which reinforces their learning. Afterward, they can return to the main screen.
-          o If incorrect, a notification appears: "Wrong answer! You have 20 seconds." Users are encouraged to reflect on their choice and have 20 seconds to answer correctly for 20 Alem Seconds, receiving a confirmation message that reinforces their learning.
-          o If still incorrect, another notification states, "Wrong answer! You have 15 seconds." Users can receive 15 Alem Seconds if they answer correctly within this time, promoting persistence in their learning journey.
-          o After three incorrect attempts, users see the message "Wrong answer! Try again tomorrow," encouraging them to revisit the material and improve their understanding before trying again.
-          o If no action is taken within one minute, the message "Your time is up! Try again tomorrow" is displayed, prompting users to engage actively with the content during their next visit.  
+          • If correct, they receive 25 Alem Seconds along with a notification stating: "This is the correct answer! You get 25 Alem Seconds," which reinforces their learning. Afterward, they can return to the main screen.
+          • If incorrect, a notification appears: "Wrong answer! You have 20 seconds." Users are encouraged to reflect on their choice and have 20 seconds to answer correctly for 20 Alem Seconds, receiving a confirmation message that reinforces their learning.
+          • If still incorrect, another notification states, "Wrong answer! You have 15 seconds." Users can receive 15 Alem Seconds if they answer correctly within this time, promoting persistence in their learning journey.
+          • After three incorrect attempts, users see the message "Wrong answer! Try again tomorrow," encouraging them to revisit the material and improve their understanding before trying again.
+          • If no action is taken within one minute, the message "Your time is up! Try again tomorrow" is displayed, prompting users to engage actively with the content during their next visit.  
           {'\n'} {'\n'}
           These incentive awards are subject to Alemx’s terms and conditions, and Alemx reserves the right to modify or update the earning structure at any time.
           {'\n'} {'\n'}
-          10.3 Seamless Integration with Alemx platform
+          11.3 Seamless Integration with Alemx platform
           Rewards accumulated through the PoA can be utilized within the platform for various features, such as "unlocking or acquiring exclusive stickers" (available for 10 Alem Seconds per package). The range of customization options is expected to expand in the future.
           {'\n'} {'\n'}
-          10.4 Display of Accrued Alem Seconds
+          11.4 Display of Accrued Alem Seconds
           Accumulated and spent Alem Seconds will be added to the user’s Balance and will be visible on the Balance Report screen of the Alemx platform. Users can reach this information through the Wallet Icon at the bottom of a mobile phone screen. The Wallet icon provides access to the Balance report feature, enabling users to view their accumulated and spent Alem Seconds, and it is not intended to represent traditional financial concepts.
           {'\n'} {'\n'}
-          10.5 Misuse of the PoA System
+          11.5 Misuse of the PoA System
           Any attempt to manipulate the PoA system (including using bots, automation, or other unauthorized techniques) is strictly prohibited.
           {'\n'} {'\n'}
           Alemx reserves the right to suspend or terminate accounts found to be in violation of the PoA rules and may forfeit any accrued Alem Seconds. 
           {'\n'} {'\n'}
-          9. Data Access and Retention
+          12. Data Access and Retention
           Important Notice: By granting Alemx access to your data, you agree that Alemx retains the right to access and use this data for an indefinite period, even if you terminate your account or cease using the platform. This includes but is not limited to, any content you post, interactions you engage in, and data generated through your use of the platform.
           {'\n'} {'\n'}
           You have the right to request the deletion of this data at any time. This right is subject to certain exceptions, including but not limited to:
@@ -146,7 +179,7 @@ function TermsAndConditionsScreen() {
           • Legitimate Business Purposes: We may also retain data necessary for our legitimate business interests, such as maintaining security and preventing fraud.
           If we cannot fully comply with your deletion request, we will inform you of the reasons for our inability to do so within a reasonable timeframe. To exercise your right to deletion, please contact us at support@alemx.com with your request. We will respond to your request in accordance with applicable laws.
           {'\n'} {'\n'}
-          10. Prohibited Activities
+          13. Prohibited Activities
           You agree not to engage in any activities that violate these Terms, including but not limited to:
           {'\n'} {'\n'}
           - Posting harmful, offensive, or illegal content.
@@ -155,28 +188,27 @@ function TermsAndConditionsScreen() {
           {'\n'} {'\n'}
           - Interfering with the operation of the platform.
           {'\n'} {'\n'}
-          11. Termination
+          14. Termination
           Alemx reserves the right to suspend or terminate your account and access to the platform at any time, for any reason, including but not limited to, violation of these Terms.
           {'\n'} {'\n'}
-          12. Disclaimer of Warranties
+          15. Disclaimer of Warranties
           Alemx provides the platform on an "as-is" and "as-available" basis. We do not warrant that the platform will be uninterrupted, error-free, or free of viruses or other harmful components.
           {'\n'} {'\n'}
-          13. Limitation of Liability
+          16. Limitation of Liability
           To the maximum extent permitted by law, Alemx shall not be liable for any indirect, incidental, special, consequential, or punitive damages, or any loss of profits or revenues, whether incurred directly or indirectly, or any loss of data, use, goodwill, or other intangible losses resulting from your use of the platform.
           {'\n'} {'\n'}
-          14. Governing Law
+          17. Governing Law
           These Terms are governed by and construed in accordance with the laws of the jurisdiction in which Alemx operates, without regard to its conflict of law principles.
           {'\n'} {'\n'}
-          15. Changes to Terms
+          18. Changes to Terms
           Alemx may update these Terms from time to time. We will notify you of any changes by posting the new Terms on the platform. Your continued use of the platform after such changes constitutes your acceptance of the new Terms.
           {'\n'} {'\n'}
-          16. Contact Information
+          19. Contact Information
           If you have any questions or concerns about these Terms, please contact us at support@alemx.com.
           {'\n'} {'\n'}
           By using Alemx, you acknowledge that you have read, understood, and agree to be bound by these Terms and Conditions.
           {'\n'} {'\n'}
           2
-          {'\n'} {'\n'}
           USA office: 16192 Coastal Highway, Lewes, Delaware, Country of Sussex, Delaware
           {'\n'} {'\n'}
           EU office: Harju maakond, Tallinn, Kristiine linnaosa, Keemia tn 4, 10616
@@ -184,6 +216,7 @@ function TermsAndConditionsScreen() {
           MENA office: Boulevard Plaza Tower 1, office 1904
           {'\n'} {'\n'}
           BVI office: Intershore Chambers, Road Town, Tortola, British Virgin Islands, VG1110
+          {'\n'} {'\n'}
         </TextPrimary>
       </ScrollView>
     </SafeAreaView>
