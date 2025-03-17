@@ -1314,7 +1314,6 @@ function Comments({
                 className='font-inter text-sm font-normal text-lm-primary ml-4 mb-1 flex-1 mr-1'
                 placeholderTextColor='rgba(255, 255, 255, 0.3)'
                 onFocus={handleCloseEmojiWindow}
-                secureTextEntry={true}
               />
             </View>
             <View>
