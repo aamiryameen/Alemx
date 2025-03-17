@@ -749,7 +749,7 @@ function PreviewStory({
       </Text> */}
         </View>
       </View>
-      {release && ownerUser?.id != user?.id && (
+      {/* {release && ownerUser?.id != user?.id && (
         <View
           className={`absolute right-4 z-10 ${
             release
@@ -782,6 +782,61 @@ function PreviewStory({
             </Text>
           </TouchableOpacity>
         </View>
+      )} */}
+      {release && (
+        <View
+          className={`absolute right-4 z-10 ${
+            IS_IOS
+              ? ownerUser?.id != user?.id
+                ? 'bottom-[180px]'
+                : 'bottom-[40px]'
+              : ownerUser?.id != user?.id
+              ? 'bottom-[150px]'
+              : 'bottom-[10px]'
+          }`}>
+          {ownerUser?.id != user?.id ? (
+            <View>
+              <IconButton>
+                <ShareIcon color='white' width={38} height={38} />
+              </IconButton>
+              <TouchableOpacity
+                className='flex-col items-center relative mt-5'
+                onPress={handleLikeStory}>
+                {activeStory?.isLiked ? (
+                  <HeartFullIcon width={37} height={34} />
+                ) : (
+                  <HeartIcon width={37} height={34} />
+                )}
+                <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
+                  {activeStory.totalLikes}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                className='flex-col items-center mt-4'
+                onPress={handleOpenSheet}>
+                <ChatIcon />
+                <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
+                  {activeStory.totalComments}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View>
+              <TouchableOpacity
+                className='flex-col items-center relative mt-5'
+                onPress={handleLikeStory}>
+                {activeStory?.isLiked ? (
+                  <HeartFullIcon width={37} height={34} />
+                ) : (
+                  <HeartIcon width={37} height={34} />
+                )}
+                <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
+                  {activeStory.totalLikes}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
+        </View>
       )}
       {!release && (
         <TouchableOpacity
@@ -805,7 +860,6 @@ function PreviewStory({
               placeholder='Type comment ...'
               className='font-inter text-sm font-normal w-[200px] text-lm-primary flex-1 mr-2'
               placeholderTextColor='background: rgba(255, 255, 255, 0.3)'
-              secureTextEntry={true}
               value={textComment}
               onChangeText={handleChangeText}
             />
