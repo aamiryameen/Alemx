@@ -269,11 +269,11 @@ const ProfilePosts = ({
             text: item?.is_saved ? 'Unsave post' : 'Save post',
             onPress: () => handleSaveOrUnSavePost()
           },
-          {
-            icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
-            text: 'Pin post',
-            onPress: () => handleOpenPinSheet()
-          }
+          // {
+          //   icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
+          //   text: 'Pin post',
+          //   onPress: () => handleOpenPinSheet()
+          // }
         ];
       } else {
         newBtns = [
@@ -292,11 +292,11 @@ const ProfilePosts = ({
             text: item?.is_saved ? 'Unsave post' : 'Save post',
             onPress: () => handleSaveOrUnSavePost()
           },
-          {
-            icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
-            text: 'Pin post',
-            onPress: () => handleOpenPinSheet()
-          }
+          // {
+          //   icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
+          //   text: 'Pin post',
+          //   onPress: () => handleOpenPinSheet()
+          // }
           // {
           //   icon: <DownloadIcon color='rgba(113, 113, 113, 1)' />,
           //   text: 'Download',
@@ -323,11 +323,11 @@ const ProfilePosts = ({
               navigation.navigate('EditPost', { postId: item.id });
             }
           },
-          {
-            icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
-            text: 'Pin post',
-            onPress: () => handleOpenPinSheet()
-          },
+          // {
+          //   icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
+          //   text: 'Pin post',
+          //   onPress: () => handleOpenPinSheet()
+          // },
           {
             icon: (
               <TrashIcon
@@ -352,11 +352,11 @@ const ProfilePosts = ({
         ];
       } else {
         newBtns = [
-          {
-            icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
-            text: 'Pin post',
-            onPress: () => handleOpenPinSheet()
-          },
+          // {
+          //   icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
+          //   text: 'Pin post',
+          //   onPress: () => handleOpenPinSheet()
+          // },
           {
             icon: (
               <TrashIcon
