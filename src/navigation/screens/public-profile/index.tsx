@@ -33,6 +33,7 @@ import StyledFastImage from 'components/styled/fast-image';
 import MenuSheetButton from 'components/menu-sheet-button';
 import MenuSheet from 'components/bottom-sheets/menu-sheet';
 import useProfileById from 'services/user/use-profile-by-id';
+import TextPrimary from 'components/typography/text-primary';
 import useReferralLink from 'services/user/use-referral-link';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 import { addStarUser } from 'services/user/assign-starred-user';
@@ -347,6 +348,9 @@ function PublicProfileScreen({
                 />
               )}
             </View>
+            <TextPrimary className='text-center text-blue-500 mb-1'>
+              @{publicUser?.nickname}
+            </TextPrimary>
             {publicUser?.description && (
               <Text className='font-inter text-xs font-medium text-center text-gray-5 mt-1'>
                 {publicUser?.description}
