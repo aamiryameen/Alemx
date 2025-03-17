@@ -1,13 +1,19 @@
-import React, { useMemo, useState, useCallback, useRef } from 'react';
-import { TouchableOpacity, View, Text, Image, ScrollView } from 'react-native';
+import React from 'react';
+import { View, Text, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { CompositeScreenProps } from '@react-navigation/native';
-import {
-  MyProfileStackScreenProps,
-  RootStackScreenProps,
-} from 'types/navigation';
-import ScreenHeader from 'components/screen-header';
+import type { CompositeScreenProps } from '@react-navigation/native';
+
 import Accordion from 'components/accordion';
+import ScreenHeader from 'components/screen-header';
+import type {
+  RootStackScreenProps,
+  MyProfileStackScreenProps,
+} from 'types/navigation';
+
+type Question = {
+  question: string;
+  answer: string;
+};
 
 type ScreenProps = CompositeScreenProps<
   RootStackScreenProps<'MyProfile'>,
@@ -15,10 +21,7 @@ type ScreenProps = CompositeScreenProps<
 >;
 
 function FAQScreen({ navigation }: ScreenProps) {
-  const questions: {
-    question: string;
-    answer: string;
-  }[] = [
+  const questions: Question[] = [
     {
       question: 'What login options are available in the app?',
       answer:
@@ -72,7 +75,7 @@ function FAQScreen({ navigation }: ScreenProps) {
       answer:
         'You can contact our support team, and they will work quickly to resolve the issue.',
     },
-  ];
+  ] as const;
 
   return (
     <SafeAreaView className="flex-1" edges={['bottom']}>
@@ -84,13 +87,7 @@ function FAQScreen({ navigation }: ScreenProps) {
         textStyles="text-center"
       />
       <ScrollView>
-        <View className="items-center">
-          <Text className="font-inter text-xs font-normal text-lm-primary text-center max-w-[284px] mt-4">
-            Lorem ipsum dolor sit amet, sea simul facilisis vituperata ea, mea
-            eirmod prompta invenire te.
-          </Text>
-        </View>
-        <View className="mt-[45px]" style={{ rowGap: 5 }}>
+        <View className="mt-[15px]" style={{ rowGap: 5 }}>
           {questions.map((item, index) => (
             <Accordion
               title={item.question}

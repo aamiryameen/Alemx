@@ -87,13 +87,13 @@ import type { Gender } from 'types/common/Gender';
 import type { MyProfileStackScreenProps } from 'types/navigation';
 import GalleryIcon from 'assets/svgs/gallery.svg';
 import BackIcon from 'assets/svgs/arrow-left-sec.svg';
-import PenIcon from 'assets/svgs/pen.svg';
+// import PenIcon from 'assets/svgs/pen.svg';
 import SettingsIcon from 'assets/svgs/settings.svg';
 import SuccessIcon from 'assets/svgs/success-tick.svg';
 import CloseIcon from 'assets/svgs/plus.svg';
 import CalendarIcon from 'assets/svgs/calendar.svg';
 import StarIcon from 'assets/svgs/empty-star.svg';
-import ArchiveIcon from 'assets/svgs/archive.svg';
+// import ArchiveIcon from 'assets/svgs/archive.svg';
 import PurchasedIcon from 'assets/svgs/purchased.svg';
 import CancelIcon from 'assets/svgs/cancel.svg';
 import VerifyIcon from 'assets/svgs/verify.svg';
@@ -199,10 +199,10 @@ function EditProfileScreen({
   const isChanged = Object.keys(dirtyFields).length > 0;
 
   const links: MenuSheetButtonProps[] = [
-    {
-      icon: <ArchiveIcon color='white' />,
-      text: 'Archive'
-    },
+    // {
+    //   icon: <ArchiveIcon color='white' />,
+    //   text: 'Archive'
+    // },
     {
       icon: <PurchasedIcon color='white' />,
       text: 'Ads intensity',
@@ -708,17 +708,17 @@ function EditProfileScreen({
               <Text className='font-inter text-xs font-normal text-gray-1 mr-3'>
                 {watch('info')}
               </Text>
-              <IconButton>
+              {/* <IconButton>
                 <PenIcon
                   width={16}
                   height={16}
                   color='rgba(113, 113, 113, 1)'
                 />
-              </IconButton>
+              </IconButton> */}
             </View>
-            <Text className='font-inter text-xs font-normal text-red mt-2'>
+            {/* <Text className='font-inter text-xs font-normal text-red mt-2'>
               Portfolio on Behance
-            </Text>
+            </Text> */}
           </View>
           <View className='mx-3 mt-4'>
             <TextInput
@@ -986,9 +986,13 @@ function EditProfileScreen({
             </View>
           </View>
           <TouchableOpacity
-            className='bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-9'
             disabled={!isChanged}
-            onPress={handleSubmit(handleSaveChanges)}>
+            onPress={handleSubmit(handleSaveChanges)}
+            className={`
+              bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-9
+              ${isChanged ? 'opacity-100' : 'opacity-50'}
+            `}
+          >
             <Text className='font-inter text-sm font-semibold text-lm-primary'>
               UPDATE PROFILE
             </Text>
