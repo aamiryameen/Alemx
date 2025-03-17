@@ -36,11 +36,13 @@ import LinkIcon from 'assets/svgs/linkLight.svg';
 import SendIcon from 'assets/svgs/send.svg';
 import ProfileIcon from 'assets/svgs/profileLight.svg';
 import BackIcon from 'assets/svgs/arrow-left-sec.svg';
-import PurchasedIcon from 'assets/svgs/purchased.svg';
+// import PurchasedIcon from 'assets/svgs/purchased.svg';
 import SavedIcon from 'assets/svgs/saved.svg';
 import EmailIcon from 'assets/svgs/email-sec.svg';
 import PointsIcon from 'assets/svgs/points.svg';
 import PinIcon from 'assets/svgs/pin.svg';
+import FlagIcon from 'assets/svgs/flag.svg';
+
 
 function MyProfileScreen({
   navigation,
@@ -196,10 +198,18 @@ function MyProfileScreen({
       icon: <EmailIcon />,
       text: 'Contact support',
       onPress: () => {
-        navigation.navigate('ContactSupport');
+        navigation.navigate('ContactForm');
         handleControllersDismiss();
-      }
-    }
+      },
+    },
+    {
+      icon: <FlagIcon />,
+      text: 'FAQ',
+      onPress: () => {
+        navigation.navigate('FAQ');
+        handleControllersDismiss();
+      },
+    },
   ];
 
   function handleNavigatePress(
