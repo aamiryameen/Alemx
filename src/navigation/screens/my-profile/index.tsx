@@ -168,14 +168,14 @@ function MyProfileScreen({
         handleControllersDismiss();
       }
     },
-    {
-      icon: <PurchasedIcon color='#717171' />,
-      text: 'Purchased content',
-      onPress: () => {
-        navigation.navigate('PurchasedContent');
-        handleControllersDismiss();
-      }
-    },
+    // {
+    //   icon: <PurchasedIcon color='#717171' />,
+    //   text: 'Purchased content',
+    //   onPress: () => {
+    //     navigation.navigate('PurchasedContent');
+    //     handleControllersDismiss();
+    //   }
+    // },
     {
       icon: <SavedIcon />,
       text: 'Saved posts',
