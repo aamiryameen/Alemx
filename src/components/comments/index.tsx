@@ -197,6 +197,7 @@ function Comments({
     useState<CommentsItemData | null>(null);
   const [keyboardHeight] = useState(new Animated.Value(0));
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+  const [wrapperCommentId, setWrapperCommentId] = useState<number | null>(null);
 
   const loadMoreComments = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -670,6 +671,8 @@ function Comments({
     setReplyComments(prevComments =>
       prevComments.filter(comment => comment.comment_id !== comment_id)
     );
+
+    setWrapperCommentId(null);
   }
 
   function handleTextChange(text: string) {
@@ -715,6 +718,10 @@ function Comments({
         await refetchPostComments();
         setActiveCommentMenu(null);
         setIsVisibleNotice(false);
+
+        if (wrapperCommentId) {
+          handleCloseReplyComments(wrapperCommentId);
+        }
       }
     } catch (e) {
       console.error('Erorr delete comment: ' + e);
@@ -845,12 +852,16 @@ function Comments({
           data.image_id = uploadedImageIdsRef.current;
         }
 
-        await editPosComment(data);
+        const res = await editPosComment(data);
         refetchPostComments();
         setValueComment('');
         setActiveEditComment(null);
         setMediaFileSend(null);
         uploadedImageIdsRef.current = null;
+
+        if (wrapperCommentId) {
+          handleCloseReplyComments(wrapperCommentId);
+        }
       }
     } catch (e) {
       console.error('Error create comment: ' + e);
@@ -858,6 +869,10 @@ function Comments({
       setIsLoadingUpload(false);
     }
   }
+
+  console.log(
+    'activeEditComment: ' + JSON.stringify(activeEditComment, null, 2)
+  );
 
   function handleDeleteEditCommentPhoto() {
     setActiveEditComment(prevState => {
@@ -872,6 +887,21 @@ function Comments({
     setActiveEditComment(null);
     setMediaFileSend(null);
     setValueComment('');
+  }
+
+  function handleOnLongPress(item: CommentsItemData, commentId?: number) {
+    setActiveCommentMenu(item);
+    setIsOpenFilterMenu(false);
+
+    if (commentId) {
+      setWrapperCommentId(commentId);
+    }
+  }
+
+  function handleOnPress() {
+    setActiveCommentMenu(null);
+    setIsOpenFilterMenu(false);
+    setWrapperCommentId(null);
   }
 
   useEffect(() => {
@@ -937,6 +967,8 @@ function Comments({
     };
   }, []);
 
+  console.log('replyComments: ' + JSON.stringify(replyComments, null, 2));
+
   return (
     <ActionSheet
       ref={sheetRef}
@@ -950,10 +982,7 @@ function Comments({
           className={`flex-1 ${
             isEmojiPickerShowing && (IS_IOS ? 'mb-[30px]' : 'mb-[15px]')
           } mx-[-16px]`}
-          onPress={() => {
-            setIsOpenFilterMenu(false);
-            setActiveCommentMenu(null);
-          }}
+          onPress={handleOnPress}
           activeOpacity={1}>
           <View className='flex-row items-center justify-between relative mx-4 z-50'>
             <Text className='font-sans text-lg font-normal text-lm-primary mt-1'>
@@ -1025,24 +1054,18 @@ function Comments({
                       : 0;
 
                     return (
-                      <View
-                        className={`rounded-2xl px-2 ${
-                          activeCommentMenu?.id === item.id && 'bg-gray-2'
-                        }`}
-                        key={item.id}>
-                        <TouchableOpacity
-                          className='flex-row justify-between items-start relative'
-                          activeOpacity={1}
-                          onLongPress={() => {
-                            setActiveCommentMenu(item);
-                            setIsOpenFilterMenu(false);
-                          }}
-                          onPress={() => {
-                            setActiveCommentMenu(null);
-                            setIsOpenFilterMenu(false);
-                          }}>
-                          <View className='py-4'>
-                            <View>
+                      <View key={item.id}>
+                        <View className='flex-row items-start relative'>
+                          <View className='py-4 flex-1'>
+                            <TouchableOpacity
+                              activeOpacity={1}
+                              onLongPress={() => {
+                                handleOnLongPress(item);
+                              }}
+                              onPress={handleOnPress}
+                              className={`rounded-2xl py-2 px-3 ${
+                                activeCommentMenu?.id === item.id && 'bg-gray-2'
+                              }`}>
                               <View className='flex-row items-center'>
                                 <UserAvatar
                                   category={'GRAY'}
@@ -1091,20 +1114,26 @@ function Comments({
                                   )}
                                 </View>
                               )}
-                            </View>
+                            </TouchableOpacity>
                             <AnimatedReplies
                               item={item}
                               expandedComments={expandedComments}
                               visibleRepliesCount={visibleRepliesCount}
                               replyComments={replyComments}
+                              setReplyComments={setReplyComments}
                               handleLikeReplyCommentsToggle={
                                 handleLikeReplyCommentsToggle
                               }
                               handleRedirectToProfileUser={
                                 handleRedirectToProfileUser
                               }
+                              handleOnLongPress={handleOnLongPress}
+                              handleOnPress={handleOnPress}
+                              activeCommentMenu={activeCommentMenu}
+                              handleEdit={handleEdit}
+                              setIsVisibleNotice={setIsVisibleNotice}
                             />
-                            <View className='mt-3 flex-row items-center'>
+                            <View className='mt-3 flex-row items-center px-3'>
                               {expandedComments.includes(item.id) ? (
                                 <View className='flex-row items-center'>
                                   {foundReply &&
@@ -1178,7 +1207,7 @@ function Comments({
                               </TouchableOpacity>
                             </View>
                           </View>
-                          <View className='flex-col mt-6 absolute top-0 right-1'>
+                          <View className='flex-col mt-6 absolute top-1 right-3'>
                             {item?.is_liked ? (
                               <IconButton
                                 onPress={() =>
@@ -1208,7 +1237,7 @@ function Comments({
                             }
                             styles={{ rowGap: 8 }}
                           />
-                        </TouchableOpacity>
+                        </View>
                       </View>
                     );
                   })}

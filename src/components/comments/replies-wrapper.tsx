@@ -3,15 +3,21 @@ import { Animated, Easing, View } from 'react-native';
 
 import ReplyItem from './reply-item';
 
-import type { ReplyCommentsData } from '.';
+import type { CommentsItemData, ReplyCommentsData } from '.';
 
 interface AnimatedRepliesProps {
   item: any;
   visibleRepliesCount: any;
   expandedComments: any;
   replyComments: ReplyCommentsData[];
+  setReplyComments: (value: ReplyCommentsData[]) => void;
   handleLikeReplyCommentsToggle: (value: number, is_liked: boolean) => void;
   handleRedirectToProfileUser: (value: string) => void;
+  handleOnLongPress: (value: CommentsItemData, commentId?: number) => void;
+  handleOnPress: () => void;
+  activeCommentMenu: CommentsItemData | null;
+  handleEdit: () => void;
+  setIsVisibleNotice: (value: boolean) => void;
 }
 
 function AnimatedReplies({
@@ -19,8 +25,14 @@ function AnimatedReplies({
   expandedComments,
   visibleRepliesCount,
   replyComments,
+  setReplyComments,
   handleLikeReplyCommentsToggle,
-  handleRedirectToProfileUser
+  handleRedirectToProfileUser,
+  handleOnLongPress,
+  handleOnPress,
+  activeCommentMenu,
+  handleEdit,
+  setIsVisibleNotice
 }: AnimatedRepliesProps) {
   const heightAnim = useRef(new Animated.Value(0)).current;
   const [contentHeight, setContentHeight] = useState(0);
@@ -50,11 +62,11 @@ function AnimatedReplies({
           outputRange: [0, 1]
         }),
         height: heightAnim,
-        overflow: 'hidden'
+        overflow: activeCommentMenu ? 'visible' : 'hidden'
       }}
-      className={`${isVisible && 'mt-3'}`}>
+      className={`${isVisible && 'mt-3'} z-20`}>
       <View
-        className='absolute opacity-0 top-'
+        className='absolute opacity-0'
         style={{ rowGap: 15 }}
         onLayout={event => setContentHeight(event.nativeEvent.layout.height)}>
         {replies.slice(0, visibleCount).map((reply, index) => (
@@ -63,16 +75,30 @@ function AnimatedReplies({
             reply={reply}
             handleLikeReplyCommentsToggle={handleLikeReplyCommentsToggle}
             handleRedirectToProfileUser={handleRedirectToProfileUser}
+            handleOnLongPress={handleOnLongPress}
+            handleOnPress={handleOnPress}
+            activeCommentMenu={activeCommentMenu}
+            handleEdit={handleEdit}
+            setIsVisibleNotice={setIsVisibleNotice}
+            setReplyComments={setReplyComments}
+            commentId={item.id}
           />
         ))}
       </View>
-      <View style={{ rowGap: 15 }}>
+      <View style={{ rowGap: 5 }}>
         {replies.slice(0, visibleCount).map((reply, index) => (
           <ReplyItem
             key={index}
             reply={reply}
             handleLikeReplyCommentsToggle={handleLikeReplyCommentsToggle}
             handleRedirectToProfileUser={handleRedirectToProfileUser}
+            handleOnLongPress={handleOnLongPress}
+            handleOnPress={handleOnPress}
+            activeCommentMenu={activeCommentMenu}
+            handleEdit={handleEdit}
+            setIsVisibleNotice={setIsVisibleNotice}
+            setReplyComments={setReplyComments}
+            commentId={item.id}
           />
         ))}
       </View>

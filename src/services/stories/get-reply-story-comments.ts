@@ -1,6 +1,5 @@
 import { REPLY_COMMENTS_LIMIT } from 'lib/constants/pagination';
 import client from 'lib/utils/client';
-import { UserConfig } from 'services/user/config';
 import { StoryConfig } from './config';
 
 export const fetchReplyStoryComments = async (
@@ -9,13 +8,7 @@ export const fetchReplyStoryComments = async (
 ): Promise<any[]> => {
   try {
     const res = await client.get(
-      `${StoryConfig.getStoryReplyComments}${comment_id}/`,
-      {
-        params: {
-          limit: REPLY_COMMENTS_LIMIT,
-          page: page
-        }
-      }
+      `${StoryConfig.getStoryReplyComments}${comment_id}?page=${page}&limit=${REPLY_COMMENTS_LIMIT}`
     );
 
     if (res.data === undefined || res.data === null) {
