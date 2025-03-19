@@ -870,10 +870,6 @@ function Comments({
     }
   }
 
-  console.log(
-    'activeEditComment: ' + JSON.stringify(activeEditComment, null, 2)
-  );
-
   function handleDeleteEditCommentPhoto() {
     setActiveEditComment(prevState => {
       if (prevState) {
@@ -966,8 +962,6 @@ function Comments({
       keyboardWillHideListener.remove();
     };
   }, []);
-
-  console.log('replyComments: ' + JSON.stringify(replyComments, null, 2));
 
   return (
     <ActionSheet

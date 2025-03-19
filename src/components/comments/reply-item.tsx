@@ -13,7 +13,7 @@ import type {
   CommentsItemData,
   ReplyCommentItemData,
   ReplyCommentsData
-} from '.';
+} from 'components/comments';
 
 import HeartIcon from 'assets/svgs/heart.svg';
 import HeartFullIcon from 'assets/svgs/heartFull.svg';
