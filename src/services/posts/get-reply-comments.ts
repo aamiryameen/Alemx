@@ -8,12 +8,9 @@ export const fetchReplyComments = async (
   page: number = 1
 ): Promise<any[]> => {
   try {
-    const res = await client.get(`${PostConfig.replyComments}${comment_id}/`, {
-      params: {
-        limit: REPLY_COMMENTS_LIMIT,
-        page: page
-      }
-    });
+    const res = await client.get(
+      `${PostConfig.replyComments}${comment_id}?page=${page}&limit=${REPLY_COMMENTS_LIMIT}`
+    );
 
     if (res.data === undefined || res.data === null) {
       return [];
