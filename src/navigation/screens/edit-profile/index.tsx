@@ -81,7 +81,7 @@ import CloseIcon from 'assets/svgs/plus.svg';
 import CalendarIcon from 'assets/svgs/calendar.svg';
 import StarIcon from 'assets/svgs/empty-star.svg';
 // import ArchiveIcon from 'assets/svgs/archive.svg';
-import PurchasedIcon from 'assets/svgs/purchased.svg';
+// import PurchasedIcon from 'assets/svgs/purchased.svg';
 import CancelIcon from 'assets/svgs/cancel.svg';
 import VerifyIcon from 'assets/svgs/verify.svg';
 import LogoutIcon from 'assets/svgs/logout.svg';
@@ -190,11 +190,11 @@ function EditProfileScreen({
     //   icon: <ArchiveIcon color='white' />,
     //   text: 'Archive'
     // },
-    {
-      icon: <PurchasedIcon color='white' />,
-      text: 'Ads intensity',
-      onPress: () => navigation.navigate('AdsIntensity')
-    },
+    // {
+    //   icon: <PurchasedIcon color='white' />,
+    //   text: 'Ads intensity',
+    //   onPress: () => navigation.navigate('AdsIntensity')
+    // },
     {
       icon: <CancelIcon color='white' />,
       text: 'Black list',
@@ -210,11 +210,11 @@ function EditProfileScreen({
       text: 'Notification settings',
       onPress: () => navigation.navigate('NotificationsSettings')
     },
-    {
-      icon: <SettingsIcon />,
-      text: 'Attention Settings',
-      onPress: () => navigation.navigate('AttentionSettings')
-    },
+    // {
+    //   icon: <SettingsIcon />,
+    //   text: 'Attention Settings',
+    //   onPress: () => navigation.navigate('AttentionSettings')
+    // },
     {
       icon: <StarIcon color='white' width={18} height={18} className='mx-1' />,
       text: 'Starred Users',
@@ -880,7 +880,7 @@ function EditProfileScreen({
                   />
                 </View>
               </View>
-              <Accordion title='Show my AlemX earnings' st='mx-4' hiddenLine>
+              {/* <Accordion title='Show my AlemX earnings' st='mx-4' hiddenLine>
                 <View className='px-8'>
                   <View className='flex-row items-center justify-between py-5 pt-2'>
                     <Text className='font-inter text-sm font-normal text-gray-5'>
@@ -911,7 +911,7 @@ function EditProfileScreen({
                   </View>
                 </View>
                 <View className='border-b border-blue-2 mx-4 mt-4' />
-              </Accordion>
+              </Accordion> */}
               <Accordion title='Last Seen & Online' st='mx-4' hiddenLine>
                 <View className='px-8'>
                   <View className='flex-row items-center justify-between pb-3 pt-2'>
