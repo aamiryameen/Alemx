@@ -8,7 +8,7 @@ import type { StoryResponceData } from 'types/services/story';
 import { StoryConfig } from './config';
 
 async function getMyStories() {
-  const res = await client.get(`${StoryConfig.getStories}`);
+  const res = await client.get(`${StoryConfig.getStories}/`);
 
   if (res.data.success === false) {
     return {

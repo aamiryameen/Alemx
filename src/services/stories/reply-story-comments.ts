@@ -5,13 +5,7 @@ import { StoryConfig } from './config';
 
 export async function replyStoryComment(comment_id: number, page: number) {
   const res = await client.get(
-    `${StoryConfig.getStoryReplyComments}${comment_id}/`,
-    {
-      params: {
-        page: page,
-        limit: REPLY_COMMENTS_LIMIT
-      }
-    }
+    `${StoryConfig.getStoryReplyComments}${comment_id}?page=${page}&limit=${REPLY_COMMENTS_LIMIT}`
   );
   return res;
 }
