@@ -16,10 +16,9 @@ import UserAvatar from 'components/avatar/user';
 import PostControllers from 'components/post-controllers';
 import NoticeModal from 'components/NoticeModal';
 import ImageWithFilters from 'components/photo-filters';
-import SelectPinSections from 'components/select-pin-sections';
 import SharePostActionSheet from 'components/share-post-action-sheet';
 import SetPostPrice from 'components/set-post-price';
-// import ModalWantByPost from 'components/modal-want-by-post';
+import ModalWantByPost from 'components/modal-want-by-post';
 import MenuSheet from 'components/bottom-sheets/menu-sheet';
 import MenuSheetButton, {
   MenuSheetButtonProps
@@ -28,7 +27,7 @@ import MenuSheetButton, {
 import { PostData } from 'types/services/posts';
 
 import useReactionsPost, {
-  // ReactionPostItem
+  ReactionPostItem
 } from 'services/posts/get-reactions-post';
 import { deletePost } from 'services/posts/delete-post';
 import { savePost } from 'services/posts/save-post';
@@ -54,7 +53,7 @@ import { smileData } from 'components/post-controllers/smile-data';
 
 import PointsIcon from 'assets/svgs/points.svg';
 import DocumentIcon from 'assets/svgs/document.svg';
-// import PinIcon from 'assets/svgs/pin.svg';
+import PinIcon from 'assets/svgs/pin.svg';
 import UnPinIcon from 'assets/svgs/unpin.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
 import EditIcon from 'assets/svgs/edit.svg';
@@ -62,6 +61,8 @@ import LocationIcon from 'assets/svgs/location.svg';
 import SaveIcon from 'assets/svgs/saved.svg';
 import SaveFullIcon from 'assets/svgs/saved-full.svg';
 import FollowIcon from 'assets/svgs/follow.svg';
+import { pinPost } from 'services/posts/pin-post';
+import { unpinPost } from 'services/posts/unpin-post';
 
 interface CustomError extends Error {
   response?: {
@@ -75,7 +76,6 @@ interface ProfilePostProps {
   item: PostData;
   refetch: () => void;
   isSave?: boolean;
-  isPin?: boolean;
   isFeed?: boolean;
   handleUnPinPost?: (postId: number, section_id: number) => void;
   sectionId?: number;
@@ -95,7 +95,6 @@ const ProfilePosts = ({
   item,
   refetch,
   isSave = false,
-  isPin = false,
   isFeed = false,
   handleUnPinPost,
   sectionId,
@@ -117,7 +116,6 @@ const ProfilePosts = ({
   const [titleNotice, setTitleNotice] = useState('');
   const [btnNotice, setBtnNotice] = useState('');
   const sheetRef = useRef<BottomSheetModal>(null);
-  const pinRef = useRef<BottomSheetModal>(null);
   const shareRef = useRef<BottomSheetModal>(null);
   const navigation = useNavigation();
   const [postShareId, setPostShareId] = useState<number | null>(null);
@@ -198,7 +196,7 @@ const ProfilePosts = ({
             style={{
               width: itemWidth
             }}
-            // blurRadius={8}
+            blurRadius={8}
           />
         ) : (
           <Image
@@ -208,7 +206,7 @@ const ProfilePosts = ({
             }}
             className='h-[236px] rounded-2xl'
             resizeMode='cover'
-            // blurRadius={50}
+            blurRadius={50}
           />
         )}
       </View>
@@ -252,15 +250,6 @@ const ProfilePosts = ({
           onPress: () => handleSaveOrUnSavePost()
         }
       ];
-    } else if (isPin) {
-      newBtns = [
-        {
-          icon: <UnPinIcon color='rgba(113, 113, 113, 1)' />,
-          text: 'Unpin post',
-          onPress: () =>
-            handleUnPinPost && handleUnPinPost(item.id, sectionId as number)
-        }
-      ];
     } else if (isFeed) {
       if (user?.nickname === item?.profile_data?.nickname) {
         newBtns = [
@@ -268,12 +257,7 @@ const ProfilePosts = ({
             icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
             text: item?.is_saved ? 'Unsave post' : 'Save post',
             onPress: () => handleSaveOrUnSavePost()
-          },
-          // {
-          //   icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
-          //   text: 'Pin post',
-          //   onPress: () => handleOpenPinSheet()
-          // }
+          }
         ];
       } else {
         newBtns = [
@@ -291,12 +275,7 @@ const ProfilePosts = ({
             icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
             text: item?.is_saved ? 'Unsave post' : 'Save post',
             onPress: () => handleSaveOrUnSavePost()
-          },
-          // {
-          //   icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
-          //   text: 'Pin post',
-          //   onPress: () => handleOpenPinSheet()
-          // }
+          }
           // {
           //   icon: <DownloadIcon color='rgba(113, 113, 113, 1)' />,
           //   text: 'Download',
@@ -323,11 +302,15 @@ const ProfilePosts = ({
               navigation.navigate('EditPost', { postId: item.id });
             }
           },
-          // {
-          //   icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
-          //   text: 'Pin post',
-          //   onPress: () => handleOpenPinSheet()
-          // },
+          {
+            icon: item?.is_pin ? (
+              <UnPinIcon />
+            ) : (
+              <PinIcon color='rgba(113, 113, 113, 1)' />
+            ),
+            text: item?.is_pin ? 'Unpin post' : 'Pin post',
+            onPress: () => handlePinPost()
+          },
           {
             icon: (
               <TrashIcon
@@ -352,22 +335,26 @@ const ProfilePosts = ({
         ];
       } else {
         newBtns = [
-          // {
-          //   icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
-          //   text: 'Pin post',
-          //   onPress: () => handleOpenPinSheet()
-          // },
-          // {
-          //   icon: (
-          //     <TrashIcon
-          //       color='rgba(113, 113, 113, 1)'
-          //       width={22}
-          //       height={22}
-          //     />
-          //   ),
-          //   text: 'Remove',
-          //   onPress: () => handleClickDeletePost()
-          // },
+          {
+            icon: item?.is_pin ? (
+              <UnPinIcon />
+            ) : (
+              <PinIcon color='rgba(113, 113, 113, 1)' />
+            ),
+            text: item?.is_pin ? 'Unpin post' : 'Pin post',
+            onPress: () => handlePinPost()
+          },
+          {
+            icon: (
+              <TrashIcon
+                color='rgba(113, 113, 113, 1)'
+                width={22}
+                height={22}
+              />
+            ),
+            text: 'Remove',
+            onPress: () => handleClickDeletePost()
+          },
           {
             icon: <SaveIcon />,
             text: 'Save post',
@@ -378,7 +365,7 @@ const ProfilePosts = ({
     }
 
     setPostBtns(newBtns);
-  }, [isSave, isPin, isFeed, item]);
+  }, [isSave, isFeed, item]);
 
   const handleClickDeletePost = () => {
     handleMenuClose();
@@ -390,11 +377,6 @@ const ProfilePosts = ({
 
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
-  }, []);
-
-  const handleOpenPinSheet = useCallback(() => {
-    handleMenuClose();
-    pinRef.current?.present();
   }, []);
 
   const handleOpenShareSheet = useCallback((id: number) => {
@@ -410,10 +392,6 @@ const ProfilePosts = ({
   const handleMenuClose = useCallback(() => {
     menuSheetRef.current?.dismiss();
   }, []);
-
-  // const handleActiveMenu = (id: number) => {
-  //   setActiveMenuId(id === activeMenuId ? null : id);
-  // };
 
   const handleDeletePost = async () => {
     handleMenuClose();
@@ -512,6 +490,28 @@ const ProfilePosts = ({
           id: item?.profile_data?.user_id
         }
       });
+    }
+  }
+
+  async function handlePinPost() {
+    try {
+      if (item?.is_pin) {
+        await unpinPost(item?.id);
+        showSuccessToast('The post has been successfully unpinned');
+      } else {
+        const res = await pinPost(item?.id);
+
+        if (res?.status_code === 409 && res?.detail === 'ReachedPinLimit') {
+          showErrorToast('You have reached the pin limit');
+        } else {
+          showSuccessToast('The post has been successfully pinned');
+        }
+      }
+
+      handleMenuClose();
+      refetch();
+    } catch (e) {
+      console.log(`Error ${item?.is_pin ? 'unpin' : 'pin'} post: ${e}`);
     }
   }
 
@@ -858,10 +858,10 @@ const ProfilePosts = ({
           )}
         </View>
       </View>
-      {/* <ModalWantByPost
+      <ModalWantByPost
         isModalVisible={isModalVisible}
         setIsModalVisible={setIsModalVisible}
-      /> */}
+      />
       <NoticeModal
         isOpen={isVisibleNotice}
         setIsOpen={setIsVisibleNotice}
@@ -875,7 +875,6 @@ const ProfilePosts = ({
         type='bad'
       />
       <SetPostPrice sheetRef={sheetRef} />
-      <SelectPinSections pinRef={pinRef} postId={item?.id} />
       <SharePostActionSheet
         sheetRef={shareRef}
         id={postShareId}

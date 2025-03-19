@@ -24,6 +24,7 @@ export interface PostData {
   is_saved: boolean;
   is_ads: boolean;
   is_rec: boolean;
+  is_pin: boolean;
   updated: string;
   profile_data: {
     user_id: string;

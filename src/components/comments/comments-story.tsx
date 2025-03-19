@@ -1061,19 +1061,28 @@ function CommentsStory({
                                 activeCommentMenu?.id === item.id && 'bg-gray-2'
                               }`}>
                               <View className='flex-row items-center'>
-                                <UserAvatar
-                                  category={'GRAY'}
-                                  className='w-11 h-11'
-                                  source={{ uri: item?.user_photo as string }}
-                                />
-                                <View className='ml-3'>
+                                <TouchableOpacity
+                                  onPress={() =>
+                                    handleRedirectToProfileUser(item.user_id)
+                                  }>
+                                  <UserAvatar
+                                    category={'GRAY'}
+                                    className='w-11 h-11'
+                                    source={{ uri: item?.user_photo as string }}
+                                  />
+                                </TouchableOpacity>
+                                <TouchableOpacity
+                                  className='ml-3'
+                                  onPress={() =>
+                                    handleRedirectToProfileUser(item.user_id)
+                                  }>
                                   <Text className='font-sans text-[12px] font-semibold text-lm-primary'>
                                     {item.nickname}
                                   </Text>
                                   <Text className='font-sans text-[11px] font-normal text-gray-5 mt-[2px]'>
                                     {timeAgo(item.created_at)}
                                   </Text>
-                                </View>
+                                </TouchableOpacity>
                               </View>
                               {item.comment_media && (
                                 <FastImage
@@ -1086,7 +1095,7 @@ function CommentsStory({
                                 />
                               )}
                               {item.comment_text && (
-                                <View>
+                                <View className='max-w-[95%]'>
                                   {item.comment_text.startsWith('stck/') ? (
                                     <FastImage
                                       className='w-[140px] h-[115px] object-cover mt-3 rounded-2xl'
