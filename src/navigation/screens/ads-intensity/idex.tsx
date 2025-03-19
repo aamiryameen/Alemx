@@ -50,6 +50,9 @@ function AdsIntensityScreen() {
     }
   }
 
+  console.log('type: ' + JSON.stringify(type, null, 2));
+  console.log('user: ' + JSON.stringify(user, null, 2));
+
   return (
     <SafeAreaView className='flex-1' edges={['bottom']}>
       <ScreenHeader title='Advertisement intensity' />
@@ -76,8 +79,11 @@ function AdsIntensityScreen() {
         ))}
       </View>
       <TouchableOpacity
-        className='bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4'
-        onPress={handleChageType}>
+        className={`bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 ${
+          user?.ad_intensity === type ? 'opacity-50' : 'opacity-100'
+        }`}
+        onPress={handleChageType}
+        disabled={user?.ad_intensity === type}>
         <Text className='font-inter text-sm font-semibold text-lm-primary'>
           UPDATE
         </Text>

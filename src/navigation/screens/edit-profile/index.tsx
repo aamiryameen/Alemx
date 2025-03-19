@@ -1,15 +1,5 @@
-import React, {
-  useRef,
-  useState,
-  useEffect,
-  useCallback,
-} from 'react';
-import {
-  View,
-  Text,
-  StatusBar,
-  TouchableOpacity,
-} from 'react-native';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
+import { View, Text, StatusBar, TouchableOpacity } from 'react-native';
 import {
   SafeAreaView,
   useSafeAreaInsets
@@ -17,7 +7,7 @@ import {
 import {
   launchCamera,
   launchImageLibrary,
-  type Asset,
+  type Asset
 } from 'react-native-image-picker';
 import messaging from '@react-native-firebase/messaging';
 import Toast from 'react-native-toast-message';
@@ -64,16 +54,13 @@ import useCustomLink from 'services/user/get-custom-link';
 import { createCustomLink } from 'services/user/create-custom-link';
 
 import useUser from 'store/user';
-import {
-  mirrorflyLogout,
-  logoutClearVariables,
-} from 'services/mirrorfly';
+import { mirrorflyLogout, logoutClearVariables } from 'services/mirrorfly';
 import { wait } from 'lib/utils/wait';
 import {
   getDateForBirthdate,
   getLeftDateFromSeconds,
   createDateFromBirthdate,
-  getBirthdateAge,
+  getBirthdateAge
 } from 'lib/utils/date';
 import useToggle from 'hooks/useToggle';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
@@ -986,13 +973,12 @@ function EditProfileScreen({
             </View>
           </View>
           <TouchableOpacity
-            disabled={!isChanged}
+            disabled={!(wallpaperFile || isChanged)}
             onPress={handleSubmit(handleSaveChanges)}
             className={`
               bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-9
-              ${isChanged ? 'opacity-100' : 'opacity-50'}
-            `}
-          >
+              ${wallpaperFile || isChanged ? 'opacity-100' : 'opacity-50'}
+            `}>
             <Text className='font-inter text-sm font-semibold text-lm-primary'>
               UPDATE PROFILE
             </Text>

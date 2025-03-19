@@ -44,7 +44,6 @@ import PointsIcon from 'assets/svgs/points.svg';
 import PinIcon from 'assets/svgs/pin.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
 
-
 function MyProfileScreen({
   navigation,
   route
@@ -188,20 +187,12 @@ function MyProfileScreen({
       }
     },
     {
-      icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
-      text: 'Pin sections',
-      onPress: () => {
-        navigation.navigate('PinSections');
-        handleControllersDismiss();
-      }
-    },
-    {
       icon: <EmailIcon />,
       text: 'Contact support',
       onPress: () => {
         navigation.navigate('ContactForm');
         handleControllersDismiss();
-      },
+      }
     },
     {
       icon: <FlagIcon />,
@@ -209,8 +200,8 @@ function MyProfileScreen({
       onPress: () => {
         navigation.navigate('FAQ');
         handleControllersDismiss();
-      },
-    },
+      }
+    }
   ];
 
   function handleNavigatePress(
@@ -295,9 +286,7 @@ function MyProfileScreen({
             onPress={handleSeePhoto}
             imageUrl={user?.profile_photo}
           />
-          <Title className='text-2xl text-center mt-4'>
-            {user?.username}
-          </Title>
+          <Title className='text-2xl text-center mt-4'>{user?.username}</Title>
           <TextPrimary className='text-center text-blue-500 mb-1'>
             @{user?.nickname}
           </TextPrimary>
