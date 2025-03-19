@@ -50,9 +50,6 @@ function AdsIntensityScreen() {
     }
   }
 
-  console.log('type: ' + JSON.stringify(type, null, 2));
-  console.log('user: ' + JSON.stringify(user, null, 2));
-
   return (
     <SafeAreaView className='flex-1' edges={['bottom']}>
       <ScreenHeader title='Advertisement intensity' />

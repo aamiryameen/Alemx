@@ -68,8 +68,6 @@ export function listenForegroundNotifications() {
         const url = remoteMessage.data?.url;
 
         if (url && typeof url === 'string') {
-          Linking.openURL(url);
-
           if (url.startsWith('alemx://posts/')) {
             const splittedUrl = url.split('/');
             const postId = splittedUrl[splittedUrl.length - 1];
