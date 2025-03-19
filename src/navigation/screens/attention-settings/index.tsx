@@ -1,5 +1,5 @@
-import React, { useState, useCallback, useEffect } from 'react';
-import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CompositeScreenProps } from '@react-navigation/native';
 
@@ -35,6 +35,7 @@ function AttentionSettingsScreen({ navigation }: ScreenProps) {
     'Healthcare'
   ];
   const [activeAttions, setAttions] = useState<string[]>([]);
+  const [isChangesMade, setIsChangesMade] = useState(false);
   const user = useUser(state => state.user);
   const { updateUserField } = useUser();
 
@@ -74,7 +75,6 @@ function AttentionSettingsScreen({ navigation }: ScreenProps) {
     if (user?.interests && user.interests !== 'None') {
       try {
         const validJsonString = user.interests.replace(/'/g, '"');
-
         const parsedInterests = JSON.parse(validJsonString);
 
         if (
@@ -89,7 +89,20 @@ function AttentionSettingsScreen({ navigation }: ScreenProps) {
     } else {
       setAttions([]);
     }
-  }, []);
+  }, [user]);
+
+  useEffect(() => {
+    const userInterests =
+      JSON.parse(user?.interests.replace(/'/g, '"') as string)?.interests || [];
+
+    const areInterestsEqual =
+      activeAttions.length === userInterests.length &&
+      activeAttions
+        .sort()
+        .every((item, index) => item === userInterests.sort()[index]);
+
+    setIsChangesMade(!areInterestsEqual);
+  }, [activeAttions, user?.interests]);
 
   return (
     <SafeAreaView
@@ -133,7 +146,11 @@ function AttentionSettingsScreen({ navigation }: ScreenProps) {
         <View>
           <TouchableOpacity
             className='bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-9'
-            onPress={handleChangeAttentions}>
+            onPress={handleChangeAttentions}
+            disabled={!isChangesMade}
+            style={{
+              opacity: isChangesMade ? 1 : 0.5
+            }}>
             <Text className='font-inter text-sm font-semibold text-lm-primary'>
               CHANGE ATTENTIONS
             </Text>

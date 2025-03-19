@@ -96,8 +96,6 @@ export type MyProfileStackParamList = {
   SavedPosts: undefined;
   PurchasedContent: undefined;
   NotificationsSettings: undefined;
-  PinSections: undefined;
-  PinSection: { sectionId: string };
   ContactSupport: undefined;
   FAQ: undefined;
   ContactForm: undefined;
