@@ -19,7 +19,6 @@ export const PostConfig = {
   deletePinSection: '/posts/pin_section/',
   addToPinSection: '/posts/pin/',
   getPostsPinSection: '/posts/section-pin/',
-  unPinPost: '/posts/pin/',
   postComments: '/posts/comments/',
   postCreateComment: '/posts/comment-create',
   postCreateReplyComment: '/posts/reply-comment',
@@ -33,5 +32,7 @@ export const PostConfig = {
   likePost: '/posts/like-post',
   unlikePost: '/posts/unlike-post',
   deleteFeedPost: '/posts/remove_repost_from_my_feed/',
-  editComment: '/posts/edit-comment/'
+  editComment: '/posts/edit-comment/',
+  pinPost: '/posts/pin/?post_id=',
+  unpinPost: '/posts/pin/?post_id='
 } as const;

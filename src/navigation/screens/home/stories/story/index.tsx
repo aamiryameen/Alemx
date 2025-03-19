@@ -36,44 +36,42 @@ function HomeStoryCard({ item, profileIds }: HomeStoryCardProps) {
 
   return (
     <TouchableOpacity
-      className={`
-        ${isTabletDevice ? 'h-[448px]' : 'h-[224px]'}
-        w-full rounded-xl overflow-hidden relative
-      `}
+      className={`w-full ${
+        isTabletDevice ? 'h-[448px]' : 'h-[224px]'
+      } relative overflow-hidden rounded-xl border border-transparent`}
       onPress={() => handleNavigateToStory()}>
-      {isVideo(item?.story_images[0]?.images?.image_url as string) ? (
-        <Video
-          source={{ uri: item?.story_images[0]?.images?.image_url }}
-          style={{
-            width: '100%',
-            height: '100%'
-          }}
-          resizeMode='cover'
-          repeat
-          paused
-          controls={false}
-          className='rounded-2xl overflow-hidden'
-          volume={0}
-        />
-      ) : (
-        <Image
-          source={{ uri: item?.story_images[0]?.images?.image_url }}
-          className='w-full h-full object-cover rounded'
-        />
-      )}
-
-      <View className='absolute top-0 left-0 right-0 bottom-0 bg-[#0000004D]' />
-      <View className='absolute top-2 left-2 flex-row items-center'>
+      <View className='flex-row items-center z-20 mt-3 mx-3'>
         <UserAvatar
           category={'GRAY'}
           className='w-8 h-8'
           source={{ uri: item?.profile?.profile_photo as string }}
         />
-        <View className='ml-1.5'>
-          <Text className='font-[AristaProAlternate] text-[11px] font-semibold text-lm-primary'>
-            {item?.profile?.username?.split(' ')[0]}
-          </Text>
-        </View>
+        <Text className='ml-2 font-[AristaProAlternate] text-[11px] font-semibold text-lm-primary'>
+          {item?.profile?.username}
+        </Text>
+      </View>
+      <View className='absolute top-0 left-0 right-0 bottom-0 bg-[#0000004D] z-10' />
+      <View className='absolute w-full h-full'>
+        {isVideo(item?.story_images[0]?.images?.image_url as string) ? (
+          <Video
+            source={{ uri: item?.story_images[0]?.images?.image_url }}
+            style={{
+              width: '100%',
+              height: '100%'
+            }}
+            resizeMode='cover'
+            repeat
+            paused
+            controls={false}
+            className='rounded-2xl overflow-hidden'
+            volume={0}
+          />
+        ) : (
+          <Image
+            source={{ uri: item?.story_images[0]?.images?.image_url }}
+            className='w-full h-full object-cover rounded'
+          />
+        )}
       </View>
     </TouchableOpacity>
   );

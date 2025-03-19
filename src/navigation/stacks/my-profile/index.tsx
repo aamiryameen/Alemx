@@ -53,8 +53,6 @@ function MyProfileStack() {
           name='PurchasedContent'
           component={PurchasedContentScreen}
         />
-        <Stack.Screen name='PinSections' component={PinSectionsScreen} />
-        <Stack.Screen name='PinSection' component={PinSectionScreen} />
         <Stack.Screen
           name='NotificationsSettings'
           component={NotificationsSettingsScreen}

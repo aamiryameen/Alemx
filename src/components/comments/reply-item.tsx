@@ -103,7 +103,9 @@ function ReplyItem({
       onLongPress={customHandleOnLongPress}
       onPress={handleOnPress}>
       <View>
-        <View className='flex-row items-center'>
+        <TouchableOpacity
+          className='flex-row items-center'
+          onPress={() => handleRedirectToProfileUser(reply.user_id)}>
           <UserAvatar
             category={'GRAY'}
             className='w-8 h-8'
@@ -117,7 +119,7 @@ function ReplyItem({
               {timeAgo(reply.created_at)}
             </Text>
           </View>
-        </View>
+        </TouchableOpacity>
         {reply.reply_media && (
           <FastImage
             className='w-[140px] h-[115px] object-cover mt-3 rounded-2xl'
@@ -129,7 +131,7 @@ function ReplyItem({
           />
         )}
         {reply.reply_text && (
-          <View>
+          <View className='max-w-[98%]'>
             {reply.reply_text.startsWith('stck/') ? (
               <FastImage
                 className='w-[140px] h-[115px] object-cover mt-3 rounded-2xl'
