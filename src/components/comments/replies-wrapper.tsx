@@ -3,7 +3,8 @@ import { Animated, Easing, View } from 'react-native';
 
 import ReplyItem from './reply-item';
 
-import type { CommentsItemData, ReplyCommentsData } from '.';
+import type { CommentsItemData, ReplyCommentsData } from 'components/comments';
+import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 
 interface AnimatedRepliesProps {
   item: any;
@@ -16,8 +17,8 @@ interface AnimatedRepliesProps {
   handleOnLongPress: (value: CommentsItemData, commentId?: number) => void;
   handleOnPress: () => void;
   activeCommentMenu: CommentsItemData | null;
-  handleEdit: () => void;
-  setIsVisibleNotice: (value: boolean) => void;
+  myCommentsBtns: MenuSheetButtonProps[];
+  otherCommentsBtns: MenuSheetButtonProps[];
 }
 
 function AnimatedReplies({
@@ -31,8 +32,8 @@ function AnimatedReplies({
   handleOnLongPress,
   handleOnPress,
   activeCommentMenu,
-  handleEdit,
-  setIsVisibleNotice
+  myCommentsBtns,
+  otherCommentsBtns
 }: AnimatedRepliesProps) {
   const heightAnim = useRef(new Animated.Value(0)).current;
   const [contentHeight, setContentHeight] = useState(0);
@@ -78,10 +79,10 @@ function AnimatedReplies({
             handleOnLongPress={handleOnLongPress}
             handleOnPress={handleOnPress}
             activeCommentMenu={activeCommentMenu}
-            handleEdit={handleEdit}
-            setIsVisibleNotice={setIsVisibleNotice}
             setReplyComments={setReplyComments}
             commentId={item.id}
+            myCommentsBtns={myCommentsBtns}
+            otherCommentsBtns={otherCommentsBtns}
           />
         ))}
       </View>
@@ -95,10 +96,10 @@ function AnimatedReplies({
             handleOnLongPress={handleOnLongPress}
             handleOnPress={handleOnPress}
             activeCommentMenu={activeCommentMenu}
-            handleEdit={handleEdit}
-            setIsVisibleNotice={setIsVisibleNotice}
             setReplyComments={setReplyComments}
             commentId={item.id}
+            myCommentsBtns={myCommentsBtns}
+            otherCommentsBtns={otherCommentsBtns}
           />
         ))}
       </View>

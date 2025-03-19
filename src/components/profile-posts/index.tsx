@@ -39,6 +39,9 @@ import { addReactionToPost } from 'services/posts/add-reaction-to-post';
 import { deleteReactionFromPost } from 'services/posts/delete-reaction-from-post';
 import useUser from 'store/user';
 import useUnfollow from 'services/user/use-unfollow';
+import { pinPost } from 'services/posts/pin-post';
+import { unpinPost } from 'services/posts/unpin-post';
+import { reportPost } from 'services/posts/report-post';
 
 import { IS_ANDROID } from 'lib/constants/platform';
 import { timeAgo } from 'lib/utils/date';
@@ -50,6 +53,7 @@ import { parseFilters } from 'lib/utils/parse-filters';
 
 import { MediaFile } from 'navigation/screens/add-post';
 import { smileData } from 'components/post-controllers/smile-data';
+import ReportActionSheet from 'components/report-action-sheet';
 
 import PointsIcon from 'assets/svgs/points.svg';
 import DocumentIcon from 'assets/svgs/document.svg';
@@ -61,8 +65,7 @@ import LocationIcon from 'assets/svgs/location.svg';
 import SaveIcon from 'assets/svgs/saved.svg';
 import SaveFullIcon from 'assets/svgs/saved-full.svg';
 import FollowIcon from 'assets/svgs/follow.svg';
-import { pinPost } from 'services/posts/pin-post';
-import { unpinPost } from 'services/posts/unpin-post';
+import FlagIcon from 'assets/svgs/flag.svg';
 
 interface CustomError extends Error {
   response?: {
@@ -131,6 +134,7 @@ const ProfilePosts = ({
   const menuSheetRef = useRef<BottomSheetModal>(null);
   const [showMoreTags, setShowMoreTags] = useState(false);
   const [showMoreReactions, setShowMoreReactions] = useState(false);
+  const reportRef = useRef<BottomSheetModal>(null);
 
   const renderItem = ({ item }: { item: PostData['post_images'][0] }) => {
     const filters = parseFilters(item.images.filters);
@@ -261,11 +265,11 @@ const ProfilePosts = ({
         ];
       } else {
         newBtns = [
-          // {
-          //   icon: <GroupPeopleIcon color='rgba(113, 113, 113, 1)' />,
-          //   text: 'Add to my network',
-          //   onPress: () => {}
-          // },
+          {
+            icon: <FlagIcon />,
+            text: 'Report',
+            onPress: () => handleOpenReportSheet()
+          },
           {
             icon: <FollowIcon color='rgba(113, 113, 113, 1)' />,
             text: item?.profile_data?.is_followed ? 'Unfollow' : 'Follow',
@@ -374,10 +378,6 @@ const ProfilePosts = ({
     setBtnNotice('DELETE');
     setIsVisibleNotice(true);
   };
-
-  const handleOpenSheet = useCallback(() => {
-    sheetRef.current?.present();
-  }, []);
 
   const handleOpenShareSheet = useCallback((id: number) => {
     setPostShareId(id);
@@ -490,6 +490,34 @@ const ProfilePosts = ({
           id: item?.profile_data?.user_id
         }
       });
+    }
+  }
+
+  const handleOpenReportSheet = useCallback(() => {
+    reportRef.current?.present();
+  }, []);
+
+  const handleCloseReportSheet = useCallback(() => {
+    if (reportRef?.current) {
+      reportRef.current.dismiss();
+    }
+  }, []);
+
+  async function handleSendReport(reason: string) {
+    if (reason && item?.id) {
+      try {
+        const data = {
+          content_type: 'POST',
+          content_id: item?.id,
+          report: reason
+        };
+        await reportPost(data);
+        showSuccessToast('Report successfully sent');
+        handleMenuClose();
+        handleCloseReportSheet();
+      } catch (e) {
+        console.log('Error send report: ' + e);
+      }
     }
   }
 
@@ -892,6 +920,10 @@ const ProfilePosts = ({
           />
         ))}
       </MenuSheet>
+      <ReportActionSheet
+        sheetRef={reportRef}
+        handleSendReport={handleSendReport}
+      />
     </View>
   );
 };

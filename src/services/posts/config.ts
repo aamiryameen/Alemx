@@ -34,5 +34,6 @@ export const PostConfig = {
   deleteFeedPost: '/posts/remove_repost_from_my_feed/',
   editComment: '/posts/edit-comment/',
   pinPost: '/posts/pin/?post_id=',
-  unpinPost: '/posts/pin/?post_id='
+  unpinPost: '/posts/pin/?post_id=',
+  reportPost: '/posts/report'
 } as const;

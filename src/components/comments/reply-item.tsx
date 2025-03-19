@@ -29,10 +29,10 @@ interface ReplyItemProps {
   handleOnLongPress: (value: CommentsItemData, commentId?: number) => void;
   handleOnPress: () => void;
   activeCommentMenu: CommentsItemData | null;
-  handleEdit: () => void;
-  setIsVisibleNotice: (value: boolean) => void;
   setReplyComments: (value: ReplyCommentsData[]) => void;
   commentId: number;
+  myCommentsBtns: MenuSheetButtonProps[];
+  otherCommentsBtns: MenuSheetButtonProps[];
 }
 
 function ReplyItem({
@@ -42,9 +42,9 @@ function ReplyItem({
   handleOnLongPress,
   handleOnPress,
   activeCommentMenu,
-  handleEdit,
-  setIsVisibleNotice,
-  commentId
+  commentId,
+  myCommentsBtns,
+  otherCommentsBtns
 }: ReplyItemProps) {
   function customHandleOnLongPress() {
     if (reply) {
@@ -68,31 +68,6 @@ function ReplyItem({
       handleOnLongPress(data as CommentsItemData, commentId);
     }
   }
-
-  const myCommentsBtns: MenuSheetButtonProps[] = [
-    {
-      icon: <EditIcon color='#717171' />,
-      text: 'Edit',
-      onPress: () => handleEdit()
-    },
-    {
-      icon: <TrashIcon color='#717171' />,
-      text: 'Delete',
-      onPress: () => setIsVisibleNotice(true)
-    }
-  ];
-
-  const otherCommentsBtns: MenuSheetButtonProps[] = [
-    {
-      icon: <FlagIcon color='#717171' />,
-      text: 'Report'
-    },
-    {
-      icon: <BlockIcon color='#717171' />,
-      text: 'Block',
-      onPress: () => setIsVisibleNotice(true)
-    }
-  ];
 
   return (
     <TouchableOpacity
