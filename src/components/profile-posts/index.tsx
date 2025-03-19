@@ -19,7 +19,7 @@ import ImageWithFilters from 'components/photo-filters';
 import SelectPinSections from 'components/select-pin-sections';
 import SharePostActionSheet from 'components/share-post-action-sheet';
 import SetPostPrice from 'components/set-post-price';
-import ModalWantByPost from 'components/modal-want-by-post';
+// import ModalWantByPost from 'components/modal-want-by-post';
 import MenuSheet from 'components/bottom-sheets/menu-sheet';
 import MenuSheetButton, {
   MenuSheetButtonProps
@@ -28,7 +28,7 @@ import MenuSheetButton, {
 import { PostData } from 'types/services/posts';
 
 import useReactionsPost, {
-  ReactionPostItem
+  // ReactionPostItem
 } from 'services/posts/get-reactions-post';
 import { deletePost } from 'services/posts/delete-post';
 import { savePost } from 'services/posts/save-post';
@@ -54,7 +54,7 @@ import { smileData } from 'components/post-controllers/smile-data';
 
 import PointsIcon from 'assets/svgs/points.svg';
 import DocumentIcon from 'assets/svgs/document.svg';
-import PinIcon from 'assets/svgs/pin.svg';
+// import PinIcon from 'assets/svgs/pin.svg';
 import UnPinIcon from 'assets/svgs/unpin.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
 import EditIcon from 'assets/svgs/edit.svg';
@@ -198,7 +198,7 @@ const ProfilePosts = ({
             style={{
               width: itemWidth
             }}
-            blurRadius={8}
+            // blurRadius={8}
           />
         ) : (
           <Image
@@ -208,7 +208,7 @@ const ProfilePosts = ({
             }}
             className='h-[236px] rounded-2xl'
             resizeMode='cover'
-            blurRadius={50}
+            // blurRadius={50}
           />
         )}
       </View>
@@ -269,11 +269,11 @@ const ProfilePosts = ({
             text: item?.is_saved ? 'Unsave post' : 'Save post',
             onPress: () => handleSaveOrUnSavePost()
           },
-          {
-            icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
-            text: 'Pin post',
-            onPress: () => handleOpenPinSheet()
-          }
+          // {
+          //   icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
+          //   text: 'Pin post',
+          //   onPress: () => handleOpenPinSheet()
+          // }
         ];
       } else {
         newBtns = [
@@ -292,11 +292,11 @@ const ProfilePosts = ({
             text: item?.is_saved ? 'Unsave post' : 'Save post',
             onPress: () => handleSaveOrUnSavePost()
           },
-          {
-            icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
-            text: 'Pin post',
-            onPress: () => handleOpenPinSheet()
-          }
+          // {
+          //   icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
+          //   text: 'Pin post',
+          //   onPress: () => handleOpenPinSheet()
+          // }
           // {
           //   icon: <DownloadIcon color='rgba(113, 113, 113, 1)' />,
           //   text: 'Download',
@@ -323,11 +323,11 @@ const ProfilePosts = ({
               navigation.navigate('EditPost', { postId: item.id });
             }
           },
-          {
-            icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
-            text: 'Pin post',
-            onPress: () => handleOpenPinSheet()
-          },
+          // {
+          //   icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
+          //   text: 'Pin post',
+          //   onPress: () => handleOpenPinSheet()
+          // },
           {
             icon: (
               <TrashIcon
@@ -352,22 +352,22 @@ const ProfilePosts = ({
         ];
       } else {
         newBtns = [
-          {
-            icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
-            text: 'Pin post',
-            onPress: () => handleOpenPinSheet()
-          },
-          {
-            icon: (
-              <TrashIcon
-                color='rgba(113, 113, 113, 1)'
-                width={22}
-                height={22}
-              />
-            ),
-            text: 'Remove',
-            onPress: () => handleClickDeletePost()
-          },
+          // {
+          //   icon: <PinIcon color='rgba(113, 113, 113, 1)' />,
+          //   text: 'Pin post',
+          //   onPress: () => handleOpenPinSheet()
+          // },
+          // {
+          //   icon: (
+          //     <TrashIcon
+          //       color='rgba(113, 113, 113, 1)'
+          //       width={22}
+          //       height={22}
+          //     />
+          //   ),
+          //   text: 'Remove',
+          //   onPress: () => handleClickDeletePost()
+          // },
           {
             icon: <SaveIcon />,
             text: 'Save post',
@@ -858,10 +858,10 @@ const ProfilePosts = ({
           )}
         </View>
       </View>
-      <ModalWantByPost
+      {/* <ModalWantByPost
         isModalVisible={isModalVisible}
         setIsModalVisible={setIsModalVisible}
-      />
+      /> */}
       <NoticeModal
         isOpen={isVisibleNotice}
         setIsOpen={setIsVisibleNotice}

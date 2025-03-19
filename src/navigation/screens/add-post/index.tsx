@@ -630,7 +630,7 @@ function AddPostScreen() {
       {!isFilters ? (
         <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
           <ScreenHeader title='Create post' />
-          <View className='flex flex-row w-full px-4'>
+          {/* <View className='flex flex-row w-full px-4'>
             <TouchableOpacity
               className={`flex-1 justify-center items-center border-b h-8 ${
                 activePlan === 'free' ? 'border-red-1' : 'border-transparent'
@@ -655,7 +655,7 @@ function AddPostScreen() {
                 Paid content
               </Text>
             </TouchableOpacity>
-          </View>
+          </View> */}
           <ScrollView contentContainerStyle={{ flexGrow: 1 }} className='mb-6'>
             {activePlan === 'paid' && (
               <View className='mt-6 mx-4'>

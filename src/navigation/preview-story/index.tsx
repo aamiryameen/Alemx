@@ -890,7 +890,7 @@ function PreviewStory({
           </TouchableOpacity>
         )}
       </View>
-      {release && ownerUser?.id != user?.id && (
+      {/* {release && ownerUser?.id != user?.id && (
         <View
           className={`absolute right-4 ${
             IS_IOS ? 'bottom-[110px]' : 'bottom-[90px]'
@@ -925,7 +925,7 @@ function PreviewStory({
             </View>
           )}
         </View>
-      )}
+      )} */}
       {release && ownerUser?.id != user?.id && (
         <View>
           {user?.id === ownerUser?.id ? (

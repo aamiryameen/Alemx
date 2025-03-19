@@ -22,13 +22,11 @@ async function fetchStoryComments({
   storyId,
   sort_by
 }: FetchCommentsCommentsParams): Promise<StoryCommentsResponse> {
-  const res = await client.get(`${StoryConfig.getStoryComments}${storyId}/`, {
-    params: {
-      limit: COMMENTS_LIMIT,
-      page: page || 1,
-      sort_by
-    }
-  });
+  const res = await client.get(
+    `${StoryConfig.getStoryComments}${storyId}?sort_by=${sort_by}&page=${
+      page || 1
+    }&limit=${COMMENTS_LIMIT}`
+  );
 
   return res.data;
 }
