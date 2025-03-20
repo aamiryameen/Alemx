@@ -33,6 +33,16 @@ import { StorageConfig } from 'lib/config/storage';
 import { queryClient } from 'lib/utils/query-client';
 import { navigationRef } from 'lib/utils/navigation';
 
+import {
+  configureReanimatedLogger,
+  ReanimatedLogLevel,
+} from 'react-native-reanimated';
+
+configureReanimatedLogger({
+  level: ReanimatedLogLevel.warn,
+  strict: false,
+});
+
 
 enableFreeze();
 
