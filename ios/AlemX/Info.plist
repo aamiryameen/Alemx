@@ -77,7 +77,7 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Select image from photos</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>We need permission to use your microphone. Your record wont be shared without your consent.</string>
+	<string>Turning on microphone access allows us to record voices for your story.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Inter-Bold.ttf</string>
