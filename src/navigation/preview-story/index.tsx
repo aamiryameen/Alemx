@@ -465,6 +465,7 @@ function PreviewStory({
 
   const handleMenuPress = useCallback(() => {
     menuSheetRef.current?.present();
+    setIsSheetOpen(true);
     if (Keyboard.isVisible()) {
       Keyboard.dismiss();
     }
@@ -987,7 +988,10 @@ function PreviewStory({
         </View>
       )}
       {release && (
-        <MenuSheet ref={menuSheetRef} height={storyBtns.length * 50}>
+        <MenuSheet
+          ref={menuSheetRef}
+          height={storyBtns.length * 50}
+          onSheetClose={() => setIsSheetOpen(false)}>
           {storyBtns.map(btn => (
             <MenuSheetButton
               key={btn.text}

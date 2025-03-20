@@ -15,8 +15,6 @@ import FAQScreen from 'navigation/screens/faq';
 import SavedPostsScreen from 'navigation/screens/saved-posts';
 import NotificationsSettingsScreen from 'navigation/screens/notifications-settings';
 import AttentionSettingsScreen from 'navigation/screens/attention-settings';
-import PinSectionScreen from 'navigation/screens/pin-section';
-import PinSectionsScreen from 'navigation/screens/pin-sections';
 import StarredUsersScreen from 'navigation/screens/starred-users';
 import PurchasedContentScreen from 'navigation/screens/purchased-content';
 import ContactSupportScreen from 'navigation/screens/contact-support';
