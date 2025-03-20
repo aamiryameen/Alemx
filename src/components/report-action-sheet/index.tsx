@@ -14,7 +14,7 @@ import { reportAdv } from 'services/adv/report-adv';
 
 interface ReportActionSheetProps {
   sheetRef: React.RefObject<BottomSheetModal> | null;
-  advId: number;
+  handleSendReport: (value: string) => void;
 }
 
 const screenHeight = Dimensions.get('window').height;
@@ -27,30 +27,16 @@ const reasons = [
   'Quas tation imperdiet'
 ] as const;
 
-function ReportActionSheet({ sheetRef, advId }: ReportActionSheetProps) {
+function ReportActionSheet({
+  sheetRef,
+  handleSendReport
+}: ReportActionSheetProps) {
   const [reason, setReason] = useState<(typeof reasons)[number] | null>(null);
 
   const handleCloseMenuSheet = useCallback(() => {
     sheetRef?.current?.dismiss();
     setReason(null);
   }, []);
-
-  async function handleSendReport() {
-    if (reason && advId) {
-      try {
-        const data = {
-          report: reason,
-          post_id: advId
-        };
-
-        await reportAdv(data);
-        showSuccessToast('Report successfully sent');
-        handleCloseMenuSheet();
-      } catch (e) {
-        console.log('Error send report: ' + e);
-      }
-    }
-  }
 
   return (
     <ActionSheet
@@ -82,7 +68,7 @@ function ReportActionSheet({ sheetRef, advId }: ReportActionSheetProps) {
       </View>
       <TouchableOpacity
         className='bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4'
-        onPress={handleSendReport}>
+        onPress={() => handleSendReport(reason as string)}>
         <Text className='font-inter text-sm font-semibold text-lm-primary'>
           UPDATE
         </Text>

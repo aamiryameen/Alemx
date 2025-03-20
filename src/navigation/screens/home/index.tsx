@@ -180,7 +180,7 @@ function HomeScreen() {
         )}
         ListFooterComponent={<View />}
         ListHeaderComponent={
-          <View className='mx-3'>
+          <View className='mx-3 mb-2'>
             <HomePageStories />
             <HomeWidgets />
             <AttentionButton />
