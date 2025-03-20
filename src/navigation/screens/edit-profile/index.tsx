@@ -84,8 +84,6 @@ import StarIcon from 'assets/svgs/empty-star.svg';
 // import PurchasedIcon from 'assets/svgs/purchased.svg';
 import CancelIcon from 'assets/svgs/cancel.svg';
 import VerifyIcon from 'assets/svgs/verify.svg';
-import LogoutIcon from 'assets/svgs/logout.svg';
-import TrashIcon from 'assets/svgs/trash.svg';
 
 interface UserData {
   avatar: string | null | any;
@@ -177,12 +175,8 @@ function EditProfileScreen({
   const formData = useWatch({ control });
   const gender = formData.gender;
   const dateOfBirth = formData.birthdate;
-  const [isVisibleNotice, setIsVisibleNotice] = useState(false);
   const [description, setDescription] = useState('');
   const [isLoadingSwitchers, setIsLoadingSwitchers] = useState(false);
-  const sheetRef = useRef<BottomSheetModal>(null);
-  const [sheetType, setSheetType] = useState<'delete' | 'logout' | null>(null);
-  const [isPending, toggleIsPending] = useToggle(false);
   const isChanged = Object.keys(dirtyFields).length > 0;
 
   const links: MenuSheetButtonProps[] = [
@@ -219,16 +213,6 @@ function EditProfileScreen({
       icon: <StarIcon color='white' width={18} height={18} className='mx-1' />,
       text: 'Starred Users',
       onPress: () => navigation.navigate('StarredUsers')
-    },
-    {
-      icon: <LogoutIcon />,
-      text: 'Logout',
-      onPress: () => handleOpenModalNotice('logout')
-    },
-    {
-      icon: <TrashIcon color='white' />,
-      text: 'Delete account',
-      onPress: () => handleOpenModalNotice('delete')
     }
   ];
 
@@ -574,60 +558,6 @@ function EditProfileScreen({
     }
   }
 
-  function handleCloseNotice() {
-    return new Promise(resolve => {
-      setIsVisibleNotice(false);
-
-      setTimeout(resolve, 300);
-    });
-  }
-
-  const handleOpenModalNotice = useCallback((type: 'delete' | 'logout') => {
-    setSheetType(type);
-    setIsVisibleNotice(true);
-  }, []);
-
-  const handleCloseSheet = useCallback(() => {
-    setSheetType(null);
-    sheetRef.current?.dismiss();
-  }, []);
-
-  async function handleConfirm() {
-    handleCloseSheet();
-    toggleIsPending();
-
-    const actionFunc = sheetType === 'delete' ? deleteAccount : logout;
-
-    try {
-      await handleCloseNotice();
-      await actionFunc();
-
-      const isSignedWithGoogle = await GoogleSignin.isSignedIn();
-
-      if (isSignedWithGoogle) {
-        await clearGoogleCredentials();
-      }
-
-      clearUserCredentials();
-
-      await messaging().deleteToken();
-
-      const res = await mirrorflyLogout();
-      if (res === 200) {
-        wait(1000).then(() => {
-          logoutClearVariables();
-        });
-      }
-
-      toggleIsPending();
-
-      setUser(null);
-    } catch {
-      showErrorToast();
-      toggleIsPending();
-    }
-  }
-
   useEffect(() => {
     if (dataCustomLink) {
       setValue('link.name', dataCustomLink.link_type || '');
@@ -660,9 +590,7 @@ function EditProfileScreen({
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <StatusBar translucent backgroundColor='transparent' />
-      {(isSubmitting || isSendingOTP || isLoadingSwitchers || isPending) && (
-        <LoadingModal />
-      )}
+      {(isSubmitting || isSendingOTP || isLoadingSwitchers) && <LoadingModal />}
       <KeyboardAvoid>
         <View className='w-full h-[198px] rounded-b-2xl overflow-hidden items-center justify-center'>
           <StyledFastImage
@@ -1018,18 +946,6 @@ function EditProfileScreen({
           );
         })}
       </ActionSheet>
-      <NoticeModal
-        isOpen={isVisibleNotice}
-        setIsOpen={setIsVisibleNotice}
-        title={
-          sheetType === 'delete'
-            ? 'You are going to delete your account. Are you sure?'
-            : 'You are logging out. Are you sure?'
-        }
-        btnText={sheetType === 'delete' ? 'DELETE' : 'LOGOUT'}
-        handleBtnClick={handleConfirm}
-        type='bad'
-      />
     </SafeAreaView>
   );
 }

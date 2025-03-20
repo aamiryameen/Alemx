@@ -20,11 +20,14 @@ interface ReportActionSheetProps {
 const screenHeight = Dimensions.get('window').height;
 const sheetHeight = screenHeight * 0.85;
 const reasons = [
-  'Lorem ipsum dolor sit amet',
-  'His everti deserunt cu.',
-  'Vide reformidans has no',
-  'Eos an clita timeam epicurei',
-  'Quas tation imperdiet'
+  `I don't like this`,
+  'Harassment or unwanted contact',
+  'Suicide, self-harm, or eating disorders',
+  'Violence, hatred, or exploitation',
+  'Sale or advertisement of restricted goods',
+  'Depiction of nudity or sexual actions',
+  'Fraud, deception, or spam',
+  'False information'
 ] as const;
 
 function ReportActionSheet({
@@ -58,7 +61,10 @@ function ReportActionSheet({
               className={`bg-dm-primary h-16 mb-2 justify-center px-4 border ${
                 reason === item ? 'border-red-1' : 'border-gray-2'
               } rounded-lg`}
-              onPress={() => setReason(item)}>
+              onPress={() => {
+                handleSendReport(reason as string);
+                setReason(null);
+              }}>
               <Text className='font-inter font-light text-sm text-lm-primary'>
                 {item}
               </Text>
