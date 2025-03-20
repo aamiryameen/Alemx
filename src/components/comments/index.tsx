@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   Text,
   Keyboard,
-  Image,
   NativeSyntheticEvent,
   NativeScrollEvent,
   Animated
@@ -58,7 +57,7 @@ import type { MediaFile } from 'types/form/adv-form';
 import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 
 import TelegramIcon from 'assets/svgs/telegram.svg';
-import MicrophoneIcon from 'assets/svgs/microphone.svg';
+// import MicrophoneIcon from 'assets/svgs/microphone.svg';
 import ClipIcon from 'assets/svgs/clip.svg';
 import SmileIcon from 'assets/svgs/smile.svg';
 import HeartFullIcon from 'assets/svgs/heartFull.svg';
@@ -1357,9 +1356,7 @@ function Comments({
           </View>
           <View
             style={[!allowComments && { pointerEvents: 'none' }]}
-            className={`mx-4 relative flex-row items-center justify-between bg-primary-bg h-[48px] border border-gray-2 pl-5 ${
-              valueComment ? 'pr-[72px]' : 'pr-[72px]'
-            } rounded-lg ${
+            className={`mx-4 relative flex-row items-center justify-between bg-primary-bg h-[48px] border border-gray-2 pl-5 pr-10 rounded-lg ${
               !isEmojiPickerShowing
                 ? IS_IOS
                   ? 'mb-[35px]'
@@ -1384,7 +1381,6 @@ function Comments({
             <View>
               {!!valueComment.trim() || mediaFileSend ? (
                 <IconButton
-                  className='ml-[32px]'
                   onPress={
                     activeEditComment
                       ? handleEditComment
@@ -1399,9 +1395,9 @@ function Comments({
                   <IconButton onPress={handlePickImages}>
                     <ClipIcon />
                   </IconButton>
-                  <IconButton className='ml-4'>
+                  {/* <IconButton className='ml-4'>
                     <MicrophoneIcon />
-                  </IconButton>
+                  </IconButton> */}
                 </View>
               )}
             </View>
