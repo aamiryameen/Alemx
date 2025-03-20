@@ -363,6 +363,11 @@ const ProfilePosts = ({
             icon: <SaveIcon />,
             text: 'Save post',
             onPress: () => handleSaveOrUnSavePost()
+          },
+          {
+            icon: <FlagIcon />,
+            text: 'Report',
+            onPress: () => handleOpenReportSheet()
           }
         ];
       }
