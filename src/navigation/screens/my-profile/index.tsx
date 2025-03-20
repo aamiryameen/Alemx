@@ -6,6 +6,7 @@ import {
   useSafeAreaInsets
 } from 'react-native-safe-area-context';
 
+import messaging from '@react-native-firebase/messaging';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list';
 import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
@@ -43,6 +44,17 @@ import EmailIcon from 'assets/svgs/email-sec.svg';
 import PointsIcon from 'assets/svgs/points.svg';
 import PinIcon from 'assets/svgs/pin.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
+import LogoutIcon from 'assets/svgs/logout.svg';
+import TrashIcon from 'assets/svgs/trash.svg';
+import NoticeModal from 'components/NoticeModal';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { clearGoogleCredentials } from 'lib/utils/google-auth';
+import { clearUserCredentials } from 'lib/utils/user';
+import { logoutClearVariables, mirrorflyLogout } from 'services/mirrorfly';
+import { wait } from 'lib/utils/wait';
+import { showErrorToast } from 'lib/utils/toast';
+import LoadingModal from 'components/modals/loading';
+import { deleteAccount, logout } from 'services/user';
 
 function MyProfileScreen({
   navigation,
@@ -101,6 +113,10 @@ function MyProfileScreen({
   const photosVideos = videosPostData?.pages.flatMap(page => page) || [];
   const sendMenuSheetRef = useRef<BottomSheetModal>(null);
   const controllersSheetRef = useRef<BottomSheetModal>(null);
+  const [isVisibleNotice, setIsVisibleNotice] = useState(false);
+  const setUser = useUser(state => state.setUser);
+  const [sheetType, setSheetType] = useState<'delete' | 'logout' | null>(null);
+  const [isPending, toggleIsPending] = useToggle(false);
 
   const handleSendMenuPress = useCallback(() => {
     sendMenuSheetRef.current?.present();
@@ -201,8 +217,66 @@ function MyProfileScreen({
         navigation.navigate('FAQ');
         handleControllersDismiss();
       }
+    },
+    {
+      icon: <LogoutIcon color='rgba(113, 113, 113, 1)' />,
+      text: 'Logout',
+      onPress: () => handleOpenModalNotice('logout')
+    },
+    {
+      icon: <TrashIcon color='rgba(113, 113, 113, 1)' />,
+      text: 'Delete account',
+      onPress: () => handleOpenModalNotice('delete')
     }
   ];
+
+  const handleOpenModalNotice = useCallback((type: 'delete' | 'logout') => {
+    setSheetType(type);
+    setIsVisibleNotice(true);
+  }, []);
+
+  function handleCloseNotice() {
+    return new Promise(resolve => {
+      setIsVisibleNotice(false);
+
+      setTimeout(resolve, 300);
+    });
+  }
+
+  async function handleConfirm() {
+    toggleIsPending();
+
+    const actionFunc = sheetType === 'delete' ? deleteAccount : logout;
+
+    try {
+      await handleCloseNotice();
+      await actionFunc();
+
+      const isSignedWithGoogle = await GoogleSignin.isSignedIn();
+
+      if (isSignedWithGoogle) {
+        await clearGoogleCredentials();
+      }
+
+      clearUserCredentials();
+
+      await messaging().deleteToken();
+
+      const res = await mirrorflyLogout();
+      if (res === 200) {
+        wait(1000).then(() => {
+          logoutClearVariables();
+        });
+      }
+
+      toggleIsPending();
+      setUser(null);
+      handleControllersDismiss();
+    } catch {
+      showErrorToast();
+      toggleIsPending();
+    }
+  }
 
   function handleNavigatePress(
     route: 'EditProfile' | 'MyFollowings' | 'MyFollowers' | 'Contact'
@@ -249,6 +323,7 @@ function MyProfileScreen({
   function renderHeaderItem() {
     return (
       <View>
+        {isPending && <LoadingModal />}
         <StyledFastImage
           className='w-full h-[198px] rounded-b-[32px]'
           source={
@@ -460,6 +535,18 @@ function MyProfileScreen({
           />
         ))}
       </MenuSheet>
+      <NoticeModal
+        isOpen={isVisibleNotice}
+        setIsOpen={setIsVisibleNotice}
+        title={
+          sheetType === 'delete'
+            ? 'You are going to delete your account. Are you sure?'
+            : 'You are logging out. Are you sure?'
+        }
+        btnText={sheetType === 'delete' ? 'DELETE' : 'LOGOUT'}
+        handleBtnClick={handleConfirm}
+        type='bad'
+      />
     </SafeAreaView>
   );
 }
