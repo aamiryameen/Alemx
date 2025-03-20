@@ -810,7 +810,7 @@ const ProfilePosts = ({
               ? item?.hashtags
               : item?.hashtags?.slice(0, 20)
             )?.map((hashtag, index) => (
-              <View className='flex flex-row mr-1 rounded items-center'>
+              <View className='flex flex-row mr-1 rounded items-center' key={index}>
                 <Text
                   key={index}
                   className='mr-1 text-sm font-int-medium font-normal text-blue-4'>
