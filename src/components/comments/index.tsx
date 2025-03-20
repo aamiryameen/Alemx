@@ -241,10 +241,6 @@ function Comments({
     }
   }
 
-  console.log(
-    'activeCommentMenu: ' + JSON.stringify(activeCommentMenu, null, 2)
-  );
-
   const handleSheetDismiss = useCallback(() => {
     if (sheetRef?.current) {
       sheetRef.current.dismiss();
