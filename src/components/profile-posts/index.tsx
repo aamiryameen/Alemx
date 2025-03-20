@@ -18,7 +18,7 @@ import NoticeModal from 'components/NoticeModal';
 import ImageWithFilters from 'components/photo-filters';
 import SharePostActionSheet from 'components/share-post-action-sheet';
 import SetPostPrice from 'components/set-post-price';
-import ModalWantByPost from 'components/modal-want-by-post';
+// import ModalWantByPost from 'components/modal-want-by-post';
 import MenuSheet from 'components/bottom-sheets/menu-sheet';
 import MenuSheetButton, {
   MenuSheetButtonProps
@@ -114,7 +114,7 @@ const ProfilePosts = ({
     item?.caption?.length > quantity
       ? item?.caption.substring(0, quantity) + '...'
       : item?.caption;
-  const [isModalVisible, setIsModalVisible] = useState(false);
+  // const [isModalVisible, setIsModalVisible] = useState(false);
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
   const [titleNotice, setTitleNotice] = useState('');
   const [btnNotice, setBtnNotice] = useState('');
@@ -679,7 +679,7 @@ const ProfilePosts = ({
         </View>
         <View>
           <TouchableOpacity
-            onPress={() => (isBuy ? {} : setIsModalVisible(true))}
+            // onPress={() => (isBuy ? {} : setIsModalVisible(true))}
             disabled={isBuy}>
             {item.paid_caption && (
               <View className='px-4'>
@@ -699,7 +699,7 @@ const ProfilePosts = ({
         </View>
         <View>
           <TouchableOpacity
-            onPress={() => (isBuy ? {} : setIsModalVisible(true))}
+            // onPress={() => (isBuy ? {} : setIsModalVisible(true))}
             disabled={isBuy}
             activeOpacity={1}
             style={{
@@ -790,7 +790,8 @@ const ProfilePosts = ({
                 <TouchableOpacity
                   className='flex flex-row items-center mt-2 ml-2'
                   key={index}
-                  onPress={() => (isBuy ? {} : setIsModalVisible(true))}>
+                  // onPress={() => (isBuy ? {} : setIsModalVisible(true))}
+                >
                   <Image
                     source={require('assets/images/paid-file.png')}
                     className='w-[47px] h-[47px]'
@@ -891,10 +892,10 @@ const ProfilePosts = ({
           )}
         </View>
       </View>
-      <ModalWantByPost
+      {/* <ModalWantByPost
         isModalVisible={isModalVisible}
         setIsModalVisible={setIsModalVisible}
-      />
+      /> */}
       <NoticeModal
         isOpen={isVisibleNotice}
         setIsOpen={setIsVisibleNotice}
