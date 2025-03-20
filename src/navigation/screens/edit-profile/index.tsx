@@ -247,18 +247,28 @@ function EditProfileScreen({
     try {
       setIsLoadingSwitchers(true);
 
-      if (key === 'privateProfile' && !permission.privateProfile) {
-        setPermission({
-          privateProfile: true,
-          showMyStars: false,
-          showWhenIType: false,
-          balance: false,
-          lastMonthProfit: false,
-          totalEarned: false,
-          onlineFirst: false,
-          onlineSecond: false,
-          onlineThird: true
-        });
+      if (
+        key === 'onlineFirst' ||
+        key === 'onlineSecond' ||
+        key === 'onlineThird'
+      ) {
+        const newPermissionState = { ...permission };
+
+        if (key === 'onlineFirst') {
+          newPermissionState.onlineFirst = !permission.onlineFirst;
+          newPermissionState.onlineSecond = false;
+          newPermissionState.onlineThird = false;
+        } else if (key === 'onlineSecond') {
+          newPermissionState.onlineSecond = !permission.onlineSecond;
+          newPermissionState.onlineFirst = false;
+          newPermissionState.onlineThird = false;
+        } else if (key === 'onlineThird') {
+          newPermissionState.onlineThird = !permission.onlineThird;
+          newPermissionState.onlineFirst = false;
+          newPermissionState.onlineSecond = false;
+        }
+
+        setPermission(newPermissionState);
       } else {
         setPermission(prevState => ({
           ...prevState,

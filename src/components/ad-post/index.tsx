@@ -22,6 +22,7 @@ import { addReactionToPost } from 'services/posts/add-reaction-to-post';
 import { deleteReactionFromPost } from 'services/posts/delete-reaction-from-post';
 import useUser from 'store/user';
 import { notInterest } from 'services/adv/not-interest';
+import { reportAdv } from 'services/adv/report-adv';
 
 import { IS_ANDROID, IS_IOS } from 'lib/constants/platform';
 import { timeAgo } from 'lib/utils/date';
@@ -341,6 +342,23 @@ const AdPost = ({ item, setActiveIdAdv, handleSkipAds }: AdPostProps) => {
     }
   }, [menuSheetRef]);
 
+  async function handleSendReport(reason: string) {
+    if (reason && item?.id) {
+      try {
+        const data = {
+          report: reason,
+          post_id: item?.id
+        };
+
+        await reportAdv(data);
+        showSuccessToast('Report successfully sent');
+        handleCloseMenuSheet();
+      } catch (e) {
+        console.log('Error send report: ' + e);
+      }
+    }
+  }
+
   return (
     <View>
       <View className='relative py-4 bg-dm-primary border border-brdr-primary-dm rounded-2xl overflow-hidden my-2'>
@@ -490,7 +508,10 @@ const AdPost = ({ item, setActiveIdAdv, handleSkipAds }: AdPostProps) => {
           />
         ))}
       </MenuSheet>
-      <ReportActionSheet sheetRef={reportRef} advId={item?.id} />
+      <ReportActionSheet
+        sheetRef={reportRef}
+        handleSendReport={handleSendReport}
+      />
     </View>
   );
 };

@@ -30,10 +30,13 @@ import MenuSheetButton from 'components/menu-sheet-button';
 import { smileData } from 'components/post-controllers/smile-data';
 import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 import CommentsStory from 'components/comments/comments-story';
+import ReportActionSheet from 'components/report-action-sheet';
 
 import { createStoryComment } from 'services/stories/create-story-comment';
 import { reactionStory } from 'services/stories/reaction-story';
 import { unlikeStory } from 'services/stories/unlike-story';
+import { reportPost } from 'services/posts/report-post';
+
 import { likeStory } from 'services/stories/like-story';
 
 import type { User } from 'types/base/User';
@@ -133,10 +136,21 @@ function PreviewStory({
   const [textComment, setTextComment] = useState('');
   const sheetRef = useRef<BottomSheetModal>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const reportRef = useRef<BottomSheetModal>(null);
 
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
     setIsSheetOpen(true);
+  }, []);
+
+  const handleOpenReportSheet = useCallback(() => {
+    reportRef.current?.present();
+  }, []);
+
+  const handleCloseReportSheet = useCallback(() => {
+    if (reportRef?.current) {
+      reportRef.current.dismiss();
+    }
   }, []);
 
   function startAnimation(duration: number) {
@@ -434,7 +448,8 @@ function PreviewStory({
     },
     {
       icon: <FlagIcon />,
-      text: 'Report'
+      text: 'Report',
+      onPress: () => handleOpenReportSheet()
     },
     {
       icon: <OffEyeIcon color='rgba(113, 113, 113, 1)' />,
@@ -452,6 +467,12 @@ function PreviewStory({
     menuSheetRef.current?.present();
     if (Keyboard.isVisible()) {
       Keyboard.dismiss();
+    }
+  }, []);
+
+  const handleCloseMenuSheet = useCallback(() => {
+    if (menuSheetRef?.current) {
+      menuSheetRef.current.dismiss();
     }
   }, []);
 
@@ -603,6 +624,24 @@ function PreviewStory({
       keyboardDidShowListener.remove();
     };
   }, []);
+
+  async function handleSendReport(reason: string) {
+    if (reason && activeStory?.content?.id) {
+      try {
+        const data = {
+          content_type: 'STORY',
+          content_id: activeStory?.content?.id,
+          report: reason
+        };
+        await reportPost(data);
+        showSuccessToast('Report successfully sent');
+        handleCloseMenuSheet();
+        handleCloseReportSheet();
+      } catch (e) {
+        console.log('Error send report: ' + e);
+      }
+    }
+  }
 
   useEffect(() => {
     if (isSheetOpen) {
@@ -965,6 +1004,10 @@ function PreviewStory({
         storyId={parseFloat(activeStory?.content?.id as unknown as string)}
         isSheetOpen={isSheetOpen}
         setIsSheetOpen={setIsSheetOpen}
+      />
+      <ReportActionSheet
+        sheetRef={reportRef}
+        handleSendReport={handleSendReport}
       />
     </View>
   );
