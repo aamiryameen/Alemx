@@ -31,6 +31,7 @@ import EmojiOverlay from 'components/chat/emoji-overlay';
 import CommentTagText from 'components/CommentTagText';
 import AnimatedReplies from './replies-wrapper';
 import Skeleton from 'components/skeleton';
+import ReportActionSheet from 'components/report-action-sheet';
 
 import useUser from 'store/user';
 
@@ -44,12 +45,14 @@ import { deletePostComment } from 'services/posts/delete-comment';
 import { replyComment } from 'services/posts/reply-comment';
 import { uploadCommentsImage } from 'services/posts/upload-comments-image';
 import { editPosComment } from 'services/posts/edit-comment';
+import { reportPost } from 'services/posts/report-post';
 
 import { REPLY_COMMENTS_LIMIT } from 'lib/constants/pagination';
 import { COLORS } from 'lib/colors';
 import { timeAgo } from 'lib/utils/date';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
 import { IS_IOS } from 'lib/constants/platform';
+import { showSuccessToast } from 'lib/utils/toast';
 
 import type { MediaFile } from 'types/form/adv-form';
 import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
@@ -198,6 +201,17 @@ function Comments({
   const [keyboardHeight] = useState(new Animated.Value(0));
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
   const [wrapperCommentId, setWrapperCommentId] = useState<number | null>(null);
+  const reportRef = useRef<BottomSheetModal>(null);
+
+  const handleOpenReportSheet = useCallback(() => {
+    reportRef.current?.present();
+  }, []);
+
+  const handleCloseReportSheet = useCallback(() => {
+    if (reportRef?.current) {
+      reportRef.current.dismiss();
+    }
+  }, []);
 
   const loadMoreComments = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -227,6 +241,10 @@ function Comments({
     }
   }
 
+  console.log(
+    'activeCommentMenu: ' + JSON.stringify(activeCommentMenu, null, 2)
+  );
+
   const handleSheetDismiss = useCallback(() => {
     if (sheetRef?.current) {
       sheetRef.current.dismiss();
@@ -249,12 +267,12 @@ function Comments({
   const otherCommentsBtns: MenuSheetButtonProps[] = [
     {
       icon: <FlagIcon color='#717171' />,
-      text: 'Report'
+      text: 'Report',
+      onPress: () => handleOpenReportSheet()
     },
     {
       icon: <BlockIcon color='#717171' />,
-      text: 'Block',
-      onPress: () => setIsVisibleNotice(true)
+      text: 'Block'
     }
   ];
 
@@ -900,6 +918,25 @@ function Comments({
     setWrapperCommentId(null);
   }
 
+  async function handleSendReport(reason: string) {
+    if (reason && activeCommentMenu?.comment_id) {
+      try {
+        const data = {
+          content_type: 'POST_COMMENT',
+          content_id: activeCommentMenu?.comment_id,
+          report: reason
+        };
+        await reportPost(data);
+        showSuccessToast('Report successfully sent');
+        handleCloseReportSheet();
+        setActiveCommentMenu(null);
+        setIsOpenFilterMenu(false);
+      } catch (e) {
+        console.log('Error send report: ' + e);
+      }
+    }
+  }
+
   useEffect(() => {
     if (isSheetOpen) {
       refetchPostComments();
@@ -1133,8 +1170,8 @@ function Comments({
                               handleOnLongPress={handleOnLongPress}
                               handleOnPress={handleOnPress}
                               activeCommentMenu={activeCommentMenu}
-                              handleEdit={handleEdit}
-                              setIsVisibleNotice={setIsVisibleNotice}
+                              myCommentsBtns={myCommentsBtns}
+                              otherCommentsBtns={otherCommentsBtns}
                             />
                             <View className='mt-3 flex-row items-center px-3'>
                               {expandedComments.includes(item.id) ? (
@@ -1388,6 +1425,10 @@ function Comments({
             onClose={handleCloseEmojiWindow}
             onSelect={handleEmojiSelect}
             isComments
+          />
+          <ReportActionSheet
+            sheetRef={reportRef}
+            handleSendReport={handleSendReport}
           />
         </TouchableOpacity>
       </Animated.View>

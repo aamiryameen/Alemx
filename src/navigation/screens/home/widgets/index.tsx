@@ -33,7 +33,8 @@ import type { TabsScreenProps } from 'types/navigation';
 
 function HomeWidgets() {
   // const [coins, setCoins] = useState<Coin[] | null>(null);
-  const navigation = useNavigation<TabsScreenProps<'HomeStack'>['navigation']>();
+  const navigation =
+    useNavigation<TabsScreenProps<'HomeStack'>['navigation']>();
 
   const { data, isLoading } = useWalletBalance({
     asset_symbol: ALEMX_POINT_SYMBOL
@@ -41,9 +42,9 @@ function HomeWidgets() {
   const balanceData = data?.data?.[0];
   const balance = balanceData?.funding_balance?.available_balance ?? 0;
 
-  const { data: referralData  } = useReferralLink();
+  const { data: referralData } = useReferralLink();
   const referralLink = referralData?.data?.url;
-  
+
   const sheetRef = useRef<BottomSheetModal>(null);
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
@@ -51,7 +52,7 @@ function HomeWidgets() {
 
   function handleBalancePress() {
     navigation.navigate('WalletStack', {
-      screen: 'Wallet',
+      screen: 'Wallet'
     });
   }
 
@@ -107,7 +108,7 @@ function HomeWidgets() {
   // };
 
   return (
-    <View className='flex-1 relative my-4 flex-row flex-wrap'>
+    <View className='flex-1 relative my-0 flex-row flex-wrap mb-[6px] mt-4'>
       {/* <View className='w-1/2 h-[175px] pr-1 pb-2'>
         <View className='bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4 pt-12'>
           <View className='absolute top-4 left-4 flex-row items-center'>
@@ -207,8 +208,7 @@ function HomeWidgets() {
       <TouchableOpacity
         activeOpacity={0.7}
         onPress={handleBalancePress}
-        className='w-full h-[175px] pr-1 pb-2'
-      >
+        className='w-full h-[175px] pr-1 pb-2'>
         <View className='bg-dm-primary w-full h-full border border-gray-2 rounded-2xl relative flex-col justify-end p-4'>
           <View className='flex-row items-center absolute top-4 left-4'>
             <WalletIcon color='#4E455A' width={22} height={22} />
@@ -236,8 +236,7 @@ function HomeWidgets() {
       <TouchableOpacity
         className='absolute w-[70px] h-[70px] top-[135px] left-[50%] bg-black-7 rounded-3xl justify-center items-center'
         style={{ transform: [{ translateX: -35 }] }}
-        onPress={handleOpenSheet}
-      >
+        onPress={handleOpenSheet}>
         <QRCodeStyled
           data={referralLink}
           style={{ backgroundColor: 'transparent' }}
