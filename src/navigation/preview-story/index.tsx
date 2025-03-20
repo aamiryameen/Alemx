@@ -56,7 +56,7 @@ import HeartFullIcon from 'assets/svgs/heartFull.svg';
 // import BtcBtnIcon from 'assets/svgs/btcBtn.svg';
 // import ScheduleBtnIcon from 'assets/svgs/scheduleBtn.svg';
 import PointsIcon from 'assets/svgs/points.svg';
-import SaveIcon from 'assets/svgs/saved.svg';
+// import SaveIcon from 'assets/svgs/saved.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
 // import OffEyeIcon from 'assets/svgs/off-eye.svg';
 
@@ -441,10 +441,10 @@ function PreviewStory({
   }
 
   const storyBtns: MenuSheetButtonProps[] = [
-    {
-      icon: <SaveIcon />,
-      text: 'Save Story'
-    },
+    // {
+    //   icon: <SaveIcon />,
+    //   text: 'Save Story'
+    // },
     {
       icon: <FlagIcon />,
       text: 'Report',
