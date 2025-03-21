@@ -788,46 +788,12 @@ function PreviewStory({
       </Text> */}
         </View>
       </View>
-      {/* {release && ownerUser?.id != user?.id && (
-        <View
-          className={`absolute right-4 z-10 ${
-            release
-              ? IS_IOS
-                ? 'bottom-[180px]'
-                : 'bottom-[150px]'
-              : 'bottom-[216px]'
-          }`}>
-          <IconButton>
-            <ShareIcon color='white' width={38} height={38} />
-          </IconButton>
-          <TouchableOpacity
-            className='flex-col items-center relative mt-5'
-            onPress={handleLikeStory}>
-            {activeStory?.isLiked ? (
-              <HeartFullIcon width={37} height={34} />
-            ) : (
-              <HeartIcon width={37} height={34} />
-            )}
-            <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
-              {activeStory.totalLikes}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            className='flex-col items-center mt-4'
-            onPress={handleOpenSheet}>
-            <ChatIcon />
-            <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
-              {activeStory.totalComments}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      )} */}
       {release && (
         <View
           className={`absolute right-4 z-10 ${
             IS_IOS
               ? ownerUser?.id != user?.id
-                ? 'bottom-[180px]'
+                ? 'bottom-[110px]'
                 : 'bottom-[40px]'
               : ownerUser?.id != user?.id
               ? 'bottom-[150px]'
