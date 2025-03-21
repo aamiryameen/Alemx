@@ -112,12 +112,14 @@ const APP_LINKING_CONFIG: LinkingOptions<RootStackParamList>['config'] = {
 // };
 
 export const APP_LINKING = {
-  prefixes: ['alemx://'],
+  prefixes: [BASE_APP_URL_SCHEME, BASE_URL],
   config: APP_LINKING_CONFIG,
   async getInitialURL() {
     const url = await Linking.getInitialURL();
 
     if (url) {
+      handleReferralCode(url);
+
       return url;
     }
 
@@ -130,6 +132,8 @@ export const APP_LINKING = {
   },
   subscribe(listener: any) {
     const onReceiveURL = ({ url }: { url: string }) => {
+      useFieldLinkAuth.getState().setFieldLinkAuth(url);
+
       if (url && typeof url === 'string') {
         if (url.startsWith('alemx://posts/')) {
           const splittedUrl = url.split('/');
