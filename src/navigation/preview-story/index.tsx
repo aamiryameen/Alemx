@@ -13,7 +13,6 @@ import {
   View
 } from 'react-native';
 import Video from 'react-native-video';
-import FastImage from 'react-native-fast-image';
 import { IS_IOS } from 'lib/constants/platform';
 import { showSuccessToast } from 'lib/utils/toast';
 
@@ -52,14 +51,14 @@ import PenIcon from 'assets/svgs/pen.svg';
 import ChatIcon from 'assets/svgs/chat-story.svg';
 import HeartIcon from 'assets/svgs/heart.svg';
 import HeartFullIcon from 'assets/svgs/heartFull.svg';
-import ShareIcon from 'assets/svgs/share-story.svg';
-import DollarBtnIcon from 'assets/svgs/dollarBtn.svg';
-import BtcBtnIcon from 'assets/svgs/btcBtn.svg';
-import ScheduleBtnIcon from 'assets/svgs/scheduleBtn.svg';
+// import ShareIcon from 'assets/svgs/share-story.svg';
+// import DollarBtnIcon from 'assets/svgs/dollarBtn.svg';
+// import BtcBtnIcon from 'assets/svgs/btcBtn.svg';
+// import ScheduleBtnIcon from 'assets/svgs/scheduleBtn.svg';
 import PointsIcon from 'assets/svgs/points.svg';
-import SaveIcon from 'assets/svgs/saved.svg';
+// import SaveIcon from 'assets/svgs/saved.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
-import OffEyeIcon from 'assets/svgs/off-eye.svg';
+// import OffEyeIcon from 'assets/svgs/off-eye.svg';
 
 interface PreviewStoryProps {
   stories: StoriesData;
@@ -442,19 +441,19 @@ function PreviewStory({
   }
 
   const storyBtns: MenuSheetButtonProps[] = [
-    {
-      icon: <SaveIcon />,
-      text: 'Save Story'
-    },
+    // {
+    //   icon: <SaveIcon />,
+    //   text: 'Save Story'
+    // },
     {
       icon: <FlagIcon />,
       text: 'Report',
       onPress: () => handleOpenReportSheet()
     },
-    {
-      icon: <OffEyeIcon color='rgba(113, 113, 113, 1)' />,
-      text: 'Hide'
-    }
+    // {
+    //   icon: <OffEyeIcon color='rgba(113, 113, 113, 1)' />,
+    //   text: 'Hide'
+    // }
   ];
 
   function handlePressPublish() {
@@ -800,9 +799,9 @@ function PreviewStory({
           }`}>
           {ownerUser?.id != user?.id ? (
             <View>
-              <IconButton>
+              {/* <IconButton>
                 <ShareIcon color='white' width={38} height={38} />
-              </IconButton>
+              </IconButton> */}
               <TouchableOpacity
                 className='flex-col items-center relative mt-5'
                 onPress={handleLikeStory}>
