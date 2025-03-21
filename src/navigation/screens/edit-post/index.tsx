@@ -58,6 +58,7 @@ import CameraIcon from 'assets/svgs/camera.svg';
 import GalleryIcon from 'assets/svgs/gallery.svg';
 import CloseIcon from 'assets/svgs/close.svg';
 import AttachIcon from 'assets/svgs/attachment.svg';
+import DropdownTagUsers from 'components/dropdown-tag-users';
 
 interface PostData {
   caption: string;
@@ -540,6 +541,15 @@ function EdiePostScreen({
     }
   }
 
+  function handleUserSelect(user: string) {
+    if (postData) {
+      setPostData(prevContent => ({
+        ...prevContent!,
+        caption: prevContent?.caption?.replace(/@\w*$/, '') + `@${user} `
+      }));
+    }
+  }
+
   useEffect(() => {
     const fetchPost = async () => {
       try {
@@ -619,12 +629,20 @@ function EdiePostScreen({
         <SafeAreaView className='flex-1' edges={['bottom']}>
           <ScreenHeader title='Edit post' />
           <ScrollView>
-            <DescriptionPost
-              value={postData?.caption}
-              handleChange={handleChangeDescr}
-              st={'mt-2'}
-              isFree
-            />
+            <View className='relative z-10'>
+              <DescriptionPost
+                value={postData?.caption}
+                handleChange={handleChangeDescr}
+                st={'mt-2'}
+                isFree
+              />
+              <DropdownTagUsers
+                st='top-[-80px] left-4 z-10 pr-8'
+                valueSearch={postData?.caption}
+                onSelectUser={handleUserSelect}
+                direction='down'
+              />
+            </View>
             <HashtagsPost
               st='mt-6'
               value={postData?.hashtags || []}

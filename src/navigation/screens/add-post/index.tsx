@@ -52,6 +52,7 @@ import { generateUniqueId } from 'lib/utils/generateUniqueId';
 
 import { uploadPostImage } from 'services/posts/upload-image';
 import { addPost } from 'services/posts/add-post';
+import DropdownTagUsers from 'components/dropdown-tag-users';
 
 export interface MediaFile {
   id: string;
@@ -479,6 +480,8 @@ function AddPostScreen() {
             postData.paid_caption = paidContent.descr;
           }
 
+          console.log('postData: ' + JSON.stringify(postData, null, 2));
+
           const response = await addPost(postData as AddPostSendData);
 
           if (response.data.success) {
@@ -624,6 +627,13 @@ function AddPostScreen() {
     setActivePlan('paid');
   }
 
+  function handleUserSelect(user: string) {
+    setFreeContent(prevContent => ({
+      ...prevContent,
+      descr: prevContent.descr.replace(/@\w*$/, `@${user} `)
+    }));
+  }
+
   return (
     <View className='flex-1'>
       {isLoading && <LoadingModal />}
@@ -668,12 +678,21 @@ function AddPostScreen() {
                 </Text>
               </View>
             )}
-            <DescriptionPost
-              value={freeContent.descr}
-              handleChange={handleChangeDescr}
-              st={activePlan === 'paid' ? 'mt-4' : 'mt-6'}
-              isFree
-            />
+            <View className='relative z-10'>
+              <DescriptionPost
+                value={freeContent.descr}
+                handleChange={handleChangeDescr}
+                st={activePlan === 'paid' ? 'mt-4' : 'mt-6'}
+                isFree
+              />
+              <DropdownTagUsers
+                st='top-[-65px] left-4 z-10 pr-8'
+                valueSearch={freeContent.descr}
+                onSelectUser={handleUserSelect}
+                direction='down'
+              />
+            </View>
+
             <HashtagsPost
               st='mt-6'
               value={freeContent.hashtags}

@@ -544,12 +544,10 @@ function PreviewStory({
             await unlikeStory(currentStory.content.id);
             currentStory.isLiked = false;
             currentStory.totalLikes -= 1;
-            showSuccessToast("You've successfully unliked a story");
           } else {
             await likeStory(currentStory.content.id);
             currentStory.isLiked = true;
             currentStory.totalLikes += 1;
-            showSuccessToast("You've successfully liked the story");
           }
 
           setStories((prevStories: StoriesData) => {

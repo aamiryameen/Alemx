@@ -22,14 +22,6 @@ import WalletIcon from 'assets/svgs/wallet.svg';
 
 const Tab = createBottomTabNavigator<BottomTabsParamList>();
 
-const TabBarCircle = ({ focused }: { focused: boolean }) => (
-  <View
-    className={`w-2 h-2 rounded-full mt-1 ${
-      focused ? 'bg-red' : 'bg-transparent'
-    }`}
-  />
-);
-
 function BottomTabs() {
   const { bottom } = useSafeAreaInsets();
 
@@ -65,7 +57,6 @@ function BottomTabs() {
             tabBarIcon: ({ focused }) => (
               <View className='justify-center items-center'>
                 <HomeIcon color={focused ? 'white' : '#4E455A'} />
-                <TabBarCircle focused={focused} />
               </View>
             ),
             tabBarLabel: () => null,
@@ -91,7 +82,6 @@ function BottomTabs() {
               tabBarIcon: ({ focused }) => (
                 <View className='justify-center items-center'>
                   <WalletIcon color={focused ? 'white' : '#4E455A'} />
-                  <TabBarCircle focused={focused} />
                 </View>
               ),
               tabBarLabel: () => null,
@@ -108,7 +98,6 @@ function BottomTabs() {
               tabBarIcon: ({ focused }) => (
                 <View className='justify-center items-center'>
                   <ChatIcon color={focused ? 'white' : '#4E455A'} />
-                  <TabBarCircle focused={focused} />
                 </View>
               ),
               tabBarLabel: () => null,
