@@ -66,6 +66,7 @@ import SaveIcon from 'assets/svgs/saved.svg';
 import SaveFullIcon from 'assets/svgs/saved-full.svg';
 import FollowIcon from 'assets/svgs/follow.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
+import PostTagText from 'components/PostTagText';
 
 interface CustomError extends Error {
   response?: {
@@ -89,7 +90,6 @@ interface ProfilePostProps {
   handleScrollToIndex?: () => void;
 }
 
-const quantity = 80;
 const { width } = Dimensions.get('window');
 const itemWidth = width * 0.875;
 const isBuy = false;
@@ -107,14 +107,15 @@ const ProfilePosts = ({
   toggleFeedFollow,
   handleScrollToIndex
 }: ProfilePostProps) => {
-  const [isExpanded, setIsExpanded] = useState(false);
   const [activeFreeSlide, setActiveFreeSlide] = useState(0);
   const [activePaidSlide, setActivePaidSlide] = useState(0);
+  // const [isModalVisible, setIsModalVisible] = useState(false);
+  
   const truncatedText =
     item?.caption?.length > quantity
       ? item?.caption.substring(0, quantity) + '...'
       : item?.caption;
-  // const [isModalVisible, setIsModalVisible] = useState(false);
+  
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
   const [titleNotice, setTitleNotice] = useState('');
   const [btnNotice, setBtnNotice] = useState('');
@@ -548,6 +549,22 @@ const ProfilePosts = ({
     }
   }
 
+  function handleRedirectToProfileUser(user_id: string) {
+    if (user?.user_id === user_id) {
+      navigation.navigate('MyProfile', {
+        screen: 'Profile',
+        params: { sentContactEmail: false }
+      });
+    } else {
+      navigation.navigate('PublicProfile', {
+        screen: 'Profile',
+        params: {
+          id: user_id
+        }
+      });
+    }
+  }
+
   return (
     <View>
       <View className='relative py-4 bg-dm-primary border border-brdr-primary-dm rounded-2xl overflow-hidden my-2'>
@@ -588,23 +605,10 @@ const ProfilePosts = ({
             </TouchableOpacity>
           </View>
         </View>
-        <TouchableOpacity
-          onPress={() => setIsExpanded(!isExpanded)}
-          disabled={item.caption.length <= quantity}
-          className={`mt-5 px-3 ${
-            item.caption && (IS_ANDROID ? 'mb-3' : 'mb-5')
-          }`}>
-          <Text className='items-center font-inter text-sm font-normal text-txt-dm-primary'>
-            {isExpanded || item.caption.length <= quantity
-              ? item.caption
-              : truncatedText}
-            {item.caption.length > quantity && (
-              <Text className='items-center font-inter text-sm font-normal text-blue-4 whitespace-nowrap'>
-                {isExpanded ? ' Hide Text' : ' Read More'}
-              </Text>
-            )}
-          </Text>
-        </TouchableOpacity>
+        <PostTagText
+          item={item}
+          handleRedirectToProfileUser={handleRedirectToProfileUser}
+        />
         <View
           style={{
             minHeight:

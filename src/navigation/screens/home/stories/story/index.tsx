@@ -36,9 +36,7 @@ function HomeStoryCard({ item, profileIds }: HomeStoryCardProps) {
 
   return (
     <TouchableOpacity
-      className={`w-full ${
-        isTabletDevice ? 'h-[448px]' : 'h-[224px]'
-      } relative overflow-hidden rounded-xl border border-transparent`}
+      className='w-full h-[224px] relative overflow-hidden rounded-xl border border-transparent'
       onPress={() => handleNavigateToStory()}>
       <View className='flex-row items-center z-20 mt-3 mx-3'>
         <UserAvatar
@@ -47,7 +45,7 @@ function HomeStoryCard({ item, profileIds }: HomeStoryCardProps) {
           source={{ uri: item?.profile?.profile_photo as string }}
         />
         <Text className='ml-2 font-[AristaProAlternate] text-[11px] font-semibold text-lm-primary'>
-          {item?.profile?.username}
+          {item?.profile?.nickname}
         </Text>
       </View>
       <View className='absolute top-0 left-0 right-0 bottom-0 bg-[#0000004D] z-10' />

@@ -49,6 +49,13 @@ export interface PostData {
       };
     };
   }[];
+  mentioned_users?: Record<
+    string,
+    {
+      profile_id: string;
+      nickname: string;
+    }
+  >;
 }
 
 export interface UserPostData {

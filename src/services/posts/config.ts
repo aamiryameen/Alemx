@@ -3,7 +3,7 @@ export const PostConfig = {
   getReactionsPost: '/posts/post-reactions/',
   deleteReactionFromPost: '/posts/delete-reaction/',
   uploadImage: '/posts/upload-image',
-  createPost: '/posts',
+  createPost: '/posts/',
   userPosts: '/posts/user-posts',
   deletePost: '/posts',
   getOnePost: '/posts',

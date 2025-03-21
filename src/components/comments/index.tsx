@@ -1305,7 +1305,7 @@ function Comments({
               )}
             </View>
           )}
-          <View className='relative w-full mx-4'>
+          <View className='relative mx-4'>
             <DropdownTagUsers
               st='bottom-1 left-0 z-10'
               valueSearch={valueComment}
