@@ -7,7 +7,7 @@ import { BASE_APP_URL_SCHEME, BASE_URL } from '@env';
 import type { RootStackParamList } from 'types/navigation';
 import type { LinkingOptions } from '@react-navigation/native';
 import useFieldLinkAuth from 'store/link';
-
+import { navigationRef } from 'lib/utils/navigation';
 
 function handleReferralCode(url: string) {
   if (url && url.includes('user')) {
@@ -26,7 +26,7 @@ export const APP_LINKS = {
   watchAndEarn: 'watchearn/',
   messages: 'messages/',
   login: 'login/',
-  register: 'register/',
+  register: 'register/'
 } as const;
 
 const APP_LINKING_CONFIG: LinkingOptions<RootStackParamList>['config'] = {
@@ -34,38 +34,38 @@ const APP_LINKING_CONFIG: LinkingOptions<RootStackParamList>['config'] = {
     PublicProfile: {
       screens: {
         Profile: {
-          path: `${APP_LINKS.profile}:id/:refcode`,
-        },
-      },
+          path: `${APP_LINKS.profile}:id/:refcode`
+        }
+      }
     },
     BottomTabs: {
       screens: {
         WalletStack: {
-          path: APP_LINKS.wallet,
+          path: APP_LINKS.wallet
         },
         ChatsStack: {
           screens: {
             Messages: {
-              path: `${APP_LINKS.messages}:userId/:chatUser`,
-            },
-          },
-        },
-      },
+              path: `${APP_LINKS.messages}:userId/:chatUser`
+            }
+          }
+        }
+      }
     },
     WatchAndEarn: {
-      path: APP_LINKS.watchAndEarn,
+      path: APP_LINKS.watchAndEarn
     },
     AuthStack: {
       screens: {
         Login: {
-          path: `${APP_LINKS.login}:userId/:tempSession`,
+          path: `${APP_LINKS.login}:userId/:tempSession`
         },
         SignUp: {
-          path: `${APP_LINKS.register}:userId/:tempSession`,
-        },
-      },
-    },
-  },
+          path: `${APP_LINKS.register}:userId/:tempSession`
+        }
+      }
+    }
+  }
 };
 
 export const APP_LINKING: LinkingOptions<RootStackParamList> = {
@@ -101,12 +101,12 @@ export const APP_LINKING: LinkingOptions<RootStackParamList> = {
         if (url) {
           listener(url as string);
         }
-      },
+      }
     );
 
     return () => {
       subscription.remove();
       unsubscribeNotification();
     };
-  },
+  }
 };

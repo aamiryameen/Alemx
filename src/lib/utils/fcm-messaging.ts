@@ -5,8 +5,6 @@ import notifee, { AndroidImportance, EventType } from '@notifee/react-native';
 
 import { IS_ANDROID, IS_IOS } from 'lib/constants/platform';
 
-import { navigationRef } from './navigation';
-
 export async function requestNotificationPermission() {
   if (IS_IOS) {
     const authStatus = await messaging().requestPermission();
@@ -68,12 +66,8 @@ export function listenForegroundNotifications() {
         const url = remoteMessage.data?.url;
 
         if (url && typeof url === 'string') {
-          if (url.startsWith('alemx://posts/')) {
-            const splittedUrl = url.split('/');
-            const postId = splittedUrl[splittedUrl.length - 1];
-
-            navigationRef.navigate('Post', { postId: postId as string });
-          }
+          console.log('Opening deep link:', url);
+          Linking.openURL(url);
         }
       }
     });
