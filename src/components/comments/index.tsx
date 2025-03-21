@@ -241,10 +241,6 @@ function Comments({
     }
   }
 
-  console.log(
-    'activeCommentMenu: ' + JSON.stringify(activeCommentMenu, null, 2)
-  );
-
   const handleSheetDismiss = useCallback(() => {
     if (sheetRef?.current) {
       sheetRef.current.dismiss();
@@ -1310,7 +1306,7 @@ function Comments({
               )}
             </View>
           )}
-          <View className='relative w-full mx-4'>
+          <View className='relative mx-4'>
             <DropdownTagUsers
               st='bottom-1 left-0 z-10'
               valueSearch={valueComment}
