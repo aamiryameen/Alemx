@@ -68,50 +68,7 @@ const APP_LINKING_CONFIG: LinkingOptions<RootStackParamList>['config'] = {
   }
 };
 
-// export const APP_LINKING: LinkingOptions<RootStackParamList> = {
-//   prefixes: [BASE_APP_URL_SCHEME, BASE_URL],
-//   config: APP_LINKING_CONFIG,
-//   async getInitialURL() {
-//     const url = await Linking.getInitialURL();
-
-//     if (url) {
-//       handleReferralCode(url);
-
-//       return url;
-//     }
-
-//     const message = await messaging().getInitialNotification();
-
-//     return message?.data?.url as string;
-//   },
-//   subscribe(listener) {
-//     const onReceiveURL = ({ url }: { url: string }) => {
-//       useFieldLinkAuth.getState().setFieldLinkAuth(url);
-
-//       handleReferralCode(url);
-//       listener(url);
-//     };
-
-//     const subscription = Linking.addEventListener('url', onReceiveURL);
-
-//     const unsubscribeNotification = messaging().onNotificationOpenedApp(
-//       message => {
-//         const url = message.data?.url;
-
-//         if (url) {
-//           listener(url as string);
-//         }
-//       },
-//     );
-
-//     return () => {
-//       subscription.remove();
-//       unsubscribeNotification();
-//     };
-//   },
-// };
-
-export const APP_LINKING = {
+export const APP_LINKING: LinkingOptions<RootStackParamList> = {
   prefixes: [BASE_APP_URL_SCHEME, BASE_URL],
   config: APP_LINKING_CONFIG,
   async getInitialURL() {
@@ -124,24 +81,14 @@ export const APP_LINKING = {
     }
 
     const message = await messaging().getInitialNotification();
-    if (message?.data?.url) {
-      return message.data.url;
-    }
 
-    return null;
+    return message?.data?.url as string;
   },
-  subscribe(listener: any) {
+  subscribe(listener) {
     const onReceiveURL = ({ url }: { url: string }) => {
       useFieldLinkAuth.getState().setFieldLinkAuth(url);
 
-      if (url && typeof url === 'string') {
-        if (url.startsWith('alemx://posts/')) {
-          const splittedUrl = url.split('/');
-          const postId = splittedUrl[splittedUrl.length - 1];
-
-          navigationRef.navigate('Post', { postId: postId as string });
-        }
-      }
+      handleReferralCode(url);
       listener(url);
     };
 
@@ -150,8 +97,9 @@ export const APP_LINKING = {
     const unsubscribeNotification = messaging().onNotificationOpenedApp(
       message => {
         const url = message.data?.url;
+
         if (url) {
-          listener(url);
+          listener(url as string);
         }
       }
     );
