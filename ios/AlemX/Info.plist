@@ -71,11 +71,11 @@
 	<key>NSCameraUsageDescription</key>
 	<string>We need access to your camera to enable you to take photos for your profile and upload them. Your photos will be used for enhancing your profile experience and will not be shared without your consent.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>We need permission to use your location</string>
+	<string>Turning on location access allows us to enable location attachment feature for your post</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>We need permission to use your location</string>
+	<string>Turning on location access allows us to enable location attachment feature for your post</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Select image from photos</string>
+	<string>Turning on photo library access allows us to enable selecting photos from your photo library</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Turning on microphone access allows us to record voices for your story.</string>
 	<key>UIAppFonts</key>
