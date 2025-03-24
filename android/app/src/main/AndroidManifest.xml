@@ -62,7 +62,7 @@
       android:value="@string/facebook_client_token"/>
     <meta-data
         android:name="com.google.android.geo.API_KEY"
-        android:value="AIzaSyB7HYvTJJCyN1mUOGC1a0CR4jcn-II5P_g"/>
+        android:value="AIzaSyB3OQfjkPEh36TltP88ewdF0EE06FetFOM"/>
 
     <meta-data
         android:name="io.branch.sdk.BranchKey"

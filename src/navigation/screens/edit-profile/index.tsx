@@ -60,7 +60,8 @@ import {
   getDateForBirthdate,
   getLeftDateFromSeconds,
   createDateFromBirthdate,
-  getBirthdateAge
+  getBirthdateAge,
+  formatDateToCustomFormat
 } from 'lib/utils/date';
 import useToggle from 'hooks/useToggle';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
@@ -84,6 +85,7 @@ import StarIcon from 'assets/svgs/empty-star.svg';
 // import PurchasedIcon from 'assets/svgs/purchased.svg';
 import CancelIcon from 'assets/svgs/cancel.svg';
 import VerifyIcon from 'assets/svgs/verify.svg';
+import dayjs from 'dayjs';
 
 interface UserData {
   avatar: string | null | any;
@@ -178,6 +180,10 @@ function EditProfileScreen({
   const [description, setDescription] = useState('');
   const [isLoadingSwitchers, setIsLoadingSwitchers] = useState(false);
   const isChanged = Object.keys(dirtyFields).length > 0;
+  const isButtonEnabled =
+    wallpaperFile ||
+    isChanged ||
+    user?.birthdate !== formatDateToCustomFormat(watch('birthdate') as Date);
 
   const links: MenuSheetButtonProps[] = [
     // {
@@ -911,12 +917,12 @@ function EditProfileScreen({
             </View>
           </View>
           <TouchableOpacity
-            disabled={!(wallpaperFile || isChanged)}
+            disabled={!isButtonEnabled}
             onPress={handleSubmit(handleSaveChanges)}
             className={`
-              bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-9
-              ${wallpaperFile || isChanged ? 'opacity-100' : 'opacity-50'}
-            `}>
+    bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-9
+    ${isButtonEnabled ? 'opacity-100' : 'opacity-50'}
+  `}>
             <Text className='font-inter text-sm font-semibold text-lm-primary'>
               UPDATE PROFILE
             </Text>

@@ -1,56 +1,7 @@
-// import { Text, TouchableOpacity, View } from 'react-native';
-// import { CommentsItemData } from 'components/comments';
-// import { PostData } from 'types/services/posts';
-
-// interface CommentTagText {
-//   item: PostData;
-//   handleRedirectToProfileUser: (value: string) => void;
-// }
-
-// function PostTagText({ item, handleRedirectToProfileUser }: CommentTagText) {
-//   const renderTextWithMentions = (
-//     text: string,
-//     mentions?: Record<
-//       string,
-//       {
-//         profile_id: string;
-//         nickname: string;
-//       }
-//     >
-//   ) => {
-//     if (!mentions) return <Text>{text}</Text>;
-
-//     const parts = text.split(/(\@\w+)/g);
-
-//     return (
-//       <Text className='font-sans text-[14px] font-normal text-gray-5 whitespace-normal mt-3'>
-//         {parts.map((part, index) => {
-//           if (part.startsWith('@') && mentions[part]) {
-//             const mention = mentions[part];
-//             return (
-//               <TouchableOpacity
-//                 key={index}
-//                 onPress={() => handleRedirectToProfileUser(mention.profile_id)}
-//                 className='mt-[-2.5px]'>
-//                 <Text className='text-blue-4'>{part}</Text>
-//               </TouchableOpacity>
-//             );
-//           }
-//           return <Text key={index}>{part}</Text>;
-//         })}
-//       </Text>
-//     );
-//   };
-
-//   return renderTextWithMentions(item.caption, item.mentioned_users);
-// }
-
-// export default PostTagText;
-
-import { Text, TouchableOpacity } from 'react-native';
-import { PostData } from 'types/services/posts';
 import { useState } from 'react';
+import { Text, TouchableOpacity } from 'react-native';
 import { IS_ANDROID } from 'lib/constants/platform';
+import type { PostData } from 'types/services/posts';
 
 interface CommentTagText {
   item: PostData;
@@ -83,7 +34,7 @@ function PostTagText({ item, handleRedirectToProfileUser }: CommentTagText) {
               <TouchableOpacity
                 key={index}
                 onPress={() => handleRedirectToProfileUser(mention.profile_id)}
-                className='mt-[-2.5px]'>
+                className='mt-[-1px]'>
                 <Text className='text-blue-4'>{part}</Text>
               </TouchableOpacity>
             );
