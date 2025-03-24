@@ -18,7 +18,6 @@ import NoticeModal from 'components/NoticeModal';
 import ImageWithFilters from 'components/photo-filters';
 import SharePostActionSheet from 'components/share-post-action-sheet';
 import SetPostPrice from 'components/set-post-price';
-// import ModalWantByPost from 'components/modal-want-by-post';
 import MenuSheet from 'components/bottom-sheets/menu-sheet';
 import MenuSheetButton, {
   MenuSheetButtonProps
@@ -26,9 +25,7 @@ import MenuSheetButton, {
 
 import { PostData } from 'types/services/posts';
 
-import useReactionsPost, {
-  ReactionPostItem
-} from 'services/posts/get-reactions-post';
+import useReactionsPost from 'services/posts/get-reactions-post';
 import { deletePost } from 'services/posts/delete-post';
 import { savePost } from 'services/posts/save-post';
 import { unSavePost } from 'services/posts/unsave-post';
@@ -53,6 +50,7 @@ import { parseFilters } from 'lib/utils/parse-filters';
 
 import { MediaFile } from 'navigation/screens/add-post';
 import { smileData } from 'components/post-controllers/smile-data';
+import PostTagText from 'components/post-pag-text';
 import ReportActionSheet from 'components/report-action-sheet';
 
 import PointsIcon from 'assets/svgs/points.svg';
@@ -66,7 +64,6 @@ import SaveIcon from 'assets/svgs/saved.svg';
 import SaveFullIcon from 'assets/svgs/saved-full.svg';
 import FollowIcon from 'assets/svgs/follow.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
-import PostTagText from 'components/PostTagText';
 
 interface CustomError extends Error {
   response?: {
@@ -109,13 +106,6 @@ const ProfilePosts = ({
 }: ProfilePostProps) => {
   const [activeFreeSlide, setActiveFreeSlide] = useState(0);
   const [activePaidSlide, setActivePaidSlide] = useState(0);
-  // const [isModalVisible, setIsModalVisible] = useState(false);
-  
-  const truncatedText =
-    item?.caption?.length > quantity
-      ? item?.caption.substring(0, quantity) + '...'
-      : item?.caption;
-  
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
   const [titleNotice, setTitleNotice] = useState('');
   const [btnNotice, setBtnNotice] = useState('');
@@ -814,7 +804,9 @@ const ProfilePosts = ({
               ? item?.hashtags
               : item?.hashtags?.slice(0, 20)
             )?.map((hashtag, index) => (
-              <View className='flex flex-row mr-1 rounded items-center' key={index}>
+              <View
+                className='flex flex-row mr-1 rounded items-center'
+                key={index}>
                 <Text
                   key={index}
                   className='mr-1 text-sm font-int-medium font-normal text-blue-4'>

@@ -7,7 +7,7 @@ import { BASE_APP_URL_SCHEME, BASE_URL } from '@env';
 import type { RootStackParamList } from 'types/navigation';
 import type { LinkingOptions } from '@react-navigation/native';
 import useFieldLinkAuth from 'store/link';
-import { navigationRef } from 'lib/utils/navigation';
+
 
 function handleReferralCode(url: string) {
   if (url && url.includes('user')) {
@@ -26,7 +26,8 @@ export const APP_LINKS = {
   watchAndEarn: 'watchearn/',
   messages: 'messages/',
   login: 'login/',
-  register: 'register/'
+  register: 'register/',
+  post: 'post/',
 } as const;
 
 const APP_LINKING_CONFIG: LinkingOptions<RootStackParamList>['config'] = {
@@ -64,6 +65,9 @@ const APP_LINKING_CONFIG: LinkingOptions<RootStackParamList>['config'] = {
           path: `${APP_LINKS.register}:userId/:tempSession`
         }
       }
+    },
+    Post: {
+      path: `${APP_LINKS.post}:postId`
     }
   }
 };
