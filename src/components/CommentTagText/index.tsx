@@ -30,7 +30,7 @@ function CommentTagText({ item, handleRedirectToProfileUser }: CommentTagText) {
               <TouchableOpacity
                 key={index}
                 onPress={() => handleRedirectToProfileUser(mention.profile_id)}
-                className='mt-[-2.5px]'>
+                className='mt-[-3px]'>
                 <Text className='text-blue-4'>{part}</Text>
               </TouchableOpacity>
             );

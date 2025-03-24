@@ -190,3 +190,12 @@ export function formatFilterDate(inputDate: string): string {
 
   return `${day} ${month} ${year}`;
 }
+
+export function formatDateToCustomFormat(date: Date | null): string {
+  if (!date) {
+    return '';
+  }
+
+  const formattedDate = dayjs(date);
+  return formattedDate.format('DD-MM-YYYY');
+}
