@@ -29,10 +29,14 @@ import PreviewStory from 'navigation/preview-story';
 import { useNavigation } from '@react-navigation/native';
 
 import useUser from 'store/user';
+import useFeedStories from 'services/stories/get-feed-stories';
+import { uploadStoryContent } from 'services/stories/upload-story-content';
+import { addStory } from 'services/stories/add-story';
 
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import { getAccessToken } from 'lib/utils/user';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
+import { IS_IOS } from 'lib/constants/platform';
 
 import type { LocationDataResponse } from 'types/form/adv-form';
 
@@ -41,10 +45,6 @@ import FlashIcon from 'assets/svgs/flash.svg';
 import CloseIcon from 'assets/svgs/closeTiny.svg';
 import ReverseIcon from 'assets/svgs/reverse.svg';
 import GalleryIcon from 'assets/svgs/gallery-story.svg';
-import { uploadStoryContent } from 'services/stories/upload-story-content';
-import { addStory } from 'services/stories/add-story';
-import { IS_IOS } from 'lib/constants/platform';
-import useFeedStories from 'services/stories/get-feed-stories';
 
 export interface RecordStoryData {
   uri: string;
@@ -66,6 +66,7 @@ export interface UploadStoryData {
   width: number;
 
   id: string;
+  story_id?: string;
   fileName: string;
   fileSize: number;
   type: string;
@@ -84,6 +85,14 @@ export interface StoriesContentData {
   totalLikes?: number;
   totalComments?: number;
   isLiked?: boolean;
+  location?: null | {
+    name: string;
+    city: string;
+    state: string;
+    country: string;
+    latitude: number;
+    longitude: number;
+  };
 }
 
 export interface StoriesData {
@@ -102,6 +111,14 @@ export interface StoriesData {
   totalLikes?: number;
   totalComments?: number;
   isLiked?: boolean;
+  location?: null | {
+    name: string;
+    city: string;
+    state: string;
+    country: string;
+    latitude: number;
+    longitude: number;
+  };
 }
 
 export interface StoryMusic {

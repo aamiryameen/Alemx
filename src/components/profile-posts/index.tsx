@@ -671,7 +671,7 @@ const ProfilePosts = ({
               </TouchableOpacity>
             ))}
         </View>
-        <View>
+        {/* <View>
           <TouchableOpacity
             // onPress={() => (isBuy ? {} : setIsModalVisible(true))}
             disabled={isBuy}>
@@ -741,7 +741,7 @@ const ProfilePosts = ({
               )}
             </View>
           </TouchableOpacity>
-        </View>
+        </View> */}
         {isBuy ? (
           <View className='flex flex-col ml-0'>
             {item.post_images

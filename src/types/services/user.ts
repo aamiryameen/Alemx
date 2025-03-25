@@ -95,6 +95,7 @@ export type UserPublicProfile = User & {
   is_following: boolean;
   total_posts: number;
   total_likes: number;
+  is_blocked?: boolean;
 };
 
 export type GetPublicProfileResponse = {

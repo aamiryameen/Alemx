@@ -17,6 +17,7 @@ import {
   MyProfileStackScreenProps,
   RootStackScreenProps
 } from 'types/navigation';
+import useUser from 'store/user';
 
 type ScreenProps = CompositeScreenProps<
   RootStackScreenProps<'MyProfile'>,
@@ -26,6 +27,7 @@ type ScreenProps = CompositeScreenProps<
 function BlackListScreen({ navigation }: ScreenProps) {
   const [searchText, setSearchText] = useState('');
   const { data: dataBlockUsers, isLoading, refetch } = useBlockUsers();
+  const user = useUser(state => state.user);
 
   const handleSearchValueChange = useCallback((newValue: string) => {
     setSearchText(newValue);
@@ -37,6 +39,22 @@ function BlackListScreen({ navigation }: ScreenProps) {
       await refetch();
     } catch (error) {
       console.error('Error deleting post:', error);
+    }
+  }
+
+  function handleRedirectToProfileUser(user_id: string) {
+    if (user?.user_id === user_id) {
+      navigation.navigate('MyProfile', {
+        screen: 'Profile',
+        params: { sentContactEmail: false }
+      });
+    } else {
+      navigation.navigate('PublicProfile', {
+        screen: 'Profile',
+        params: {
+          id: user_id
+        }
+      });
     }
   }
 
@@ -68,14 +86,7 @@ function BlackListScreen({ navigation }: ScreenProps) {
             {dataBlockUsers?.map(item => (
               <View key={item.id} className='relative'>
                 <TouchableOpacity
-                  onPress={() =>
-                    navigation.navigate('PublicProfile', {
-                      screen: 'Profile',
-                      params: {
-                        id: item.id
-                      }
-                    })
-                  }
+                  onPress={() => handleRedirectToProfileUser(item.user_id)}
                   className='flex-row items-center justify-between p-3 bg-secondary-bg rounded-lg mb-3 border border-gray-2'>
                   <View className='flex-row items-center'>
                     <View className='relative'>
