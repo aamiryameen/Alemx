@@ -30,11 +30,14 @@ import { smileData } from 'components/post-controllers/smile-data';
 import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 import CommentsStory from 'components/comments/comments-story';
 import ReportActionSheet from 'components/report-action-sheet';
+import NoticeModal from 'components/NoticeModal';
 
 import { createStoryComment } from 'services/stories/create-story-comment';
 import { reactionStory } from 'services/stories/reaction-story';
 import { unlikeStory } from 'services/stories/unlike-story';
 import { reportPost } from 'services/posts/report-post';
+import { deleteStory } from 'services/stories/delete-story';
+import useFeedStories from 'services/stories/get-feed-stories';
 
 import { likeStory } from 'services/stories/like-story';
 
@@ -58,6 +61,7 @@ import HeartFullIcon from 'assets/svgs/heartFull.svg';
 import PointsIcon from 'assets/svgs/points.svg';
 // import SaveIcon from 'assets/svgs/saved.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
+import TrashIcon from 'assets/svgs/trash.svg';
 // import OffEyeIcon from 'assets/svgs/off-eye.svg';
 
 interface PreviewStoryProps {
@@ -83,6 +87,7 @@ interface ActiveStoryData {
     width: number;
     uri: string;
     id: number;
+    story_id?: string;
     fileName: string;
     fileSize: number;
     type: string;
@@ -98,6 +103,14 @@ interface ActiveStoryData {
   totalLikes: number;
   totalComments: number;
   isLiked: boolean;
+  location?: null | {
+    name: string;
+    city: string;
+    state: string;
+    country: string;
+    latitude: number;
+    longitude: number;
+  };
 }
 
 const MAX_PREVIEW_TIME = 10000;
@@ -136,6 +149,7 @@ function PreviewStory({
   const sheetRef = useRef<BottomSheetModal>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const reportRef = useRef<BottomSheetModal>(null);
+  const [isVisibleNotice, setIsVisibleNotice] = useState(false);
 
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
@@ -434,31 +448,42 @@ function PreviewStory({
     }
 
     const comment = stories.content[0].text[index];
-    console.log(`Updated position of comment ${index}:`, {
-      x: comment.x,
-      y: comment.y
-    });
   }
 
-  const storyBtns: MenuSheetButtonProps[] = [
-    // {
-    //   icon: <SaveIcon />,
-    //   text: 'Save Story'
-    // },
-    {
-      icon: <FlagIcon />,
-      text: 'Report',
-      onPress: () => handleOpenReportSheet()
-    },
-    // {
-    //   icon: <OffEyeIcon color='rgba(113, 113, 113, 1)' />,
-    //   text: 'Hide'
-    // }
-  ];
+  const storyBtns: MenuSheetButtonProps[] =
+    user?.id == ownerUser?.id
+      ? [
+          {
+            icon: <TrashIcon color='#717171' />,
+            text: 'Delete',
+            onPress: () => setIsVisibleNotice(true)
+          }
+        ]
+      : [
+          {
+            icon: <FlagIcon />,
+            text: 'Report',
+            onPress: () => handleOpenReportSheet()
+          }
+        ];
 
   function handlePressPublish() {
     if (createStory) {
       createStory();
+    }
+  }
+
+  async function handleDeleteStory() {
+    try {
+      if (activeStory?.content?.id) {
+        await deleteStory(activeStory?.content?.story_id as string);
+
+        setIsVisibleNotice(false);
+        showSuccessToast('Story successfully deleted');
+        handleClose();
+      }
+    } catch (e) {
+      console.error('Error delete story: ' + JSON.stringify(e, null, 2));
     }
   }
 
@@ -781,9 +806,11 @@ function PreviewStory({
           <Text className='font-inter text-base font-medium text-lm-primary'>
             {user?.username || ''}
           </Text>
-          {/* <Text className="font-inter text-xs font-normal text-gray-5">
-        1h ago+
-      </Text> */}
+          {activeStory?.location && (
+            <Text className='font-inter text-xs font-normal text-gray-5'>
+              {activeStory?.location?.city} {activeStory?.location?.country}
+            </Text>
+          )}
         </View>
       </View>
       {release && (
@@ -792,53 +819,33 @@ function PreviewStory({
             IS_IOS
               ? ownerUser?.id != user?.id
                 ? 'bottom-[110px]'
-                : 'bottom-[40px]'
+                : 'bottom-[50px]'
               : ownerUser?.id != user?.id
-              ? 'bottom-[150px]'
-              : 'bottom-[10px]'
+              ? 'bottom-[80px]'
+              : 'bottom-[30px]'
           }`}>
-          {ownerUser?.id != user?.id ? (
-            <View>
-              {/* <IconButton>
-                <ShareIcon color='white' width={38} height={38} />
-              </IconButton> */}
-              <TouchableOpacity
-                className='flex-col items-center relative mt-5'
-                onPress={handleLikeStory}>
-                {activeStory?.isLiked ? (
-                  <HeartFullIcon width={37} height={34} />
-                ) : (
-                  <HeartIcon width={37} height={34} />
-                )}
-                <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
-                  {activeStory.totalLikes}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                className='flex-col items-center mt-4'
-                onPress={handleOpenSheet}>
-                <ChatIcon />
-                <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
-                  {activeStory.totalComments}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          ) : (
-            <View>
-              <TouchableOpacity
-                className='flex-col items-center relative mt-5'
-                onPress={handleLikeStory}>
-                {activeStory?.isLiked ? (
-                  <HeartFullIcon width={37} height={34} />
-                ) : (
-                  <HeartIcon width={37} height={34} />
-                )}
-                <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
-                  {activeStory.totalLikes}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          )}
+          <View>
+            <TouchableOpacity
+              className='flex-col items-center relative mt-5'
+              onPress={handleLikeStory}>
+              {activeStory?.isLiked ? (
+                <HeartFullIcon width={37} height={34} />
+              ) : (
+                <HeartIcon width={37} height={34} />
+              )}
+              <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
+                {activeStory.totalLikes}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className='flex-col items-center mt-4'
+              onPress={handleOpenSheet}>
+              <ChatIcon />
+              <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
+                {activeStory.totalComments}
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
       )}
       {!release && (
@@ -929,12 +936,12 @@ function PreviewStory({
           )}
         </View>
       )} */}
-      {release && ownerUser?.id != user?.id && (
+      {release && (
         <View>
-          {user?.id === ownerUser?.id ? (
+          {user?.id == ownerUser?.id ? (
             <IconButton
               className={`absolute left-4 ${
-                IS_IOS ? 'bottom-[65px]' : 'bottom-[45px]'
+                IS_IOS ? 'bottom-[65px]' : 'bottom-[110px]'
               } rotate-90`}
               onPress={handleMenuPress}>
               <PointsIcon color='white' />
@@ -975,6 +982,14 @@ function PreviewStory({
       <ReportActionSheet
         sheetRef={reportRef}
         handleSendReport={handleSendReport}
+      />
+      <NoticeModal
+        isOpen={isVisibleNotice}
+        setIsOpen={setIsVisibleNotice}
+        title='You are going to delete your story. Are you sure?'
+        btnText='DELETE'
+        handleBtnClick={handleDeleteStory}
+        type='bad'
       />
     </View>
   );

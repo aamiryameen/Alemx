@@ -42,6 +42,7 @@ interface MyStoriesData {
         width: number;
         uri: string;
         id: string;
+        story_id?: string;
         fileName: string;
         fileSize: number;
         type: string;
