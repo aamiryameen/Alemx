@@ -36,7 +36,7 @@ export const UserConfig = {
     '/user/no_show_online_and_no_one_see_when',
   getCustomLink: '/user/get_links',
   createCustomLink: '/user/create_link',
-  blockUsers: '/user/block-user',
+  blockUsers: '/user/block-user/',
   changeInterests: '/user/interests',
   feedPosts: '/feed/',
   starredUsers: '/user/star-users',

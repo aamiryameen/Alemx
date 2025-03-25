@@ -5,6 +5,7 @@ import {
   SafeAreaView,
   useSafeAreaInsets
 } from 'react-native-safe-area-context';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 import messaging from '@react-native-firebase/messaging';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -20,15 +21,24 @@ import ProfilePosts from 'components/profile-posts';
 import TextSecondary from 'components/typography/text-secondary';
 import MenuSheet from 'components/bottom-sheets/menu-sheet';
 import MenuSheetButton from 'components/menu-sheet-button';
+import NoticeModal from 'components/NoticeModal';
 import TextPrimary from 'components/typography/text-primary';
+import LoadingModal from 'components/modals/loading';
 
 import type { MyProfileStackScreenProps } from 'types/navigation';
+
+import { clearGoogleCredentials } from 'lib/utils/google-auth';
+import { clearUserCredentials } from 'lib/utils/user';
+import { wait } from 'lib/utils/wait';
+import { showErrorToast } from 'lib/utils/toast';
 
 import useUser from 'store/user';
 import useToggle from 'hooks/useToggle';
 import useUserPosts from 'services/posts/get-user-posts';
 import useRefetchPhotosPosts from 'services/posts/get-photos-posts';
+import { logoutClearVariables, mirrorflyLogout } from 'services/mirrorfly';
 import useRefetchVideosPosts from 'services/posts/get-videos-posts';
+import { deleteAccount, logout } from 'services/user';
 
 import ProfileQr from '../profile-qr';
 import ProfileReferral from '../profile-referral';
@@ -46,15 +56,6 @@ import PinIcon from 'assets/svgs/pin.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
 import LogoutIcon from 'assets/svgs/logout.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
-import NoticeModal from 'components/NoticeModal';
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
-import { clearGoogleCredentials } from 'lib/utils/google-auth';
-import { clearUserCredentials } from 'lib/utils/user';
-import { logoutClearVariables, mirrorflyLogout } from 'services/mirrorfly';
-import { wait } from 'lib/utils/wait';
-import { showErrorToast } from 'lib/utils/toast';
-import LoadingModal from 'components/modals/loading';
-import { deleteAccount, logout } from 'services/user';
 
 function MyProfileScreen({
   navigation,
@@ -399,7 +400,7 @@ function MyProfileScreen({
           <View className='mx-8 rounded-lg flex-row items-center justify-between mt-6'>
             <TouchableOpacity className='items-center'>
               <Text className='font-inter text-base font-medium text-lm-primary'>
-                {user?.total_posts || 0}
+                {user?.total_posts}
               </Text>
               <Text className='font-inter text-xs font-normal text-gray-1'>
                 Posts
@@ -410,7 +411,7 @@ function MyProfileScreen({
               className='items-center'
               onPress={() => handleNavigatePress('MyFollowers')}>
               <Text className='font-inter text-base font-medium text-lm-primary'>
-                {formatNumber(user?.followers || 0)}
+                {formatNumber(user?.followers as number)}
               </Text>
               <Text className='font-inter text-xs font-normal text-gray-1'>
                 Followers
@@ -421,7 +422,7 @@ function MyProfileScreen({
               className='items-center'
               onPress={() => handleNavigatePress('MyFollowings')}>
               <Text className='font-inter text-base font-medium text-lm-primary'>
-                {formatNumber(user?.followings || 0)}
+                {formatNumber(user?.followings as number)}
               </Text>
               <Text className='font-inter text-xs font-normal text-gray-1'>
                 Following
@@ -430,7 +431,7 @@ function MyProfileScreen({
             <View className='h-9 w-[1px] bg-blue-2' />
             <TouchableOpacity className='items-center'>
               <Text className='font-inter text-base font-medium text-lm-primary'>
-                {user?.total_likes || 0}
+                {user?.total_likes}
               </Text>
               <Text className='font-inter text-xs font-normal text-gray-1'>
                 Likes

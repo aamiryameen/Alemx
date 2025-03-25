@@ -31,6 +31,18 @@ export interface StoryDataItem {
       is_paid: boolean;
       filters: string;
       image_url: string;
+      image_texts?: {
+        text_id: number;
+        image_id: number;
+        id: number;
+        texts: {
+          text: string;
+          y_align: number;
+          x_align: number;
+          id: number;
+          status: string;
+        };
+      }[];
     };
   }[];
   story_music: {
