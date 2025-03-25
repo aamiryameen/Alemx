@@ -13,22 +13,25 @@ import Caption from 'components/typography/caption';
 import LoadingIndicator from 'components/loading-indicator';
 import MenuSheet from 'components/bottom-sheets/menu-sheet';
 import MenuSheetButton from 'components/menu-sheet-button';
+import ActionSheet from 'components/bottom-sheets/action-sheet';
+import ShareLinks from 'components/shareLinks';
 
-import {
+import type {
   MyProfileStackScreenProps,
   RootStackScreenProps
 } from 'types/navigation';
+import type { FollowerUser } from 'types/services/user';
+
+import SDK from 'lib/mirrorfly-sdk';
+
+import useReferralLink from 'services/user/use-referral-link';
+import useMyFollowers from 'services/user/use-my-followers';
 
 import PointsIcon from 'assets/svgs/points.svg';
-import MoneyIcon from 'assets/svgs/money.svg';
 import MessageIcon from 'assets/svgs/message.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
-import HideIcon from 'assets/svgs/hide.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
 import ShareIcon from 'assets/svgs/share-story.svg';
-import BLockIcon from 'assets/svgs/cancel.svg';
-
-import useMyFollowers from 'services/user/use-my-followers';
 
 type ScreenProps = CompositeScreenProps<
   RootStackScreenProps<'MyProfile'>,
@@ -38,13 +41,22 @@ type ScreenProps = CompositeScreenProps<
 function MyFollowersScreen({ navigation }: ScreenProps) {
   const [searchText, setSearchText] = useState('');
   const rowRefs = useRef<Record<string, View>>({});
+  const [activeUser, setActiveUser] = useState<FollowerUser | null>(null);
+  const shareRef = useRef<BottomSheetModal>(null);
 
   const searchValue = searchText;
   const { data, isLoading } = useMyFollowers(searchValue);
   const menuSheetRef = useRef<BottomSheetModal>(null);
+  const { data: referralData, refetch } = useReferralLink({
+    user_id: activeUser?.user_id || ''
+  });
 
-  const handleMenuPress = useCallback(() => {
+  const handleMenuPress = useCallback((user: FollowerUser) => {
     menuSheetRef.current?.present();
+    setActiveUser(user);
+  }, []);
+  const handleCloseShareSheet = useCallback(() => {
+    shareRef.current?.dismiss();
   }, []);
 
   const users = useMemo(() => {
@@ -55,22 +67,23 @@ function MyFollowersScreen({ navigation }: ScreenProps) {
     setSearchText(newValue);
   }, []);
 
+  const handleMenuClose = useCallback(() => {
+    menuSheetRef.current?.dismiss();
+  }, []);
+
+  const handleOpenShareSheet = useCallback(() => {
+    shareRef.current?.present();
+  }, []);
+
   const followersBtns: MenuSheetButtonProps[] = [
     {
-      icon: <MoneyIcon color='#717171' />,
-      text: 'Send money'
-    },
-    {
       icon: <MessageIcon color='rgba(113, 113, 113, 1)' />,
-      text: 'Send message'
+      text: 'Send message',
+      onPress: () => handleNavigateToChat()
     },
     {
       icon: <FlagIcon />,
       text: 'Report'
-    },
-    {
-      icon: <HideIcon />,
-      text: 'Hide my stories'
     },
     {
       icon: <TrashIcon color='rgba(113, 113, 113, 1)' />,
@@ -78,13 +91,36 @@ function MyFollowersScreen({ navigation }: ScreenProps) {
     },
     {
       icon: <ShareIcon color='rgba(113, 113, 113, 1)' width={24} height={24} />,
-      text: 'Share'
-    },
-    {
-      icon: <BLockIcon color='rgba(113, 113, 113, 1)' />,
-      text: 'Block'
+      text: 'Share',
+      onPress: () => {
+        refetch();
+        handleMenuClose();
+        handleOpenShareSheet();
+      }
     }
   ];
+
+  function handleNavigateToChat() {
+    if (activeUser) {
+      const userJidData = SDK.getJid(activeUser?.user_id);
+
+      const userJid = userJidData?.userJid || '';
+
+      navigation.navigate('BottomTabs', {
+        screen: 'ChatsStack',
+        params: {
+          screen: 'Messages',
+          params: {
+            userId: activeUser?.user_id as string,
+            chatUser: userJid
+          }
+        }
+      });
+
+      handleMenuClose();
+      setActiveUser(null);
+    }
+  }
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom']}>
@@ -126,7 +162,7 @@ function MyFollowersScreen({ navigation }: ScreenProps) {
                   </View>
                   <TouchableOpacity
                     className='rotate-90'
-                    onPress={handleMenuPress}>
+                    onPress={() => handleMenuPress(item)}>
                     <PointsIcon
                       color='rgba(113, 113, 113, 1)'
                       height={24}
@@ -149,6 +185,15 @@ function MyFollowersScreen({ navigation }: ScreenProps) {
           />
         ))}
       </MenuSheet>
+      <ActionSheet ref={shareRef} height={176} isLine>
+        <View className='flex-1 max-h-[155px] pt-4'>
+          <ShareLinks
+            referralLink={referralData?.data?.url}
+            title='Share profile'
+            handleCloseSheet={handleCloseShareSheet}
+          />
+        </View>
+      </ActionSheet>
     </SafeAreaView>
   );
 }

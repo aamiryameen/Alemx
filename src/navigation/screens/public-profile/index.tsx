@@ -54,7 +54,6 @@ import ReceiveMoneyIcon from 'assets/svgs/receive-money.svg';
 import StarIcon from 'assets/svgs/empty-star.svg';
 import StarFullIcon from 'assets/svgs/star.svg';
 
-
 function PublicProfileScreen({
   route,
   navigation
@@ -75,7 +74,7 @@ function PublicProfileScreen({
   const [isVisibleNotice, setIsVisibleNotice] = useState<boolean>(false);
 
   const { data: referralData } = useReferralLink({
-    user_id: publicUser?.user_id,
+    user_id: publicUser?.user_id
   });
   const referralLink = referralData?.data?.url;
 
@@ -385,7 +384,7 @@ function PublicProfileScreen({
             <View className='mx-8 rounded-lg flex-row items-center justify-between mt-6'>
               <TouchableOpacity className='items-center'>
                 <Text className='font-inter text-base font-medium text-lm-primary'>
-                  {publicUser?.total_posts || 0}
+                  {publicUser?.total_posts}
                 </Text>
                 <Text className='font-inter text-xs font-normal text-gray-1'>
                   Posts
@@ -396,7 +395,7 @@ function PublicProfileScreen({
                 className='items-center'
                 onPress={() => handleNavigatePress('Followers')}>
                 <Text className='font-inter text-base font-medium text-lm-primary'>
-                  {formatNumber(publicUser?.followers || 0)}
+                  {formatNumber(publicUser?.followers)}
                 </Text>
                 <Text className='font-inter text-xs font-normal text-gray-1'>
                   Followers
@@ -407,7 +406,7 @@ function PublicProfileScreen({
                 className='items-center'
                 onPress={() => handleNavigatePress('Followings')}>
                 <Text className='font-inter text-base font-medium text-lm-primary'>
-                  {formatNumber(publicUser?.followings || 0)}
+                  {formatNumber(publicUser?.followings)}
                 </Text>
                 <Text className='font-inter text-xs font-normal text-gray-1'>
                   Following
@@ -416,7 +415,7 @@ function PublicProfileScreen({
               <View className='h-9 w-[1px] bg-blue-2' />
               <TouchableOpacity className='items-center'>
                 <Text className='font-inter text-base font-medium text-lm-primary'>
-                  {publicUser?.total_likes || 0}
+                  {publicUser?.total_likes}
                 </Text>
                 <Text className='font-inter text-xs font-normal text-gray-1'>
                   Likes
@@ -557,7 +556,6 @@ function PublicProfileScreen({
           <ShareLinks
             referralLink={referralLink}
             title='Share profile'
-            gapInside={25}
             handleCloseSheet={handleCloseSheet}
           />
         </View>

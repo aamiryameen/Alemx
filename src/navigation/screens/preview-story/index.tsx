@@ -33,25 +33,46 @@ const PreviewStoryScreen = ({
 
     const allImages = story.data.stories.flatMap(
       (storyItem: StoryDataItem, index: number) =>
-        (storyItem.story_images || [])?.map(image => ({
-          content: {
-            path: image.images.image_url || '',
-            isRawPhoto: false,
-            height: 1200,
-            orientation: 'portrait',
-            width: 1920,
-            uri: image.images.image_url || '',
-            id: story.data.stories[index]?.id || '0',
-            fileName: 'image.png',
-            fileSize: 0,
-            type: 'image'
-          },
-          text: null,
-          type: 'upload',
-          totalLikes: story.data.stories[index]?.total_likes,
-          totalComments: story.data.stories[index]?.total_comments,
-          isLiked: story.data.stories[index]?.is_liked
-        }))
+        (storyItem.story_images || [])?.map(image => {
+          const imageTexts = image.images.image_texts?.map(imageText => ({
+            text: imageText.texts.text,
+            x: imageText.texts.x_align || 0,
+            y: imageText.texts.y_align || 0
+          }));
+
+          const location = storyItem.location
+            ? {
+                name: storyItem.location.name,
+                city: storyItem.location.city,
+                state: storyItem.location.state,
+                country: storyItem.location.country,
+                latitude: storyItem.location.latitude,
+                longitude: storyItem.location.longitude
+              }
+            : null;
+
+          return {
+            content: {
+              path: image.images.image_url || '',
+              isRawPhoto: false,
+              height: 1200,
+              orientation: 'portrait',
+              width: 1920,
+              uri: image.images.image_url || '',
+              id: story.data.stories[index]?.id || '0',
+              story_id: story.data.stories[index]?.story_id,
+              fileName: 'image.png',
+              fileSize: 0,
+              type: 'image'
+            },
+            text: imageTexts && imageTexts.length > 0 ? imageTexts : null,
+            type: 'upload',
+            totalLikes: story.data.stories[index]?.total_likes,
+            totalComments: story.data.stories[index]?.total_comments,
+            isLiked: story.data.stories[index]?.is_liked,
+            location: location
+          };
+        })
     );
 
     const firstStory = story.data.stories[0];
