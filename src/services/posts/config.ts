@@ -35,5 +35,6 @@ export const PostConfig = {
   editComment: '/posts/edit-comment/',
   pinPost: '/posts/pin/?post_id=',
   unpinPost: '/posts/pin/?post_id=',
-  reportPost: '/posts/report'
+  reportPost: '/posts/report',
+  feedSearch: '/feed/search'
 } as const;
