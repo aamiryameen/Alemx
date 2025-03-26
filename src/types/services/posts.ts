@@ -66,6 +66,14 @@ export interface UserPostData {
   };
 }
 
+export interface SearchPostsData {
+  success: boolean;
+  posts: {
+    data: PostData[];
+  };
+  total: number;
+}
+
 export interface SavedPostData {
   success: boolean;
   data: {
