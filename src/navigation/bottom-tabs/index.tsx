@@ -10,7 +10,6 @@ import TabBarActionButton from 'components/tab-bar-action-button';
 import { COLORS } from 'lib/colors';
 import HomeStack from 'navigation/stacks/home';
 import { IS_IOS } from 'lib/constants/platform';
-import WalletStack from 'navigation/stacks/wallet';
 import { navigationRef } from 'lib/utils/navigation';
 import { showTabBarOnChats, showTabBarOnWallet } from 'lib/utils/bottom-tabs';
 
@@ -19,6 +18,7 @@ import type { BottomTabsParamList } from 'types/navigation';
 import HomeIcon from 'assets/svgs/home.svg';
 import ChatIcon from 'assets/svgs/chat.svg';
 import WalletIcon from 'assets/svgs/wallet.svg';
+import { WalletNavigator } from 'walletFeature/wallet/navigation/WalletNavigator';
 
 const Tab = createBottomTabNavigator<BottomTabsParamList>();
 
@@ -76,7 +76,7 @@ function BottomTabs() {
         />
         <Tab.Screen
           name='WalletStack'
-          component={WalletStack}
+          component={WalletNavigator}
           options={({ route }) => {
             return {
               tabBarIcon: ({ focused }) => (
