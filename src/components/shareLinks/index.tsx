@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
+import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import Clipboard from '@react-native-clipboard/clipboard';
@@ -21,6 +22,7 @@ import Viber from 'assets/svgs/viber.svg';
 import More from 'assets/svgs/more.svg';
 import FeedIcon from 'assets/svgs/feed.svg';
 import SharePostIcon from 'assets/svgs/share-post.svg';
+import { IS_IOS } from 'lib/constants/platform';
 
 interface ShareLinksProps {
   referralLink: string | undefined;
@@ -114,12 +116,9 @@ const ShareLinks = ({
     }
   }
 
-  return (
-    <View className='flex-1'>
-      <Text className='text-base font-normal leading-[19.36px] text-lm-primary mb-3'>
-        {title}
-      </Text>
-      <ScrollView className='flex-row flex-1 gap-[20px]' horizontal>
+  function renderButtons() {
+    return (
+      <View className='flex-row flex-1 gap-[20px]'>
         {isPost && isFeed && (
           <TouchableOpacity
             className='flex flex-col'
@@ -165,7 +164,27 @@ const ShareLinks = ({
             </Text>
           </TouchableOpacity>
         )}
-      </ScrollView>
+      </View>
+    );
+  }
+
+  return (
+    <View className='flex-1'>
+      <Text className='text-base font-normal leading-[19.36px] text-lm-primary mb-3'>
+        {title}
+      </Text>
+
+      {IS_IOS ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          {renderButtons()}
+        </ScrollView>
+      ) : (
+        <BottomSheetScrollView
+          horizontal={true}
+          showsHorizontalScrollIndicator={false}>
+          {renderButtons()}
+        </BottomSheetScrollView>
+      )}
     </View>
   );
 };

@@ -804,7 +804,7 @@ function PreviewStory({
         />
         <View className='ml-2'>
           <Text className='font-inter text-base font-medium text-lm-primary'>
-            {user?.username || ''}
+            {user?.nickname || ''}
           </Text>
           {activeStory?.location && (
             <Text className='font-inter text-xs font-normal text-gray-5'>
