@@ -574,7 +574,7 @@ const ProfilePosts = ({
             )}
             <View className='ml-[10px]'>
               <Text className='font-inter text-sm font-normal text-txt-dm-primary'>
-                {item?.profile_data?.username}
+                {item?.profile_data?.nickname}
               </Text>
               <Text className='font-inter text-xs font-normal text-gray-6 mt-2'>
                 {timeAgo(item.updated)}
@@ -601,14 +601,7 @@ const ProfilePosts = ({
         />
         <View
           style={{
-            minHeight:
-              item.post_images.filter(
-                image =>
-                  !image.images.is_paid &&
-                  image?.images?.payment_data?.price === null
-              ).length > 0
-                ? 236
-                : 'auto'
+            minHeight: freeImages?.length > 0 ? 236 : 'auto'
           }}>
           <View
             className={`flex-1 relative overflow-hidden rounded-2xl ${

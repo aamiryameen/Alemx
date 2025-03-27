@@ -8,6 +8,9 @@ import FastImage from 'react-native-fast-image';
 import { useNavigation } from '@react-navigation/native';
 import { extractLinkData } from 'lib/utils/post';
 
+import BrokenImage from 'assets/svgs/broken-image.svg';
+import { isMedia } from 'lib/utils/is-media';
+
 interface Props {
   item: MFChatMessage;
   isSender: boolean;
@@ -37,6 +40,8 @@ const LinkCard = ({ item, isSender, msgStatus }: Props) => {
     }
   }
 
+  const isValidMedia = extractedIcon ? isMedia(extractedIcon) : false;
+
   return (
     <View
       className={`px-2.5 py-1 rounded-b-xl
@@ -49,14 +54,20 @@ const LinkCard = ({ item, isSender, msgStatus }: Props) => {
       <TouchableOpacity
         onPress={handleRedirectToViewPost}
         disabled={!extractedId}>
-        <FastImage
-          className='w-[257px] h-[143px] rounded-xl mb-2'
-          source={{
-            uri: extractedIcon || undefined,
-            priority: FastImage.priority.normal
-          }}
-          resizeMode={FastImage.resizeMode.cover}
-        />
+        {isValidMedia ? (
+          <FastImage
+            className='w-[257px] h-[143px] rounded-xl mb-2'
+            source={{
+              uri: extractedIcon || undefined,
+              priority: FastImage.priority.normal
+            }}
+            resizeMode={FastImage.resizeMode.cover}
+          />
+        ) : (
+          <View className='bg-gray-1 w-[257px] h-[143px] rounded-xl mb-2 justify-center items-center'>
+            <BrokenImage />
+          </View>
+        )}
       </TouchableOpacity>
       <MessageSentCaption
         msgStatus={msgStatus}
