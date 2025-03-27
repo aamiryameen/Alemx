@@ -555,6 +555,10 @@ const ProfilePosts = ({
     }
   }
 
+  function handleClickHashtag(hashtag: string) {
+    navigation.navigate('UsersSearch', { hashtag });
+  }
+
   return (
     <View>
       <View className='relative py-4 bg-dm-primary border border-brdr-primary-dm rounded-2xl overflow-hidden my-2'>
@@ -797,15 +801,16 @@ const ProfilePosts = ({
               ? item?.hashtags
               : item?.hashtags?.slice(0, 20)
             )?.map((hashtag, index) => (
-              <View
+              <TouchableOpacity
                 className='flex flex-row mr-1 rounded items-center'
-                key={index}>
+                key={index}
+                onPress={() => handleClickHashtag(hashtag)}>
                 <Text
                   key={index}
                   className='mr-1 text-sm font-int-medium font-normal text-blue-4'>
                   #{hashtag}
                 </Text>
-              </View>
+              </TouchableOpacity>
             ))}
             {item?.hashtags?.length > 20 && (
               <TouchableOpacity

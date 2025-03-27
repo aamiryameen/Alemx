@@ -815,7 +815,7 @@ function PreviewStory({
       </View>
       {release && (
         <View
-          className={`absolute right-4 z-10 ${
+          className={`absolute flex-row justify-between items-end w-full px-4 ${
             IS_IOS
               ? ownerUser?.id != user?.id
                 ? 'bottom-[110px]'
@@ -825,26 +825,39 @@ function PreviewStory({
               : 'bottom-[30px]'
           }`}>
           <View>
-            <TouchableOpacity
-              className='flex-col items-center relative mt-5'
-              onPress={handleLikeStory}>
-              {activeStory?.isLiked ? (
-                <HeartFullIcon width={37} height={34} />
-              ) : (
-                <HeartIcon width={37} height={34} />
-              )}
-              <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
-                {activeStory.totalLikes}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              className='flex-col items-center mt-4'
-              onPress={handleOpenSheet}>
-              <ChatIcon />
-              <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
-                {activeStory.totalComments}
-              </Text>
-            </TouchableOpacity>
+            {user?.id == ownerUser?.id ? (
+              <IconButton className={` rotate-90`} onPress={handleMenuPress}>
+                <PointsIcon color='white' />
+              </IconButton>
+            ) : (
+              <IconButton className={` rotate-90`} onPress={handleMenuPress}>
+                <PointsIcon color='white' />
+              </IconButton>
+            )}
+          </View>
+          <View>
+            <View>
+              <TouchableOpacity
+                className='flex-col items-center relative mt-5'
+                onPress={handleLikeStory}>
+                {activeStory?.isLiked ? (
+                  <HeartFullIcon width={37} height={34} />
+                ) : (
+                  <HeartIcon width={37} height={34} />
+                )}
+                <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
+                  {activeStory.totalLikes || 0}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                className='flex-col items-center mt-4'
+                onPress={handleOpenSheet}>
+                <ChatIcon />
+                <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
+                  {activeStory.totalComments || 0}
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       )}
@@ -936,27 +949,7 @@ function PreviewStory({
           )}
         </View>
       )} */}
-      {release && (
-        <View>
-          {user?.id == ownerUser?.id ? (
-            <IconButton
-              className={`absolute left-4 ${
-                IS_IOS ? 'bottom-[65px]' : 'bottom-[110px]'
-              } rotate-90`}
-              onPress={handleMenuPress}>
-              <PointsIcon color='white' />
-            </IconButton>
-          ) : (
-            <IconButton
-              className={`absolute left-4 ${
-                IS_IOS ? 'bottom-[115px]' : 'bottom-[155px]'
-              } rotate-90`}
-              onPress={handleMenuPress}>
-              <PointsIcon color='white' />
-            </IconButton>
-          )}
-        </View>
-      )}
+
       {release && (
         <MenuSheet
           ref={menuSheetRef}
