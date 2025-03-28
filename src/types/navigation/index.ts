@@ -158,7 +158,7 @@ export type RootStackParamList = {
   };
   MyProfile: NavigatorScreenParams<MyProfileStackParamList>;
   PublicProfile: NavigatorScreenParams<PublicProfileStackParamList>;
-  UsersSearch: undefined;
+  UsersSearch: { hashtag?: string } | undefined;
   Notifications: undefined;
   ImageGallery: {
     images: string[];
