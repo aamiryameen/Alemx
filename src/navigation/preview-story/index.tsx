@@ -38,6 +38,7 @@ import { unlikeStory } from 'services/stories/unlike-story';
 import { reportPost } from 'services/posts/report-post';
 import { deleteStory } from 'services/stories/delete-story';
 import useFeedStories from 'services/stories/get-feed-stories';
+import { hideStory } from 'services/stories/hide-story';
 
 import { likeStory } from 'services/stories/like-story';
 
@@ -62,7 +63,7 @@ import PointsIcon from 'assets/svgs/points.svg';
 // import SaveIcon from 'assets/svgs/saved.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
-// import OffEyeIcon from 'assets/svgs/off-eye.svg';
+import OffEyeIcon from 'assets/svgs/off-eye.svg';
 
 interface PreviewStoryProps {
   stories: StoriesData;
@@ -150,6 +151,7 @@ function PreviewStory({
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const reportRef = useRef<BottomSheetModal>(null);
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
+  const [typeNotice, setTypeNotice] = useState<'delete' | 'hide' | null>(null);
 
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
@@ -456,7 +458,10 @@ function PreviewStory({
           {
             icon: <TrashIcon color='#717171' />,
             text: 'Delete',
-            onPress: () => setIsVisibleNotice(true)
+            onPress: () => {
+              setIsVisibleNotice(true);
+              setTypeNotice('delete');
+            }
           }
         ]
       : [
@@ -464,6 +469,14 @@ function PreviewStory({
             icon: <FlagIcon />,
             text: 'Report',
             onPress: () => handleOpenReportSheet()
+          },
+          {
+            icon: <OffEyeIcon color='#717171' />,
+            text: 'Hide',
+            onPress: () => {
+              setIsVisibleNotice(true);
+              setTypeNotice('hide');
+            }
           }
         ];
 
@@ -475,12 +488,37 @@ function PreviewStory({
 
   async function handleDeleteStory() {
     try {
-      if (activeStory?.content?.id) {
+      if (activeStory?.content) {
         await deleteStory(activeStory?.content?.story_id as string);
 
         setIsVisibleNotice(false);
+        setTypeNotice(null);
         showSuccessToast('Story successfully deleted');
         handleClose();
+      }
+    } catch (e) {
+      console.error('Error delete story: ' + JSON.stringify(e, null, 2));
+    }
+  }
+
+  async function handleHideStory() {
+    try {
+      if (activeStory?.content?.id) {
+        await hideStory(activeStory?.content?.id);
+        setIsVisibleNotice(false);
+        showSuccessToast('Story successfully hide');
+        handleCloseMenuSheet();
+
+        await stopMusic();
+        if (currentStoryIndex < stories.content.length - 1) {
+          setCurrentStoryIndex(prevIndex => prevIndex + 1);
+          progressAnim.setValue(0);
+          setVideoDuration(null);
+          await playMusic(stories.content[currentStoryIndex + 1]);
+        } else {
+          progressAnim.setValue(1);
+          customTapRight && customTapRight(user?.id as string);
+        }
       }
     } catch (e) {
       console.error('Error delete story: ' + JSON.stringify(e, null, 2));
@@ -979,9 +1017,15 @@ function PreviewStory({
       <NoticeModal
         isOpen={isVisibleNotice}
         setIsOpen={setIsVisibleNotice}
-        title='You are going to delete your story. Are you sure?'
-        btnText='DELETE'
-        handleBtnClick={handleDeleteStory}
+        title={
+          typeNotice === 'delete'
+            ? 'You are going to delete your story. Are you sure?'
+            : 'You are going to hide this story. Are you sure?'
+        }
+        btnText={typeNotice === 'delete' ? 'DELETE' : 'HIDE'}
+        handleBtnClick={
+          typeNotice === 'delete' ? handleDeleteStory : handleHideStory
+        }
         type='bad'
       />
     </View>

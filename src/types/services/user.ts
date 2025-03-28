@@ -96,11 +96,14 @@ export type UserPublicProfile = User & {
   total_posts: number;
   total_likes: number;
   is_blocked?: boolean;
+  blocked_by?: boolean;
 };
 
 export type GetPublicProfileResponse = {
   data: UserPublicProfile;
   success: boolean;
+  is_blocked?: boolean;
+  blocked_by?: boolean;
 };
 
 export type FollowerUser = BaseEntity & {
