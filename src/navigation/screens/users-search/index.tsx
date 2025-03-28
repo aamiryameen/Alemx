@@ -24,11 +24,15 @@ import TextSecondary from 'components/typography/text-secondary';
 import { SAVED_SEARCH_USERS_LIMIT } from 'lib/constants/pagination';
 
 import type { SearchedUserType } from 'types/services/user';
+import type { RootStackScreenProps } from 'types/navigation';
 
-function UsersSearchScreen() {
-  const [searchText, setSearchText] = useState('');
+function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
+  const hashtag = route?.params?.hashtag;
+  const [searchText, setSearchText] = useState(hashtag || '');
   const searchValue = useDeferredValue(searchText);
-  const [activeTab, setActiveTab] = useState<'users' | 'posts'>('users');
+  const [activeTab, setActiveTab] = useState<'users' | 'posts'>(
+    hashtag ? 'posts' : 'users'
+  );
   const { data: savedUsersData, isLoading: savedUsersLoading } =
     useSavedSearchResults();
   const { data: searchedUsersData, isLoading: usersLoading } =
