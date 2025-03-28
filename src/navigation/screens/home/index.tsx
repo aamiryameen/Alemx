@@ -14,11 +14,11 @@ import HomePageStories from './stories';
 import AttentionButton from 'components/attention-button';
 import ProfilePosts from 'components/profile-posts';
 import StarsNotice from 'components/stars-notice';
+import AdPost from 'components/ad-post';
 
 import { showSuccessToast } from 'lib/utils/toast';
 
 import useFeedPosts from 'services/posts/get-feed-posts';
-import AdPost from 'components/ad-post';
 import { campaignView } from 'services/adv/campaign-view';
 
 function HomeScreen() {
@@ -188,12 +188,12 @@ function HomeScreen() {
         }
         onEndReached={loadMorePosts}
         onEndReachedThreshold={0.5}
-        onViewableItemsChanged={onViewableItemsChanged}
-        viewabilityConfig={viewabilityConfig}
-        viewabilityConfigCallbackPairs={
-          useRef([{ viewabilityConfig, onViewableItemsChanged }]).current
-        }
-        scrollEnabled={!activeIdAdv}
+        // onViewableItemsChanged={onViewableItemsChanged}
+        // viewabilityConfig={viewabilityConfig}
+        // viewabilityConfigCallbackPairs={
+        //   useRef([{ viewabilityConfig, onViewableItemsChanged }]).current
+        // }
+        // scrollEnabled={!activeIdAdv}
       />
       <StarsNotice
         isOpen={isOpenStartNotice}
