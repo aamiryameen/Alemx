@@ -5,23 +5,27 @@ import { UserConfig } from 'services/user/config';
 import { QUERY_KEYS } from 'lib/constants/query-keys';
 import type { GetPublicProfileResponse } from 'types/services/user';
 
-
-async function getProfileById({ id, save }: { id: string, save?: boolean }) {
+async function getProfileById({ id, save }: { id: string; save?: boolean }) {
   const res = await client.get(`${UserConfig.profile}/${id}`, {
     params: {
-      save_result: save,
-    },
+      save_result: save
+    }
   });
 
-  const { data } = res.data as GetPublicProfileResponse;
+  const { data, success, is_blocked, blocked_by } =
+    res.data as GetPublicProfileResponse;
 
-  return data;
+  return {
+    ...data,
+    is_blocked,
+    blocked_by
+  };
 }
 
-function useProfileById({ id, save }: { id: string, save?: boolean}) {
+function useProfileById({ id, save }: { id: string; save?: boolean }) {
   return useQuery({
     queryKey: [`${QUERY_KEYS.profileById}-${id}`],
-    queryFn: () => getProfileById({ id, save }),
+    queryFn: () => getProfileById({ id, save })
   });
 }
 
