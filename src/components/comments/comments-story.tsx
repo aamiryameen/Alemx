@@ -79,6 +79,7 @@ interface CommentsData {
   storyId: number;
   isSheetOpen: boolean;
   setIsSheetOpen: (value: boolean) => void;
+  customHandleClose: () => void;
 }
 
 export interface CommentsItemData {
@@ -151,7 +152,8 @@ function CommentsStory({
   sheetRef,
   storyId,
   isSheetOpen,
-  setIsSheetOpen
+  setIsSheetOpen,
+  customHandleClose
 }: CommentsData) {
   const [activeReplyUser, setActiveReplyUser] = useState<{
     id: number;
@@ -1000,7 +1002,10 @@ function CommentsStory({
       height={sheetHeight}
       isLine
       bg='rgba(36, 36, 57, 1)'
-      onSheetClose={() => setIsSheetOpen(false)}>
+      onSheetClose={() => {
+        setIsSheetOpen(false);
+        customHandleClose();
+      }}>
       <Animated.View
         style={{ paddingBottom: keyboardHeight }}
         className='flex-1'>
