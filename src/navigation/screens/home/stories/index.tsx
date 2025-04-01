@@ -53,15 +53,12 @@ function HomePageStories() {
       );
 
       if (myStory) {
-        // Устанавливаем вашу историю отдельно
         setMyStories(myStory);
-        // Фильтруем остальные истории и сохраняем их в cachedData
         const filteredData = data.data.filter(
           item => item.profile.user_id !== user?.user_id
         );
         setCachedData(filteredData);
       } else {
-        // Если вашей истории нет, сохраняем все данные в cachedData
         setCachedData(data.data);
       }
     }
