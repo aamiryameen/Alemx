@@ -137,7 +137,7 @@ function PreviewStory({
   const remainingTime = useRef(MAX_PREVIEW_TIME);
   const videoPlayerRef = useRef<any>(null);
   let longPressTimer = useRef<NodeJS.Timeout | null>(null);
-  const { width, height } = Dimensions.get('window');
+  // const { width, height } = Dimensions.get('window');
   const [isMuted, setIsMuted] = useState(false);
   const [isLike, setIsLike] = useState(false);
   const [musicPlayer, setMusicPlayer] = useState<Sound | null>(null);
@@ -152,6 +152,12 @@ function PreviewStory({
   const reportRef = useRef<BottomSheetModal>(null);
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
   const [typeNotice, setTypeNotice] = useState<'delete' | 'hide' | null>(null);
+  const [windowWidth, setWindowWidth] = useState(
+    Dimensions.get('window').width
+  );
+  const [windowHeight, setWindowHeight] = useState(
+    Dimensions.get('window').height
+  );
 
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
@@ -327,7 +333,7 @@ function PreviewStory({
       <Video
         ref={videoPlayerRef}
         source={{ uri }}
-        style={{ width: width, height: height }}
+        style={{ width: windowWidth, height: windowHeight }}
         resizeMode='cover'
         repeat={false}
         paused={isPaused}
@@ -342,7 +348,11 @@ function PreviewStory({
     ) : (
       <Image
         source={{ uri }}
-        style={{ width: width, height: height, resizeMode: 'cover' }}
+        style={{
+          width: windowWidth,
+          height: windowHeight,
+          resizeMode: 'cover'
+        }}
       />
     );
   }
@@ -426,10 +436,13 @@ function PreviewStory({
     const MAX_Y = 70;
     const MAX_X = 90;
 
-    const newX = Math.min(MAX_X, Math.max(0, comment.x + (dx / width) * 100));
+    const newX = Math.min(
+      MAX_X,
+      Math.max(0, comment.x + (dx / windowWidth) * 100)
+    );
     const newY = Math.min(
       MAX_Y,
-      Math.max(MIN_Y, comment.y + (dy / height) * 100)
+      Math.max(MIN_Y, comment.y + (dy / windowHeight) * 100)
     );
 
     const updatedComment = { ...comment, x: newX, y: newY };
@@ -712,6 +725,17 @@ function PreviewStory({
     }
   }, [isSheetOpen]);
 
+  useEffect(() => {
+    const onChange = ({ window }) => {
+      setWindowWidth(window.width);
+      setWindowHeight(window.height);
+    };
+
+    const subscription = Dimensions.addEventListener('change', onChange);
+
+    return () => subscription.remove();
+  }, []);
+
   return (
     <View className='relative flex-1'>
       {isKeyboardVisible && (
@@ -923,6 +947,7 @@ function PreviewStory({
               placeholderTextColor='background: rgba(255, 255, 255, 0.3)'
               value={textComment}
               onChangeText={handleChangeText}
+              secureTextEntry
             />
             <IconButton onPress={handleCreateComment}>
               <TelegramIcon />
@@ -1009,6 +1034,7 @@ function PreviewStory({
         storyId={parseFloat(activeStory?.content?.id as unknown as string)}
         isSheetOpen={isSheetOpen}
         setIsSheetOpen={setIsSheetOpen}
+        customHandleClose={handleKeyboardClose}
       />
       <ReportActionSheet
         sheetRef={reportRef}
