@@ -101,6 +101,9 @@ export type MyProfileStackParamList = {
   ContactForm: undefined;
   MyStoriesScreen: undefined;
   AdsIntensity: undefined;
+  Attention: undefined;
+  AttentionPrice: undefined;
+  TransactionHistory: undefined;
 };
 
 export type PublicProfileStackParamList = {
