@@ -17,12 +17,12 @@ export const HeaderComponent: FC<AppScreenProps> = ({ title }) => {
 
   return (
     <AppView
-      height={50}
+      height={42}
       width='100%'
       flexDirection='row'
-      alignItems='center'
+      alignItems='flex-end'
       justifyContent='space-between'
-      paddingHorizontal={20}
+      paddingHorizontal={16}
       backgroundColor={colors.primary}>
       <AppTouchable
         disabled={!canGoBack()}
@@ -30,9 +30,9 @@ export const HeaderComponent: FC<AppScreenProps> = ({ title }) => {
         flexDirection='row'
         alignItems='center'>
         {canGoBack() && (
-          <AppIcon marginRight={5} name='ArrowLeft' color={colors.white} />
+          <AppIcon marginRight={12} name='ArrowLeft' color={colors.white} />
         )}
-        {!!title && <AppText textStyle='regular_16_20'>{title}</AppText>}
+        {!!title && <AppText textStyle='regular_21_22'>{title}</AppText>}
       </AppTouchable>
     </AppView>
   );

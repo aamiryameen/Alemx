@@ -22,6 +22,7 @@ export type AppTypography = {
   regular_14_25: AppTextStyle;
   regular_15_20: AppTextStyle;
   regular_16_20: AppTextStyle;
+  regular_21_22: AppTextStyle;
   regular_25_38: AppTextStyle;
 
   medium_10_15: AppTextStyle;
