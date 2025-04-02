@@ -72,7 +72,11 @@ function AttentionSettingsScreen({ navigation }: ScreenProps) {
   }
 
   useEffect(() => {
-    if (user?.interests && user.interests !== 'None') {
+    if (
+      user?.interests &&
+      user.interests !== 'None' &&
+      typeof user.interests === 'string'
+    ) {
       try {
         const validJsonString = user.interests.replace(/'/g, '"');
         const parsedInterests = JSON.parse(validJsonString);
@@ -92,16 +96,25 @@ function AttentionSettingsScreen({ navigation }: ScreenProps) {
   }, [user]);
 
   useEffect(() => {
-    const userInterests =
-      JSON.parse(user?.interests.replace(/'/g, '"') as string)?.interests || [];
+    if (typeof user?.interests === 'string') {
+      try {
+        const userInterests =
+          JSON.parse(user?.interests.replace(/'/g, '"'))?.interests || [];
 
-    const areInterestsEqual =
-      activeAttions.length === userInterests.length &&
-      activeAttions
-        .sort()
-        .every((item, index) => item === userInterests.sort()[index]);
+        const areInterestsEqual =
+          activeAttions.length === userInterests.length &&
+          activeAttions
+            .sort()
+            .every((item, index) => item === userInterests.sort()[index]);
 
-    setIsChangesMade(!areInterestsEqual);
+        setIsChangesMade(!areInterestsEqual);
+      } catch (error) {
+        console.error('Error parsing interests:', error);
+        setIsChangesMade(true);
+      }
+    } else {
+      setIsChangesMade(true);
+    }
   }, [activeAttions, user?.interests]);
 
   return (
