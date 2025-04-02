@@ -195,13 +195,17 @@ function AttentionScreen({
             />
           </View>
           <View className='mx-4 mt-3'>
-            <TouchableOpacity className='justify-between flex-row items-center py-6 border-b border-gray-2 px-4'>
+            <TouchableOpacity
+              className='justify-between flex-row items-center py-6 border-b border-gray-2 px-4'
+              onPress={() => navigation.navigate('AdsIntensity')}>
               <Text className='text-gray-5 font-inter font-normal text-sm'>
                 Advertisement intensity
               </Text>
               <ArrowIcon color='#5f5f6b' width={20} height={20} />
             </TouchableOpacity>
-            <TouchableOpacity className='justify-between flex-row items-center py-6 border-b border-gray-2 px-4'>
+            <TouchableOpacity
+              className='justify-between flex-row items-center py-6 border-b border-gray-2 px-4'
+              onPress={() => navigation.navigate('AttentionSettings')}>
               <Text className='text-gray-5 font-inter font-normal text-sm'>
                 Paid attention settings
               </Text>
