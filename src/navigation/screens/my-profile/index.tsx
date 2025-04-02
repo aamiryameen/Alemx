@@ -305,13 +305,18 @@ function MyProfileScreen({
     }
   }, [route.params]);
 
-  const formatNumber = (num: number): string => {
+  const formatNumber = (num: number | null): string => {
+    if (num === null) {
+      return '0';
+    }
+
     if (num >= 1000) {
       const formatted = (num / 1000).toFixed(1);
       return `${
         formatted.endsWith('.0') ? formatted.slice(0, -2) : formatted
       }K`;
     }
+
     return num.toString();
   };
 
