@@ -5,7 +5,7 @@
   "scripts": {
     "android": "react-native run-android",
     "ios": "react-native run-ios",
-    "lint": "eslint ./src/features --fix",
+    "lint": "eslint .",
     "start": "react-native start",
     "start clean": "react-native start --reset-cache",
     "test": "jest",
