@@ -157,55 +157,8 @@ function HomeScreen() {
     }
   }, []);
 
-  function handleRefresh() {
-    refetch();
-  }
-
   return (
     <SafeAreaView className='flex-1' edges={['left', 'right']}>
-      {/* <FlashList
-        data={posts}
-        estimatedItemSize={200}
-        ref={ref}
-        keyExtractor={item => item.id.toString()}
-        renderItem={({ item, index }) => (
-          <View className='px-4'>
-            {item?.is_ads ? (
-              <AdPost
-                item={item}
-                setActiveIdAdv={setActiveIdAdv}
-                handleSkipAds={handleSkipAds}
-              />
-            ) : (
-              <ProfilePosts
-                item={item}
-                refetch={() => {}}
-                isFeed
-                handleScrollToIndex={() => handleScrollToIndex(index)}
-                toggleFeedLike={toggleFeedLike}
-                toggleFeedSavePost={toggleFeedSavePost}
-                toggleFeedFollow={toggleFeedFollow}
-              />
-            )}
-          </View>
-        )}
-        ListFooterComponent={<View />}
-        ListHeaderComponent={
-          <View className='mx-3 mb-2'>
-            <HomePageStories />
-            <HomeWidgets />
-            <AttentionButton />
-          </View>
-        }
-        onEndReached={loadMorePosts}
-        onEndReachedThreshold={0.5}
-        onViewableItemsChanged={onViewableItemsChanged}
-        viewabilityConfig={viewabilityConfig}
-        viewabilityConfigCallbackPairs={
-          useRef([{ viewabilityConfig, onViewableItemsChanged }]).current
-        }
-        scrollEnabled={!activeIdAdv}
-      /> */}
       <FlashList
         data={posts}
         estimatedItemSize={200}
@@ -242,12 +195,12 @@ function HomeScreen() {
         }
         onEndReached={loadMorePosts}
         onEndReachedThreshold={0.5}
-        onViewableItemsChanged={onViewableItemsChanged}
-        viewabilityConfig={viewabilityConfig}
-        viewabilityConfigCallbackPairs={
-          useRef([{ viewabilityConfig, onViewableItemsChanged }]).current
-        }
-        scrollEnabled={!activeIdAdv}
+        // onViewableItemsChanged={onViewableItemsChanged}
+        // viewabilityConfig={viewabilityConfig}
+        // viewabilityConfigCallbackPairs={
+        //   useRef([{ viewabilityConfig, onViewableItemsChanged }]).current
+        // }
+        // scrollEnabled={!activeIdAdv}
         onRefresh={refetch}
         refreshing={isLoading}
       />

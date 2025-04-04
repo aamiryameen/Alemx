@@ -127,7 +127,9 @@ function PostControllers({
                 <TouchableOpacity
                   key={index}
                   onPress={() => handleClickReaction(item)}>
-                  <Text className='text-[22px]'>{item}</Text>
+                  <Text className='font-inter text-[22px] font-normal text-lm-primary'>
+                    {item}
+                  </Text>
                 </TouchableOpacity>
               ))}
             </View>
