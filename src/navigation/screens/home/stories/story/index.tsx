@@ -44,7 +44,10 @@ function HomeStoryCard({ item, profileIds }: HomeStoryCardProps) {
           className='w-8 h-8'
           source={{ uri: item?.profile?.profile_photo as string }}
         />
-        <Text className='ml-2 font-[AristaProAlternate] text-[11px] font-semibold text-lm-primary'>
+        <Text
+          className='ml-2 font-[AristaProAlternate] text-[11px] font-semibold text-lm-primary'
+          style={{ maxWidth: 65 }}
+          numberOfLines={1}>
           {item?.profile?.nickname}
         </Text>
       </View>
