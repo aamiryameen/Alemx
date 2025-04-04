@@ -106,11 +106,11 @@ function MyStoriesScreen() {
   }
 
   useEffect(() => {
-    if (data?.success) {
+    if (data?.success && data?.data?.stories) {
       try {
-        const transformed = data.data.map(story => {
+        const transformed = data.data.stories.map(story => {
           const storyImages = story.story_images || [];
-          const storyMusics = story.story_musics || [];
+          const storyMusics = story.story_music || [];
 
           const content = storyImages.map((image: StoryResponceImages) => ({
             content: {
@@ -138,7 +138,7 @@ function MyStoriesScreen() {
             id: story.story_id,
             content,
             file: null,
-            date: new Date(story.created)
+            date: new Date()
           };
 
           const musicData =
