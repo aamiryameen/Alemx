@@ -466,7 +466,7 @@ function PreviewStory({
   }
 
   const storyBtns: MenuSheetButtonProps[] =
-    user?.id == ownerUser?.id
+    user?.user_id == ownerUser?.id
       ? [
           {
             icon: <TrashIcon color='#717171' />,
@@ -879,10 +879,10 @@ function PreviewStory({
         <View
           className={`absolute flex-row justify-between items-end w-full px-4 ${
             IS_IOS
-              ? ownerUser?.id != user?.id
+              ? ownerUser?.id != user?.user_id
                 ? 'bottom-[110px]'
                 : 'bottom-[50px]'
-              : ownerUser?.id != user?.id
+              : ownerUser?.id != user?.user_id
               ? 'bottom-[80px]'
               : 'bottom-[30px]'
           }`}>
@@ -939,7 +939,7 @@ function PreviewStory({
         className={`absolute ${
           IS_IOS ? 'bottom-[42px]' : 'bottom-3'
         } left-0 w-full`}>
-        {release && ownerUser?.id != user?.id && (
+        {release && ownerUser?.id != user?.user_id && (
           <View className='flex-row items-center justify-between bg-primary-bg h-[51px] border border-gray-2 mx-4 px-5 rounded-lg z-50'>
             <TextInput
               placeholder='Type comment ...'
