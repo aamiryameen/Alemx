@@ -64,6 +64,8 @@ import SaveIcon from 'assets/svgs/saved.svg';
 import SaveFullIcon from 'assets/svgs/saved-full.svg';
 import FollowIcon from 'assets/svgs/follow.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
+import ViewMediaPopup from 'components/view-media-popup';
+import { User } from 'types/base/User';
 
 interface CustomError extends Error {
   response?: {
@@ -106,6 +108,7 @@ const ProfilePosts = ({
 }: ProfilePostProps) => {
   const [activeFreeSlide, setActiveFreeSlide] = useState(0);
   const [activePaidSlide, setActivePaidSlide] = useState(0);
+  const [activeMedia, setActiveMedia] = useState<string | null>(null);
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
   const [titleNotice, setTitleNotice] = useState('');
   const [btnNotice, setBtnNotice] = useState('');
@@ -125,6 +128,7 @@ const ProfilePosts = ({
   const menuSheetRef = useRef<BottomSheetModal>(null);
   const [showMoreTags, setShowMoreTags] = useState(false);
   const [showMoreReactions, setShowMoreReactions] = useState(false);
+  const [isVisibleMediaPopup, setIsVisibleMediaPopup] = useState(false);
   const reportRef = useRef<BottomSheetModal>(null);
 
   const renderItem = ({ item }: { item: PostData['post_images'][0] }) => {
@@ -143,10 +147,14 @@ const ProfilePosts = ({
     };
 
     return (
-      <View
+      <TouchableOpacity
         className={`${
           IS_ANDROID ? 'ml-[0px] mr-[53px]' : 'ml-[27px] mr-[32px]'
-        } min-h-[236px] rounded-full`}>
+        } min-h-[236px] rounded-full`}
+        onPress={e => {
+          e.stopPropagation();
+          handleOpenMediaPopup(item.images.image_url);
+        }}>
         {isVideo(item.images.image_url) ? (
           <Video
             source={{ uri: item.images.image_url }}
@@ -173,7 +181,7 @@ const ProfilePosts = ({
             minHeight={236}
           />
         )}
-      </View>
+      </TouchableOpacity>
     );
   };
 
@@ -559,9 +567,28 @@ const ProfilePosts = ({
     navigation.navigate('UsersSearch', { hashtag });
   }
 
+  function handleRedirectToViewPost() {
+    if (item?.id) {
+      navigation.navigate('Post', { postId: item?.id });
+    }
+  }
+
+  function handleOpenMediaPopup(url: string) {
+    setActiveMedia(url);
+    setIsVisibleMediaPopup(true);
+  }
+
+  function handleCloseMediaPopup() {
+    setIsVisibleMediaPopup(false);
+    setActiveMedia(null);
+  }
+
   return (
     <View>
-      <View className='relative py-4 bg-dm-primary border border-brdr-primary-dm rounded-2xl overflow-hidden my-2'>
+      <TouchableOpacity
+        className='relative py-4 bg-dm-primary border border-brdr-primary-dm rounded-2xl overflow-hidden my-2'
+        onPress={handleRedirectToViewPost}
+        activeOpacity={1}>
         <View className='flex flex-row items-center justify-between px-3'>
           <TouchableOpacity
             className='flex flex-row items-center'
@@ -885,7 +912,7 @@ const ProfilePosts = ({
             </TouchableOpacity>
           )}
         </View>
-      </View>
+      </TouchableOpacity>
       {/* <ModalWantByPost
         isModalVisible={isModalVisible}
         setIsModalVisible={setIsModalVisible}
@@ -923,6 +950,13 @@ const ProfilePosts = ({
       <ReportActionSheet
         sheetRef={reportRef}
         handleSendReport={handleSendReport}
+      />
+      <ViewMediaPopup
+        isOpen={isVisibleMediaPopup}
+        setIsOpen={handleCloseMediaPopup}
+        media={activeMedia as string}
+        user={item.profile_data}
+        isPost
       />
     </View>
   );
