@@ -37,6 +37,7 @@ function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
     useSavedSearchResults();
   const { data: searchedUsersData, isLoading: usersLoading } =
     useSearchUsers(searchValue);
+
   const {
     data,
     isLoading: isLoadingPosts,
@@ -191,9 +192,7 @@ function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
                 ItemSeparatorComponent={() => (
                   <View className='w-full h-[1px] bg-[#2B2E43]' />
                 )}
-                ListFooterComponent={() =>
-                  isLoading ? <LoadingIndicator /> : undefined
-                }
+                ListFooterComponent={() => undefined}
                 ListEmptyComponent={() =>
                   !!searchValue ? (
                     <ListEmpty text='No users found' />
