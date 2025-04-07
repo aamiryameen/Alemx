@@ -38,6 +38,42 @@ export async function getFCMToken() {
   return fcmToken;
 }
 
+// export function listenForegroundNotifications() {
+//   messaging().onMessage(async remoteMessage => {
+//     await notifee.requestPermission();
+
+//     const channelId = await notifee.createChannel({
+//       id: 'default',
+//       name: 'Default Channel'
+//     });
+
+//     await notifee.displayNotification({
+//       title: remoteMessage.notification?.title,
+//       body: remoteMessage.notification?.body,
+//       android: {
+//         channelId,
+//         importance: AndroidImportance.HIGH,
+//         colorized: true,
+//         pressAction: {
+//           id: 'default'
+//         },
+//         smallIcon: 'ic_small_icon'
+//       }
+//     });
+
+//     notifee.onForegroundEvent(({ type, detail }) => {
+//       if (type === EventType.PRESS) {
+//         const url = remoteMessage.data?.url;
+
+//         if (url && typeof url === 'string') {
+//           console.log('Opening deep link:', url);
+//           Linking.openURL(url);
+//         }
+//       }
+//     });
+//   });
+// }
+
 export function listenForegroundNotifications() {
   messaging().onMessage(async remoteMessage => {
     await notifee.requestPermission();
@@ -66,7 +102,6 @@ export function listenForegroundNotifications() {
         const url = remoteMessage.data?.url;
 
         if (url && typeof url === 'string') {
-          console.log('Opening deep link:', url);
           Linking.openURL(url);
         }
       }
