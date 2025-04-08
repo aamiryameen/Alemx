@@ -125,7 +125,7 @@ function ToastUndoContent({
           </BlurView>
         ) : (
           <View className='p-4 rounded-lg bg-[#6a6f7d]'>
-            <View className='flex-row items-center justify-between flex-1'>
+            <View className='flex-row items-center justify-between'>
               <View className='flex-col'>
                 <Text
                   className='font-inter font-normal text-sm text-lm-primary'
