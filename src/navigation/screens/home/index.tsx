@@ -20,7 +20,9 @@ import { showSuccessToast } from 'lib/utils/toast';
 import useFeedPosts from 'services/posts/get-feed-posts';
 import AdPost from 'components/ad-post';
 import { campaignView } from 'services/adv/campaign-view';
-import { useNavigation } from '@react-navigation/native';
+import useFeedStories, {
+  StoryItemData
+} from 'services/stories/get-feed-stories';
 
 function HomeScreen() {
   const {
@@ -37,6 +39,7 @@ function HomeScreen() {
   const [activeIdAdv, setActiveIdAdv] = useState<number | null>(null);
   const viewedAdsRef = useRef(new Set<number>());
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const { data: storiesData, refetch: refetchStories } = useFeedStories();
 
   const postsData = useMemo(() => {
     if (data) {
@@ -188,7 +191,13 @@ function HomeScreen() {
         ListFooterComponent={<View />}
         ListHeaderComponent={
           <View className='mx-3 mb-2'>
-            <HomePageStories />
+            <HomePageStories
+              data={
+                storiesData as {
+                  data: StoryItemData[];
+                }
+              }
+            />
             <HomeWidgets />
             <AttentionButton />
           </View>
@@ -201,7 +210,10 @@ function HomeScreen() {
         //   useRef([{ viewabilityConfig, onViewableItemsChanged }]).current
         // }
         // scrollEnabled={!activeIdAdv}
-        onRefresh={refetch}
+        onRefresh={() => {
+          refetch();
+          refetchStories();
+        }}
         refreshing={isLoading}
       />
       <StarsNotice

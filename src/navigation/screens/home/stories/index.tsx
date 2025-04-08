@@ -16,11 +16,17 @@ import UserAvatar from 'components/avatar/user';
 
 import PlusIcon from 'assets/svgs/plus.svg';
 
-function HomePageStories() {
+interface HomePageStoriesProps {
+  data: {
+    data: StoryItemData[];
+  };
+}
+
+function HomePageStories({ data }: HomePageStoriesProps) {
   const user = useUser(state => state.user);
   const navigation =
     useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
-  const { data, refetch } = useFeedStories();
+
   const [profileIds, setProfileIds] = useState<number[]>([]);
   const [cachedData, setCachedData] = useState<StoryItemData[]>([]);
   const [myStories, setMyStories] = useState<StoryItemData | null>(null);
