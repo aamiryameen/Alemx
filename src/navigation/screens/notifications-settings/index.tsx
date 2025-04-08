@@ -95,6 +95,21 @@ function NotificationsSettingsScreen({ navigation }: ScreenProps) {
         }
         return notification;
       });
+
+      const pushMessagesToggled = updatedValues.find(
+        notification => notification.title === 'Push messages'
+      )?.value;
+
+      if (pushMessagesToggled !== undefined) {
+        setNotifyMeData(prevNotifyMeData => ({
+          ...prevNotifyMeData,
+          values: prevNotifyMeData.values.map(notification => ({
+            ...notification,
+            value: pushMessagesToggled
+          }))
+        }));
+      }
+
       return { ...prevState, values: updatedValues };
     });
   }
@@ -108,7 +123,9 @@ function NotificationsSettingsScreen({ navigation }: ScreenProps) {
         notify_mention: notifyMeData.values[3]?.value || false,
         notify_reaction_on_my_post: notifyMeData.values[4]?.value || false,
         notify_new_sub: notifyMeData.values[5]?.value || false,
-        notify_important_events: notifyMeData.values[6]?.value || false
+        notify_important_events: notifyMeData.values[6]?.value || false,
+        notify_push_messages: notifyThroughData.values[0]?.value || false,
+        notify_email: notifyThroughData.values[1]?.value || false
       };
 
       await changeNotificationsUser(data);
@@ -124,6 +141,22 @@ function NotificationsSettingsScreen({ navigation }: ScreenProps) {
       console.log('Error change notifications user: ' + e);
     }
   }
+
+  useEffect(() => {
+    const isAnyNotificationActive = notifyMeData.values.some(
+      notification => notification.value
+    );
+
+    setNotifyThroughData(prevState => {
+      const updatedValues = prevState.values.map(notification => {
+        if (notification.title === 'Push messages') {
+          return { ...notification, value: isAnyNotificationActive };
+        }
+        return notification;
+      });
+      return { ...prevState, values: updatedValues };
+    });
+  }, [notifyMeData]);
 
   useEffect(() => {
     user &&
@@ -145,6 +178,20 @@ function NotificationsSettingsScreen({ navigation }: ScreenProps) {
               return { ...item, value: user.notify_new_sub };
             case 'Important events':
               return { ...item, value: user.notify_important_events };
+            default:
+              return item;
+          }
+        })
+      }));
+    user &&
+      setNotifyThroughData(prevState => ({
+        ...prevState,
+        values: prevState.values.map((item, index) => {
+          switch (item.title) {
+            case 'Push messages':
+              return { ...item, value: user.notify_push_messages };
+            case 'Email':
+              return { ...item, value: user.notify_email };
             default:
               return item;
           }

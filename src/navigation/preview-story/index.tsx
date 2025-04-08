@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import Video from 'react-native-video';
 import { IS_IOS } from 'lib/constants/platform';
-import { showSuccessToast } from 'lib/utils/toast';
+import { showSuccessToast, showUndoToast } from 'lib/utils/toast';
 
 import RNFS from 'react-native-fs';
 import Sound from 'react-native-sound';
@@ -64,6 +64,7 @@ import PointsIcon from 'assets/svgs/points.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
 import OffEyeIcon from 'assets/svgs/off-eye.svg';
+import { unhideStory } from 'services/stories/unhide-story';
 
 interface PreviewStoryProps {
   stories: StoriesData;
@@ -519,7 +520,11 @@ function PreviewStory({
       if (activeStory?.content?.id) {
         await hideStory(activeStory?.content?.id);
         setIsVisibleNotice(false);
-        showSuccessToast('Story successfully hide');
+        showUndoToast({
+          text2: 'Cancel hide story',
+          onPress: () => handleUnHideStory(activeStory?.content?.id),
+          visibilityTime: 5000
+        });
         handleCloseMenuSheet();
 
         await stopMusic();
@@ -532,6 +537,18 @@ function PreviewStory({
           progressAnim.setValue(1);
           customTapRight && customTapRight(user?.id as string);
         }
+      }
+    } catch (e) {
+      console.error('Error delete story: ' + JSON.stringify(e, null, 2));
+    }
+  }
+
+  async function handleUnHideStory(id: number) {
+    try {
+      if (activeStory?.content?.id) {
+        await unhideStory(activeStory?.content?.id);
+        setIsVisibleNotice(false);
+        showSuccessToast(`Story successfully opened`);
       }
     } catch (e) {
       console.error('Error delete story: ' + JSON.stringify(e, null, 2));
