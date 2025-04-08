@@ -477,22 +477,36 @@ function PublicProfileScreen({
   }
 
   const tabData = [
-    { id: PROFILE_TAB_BUTTONS[0]?.id, data: posts, loadMore: loadMoreUsers },
+    {
+      id: PROFILE_TAB_BUTTONS[0]?.id,
+      data: posts,
+      loadMore: loadMoreUsers,
+      refetchPosts: refetchUserPosts,
+      isLoadingPosts: isLoadingUserPost
+    },
     {
       id: PROFILE_TAB_BUTTONS[1]?.id,
       data: photosPosts,
-      loadMore: loadMorePhotos
+      loadMore: loadMorePhotos,
+      refetchPosts: refetchPhotosPosts,
+      isLoadingPosts: isLoadingPhotosPost
     },
     {
       id: PROFILE_TAB_BUTTONS[2]?.id,
       data: photosVideos,
-      loadMore: loadMoreVideos
+      loadMore: loadMoreVideos,
+      refetchPosts: refetchVideosPosts,
+      isLoadingPosts: isLoadingVideosPost
     }
   ];
 
-  const { data, loadMore } = tabData.find(tab => tab.id === selectedTabId) || {
+  const { data, loadMore, refetchPosts, isLoadingPosts } = tabData.find(
+    tab => tab.id === selectedTabId
+  ) || {
     data: [],
-    loadMore: () => {}
+    loadMore: () => {},
+    refetchPosts: () => {},
+    isLoadingPosts: false
   };
 
   useFocusEffect(
@@ -547,6 +561,11 @@ function PublicProfileScreen({
           ListFooterComponent={<View />}
           onEndReached={loadMore}
           onEndReachedThreshold={0.5}
+          onRefresh={() => {
+            refetch();
+            refetchPosts();
+          }}
+          refreshing={isLoading || isLoadingPosts}
         />
       )}
 

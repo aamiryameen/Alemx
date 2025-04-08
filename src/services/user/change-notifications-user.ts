@@ -9,6 +9,8 @@ export interface NotificationsUserData {
   notify_reaction_on_my_post: boolean;
   notify_new_sub: boolean;
   notify_important_events: boolean;
+  notify_push_messages: boolean;
+  notify_email: boolean;
 }
 
 export async function changeNotificationsUser(data: NotificationsUserData) {
