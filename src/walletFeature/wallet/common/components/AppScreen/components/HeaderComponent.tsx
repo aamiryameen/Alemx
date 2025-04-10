@@ -23,6 +23,7 @@ export const HeaderComponent: FC<AppScreenProps> = ({ title }) => {
       alignItems='flex-end'
       justifyContent='space-between'
       paddingHorizontal={16}
+      marginBottom={10}
       backgroundColor={colors.primary}>
       <AppTouchable
         disabled={!canGoBack()}
