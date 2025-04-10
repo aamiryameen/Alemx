@@ -183,7 +183,8 @@ function EditProfileScreen({
   const isButtonEnabled =
     wallpaperFile ||
     isChanged ||
-    user?.birthdate !== formatDateToCustomFormat(watch('birthdate') as Date);
+    user?.birthdate !== formatDateToCustomFormat(watch('birthdate') as Date) ||
+    user?.gender !== watch('gender');
 
   const links: MenuSheetButtonProps[] = [
     // {
