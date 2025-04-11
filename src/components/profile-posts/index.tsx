@@ -52,6 +52,8 @@ import { MediaFile } from 'navigation/screens/add-post';
 import { smileData } from 'components/post-controllers/smile-data';
 import PostTagText from 'components/post-pag-text';
 import ReportActionSheet from 'components/report-action-sheet';
+import ViewMediaPopup from 'components/view-media-popup';
+import WhoLikesActionSheet from 'components/who-likes-action-sheet';
 
 import PointsIcon from 'assets/svgs/points.svg';
 import DocumentIcon from 'assets/svgs/document.svg';
@@ -64,8 +66,7 @@ import SaveIcon from 'assets/svgs/saved.svg';
 import SaveFullIcon from 'assets/svgs/saved-full.svg';
 import FollowIcon from 'assets/svgs/follow.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
-import ViewMediaPopup from 'components/view-media-popup';
-import { User } from 'types/base/User';
+import CLockIcon from 'assets/svgs/clock-sec.svg';
 
 interface CustomError extends Error {
   response?: {
@@ -130,6 +131,7 @@ const ProfilePosts = ({
   const [showMoreReactions, setShowMoreReactions] = useState(false);
   const [isVisibleMediaPopup, setIsVisibleMediaPopup] = useState(false);
   const reportRef = useRef<BottomSheetModal>(null);
+  const whoLikesRef = useRef<BottomSheetModal>(null);
 
   const renderItem = ({ item }: { item: PostData['post_images'][0] }) => {
     const filters = parseFilters(item.images.filters);
@@ -260,6 +262,14 @@ const ProfilePosts = ({
             icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
             text: item?.is_saved ? 'Unsave post' : 'Save post',
             onPress: () => handleSaveOrUnSavePost()
+          },
+          {
+            icon: <CLockIcon color='#717171' />,
+            text: 'Likes',
+            onPress: () => {
+              handleOpenWhoLikesSheet();
+              handleMenuClose();
+            }
           }
         ];
       } else {
@@ -278,6 +288,14 @@ const ProfilePosts = ({
             icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
             text: item?.is_saved ? 'Unsave post' : 'Save post',
             onPress: () => handleSaveOrUnSavePost()
+          },
+          {
+            icon: <CLockIcon color='#717171' />,
+            text: 'Likes',
+            onPress: () => {
+              handleOpenWhoLikesSheet();
+              handleMenuClose();
+            }
           }
           // {
           //   icon: <DownloadIcon color='rgba(113, 113, 113, 1)' />,
@@ -292,6 +310,14 @@ const ProfilePosts = ({
           icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
           text: item?.is_saved ? 'Unsave post' : 'Save post',
           onPress: () => handleSaveOrUnSavePost()
+        },
+        {
+          icon: <CLockIcon color='#717171' />,
+          text: 'Likes',
+          onPress: () => {
+            handleOpenWhoLikesSheet();
+            handleMenuClose();
+          }
         }
       ];
     } else {
@@ -334,6 +360,14 @@ const ProfilePosts = ({
             icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
             text: item?.is_saved ? 'Unsave post' : 'Save post',
             onPress: () => handleSaveOrUnSavePost()
+          },
+          {
+            icon: <CLockIcon color='#717171' />,
+            text: 'Likes',
+            onPress: () => {
+              handleOpenWhoLikesSheet();
+              handleMenuClose();
+            }
           }
         ];
       } else {
@@ -367,6 +401,14 @@ const ProfilePosts = ({
             icon: <FlagIcon />,
             text: 'Report',
             onPress: () => handleOpenReportSheet()
+          },
+          {
+            icon: <CLockIcon color='#717171' />,
+            text: 'Likes',
+            onPress: () => {
+              handleOpenWhoLikesSheet();
+              handleMenuClose();
+            }
           }
         ];
       }
@@ -505,6 +547,10 @@ const ProfilePosts = ({
     if (reportRef?.current) {
       reportRef.current.dismiss();
     }
+  }, []);
+
+  const handleOpenWhoLikesSheet = useCallback(() => {
+    whoLikesRef.current?.present();
   }, []);
 
   async function handleSendReport(reason: string) {
@@ -958,6 +1004,7 @@ const ProfilePosts = ({
         user={item.profile_data}
         isPost
       />
+      <WhoLikesActionSheet sheetRef={whoLikesRef} />
     </View>
   );
 };
