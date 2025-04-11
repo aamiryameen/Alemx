@@ -4,33 +4,44 @@ import {
   AppScreen,
   AppText,
   AppTouchable,
-  AppView,
+  AppView
 } from '@app/walletFeature/wallet/common/components';
 import {
   NavigationProp,
   RouteProp,
   useNavigation,
-  useRoute,
+  useRoute
 } from '@react-navigation/native';
 import { WalletParamList } from '@app/walletFeature/wallet/navigation/types';
 import { WalletRoute } from '@app/walletFeature/wallet/navigation/constants';
 import { useAppTheme } from '@app/walletFeature/wallet/common/theme';
-import { AssetsData, AppWithdrawError } from '@app/walletFeature/wallet/redux/types';
+import {
+  AssetsData,
+  AppWithdrawError
+} from '@app/walletFeature/wallet/redux/types';
 import { FormikConfig } from 'formik';
 import { useForm } from '@app/walletFeature/wallet/common/form';
 import { WithdrawFormValues } from '@app/walletFeature/wallet/screens/WithdrawDetails/types';
 import {
   getWithdrawFormInitialValues,
-  useWithdrawFormValidation,
+  useWithdrawFormValidation
 } from '@app/walletFeature/wallet/screens/WithdrawDetails/form';
 import { AppButton } from '@app/walletFeature/wallet/common/components/AppButton/AppButton';
 import {
   createWithdrawApi,
-  getTransactionFeeApi,
+  getPlatformFeeApi,
+  getTransactionFeeApi
 } from '@app/walletFeature/wallet/api';
 import { AxiosError } from 'axios';
-import { LevelFee } from '@app/walletFeature/wallet/screens/Wallet/constants';
-import { formatNumber, getDecimals, isNumber } from '@app/walletFeature/wallet/common/utils/number';
+import {
+  LevelFee,
+  TransactionType
+} from '@app/walletFeature/wallet/screens/Wallet/constants';
+import {
+  formatNumber,
+  getDecimals,
+  isNumber
+} from '@app/walletFeature/wallet/common/utils/number';
 import _ from 'lodash';
 import { AppActivityIndicator } from '@app/walletFeature/wallet/common/components/AppActivityIndicator/AppActivityIndicator';
 
@@ -40,16 +51,16 @@ const InputAmountRightContent: FC<{
 }> = ({ item, onPress }) => {
   const { colors } = useAppTheme();
   return (
-    <AppView flexDirection="row">
-      <AppText textStyle="regular_14_20">{item.symbol}</AppText>
+    <AppView flexDirection='row'>
+      <AppText textStyle='regular_14_20'>{item.symbol}</AppText>
       <AppView
         marginHorizontal={10}
         height={20}
         width={1}
         backgroundColor={colors.inputLabelColor}
       />
-      <AppTouchable justifyContent="center" onPress={onPress}>
-        <AppText textStyle="regular_12_18" color={colors.buttonPrimary}>
+      <AppTouchable justifyContent='center' onPress={onPress}>
+        <AppText textStyle='regular_12_18' color={colors.buttonPrimary}>
           MAX
         </AppText>
       </AppTouchable>
@@ -61,11 +72,13 @@ const feeLevel = LevelFee.High;
 
 export const WithdrawDetailsScreen: FC = () => {
   const {
-    params: { item },
+    params: { item }
   } = useRoute<RouteProp<WalletParamList, WalletRoute.WithdrawDetails>>();
   const { navigate } = useNavigation<NavigationProp<WalletParamList>>();
   const { colors } = useAppTheme();
   const [fee, setFee] = useState(0);
+  const [commissionAmount, setCommissionAmount] = useState('0');
+  const [commissionPercentage, setCommissionPercentage] = useState('3');
   const [isLoading, setIsLoading] = useState(false);
   const [isFeeLoading, setIsFeeLoading] = useState(false);
 
@@ -77,19 +90,22 @@ export const WithdrawDetailsScreen: FC = () => {
           assetId: item.cryptoAsset.id,
           amount,
           feeLevel,
-          receiverOneTimeAddress: address,
+          receiverOneTimeAddress: address
         });
         navigate(WalletRoute.Wallet);
       } catch (e) {
         const error = e as AxiosError<AppWithdrawError>;
         if (typeof error.response?.data.detail === 'string') {
-          if (error.response?.data.detail.includes('balance')) {
+          if (
+            error.response?.data.detail.includes('balance') ||
+            error.response?.data.detail.includes('amount')
+          ) {
             setErrors({
-              amount: error.response?.data.detail,
+              amount: error.response?.data.detail
             });
           } else {
             setErrors({
-              address: error.response?.data.detail,
+              address: error.response?.data.detail
             });
           }
         }
@@ -97,7 +113,7 @@ export const WithdrawDetailsScreen: FC = () => {
         setIsLoading(false);
       }
     },
-    [item.cryptoAsset.id, navigate],
+    [item.cryptoAsset.id, navigate]
   );
   const validationSchema = useWithdrawFormValidation();
 
@@ -106,24 +122,30 @@ export const WithdrawDetailsScreen: FC = () => {
   const { fields, formik, setErrors } = useForm({
     initialValues,
     validationSchema,
-    onSubmit,
+    onSubmit
   });
 
   const getFee = useCallback(async () => {
     setIsFeeLoading(true);
     try {
+      const platformFeeResponse = await getPlatformFeeApi({
+        amount: fields.amount.value,
+        transaction_type: TransactionType.Withdrawal
+      });
+      setCommissionAmount(platformFeeResponse.commissionAmount);
+      setCommissionPercentage(platformFeeResponse.commissionPercentage);
       const response = await getTransactionFeeApi({
         assetId: item.cryptoAsset.id,
         amount: fields.amount.value,
         feeLevel,
-        receiverOneTimeAddress: fields.address.value,
+        receiverOneTimeAddress: fields.address.value
       });
-      setFee(response[feeLevel.toLowerCase()].networkFee);
+      setFee(response[feeLevel.toLowerCase()]?.networkFee || 0);
     } catch (e) {
       const error = e as AxiosError<AppWithdrawError>;
       if (typeof error.response?.data.detail === 'string') {
         setErrors({
-          address: error.response?.data.detail,
+          address: error.response?.data.detail
         });
       }
     } finally {
@@ -133,26 +155,28 @@ export const WithdrawDetailsScreen: FC = () => {
     fields.address.value,
     fields.amount.value,
     item.cryptoAsset.id,
-    setErrors,
+    setErrors
   ]);
 
   const receivedAmount = useMemo(
     () =>
       isNumber(Number(fields.amount.value)) && Number(fields.amount.value) > 0
         ? formatNumber(
-            Number(fields.amount.value) - fee,
+            Number(fields.amount.value) -
+              Number(fee) -
+              Number(commissionAmount),
             undefined,
             2,
-            getDecimals(item.cryptoAsset.decimals),
+            getDecimals(item.cryptoAsset.decimals)
           )
         : '0.00',
-    [fee, fields.amount.value, item.cryptoAsset.decimals],
+    [commissionAmount, fee, fields.amount.value, item.cryptoAsset.decimals]
   );
 
   const isValidAmount = useMemo(
     () =>
       isNumber(Number(fields.amount.value)) && Number(fields.amount.value) > 0,
-    [fields.amount.value],
+    [fields.amount.value]
   );
 
   useEffect(() => {
@@ -173,20 +197,20 @@ export const WithdrawDetailsScreen: FC = () => {
       title={`Withdraw ${item?.cryptoAsset.symbol}`}>
       <AppView flex={1}>
         <AppInput
-          placeholder="Paste receiving address"
-          title="Address"
+          placeholder='Paste receiving address'
+          title='Address'
           {...fields.address}
         />
         <AppInput
-          type="notActive"
+          type='notActive'
           editable={false}
-          title="Network"
+          title='Network'
           value={item.network.name}
         />
         <AppInput
-          keyboardType="numeric"
-          placeholder="Paste amount"
-          title="Withdraw amount"
+          keyboardType='numeric'
+          placeholder='Paste amount'
+          title='Withdraw amount'
           {...fields.amount}
           value={fields.amount.value.replace(',', '.').replace(' ', '')}
           rightContent={
@@ -197,8 +221,8 @@ export const WithdrawDetailsScreen: FC = () => {
                     Number(item.balancesByAsset?.balance),
                     undefined,
                     0,
-                    getDecimals(item.cryptoAsset.decimals),
-                  ) ?? '',
+                    getDecimals(item.cryptoAsset.decimals)
+                  ) ?? ''
                 )
               }
               item={item.cryptoAsset}
@@ -212,41 +236,67 @@ export const WithdrawDetailsScreen: FC = () => {
               Number(item.balancesByAsset?.balance ?? 0),
               undefined,
               2,
-              getDecimals(item.cryptoAsset.decimals),
+              getDecimals(item.cryptoAsset.decimals)
             )}
           </AppText>
         </AppText>
       </AppView>
       <AppView marginVertical={10}>
-        <AppView flexDirection="row" justifyContent="space-between">
-          <AppText color={colors.inputLabelColor}>Network fee</AppText>
-          <AppView width="50%" flexDirection="row" justifyContent="flex-end">
+        <AppView flexDirection='row' justifyContent='space-between'>
+          <AppText color={colors.inputLabelColor}>
+            {`Processing fee (${formatNumber(
+              Number(commissionPercentage),
+              undefined,
+              0,
+              2
+            )}%)`}
+          </AppText>
+          <AppView width='50%' flexDirection='row' justifyContent='flex-end'>
             {isFeeLoading ? (
-              <AppActivityIndicator size="small" />
+              <AppActivityIndicator size='small' />
             ) : (
               <AppText>
                 {formatNumber(
-                  fee,
+                  Number(commissionAmount),
                   undefined,
                   2,
-                  getDecimals(item.cryptoAsset.decimals),
+                  getDecimals(item.cryptoAsset.decimals)
                 )}
               </AppText>
             )}
             <AppText marginLeft={10}>{item.cryptoAsset.symbol}</AppText>
           </AppView>
         </AppView>
-        <AppView flexDirection="row" justifyContent="space-between">
-          <AppText color={colors.inputLabelColor}>Receive Amount</AppText>
-          <AppView width="50%" justifyContent="flex-end" flexDirection="row">
+
+        <AppView flexDirection='row' justifyContent='space-between'>
+          <AppText color={colors.inputLabelColor}>Network fee</AppText>
+          <AppView width='50%' flexDirection='row' justifyContent='flex-end'>
             {isFeeLoading ? (
-              <AppActivityIndicator size="small" />
+              <AppActivityIndicator size='small' />
+            ) : (
+              <AppText>
+                {formatNumber(
+                  fee,
+                  undefined,
+                  2,
+                  getDecimals(item.cryptoAsset.decimals)
+                )}
+              </AppText>
+            )}
+            <AppText marginLeft={10}>{item.cryptoAsset.symbol}</AppText>
+          </AppView>
+        </AppView>
+        <AppView flexDirection='row' justifyContent='space-between'>
+          <AppText color={colors.inputLabelColor}>Receive Amount</AppText>
+          <AppView width='50%' justifyContent='flex-end' flexDirection='row'>
+            {isFeeLoading ? (
+              <AppActivityIndicator size='small' />
             ) : (
               <AppText
-                textAlign="right"
-                ellipsizeMode="middle"
+                textAlign='right'
+                ellipsizeMode='middle'
                 numberOfLines={1}
-                textStyle="medium_14_20">
+                textStyle='medium_14_20'>
                 {receivedAmount}
               </AppText>
             )}
@@ -256,7 +306,7 @@ export const WithdrawDetailsScreen: FC = () => {
       </AppView>
       <AppButton
         disabled={isFeeLoading || !formik.isValid || !formik.dirty}
-        title="SUBMIT"
+        title='SUBMIT'
         onPress={formik.submitForm}
       />
     </AppScreen>

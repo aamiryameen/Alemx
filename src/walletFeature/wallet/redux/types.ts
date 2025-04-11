@@ -1,7 +1,7 @@
 import {
   LevelFee,
   TransactionType,
-  WalletSettingsId,
+  WalletSettingsId
 } from '@app/walletFeature/wallet/screens/Wallet/constants';
 
 export type PaginationParams = {
@@ -273,4 +273,14 @@ export type UserInfoDto = {
   username: string;
   email: string;
   vaultAccountId: string;
+};
+
+export type PlatformFeeDto = {
+  commissionPercentage: string;
+  commissionAmount: string;
+};
+
+export type PlatformFeeParams = {
+  amount: string;
+  transaction_type: TransactionType;
 };

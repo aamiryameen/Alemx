@@ -9,6 +9,8 @@ import {
   AppUserWalletsDto,
   AppWithdrawParams,
   PaginationParams,
+  PlatformFeeDto,
+  PlatformFeeParams,
   TransactionPaginationParams,
   TransferTransactionDto,
   UserInfoDto
@@ -95,5 +97,14 @@ export const getTransactionsApi = async (
 
 export const getUserinfoApi = async (): Promise<UserInfoDto> => {
   const response = await client.get<UserInfoDto>('auth/me');
+  return response.data;
+};
+
+export const getPlatformFeeApi = async (params: PlatformFeeParams) => {
+  const response = await client.post<PlatformFeeDto>(
+    'transaction/platform-fee',
+    undefined,
+    { params }
+  );
   return response.data;
 };

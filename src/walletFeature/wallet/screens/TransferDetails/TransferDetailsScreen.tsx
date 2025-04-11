@@ -1,36 +1,52 @@
-import { FC, useCallback, useMemo, useState } from 'react';
+import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AppIcon,
   AppInput,
   AppScreen,
   AppText,
   AppTouchable,
-  AppView,
+  AppView
 } from '@app/walletFeature/wallet/common/components';
 import {
   NavigationProp,
   RouteProp,
   StackActions,
+  useFocusEffect,
   useNavigation,
-  useRoute,
+  useRoute
 } from '@react-navigation/native';
 import { WalletParamList } from '@app/walletFeature/wallet/navigation/types';
 import { WalletRoute } from '@app/walletFeature/wallet/navigation/constants';
 import { useAppTheme } from '@app/walletFeature/wallet/common/theme';
-import { AppWithdrawError, AssetsData } from '@app/walletFeature/wallet/redux/types';
+import {
+  AppWithdrawError,
+  AssetsData
+} from '@app/walletFeature/wallet/redux/types';
 import { FormikConfig } from 'formik';
 import { useForm } from '@app/walletFeature/wallet/common/form';
 import { AppButton } from '@app/walletFeature/wallet/common/components/AppButton/AppButton';
-import { createTransferApi } from '@app/walletFeature/wallet/api';
-import { LevelFee } from '@app/walletFeature/wallet/screens/Wallet/constants';
+import {
+  createTransferApi,
+  getPlatformFeeApi
+} from '@app/walletFeature/wallet/api';
+import {
+  LevelFee,
+  TransactionType
+} from '@app/walletFeature/wallet/screens/Wallet/constants';
 import {
   getTransferFormInitialValues,
-  useTransferFormValidation,
+  useTransferFormValidation
 } from '@app/walletFeature/wallet/screens/TransferDetails/form';
 import { TransferFormValues } from '@app/walletFeature/wallet/screens/TransferDetails/types';
 import { AppImage } from '@app/walletFeature/wallet/common/components/AppImage/AppImage';
 import { AxiosError } from 'axios';
-import { formatNumber, getDecimals } from '@app/walletFeature/wallet/common/utils/number';
+import {
+  formatNumber,
+  getDecimals,
+  isNumber
+} from '@app/walletFeature/wallet/common/utils/number';
+import _ from 'lodash';
+import { AppActivityIndicator } from 'walletFeature/wallet/common/components/AppActivityIndicator/AppActivityIndicator';
 
 const InputAmountRightContent: FC<{
   item: AssetsData;
@@ -38,7 +54,7 @@ const InputAmountRightContent: FC<{
 }> = ({ item, onPress }) => {
   const { colors } = useAppTheme();
   return (
-    <AppView flexDirection="row">
+    <AppView flexDirection='row'>
       <AppText>{item.symbol}</AppText>
       <AppView
         marginHorizontal={10}
@@ -57,13 +73,16 @@ const feeLevel = LevelFee.High;
 
 export const TransferDetailsScreen: FC = () => {
   const {
-    params: { item, user },
+    params: { item, user }
   } = useRoute<RouteProp<WalletParamList, WalletRoute.TransferDetails>>();
 
   const { navigate, dispatch } =
     useNavigation<NavigationProp<WalletParamList>>();
   const { colors } = useAppTheme();
   const [isLoading, setIsLoading] = useState(false);
+  const [isFeeLoading, setIsFeeLoading] = useState(false);
+  const [commissionAmount, setCommissionAmount] = useState('0');
+  const [commissionPercentage, setCommissionPercentage] = useState('1');
 
   const onSubmit = useCallback<FormikConfig<TransferFormValues>['onSubmit']>(
     async ({ amount }, { setErrors }) => {
@@ -73,21 +92,21 @@ export const TransferDetailsScreen: FC = () => {
           assetId: item.id,
           amount,
           feeLevel,
-          receiverUserId: user.id,
+          receiverUserId: user.id
         });
         navigate(WalletRoute.Wallet);
       } catch (e) {
         const error = e as AxiosError<AppWithdrawError>;
         if (typeof error.response?.data.detail === 'string') {
           setErrors({
-            amount: error.response?.data.detail,
+            amount: error.response?.data.detail
           });
         }
       } finally {
         setIsLoading(false);
       }
     },
-    [item.id, navigate, user.id],
+    [item.id, navigate, user.id]
   );
   const validationSchema = useTransferFormValidation();
 
@@ -96,12 +115,12 @@ export const TransferDetailsScreen: FC = () => {
   const { fields, formik } = useForm({
     initialValues,
     validationSchema,
-    onSubmit,
+    onSubmit
   });
 
   const name = useMemo(
     () => (user.username ? user.username : user.email),
-    [user],
+    [user]
   );
 
   const changeUserHandler = useCallback(() => {
@@ -112,8 +131,64 @@ export const TransferDetailsScreen: FC = () => {
     dispatch(StackActions.push(WalletRoute.TransferAsset, { user }));
   }, [dispatch, user]);
 
+  const receivedAmount = useMemo(
+    () =>
+      isNumber(Number(fields.amount.value)) && Number(fields.amount.value) > 0
+        ? formatNumber(
+            Number(fields.amount.value) - Number(commissionAmount),
+            undefined,
+            2,
+            getDecimals(item.decimals)
+          )
+        : '0.00',
+    [commissionAmount, fields.amount.value, item.decimals]
+  );
+
+  const isValidAmount = useMemo(
+    () =>
+      isNumber(Number(fields.amount.value)) && Number(fields.amount.value) > 0,
+    [fields.amount.value]
+  );
+
+  const getFee = useCallback(async () => {
+    setIsFeeLoading(true);
+    try {
+      const platformFeeResponse = await getPlatformFeeApi({
+        amount: fields.amount.value,
+        transaction_type: TransactionType.Transfer
+      });
+      setCommissionAmount(platformFeeResponse.commissionAmount);
+      setCommissionPercentage(platformFeeResponse.commissionPercentage);
+    } catch (e) {
+      /* empty */
+    } finally {
+      setIsFeeLoading(false);
+    }
+  }, [fields.amount.value]);
+
+  useFocusEffect(
+    useCallback(() => {
+      fields.amount.setValue('');
+      formik.setErrors({});
+      formik.setTouched({ amount: false });
+    }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  );
+
+  useEffect(() => {
+    const debouncedValidateAmount = _.debounce(getFee, 500);
+    if (isValidAmount) {
+      debouncedValidateAmount();
+    } else {
+      setCommissionAmount('0');
+      setCommissionPercentage('1');
+    }
+    return () => {
+      debouncedValidateAmount.cancel();
+    };
+  }, [fields.amount.value, getFee, isValidAmount]);
+
   return (
-    <AppScreen isLoading={isLoading} title="Transfer">
+    <AppScreen isLoading={isLoading} title='Transfer'>
       <AppView flex={1}>
         <AppInput
           onPress={changeUserHandler}
@@ -121,8 +196,8 @@ export const TransferDetailsScreen: FC = () => {
           value={name}
           leftContent={
             <AppView
-              justifyContent="center"
-              alignItems="center"
+              justifyContent='center'
+              alignItems='center'
               height={30}
               width={30}
               borderRadius={30}
@@ -133,30 +208,30 @@ export const TransferDetailsScreen: FC = () => {
           rightContent={
             <AppIcon
               onPress={changeUserHandler}
-              name="ChevronRight"
+              name='ChevronRight'
               color={colors.white}
             />
           }
-          title="To"
+          title='To'
         />
         <AppInput
           onPress={changeAssetHandler}
           editable={false}
           value={item.name}
           leftContent={<AppImage height={30} width={30} uri={item.image} />}
-          title="Coin"
+          title='Coin'
           rightContent={
             <AppIcon
               onPress={changeAssetHandler}
-              name="ChevronRight"
+              name='ChevronRight'
               color={colors.white}
             />
           }
         />
         <AppInput
-          keyboardType="numeric"
-          placeholder="Paste amount"
-          title="Amount"
+          keyboardType='numeric'
+          placeholder='Paste amount'
+          title='Amount'
           {...fields.amount}
           value={fields.amount.value.replace(',', '.').replace(' ', '')}
           rightContent={
@@ -167,8 +242,8 @@ export const TransferDetailsScreen: FC = () => {
                     Number(item?.balance),
                     undefined,
                     0,
-                    getDecimals(item.decimals),
-                  ),
+                    getDecimals(item.decimals)
+                  )
                 )
               }
               item={item}
@@ -182,15 +257,59 @@ export const TransferDetailsScreen: FC = () => {
               Number(item?.balance),
               undefined,
               0,
-              getDecimals(item.decimals),
+              getDecimals(item.decimals)
             )}
           </AppText>
         </AppText>
       </AppView>
+      <AppView marginVertical={10}>
+        <AppView flexDirection='row' justifyContent='space-between'>
+          <AppText color={colors.inputLabelColor}>
+            {`Processing fee (${formatNumber(
+              Number(commissionPercentage),
+              undefined,
+              0,
+              2
+            )}%)`}
+          </AppText>
+          <AppView width='50%' flexDirection='row' justifyContent='flex-end'>
+            {isFeeLoading ? (
+              <AppActivityIndicator size='small' />
+            ) : (
+              <AppText>
+                {formatNumber(
+                  Number(commissionAmount),
+                  undefined,
+                  2,
+                  getDecimals(item.decimals)
+                )}
+              </AppText>
+            )}
+            <AppText marginLeft={10}>{item.symbol}</AppText>
+          </AppView>
+        </AppView>
 
+        <AppView flexDirection='row' justifyContent='space-between'>
+          <AppText color={colors.inputLabelColor}>Receive Amount</AppText>
+          <AppView width='50%' justifyContent='flex-end' flexDirection='row'>
+            {isFeeLoading ? (
+              <AppActivityIndicator size='small' />
+            ) : (
+              <AppText
+                textAlign='right'
+                ellipsizeMode='middle'
+                numberOfLines={1}
+                textStyle='medium_14_20'>
+                {receivedAmount}
+              </AppText>
+            )}
+            <AppText marginLeft={10}>{item.symbol}</AppText>
+          </AppView>
+        </AppView>
+      </AppView>
       <AppButton
         disabled={!formik.isValid || !formik.dirty}
-        title="SUBMIT"
+        title='SUBMIT'
         onPress={formik.submitForm}
       />
     </AppScreen>
