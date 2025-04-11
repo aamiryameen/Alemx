@@ -6,7 +6,7 @@ export type AppScreenProps = {
   backgroundColor?: AppColorValue;
   noScroll?: boolean;
   withHeader?: boolean;
-  withBottomTabs?: boolean;
   title?: string;
   isLoading?: boolean;
+  bottomMargin?: number;
 };
