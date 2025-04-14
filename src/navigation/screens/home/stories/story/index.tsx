@@ -29,7 +29,7 @@ function HomeStoryCard({ item, profileIds }: HomeStoryCardProps) {
 
   const handleNavigateToStory = () => {
     navigation.navigate('PreviewStory', {
-      userId: item?.profile?.id,
+      userId: item?.profile?.user_id,
       profileIds: profileIds
     });
   };

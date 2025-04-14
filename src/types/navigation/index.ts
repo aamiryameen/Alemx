@@ -166,7 +166,7 @@ export type RootStackParamList = {
   ImageGallery: {
     images: string[];
   };
-  PreviewStory: { userId: number; profileIds: number[] };
+  PreviewStory: { userId: string; profileIds: number[] };
   Post: { postId: string };
   BlockAccessStory: { storyId: string };
 };
