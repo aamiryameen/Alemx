@@ -574,10 +574,10 @@ const ProfilePosts = ({
   async function handlePinPost() {
     try {
       if (item?.is_pin) {
-        await unpinPost(item?.id);
+        await unpinPost(item?.post_id);
         showSuccessToast('The post has been successfully unpinned');
       } else {
-        const res = await pinPost(item?.id);
+        const res = await pinPost(item?.post_id);
 
         if (res?.status_code === 409 && res?.detail === 'ReachedPinLimit') {
           showErrorToast('You have reached the pin limit');
