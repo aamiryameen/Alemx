@@ -17,7 +17,7 @@ export const AppScreen: FC<AppScreenProps> = ({
   withHeader = true,
   title = '',
   isLoading,
-  bottomMargin
+  paddingBottom
 }) => {
   const { top, bottom } = useSafeAreaInsets();
   const { screen, colors } = useAppTheme();
@@ -27,7 +27,7 @@ export const AppScreen: FC<AppScreenProps> = ({
       <AppView
         flex={1}
         backgroundColor={backgroundColor ?? screen.default.backgroundColor}
-        paddingBottom={bottomMargin ?? bottom ?? 50}
+        paddingBottom={paddingBottom ?? (bottom || 50)}
         paddingTop={top}>
         {withHeader && <HeaderComponent title={title} />}
         <AppView flex={1} paddingHorizontal={screen.default.paddingHorizontal}>

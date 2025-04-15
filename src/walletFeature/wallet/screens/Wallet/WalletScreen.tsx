@@ -11,11 +11,11 @@ export const WalletScreen: FC = () => {
   const dispatch = useAppDispatch();
 
   useEffect(() => {
-    void dispatch(getUserInfoThunk());
+    dispatch(getUserInfoThunk());
   }, [dispatch]);
 
   return (
-    <AppScreen bottomMargin={0} title='Wallet' noScroll>
+    <AppScreen paddingBottom={0} title='Wallet' noScroll>
       <AppTab tabs={walletTabs}>
         <DigitalAssetsTab />
         <BankCardsTab />
