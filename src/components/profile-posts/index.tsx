@@ -132,6 +132,7 @@ const ProfilePosts = ({
   const [isVisibleMediaPopup, setIsVisibleMediaPopup] = useState(false);
   const reportRef = useRef<BottomSheetModal>(null);
   const whoLikesRef = useRef<BottomSheetModal>(null);
+  const [isVisibleWhoLikes, setIsVisibleWhoLikes] = useState(false);
 
   const renderItem = ({ item }: { item: PostData['post_images'][0] }) => {
     const filters = parseFilters(item.images.filters);
@@ -551,6 +552,7 @@ const ProfilePosts = ({
 
   const handleOpenWhoLikesSheet = useCallback(() => {
     whoLikesRef.current?.present();
+    setIsVisibleWhoLikes(!isVisibleWhoLikes);
   }, []);
 
   async function handleSendReport(reason: string) {
@@ -1004,7 +1006,12 @@ const ProfilePosts = ({
         user={item.profile_data}
         isPost
       />
-      <WhoLikesActionSheet sheetRef={whoLikesRef} />
+      <WhoLikesActionSheet
+        sheetRef={whoLikesRef}
+        postId={item?.post_id}
+        setIsVisibleWhoLikes={setIsVisibleWhoLikes}
+        isVisibleWhoLikes={isVisibleWhoLikes}
+      />
     </View>
   );
 };

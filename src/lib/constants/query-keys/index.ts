@@ -38,5 +38,6 @@ export const QUERY_KEYS = {
   getSearchPosts: 'search-post',
   paidViews: 'paid-views',
   paidViewsDiagrams: 'paid-views-diagram',
-  paidInteractions: 'paid-interactions'
+  paidInteractions: 'paid-interactions',
+  whoLikesPost: 'who-likes-post'
 } as const;
