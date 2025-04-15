@@ -35,6 +35,7 @@ import PlusIcon from 'assets/svgs/plus.svg';
 import MusicIcon from 'assets/svgs/music.svg';
 import ArrowRightIcon from 'assets/svgs/arrow-right.svg';
 import LocationIcon from 'assets/svgs/location.svg';
+import ToggleSwitch from 'components/toggle-switch';
 
 interface EditStoryProps {
   handleBack: () => void;
@@ -46,6 +47,8 @@ interface EditStoryProps {
   setLocation: (value: LocationDataResponse | null) => void;
   music: StoryMusic | null;
   setMusic: (value: StoryMusic | null) => void;
+  allowComments: boolean;
+  toggleAllowComments: () => void;
 }
 
 const { width } = Dimensions.get('window');
@@ -59,7 +62,9 @@ const EditStory = ({
   location,
   setLocation,
   music,
-  setMusic
+  setMusic,
+  allowComments,
+  toggleAllowComments
 }: EditStoryProps) => {
   const [activeSlide, setActiveSlide] = useState<{
     index: number;
@@ -263,10 +268,11 @@ const EditStory = ({
             Add text
           </Text>
           {activeSlide?.slide?.text?.map((item, index) => (
-            <View key={index} className='flex-row items-center pr-[52px] mt-2'>
-              <Text className='bg-primary-bg py-[17px] h-[51px] border border-gray-2 w-full mr-4 rounded-lg font-inter text-sm font-normal text-lm-primary pl-5'>
+            <View key={index} className='flex-row items-center pr-[22px] mt-2'>
+              <Text className='bg-primary-bg py-[17px] h-[51px] border border-gray-2 flex-1 mr-4 rounded-lg font-inter text-sm font-normal text-lm-primary pl-5'>
                 {item.text}
               </Text>
+
               <IconButton
                 onPress={() => deleteCommentFromStory(index)}
                 className='rotate-45'>
@@ -318,6 +324,15 @@ const EditStory = ({
             </View>
             <ArrowRightIcon width={16} height={16} color='#CDD0DB' />
           </TouchableOpacity>
+          <View className='flex flex-row items-center justify-between my-6 px-4'>
+            <Text className='text-sm font-inter font-normal text-gray-5'>
+              Allow comments
+            </Text>
+            <ToggleSwitch
+              value={allowComments}
+              onToggle={toggleAllowComments}
+            />
+          </View>
         </View>
       </ScrollView>
       <TouchableOpacity

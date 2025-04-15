@@ -113,6 +113,7 @@ interface ActiveStoryData {
     latitude: number;
     longitude: number;
   };
+  allow_comments?: boolean;
 }
 
 const MAX_PREVIEW_TIME = 10000;
@@ -1052,6 +1053,7 @@ function PreviewStory({
         isSheetOpen={isSheetOpen}
         setIsSheetOpen={setIsSheetOpen}
         customHandleClose={handleKeyboardClose}
+        isAllowComments={activeStory.allow_comments as boolean}
       />
       <ReportActionSheet
         sheetRef={reportRef}
