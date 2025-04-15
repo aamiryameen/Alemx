@@ -80,6 +80,7 @@ interface CommentsData {
   isSheetOpen: boolean;
   setIsSheetOpen: (value: boolean) => void;
   customHandleClose: () => void;
+  isAllowComments: boolean;
 }
 
 export interface CommentsItemData {
@@ -153,7 +154,8 @@ function CommentsStory({
   storyId,
   isSheetOpen,
   setIsSheetOpen,
-  customHandleClose
+  customHandleClose,
+  isAllowComments
 }: CommentsData) {
   const [activeReplyUser, setActiveReplyUser] = useState<{
     id: number;
@@ -1361,6 +1363,7 @@ function CommentsStory({
             )}
           </View>
           <View
+            style={[!isAllowComments && { pointerEvents: 'none' }]}
             className={`mx-4 relative flex-row items-center justify-between bg-primary-bg h-[48px] border border-gray-2 pl-5 ${
               valueComment ? 'pr-[72px]' : 'pr-[72px]'
             } rounded-lg ${

@@ -36,5 +36,6 @@ export const PostConfig = {
   pinPost: '/posts/pin/?post_id=',
   unpinPost: '/posts/pin/?post_id=',
   reportPost: '/posts/report',
-  feedSearch: '/feed/search'
+  feedSearch: '/feed/search',
+  whoLikesPost: '/posts/like-users?post_id='
 } as const;
