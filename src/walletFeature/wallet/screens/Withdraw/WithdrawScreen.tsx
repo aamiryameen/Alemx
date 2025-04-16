@@ -5,7 +5,7 @@ import { WalletParamList } from '@app/walletFeature/wallet/navigation/types';
 import { WalletRoute } from '@app/walletFeature/wallet/navigation/constants';
 import {
   ModifiedWallet,
-  WalletsList,
+  WalletsList
 } from '@app/walletFeature/wallet/components/WalletsList/WalletsList';
 import { getDepositWalletsThunk } from '@app/walletFeature/wallet/redux/thunks';
 import { useAppDispatch } from '@app/walletFeature/wallet/common/redux';
@@ -17,7 +17,7 @@ export const WithdrawScreen: FC = () => {
     (item: ModifiedWallet) => {
       navigate(WalletRoute.WithdrawDetails, { item });
     },
-    [navigate],
+    [navigate]
   );
 
   useEffect(() => {
@@ -29,11 +29,10 @@ export const WithdrawScreen: FC = () => {
   }, [navigate]);
 
   return (
-    <AppScreen title="Withdraw" noScroll>
+    <AppScreen title='Withdraw' noScroll>
       <WalletsList
         isDeposit
         onPressPlaceholderButton={onPressPlaceholderButton}
-        withBalance
         showNetwork
         onPress={onPress}
       />

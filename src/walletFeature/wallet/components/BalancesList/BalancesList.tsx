@@ -1,10 +1,15 @@
-import { AppIcon, AppInput, AppText, AppView } from '@app/walletFeature/wallet/common/components';
+import {
+  AppIcon,
+  AppInput,
+  AppText,
+  AppView
+} from '@app/walletFeature/wallet/common/components';
 import { FlatList, ListRenderItem, RefreshControl } from 'react-native';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AppAssetsDto,
   AssetBalance,
-  AssetsData,
+  AssetsData
 } from '@app/walletFeature/wallet/redux/types';
 import { useAppTheme } from '@app/walletFeature/wallet/common/theme';
 import { useSelector } from 'react-redux';
@@ -12,7 +17,7 @@ import {
   selectIsAssetsLoading,
   selectIsUnifiedBalanceLoading,
   selectUnifiedBalance,
-  selectWalletSettings,
+  selectWalletSettings
 } from '@app/walletFeature/wallet/redux/selectors';
 import { WalletSettingsId } from '@app/walletFeature/wallet/screens/Wallet/constants';
 import { EmptyListPlaceholder } from '@app/walletFeature/wallet/components/EmptyListPlaceholder/EmptyListPlaceholder';
@@ -20,7 +25,7 @@ import { AppActivityIndicator } from '@app/walletFeature/wallet/common/component
 import { useAppDispatch } from '@app/walletFeature/wallet/common/redux';
 import {
   getAssetsThunk,
-  getUnifiedBalanceThunk,
+  getUnifiedBalanceThunk
 } from '@app/walletFeature/wallet/redux/thunks';
 import { BalanceItem } from '@app/walletFeature/wallet/components/BalancesList/components/BalanceItem/BalanceItem';
 
@@ -45,11 +50,11 @@ export const BalancesList: FC<{
   hasRefreshControl,
   withSearch,
   inputPlaceholder,
-  title,
+  title
 }) => {
   const {
     colors,
-    balanceList: { contentContainerStyle },
+    balanceList: { contentContainerStyle }
   } = useAppTheme();
   const dispatch = useAppDispatch();
   const unifiedBalance = useSelector(selectUnifiedBalance);
@@ -70,7 +75,7 @@ export const BalancesList: FC<{
         const normalizedList = await Promise.all(
           keys.map(async element => {
             const { payload } = await dispatch(
-              getAssetsThunk({ limit: 100, cursor: 1, search: element }),
+              getAssetsThunk({ limit: 100, cursor: 1, search: element })
             );
             const { data } = payload as AppAssetsDto;
             return data.length === 1
@@ -78,9 +83,9 @@ export const BalancesList: FC<{
               : {
                   ...(data.find(el => el.externalId === element) ||
                     ({} as AssetsData)),
-                  ...unifiedBalance?.balancesByAsset[element],
+                  ...unifiedBalance?.balancesByAsset[element]
                 };
-          }),
+          })
         );
         setCoins(normalizedList);
         setIsLoading(false);
@@ -91,13 +96,13 @@ export const BalancesList: FC<{
   const hideBalance = useMemo(
     () =>
       walletSettings.find(el => el.id === WalletSettingsId.Balance)?.isChecked,
-    [walletSettings],
+    [walletSettings]
   );
 
   const showAssets = useMemo(
     () =>
       walletSettings.find(el => el.id === WalletSettingsId.Assets)?.isChecked,
-    [walletSettings],
+    [walletSettings]
   );
 
   const filteredWallets = useMemo(() => {
@@ -120,7 +125,7 @@ export const BalancesList: FC<{
         item={item}
       />
     ),
-    [hasAssets, showAssets, showNetwork, onPress],
+    [hasAssets, showAssets, showNetwork, onPress]
   );
 
   const onRefresh = useCallback(() => {
@@ -142,7 +147,7 @@ export const BalancesList: FC<{
               placeholder={inputPlaceholder}
               rightContent={
                 !search && (
-                  <AppIcon name="Search" color={colors.inputLabelColor} />
+                  <AppIcon name='Search' color={colors.inputLabelColor} />
                 )
               }
               value={search}
@@ -157,7 +162,7 @@ export const BalancesList: FC<{
                   marginTop={20}
                   marginBottom={10}
                   color={colors.inputLabelColor}
-                  textStyle="regular_12_18">
+                  textStyle='regular_12_18'>
                   {title}
                 </AppText>
               ) : null
@@ -185,7 +190,9 @@ export const BalancesList: FC<{
             contentContainerStyle={contentContainerStyle}
             showsVerticalScrollIndicator={false}
             renderItem={renderItem}
-            data={filteredWallets}
+            data={filteredWallets.filter(i =>
+              i.name.toLowerCase().includes(search.toLowerCase())
+            )}
           />
         </>
       )}
