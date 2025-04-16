@@ -33,14 +33,10 @@ import ActionSheet from 'components/bottom-sheets/action-sheet';
 import TextPrimary from 'components/typography/text-primary';
 import Caption from 'components/typography/caption';
 import IconButton from 'components/icon-button';
+import DropdownTagUsers from 'components/dropdown-tag-users';
 
 import { LocationDataResponse } from 'types/form/adv-form';
 import type { AddPostSendData } from 'types/services/post';
-
-import CameraIcon from 'assets/svgs/camera.svg';
-import GalleryIcon from 'assets/svgs/gallery.svg';
-import CloseIcon from 'assets/svgs/close.svg';
-import AttachIcon from 'assets/svgs/attachment.svg';
 
 import { getAccessToken } from 'lib/utils/user';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
@@ -52,7 +48,12 @@ import { generateUniqueId } from 'lib/utils/generateUniqueId';
 
 import { uploadPostImage } from 'services/posts/upload-image';
 import { addPost } from 'services/posts/add-post';
-import DropdownTagUsers from 'components/dropdown-tag-users';
+import useUser from 'store/user';
+
+import CameraIcon from 'assets/svgs/camera.svg';
+import GalleryIcon from 'assets/svgs/gallery.svg';
+import CloseIcon from 'assets/svgs/close.svg';
+import AttachIcon from 'assets/svgs/attachment.svg';
 
 export interface MediaFile {
   id: string;
@@ -127,6 +128,8 @@ function AddPostScreen() {
   const uploadedImageIdsRef = useRef<number[]>([]);
   const navigation = useNavigation();
   const ref = useRef<BottomSheetModal>(null);
+  const setUser = useUser(state => state.setUser);
+  const user = useUser(state => state.user);
 
   function handleChangeDescr(newValue: string, isFree: boolean) {
     if (isFree) {
@@ -486,6 +489,13 @@ function AddPostScreen() {
 
           if (response.data.success) {
             navigation.goBack();
+
+            if (user) {
+              setUser({
+                ...user,
+                total_posts: user.total_posts + 1
+              });
+            }
           }
 
           showSuccessToast('The post is successfully creating');

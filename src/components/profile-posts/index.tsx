@@ -449,6 +449,13 @@ const ProfilePosts = ({
       setBtnNotice('');
       setIsVisibleNotice(false);
       refetch();
+
+      if (user) {
+        setUser({
+          ...user,
+          total_posts: user.total_posts - 1
+        });
+      }
     } catch (error) {
       console.error('Error deleting post:', error);
     }

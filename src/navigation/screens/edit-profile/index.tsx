@@ -184,7 +184,8 @@ function EditProfileScreen({
     wallpaperFile ||
     isChanged ||
     user?.birthdate !== formatDateToCustomFormat(watch('birthdate') as Date) ||
-    user?.gender !== watch('gender');
+    user?.gender !== watch('gender') ||
+    typeof watch('avatar') !== 'string';
 
   const links: MenuSheetButtonProps[] = [
     // {
