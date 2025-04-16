@@ -1415,7 +1415,7 @@ PODS:
   - react-native-webrtc (118.0.5):
     - JitsiWebRTC (~> 118.0.0)
     - React-Core
-  - react-native-webview (13.12.5):
+  - react-native-webview (13.13.5):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -2392,7 +2392,7 @@ SPEC CHECKSUMS:
   react-native-text-input-mask: 3f3b1ffeb1477010aa38e9b6978f59986d9c6186
   react-native-video: 0305b353d4e85c143f6f725f2cc39618b7500126
   react-native-webrtc: 041a60248a23fac99de4b1eb4af1da70064bff40
-  react-native-webview: 94cbeae6064c60145f9aa810f685a24a5a93c31e
+  react-native-webview: 5f98c643a0ab0d9b0e7495669481ddcf0bc1ab71
   React-nativeconfig: bf6ea7351e761f3ab837b9fc406576c56492f57a
   React-NativeModulesApple: 92c27df6aa50fb9eacf20f2718d4a718efc9d5ff
   React-perflogger: 9f21c9e3d8d220833e649a141fed8e5ca08977d9
