@@ -44,6 +44,7 @@ import {
 } from '@app/walletFeature/wallet/common/utils/number';
 import _ from 'lodash';
 import { AppActivityIndicator } from '@app/walletFeature/wallet/common/components/AppActivityIndicator/AppActivityIndicator';
+import { AmountValue } from 'walletFeature/wallet/components/AmountValue/AmountValue';
 
 const InputAmountRightContent: FC<{
   item: AssetsData;
@@ -161,16 +162,9 @@ export const WithdrawDetailsScreen: FC = () => {
   const receivedAmount = useMemo(
     () =>
       isNumber(Number(fields.amount.value)) && Number(fields.amount.value) > 0
-        ? formatNumber(
-            Number(fields.amount.value) -
-              Number(fee) -
-              Number(commissionAmount),
-            undefined,
-            2,
-            getDecimals(item.cryptoAsset.decimals)
-          )
+        ? Number(fields.amount.value) - Number(fee) - Number(commissionAmount)
         : '0.00',
-    [commissionAmount, fee, fields.amount.value, item.cryptoAsset.decimals]
+    [commissionAmount, fee, fields.amount.value]
   );
 
   const isValidAmount = useMemo(
@@ -256,14 +250,7 @@ export const WithdrawDetailsScreen: FC = () => {
             {isFeeLoading ? (
               <AppActivityIndicator size='small' />
             ) : (
-              <AppText>
-                {formatNumber(
-                  Number(commissionAmount),
-                  undefined,
-                  2,
-                  getDecimals(item.cryptoAsset.decimals)
-                )}
-              </AppText>
+              <AmountValue value={commissionAmount} />
             )}
             <AppText marginLeft={10}>{item.cryptoAsset.symbol}</AppText>
           </AppView>
@@ -275,14 +262,7 @@ export const WithdrawDetailsScreen: FC = () => {
             {isFeeLoading ? (
               <AppActivityIndicator size='small' />
             ) : (
-              <AppText>
-                {formatNumber(
-                  fee,
-                  undefined,
-                  2,
-                  getDecimals(item.cryptoAsset.decimals)
-                )}
-              </AppText>
+              <AmountValue value={fee} />
             )}
             <AppText marginLeft={10}>{item.cryptoAsset.symbol}</AppText>
           </AppView>
@@ -293,13 +273,17 @@ export const WithdrawDetailsScreen: FC = () => {
             {isFeeLoading ? (
               <AppActivityIndicator size='small' />
             ) : (
-              <AppText
-                textAlign='right'
-                ellipsizeMode='middle'
-                numberOfLines={1}
-                textStyle='medium_14_20'>
-                {receivedAmount}
-              </AppText>
+              <AmountValue
+                value={receivedAmount}
+                Component={
+                  <AppText
+                    textAlign='right'
+                    ellipsizeMode='middle'
+                    numberOfLines={1}
+                    textStyle='medium_14_20'
+                  />
+                }
+              />
             )}
             <AppText marginLeft={10}>{item.cryptoAsset.symbol}</AppText>
           </AppView>
