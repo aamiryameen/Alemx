@@ -219,7 +219,7 @@ export const WithdrawDetailsScreen: FC = () => {
               onPress={() =>
                 fields.amount.setValue(
                   formatNumber(
-                    Number(item.balancesByAsset?.balance),
+                    Number(item.balancesByAsset?.balance ?? 0),
                     undefined,
                     0,
                     getDecimals(item.cryptoAsset.decimals)

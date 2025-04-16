@@ -1,9 +1,14 @@
-import { AppIcon, AppInput, AppText, AppView } from '@app/walletFeature/wallet/common/components';
+import {
+  AppIcon,
+  AppInput,
+  AppText,
+  AppView
+} from '@app/walletFeature/wallet/common/components';
 import { FlatList, ListRenderItem, RefreshControl } from 'react-native';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AppUserWalletsDto,
-  AssetBalance,
+  AssetBalance
 } from '@app/walletFeature/wallet/redux/types';
 import { useAppTheme } from '@app/walletFeature/wallet/common/theme';
 import { useSelector } from 'react-redux';
@@ -14,7 +19,7 @@ import {
   selectIsWalletsLoading,
   selectUnifiedBalance,
   selectUserWallets,
-  selectWalletSettings,
+  selectWalletSettings
 } from '@app/walletFeature/wallet/redux/selectors';
 import { WalletSettingsId } from '@app/walletFeature/wallet/screens/Wallet/constants';
 import { WalletItem } from '@app/walletFeature/wallet/components/WalletsList/components/WalletItem/WalletItem';
@@ -48,11 +53,11 @@ export const WalletsList: FC<{
   hasRefreshControl,
   withSearch,
   inputPlaceholder,
-  title,
+  title
 }) => {
   const {
     colors,
-    walletList: { contentContainerStyle },
+    walletList: { contentContainerStyle }
   } = useAppTheme();
   const dispatch = useAppDispatch();
   const userWallets = useSelector(selectUserWallets);
@@ -70,7 +75,7 @@ export const WalletsList: FC<{
 
   const wallets = useMemo(
     () => (isDeposit ? depositWallets : userWallets),
-    [depositWallets, isDeposit, userWallets],
+    [depositWallets, isDeposit, userWallets]
   );
 
   useEffect(() => {
@@ -78,7 +83,7 @@ export const WalletsList: FC<{
       wallets?.map(el => ({
         ...el,
         balancesByAsset:
-          unifiedBalance?.balancesByAsset?.[el.cryptoAsset.symbol],
+          unifiedBalance?.balancesByAsset?.[el.cryptoAsset.externalId]
       })) ?? [];
     setMappedWallets(modifiedWallets);
   }, [unifiedBalance?.balancesByAsset, wallets]);
@@ -86,18 +91,18 @@ export const WalletsList: FC<{
   const hideBalance = useMemo(
     () =>
       walletSettings.find(el => el.id === WalletSettingsId.Balance)?.isChecked,
-    [walletSettings],
+    [walletSettings]
   );
 
   const filteredWallets = useMemo(() => {
     if (hideZeroBalance) {
       if (hideBalance) {
         return mappedWallets.filter(
-          el => Number(el.balancesByAsset?.balanceUsd ?? 0) > 1,
+          el => Number(el.balancesByAsset?.balanceUsd ?? 0) > 1
         );
       }
       return mappedWallets.filter(
-        el => Number(el.balancesByAsset?.balanceUsd ?? 0) > 0,
+        el => Number(el.balancesByAsset?.balanceUsd ?? 0) > 0
       );
     }
     return mappedWallets;
@@ -107,7 +112,7 @@ export const WalletsList: FC<{
     ({ item }) => (
       <WalletItem showNetwork={showNetwork} onPress={onPress} item={item} />
     ),
-    [showNetwork, onPress],
+    [showNetwork, onPress]
   );
 
   const isLoading = useMemo(
@@ -119,8 +124,8 @@ export const WalletsList: FC<{
       isDepositWalletsLoading,
       isUnifiedBalanceLoading,
       withBalance,
-      isWalletsLoading,
-    ],
+      isWalletsLoading
+    ]
   );
 
   const onRefresh = useCallback(() => {
@@ -137,8 +142,8 @@ export const WalletsList: FC<{
         filteredWallets.filter(
           el =>
             el.cryptoAsset.name.toLowerCase().includes(search.toLowerCase()) ||
-            el.cryptoAsset.symbol.toLowerCase().includes(search.toLowerCase()),
-        ),
+            el.cryptoAsset.symbol.toLowerCase().includes(search.toLowerCase())
+        )
       );
     } else {
       setCoins(filteredWallets);
@@ -156,7 +161,7 @@ export const WalletsList: FC<{
               placeholder={inputPlaceholder}
               rightContent={
                 !search && (
-                  <AppIcon name="Search" color={colors.inputLabelColor} />
+                  <AppIcon name='Search' color={colors.inputLabelColor} />
                 )
               }
               value={search}
@@ -171,7 +176,7 @@ export const WalletsList: FC<{
                   marginTop={20}
                   marginBottom={10}
                   color={colors.inputLabelColor}
-                  textStyle="regular_12_18">
+                  textStyle='regular_12_18'>
                   {title}
                 </AppText>
               ) : null

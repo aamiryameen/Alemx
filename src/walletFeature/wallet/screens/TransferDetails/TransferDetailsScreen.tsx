@@ -253,7 +253,7 @@ export const TransferDetailsScreen: FC = () => {
               onPress={() =>
                 fields.amount.setValue(
                   formatNumber(
-                    Number(item?.balance),
+                    Number(item?.balance ?? 0),
                     undefined,
                     0,
                     getDecimals(item.decimals)
