@@ -32,17 +32,29 @@ export const TransferItem: FC<{ item: TransferTransaction }> = ({ item }) => {
     [item.createdAt, item.receiverUser.username, item.transactionType]
   );
 
+  const commission = useMemo(() => {
+    return (
+      item.commission_total_amount ??
+      item.commissions.reduce((acc, el) => {
+        return acc + Number(el.commissionAmount);
+      }, 0)
+    );
+  }, [item.commission_total_amount, item.commissions]);
+
   const onPress = useCallback(() => {
     navigate(WalletRoute.TransactionDetails, {
-      header: <TransactionDetailsHeader item={item} />,
+      header: <TransactionDetailsHeader item={item} commission={commission} />,
       title: `Transfer ${item.cryptoAsset.symbol}`,
       rows: renderedRows
     });
-  }, [item, navigate, renderedRows]);
+  }, [commission, item, navigate, renderedRows]);
 
   const amount = useMemo(
-    () => (item.receiverUser.id === userInfo?.id ? item.amount : -item.amount),
-    [item.amount, item.receiverUser.id, userInfo?.id]
+    () =>
+      item.receiverUser.id === userInfo?.id
+        ? Number(item.amount)
+        : -(Number(item.amount) + Number(commission)),
+    [commission, item.amount, item.receiverUser.id, userInfo?.id]
   );
 
   return (
@@ -111,7 +123,7 @@ export const TransferItem: FC<{ item: TransferTransaction }> = ({ item }) => {
         <AppText textStyle='regular_12_18' color={colors.inputLabelColor}>
           =
           {formatNumber(
-            item.amountUsd,
+            Number(item.amountUsd),
             'currency',
             2,
             item.cryptoAsset.decimals

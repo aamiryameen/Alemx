@@ -202,6 +202,31 @@ export type TransferTransaction = {
     updatedAt: string;
   };
   cryptoAsset: CryptoAssetTransaction;
+  user: string | null;
+  externalSenderAddress: string | null;
+  externalDestinationAddress: string | null;
+  toCryptoAssetId: string | null;
+  toCryptoAsset: string | null;
+  toAmount: string | null;
+  toAmountUsd: string | null;
+  commission_total_amount: string;
+  commissions: {
+    id: number;
+    created: string | null;
+    updated: string | null;
+    createdAt: string;
+    updatedAt: string;
+    commissionAmount: number;
+    commissionType: {
+      id: number;
+      created: string | null;
+      updated: string | null;
+      createdAt: string;
+      updatedAt: string;
+      type: string;
+      commissionPercentage: number;
+    };
+  }[];
 };
 export type SwapTransaction = {
   transactionType: TransactionType;
