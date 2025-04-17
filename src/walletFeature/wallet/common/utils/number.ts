@@ -2,13 +2,13 @@ export const formatNumber = (
   truncatedNumber: number,
   style: 'decimal' | 'currency' | 'percent' = 'decimal',
   minimumFractionDigits: number = 2,
-  maximumFractionDigits: number = 2,
+  maximumFractionDigits?: number
 ): string =>
   new Intl.NumberFormat('en-US', {
     style,
     currency: 'USD',
     minimumFractionDigits,
-    maximumFractionDigits,
+    maximumFractionDigits
   }).format(truncatedNumber);
 
 export const isNumber = (value: string | number) =>

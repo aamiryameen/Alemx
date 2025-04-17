@@ -209,7 +209,7 @@ export type TransferTransaction = {
   toCryptoAsset: string | null;
   toAmount: string | null;
   toAmountUsd: string | null;
-  commission_total_amount: string;
+  commissionTotalAmount: string;
   commissions: {
     id: number;
     created: string | null;

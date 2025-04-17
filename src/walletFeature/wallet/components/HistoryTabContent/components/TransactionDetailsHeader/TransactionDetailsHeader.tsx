@@ -13,7 +13,9 @@ import { selectUserInfo } from '@app/walletFeature/wallet/redux/selectors';
 export const TransactionDetailsHeader: FC<{
   item: UnionTransaction;
   commission: string;
-}> = ({ item, commission }) => {
+  commissionInUsd: number;
+  isReceiver: boolean;
+}> = ({ item, commission, commissionInUsd, isReceiver }) => {
   const userInfo = useSelector(selectUserInfo);
   const { colors } = useAppTheme();
   const amount = useMemo(() => {
@@ -54,7 +56,14 @@ export const TransactionDetailsHeader: FC<{
         textStyle='regular_12_18'
         color={colors.inputLabelColor}>
         =
-        {formatNumber(item.amountUsd, 'currency', 2, item.cryptoAsset.decimals)}
+        {formatNumber(
+          isReceiver
+            ? Number(item.amountUsd)
+            : Number(item.amountUsd) + commissionInUsd,
+          'currency',
+          2,
+          item.cryptoAsset.decimals
+        )}
       </AppText>
     </AppView>
   );

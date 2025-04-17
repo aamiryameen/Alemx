@@ -34,27 +34,48 @@ export const TransferItem: FC<{ item: TransferTransaction }> = ({ item }) => {
 
   const commission = useMemo(() => {
     return (
-      item.commission_total_amount ??
+      item.commissionTotalAmount ??
       item.commissions.reduce((acc, el) => {
         return acc + Number(el.commissionAmount);
       }, 0)
     );
-  }, [item.commission_total_amount, item.commissions]);
+  }, [item.commissionTotalAmount, item.commissions]);
+
+  const commissionInUsd = useMemo(() => {
+    return item.commissions.reduce((acc, el) => {
+      return (
+        (Number(el.commissionType.commissionPercentage) / 100) * item.amount +
+        acc
+      );
+    }, 0);
+  }, [item.amount, item.commissions]);
+
+  const isReceiver = useMemo(
+    () => item.receiverUser.id === userInfo?.id,
+    [item.receiverUser.id, userInfo?.id]
+  );
 
   const onPress = useCallback(() => {
     navigate(WalletRoute.TransactionDetails, {
-      header: <TransactionDetailsHeader item={item} commission={commission} />,
+      header: (
+        <TransactionDetailsHeader
+          item={item}
+          commission={commission}
+          commissionInUsd={commissionInUsd}
+          isReceiver={isReceiver}
+        />
+      ),
       title: `Transfer ${item.cryptoAsset.symbol}`,
       rows: renderedRows
     });
-  }, [commission, item, navigate, renderedRows]);
+  }, [commission, commissionInUsd, isReceiver, item, navigate, renderedRows]);
 
   const amount = useMemo(
     () =>
-      item.receiverUser.id === userInfo?.id
+      isReceiver
         ? Number(item.amount)
         : -(Number(item.amount) + Number(commission)),
-    [commission, item.amount, item.receiverUser.id, userInfo?.id]
+    [commission, item.amount, isReceiver]
   );
 
   return (
@@ -123,7 +144,9 @@ export const TransferItem: FC<{ item: TransferTransaction }> = ({ item }) => {
         <AppText textStyle='regular_12_18' color={colors.inputLabelColor}>
           =
           {formatNumber(
-            Number(item.amountUsd),
+            isReceiver
+              ? Number(item.amountUsd)
+              : Number(item.amountUsd) + commissionInUsd,
             'currency',
             2,
             item.cryptoAsset.decimals
