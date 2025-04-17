@@ -21,6 +21,10 @@ export const AmountValue: FC<{
     setIsTooltipShown(prevState => !prevState);
   }, []);
 
+  const closeTooltip = useCallback(() => {
+    setIsTooltipShown(false);
+  }, []);
+
   const decimals = useMemo(
     () => value.toString().split('.')[1]?.length || 3,
     [value]
@@ -50,7 +54,7 @@ export const AmountValue: FC<{
     <>
       {isTooltipShown && (
         <AppView top={-30} position='absolute'>
-          <Tooltip value={value.toString()} />
+          <Tooltip closeTooltip={closeTooltip} value={value.toString()} />
         </AppView>
       )}
       {renderedComponent}
