@@ -944,27 +944,29 @@ function CommentsStory({
   useEffect(() => {
     if (data?.pages) {
       const commentsData = data.pages.flatMap(page =>
-        page.comments.map(comment => ({
-          id: comment.comment_id,
-          created_at: comment.created_at,
-          comment_text: comment.comment_text,
-          reply_count: comment.reply_count,
-          user_id: comment.user_id,
-          likes_count: comment.likes_count,
-          user_photo: comment.user_photo || null,
-          user_name: comment.user_name,
-          nickname: comment.nickname,
-          is_liked: comment.is_liked,
-          comment_id: comment.comment_id,
-          username: comment.username,
-          comment_media: comment.comment_media,
-          is_my_comment: comment.is_my_comment,
-          mentions: comment.mentions
-        }))
+        Array.isArray(page.comments)
+          ? page.comments.map(comment => ({
+              id: comment.comment_id,
+              created_at: comment.created_at,
+              comment_text: comment.comment_text,
+              reply_count: comment.reply_count,
+              user_id: comment.user_id,
+              likes_count: comment.likes_count,
+              user_photo: comment.user_photo || null,
+              user_name: comment.user_name,
+              nickname: comment.nickname,
+              is_liked: comment.is_liked,
+              comment_id: comment.comment_id,
+              username: comment.username,
+              comment_media: comment.comment_media,
+              is_my_comment: comment.is_my_comment,
+              mentions: comment.mentions
+            }))
+          : []
       );
 
       const totalComments = data.pages.reduce(
-        (total, page) => total + page.total_comments,
+        (total, page) => total + (page.total_comments || 0),
         0
       );
 
