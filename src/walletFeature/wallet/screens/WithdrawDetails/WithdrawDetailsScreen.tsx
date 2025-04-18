@@ -69,7 +69,7 @@ const InputAmountRightContent: FC<{
   );
 };
 
-const feeLevel = LevelFee.High;
+const feeLevel = LevelFee.Low;
 
 export const WithdrawDetailsScreen: FC = () => {
   const {

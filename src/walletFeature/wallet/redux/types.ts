@@ -309,3 +309,10 @@ export type PlatformFeeParams = {
   amount: string;
   transaction_type: TransactionType;
 };
+
+export type TransferFeeParams = {
+  assetId: number;
+  amount: string;
+  feeLevel: LevelFee;
+  receiverUserId: number;
+};

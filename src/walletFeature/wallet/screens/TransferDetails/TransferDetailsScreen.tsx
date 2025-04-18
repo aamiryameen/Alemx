@@ -27,7 +27,8 @@ import { useForm } from '@app/walletFeature/wallet/common/form';
 import { AppButton } from '@app/walletFeature/wallet/common/components/AppButton/AppButton';
 import {
   createTransferApi,
-  getPlatformFeeApi
+  getPlatformFeeApi,
+  getTransferFeeApi
 } from '@app/walletFeature/wallet/api';
 import {
   LevelFee,
@@ -48,6 +49,7 @@ import {
 import _ from 'lodash';
 import { AppActivityIndicator } from 'walletFeature/wallet/common/components/AppActivityIndicator/AppActivityIndicator';
 import { AmountValue } from 'walletFeature/wallet/components/AmountValue/AmountValue';
+import { useAppToast } from 'walletFeature/wallet/common/components/AppToast/useAppToast';
 
 const InputAmountRightContent: FC<{
   item: AssetsData;
@@ -70,7 +72,7 @@ const InputAmountRightContent: FC<{
   );
 };
 
-const feeLevel = LevelFee.High;
+const feeLevel = LevelFee.Low;
 
 export const TransferDetailsScreen: FC = () => {
   const {
@@ -84,6 +86,7 @@ export const TransferDetailsScreen: FC = () => {
   const [isFeeLoading, setIsFeeLoading] = useState(false);
   const [commissionAmount, setCommissionAmount] = useState('0');
   const [commissionPercentage, setCommissionPercentage] = useState('1');
+  const [fee, setFee] = useState(0);
 
   const onSubmit = useCallback<FormikConfig<TransferFormValues>['onSubmit']>(
     async ({ amount }, { setErrors }) => {
@@ -135,9 +138,9 @@ export const TransferDetailsScreen: FC = () => {
   const receivedAmount = useMemo(
     () =>
       isNumber(Number(fields.amount.value)) && Number(fields.amount.value) > 0
-        ? Number(fields.amount.value) - Number(commissionAmount)
+        ? Number(fields.amount.value) - Number(commissionAmount) - Number(fee)
         : '0.00',
-    [commissionAmount, fields.amount.value]
+    [commissionAmount, fee, fields.amount.value]
   );
 
   const isValidAmount = useMemo(
@@ -145,6 +148,8 @@ export const TransferDetailsScreen: FC = () => {
       isNumber(Number(fields.amount.value)) && Number(fields.amount.value) > 0,
     [fields.amount.value]
   );
+
+  const { showError } = useAppToast();
 
   const getFee = useCallback(async () => {
     setIsFeeLoading(true);
@@ -155,12 +160,23 @@ export const TransferDetailsScreen: FC = () => {
       });
       setCommissionAmount(platformFeeResponse.commissionAmount);
       setCommissionPercentage(platformFeeResponse.commissionPercentage);
+      const response = await getTransferFeeApi({
+        assetId: item.id,
+        amount: fields.amount.value,
+        feeLevel,
+        receiverUserId: user.id
+      });
+      console.log(response);
+      setFee(response[feeLevel.toLowerCase()]?.networkFee || 0);
     } catch (e) {
-      /* empty */
+      const error = e as AxiosError<AppWithdrawError>;
+      if (typeof error.response?.data.error === 'string') {
+        showError(error.response?.data.error);
+      }
     } finally {
       setIsFeeLoading(false);
     }
-  }, [fields.amount.value]);
+  }, [fields.amount.value, item.id, showError, user.id]);
 
   useFocusEffect(
     useCallback(() => {
@@ -287,6 +303,17 @@ export const TransferDetailsScreen: FC = () => {
               <AppActivityIndicator size='small' />
             ) : (
               <AmountValue value={commissionAmount} />
+            )}
+            <AppText marginLeft={10}>{item.symbol}</AppText>
+          </AppView>
+        </AppView>
+        <AppView flexDirection='row' justifyContent='space-between'>
+          <AppText color={colors.inputLabelColor}>Network fee</AppText>
+          <AppView width='50%' flexDirection='row' justifyContent='flex-end'>
+            {isFeeLoading ? (
+              <AppActivityIndicator size='small' />
+            ) : (
+              <AmountValue value={fee} />
             )}
             <AppText marginLeft={10}>{item.symbol}</AppText>
           </AppView>

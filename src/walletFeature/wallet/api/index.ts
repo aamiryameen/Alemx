@@ -12,6 +12,7 @@ import {
   PlatformFeeDto,
   PlatformFeeParams,
   TransactionPaginationParams,
+  TransferFeeParams,
   TransferTransactionDto,
   UserInfoDto
 } from '@app/walletFeature/wallet/redux/types';
@@ -105,6 +106,14 @@ export const getPlatformFeeApi = async (params: PlatformFeeParams) => {
     'transaction/platform-fee',
     undefined,
     { params }
+  );
+  return response.data;
+};
+
+export const getTransferFeeApi = async (params: TransferFeeParams) => {
+  const response = await client.post<AppFeeDto>(
+    'transaction/transfer/estimate-fee',
+    params
   );
   return response.data;
 };
