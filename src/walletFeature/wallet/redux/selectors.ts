@@ -9,6 +9,12 @@ export const selectDepositWallets = ({ wallets }: CoreReduxState) =>
 export const selectUnifiedBalance = ({ wallets }: CoreReduxState) =>
   wallets.unifiedBalance;
 
+export const selectUnifiedBalanceByNetwork = ({ wallets }: CoreReduxState) =>
+  wallets.unifiedBalanceByNetwork;
+
+export const selectIsUnifiedBalanceByNetworkLoading = ({
+  wallets
+}: CoreReduxState) => wallets.isUnifiedBalanceByNetworkLoading;
 export const selectAssets = ({ wallets }: CoreReduxState) => wallets.assets;
 export const selectUsers = ({ wallets }: CoreReduxState) => wallets.users;
 

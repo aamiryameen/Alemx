@@ -10,19 +10,21 @@ import {
   PaginationParams,
   TransactionPaginationParams,
   TransferTransactionDto,
+  UnifiedBalanceByNetworkDto,
   UserInfoDto,
+  AppLoginError
 } from '@app/walletFeature/wallet/redux/types';
 import {
   createUserWalletApi,
   getAssetsApi,
   getDepositWalletsApi,
   getTransactionsApi,
+  getUnifiedBalanceByNetworkApi,
   getUserinfoApi,
   getUsersApi,
   getUserUnifiedBalanceApi,
-  getUserWalletsApi,
+  getUserWalletsApi
 } from '@app/walletFeature/wallet/api';
-import { AppLoginError } from '@app/walletFeature/auth/redux/types';
 import { createAsyncThunk } from '@reduxjs/toolkit';
 
 export const getUserInfoThunk = createAsyncThunk<UserInfoDto>(
@@ -33,10 +35,10 @@ export const getUserInfoThunk = createAsyncThunk<UserInfoDto>(
     } catch (e) {
       const error = e as AxiosError<AppLoginError>;
       return rejectWithValue(
-        error.response?.data.detail ?? 'Something went wrong',
+        error.response?.data.detail ?? 'Something went wrong'
       );
     }
-  },
+  }
 );
 
 export const getUserWalletsThunk = createAppThunk<AppUserWalletsDto[], void>(
@@ -47,10 +49,10 @@ export const getUserWalletsThunk = createAppThunk<AppUserWalletsDto[], void>(
     } catch (e) {
       const error = e as AxiosError<AppLoginError>;
       return rejectWithValue(
-        error.response?.data.detail ?? 'Something went wrong',
+        error.response?.data.detail ?? 'Something went wrong'
       );
     }
-  },
+  }
 );
 
 export const getDepositWalletsThunk = createAppThunk<AppUserWalletsDto[], void>(
@@ -61,10 +63,10 @@ export const getDepositWalletsThunk = createAppThunk<AppUserWalletsDto[], void>(
     } catch (e) {
       const error = e as AxiosError<AppLoginError>;
       return rejectWithValue(
-        error.response?.data.detail ?? 'Something went wrong',
+        error.response?.data.detail ?? 'Something went wrong'
       );
     }
-  },
+  }
 );
 
 export const createUserWalletsThunk = createAppThunk<
@@ -80,10 +82,10 @@ export const createUserWalletsThunk = createAppThunk<
     } catch (e) {
       const error = e as AxiosError<AppLoginError>;
       return rejectWithValue(
-        error.response?.data.detail ?? 'Something went wrong',
+        error.response?.data.detail ?? 'Something went wrong'
       );
     }
-  },
+  }
 );
 
 export const getAssetsThunk = createAsyncThunk<AppAssetsDto, PaginationParams>(
@@ -94,10 +96,10 @@ export const getAssetsThunk = createAsyncThunk<AppAssetsDto, PaginationParams>(
     } catch (e) {
       const error = e as AxiosError<AppLoginError>;
       return rejectWithValue(
-        error.response?.data.detail ?? 'Something went wrong',
+        error.response?.data.detail ?? 'Something went wrong'
       );
     }
-  },
+  }
 );
 
 export const getUsersThunk = createAsyncThunk<AppUsersDto, PaginationParams>(
@@ -108,10 +110,10 @@ export const getUsersThunk = createAsyncThunk<AppUsersDto, PaginationParams>(
     } catch (e) {
       const error = e as AxiosError<AppLoginError>;
       return rejectWithValue(
-        error.response?.data.detail ?? 'Something went wrong',
+        error.response?.data.detail ?? 'Something went wrong'
       );
     }
-  },
+  }
 );
 
 export const getTransactionsThunk = createAsyncThunk<
@@ -123,7 +125,7 @@ export const getTransactionsThunk = createAsyncThunk<
   } catch (e) {
     const error = e as AxiosError<AppLoginError>;
     return rejectWithValue(
-      error.response?.data.detail ?? 'Something went wrong',
+      error.response?.data.detail ?? 'Something went wrong'
     );
   }
 });
@@ -137,7 +139,21 @@ export const getUnifiedBalanceThunk = createAsyncThunk<
   } catch (e) {
     const error = e as AxiosError<AppLoginError>;
     return rejectWithValue(
-      error.response?.data.detail ?? 'Something went wrong',
+      error.response?.data.detail ?? 'Something went wrong'
+    );
+  }
+});
+
+export const getUnifiedBalanceByNetworkThunk = createAsyncThunk<
+  UnifiedBalanceByNetworkDto[],
+  void
+>('auth/getUnifiedBalanceByNetworkThunk', async (_, { rejectWithValue }) => {
+  try {
+    return await getUnifiedBalanceByNetworkApi();
+  } catch (e) {
+    const error = e as AxiosError<AppLoginError>;
+    return rejectWithValue(
+      error.response?.data.detail ?? 'Something went wrong'
     );
   }
 });

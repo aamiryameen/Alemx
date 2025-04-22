@@ -14,6 +14,7 @@ import {
   TransactionPaginationParams,
   TransferFeeParams,
   TransferTransactionDto,
+  UnifiedBalanceByNetworkDto,
   UserInfoDto
 } from '@app/walletFeature/wallet/redux/types';
 import client from '@app/lib/utils/client/index';
@@ -114,6 +115,13 @@ export const getTransferFeeApi = async (params: TransferFeeParams) => {
   const response = await client.post<AppFeeDto>(
     'transaction/transfer/estimate-fee',
     params
+  );
+  return response.data;
+};
+
+export const getUnifiedBalanceByNetworkApi = async () => {
+  const response = await client.get<UnifiedBalanceByNetworkDto[]>(
+    'balance/unified-asset-balance-by-networks'
   );
   return response.data;
 };

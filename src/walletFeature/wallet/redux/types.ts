@@ -106,6 +106,43 @@ export type WalletSettings = {
   isChecked: boolean;
 };
 
+export type UnifiedBalanceNetwork = {
+  network: {
+    id: number;
+    createdAt: string;
+    updatedAt: string;
+    name: string;
+    nativeAssetSymbol: string;
+    isEvmCompatible: boolean;
+    isTest: boolean;
+    image: string;
+  };
+  totalBalanceByNetwork: {
+    balance: string;
+    balanceUsd: string;
+  };
+  asset: {
+    assetExternalId: string;
+    assetId: number;
+    decimals: number;
+    balance: string;
+    assetName: string;
+    assetSymbol: string;
+    balanceUsd: string;
+  };
+};
+
+export type UnifiedBalanceByNetworkDto = {
+  symbol: string;
+  name: string;
+  image: string;
+  networks: UnifiedBalanceNetwork[];
+  totalBalanceAcrossNetworks: {
+    balance: 'string';
+    balanceUsd: 'string';
+  };
+};
+
 export type AppUserWalletsState = {
   userInfo: UserInfoDto | null;
   wallets: AppUserWalletsDto[] | null;
@@ -113,6 +150,8 @@ export type AppUserWalletsState = {
   depositWallets: AppUserWalletsDto[] | null;
   isDepositWalletsLoading: boolean;
   unifiedBalance: AppUserUnifiedBalanceDto | null;
+  unifiedBalanceByNetwork: UnifiedBalanceByNetworkDto[] | null;
+  isUnifiedBalanceByNetworkLoading: boolean;
   isUnifiedBalanceLoading: boolean;
   assets: AppAssetsDto;
   isAssetsLoading: boolean;
@@ -315,4 +354,8 @@ export type TransferFeeParams = {
   amount: string;
   feeLevel: LevelFee;
   receiverUserId: number;
+};
+
+export type AppLoginError = {
+  detail: string;
 };

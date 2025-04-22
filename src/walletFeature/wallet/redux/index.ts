@@ -8,6 +8,7 @@ import {
   getAssetsThunk,
   getDepositWalletsThunk,
   getTransactionsThunk,
+  getUnifiedBalanceByNetworkThunk,
   getUnifiedBalanceThunk,
   getUserInfoThunk,
   getUsersThunk,
@@ -23,6 +24,8 @@ const initialPersistState: AppUserWalletsState = {
   isDepositWalletsLoading: false,
   unifiedBalance: null,
   isUnifiedBalanceLoading: false,
+  unifiedBalanceByNetwork: null,
+  isUnifiedBalanceByNetworkLoading: false,
   assets: {
     data: [],
     next_cursor: 1
@@ -135,6 +138,20 @@ const slice = createSlice({
     });
     builder.addCase(getUnifiedBalanceThunk.pending, state => {
       state.isUnifiedBalanceLoading = true;
+    });
+
+    builder.addCase(
+      getUnifiedBalanceByNetworkThunk.fulfilled,
+      (state, { payload }) => {
+        state.unifiedBalanceByNetwork = payload;
+        state.isUnifiedBalanceByNetworkLoading = false;
+      }
+    );
+    builder.addCase(getUnifiedBalanceByNetworkThunk.rejected, state => {
+      state.isUnifiedBalanceByNetworkLoading = false;
+    });
+    builder.addCase(getUnifiedBalanceByNetworkThunk.pending, state => {
+      state.isUnifiedBalanceByNetworkLoading = true;
     });
 
     builder.addCase(
