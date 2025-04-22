@@ -14,6 +14,7 @@ import SearchBar from 'components/ui/search-bar';
 import ScreenHeader from 'components/screen-header';
 import LoadingIndicator from 'components/loading-indicator';
 import type { MFRecentChat } from 'types/mf-sdk';
+import WalletHeader from 'components/wallet-header';
 
 function ChatsScreen() {
   const user = useUser(state => state.user);
@@ -75,7 +76,7 @@ function ChatsScreen() {
 
   return (
     <View className='flex-1'>
-      <ScreenHeader title='Messages' />
+      <WalletHeader title='Messages' />
       <ScrollView
         className='flex-1'
         bounces={false}

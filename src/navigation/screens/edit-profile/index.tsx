@@ -163,6 +163,7 @@ function EditProfileScreen({
       }
     }
   });
+
   const [permission, setPermission] = useState<ProfilePermission>({
     privateProfile: false,
     showMyStars: false,
@@ -176,7 +177,7 @@ function EditProfileScreen({
   });
   const formData = useWatch({ control });
   const gender = formData.gender;
-  const dateOfBirth = formData.birthdate;
+  // const dateOfBirth = formData.birthdate;
   const [description, setDescription] = useState('');
   const [isLoadingSwitchers, setIsLoadingSwitchers] = useState(false);
   const isChanged = Object.keys(dirtyFields).length > 0;
@@ -508,7 +509,7 @@ function EditProfileScreen({
         if (resDescr) {
           setUser({
             ...(user as User),
-            ...resDescr
+            description: resDescr.description
           });
         }
       }
@@ -747,8 +748,8 @@ function EditProfileScreen({
                 </TextPrimary>
                 <DateInput
                   open={dateOpen}
-                  date={dateOfBirth ?? new Date()}
-                  selectedDate={dateOfBirth}
+                  date={watch('birthdate') ?? new Date()}
+                  selectedDate={watch('birthdate')}
                   onCancel={toggleDateOpen}
                   onConfirm={handleDateConfirm}
                   togglePicker={toggleDateOpen}
