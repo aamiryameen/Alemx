@@ -7,26 +7,23 @@ import WalletScreen from 'navigation/screens/wallet';
 import EarningHistoryScreen from 'navigation/screens/earning-history';
 import type { WalletStackParamList } from 'types/navigation';
 
-
 const Stack = createNativeStackNavigator<WalletStackParamList>();
 
 function WalletStack() {
   return (
-    <Stack.Navigator
-      initialRouteName='Wallet'
-    >
+    <Stack.Navigator initialRouteName='Wallet'>
       <Stack.Screen
         name='Wallet'
         component={WalletScreen}
         options={{
-          header: () => <WalletHeader />
+          header: () => <WalletHeader title='Balance' />
         }}
       />
       <Stack.Screen
         name='EarningHistory'
         component={EarningHistoryScreen}
         options={{
-          header: () => <ScreenHeader title='Recent History' />,
+          header: () => <ScreenHeader title='Recent History' />
         }}
       />
     </Stack.Navigator>
