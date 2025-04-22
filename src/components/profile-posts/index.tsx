@@ -685,10 +685,7 @@ const ProfilePosts = ({
           item={item}
           handleRedirectToProfileUser={handleRedirectToProfileUser}
         />
-        <View
-          style={{
-            minHeight: freeImages?.length > 0 ? 236 : 'auto'
-          }}>
+        <View>
           <View
             className={`flex-1 relative overflow-hidden rounded-2xl ${
               IS_ANDROID ? 'mx-[10px]' : 'ml-[-15px]'
