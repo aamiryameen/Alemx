@@ -5,12 +5,14 @@ import {
   Image,
   Dimensions,
   TouchableOpacity,
-  Linking
+  Linking,
+  StyleSheet
 } from 'react-native';
 import Video from 'react-native-video';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import ReanimatedCarousel from 'react-native-reanimated-carousel';
 import { useNavigation } from '@react-navigation/native';
+import Swiper from 'react-native-swiper';
 
 import UserAvatar from 'components/avatar/user';
 import PostControllers from 'components/post-controllers';
@@ -67,6 +69,7 @@ import SaveFullIcon from 'assets/svgs/saved-full.svg';
 import FollowIcon from 'assets/svgs/follow.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
 import CLockIcon from 'assets/svgs/clock-sec.svg';
+import FullScreenIcon from 'assets/svgs/full-screen.svg';
 
 interface CustomError extends Error {
   response?: {
@@ -90,8 +93,8 @@ interface ProfilePostProps {
   handleScrollToIndex?: () => void;
 }
 
-const { width } = Dimensions.get('window');
-const itemWidth = width * 0.875;
+const { width, height } = Dimensions.get('window');
+const itemWidth = width * 0.855;
 const isBuy = false;
 
 const ProfilePosts = ({
@@ -151,9 +154,7 @@ const ProfilePosts = ({
 
     return (
       <TouchableOpacity
-        className={`${
-          IS_ANDROID ? 'ml-[0px] mr-[53px]' : 'ml-[27px] mr-[32px]'
-        } min-h-[236px] rounded-full`}
+        className='mx-[10px] min-h-[236px] rounded-full'
         onPress={e => {
           e.stopPropagation();
           handleOpenMediaPopup(item.images.image_url);
@@ -162,7 +163,7 @@ const ProfilePosts = ({
           <Video
             source={{ uri: item.images.image_url }}
             style={{
-              width: itemWidth,
+              width: '100%',
               height: '100%'
             }}
             resizeMode='cover'
@@ -271,6 +272,14 @@ const ProfilePosts = ({
               handleOpenWhoLikesSheet();
               handleMenuClose();
             }
+          },
+          {
+            icon: <FullScreenIcon color='#717171' />,
+            text: 'Open in full screen',
+            onPress: () => {
+              handleRedirectToViewPost();
+              handleMenuClose();
+            }
           }
         ];
       } else {
@@ -297,6 +306,14 @@ const ProfilePosts = ({
               handleOpenWhoLikesSheet();
               handleMenuClose();
             }
+          },
+          {
+            icon: <FullScreenIcon color='#717171' />,
+            text: 'Open in full screen',
+            onPress: () => {
+              handleRedirectToViewPost();
+              handleMenuClose();
+            }
           }
           // {
           //   icon: <DownloadIcon color='rgba(113, 113, 113, 1)' />,
@@ -317,6 +334,14 @@ const ProfilePosts = ({
           text: 'Likes',
           onPress: () => {
             handleOpenWhoLikesSheet();
+            handleMenuClose();
+          }
+        },
+        {
+          icon: <FullScreenIcon color='#717171' />,
+          text: 'Open in full screen',
+          onPress: () => {
+            handleRedirectToViewPost();
             handleMenuClose();
           }
         }
@@ -369,6 +394,14 @@ const ProfilePosts = ({
               handleOpenWhoLikesSheet();
               handleMenuClose();
             }
+          },
+          {
+            icon: <FullScreenIcon color='#717171' />,
+            text: 'Open in full screen',
+            onPress: () => {
+              handleRedirectToViewPost();
+              handleMenuClose();
+            }
           }
         ];
       } else {
@@ -408,6 +441,14 @@ const ProfilePosts = ({
             text: 'Likes',
             onPress: () => {
               handleOpenWhoLikesSheet();
+              handleMenuClose();
+            }
+          },
+          {
+            icon: <FullScreenIcon color='#717171' />,
+            text: 'Open in full screen',
+            onPress: () => {
+              handleRedirectToViewPost();
               handleMenuClose();
             }
           }
@@ -640,10 +681,7 @@ const ProfilePosts = ({
 
   return (
     <View>
-      <TouchableOpacity
-        className='relative py-4 bg-dm-primary border border-brdr-primary-dm rounded-2xl overflow-hidden my-2'
-        onPress={handleRedirectToViewPost}
-        activeOpacity={1}>
+      <View className='relative py-4 bg-dm-primary border border-brdr-primary-dm rounded-2xl overflow-hidden my-2'>
         <View className='flex flex-row items-center justify-between px-3'>
           <TouchableOpacity
             className='flex flex-row items-center'
@@ -686,35 +724,26 @@ const ProfilePosts = ({
           handleRedirectToProfileUser={handleRedirectToProfileUser}
         />
         <View>
-          <View
-            className={`flex-1 relative overflow-hidden rounded-2xl ${
-              IS_ANDROID ? 'mx-[10px]' : 'ml-[-15px]'
-            }`}>
-            {freeImages.length > 0 && (
-              <ReanimatedCarousel
-                data={freeImages}
-                renderItem={renderItem}
-                width={width}
-                height={236}
-                onSnapToItem={index => setActiveFreeSlide(index)}
-                scrollAnimationDuration={250}
-                loop={false}
-                panGestureHandlerProps={{
-                  activeOffsetX: [-10, 10]
-                }}
-              />
-            )}
-            {freeImages.length > 1 && (
-              <View
-                className={`w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[14px] ${
-                  IS_ANDROID ? 'left-[14px]' : 'left-[43px]'
-                } justify-center items-center`}>
-                <Text className='text-sm font-bold text-txt-dm-primary pb-[3px]'>
-                  {activeFreeSlide + 1}/{freeImages.length}
-                </Text>
-              </View>
-            )}
-          </View>
+          {freeImages.length > 0 && (
+            <Swiper
+              autoplay={false}
+              loop={false}
+              showsPagination={false}
+              className='h-[236px]'>
+              {freeImages.map((slide, index) =>
+                slide ? (
+                  <View key={index}>{renderItem({ item: slide })}</View>
+                ) : null
+              )}
+            </Swiper>
+          )}
+          {/* {freeImages.length > 1 && (
+            <View className='w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[14px] left-[24px] justify-center items-center'>
+              <Text className='text-sm font-bold text-txt-dm-primary pb-[3px]'>
+                {activeFreeSlide + 1}/{freeImages.length}
+              </Text>
+            </View>
+          )} */}
         </View>
         <View className='flex flex-col ml-0 mt-[-10px]'>
           {item.post_images
@@ -964,7 +993,7 @@ const ProfilePosts = ({
             </TouchableOpacity>
           )}
         </View>
-      </TouchableOpacity>
+      </View>
       {/* <ModalWantByPost
         isModalVisible={isModalVisible}
         setIsModalVisible={setIsModalVisible}
