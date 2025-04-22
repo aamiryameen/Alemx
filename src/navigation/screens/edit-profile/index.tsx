@@ -459,7 +459,7 @@ function EditProfileScreen({
       const { nickname, name, surname, birthdate, gender, avatar, info, link } =
         data;
 
-      if (avatar) {
+      if (typeof avatar !== 'string') {
         const fileWithName = {
           ...avatar,
           name: avatar.fileName
