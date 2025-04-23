@@ -3,6 +3,9 @@ import {
   AppAssetsDto,
   AppCreateWalletParams,
   AppFeeDto,
+  AppMaxAmountDto,
+  AppMaxAmountTransferParams,
+  AppMaxAmountWithdrawParams,
   AppTransferParams,
   AppUsersDto,
   AppUserUnifiedBalanceDto,
@@ -114,6 +117,16 @@ export const getPlatformFeeApi = async (params: PlatformFeeParams) => {
 export const getTransferFeeApi = async (params: TransferFeeParams) => {
   const response = await client.post<AppFeeDto>(
     'transaction/transfer/estimate-fee',
+    params
+  );
+  return response.data;
+};
+
+export const getTransactionMaxAmountApi = async (
+  params: AppMaxAmountWithdrawParams | AppMaxAmountTransferParams
+) => {
+  const response = await client.post<AppMaxAmountDto>(
+    'transaction/max-amount',
     params
   );
   return response.data;

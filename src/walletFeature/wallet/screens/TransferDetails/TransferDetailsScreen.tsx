@@ -25,7 +25,7 @@ import { AppButton } from '@app/walletFeature/wallet/common/components/AppButton
 import {
   createTransferApi,
   getPlatformFeeApi,
-  getTransferFeeApi
+  getTransactionMaxAmountApi
 } from '@app/walletFeature/wallet/api';
 import {
   LevelFee,
@@ -90,7 +90,7 @@ export const TransferDetailsScreen: FC = () => {
       setIsLoading(true);
       try {
         await createTransferApi({
-          assetId: item.networks[0]?.asset.assetId,
+          assetId: 799, //TRX_USDT_S2UZ
           amount,
           feeLevel,
           receiverUserId: user.id
@@ -107,7 +107,7 @@ export const TransferDetailsScreen: FC = () => {
         setIsLoading(false);
       }
     },
-    [item.networks, navigate, user.id]
+    [navigate, user.id]
   );
   const validationSchema = useTransferFormValidation();
 
@@ -157,13 +157,16 @@ export const TransferDetailsScreen: FC = () => {
       });
       setCommissionAmount(platformFeeResponse.commissionAmount);
       setCommissionPercentage(platformFeeResponse.commissionPercentage);
-      const response = await getTransferFeeApi({
-        assetId: item.networks[0]?.asset.assetId,
-        amount: fields.amount.value,
-        feeLevel,
-        receiverUserId: user.id
+
+      const response = await getTransactionMaxAmountApi({
+        transfer_data: {
+          assetId: 799, //TRX_USDT_S2UZ
+          amount: fields.amount.value,
+          feeLevel,
+          receiverUserId: user.id
+        }
       });
-      setFee(response[feeLevel.toLowerCase()]?.networkFee || 0);
+      setFee(Number(response?.convertedNetworkFee ?? 0));
     } catch (e) {
       const error = e as AxiosError<AppWithdrawError>;
       if (typeof error.response?.data.error === 'string') {
@@ -172,7 +175,7 @@ export const TransferDetailsScreen: FC = () => {
     } finally {
       setIsFeeLoading(false);
     }
-  }, [fields.amount.value, item.networks, showError, user.id]);
+  }, [fields.amount.value, showError, user.id]);
 
   useFocusEffect(
     useCallback(() => {

@@ -359,3 +359,27 @@ export type TransferFeeParams = {
 export type AppLoginError = {
   detail: string;
 };
+
+export type AppMaxAmountWithdrawParams = {
+  withdraw_data?: {
+    assetId: number;
+    amount: string;
+    feeLevel: LevelFee;
+    receiverOneTimeAddress: string;
+  };
+};
+
+export type AppMaxAmountTransferParams = {
+  transfer_data?: {
+    assetId: number;
+    amount: string;
+    feeLevel: LevelFee;
+    receiverUserId: number;
+  };
+};
+
+export type AppMaxAmountDto = {
+  availableBalance: string;
+  convertedNetworkFee: string;
+  maxTransactionAmount: string;
+};

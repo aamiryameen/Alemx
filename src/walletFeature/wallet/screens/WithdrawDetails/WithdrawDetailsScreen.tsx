@@ -30,7 +30,7 @@ import { AppButton } from '@app/walletFeature/wallet/common/components/AppButton
 import {
   createWithdrawApi,
   getPlatformFeeApi,
-  getTransactionFeeApi,
+  getTransactionMaxAmountApi,
   getValidateAmountApi
 } from '@app/walletFeature/wallet/api';
 import { AxiosError } from 'axios';
@@ -129,7 +129,7 @@ export const WithdrawDetailsScreen: FC = () => {
 
   const validateAmount = useCallback(async () => {
     try {
-      const response = await getValidateAmountApi({
+      await getValidateAmountApi({
         assetId: item.cryptoAsset.id,
         amount: fields.amount.value,
         feeLevel,
@@ -160,13 +160,15 @@ export const WithdrawDetailsScreen: FC = () => {
       });
       setCommissionAmount(platformFeeResponse.commissionAmount);
       setCommissionPercentage(platformFeeResponse.commissionPercentage);
-      const response = await getTransactionFeeApi({
-        assetId: item.cryptoAsset.id,
-        amount: fields.amount.value,
-        feeLevel,
-        receiverOneTimeAddress: fields.address.value
+      const response = await getTransactionMaxAmountApi({
+        withdraw_data: {
+          assetId: item.cryptoAsset.id,
+          amount: fields.amount.value,
+          feeLevel,
+          receiverOneTimeAddress: fields.address.value
+        }
       });
-      setFee(response[feeLevel.toLowerCase()]?.networkFee || 0);
+      setFee(Number(response?.convertedNetworkFee ?? 0));
     } catch (e) {
       const error = e as AxiosError<AppWithdrawError>;
       if (typeof error.response?.data.error === 'string') {
