@@ -30,7 +30,8 @@ import { AppButton } from '@app/walletFeature/wallet/common/components/AppButton
 import {
   createWithdrawApi,
   getPlatformFeeApi,
-  getTransactionFeeApi
+  getTransactionFeeApi,
+  getValidateAmountApi
 } from '@app/walletFeature/wallet/api';
 import { AxiosError } from 'axios';
 import {
@@ -126,9 +127,33 @@ export const WithdrawDetailsScreen: FC = () => {
     onSubmit
   });
 
+  const validateAmount = useCallback(async () => {
+    try {
+      const response = await getValidateAmountApi({
+        assetId: item.cryptoAsset.id,
+        amount: fields.amount.value,
+        feeLevel,
+        receiverOneTimeAddress: fields.address.value
+      });
+    } catch (e) {
+      const error = e as AxiosError<AppWithdrawError>;
+      if (typeof error.response?.data.error !== 'string') {
+        setErrors({
+          amount: `${error.response?.data.error.message}`
+        });
+      }
+    }
+  }, [
+    fields.address.value,
+    fields.amount.value,
+    item.cryptoAsset.id,
+    setErrors
+  ]);
+
   const getFee = useCallback(async () => {
     setIsFeeLoading(true);
     try {
+      await validateAmount();
       const platformFeeResponse = await getPlatformFeeApi({
         amount: fields.amount.value,
         transaction_type: TransactionType.Withdrawal
@@ -156,7 +181,8 @@ export const WithdrawDetailsScreen: FC = () => {
     fields.address.value,
     fields.amount.value,
     item.cryptoAsset.id,
-    setErrors
+    setErrors,
+    validateAmount
   ]);
 
   const receivedAmount = useMemo(
