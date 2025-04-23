@@ -42,6 +42,8 @@ function ChangePasswordScreen({
     resolver: zodResolver(changePasswordSchema)
   });
 
+  console.log('errors: ' + JSON.stringify(errors, null, 2));
+
   function handleForgotPassword() {
     //@ts-ignore
     navigation.navigate('ChangePasswordStack', {
@@ -52,6 +54,11 @@ function ChangePasswordScreen({
   async function handleContinue(data: ChangePasswordFormData) {
     if (data.current_password === data.new_password) {
       showErrorToast('The password cannot be the same');
+      return;
+    }
+
+    if (data.new_password !== data.password_confirm) {
+      showErrorToast('Passwords does not match');
       return;
     }
 

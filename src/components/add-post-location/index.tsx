@@ -1,14 +1,15 @@
-import React, { RefObject, useEffect, useState } from 'react';
-
-import { View, PermissionsAndroid, TouchableOpacity, Text } from 'react-native';
+import React, { RefObject, useRef, useState } from 'react';
+import {
+  View,
+  PermissionsAndroid,
+  TouchableOpacity,
+  Text,
+  Platform
+} from 'react-native';
 import Geolocation from '@react-native-community/geolocation';
-import MapView, { Marker } from 'react-native-maps';
-
+import WebView from 'react-native-webview';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-
 import ActionSheet from 'components/bottom-sheets/action-sheet';
-
-import { IS_ANDROID } from 'lib/constants/platform';
 
 interface AddPostLocationProps {
   sheetRef: RefObject<BottomSheetModalMethods>;
@@ -26,65 +27,95 @@ function AddPostLocation({
     longitude: number;
   } | null>(null);
 
-  useEffect(() => {
-    const requestLocationPermission = async () => {
-      if (IS_ANDROID) {
-        const granted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION
-        );
-        if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
-          console.warn('Разрешение на геолокацию не получено');
-          return;
+  const webviewRef = useRef(null);
+
+  const htmlContent = `
+  <!DOCTYPE html>
+  <html>
+    <head>
+      <meta charset="utf-8">
+      <title>OSM Map</title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <style>
+        html, body, #map {
+          height: 100%;
+          margin: 0;
+          padding: 0;
         }
-      }
+      </style>
+      <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+      <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    </head>
+    <body>
+      <div id="map"></div>
+      <script>
+        var map = L.map('map').setView([0, 0], 2);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19
+        }).addTo(map);
+      </script>
+    </body>
+  </html>
+`;
 
-      Geolocation.getCurrentPosition(
-        position => {
-          const { latitude, longitude } = position.coords;
-          setTempLocation({ latitude, longitude });
-        },
-        error => console.warn(error.message),
-        { enableHighAccuracy: true, timeout: 20000, maximumAge: 1000 }
+  const getLocation = () => {
+    Geolocation.getCurrentPosition(
+      position => {
+        const { latitude, longitude } = position.coords;
+        const jsCode = `
+          var latlng = L.latLng(${latitude}, ${longitude});
+          map.setView(latlng, 16);
+          L.marker(latlng).addTo(map).openPopup();
+          true;
+        `;
+        webviewRef.current?.injectJavaScript(jsCode);
+        setTempLocation({ latitude, longitude });
+      },
+      error => {
+        console.log('Error location:', error.message);
+      },
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 1000 }
+    );
+  };
+
+  const handleMapLoaded = async () => {
+    if (Platform.OS === 'android') {
+      const granted = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION
       );
-    };
-
-    requestLocationPermission();
-  }, []);
+      if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+        return;
+      }
+    }
+    getLocation();
+  };
 
   return (
     <ActionSheet height={isStory ? 520 : 450} ref={sheetRef} isLine>
-      <View className='flex-1 mt-[20px] rounded-lg max-h-[382px] overflow-hidden'>
-        {tempLocation && (
-          <View className='flex-1'>
-            <MapView
-              style={{
-                flex: 1
-              }}
-              showsUserLocation={true}
-              region={
-                tempLocation
-                  ? {
-                      latitude: tempLocation.latitude,
-                      longitude: tempLocation.longitude,
-                      latitudeDelta: 0.01,
-                      longitudeDelta: 0.01
-                    }
-                  : undefined
-              }>
-              {tempLocation && <Marker coordinate={tempLocation} />}
-            </MapView>
-          </View>
-        )}
+      <View
+        style={{ flex: 1 }}
+        className='rounded-lg max-h-[422px] overflow-hidden'>
+        <WebView
+          ref={webviewRef}
+          originWhitelist={['*']}
+          source={{ html: htmlContent }}
+          javaScriptEnabled={true}
+          domStorageEnabled={true}
+          allowFileAccess={true}
+          allowUniversalAccessFromFileURLs={true}
+          mixedContentMode='always'
+          onLoadEnd={handleMapLoaded}
+          style={{ flex: 1 }}
+        />
       </View>
       <View className='flex flex-row w-full items-center mt-6'>
         <TouchableOpacity
           className='flex-1 justify-center items-center bg-red-1 h-[49px] rounded-lg'
-          onPress={() =>
-            handleSaveLocation(
-              tempLocation?.latitude as number,
-              tempLocation?.longitude as number
-            )
-          }>
+          onPress={() => {
+            if (tempLocation) {
+              handleSaveLocation(tempLocation.latitude, tempLocation.longitude);
+            }
+          }}>
           <Text className='font-inter text-sm font-semibold text-lm-primary'>
             SET LOCATION
           </Text>
