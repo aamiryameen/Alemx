@@ -70,6 +70,7 @@ import FollowIcon from 'assets/svgs/follow.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
 import CLockIcon from 'assets/svgs/clock-sec.svg';
 import FullScreenIcon from 'assets/svgs/full-screen.svg';
+import { User } from 'types/base/User';
 
 interface CustomError extends Error {
   response?: {
@@ -90,6 +91,7 @@ interface ProfilePostProps {
   toggleFeedLike?: (value: number) => void;
   toggleFeedSavePost?: (value: number) => void;
   toggleFeedFollow?: (value: number) => void;
+  toggleFeedRepost?: (value: number) => void;
   handleScrollToIndex?: () => void;
 }
 
@@ -108,6 +110,7 @@ const ProfilePosts = ({
   toggleFeedLike,
   toggleFeedSavePost,
   toggleFeedFollow,
+  toggleFeedRepost,
   handleScrollToIndex
 }: ProfilePostProps) => {
   const [activeFreeSlide, setActiveFreeSlide] = useState(0);
@@ -665,7 +668,7 @@ const ProfilePosts = ({
 
   function handleRedirectToViewPost() {
     if (item?.id) {
-      navigation.navigate('Post', { postId: item?.id });
+      navigation.navigate('Post', { postId: item?.id as unknown as string });
     }
   }
 
@@ -1017,6 +1020,7 @@ const ProfilePosts = ({
         isOpen={isOpenShare}
         isFeed={isFeed}
         photoLink={item?.post_images[0]?.images?.image_url || ''}
+        toggleFeedRepost={toggleFeedRepost}
       />
       <MenuSheet ref={menuSheetRef} height={postBtns.length * 50}>
         {postBtns.map(btn => (
@@ -1036,7 +1040,7 @@ const ProfilePosts = ({
         isOpen={isVisibleMediaPopup}
         setIsOpen={handleCloseMediaPopup}
         media={activeMedia as string}
-        user={item.profile_data}
+        user={item.profile_data as unknown as User}
         isPost
       />
       <WhoLikesActionSheet

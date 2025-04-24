@@ -138,7 +138,7 @@ function MyStoriesScreen() {
             id: story.story_id,
             content,
             file: null,
-            date: new Date()
+            date: story.created || new Date()
           };
 
           const musicData =
