@@ -85,6 +85,25 @@ function HomeScreen() {
     [posts]
   );
 
+  const toggleFeedRepost = useCallback(
+    (postId: number) => {
+      const updatedPosts = posts.map(post =>
+        post.id === postId
+          ? {
+              ...post,
+              total_reposts: post.total_reposts + 1
+            }
+          : post
+      );
+      setPosts(updatedPosts);
+    },
+    [posts]
+  );
+
+  // function toggleFeedRepost() {
+  //   console.log(1);
+  // }
+
   const toggleFeedSavePost = useCallback(
     (postId: number) => {
       const updatedPosts = posts.map(post =>
@@ -184,6 +203,7 @@ function HomeScreen() {
                 toggleFeedLike={toggleFeedLike}
                 toggleFeedSavePost={toggleFeedSavePost}
                 toggleFeedFollow={toggleFeedFollow}
+                toggleFeedRepost={toggleFeedRepost}
               />
             )}
           </View>
