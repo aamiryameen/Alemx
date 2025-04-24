@@ -164,7 +164,7 @@ export const TransferDetailsScreen: FC = () => {
         }
       });
       if (Number(fields.amount.value) > Number(response.maxTransactionAmount)) {
-        return setErrors({ amount: 'Insufficient balance' });
+        setErrors({ amount: 'Insufficient balance' });
       }
       setFee(Number(response?.convertedNetworkFee ?? 0));
     } catch (e) {
