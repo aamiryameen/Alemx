@@ -163,6 +163,9 @@ export const TransferDetailsScreen: FC = () => {
           receiverUserId: user.id
         }
       });
+      if (Number(fields.amount.value) > Number(response.maxTransactionAmount)) {
+        return setErrors({ amount: 'Insufficient balance' });
+      }
       setFee(Number(response?.convertedNetworkFee ?? 0));
     } catch (e) {
       const error = e as AxiosError<AppWithdrawError>;
