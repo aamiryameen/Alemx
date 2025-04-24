@@ -46,7 +46,6 @@ import {
 import _ from 'lodash';
 import { AppActivityIndicator } from 'walletFeature/wallet/common/components/AppActivityIndicator/AppActivityIndicator';
 import { AmountValue } from 'walletFeature/wallet/components/AmountValue/AmountValue';
-import { useAppToast } from 'walletFeature/wallet/common/components/AppToast/useAppToast';
 
 const InputAmountRightContent: FC<{
   symbol: string;
@@ -113,7 +112,7 @@ export const TransferDetailsScreen: FC = () => {
 
   const initialValues = useMemo(() => getTransferFormInitialValues(), []);
 
-  const { fields, formik } = useForm({
+  const { fields, formik, setErrors } = useForm({
     initialValues,
     validationSchema,
     onSubmit
@@ -146,8 +145,6 @@ export const TransferDetailsScreen: FC = () => {
     [fields.amount.value]
   );
 
-  const { showError } = useAppToast();
-
   const getFee = useCallback(async () => {
     setIsFeeLoading(true);
     try {
@@ -170,16 +167,15 @@ export const TransferDetailsScreen: FC = () => {
     } catch (e) {
       const error = e as AxiosError<AppWithdrawError>;
       if (typeof error.response?.data.error === 'string') {
-        showError(error.response?.data.error);
+        setErrors({ amount: error.response?.data.error });
       }
     } finally {
       setIsFeeLoading(false);
     }
-  }, [fields.amount.value, showError, user.id]);
+  }, [fields.amount.value, setErrors, user.id]);
 
   useFocusEffect(
     useCallback(() => {
-      fields.amount.setValue('');
       formik.setErrors({});
       formik.setTouched({ amount: false });
     }, []) // eslint-disable-line react-hooks/exhaustive-deps

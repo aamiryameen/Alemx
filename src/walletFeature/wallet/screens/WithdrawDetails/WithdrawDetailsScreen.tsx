@@ -232,7 +232,7 @@ export const WithdrawDetailsScreen: FC = () => {
         />
         <AppInput
           keyboardType='numeric'
-          placeholder='Paste amount'
+          placeholder='Min amount 10 USDT '
           title='Withdraw amount'
           {...fields.amount}
           value={fields.amount.value.replace(',', '.').replace(' ', '')}

@@ -5,7 +5,7 @@ import { WithdrawFormValues } from './types';
 
 export const getWithdrawFormInitialValues = (): WithdrawFormValues => ({
   address: '',
-  amount: '',
+  amount: ''
 });
 
 export const useWithdrawFormValidation = () =>
@@ -15,8 +15,8 @@ export const useWithdrawFormValidation = () =>
         address: string().required('Please enter receiving address'),
         amount: number()
           .typeError('Amount must be a number')
-          .moreThan(0, 'Amount must be positive value')
-          .required('Amount is required'),
+          .min(10, 'Minimum withdrawal amount is 10 USDT')
+          .required('Amount is required')
       }),
-    [],
+    []
   );

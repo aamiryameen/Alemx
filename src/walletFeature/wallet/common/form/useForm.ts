@@ -39,8 +39,11 @@ export function useForm<FV extends FormikValues>({
   const getField = useCallback(
     <V>(name: keyof FV): Field<V> => {
       const isValid = !(!!errors[name] && touched[name]);
-      const setValue = (value: V | undefined) =>
-        setFieldValue(name as string, value);
+      const setValue = async (value: V | undefined) => {
+        await setFieldValue(name as string, value);
+        await formik.setFieldTouched(name as string, true);
+        await validateField(name as string);
+      };
       return {
         value: values[name],
         errorMessage: !isValid ? (errors[name] as string) : '',
@@ -51,7 +54,7 @@ export function useForm<FV extends FormikValues>({
         variant: isValid ? 'normal' : 'error'
       };
     },
-    [errors, handleBlur, setFieldValue, touched, values]
+    [errors, formik, handleBlur, setFieldValue, touched, validateField, values]
   );
 
   const fields = useMemo(

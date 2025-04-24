@@ -39,7 +39,7 @@ export const AmountValue: FC<{
     cloneElement(Component, {
       // @ts-ignore
       onPress: decimals >= 4 ? toggleTooltip : undefined,
-      children: content
+      children: Number(value) >= 0 ? content : '--'
     })
   ) : (
     <AppText
