@@ -12,9 +12,9 @@ import { selectUserInfo } from '@app/walletFeature/wallet/redux/selectors';
 
 export const TransactionDetailsHeader: FC<{
   item: UnionTransaction;
-  commission: string;
-  commissionInUsd: number;
-  isReceiver: boolean;
+  commission?: string;
+  commissionInUsd?: number;
+  isReceiver?: boolean;
 }> = ({ item, commission, commissionInUsd, isReceiver }) => {
   const userInfo = useSelector(selectUserInfo);
   const { colors } = useAppTheme();
@@ -59,7 +59,7 @@ export const TransactionDetailsHeader: FC<{
         {formatNumber(
           isReceiver
             ? Number(item.amountUsd)
-            : Number(item.amountUsd) + commissionInUsd,
+            : Number(item.amountUsd) + Number(commissionInUsd ?? 0),
           'currency',
           2,
           item.cryptoAsset.decimals
