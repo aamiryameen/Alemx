@@ -302,6 +302,7 @@ export const WithdrawDetailsScreen: FC = () => {
               <AppActivityIndicator size='small' />
             ) : (
               <AmountValue
+                hideNegative
                 value={receivedAmount}
                 Component={
                   <AppText

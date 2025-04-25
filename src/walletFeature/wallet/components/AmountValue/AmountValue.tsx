@@ -13,8 +13,9 @@ import { formatNumber } from '@app/walletFeature/wallet/common/utils/number';
 
 export const AmountValue: FC<{
   value: string | number;
+  hideNegative?: boolean;
   Component?: ReactElement;
-}> = ({ value, Component }) => {
+}> = ({ value, Component, hideNegative }) => {
   const [isTooltipShown, setIsTooltipShown] = useState(false);
 
   const toggleTooltip = useCallback(() => {
@@ -39,7 +40,7 @@ export const AmountValue: FC<{
     cloneElement(Component, {
       // @ts-ignore
       onPress: decimals >= 4 ? toggleTooltip : undefined,
-      children: Number(value) >= 0 ? content : '--'
+      children: Number(value) >= 0 ? content : hideNegative ? '--' : content
     })
   ) : (
     <AppText
