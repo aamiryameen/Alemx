@@ -97,7 +97,7 @@ function BottomTabs() {
             )
           }}
         />
-        <Tab.Screen
+        {/* <Tab.Screen
           name='ReelsStack'
           component={ReelsStack}
           options={({ route }) => {
@@ -129,7 +129,7 @@ function BottomTabs() {
               });
             }
           }}
-        />
+        /> */}
         <Tab.Screen
           name='ChatsStack'
           component={ChatsStack}
