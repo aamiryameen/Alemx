@@ -15,6 +15,7 @@ import StyledSheetModal from 'components/styled/bottom-sheet';
 import SheetBackrop from 'components/bottom-sheets/sheet-backdrop';
 
 import ArrowLeftIcon from 'assets/svgs/arrow-left.svg';
+import CloseIcon from 'assets/svgs/close.svg';
 
 interface Props {
   height: number | string;
@@ -22,11 +23,20 @@ interface Props {
   title?: string;
   isLine?: boolean;
   bg?: string;
+  btnClose?: boolean;
   onSheetClose?: () => void;
 }
 
 function ActionSheet(
-  { children, height, title, isLine = false, bg, onSheetClose }: Props,
+  {
+    children,
+    height,
+    title,
+    isLine = false,
+    bg,
+    onSheetClose,
+    btnClose = false
+  }: Props,
   ref: ForwardedRef<BottomSheetModal>
 ) {
   const insets = useSafeAreaInsets();
@@ -61,11 +71,18 @@ function ActionSheet(
       backgroundStyle={{ backgroundColor: bg ? bg : COLORS.primaryBg }}>
       <View className={isLine ? 'flex-1 px-4 py-0' : 'flex-1 px-5 py-6'}>
         <View className='flex-row items-center relative py-1'>
-          {!isLine && (
+          {!isLine && !btnClose && (
             <IconButton
               onPress={handleCloseSheet}
               className='absolute left-0 top-2 z-50'>
               <ArrowLeftIcon />
+            </IconButton>
+          )}
+          {btnClose && (
+            <IconButton
+              onPress={handleCloseSheet}
+              className='absolute left-0 top-[12px] z-50 bg-gray-2 p-[7px]'>
+              <CloseIcon />
             </IconButton>
           )}
           {isLine && (
@@ -73,7 +90,10 @@ function ActionSheet(
               <View className='h-[4px] w-[100px] bg-gray-85 opacity-10' />
             </View>
           )}
-          <Headline className='flex-1 text-center font-int-semibold'>
+          <Headline
+            className={`flex-1 text-center font-int-semibold ${
+              btnClose && 'text-lm-primary mt-[8px]'
+            }`}>
             {title}
           </Headline>
         </View>
