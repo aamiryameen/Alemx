@@ -167,7 +167,7 @@ function SharePostActionSheet({
                   onBlur={() => setIsFocus(false)}
                 />
                 <IconButton onPress={handleClickSearch}>
-                  <SearchIcon />
+                  <SearchIcon color='white' />
                 </IconButton>
               </View>
               <UserSearch
@@ -182,7 +182,7 @@ function SharePostActionSheet({
                 Share
               </Text>
               <IconButton onPress={handleClickSearch}>
-                <SearchIcon />
+                <SearchIcon color='white' />
               </IconButton>
             </View>
           )}
