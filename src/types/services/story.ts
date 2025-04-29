@@ -51,6 +51,7 @@ export interface StoryDataItem {
     created: Date;
     status: string;
   }[];
+  allow_comments: boolean;
 }
 
 export interface StoryResponceImages {

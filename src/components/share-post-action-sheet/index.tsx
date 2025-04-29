@@ -37,6 +37,7 @@ interface SharePostActionSheetProps {
   isOpen: boolean;
   isFeed?: boolean;
   photoLink: string;
+  toggleFeedRepost?: (value: number) => void;
 }
 
 interface UserSearchProps {
@@ -53,7 +54,8 @@ function SharePostActionSheet({
   id,
   isOpen,
   isFeed = false,
-  photoLink
+  photoLink,
+  toggleFeedRepost
 }: SharePostActionSheetProps) {
   const [isSearch, setIsSearch] = useState(false);
   const [searchText, setSearchText] = useState('');
@@ -104,6 +106,7 @@ function SharePostActionSheet({
       if (id) {
         await addPostToMyFeed(id);
         handleCloseWindow();
+        toggleFeedRepost && toggleFeedRepost(id);
         showSuccessToast('You have successfully added a post to your feed');
       }
     } catch (e) {
@@ -164,7 +167,7 @@ function SharePostActionSheet({
                   onBlur={() => setIsFocus(false)}
                 />
                 <IconButton onPress={handleClickSearch}>
-                  <SearchIcon />
+                  <SearchIcon color='white' />
                 </IconButton>
               </View>
               <UserSearch
@@ -179,7 +182,7 @@ function SharePostActionSheet({
                 Share
               </Text>
               <IconButton onPress={handleClickSearch}>
-                <SearchIcon />
+                <SearchIcon color='white' />
               </IconButton>
             </View>
           )}
@@ -210,7 +213,6 @@ function SharePostActionSheet({
         <View className='flex-1 max-h-[200px] border-t border-blue-2'>
           <ShareLinks
             referralLink={`https://staging-api.alemx.com/post/${id}`}
-            gapInside={25}
             handleCloseSheet={() => {}}
             isPost
             isFeed={isFeed}

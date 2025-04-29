@@ -115,37 +115,37 @@ function PostControllers({
           </Text>
         </TouchableOpacity>
       </View>
-      {isFeed && (
+      <View className='relative'>
+        {visibleMenu === 'smile' && (
+          <View
+            className='flex-row items-center flex-wrap overflow-hidden w-[200px] bottom-[48px] right-[0px] border border-gray-2 rounded-lg px-3 py-4 bg-dm-primary justify-between'
+            style={{
+              position: 'absolute'
+            }}>
+            {smileData.map((item, index) => (
+              <TouchableOpacity
+                key={index}
+                onPress={() => handleClickReaction(item)}>
+                <Text className='font-inter text-[22px] font-normal text-lm-primary'>
+                  {item}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
+        <IconButton
+          className={`border border-transparent ${
+            visibleMenu === 'smile'
+              ? 'px-3 border-red-1 rounded-xl h-[41px]'
+              : 'px-3 bg-gray-7 rounded-xl h-[41px]'
+          }`}
+          onPress={() => handleCLickMenu('smile')}>
+          <SmileIcon color='white' />
+        </IconButton>
+      </View>
+      {/* {isFeed && (
         <View className='relative'>
-          {visibleMenu === 'smile' && (
-            <View
-              className='flex-row items-center flex-wrap overflow-hidden w-[200px] bottom-[48px] right-[-30px] border border-gray-2 rounded-lg px-3 py-4 bg-dm-primary justify-between'
-              style={{
-                position: 'absolute'
-              }}>
-              {smileData.map((item, index) => (
-                <TouchableOpacity
-                  key={index}
-                  onPress={() => handleClickReaction(item)}>
-                  <Text className='text-[22px]'>{item}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          )}
-          <IconButton
-            className={`border border-transparent ${
-              visibleMenu === 'smile'
-                ? 'px-3 border-red-1 rounded-xl h-[41px]'
-                : 'px-3 bg-gray-7 rounded-xl h-[41px]'
-            }`}
-            onPress={() => handleCLickMenu('smile')}>
-            <SmileIcon color='white' />
-          </IconButton>
-        </View>
-      )}
-      {isFeed && (
-        <View className='relative'>
-          {/* {visibleMenu === 'money' && (
+          {visibleMenu === 'money' && (
             <View
               className=' w-[144px] h-auto bg-dm-primary bottom-[48px] right-0 border border-gray-2 rounded-lg px-3 py-4'
               style={{
@@ -170,8 +170,8 @@ function PostControllers({
                 </Text>
               </TouchableOpacity>
             </View>
-          )} */}
-          {/* <IconButton
+          )}
+          <IconButton
             className={`border border-transparent ${
               visibleMenu === 'money'
                 ? 'px-3 border-red-1 rounded-xl h-[41px]'
@@ -179,9 +179,9 @@ function PostControllers({
             }`}
             onPress={() => handleCLickMenu('money')}>
             <MoneyIcon color='white' />
-          </IconButton> */}
+          </IconButton>
         </View>
-      )}
+      )} */}
       {/* {!isFeed && (
         <View className='flex flex-row items-center h-[41px] px-3 bg-gray-7 rounded-xl'>
           <TouchableOpacity>

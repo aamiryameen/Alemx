@@ -106,11 +106,11 @@ function MyStoriesScreen() {
   }
 
   useEffect(() => {
-    if (data?.success) {
+    if (data?.success && data?.data?.stories) {
       try {
-        const transformed = data.data.map(story => {
+        const transformed = data.data.stories.map(story => {
           const storyImages = story.story_images || [];
-          const storyMusics = story.story_musics || [];
+          const storyMusics = story.story_music || [];
 
           const content = storyImages.map((image: StoryResponceImages) => ({
             content: {
@@ -138,7 +138,7 @@ function MyStoriesScreen() {
             id: story.story_id,
             content,
             file: null,
-            date: new Date(story.created)
+            date: story.created || new Date()
           };
 
           const musicData =
@@ -218,7 +218,7 @@ function MyStoriesScreen() {
           )
         }
       />
-      <View className='flex flex-row w-full px-4 mt-1'>
+      {/* <View className='flex flex-row w-full px-4 mt-1'>
         <TouchableOpacity
           className={`flex-1 justify-center items-center border-b h-8 ${
             activeTab === 'my' ? 'border-red-1' : 'border-transparent'
@@ -242,11 +242,11 @@ function MyStoriesScreen() {
             Saved Stories
           </Text>
         </TouchableOpacity>
-      </View>
+      </View> */}
       {activeTab === 'my' && (
         <ScrollView>
           {stories.length > 0 ? (
-            <View className='flex-1 flex-row items-center flex-wrap mx-3 mt-[21px]'>
+            <View className='flex-1 flex-row items-center flex-wrap mx-3'>
               {stories.map(item => (
                 <StoryCard
                   item={

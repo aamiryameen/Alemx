@@ -13,18 +13,22 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Asset, launchImageLibrary } from 'react-native-image-picker';
 
 import useUser from 'store/user';
-import IconButton from 'components/icon-button';
 import { showErrorToast } from 'lib/utils/toast';
 import { bytesToKB } from 'lib/utils/bytes-to-kb';
+import { contactFormSchema } from 'lib/validations/contact-form';
+import { CONTACT_FORM_ISSUES } from 'lib/constants/contact-issues';
+
+import IconButton from 'components/icon-button';
 import Caption from 'components/typography/caption';
 import LoadingModal from 'components/modals/loading';
 import TextPrimary from 'components/typography/text-primary';
-import { contactFormSchema } from 'lib/validations/contact-form';
-import { CONTACT_FORM_ISSUES } from 'lib/constants/contact-issues';
+
 import useContactSupport from 'services/contact/use-contact-support';
 import TextInputMultiline from 'components/form/text-input/multiline';
+
 import type { ContactFormData } from 'types/form/contact-form';
 import type { MyProfileStackScreenProps } from 'types/navigation';
+
 import PlusIcon from 'assets/svgs/plus.svg';
 import CloseIcon from 'assets/svgs/close.svg';
 import AttachIcon from 'assets/svgs/attachment.svg';
@@ -47,7 +51,7 @@ function ContactFormScreen({
   const fileWidth = (width - screenHorizontalPadding * 2 - fileMargin) / 2;
   const [isOpen, setIsOpen] = useState(false);
   const animationValue = useRef(new Animated.Value(0)).current;
-  const [selectedPlaceholder, setSelectedPlaceholder] = useState<string>('');
+  const [selectedPlaceholder, setSelectedPlaceholder] = useState('');
   const {
     control,
     setValue,
@@ -164,14 +168,14 @@ function ContactFormScreen({
     navigation.goBack();
   }
 
-  const toggleDropdown = () => {
+  function toggleDropdown() {
     Animated.timing(animationValue, {
       toValue: isOpen ? 0 : 1,
       duration: 300,
       useNativeDriver: false
     }).start();
     setIsOpen(!isOpen);
-  };
+  }
 
   const dropdownHeight = animationValue.interpolate({
     inputRange: [0, 1],
@@ -229,7 +233,11 @@ function ContactFormScreen({
                 }}
                 nestedScrollEnabled={true}>
                 {CONTACT_FORM_ISSUES.map((item, index) => (
-                  <View
+                  <TouchableOpacity
+                    onPress={() => {
+                      handleIssueSelectPress(item.id);
+                      setSelectedPlaceholder(item.title);
+                    }}
                     key={index}
                     className={`border-b border-blue-6 ${
                       index === CONTACT_FORM_ISSUES.length - 1 && 'mb-[59px]'
@@ -237,17 +245,11 @@ function ContactFormScreen({
                     <Text className='font-inter text-xs font-normal text-lm-primary'>
                       {item.title}
                     </Text>
-                    <TouchableOpacity
-                      className='mt-4 mb-3'
-                      onPress={() => {
-                        handleIssueSelectPress(item.id);
-                        setSelectedPlaceholder(item.title);
-                      }}>
-                      <Text className='font-inter text-xs font-normal text-gray-1 pl-[10px]'>
-                        {item.issue}
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
+
+                    <Text className='font-inter text-xs font-normal text-gray-1 pl-[10px] mt-4 mb-3'>
+                      {item.issue}
+                    </Text>
+                  </TouchableOpacity>
                 ))}
               </ScrollView>
             </Animated.View>

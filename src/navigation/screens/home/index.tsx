@@ -14,22 +14,32 @@ import HomePageStories from './stories';
 import AttentionButton from 'components/attention-button';
 import ProfilePosts from 'components/profile-posts';
 import StarsNotice from 'components/stars-notice';
-import AdPost from 'components/ad-post';
 
 import { showSuccessToast } from 'lib/utils/toast';
 
 import useFeedPosts from 'services/posts/get-feed-posts';
+import AdPost from 'components/ad-post';
 import { campaignView } from 'services/adv/campaign-view';
+import useFeedStories, {
+  StoryItemData
+} from 'services/stories/get-feed-stories';
 
 function HomeScreen() {
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useFeedPosts();
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    refetch,
+    isLoading
+  } = useFeedPosts();
   const ref = useRef<FlashList<''> | null>(null);
   const [posts, setPosts] = useState<any[]>([]);
   const [isOpenStartNotice, setIsOpenStarsNotice] = useState(false);
   const [activeIdAdv, setActiveIdAdv] = useState<number | null>(null);
   const viewedAdsRef = useRef(new Set<number>());
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const { data: storiesData, refetch: refetchStories } = useFeedStories();
 
   const postsData = useMemo(() => {
     if (data) {
@@ -74,6 +84,25 @@ function HomeScreen() {
     },
     [posts]
   );
+
+  const toggleFeedRepost = useCallback(
+    (postId: number) => {
+      const updatedPosts = posts.map(post =>
+        post.id === postId
+          ? {
+              ...post,
+              total_reposts: post.total_reposts + 1
+            }
+          : post
+      );
+      setPosts(updatedPosts);
+    },
+    [posts]
+  );
+
+  // function toggleFeedRepost() {
+  //   console.log(1);
+  // }
 
   const toggleFeedSavePost = useCallback(
     (postId: number) => {
@@ -174,6 +203,7 @@ function HomeScreen() {
                 toggleFeedLike={toggleFeedLike}
                 toggleFeedSavePost={toggleFeedSavePost}
                 toggleFeedFollow={toggleFeedFollow}
+                toggleFeedRepost={toggleFeedRepost}
               />
             )}
           </View>
@@ -181,7 +211,13 @@ function HomeScreen() {
         ListFooterComponent={<View />}
         ListHeaderComponent={
           <View className='mx-3 mb-2'>
-            <HomePageStories />
+            <HomePageStories
+              data={
+                storiesData as {
+                  data: StoryItemData[];
+                }
+              }
+            />
             <HomeWidgets />
             <AttentionButton />
           </View>
@@ -194,6 +230,11 @@ function HomeScreen() {
         //   useRef([{ viewabilityConfig, onViewableItemsChanged }]).current
         // }
         // scrollEnabled={!activeIdAdv}
+        onRefresh={() => {
+          refetch();
+          refetchStories();
+        }}
+        refreshing={isLoading}
       />
       <StarsNotice
         isOpen={isOpenStartNotice}

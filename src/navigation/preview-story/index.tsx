@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import Video from 'react-native-video';
 import { IS_IOS } from 'lib/constants/platform';
-import { showSuccessToast } from 'lib/utils/toast';
+import { showSuccessToast, showUndoToast } from 'lib/utils/toast';
 
 import RNFS from 'react-native-fs';
 import Sound from 'react-native-sound';
@@ -64,6 +64,7 @@ import PointsIcon from 'assets/svgs/points.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
 import OffEyeIcon from 'assets/svgs/off-eye.svg';
+import { unhideStory } from 'services/stories/unhide-story';
 
 interface PreviewStoryProps {
   stories: StoriesData;
@@ -112,6 +113,7 @@ interface ActiveStoryData {
     latitude: number;
     longitude: number;
   };
+  allow_comments?: boolean;
 }
 
 const MAX_PREVIEW_TIME = 10000;
@@ -137,7 +139,7 @@ function PreviewStory({
   const remainingTime = useRef(MAX_PREVIEW_TIME);
   const videoPlayerRef = useRef<any>(null);
   let longPressTimer = useRef<NodeJS.Timeout | null>(null);
-  const { width, height } = Dimensions.get('window');
+  // const { width, height } = Dimensions.get('window');
   const [isMuted, setIsMuted] = useState(false);
   const [isLike, setIsLike] = useState(false);
   const [musicPlayer, setMusicPlayer] = useState<Sound | null>(null);
@@ -152,6 +154,12 @@ function PreviewStory({
   const reportRef = useRef<BottomSheetModal>(null);
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
   const [typeNotice, setTypeNotice] = useState<'delete' | 'hide' | null>(null);
+  const [windowWidth, setWindowWidth] = useState(
+    Dimensions.get('window').width
+  );
+  const [windowHeight, setWindowHeight] = useState(
+    Dimensions.get('window').height
+  );
 
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
@@ -327,7 +335,7 @@ function PreviewStory({
       <Video
         ref={videoPlayerRef}
         source={{ uri }}
-        style={{ width: width, height: height }}
+        style={{ width: windowWidth, height: windowHeight }}
         resizeMode='cover'
         repeat={false}
         paused={isPaused}
@@ -342,7 +350,11 @@ function PreviewStory({
     ) : (
       <Image
         source={{ uri }}
-        style={{ width: width, height: height, resizeMode: 'cover' }}
+        style={{
+          width: windowWidth,
+          height: windowHeight,
+          resizeMode: 'cover'
+        }}
       />
     );
   }
@@ -426,10 +438,13 @@ function PreviewStory({
     const MAX_Y = 70;
     const MAX_X = 90;
 
-    const newX = Math.min(MAX_X, Math.max(0, comment.x + (dx / width) * 100));
+    const newX = Math.min(
+      MAX_X,
+      Math.max(0, comment.x + (dx / windowWidth) * 100)
+    );
     const newY = Math.min(
       MAX_Y,
-      Math.max(MIN_Y, comment.y + (dy / height) * 100)
+      Math.max(MIN_Y, comment.y + (dy / windowHeight) * 100)
     );
 
     const updatedComment = { ...comment, x: newX, y: newY };
@@ -453,7 +468,7 @@ function PreviewStory({
   }
 
   const storyBtns: MenuSheetButtonProps[] =
-    user?.id == ownerUser?.id
+    user?.user_id == ownerUser?.id
       ? [
           {
             icon: <TrashIcon color='#717171' />,
@@ -506,7 +521,11 @@ function PreviewStory({
       if (activeStory?.content?.id) {
         await hideStory(activeStory?.content?.id);
         setIsVisibleNotice(false);
-        showSuccessToast('Story successfully hide');
+        showUndoToast({
+          text2: 'Cancel hide story',
+          onPress: () => handleUnHideStory(activeStory?.content?.id),
+          visibilityTime: 5000
+        });
         handleCloseMenuSheet();
 
         await stopMusic();
@@ -519,6 +538,18 @@ function PreviewStory({
           progressAnim.setValue(1);
           customTapRight && customTapRight(user?.id as string);
         }
+      }
+    } catch (e) {
+      console.error('Error delete story: ' + JSON.stringify(e, null, 2));
+    }
+  }
+
+  async function handleUnHideStory(id: number) {
+    try {
+      if (activeStory?.content?.id) {
+        await unhideStory(activeStory?.content?.id);
+        setIsVisibleNotice(false);
+        showSuccessToast(`Story successfully opened`);
       }
     } catch (e) {
       console.error('Error delete story: ' + JSON.stringify(e, null, 2));
@@ -712,6 +743,17 @@ function PreviewStory({
     }
   }, [isSheetOpen]);
 
+  useEffect(() => {
+    const onChange = ({ window }) => {
+      setWindowWidth(window.width);
+      setWindowHeight(window.height);
+    };
+
+    const subscription = Dimensions.addEventListener('change', onChange);
+
+    return () => subscription.remove();
+  }, []);
+
   return (
     <View className='relative flex-1'>
       {isKeyboardVisible && (
@@ -855,10 +897,10 @@ function PreviewStory({
         <View
           className={`absolute flex-row justify-between items-end w-full px-4 ${
             IS_IOS
-              ? ownerUser?.id != user?.id
+              ? ownerUser?.id != user?.user_id
                 ? 'bottom-[110px]'
                 : 'bottom-[50px]'
-              : ownerUser?.id != user?.id
+              : ownerUser?.id != user?.user_id
               ? 'bottom-[80px]'
               : 'bottom-[30px]'
           }`}>
@@ -915,7 +957,7 @@ function PreviewStory({
         className={`absolute ${
           IS_IOS ? 'bottom-[42px]' : 'bottom-3'
         } left-0 w-full`}>
-        {release && ownerUser?.id != user?.id && (
+        {release && ownerUser?.id != user?.user_id && (
           <View className='flex-row items-center justify-between bg-primary-bg h-[51px] border border-gray-2 mx-4 px-5 rounded-lg z-50'>
             <TextInput
               placeholder='Type comment ...'
@@ -923,6 +965,7 @@ function PreviewStory({
               placeholderTextColor='background: rgba(255, 255, 255, 0.3)'
               value={textComment}
               onChangeText={handleChangeText}
+              secureTextEntry
             />
             <IconButton onPress={handleCreateComment}>
               <TelegramIcon />
@@ -1009,6 +1052,8 @@ function PreviewStory({
         storyId={parseFloat(activeStory?.content?.id as unknown as string)}
         isSheetOpen={isSheetOpen}
         setIsSheetOpen={setIsSheetOpen}
+        customHandleClose={handleKeyboardClose}
+        isAllowComments={activeStory.allow_comments as boolean}
       />
       <ReportActionSheet
         sheetRef={reportRef}

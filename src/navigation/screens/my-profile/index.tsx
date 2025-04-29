@@ -305,13 +305,18 @@ function MyProfileScreen({
     }
   }, [route.params]);
 
-  const formatNumber = (num: number): string => {
+  const formatNumber = (num: number | null): string => {
+    if (num === null) {
+      return '0';
+    }
+
     if (num >= 1000) {
       const formatted = (num / 1000).toFixed(1);
       return `${
         formatted.endsWith('.0') ? formatted.slice(0, -2) : formatted
       }K`;
     }
+
     return num.toString();
   };
 
@@ -465,22 +470,36 @@ function MyProfileScreen({
   }
 
   const tabData = [
-    { id: PROFILE_TAB_BTNS[0]?.id, data: posts, loadMore: loadMoreUsers },
+    {
+      id: PROFILE_TAB_BTNS[0]?.id,
+      data: posts,
+      loadMore: loadMoreUsers,
+      refetch: refetchUserPosts,
+      isLoading: isLoadingUserPost
+    },
     {
       id: PROFILE_TAB_BTNS[2]?.id,
       data: photosPosts,
-      loadMore: loadMorePhotos
+      loadMore: loadMorePhotos,
+      refetch: refetchPhotosPosts,
+      isLoading: isLoadingPhotosPost
     },
     {
       id: PROFILE_TAB_BTNS[3]?.id,
       data: photosVideos,
-      loadMore: loadMoreVideos
+      loadMore: loadMoreVideos,
+      refetch: refetchVideosPosts,
+      isLoading: isLoadingVideosPost
     }
   ];
 
-  const { data, loadMore } = tabData.find(tab => tab.id === selectedTabId) || {
+  const { data, loadMore, refetch, isLoading } = tabData.find(
+    tab => tab.id === selectedTabId
+  ) || {
     data: [],
-    loadMore: () => {}
+    loadMore: () => {},
+    refetch: () => {},
+    isLoading: false
   };
 
   return (
@@ -508,6 +527,10 @@ function MyProfileScreen({
         ListFooterComponent={<View />}
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}
+        onRefresh={() => {
+          refetch();
+        }}
+        refreshing={isLoading}
       />
       <SuccessModal
         isVisible={successModalVisible}

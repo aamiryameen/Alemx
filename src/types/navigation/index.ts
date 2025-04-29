@@ -101,6 +101,9 @@ export type MyProfileStackParamList = {
   ContactForm: undefined;
   MyStoriesScreen: undefined;
   AdsIntensity: undefined;
+  Attention: undefined;
+  AttentionPrice: undefined;
+  TransactionHistory: undefined;
 };
 
 export type PublicProfileStackParamList = {
@@ -163,9 +166,12 @@ export type RootStackParamList = {
   ImageGallery: {
     images: string[];
   };
-  PreviewStory: { userId: number; profileIds: number[] };
+  PreviewStory: { userId: string; profileIds: number[] };
   Post: { postId: string };
   BlockAccessStory: { storyId: string };
+  AddLocation: {
+    handleSaveLocation: (latitude: number, longitude: number) => void;
+  };
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =

@@ -69,7 +69,7 @@ function TransactionHistoryScreen() {
                     className='w-8 h-8'
                     source={{ uri: item?.profile.user_profile }}
                   />
-                  <Text className='font-inter font-light text-sm text-lm-primary'>
+                  <Text className='font-inter font-light text-sm text-lm-primary ml-2'>
                     {item?.profile?.username}
                   </Text>
                 </View>

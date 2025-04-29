@@ -110,7 +110,6 @@ function AddAdvScreen({ route }: RootStackScreenProps<'AddAdv'>) {
   const postId = route?.params?.postId;
   const [activePhoto, setActivePhoto] = useState<MediaFile | null>(null);
   const ref = useRef<BottomSheetModal>(null);
-  const sheetRef = useRef<BottomSheetModal>(null);
   const [ageRange, setAgeRange] = useState([18, 100]);
   const [minAge, maxAge] = useMemo(() => ageRange, [ageRange]);
   const [activeScreen, setActiveScreen] = useState<'Add' | 'Edit' | 'Preview'>(
@@ -351,23 +350,23 @@ function AddAdvScreen({ route }: RootStackScreenProps<'AddAdv'>) {
     }
   };
 
-  const handleOpenSheet = useCallback(() => {
-    sheetRef.current?.present();
-  }, []);
-
   async function addLocationToPost(latitude: number, longitude: number) {
     try {
       const data = await fetchLocationData(latitude, longitude);
       setValue('location', data);
 
-      if (sheetRef.current) {
-        sheetRef.current.dismiss();
-      }
+      navigation.goBack();
 
       showSuccessToast('Location added successfully');
     } catch (error) {
       showErrorToast('Failed to fetch location data');
     }
+  }
+
+  function handleOpenSheet() {
+    navigation.navigate('AddLocation', {
+      handleSaveLocation: addLocationToPost
+    });
   }
 
   function handlePickTargetAction(value: string) {
@@ -963,11 +962,6 @@ function AddAdvScreen({ route }: RootStackScreenProps<'AddAdv'>) {
               </Text>
             </TouchableOpacity>
           </ScrollView>
-          <AddPostLocation
-            sheetRef={sheetRef}
-            isStory
-            handleSaveLocation={addLocationToPost}
-          />
           <ActionSheet ref={ref} height={250} title='Choose'>
             <TouchableOpacity
               className='flex-row items-center mt-5'

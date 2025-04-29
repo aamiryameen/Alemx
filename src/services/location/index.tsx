@@ -1,26 +1,20 @@
-import client from 'lib/utils/client';
+import axios from 'axios';
 
-export const fetchLocationData = async (
-  latitude: number,
-  longitude: number
-) => {
-  try {
-    const response = await client.get(
-      'https://nominatim.openstreetmap.org/reverse',
-      {
-        params: {
-          lat: latitude,
-          lon: longitude,
-          addressdetails: 1,
-          extratags: 1,
-          namedetails: 1,
-          'accept-language': 'en',
-          format: 'json'
-        }
-      }
-    );
-    return response.data;
-  } catch (error) {
-    throw new Error('Failed to fetch location data');
-  }
-};
+export async function fetchLocationData(latitude: number, longitude: number) {
+  const res = await axios.get('https://nominatim.openstreetmap.org/reverse', {
+    params: {
+      lat: latitude,
+      lon: longitude,
+      addressdetails: 1,
+      extratags: 1,
+      namedetails: 1,
+      'accept-language': 'en',
+      format: 'json'
+    },
+    headers: {
+      'User-Agent': 'YourAppName/1.0 (your@email.com)',
+      Accept: 'application/json'
+    }
+  });
+  return res.data;
+}

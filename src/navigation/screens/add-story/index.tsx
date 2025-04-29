@@ -93,6 +93,7 @@ export interface StoriesContentData {
     latitude: number;
     longitude: number;
   };
+  allow_comments?: boolean;
 }
 
 export interface StoriesData {
@@ -119,6 +120,7 @@ export interface StoriesData {
     latitude: number;
     longitude: number;
   };
+  allow_comments?: boolean;
 }
 
 export interface StoryMusic {
@@ -158,6 +160,7 @@ function AddStoryScreen() {
   const user = useUser(state => state.user);
   const [music, setMusic] = useState<StoryMusic | null>(null);
   const { refetch } = useFeedStories();
+  const [allowComments, setAllowComments] = useState(true);
 
   const animatedProps = useAnimatedProps(() => {
     const strokeDashoffset = 2 * Math.PI * 75 * (1 - progress.value);
@@ -265,7 +268,8 @@ function AddStoryScreen() {
           type: `video/${getImageFormat(photo.path)}`
         },
         text: null,
-        type: 'record'
+        type: 'record',
+        allow_comments: true
       };
 
       const newStory: StoriesData = {
@@ -448,7 +452,8 @@ function AddStoryScreen() {
                 latitude: location.lat,
                 longitude: location.lon
               }
-            : null
+            : null,
+          allow_comments: allowComments
         };
         formData.append('data', JSON.stringify(dataToSend));
 
@@ -560,6 +565,10 @@ function AddStoryScreen() {
         } as StoriesData;
       }
     });
+  }
+
+  function toggleAllowComments() {
+    setAllowComments(!allowComments);
   }
 
   useEffect(() => {
@@ -716,6 +725,8 @@ function AddStoryScreen() {
           setLocation={setLocation}
           music={music}
           setMusic={setMusic}
+          allowComments={allowComments}
+          toggleAllowComments={toggleAllowComments}
         />
       )}
     </>

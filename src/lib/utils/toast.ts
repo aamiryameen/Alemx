@@ -23,3 +23,21 @@ export function showWarningToast(text2?: string) {
     ...(text2 ? { text2 } : {})
   });
 }
+
+export function showUndoToast({
+  text2,
+  onPress,
+  visibilityTime = 2000
+}: {
+  text2: string;
+  onPress?: () => void;
+  visibilityTime?: number;
+}) {
+  Toast.show({
+    type: 'undo',
+    text1: 'Undo!',
+    text2: text2,
+    onPress: onPress,
+    visibilityTime
+  });
+}

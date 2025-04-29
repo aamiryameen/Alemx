@@ -45,7 +45,11 @@ function useStoryComments(
         sort_by: sortBy
       }),
     getNextPageParam: (lastPage, allPages) => {
-      if (!lastPage || lastPage.comments.length < COMMENTS_LIMIT)
+      if (
+        !lastPage ||
+        !Array.isArray(lastPage.comments) ||
+        lastPage.comments.length < COMMENTS_LIMIT
+      )
         return undefined;
       return allPages.length + 1;
     },

@@ -101,7 +101,6 @@ function EdiePostScreen({
   const [isLoading, setIsLoading] = useState(true);
   const [activePhoto, setActivePhoto] = useState<MediaFile | null>(null);
   const ref = useRef<BottomSheetModal>(null);
-  const sheetRef = useRef<BottomSheetModal>(null);
   const [location, setLocation] = useState<LocationDataResponse | null>(null);
   const [isFilters, setIsFilters] = useState(false);
   const uploadedImageIdsRef = useRef<number[]>([]);
@@ -342,24 +341,24 @@ function EdiePostScreen({
     }
   };
 
-  const handleOpenSheet = useCallback(() => {
-    sheetRef.current?.present();
-  }, []);
-
   const addLocationToPost = async (latitude: number, longitude: number) => {
     try {
       const data = await fetchLocationData(latitude, longitude);
       setLocation(data);
 
-      if (sheetRef.current) {
-        sheetRef.current.dismiss();
-      }
+      navigation.goBack();
 
       showSuccessToast('Location added successfully');
     } catch (error) {
       showErrorToast('Failed to fetch location data');
     }
   };
+
+  function handleOpenSheet() {
+    navigation.navigate('AddLocation', {
+      handleSaveLocation: addLocationToPost
+    });
+  }
 
   const updatePhoto = (updatedPhoto: MediaFile) => {
     setPostData(prev => ({
@@ -751,11 +750,6 @@ function EdiePostScreen({
               <TextPrimary className='ml-3'>Capture Video</TextPrimary>
             </TouchableOpacity>
           </ActionSheet>
-          <AddPostLocation
-            sheetRef={sheetRef}
-            isStory
-            handleSaveLocation={addLocationToPost}
-          />
         </SafeAreaView>
       ) : (
         <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>

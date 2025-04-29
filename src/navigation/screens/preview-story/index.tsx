@@ -70,7 +70,8 @@ const PreviewStoryScreen = ({
             totalLikes: story.data.stories[index]?.total_likes,
             totalComments: story.data.stories[index]?.total_comments,
             isLiked: story.data.stories[index]?.is_liked,
-            location: location
+            location: location,
+            allow_comments: story.data.stories[index]?.allow_comments
           };
         })
     );
@@ -157,6 +158,8 @@ const PreviewStoryScreen = ({
 
     return () => clearTimeout(timer);
   }, []);
+
+  console.log('previewStory: ' + JSON.stringify(previewStory, null, 2));
 
   return showLoading || isLoading || previewStory === null ? (
     <LoadingModal />
