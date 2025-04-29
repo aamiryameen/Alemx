@@ -45,7 +45,7 @@ function ReelsDropDown({ data, activeTab }: ReelsDropDownProps) {
       ))}
     </BlurView>
   ) : (
-    <View className='bg-black-5 overflow-hidden rounded-2xl'>
+    <View className='bg-[#6a6f7d] overflow-hidden rounded-2xl'>
       {data.map((item, index) => (
         <TouchableOpacity
           key={index}
