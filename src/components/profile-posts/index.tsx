@@ -713,7 +713,9 @@ const ProfilePosts = ({
               <View className='flex-row items-center max-w-[155px]'>
                 <LocationIcon color='rgba(113, 113, 113, 1)' />
                 <Text className='font-inter text-xs font-normal text-gray-6 pr-4 whitespace-normal'>
-                  {item?.location?.city}
+                  {item?.location?.city
+                    ? item?.location?.city
+                    : item?.location?.country}
                 </Text>
               </View>
             )}

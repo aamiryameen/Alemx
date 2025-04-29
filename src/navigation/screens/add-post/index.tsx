@@ -108,7 +108,6 @@ const fileWidth = (width - screenHorizontalPadding * 2 - fileMargin) / 2;
 function AddPostScreen() {
   const [activePlan, setActivePlan] = useState<'free' | 'paid'>('free');
   const [isFilters, setIsFilters] = useState(false);
-  const sheetRef = useRef<BottomSheetModal>(null);
   const [freeContent, setFreeContent] = useState<FreeContentData>({
     descr: '',
     hashtags: [],
@@ -253,10 +252,6 @@ function AddPostScreen() {
     }));
   }
 
-  const handleOpenSheet = useCallback(() => {
-    sheetRef.current?.present();
-  }, []);
-
   function handlePhotoCLick(value: MediaFile) {
     if (value) {
       if (value.id === activePhoto?.id) {
@@ -348,14 +343,18 @@ function AddPostScreen() {
       const data = await fetchLocationData(latitude, longitude);
       setLocation(data);
 
-      if (sheetRef.current) {
-        sheetRef.current.dismiss();
-      }
+      navigation.goBack();
 
       showSuccessToast('Location added successfully');
     } catch (error) {
       showErrorToast('Failed to fetch location data');
     }
+  }
+
+  function handleOpenSheet() {
+    navigation.navigate('AddLocation', {
+      handleSaveLocation: addLocationToPost
+    });
   }
 
   async function createPost() {
@@ -463,7 +462,7 @@ function AddPostScreen() {
             postData.hashtags = freeContent.hashtags;
           }
 
-          if (location) {
+          if (location?.display_name) {
             postData.location = {
               name: location.display_name || '',
               city: location.address?.city || '',
@@ -864,11 +863,6 @@ function AddPostScreen() {
               </Text>
             </TouchableOpacity>
           </View>
-          <AddPostLocation
-            sheetRef={sheetRef}
-            isStory
-            handleSaveLocation={addLocationToPost}
-          />
           <ActionSheet ref={ref} height={250} title='Choose'>
             <TouchableOpacity
               className='flex-row items-center mt-5'
