@@ -44,9 +44,11 @@ import PointsIcon from 'assets/svgs/points.svg';
 import RepostReelsIcon from 'assets/svgs/report-reels.svg';
 import SaveReelsIcon from 'assets/svgs/save-reels.svg';
 import ShareReelsIcon from 'assets/svgs/share-reels.svg';
+import { IS_IOS } from 'lib/constants/platform';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
-const videoHeight = SCREEN_HEIGHT - 94;
+const videoHeight = IS_IOS ? SCREEN_HEIGHT - 94 : SCREEN_HEIGHT - 125;
+// const videoHeight = SCREEN_HEIGHT - IS_IOS ? 94 : 125;
 
 interface DropDownType {
   title: string;
@@ -423,7 +425,10 @@ function ReelsScreen() {
         </View>
       )}
       {!isPreviewVisible && (
-        <View className='z-50 absolute top-0 left-0 w-full bg-transparent'>
+        <View
+          className={`z-50 absolute ${
+            IS_IOS ? 'top-0' : 'top-1'
+          } left-0 w-full bg-transparent`}>
           <SafeAreaView
             edges={['left', 'right', 'top']}
             className='flex-1 z-50 mx-[26px] mt-2'>

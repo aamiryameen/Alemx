@@ -200,7 +200,7 @@ function ShareReels({ sheetRef, isOpen }: ShareReelsProps) {
             </TouchableOpacity>
           </View>
         ) : (
-          <View className='mx-[-20px] px-2 mb-2 border-t border-gray-2 pt-4'>
+          <View className='mx-[-20px] px-2 mb-2 border-t border-gray-2 pt-4 flex-1 max-h-[80px]'>
             {IS_IOS ? (
               <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                 {renderButton()}
