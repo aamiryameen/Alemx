@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import {
   Dimensions,
   FlatList,
@@ -12,6 +12,7 @@ import Video from 'react-native-video';
 import Slider from '@react-native-community/slider';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { useNavigation } from '@react-navigation/native';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 import useUser from 'store/user';
 import { tempReelsData } from './temp-reels';
@@ -22,6 +23,7 @@ import IconButton from 'components/icon-button';
 import ReelsDropDown from 'components/reels-dropdown';
 import ReelsTagText from 'components/reels-tag-text';
 import UserAvatar from 'components/avatar/user';
+import ShareReels from 'components/share-reels';
 
 import { ReelsData } from 'types/services/reels';
 
@@ -71,6 +73,8 @@ function ReelsScreen() {
     title: 'RECOMMENDED',
     svg: <LikeReelsIcon />
   });
+  const shareSheetRef = useRef<BottomSheetModal>(null);
+  const [isOpenShare, setIsOpenShare] = useState(false);
 
   const sortTypes: DropDownType[] = [
     {
@@ -306,6 +310,7 @@ function ReelsScreen() {
                 className='flex-col items-center'
                 onPress={() => {
                   handlePressOutside();
+                  handleOpenSheet();
                 }}>
                 <ShareReelsIcon />
                 <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
@@ -352,6 +357,11 @@ function ReelsScreen() {
       }
     }
   }
+
+  const handleOpenSheet = useCallback(() => {
+    shareSheetRef.current?.present();
+    setIsOpenShare(true);
+  }, []);
 
   return (
     <SafeAreaView className='flex-1' edges={[]}>
@@ -457,6 +467,7 @@ function ReelsScreen() {
           </SafeAreaView>
         </View>
       )}
+      <ShareReels sheetRef={shareSheetRef} isOpen={isOpenShare} />
     </SafeAreaView>
   );
 }
