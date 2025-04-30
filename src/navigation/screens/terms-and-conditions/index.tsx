@@ -55,14 +55,12 @@ function TermsAndConditionsScreen() {
           8. Messaging Features and Usage The App may include various features,
           including direct messaging, group chats, and multimedia sharing. By
           using these features, you agree to:
-          {'\n'} {'\n'}• Respect the privacy of other users.
-          {'\n'}
-          {'\n'}• Avoid spamming or harassing others.
-          {'\n'}
-          {'\n'}• Obtain permission before sharing other users’ content or
-          personal information. 9. Stories and Posts As part of the Alemx
-          platform’s social features, users may create and share content in the
-          form of Stories and Posts.
+          {'\n'} {'\n'}• Respect the privacy of other users. • Avoid spamming or
+          harassing others. • Obtain permission before sharing other users’
+          content or personal information.
+          {'\n'} {'\n'}
+          9. Stories and Posts As part of the Alemx platform’s social features,
+          users may create and share content in the form of Stories and Posts.
           {'\n'} {'\n'}
           9.1 Stories Stories are short-form content (text, images, video, or a
           combination) that are visible to other users for a limited time
