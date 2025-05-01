@@ -1023,6 +1023,8 @@ const ProfilePosts = ({
         isFeed={isFeed}
         photoLink={item?.post_images[0]?.images?.image_url || ''}
         toggleFeedRepost={toggleFeedRepost}
+        shareId={item.post_id}
+        refetch={refetch}
       />
       <MenuSheet ref={menuSheetRef} height={postBtns.length * 50}>
         {postBtns.map(btn => (
