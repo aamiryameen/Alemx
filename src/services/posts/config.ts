@@ -38,5 +38,6 @@ export const PostConfig = {
   reportPost: '/posts/report',
   feedSearch: '/feed/search',
   whoLikesPost: '/posts/like-users?post_id=',
-  countSharePost: '/posts/share?post_id='
+  countSharePost: '/posts/share?post_id=',
+  refetchFeed: '/feed/refresh/?recs_interval=4'
 } as const;
