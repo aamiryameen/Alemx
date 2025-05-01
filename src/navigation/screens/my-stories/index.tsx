@@ -16,7 +16,6 @@ import SearchBar from 'components/ui/search-bar';
 import DateInput from 'components/form/date-input';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 import NoticeModal from 'components/NoticeModal';
-import IconButton from 'components/icon-button';
 import ScreenHeader from 'components/screen-header';
 import StoryCard from 'components/story-card';
 import PreviewStory from 'navigation/preview-story';
@@ -64,7 +63,6 @@ interface MyStoriesData {
 }
 
 function MyStoriesScreen() {
-  const [activeTab, setActiveTab] = useState<'my' | 'saved'>('my');
   const sheetRef = useRef<BottomSheetModal>(null);
   const [dateOpen, toggleDateOpen] = useToggle(false);
   const [searchText, setSearchText] = useState('');
@@ -142,14 +140,14 @@ function MyStoriesScreen() {
           };
 
           const musicData =
-            storyMusics.length > 0
+            storyMusics.length > 0 && storyMusics[0].musics
               ? {
-                  id: storyMusics[0].musics.id.toString(),
+                  id: storyMusics[0].musics.id?.toString() || '0',
                   fileCopyUri: null,
                   fileSize: 0,
                   fileName: 'music.mp3',
                   type: 'audio',
-                  uri: storyMusics[0].musics.music_url,
+                  uri: storyMusics[0].musics.music_url || '',
                   height: 0,
                   width: 0
                 }
@@ -208,65 +206,27 @@ function MyStoriesScreen() {
 
   return !isPreview ? (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
-      <ScreenHeader
-        title='Stories'
-        rightElement={
-          activeTab === 'saved' && (
-            <IconButton onPress={handleOpenSheet}>
-              <FilterIcon />
-            </IconButton>
-          )
-        }
-      />
-      {/* <View className='flex flex-row w-full px-4 mt-1'>
-        <TouchableOpacity
-          className={`flex-1 justify-center items-center border-b h-8 ${
-            activeTab === 'my' ? 'border-red-1' : 'border-transparent'
-          }`}
-          onPress={() => setActiveTab('my')}>
-          <Text
-            className={`font-inter text-xs font-normal  ${
-              activeTab === 'my' ? 'opacity-100' : 'opacity-30'
-            } text-white`}>
-            My Stories
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          className={`flex-1 justify-center items-center border-b h-8 ${
-            activeTab === 'saved' ? 'border-red-1' : 'border-transparent'
-          }`}>
-          <Text
-            className={`font-inter text-xs font-normal ${
-              activeTab === 'saved' ? 'opacity-100' : 'opacity-30'
-            } text-white`}>
-            Saved Stories
-          </Text>
-        </TouchableOpacity>
-      </View> */}
-      {activeTab === 'my' && (
-        <ScrollView>
-          {stories.length > 0 ? (
-            <View className='flex-1 flex-row items-center flex-wrap mx-3'>
-              {stories.map(item => (
-                <StoryCard
-                  item={
-                    item as { music: StoryMusic | null; story: StoriesData }
-                  }
-                  key={item.story.id}
-                  handleClickStory={handleClickStory}
-                  handleOpenMenu={handleOpenStoryMenu}
-                  handleClickDelete={handleClickDelete}
-                  activeStoryMenu={activeStoryMenu}
-                />
-              ))}
-            </View>
-          ) : (
-            <TextSecondary className='text-center mt-5'>
-              No results found
-            </TextSecondary>
-          )}
-        </ScrollView>
-      )}
+      <ScreenHeader title='Stories' />
+      <ScrollView>
+        {stories.length > 0 ? (
+          <View className='flex-1 flex-row items-center flex-wrap mx-3'>
+            {stories.map(item => (
+              <StoryCard
+                item={item as { music: StoryMusic | null; story: StoriesData }}
+                key={item.story.id}
+                handleClickStory={handleClickStory}
+                handleOpenMenu={handleOpenStoryMenu}
+                handleClickDelete={handleClickDelete}
+                activeStoryMenu={activeStoryMenu}
+              />
+            ))}
+          </View>
+        ) : (
+          <TextSecondary className='text-center mt-5'>
+            No results found
+          </TextSecondary>
+        )}
+      </ScrollView>
       <ActionSheet ref={sheetRef} height={420} isLine bg='rgba(36, 36, 57, 1)'>
         <Text className='font-inter text-lg font-normal text-lm-primary ml-4 mt-5'>
           Filter

@@ -23,6 +23,7 @@ import useReferralLink from 'services/user/use-referral-link';
 import type { UserReferred } from 'types/services/user';
 
 import CloneIcon from 'assets/svgs/clone.svg';
+import PersonIcon from 'assets/svgs/person.svg';
 
 function ProfileReferralSheet({
   sheetRef
@@ -44,8 +45,15 @@ function ProfileReferralSheet({
   } = useReferredUsers();
 
   const users = useMemo(() => {
-    return dataUsers?.pages.flatMap(page => page.data) || [];
-  }, [dataUsers]);
+    const allUsers = dataUsers?.pages.flatMap(page => page.data) || [];
+    if (!searchText.trim()) return allUsers;
+
+    return allUsers.filter(
+      user =>
+        user.username?.toLowerCase().includes(searchText.toLowerCase()) ||
+        user.nickname?.toLowerCase().includes(searchText.toLowerCase())
+    );
+  }, [dataUsers, searchText]);
 
   const handleSearchValueChange = useCallback((newValue: string) => {
     setSearchText(newValue);
@@ -81,7 +89,10 @@ function ProfileReferralSheet({
   return (
     referralCode &&
     !isLoading && (
-      <ActionSheet height='90%' ref={sheetRef} isLine>
+      <ActionSheet
+        height={users.length > 0 ? '90%' : '70%'}
+        ref={sheetRef}
+        isLine>
         <View className='flex-1'>
           <Text className='text-xs font-medium text-gray-1 text-center mb-3'>
             Referral ID
@@ -100,25 +111,40 @@ function ProfileReferralSheet({
               handleValueChange={handleSearchValueChange}
             />
           </View>
-          <View className='flex-1 min-w-[2px] min-h-[2px] mb-[61px]'>
+          <View className='flex-1 min-w-[2px] min-h-[2px] mb-3'>
             {isLoadingUsers && <LoadingIndicator />}
-            {users.length > 0 && (
-              <FlashList
-                data={users}
-                renderItem={renderUser}
-                estimatedItemSize={69}
-                extraData={searchText}
-                bounces={false}
-                showsVerticalScrollIndicator={false}
-                onEndReached={loadMoreUsers}
-                onEndReachedThreshold={0.5}
-                ListFooterComponent={() =>
-                  isLoadingUsers ? <LoadingIndicator /> : undefined
-                }
-                ListEmptyComponent={() =>
-                  !!searchText ? <ListEmpty text='No users found' /> : undefined
-                }
-              />
+            {users.length ? (
+              0 && (
+                <FlashList
+                  data={users}
+                  renderItem={renderUser}
+                  estimatedItemSize={69}
+                  extraData={searchText}
+                  bounces={false}
+                  showsVerticalScrollIndicator={false}
+                  onEndReached={loadMoreUsers}
+                  onEndReachedThreshold={0.5}
+                  ListFooterComponent={() =>
+                    isLoadingUsers ? <LoadingIndicator /> : undefined
+                  }
+                  ListEmptyComponent={() =>
+                    !!searchText ? (
+                      <ListEmpty text='No users found' />
+                    ) : undefined
+                  }
+                />
+              )
+            ) : (
+              <View className='flex-col justify-center items-center mt-[42px] px-[40px]'>
+                <PersonIcon />
+                <Text className='font-sans font-normal text-sm text-gray-20 mt-3'>
+                  No referral users yet
+                </Text>
+                <Text className='font-sans font-normal text-sm text-gray-20 text-center mt-3'>
+                  Users who signed up with your referral link will appear here.
+                  Share your link to invite more!
+                </Text>
+              </View>
             )}
           </View>
           <View
