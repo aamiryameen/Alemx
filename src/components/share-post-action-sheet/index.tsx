@@ -30,6 +30,7 @@ import { SAVED_SEARCH_USERS_LIMIT } from 'lib/constants/pagination';
 import type { SearchedUserType } from 'types/services/user';
 
 import SearchIcon from 'assets/svgs/search.svg';
+import { countSharePost } from 'services/posts/count-share-post';
 
 interface SharePostActionSheetProps {
   sheetRef: React.RefObject<BottomSheetModal> | null;
@@ -38,6 +39,8 @@ interface SharePostActionSheetProps {
   isFeed?: boolean;
   photoLink: string;
   toggleFeedRepost?: (value: number) => void;
+  shareId: string;
+  refetch: () => void;
 }
 
 interface UserSearchProps {
@@ -55,7 +58,9 @@ function SharePostActionSheet({
   isOpen,
   isFeed = false,
   photoLink,
-  toggleFeedRepost
+  toggleFeedRepost,
+  shareId,
+  refetch
 }: SharePostActionSheetProps) {
   const [isSearch, setIsSearch] = useState(false);
   const [searchText, setSearchText] = useState('');
@@ -136,6 +141,9 @@ function SharePostActionSheet({
       });
 
       handleCloseWindow();
+      await countSharePost(shareId);
+      await refetch();
+      toggleFeedRepost && toggleFeedRepost(id as number);
       showSuccessToast(`You've successfully shared the post`);
     } catch (e) {
       console.error('Error get profile: ' + e);

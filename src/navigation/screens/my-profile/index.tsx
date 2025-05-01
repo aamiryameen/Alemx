@@ -38,7 +38,7 @@ import useUserPosts from 'services/posts/get-user-posts';
 import useRefetchPhotosPosts from 'services/posts/get-photos-posts';
 import { logoutClearVariables, mirrorflyLogout } from 'services/mirrorfly';
 import useRefetchVideosPosts from 'services/posts/get-videos-posts';
-import { deleteAccount, logout } from 'services/user';
+import { deleteAccount, getProfile, logout } from 'services/user';
 
 import ProfileQr from '../profile-qr';
 import ProfileReferral from '../profile-referral';
@@ -502,6 +502,14 @@ function MyProfileScreen({
     isLoading: false
   };
 
+  async function handleRefetchUser() {
+    const res = await getProfile();
+
+    if (res.success && res.data) {
+      setUser(res.data);
+    }
+  }
+
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <StatusBar translucent backgroundColor='transparent' />
@@ -529,6 +537,7 @@ function MyProfileScreen({
         onEndReachedThreshold={0.5}
         onRefresh={() => {
           refetch();
+          handleRefetchUser();
         }}
         refreshing={isLoading}
       />
