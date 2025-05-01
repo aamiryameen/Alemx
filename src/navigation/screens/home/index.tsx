@@ -23,6 +23,7 @@ import { campaignView } from 'services/adv/campaign-view';
 import useFeedStories, {
   StoryItemData
 } from 'services/stories/get-feed-stories';
+import { refetchNewFeed } from 'services/posts/refetch-new-feed';
 
 function HomeScreen() {
   const {
@@ -179,6 +180,16 @@ function HomeScreen() {
     }
   }, []);
 
+  async function handleRefetchNewFeed() {
+    try {
+      await refetchNewFeed();
+      refetch();
+      refetchStories();
+    } catch (e) {
+      console.log('Error refetch new feed: ' + e);
+    }
+  }
+
   return (
     <SafeAreaView className='flex-1' edges={['left', 'right']}>
       <FlashList
@@ -230,10 +241,7 @@ function HomeScreen() {
         //   useRef([{ viewabilityConfig, onViewableItemsChanged }]).current
         // }
         // scrollEnabled={!activeIdAdv}
-        onRefresh={() => {
-          refetch();
-          refetchStories();
-        }}
+        onRefresh={handleRefetchNewFeed}
         refreshing={isLoading}
       />
       <StarsNotice
