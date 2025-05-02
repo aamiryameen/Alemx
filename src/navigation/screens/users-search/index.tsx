@@ -149,6 +149,22 @@ function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
     [posts]
   );
 
+  const toggleFeedComents = useCallback(
+    (postId: number) => {
+      const updatedPosts = posts.map(post =>
+        post.id === postId
+          ? {
+              ...post,
+              total_comments: post.total_comments + 1
+            }
+          : post
+      );
+      setPosts(updatedPosts);
+      console.log('123');
+    },
+    [posts]
+  );
+
   return (
     <SafeAreaView className='flex-1' edges={['bottom']}>
       <ScreenHeader title='Search' />
@@ -233,6 +249,7 @@ function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
                       toggleFeedSavePost={toggleFeedSavePost}
                       toggleFeedFollow={toggleFeedFollow}
                       toggleFeedLike={toggleFeedLike}
+                      toggleFeedComents={toggleFeedComents}
                     />
                   </View>
                 )}
