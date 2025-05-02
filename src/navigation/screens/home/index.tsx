@@ -101,6 +101,22 @@ function HomeScreen() {
     [posts]
   );
 
+  const toggleFeedComents = useCallback(
+    (postId: number) => {
+      const updatedPosts = posts.map(post =>
+        post.id === postId
+          ? {
+              ...post,
+              total_comments: post.total_comments + 1
+            }
+          : post
+      );
+      setPosts(updatedPosts);
+      console.log('123');
+    },
+    [posts]
+  );
+
   // function toggleFeedRepost() {
   //   console.log(1);
   // }
@@ -215,6 +231,7 @@ function HomeScreen() {
                 toggleFeedSavePost={toggleFeedSavePost}
                 toggleFeedFollow={toggleFeedFollow}
                 toggleFeedRepost={toggleFeedRepost}
+                toggleFeedComents={toggleFeedComents}
               />
             )}
           </View>

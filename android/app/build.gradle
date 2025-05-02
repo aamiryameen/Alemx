@@ -126,11 +126,26 @@ dependencies {
     implementation project(':react-native-branch')
     implementation 'io.branch.sdk.android:library:5.+'
 
+    implementation 'com.google.android.gms:play-services-location:20.0.0'
+
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
     } else {
         implementation jscFlavor
     }
+}
+
+allprojects {
+  repositories {
+    google()
+    mavenCentral()
+  }
+
+  configurations.all {
+    resolutionStrategy {
+        force 'com.google.android.gms:play-services-location:20.0.0'
+    }
+  }
 }
 
 apply from: file("../../node_modules/@react-native-community/cli-platform-android/native_modules.gradle"); applyNativeModulesAppBuildGradle(project)
