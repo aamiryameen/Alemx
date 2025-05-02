@@ -92,6 +92,7 @@ interface ProfilePostProps {
   toggleFeedSavePost?: (value: number) => void;
   toggleFeedFollow?: (value: number) => void;
   toggleFeedRepost?: (value: number) => void;
+  toggleFeedComents?: (value: number) => void;
   handleScrollToIndex?: () => void;
 }
 
@@ -111,7 +112,8 @@ const ProfilePosts = ({
   toggleFeedSavePost,
   toggleFeedFollow,
   toggleFeedRepost,
-  handleScrollToIndex
+  handleScrollToIndex,
+  toggleFeedComents
 }: ProfilePostProps) => {
   const [activeFreeSlide, setActiveFreeSlide] = useState(0);
   const [activePaidSlide, setActivePaidSlide] = useState(0);
@@ -953,6 +955,7 @@ const ProfilePosts = ({
           handleShare={handleOpenShareSheet}
           refetch={refetch}
           toggleFeedLike={toggleFeedLike}
+          toggleFeedComents={toggleFeedComents}
         />
         <View
           className='flex-row items-center mt-3 mx-4 flex-wrap'

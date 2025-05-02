@@ -31,6 +31,7 @@ interface PostControllersData {
   handleShare: (value: number) => void;
   refetch: () => void;
   toggleFeedLike?: (value: number) => void;
+  toggleFeedComents?: (value: number) => void;
 }
 
 function PostControllers({
@@ -40,7 +41,8 @@ function PostControllers({
   handleAddReactionToPost,
   handleShare,
   refetch,
-  toggleFeedLike
+  toggleFeedLike,
+  toggleFeedComents
 }: PostControllersData) {
   const sheetRef = useRef<BottomSheetModal>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
@@ -202,6 +204,8 @@ function PostControllers({
         postId={post?.id}
         isSheetOpen={isSheetOpen}
         allowComments={post.allow_comments}
+        toggleFeedComents={toggleFeedComents}
+        refetch={refetch}
       />
     </View>
   );
