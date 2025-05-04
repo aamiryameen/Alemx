@@ -23,6 +23,7 @@ import { campaignView } from 'services/adv/campaign-view';
 import useFeedStories, {
   StoryItemData
 } from 'services/stories/get-feed-stories';
+import { refetchNewFeed } from 'services/posts/refetch-new-feed';
 
 function HomeScreen() {
   const {
@@ -96,6 +97,22 @@ function HomeScreen() {
           : post
       );
       setPosts(updatedPosts);
+    },
+    [posts]
+  );
+
+  const toggleFeedComents = useCallback(
+    (postId: number) => {
+      const updatedPosts = posts.map(post =>
+        post.id === postId
+          ? {
+              ...post,
+              total_comments: post.total_comments + 1
+            }
+          : post
+      );
+      setPosts(updatedPosts);
+      console.log('123');
     },
     [posts]
   );
@@ -179,6 +196,16 @@ function HomeScreen() {
     }
   }, []);
 
+  async function handleRefetchNewFeed() {
+    try {
+      await refetchNewFeed();
+      refetch();
+      refetchStories();
+    } catch (e) {
+      console.log('Error refetch new feed: ' + e);
+    }
+  }
+
   return (
     <SafeAreaView className='flex-1' edges={['left', 'right']}>
       <FlashList
@@ -204,6 +231,7 @@ function HomeScreen() {
                 toggleFeedSavePost={toggleFeedSavePost}
                 toggleFeedFollow={toggleFeedFollow}
                 toggleFeedRepost={toggleFeedRepost}
+                toggleFeedComents={toggleFeedComents}
               />
             )}
           </View>
@@ -230,10 +258,7 @@ function HomeScreen() {
         //   useRef([{ viewabilityConfig, onViewableItemsChanged }]).current
         // }
         // scrollEnabled={!activeIdAdv}
-        onRefresh={() => {
-          refetch();
-          refetchStories();
-        }}
+        onRefresh={handleRefetchNewFeed}
         refreshing={isLoading}
       />
       <StarsNotice

@@ -28,7 +28,7 @@ import type { RootStackScreenProps } from 'types/navigation';
 
 function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
   const hashtag = route?.params?.hashtag;
-  const [searchText, setSearchText] = useState(hashtag || '');
+  const [searchText, setSearchText] = useState('');
   const searchValue = useDeferredValue(searchText);
   const [activeTab, setActiveTab] = useState<'users' | 'posts'>(
     hashtag ? 'posts' : 'users'
@@ -38,6 +38,9 @@ function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
   const { data: searchedUsersData, isLoading: usersLoading } =
     useSearchUsers(searchValue);
 
+  const [searchTextPosts, setSearchTextPosts] = useState(hashtag || '');
+  const searchPostsValue = useDeferredValue(searchTextPosts);
+
   const {
     data,
     isLoading: isLoadingPosts,
@@ -45,7 +48,7 @@ function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
     hasNextPage,
     isFetchingNextPage,
     refetchSearchPosts
-  } = useSearchPosts(searchValue);
+  } = useSearchPosts(searchPostsValue);
 
   const users = useMemo(() => {
     if (!!searchValue) {
@@ -67,6 +70,10 @@ function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
 
   const handleSearchValueChange = useCallback((newValue: string) => {
     setSearchText(newValue);
+  }, []);
+
+  const handleSearchPostsChange = useCallback((newValue: string) => {
+    setSearchTextPosts(newValue);
   }, []);
 
   const isLoading = usersLoading || savedUsersLoading || isLoadingPosts;
@@ -142,6 +149,22 @@ function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
     [posts]
   );
 
+  const toggleFeedComents = useCallback(
+    (postId: number) => {
+      const updatedPosts = posts.map(post =>
+        post.id === postId
+          ? {
+              ...post,
+              total_comments: post.total_comments + 1
+            }
+          : post
+      );
+      setPosts(updatedPosts);
+      console.log('123');
+    },
+    [posts]
+  );
+
   return (
     <SafeAreaView className='flex-1' edges={['bottom']}>
       <ScreenHeader title='Search' />
@@ -173,10 +196,17 @@ function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
           </TouchableOpacity>
         </View>
         <View className='mx-3 mb-2'>
-          <SearchBar
-            value={searchText}
-            handleValueChange={handleSearchValueChange}
-          />
+          {activeTab === 'users' ? (
+            <SearchBar
+              value={searchText}
+              handleValueChange={handleSearchValueChange}
+            />
+          ) : (
+            <SearchBar
+              value={searchTextPosts}
+              handleValueChange={handleSearchPostsChange}
+            />
+          )}
         </View>
         {activeTab === 'users' && (
           <View className='flex-1 min-w-[2px] min-h-[2px] mx-5'>
@@ -208,6 +238,7 @@ function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
               <FlashList
                 data={posts}
                 estimatedItemSize={200}
+                extraData={searchPostsValue}
                 keyExtractor={item => item.id.toString()}
                 renderItem={({ item, index }) => (
                   <View className='px-4'>
@@ -218,6 +249,7 @@ function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
                       toggleFeedSavePost={toggleFeedSavePost}
                       toggleFeedFollow={toggleFeedFollow}
                       toggleFeedLike={toggleFeedLike}
+                      toggleFeedComents={toggleFeedComents}
                     />
                   </View>
                 )}

@@ -36,6 +36,7 @@ import MusicIcon from 'assets/svgs/music.svg';
 import ArrowRightIcon from 'assets/svgs/arrow-right.svg';
 import LocationIcon from 'assets/svgs/location.svg';
 import ToggleSwitch from 'components/toggle-switch';
+import { useNavigation } from '@react-navigation/native';
 
 interface EditStoryProps {
   handleBack: () => void;
@@ -71,7 +72,7 @@ const EditStory = ({
     slide: StoriesContentData;
   } | null>(null);
   const [newTextValue, setNewTextValue] = useState('');
-  const sheetRef = useRef<BottomSheetModal>(null);
+  const navigation = useNavigation();
 
   function renderItem({ item }: { item: StoriesContentData }) {
     if (!item || !item.content || !item.content.uri) {
@@ -208,27 +209,23 @@ const EditStory = ({
     }
   }
 
-  const handleOpenSheet = useCallback(() => {
-    sheetRef.current?.present();
-  }, []);
-
   async function addLocationToStory(latitude: number, longitude: number) {
     try {
       const data = await fetchLocationData(latitude, longitude);
       setLocation(data);
 
-      if (sheetRef.current) {
-        sheetRef.current.dismiss();
-      }
-
-      if (sheetRef.current) {
-        sheetRef.current.dismiss();
-      }
+      navigation.goBack();
 
       showSuccessToast('Location added successfully');
     } catch (error) {
       showErrorToast('Failed to fetch location data');
     }
+  }
+
+  function handleOpenSheet() {
+    navigation.navigate('AddLocation', {
+      handleSaveLocation: addLocationToStory
+    });
   }
 
   function handlePressPublish() {
@@ -349,11 +346,6 @@ const EditStory = ({
           PUBLISH
         </Text>
       </TouchableOpacity>
-      <AddPostLocation
-        sheetRef={sheetRef}
-        isStory
-        handleSaveLocation={addLocationToStory}
-      />
     </SafeAreaView>
   );
 };

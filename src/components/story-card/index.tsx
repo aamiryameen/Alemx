@@ -77,9 +77,6 @@ const StoryCard = ({
             <View
               className='absolute right-2 top-[14px] flex-col'
               style={{ rowGap: 4 }}>
-              <IconButton className='rounded-full bg-gray-10 w-6 h-6 items-center justify-center'>
-                <PenIcon color='white' width={18} height={18} />
-              </IconButton>
               <IconButton
                 className='rounded-full bg-red-4 w-6 h-6 items-center justify-center'
                 onPress={() =>

@@ -92,6 +92,7 @@ interface ProfilePostProps {
   toggleFeedSavePost?: (value: number) => void;
   toggleFeedFollow?: (value: number) => void;
   toggleFeedRepost?: (value: number) => void;
+  toggleFeedComents?: (value: number) => void;
   handleScrollToIndex?: () => void;
 }
 
@@ -111,7 +112,8 @@ const ProfilePosts = ({
   toggleFeedSavePost,
   toggleFeedFollow,
   toggleFeedRepost,
-  handleScrollToIndex
+  handleScrollToIndex,
+  toggleFeedComents
 }: ProfilePostProps) => {
   const [activeFreeSlide, setActiveFreeSlide] = useState(0);
   const [activePaidSlide, setActivePaidSlide] = useState(0);
@@ -713,7 +715,9 @@ const ProfilePosts = ({
               <View className='flex-row items-center max-w-[155px]'>
                 <LocationIcon color='rgba(113, 113, 113, 1)' />
                 <Text className='font-inter text-xs font-normal text-gray-6 pr-4 whitespace-normal'>
-                  {item?.location?.city}
+                  {item?.location?.city
+                    ? item?.location?.city
+                    : item?.location?.country}
                 </Text>
               </View>
             )}
@@ -951,6 +955,7 @@ const ProfilePosts = ({
           handleShare={handleOpenShareSheet}
           refetch={refetch}
           toggleFeedLike={toggleFeedLike}
+          toggleFeedComents={toggleFeedComents}
         />
         <View
           className='flex-row items-center mt-3 mx-4 flex-wrap'
@@ -1021,6 +1026,8 @@ const ProfilePosts = ({
         isFeed={isFeed}
         photoLink={item?.post_images[0]?.images?.image_url || ''}
         toggleFeedRepost={toggleFeedRepost}
+        shareId={item.post_id}
+        refetch={refetch}
       />
       <MenuSheet ref={menuSheetRef} height={postBtns.length * 50}>
         {postBtns.map(btn => (

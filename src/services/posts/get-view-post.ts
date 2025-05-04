@@ -22,4 +22,10 @@ function useGetViewPost(post_id: number) {
   });
 }
 
+export async function getOnePost(post_id: number) {
+  const res = await client.get(`${PostConfig.getOnePost}/${post_id}`);
+
+  return res.data as OnePostData;
+}
+
 export default useGetViewPost;
