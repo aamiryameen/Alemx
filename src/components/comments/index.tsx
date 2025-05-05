@@ -74,6 +74,7 @@ import StarIcon from 'assets/svgs/star.svg';
 import ShuffleIcon from 'assets/svgs/shuffle.svg';
 import FilterIcon from 'assets/svgs/filter-type-2.svg';
 import AttachIcon from 'assets/svgs/attachment.svg';
+import ReplyItem from './reply-item';
 
 interface CommentsData {
   sheetRef: React.RefObject<BottomSheetModal> | null;
@@ -1158,7 +1159,7 @@ function Comments({
                                 </View>
                               )}
                             </TouchableOpacity>
-                            <AnimatedReplies
+                            {/* <AnimatedReplies
                               item={item}
                               expandedComments={expandedComments}
                               visibleRepliesCount={visibleRepliesCount}
@@ -1175,7 +1176,33 @@ function Comments({
                               activeCommentMenu={activeCommentMenu}
                               myCommentsBtns={myCommentsBtns}
                               otherCommentsBtns={otherCommentsBtns}
-                            />
+                            /> */}
+                            {item?.reply_count > 0 &&
+                              replyComments
+                                .find(rc => rc.comment_id === item.id)
+                                ?.replies.slice(
+                                  0,
+                                  visibleRepliesCount[item.id] || 5
+                                )
+                                .map((reply, index) => (
+                                  <ReplyItem
+                                    key={index}
+                                    reply={reply}
+                                    handleLikeReplyCommentsToggle={
+                                      handleLikeReplyCommentsToggle
+                                    }
+                                    handleRedirectToProfileUser={
+                                      handleRedirectToProfileUser
+                                    }
+                                    handleOnLongPress={handleOnLongPress}
+                                    handleOnPress={handleOnPress}
+                                    activeCommentMenu={activeCommentMenu}
+                                    setReplyComments={setReplyComments}
+                                    commentId={item.id}
+                                    myCommentsBtns={myCommentsBtns}
+                                    otherCommentsBtns={otherCommentsBtns}
+                                  />
+                                ))}
                             <View className='mt-3 flex-row items-center px-3'>
                               {expandedComments.includes(item.id) ? (
                                 <View className='flex-row items-center'>
