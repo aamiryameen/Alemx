@@ -9,16 +9,21 @@ import ArrowDownIcon from 'assets/svgs/arrow-down.svg';
 interface ReelsDropDownProps {
   data: {
     title: string;
-    svg: React.JSX.Element;
+    svg?: React.JSX.Element;
     onPress: () => void;
   }[];
   activeTab?: string;
+  blurType?: 'dark' | 'light' | 'xlight';
 }
 
-function ReelsDropDown({ data, activeTab }: ReelsDropDownProps) {
+function ReelsDropDown({
+  data,
+  activeTab,
+  blurType = 'dark'
+}: ReelsDropDownProps) {
   return IS_IOS ? (
     <BlurView
-      blurType='dark'
+      blurType={blurType}
       blurAmount={20}
       style={{
         borderRadius: 16,
@@ -33,8 +38,8 @@ function ReelsDropDown({ data, activeTab }: ReelsDropDownProps) {
           }`}
           onPress={item.onPress}>
           <View className='flex-row items-center'>
-            {item.svg}
-            <Text className='font-normal text-base text-lm-primary font-inter ml-4'>
+            {item.svg && <View className='mr-4'>{item.svg}</View>}
+            <Text className='font-normal text-base text-lm-primary font-inter'>
               {formatSortReelsType(item.title)}
             </Text>
           </View>
@@ -54,8 +59,8 @@ function ReelsDropDown({ data, activeTab }: ReelsDropDownProps) {
           }`}
           onPress={item.onPress}>
           <View className='flex-row items-center'>
-            {item.svg}
-            <Text className='font-normal text-base text-lm-primary font-inter ml-4'>
+            {item.svg && <View className='mr-4'>{item.svg}</View>}
+            <Text className='font-normal text-base text-lm-primary font-inter'>
               {formatSortReelsType(item.title)}
             </Text>
           </View>

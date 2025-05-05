@@ -45,14 +45,14 @@ import RepostReelsIcon from 'assets/svgs/report-reels.svg';
 import SaveReelsIcon from 'assets/svgs/save-reels.svg';
 import ShareReelsIcon from 'assets/svgs/share-reels.svg';
 import { IS_IOS } from 'lib/constants/platform';
+import CommentsReels from 'components/comments-reels';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 const videoHeight = IS_IOS ? SCREEN_HEIGHT - 94 : SCREEN_HEIGHT - 125;
-// const videoHeight = SCREEN_HEIGHT - IS_IOS ? 94 : 125;
 
-interface DropDownType {
+export interface DropDownReelsType {
   title: string;
-  svg: React.JSX.Element;
+  svg?: React.JSX.Element;
   onPress: () => void;
 }
 
@@ -76,9 +76,11 @@ function ReelsScreen() {
     svg: <LikeReelsIcon />
   });
   const shareSheetRef = useRef<BottomSheetModal>(null);
+  const commentsSheetRef = useRef<BottomSheetModal>(null);
   const [isOpenShare, setIsOpenShare] = useState(false);
+  const [isOpenComments, setIsOpenComments] = useState(false);
 
-  const sortTypes: DropDownType[] = [
+  const sortTypes: DropDownReelsType[] = [
     {
       title: 'RECOMMENDED',
       svg: <LikeReelsIcon />,
@@ -114,7 +116,7 @@ function ReelsScreen() {
     }
   ];
 
-  const menuTypes: DropDownType[] = [
+  const menuTypes: DropDownReelsType[] = [
     {
       title: 'SAVE',
       svg: <SaveReelsIcon />,
@@ -302,6 +304,7 @@ function ReelsScreen() {
                 className='flex-col items-center my-[20px]'
                 onPress={() => {
                   handlePressOutside();
+                  handleOpenSheetComments();
                 }}>
                 <ChatReelsIcon />
                 <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
@@ -363,6 +366,11 @@ function ReelsScreen() {
   const handleOpenSheet = useCallback(() => {
     shareSheetRef.current?.present();
     setIsOpenShare(true);
+  }, []);
+
+  const handleOpenSheetComments = useCallback(() => {
+    commentsSheetRef.current?.present();
+    setIsOpenComments(true);
   }, []);
 
   return (
@@ -473,6 +481,12 @@ function ReelsScreen() {
         </View>
       )}
       <ShareReels sheetRef={shareSheetRef} isOpen={isOpenShare} />
+      <CommentsReels
+        sheetRef={commentsSheetRef}
+        isSheetOpen={isOpenComments}
+        reelsId='a279d9a3d4c948de9477ff783d97f6e5'
+        allowComments
+      />
     </SafeAreaView>
   );
 }
