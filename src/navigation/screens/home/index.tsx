@@ -112,7 +112,6 @@ function HomeScreen() {
           : post
       );
       setPosts(updatedPosts);
-      console.log('123');
     },
     [posts]
   );
