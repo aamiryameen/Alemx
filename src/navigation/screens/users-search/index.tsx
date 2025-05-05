@@ -160,7 +160,6 @@ function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
           : post
       );
       setPosts(updatedPosts);
-      console.log('123');
     },
     [posts]
   );
