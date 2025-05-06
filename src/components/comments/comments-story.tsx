@@ -82,6 +82,7 @@ interface CommentsData {
   setIsSheetOpen: (value: boolean) => void;
   customHandleClose: () => void;
   isAllowComments: boolean;
+  toggleCommentStory: () => void;
 }
 
 export interface CommentsItemData {
@@ -156,7 +157,8 @@ function CommentsStory({
   isSheetOpen,
   setIsSheetOpen,
   customHandleClose,
-  isAllowComments
+  isAllowComments,
+  toggleCommentStory
 }: CommentsData) {
   const [activeReplyUser, setActiveReplyUser] = useState<{
     id: number;
@@ -397,6 +399,7 @@ function CommentsStory({
       setValueComment('');
       setMediaFileSend(null);
       uploadedImageIdsRef.current = null;
+      toggleCommentStory();
     } catch (e) {
       console.error('Error create comment: ' + e);
     } finally {
@@ -460,6 +463,7 @@ function CommentsStory({
         setActiveReplyUser(null);
         setMediaFileSend(null);
         uploadedReplyImageIdsRef.current = null;
+        toggleCommentStory();
       }
     } catch (e) {
       console.error('Error create reply comment: ' + e);

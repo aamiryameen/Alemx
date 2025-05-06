@@ -30,6 +30,7 @@ import { IS_ANDROID } from 'lib/constants/platform';
 
 function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
   const handleSaveLocation = route?.params?.handleSaveLocation;
+  const activeLocation = route?.params?.location;
   const navigation = useNavigation();
   const [valueSearch, setValueSearch] = useState('');
   const [locations, setLocations] = useState<SearchLocationsData[] | null>([]);
@@ -106,6 +107,15 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
     }
   }, []);
 
+  useEffect(() => {
+    if (activeLocation) {
+      setLocation({
+        latitude: activeLocation.lat as unknown as number,
+        longitude: activeLocation.lon as unknown as number
+      });
+    }
+  }, [activeLocation]);
+
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <ScreenHeader
@@ -146,62 +156,79 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
           <View className='mb-2'>
             <SearchReels value={valueSearch} handleChange={handleSearch} />
           </View>
-          <FlashList
-            data={isLoading ? [] : locations}
-            estimatedItemSize={200}
-            keyExtractor={item => item.osm_id.toString()}
-            ListHeaderComponent={
-              <View>
-                {!isLoading && locations && locations.length === 0 && (
-                  <View className='flex-col justify-center items-center mt-[22px] px-[40px]'>
-                    <LocationNotFoundIcon
-                      width={60}
-                      height={60}
-                      color='#ffffff99'
-                    />
-                    <Text className='font-sans font-normal text-sm text-gray-20 mt-3'>
-                      No locations yet
-                    </Text>
-                  </View>
-                )}
-                {isLoading && (
-                  <View className='gap-4 mt-4'>
-                    {Array.from({ length: 5 }).map((_, idx) => (
-                      <View className='my-4 flex-col' key={idx}>
-                        <Skeleton
-                          width={75}
-                          height={12}
-                          borderRadius={8}
-                          style={{ marginBottom: 10 }}
-                        />
-                        <Skeleton width={100} height={12} borderRadius={8} />
-                      </View>
-                    ))}
-                  </View>
-                )}
-              </View>
-            }
-            showsVerticalScrollIndicator={false}
-            extraData={locations}
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                className='flex-col my-[9px]'
-                onPress={() => {
-                  handleSaveLocation(
-                    item.lat as unknown as number,
-                    item.lon as unknown as number
-                  );
-                }}>
-                <Text className='font-sans font-normal text-base text-lm-primary'>
-                  {item.name}
-                </Text>
-                <Text className='font-sans font-normal text-sm text-gray-21 mt-1'>
-                  {item.display_name}
-                </Text>
-              </TouchableOpacity>
-            )}
-            onEndReachedThreshold={0.5}
-          />
+          {activeLocation && !valueSearch ? (
+            <View className='flex-col my-[9px]'>
+              <Text className='font-sans font-normal text-base text-lm-primary'>
+                {activeLocation.address.city
+                  ? `${activeLocation.address.city}, ${activeLocation.address.country}`
+                  : activeLocation.address.country}
+              </Text>
+              <Text className='font-sans font-normal text-sm text-gray-21 mt-1'>
+                {activeLocation.display_name}
+              </Text>
+            </View>
+          ) : (
+            <FlashList
+              data={isLoading ? [] : locations}
+              estimatedItemSize={200}
+              keyExtractor={item => item.osm_id.toString()}
+              ListHeaderComponent={
+                <View>
+                  {!isLoading && locations && locations.length === 0 && (
+                    <View className='flex-col justify-center items-center mt-[22px] px-[40px]'>
+                      <LocationNotFoundIcon
+                        width={60}
+                        height={60}
+                        color='#ffffff99'
+                      />
+                      <Text className='font-sans font-normal text-sm text-gray-20 mt-3'>
+                        No locations yet
+                      </Text>
+                    </View>
+                  )}
+                  {isLoading && (
+                    <View className='gap-4 mt-4'>
+                      {Array.from({ length: 5 }).map((_, idx) => (
+                        <View className='my-4 flex-col' key={idx}>
+                          <Skeleton
+                            width={75}
+                            height={12}
+                            borderRadius={8}
+                            style={{ marginBottom: 10 }}
+                          />
+                          <Skeleton width={100} height={12} borderRadius={8} />
+                        </View>
+                      ))}
+                    </View>
+                  )}
+                </View>
+              }
+              showsVerticalScrollIndicator={false}
+              extraData={locations}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  className='flex-col my-[9px]'
+                  onPress={() => {
+                    handleSaveLocation(
+                      item.lat as unknown as number,
+                      item.lon as unknown as number
+                    );
+                    setLocation({
+                      longitude: item.lon as unknown as number,
+                      latitude: item.lat as unknown as number
+                    });
+                  }}>
+                  <Text className='font-sans font-normal text-base text-lm-primary'>
+                    {item.name}
+                  </Text>
+                  <Text className='font-sans font-normal text-sm text-gray-21 mt-1'>
+                    {item.display_name}
+                  </Text>
+                </TouchableOpacity>
+              )}
+              onEndReachedThreshold={0.5}
+            />
+          )}
         </View>
       )}
       {activeTab === 'map' && (
