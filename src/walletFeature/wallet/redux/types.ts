@@ -168,7 +168,7 @@ export type AppUserWalletsState = {
 };
 
 export type AppWithdrawError = {
-  error:
+  detail:
     | {
         message: string;
         available_balance: number;
@@ -179,18 +179,13 @@ export type AppWithdrawError = {
     | string;
 };
 
-export type AppFeeDto = {
-  [p: string]: {
-    feePerByte: number | null;
-    gasPrice: number | null;
-    gasLimit: number | null;
-    networkFee: number;
-    baseFee: number | null;
-    priorityFee: number | null;
-    maxFeePerGasDelta: number | null;
-    l1Fee: number | null;
-  };
+export type NetworkFeeDto = {
+  networkFeeNative: string;
+  networkFeeConverted: string;
+  transactionType: TransactionType;
 };
+
+export type DepositFeeDto = NetworkFeeDto;
 
 export type CryptoAssetTransaction = {
   name: string;
@@ -220,6 +215,8 @@ export type TransferTransaction = {
   cryptoAssetId: number;
   amount: number;
   amountUsd: number;
+  networkFee: string;
+  networkFeeUsd: string;
   transactionHash: string;
   updatedAt: string;
   senderUser: {
@@ -273,6 +270,26 @@ export type SwapTransaction = {
   createdAt: string;
   amount: number;
   amountUsd: number;
+  networkFee: string;
+  networkFeeUsd: string;
+  commissionTotalAmount: string;
+  commissions: {
+    id: number;
+    created: string | null;
+    updated: string | null;
+    createdAt: string;
+    updatedAt: string;
+    commissionAmount: number;
+    commissionType: {
+      id: number;
+      created: string | null;
+      updated: string | null;
+      createdAt: string;
+      updatedAt: string;
+      type: string;
+      commissionPercentage: number;
+    };
+  }[];
   //   todo add more props
 };
 export type DepositTransaction = {
@@ -281,6 +298,8 @@ export type DepositTransaction = {
   createdAt: string;
   amount: number;
   amountUsd: number;
+  networkFee: string;
+  networkFeeUsd: string;
   externalId: string;
   status: string;
   id: number;
@@ -299,6 +318,24 @@ export type DepositTransaction = {
     updatedAt: string;
     cryptoAsset: CryptoAssetTransaction;
   };
+  commissionTotalAmount: string;
+  commissions: {
+    id: number;
+    created: string | null;
+    updated: string | null;
+    createdAt: string;
+    updatedAt: string;
+    commissionAmount: number;
+    commissionType: {
+      id: number;
+      created: string | null;
+      updated: string | null;
+      createdAt: string;
+      updatedAt: string;
+      type: string;
+      commissionPercentage: number;
+    };
+  }[];
 };
 export type WithdrawalTransaction = {
   externalId: string;
@@ -309,6 +346,8 @@ export type WithdrawalTransaction = {
   externalDestinationAddress: string;
   amount: number;
   amountUsd: number;
+  networkFee: string;
+  networkFeeUsd: string;
   cryptoAssetId: number;
   transactionHash: string;
   id: number;
@@ -323,6 +362,24 @@ export type WithdrawalTransaction = {
     updatedAt: string;
   };
   cryptoAsset: CryptoAssetTransaction;
+  commissionTotalAmount: string;
+  commissions: {
+    id: number;
+    created: string | null;
+    updated: string | null;
+    createdAt: string;
+    updatedAt: string;
+    commissionAmount: number;
+    commissionType: {
+      id: number;
+      created: string | null;
+      updated: string | null;
+      createdAt: string;
+      updatedAt: string;
+      type: string;
+      commissionPercentage: number;
+    };
+  }[];
 };
 
 export type TransferTransactionDto = {
@@ -349,37 +406,6 @@ export type PlatformFeeParams = {
   transaction_type: TransactionType;
 };
 
-export type TransferFeeParams = {
-  assetId: number;
-  amount: string;
-  feeLevel: LevelFee;
-  receiverUserId: number;
-};
-
 export type AppLoginError = {
   detail: string;
-};
-
-export type AppMaxAmountWithdrawParams = {
-  withdraw_data?: {
-    assetId: number;
-    amount: string;
-    feeLevel: LevelFee;
-    receiverOneTimeAddress: string;
-  };
-};
-
-export type AppMaxAmountTransferParams = {
-  transfer_data?: {
-    assetId: number;
-    amount: string;
-    feeLevel: LevelFee;
-    receiverUserId: number;
-  };
-};
-
-export type AppMaxAmountDto = {
-  availableBalance: string;
-  convertedNetworkFee: string;
-  maxTransactionAmount: string;
 };

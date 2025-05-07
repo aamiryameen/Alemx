@@ -24,8 +24,7 @@ import { useForm } from '@app/walletFeature/wallet/common/form';
 import { AppButton } from '@app/walletFeature/wallet/common/components/AppButton/AppButton';
 import {
   createTransferApi,
-  getPlatformFeeApi,
-  getTransactionMaxAmountApi
+  getPlatformFeeApi
 } from '@app/walletFeature/wallet/api';
 import {
   LevelFee,
@@ -40,12 +39,12 @@ import { AppImage } from '@app/walletFeature/wallet/common/components/AppImage/A
 import { AxiosError } from 'axios';
 import {
   formatNumber,
-  getDecimals,
-  isNumber
+  isNumber,
+  roundTo
 } from '@app/walletFeature/wallet/common/utils/number';
 import _ from 'lodash';
-import { AppActivityIndicator } from 'walletFeature/wallet/common/components/AppActivityIndicator/AppActivityIndicator';
-import { AmountValue } from 'walletFeature/wallet/components/AmountValue/AmountValue';
+import { AppActivityIndicator } from '@app/walletFeature/wallet/common/components/AppActivityIndicator/AppActivityIndicator';
+import { AmountValue } from '@app/walletFeature/wallet/components/AmountValue/AmountValue';
 
 const InputAmountRightContent: FC<{
   symbol: string;
@@ -80,16 +79,16 @@ export const TransferDetailsScreen: FC = () => {
   const { colors } = useAppTheme();
   const [isLoading, setIsLoading] = useState(false);
   const [isFeeLoading, setIsFeeLoading] = useState(false);
-  const [commissionAmount, setCommissionAmount] = useState('0');
-  const [commissionPercentage, setCommissionPercentage] = useState('1');
-  const [fee, setFee] = useState(0);
+
+  const [platformFeeAmount, setPlatformFeeAmount] = useState('0');
+  const [platformFeePercentage, setPlatformFeePercentage] = useState('1');
 
   const onSubmit = useCallback<FormikConfig<TransferFormValues>['onSubmit']>(
     async ({ amount }, { setErrors }) => {
       setIsLoading(true);
       try {
         await createTransferApi({
-          assetId: 799, //TRX_USDT_S2UZ
+          assetId: 1043, // 961 for internal app
           amount,
           feeLevel,
           receiverUserId: user.id
@@ -97,9 +96,9 @@ export const TransferDetailsScreen: FC = () => {
         navigate(WalletRoute.Wallet);
       } catch (e) {
         const error = e as AxiosError<AppWithdrawError>;
-        if (typeof error.response?.data.error === 'string') {
+        if (typeof error.response?.data.detail === 'string') {
           setErrors({
-            amount: error.response?.data.error
+            amount: error.response?.data.detail
           });
         }
       } finally {
@@ -108,7 +107,12 @@ export const TransferDetailsScreen: FC = () => {
     },
     [navigate, user.id]
   );
-  const validationSchema = useTransferFormValidation();
+  const validationSchema = useTransferFormValidation(
+    roundTo(
+      Number(item?.totalBalanceAcrossNetworks.balance ?? 0),
+      item.networks[0]?.asset.decimals ?? 4
+    ).toString()
+  );
 
   const initialValues = useMemo(() => getTransferFormInitialValues(), []);
 
@@ -134,9 +138,9 @@ export const TransferDetailsScreen: FC = () => {
   const receivedAmount = useMemo(
     () =>
       isNumber(Number(fields.amount.value)) && Number(fields.amount.value) > 0
-        ? Number(fields.amount.value) - Number(commissionAmount) - Number(fee)
+        ? Number(fields.amount.value) - Number(platformFeeAmount)
         : '0.00',
-    [commissionAmount, fee, fields.amount.value]
+    [platformFeeAmount, fields.amount.value]
   );
 
   const isValidAmount = useMemo(
@@ -152,48 +156,33 @@ export const TransferDetailsScreen: FC = () => {
         amount: fields.amount.value,
         transaction_type: TransactionType.Transfer
       });
-      setCommissionAmount(platformFeeResponse.commissionAmount);
-      setCommissionPercentage(platformFeeResponse.commissionPercentage);
-
-      const response = await getTransactionMaxAmountApi({
-        transfer_data: {
-          assetId: 799, //TRX_USDT_S2UZ
-          amount: fields.amount.value,
-          feeLevel,
-          receiverUserId: user.id
-        }
-      });
-      const amount = Number(fields.amount.value);
-      const maxAmount = Number(response.maxTransactionAmount);
-
-      if (amount > maxAmount) {
-        setErrors({ amount: 'Insufficient balance' });
-      }
-      setFee(Number(response?.convertedNetworkFee ?? 0));
+      setPlatformFeeAmount(platformFeeResponse.commissionAmount);
+      setPlatformFeePercentage(platformFeeResponse.commissionPercentage);
     } catch (e) {
       const error = e as AxiosError<AppWithdrawError>;
-      if (typeof error.response?.data.error === 'string') {
-        setErrors({ amount: error.response?.data.error });
+      if (typeof error.response?.data.detail === 'string') {
+        setErrors({ amount: error.response?.data.detail });
       }
     } finally {
       setIsFeeLoading(false);
     }
-  }, [fields.amount.value, setErrors, user.id]);
+  }, [fields.amount.value, setErrors]);
 
   useFocusEffect(
     useCallback(() => {
+      void formik.setValues({ amount: '' });
       formik.setErrors({});
-      formik.setTouched({ amount: false });
+      void formik.setTouched({ amount: false });
     }, []) // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   useEffect(() => {
     const debouncedValidateAmount = _.debounce(getFee, 500);
     if (isValidAmount) {
-      debouncedValidateAmount();
+      void debouncedValidateAmount();
     } else {
-      setCommissionAmount('0');
-      setCommissionPercentage('1');
+      setPlatformFeeAmount('0');
+      setPlatformFeePercentage('1');
     }
     return () => {
       debouncedValidateAmount.cancel();
@@ -265,35 +254,37 @@ export const TransferDetailsScreen: FC = () => {
             <InputAmountRightContent
               onPress={() =>
                 fields.amount.setValue(
-                  formatNumber(
-                    Number(item?.totalBalanceAcrossNetworks.balance),
-                    undefined,
-                    0,
-                    getDecimals(item.networks[0]?.asset.decimals)
-                  )
+                  roundTo(
+                    Number(item?.totalBalanceAcrossNetworks.balance ?? 0),
+                    item.networks[0]?.asset.decimals ?? 4
+                  ).toString()
                 )
               }
               symbol={item.symbol}
             />
           }
         />
-        <AppText color={colors.inputLabelColor}>
-          Available:{' '}
-          <AppText>
-            {formatNumber(
-              Number(item?.totalBalanceAcrossNetworks.balance),
-              undefined,
-              0,
-              getDecimals(item.networks[0]?.asset.decimals)
-            )}
-          </AppText>
-        </AppText>
+        <AppView flexDirection='row'>
+          <AppText color={colors.inputLabelColor}>Available: </AppText>
+          <AmountValue
+            hideNegative
+            value={Number(item?.totalBalanceAcrossNetworks.balance)}
+            Component={
+              <AppText
+                textAlign='right'
+                ellipsizeMode='middle'
+                numberOfLines={1}
+                textStyle='regular_14_20'
+              />
+            }
+          />
+        </AppView>
       </AppView>
       <AppView marginVertical={10}>
         <AppView flexDirection='row' justifyContent='space-between'>
           <AppText color={colors.inputLabelColor}>
             {`Processing fee (${formatNumber(
-              Number(commissionPercentage),
+              Number(platformFeePercentage),
               undefined,
               0,
               2
@@ -303,18 +294,7 @@ export const TransferDetailsScreen: FC = () => {
             {isFeeLoading ? (
               <AppActivityIndicator size='small' />
             ) : (
-              <AmountValue value={commissionAmount} />
-            )}
-            <AppText marginLeft={10}>{item.symbol}</AppText>
-          </AppView>
-        </AppView>
-        <AppView flexDirection='row' justifyContent='space-between'>
-          <AppText color={colors.inputLabelColor}>Network fee</AppText>
-          <AppView width='50%' flexDirection='row' justifyContent='flex-end'>
-            {isFeeLoading ? (
-              <AppActivityIndicator size='small' />
-            ) : (
-              <AmountValue value={fee} />
+              <AmountValue value={platformFeeAmount} />
             )}
             <AppText marginLeft={10}>{item.symbol}</AppText>
           </AppView>

@@ -12,14 +12,14 @@ export type WalletParamList = {
   [WalletRoute.Wallet]: undefined;
   [WalletRoute.WalletDetails]: { item: UnifiedBalanceByNetworkDto };
   [WalletRoute.Deposit]: undefined;
-  [WalletRoute.DepositDetails]: { item?: AppUserWalletsDto };
+  [WalletRoute.DepositDetails]: { item: AppUserWalletsDto };
   [WalletRoute.Withdraw]: undefined;
   [WalletRoute.WithdrawDetails]: { item: ModifiedWallet };
   [WalletRoute.History]: undefined;
   [WalletRoute.TransactionDetails]: {
     header: ReactElement;
     title: string;
-    rows: { [key: string]: string };
+    rows: { [key: string]: string | React.ReactNode };
   };
   [WalletRoute.TransferUser]: { item: UnifiedBalanceByNetworkDto } | undefined;
   [WalletRoute.TransferAsset]: { user: UserData };

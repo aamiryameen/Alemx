@@ -1,4 +1,4 @@
-import { FC, useCallback, useMemo } from 'react';
+import React, { FC, useCallback, useMemo } from 'react';
 import { TransferTransaction } from '@app/walletFeature/wallet/redux/types';
 import {
   AppIcon,
@@ -16,43 +16,66 @@ import dayjs from 'dayjs';
 import { TransactionDetailsHeader } from '@app/walletFeature/wallet/components/HistoryTabContent/components/TransactionDetailsHeader/TransactionDetailsHeader';
 import { useSelector } from 'react-redux';
 import { selectUserInfo } from '@app/walletFeature/wallet/redux/selectors';
-import { AmountValue } from 'walletFeature/wallet/components/AmountValue/AmountValue';
+import { AmountValue } from '@app/walletFeature/wallet/components/AmountValue/AmountValue';
 
 export const TransferItem: FC<{ item: TransferTransaction }> = ({ item }) => {
   const { colors } = useAppTheme();
   const { navigate } = useNavigation<NavigationProp<WalletParamList>>();
   const userInfo = useSelector(selectUserInfo);
 
-  const renderedRows = useMemo(
-    () => ({
-      'Transaction type': capitalizeFirstLetter(item.transactionType),
-      Receiver: item.receiverUser.username,
-      Date: dayjs(item.createdAt).format('MMM DD, YYYY [at] HH:MM')
-    }),
-    [item.createdAt, item.receiverUser.username, item.transactionType]
-  );
-
-  const commission = useMemo(() => {
-    return (
-      item.commissionTotalAmount ??
-      item.commissions.reduce((acc, el) => {
-        return acc + Number(el.commissionAmount);
-      }, 0)
-    );
-  }, [item.commissionTotalAmount, item.commissions]);
-
-  const commissionInUsd = useMemo(() => {
-    return item.commissions.reduce((acc, el) => {
-      return (
-        (Number(el.commissionType.commissionPercentage) / 100) * item.amount +
-        acc
-      );
-    }, 0);
-  }, [item.amount, item.commissions]);
-
   const isReceiver = useMemo(
     () => item.receiverUser.id === userInfo?.id,
     [item.receiverUser.id, userInfo?.id]
+  );
+
+  const processingFee = useMemo(
+    () => (
+      <AmountValue
+        value={Number(item.commissionTotalAmount)}
+        Component={<AppText textStyle='medium_14_20' />}
+      />
+    ),
+    [item.commissionTotalAmount]
+  );
+
+  const renderedRows: { [key: string]: string | React.ReactNode } = useMemo(
+    () => ({
+      'Transaction type': capitalizeFirstLetter(item.transactionType),
+      'Processing fee': processingFee,
+      Receiver: item.receiverUser.username,
+      Date: dayjs(item.createdAt).format('MMM DD, YYYY [at] HH:MM')
+    }),
+    [
+      item.createdAt,
+      item.receiverUser.username,
+      item.transactionType,
+      processingFee
+    ]
+  );
+
+  if (isReceiver) {
+    delete renderedRows['Processing fee'];
+  }
+
+  const commission = useMemo(
+    () =>
+      item.commissionTotalAmount ??
+      item.commissions.reduce(
+        (acc, el) => acc + Number(el.commissionAmount),
+        0
+      ),
+    [item.commissionTotalAmount, item.commissions]
+  );
+
+  const commissionInUsd = useMemo(
+    () =>
+      item.commissions.reduce(
+        (acc, el) =>
+          (Number(el.commissionType.commissionPercentage) / 100) * item.amount +
+          acc,
+        0
+      ),
+    [item.amount, item.commissions]
   );
 
   const onPress = useCallback(() => {
@@ -73,8 +96,8 @@ export const TransferItem: FC<{ item: TransferTransaction }> = ({ item }) => {
   const amount = useMemo(
     () =>
       isReceiver
-        ? Number(item.amount)
-        : -(Number(item.amount) + Number(commission)),
+        ? Number(item.amount) - Number(commission)
+        : -Number(item.amount),
     [commission, item.amount, isReceiver]
   );
 
@@ -91,38 +114,35 @@ export const TransferItem: FC<{ item: TransferTransaction }> = ({ item }) => {
       flexDirection='row'
       alignItems='center'
       borderColor={colors.inputBorderColor}>
-      <AppIcon
-        marginRight={10}
-        name='TransferTop'
-        color={colors.inputLabelColor}
-      />
-      <AppView flex={1}>
+      <AppView width='10%'>
+        <AppIcon
+          marginRight={10}
+          name='TransferTop'
+          color={colors.inputLabelColor}
+        />
+      </AppView>
+
+      <AppView width='45%'>
         <AppText textStyle='medium_14_20'>
           {capitalizeFirstLetter(item.transactionType)}
         </AppText>
         <AppText
           ellipsizeMode='middle'
-          width={100}
           numberOfLines={1}
           textStyle='regular_12_18'>
           <AppText color={colors.inputLabelColor}>To</AppText>{' '}
           {item.receiverUser.username || item.receiverUser.email}
         </AppText>
       </AppView>
-      <AppView width='50%' alignItems='flex-end'>
-        <AppView flexDirection={'row'}>
+      <AppView width='45%' alignItems='flex-end'>
+        <AppView flexDirection='row'>
           <AppText
             textStyle='medium_14_20'
             color={amount > 0 ? colors.positiveStatus : colors.negativeStatus}>
             {`${amount > 0 ? '+' : ''}`}
           </AppText>
           <AmountValue
-            value={formatNumber(
-              amount,
-              undefined,
-              2,
-              item.cryptoAsset.decimals
-            )}
+            value={amount}
             Component={
               <AppText
                 ellipsizeMode='middle'
@@ -145,8 +165,8 @@ export const TransferItem: FC<{ item: TransferTransaction }> = ({ item }) => {
           =
           {formatNumber(
             isReceiver
-              ? Number(item.amountUsd)
-              : Number(item.amountUsd) + commissionInUsd,
+              ? Number(item.amountUsd) - commissionInUsd
+              : Number(item.amountUsd),
             'currency',
             2,
             item.cryptoAsset.decimals

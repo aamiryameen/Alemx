@@ -2,10 +2,7 @@ import { TransactionType } from '@app/walletFeature/wallet/screens/Wallet/consta
 import {
   AppAssetsDto,
   AppCreateWalletParams,
-  AppFeeDto,
-  AppMaxAmountDto,
-  AppMaxAmountTransferParams,
-  AppMaxAmountWithdrawParams,
+  NetworkFeeDto,
   AppTransferParams,
   AppUsersDto,
   AppUserUnifiedBalanceDto,
@@ -15,10 +12,10 @@ import {
   PlatformFeeDto,
   PlatformFeeParams,
   TransactionPaginationParams,
-  TransferFeeParams,
   TransferTransactionDto,
   UnifiedBalanceByNetworkDto,
-  UserInfoDto
+  UserInfoDto,
+  DepositFeeDto
 } from '@app/walletFeature/wallet/redux/types';
 import client from '@app/lib/utils/client/index';
 
@@ -51,18 +48,8 @@ export const getUserUnifiedBalanceApi = async () => {
 };
 
 export const getTransactionFeeApi = async (params: AppWithdrawParams) => {
-  const response = await client.post<AppFeeDto>(
+  const response = await client.post<NetworkFeeDto>(
     'transaction/withdrawal/estimate-fee',
-    params
-  );
-  return response.data;
-};
-
-export const getValidateAmountApi = async (
-  params: AppWithdrawParams
-): Promise<void> => {
-  const response = await client.post<void>(
-    'transaction/withdrawal/validate-amount',
     params
   );
   return response.data;
@@ -114,27 +101,16 @@ export const getPlatformFeeApi = async (params: PlatformFeeParams) => {
   return response.data;
 };
 
-export const getTransferFeeApi = async (params: TransferFeeParams) => {
-  const response = await client.post<AppFeeDto>(
-    'transaction/transfer/estimate-fee',
-    params
-  );
-  return response.data;
-};
-
-export const getTransactionMaxAmountApi = async (
-  params: AppMaxAmountWithdrawParams | AppMaxAmountTransferParams
-) => {
-  const response = await client.post<AppMaxAmountDto>(
-    'transaction/max-amount',
-    params
-  );
-  return response.data;
-};
-
 export const getUnifiedBalanceByNetworkApi = async () => {
   const response = await client.get<UnifiedBalanceByNetworkDto[]>(
     'balance/unified-asset-balance-by-networks'
+  );
+  return response.data;
+};
+
+export const getDepositEstimateFeeApi = async (assetId: string | number) => {
+  const response = await client.post<DepositFeeDto>(
+    `transaction/deposit/estimate-fee?asset_id=${assetId}`
   );
   return response.data;
 };

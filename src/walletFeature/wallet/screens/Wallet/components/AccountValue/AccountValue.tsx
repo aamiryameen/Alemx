@@ -2,7 +2,7 @@ import {
   AppText,
   AppTouchable,
   AppView,
-  useAppBottomDrawer,
+  useAppBottomDrawer
 } from '@app/walletFeature/wallet/common/components';
 import { useAppTheme } from '@app/walletFeature/wallet/common/theme';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
@@ -11,7 +11,7 @@ import { accountValueButtonsList } from '@app/walletFeature/wallet/screens/Walle
 import { useSelector } from 'react-redux';
 import {
   selectIsUnifiedBalanceLoading,
-  selectUnifiedBalance,
+  selectUnifiedBalance
 } from '@app/walletFeature/wallet/redux/selectors';
 import { formatNumber } from '@app/walletFeature/wallet/common/utils/number';
 import { useCallback, useMemo } from 'react';
@@ -31,9 +31,9 @@ export function AccountValue() {
   const assetsCount = useMemo(
     () =>
       Object.values(unifiedBalance?.balancesByAsset ?? {}).filter(
-        el => Number(el.balance) > 0,
+        el => Number(el.balance) > 0
       ).length,
-    [unifiedBalance?.balancesByAsset],
+    [unifiedBalance?.balancesByAsset]
   );
 
   const onTransfer = useCallback(
@@ -41,10 +41,10 @@ export function AccountValue() {
       openBottomDrawer({
         body: <SelectMethodModalContent items={items} />,
         closeOnBackdropPress: true,
-        title,
+        title
       });
     },
-    [openBottomDrawer],
+    [openBottomDrawer]
   );
 
   const onPressHandler = useCallback(
@@ -59,16 +59,17 @@ export function AccountValue() {
                 title: 'Crypto',
                 subtitle:
                   'Deposit crypto to your wallet from another on-chain wallet or exchange',
-                action: () => navigate(WalletRoute.Deposit),
+                action: () => navigate(WalletRoute.Deposit)
               },
               {
+                disabled: true,
                 icon: 'Money',
                 title: 'Fiat',
                 subtitle:
                   'Deposit cash to your wallet with bank transfer or using a credit card.',
-                action: () => navigate(WalletRoute.Deposit),
-              },
-            ],
+                action: () => navigate(WalletRoute.Deposit)
+              }
+            ]
           });
           break;
         case AccountValueButtonsId.Withdraw:
@@ -80,22 +81,23 @@ export function AccountValue() {
                 title: 'Crypto',
                 subtitle:
                   'Withdraw crypto to a wallet, exchange, or ALEMX address',
-                action: () => navigate(WalletRoute.Withdraw),
+                action: () => navigate(WalletRoute.Withdraw)
               },
               {
+                disabled: true,
                 icon: 'Money',
                 title: 'Credit card',
                 subtitle:
                   'Withdraw cash to any credit card from any bank in the world.',
-                action: () => navigate(WalletRoute.Deposit),
+                action: () => navigate(WalletRoute.Deposit)
               },
               {
                 icon: 'Transfer',
                 title: 'Transfer',
                 subtitle: 'Send crypto through username to another ALEMX user.',
-                action: () => navigate(WalletRoute.TransferUser),
-              },
-            ],
+                action: () => navigate(WalletRoute.TransferUser)
+              }
+            ]
           });
           break;
         case AccountValueButtonsId.Buy:
@@ -111,7 +113,7 @@ export function AccountValue() {
           break;
       }
     },
-    [navigate, onTransfer],
+    [navigate, onTransfer]
   );
 
   return (
@@ -121,37 +123,37 @@ export function AccountValue() {
       height={173}
       borderWidth={1}
       borderColor={colors.inputBorderColor}
-      overflow="hidden"
-      width="100%">
+      overflow='hidden'
+      width='100%'>
       <AppView paddingHorizontal={15} flex={1}>
         <AppView
           flex={1}
-          flexDirection="row"
-          alignItems="center"
-          justifyContent="space-between">
-          <AppText textStyle="regular_12_18" color={colors.inputLabelColor}>
+          flexDirection='row'
+          alignItems='center'
+          justifyContent='space-between'>
+          <AppText textStyle='regular_12_18' color={colors.inputLabelColor}>
             VOLUME
           </AppText>
           {isUnifiedBalanceLoading ? (
-            <AppActivityIndicator size="small" absoluteFill />
+            <AppActivityIndicator size='small' absoluteFill />
           ) : (
             <AppText
-              textStyle="regular_12_18"
+              textStyle='regular_12_18'
               color={colors.inputLabelColor}>{`${assetsCount} ASSET${
               assetsCount > 1 ? 'S' : ''
             }`}</AppText>
           )}
         </AppView>
-        <AppView justifyContent="center" flex={1}>
-          <AppText textStyle="medium_26_32">
+        <AppView justifyContent='center' flex={1}>
+          <AppText textStyle='medium_26_32'>
             {isUnifiedBalanceLoading ? (
-              <AppActivityIndicator size="small" absoluteFill />
+              <AppActivityIndicator size='small' absoluteFill />
             ) : (
               formatNumber(
                 unifiedBalance?.totalBalanceUsd ?? 0,
                 'currency',
                 2,
-                2,
+                2
               )
             )}
           </AppText>
@@ -160,26 +162,28 @@ export function AccountValue() {
       <AppView
         borderTopWidth={1}
         borderTopColor={colors.inputBorderColor}
-        flexDirection="row"
-        justifyContent="space-evenly"
-        alignItems="center"
+        flexDirection='row'
+        justifyContent='space-evenly'
+        alignItems='center'
         height={68}>
         {accountValueButtonsList.map(({ Button, title, id }) => (
           <AppTouchable
             disabled={
               (id === AccountValueButtonsId.Withdraw &&
                 !unifiedBalance?.totalBalanceUsd) ||
-              id === AccountValueButtonsId.Swap
+              id === AccountValueButtonsId.Swap ||
+              id === AccountValueButtonsId.Buy
             }
             onPress={() => onPressHandler(id)}
             flex={1}
-            alignItems="center"
+            alignItems='center'
             key={title}>
             <Button
               color={
                 (id === AccountValueButtonsId.Withdraw &&
                   !unifiedBalance?.totalBalanceUsd) ||
-                id === AccountValueButtonsId.Swap
+                id === AccountValueButtonsId.Swap ||
+                id === AccountValueButtonsId.Buy
                   ? colors.inputItemColor
                   : colors.white
               }
@@ -188,7 +192,8 @@ export function AccountValue() {
               color={
                 (id === AccountValueButtonsId.Withdraw &&
                   !unifiedBalance?.totalBalanceUsd) ||
-                id === AccountValueButtonsId.Swap
+                id === AccountValueButtonsId.Swap ||
+                id === AccountValueButtonsId.Buy
                   ? colors.inputItemColor
                   : colors.white
               }>
