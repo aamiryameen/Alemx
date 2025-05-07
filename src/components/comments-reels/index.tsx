@@ -52,7 +52,6 @@ import type { MediaFile } from 'types/form/adv-form';
 import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 
 import TelegramIcon from 'assets/svgs/telegram.svg';
-// import MicrophoneIcon from 'assets/svgs/microphone.svg';
 import ClipIcon from 'assets/svgs/clip.svg';
 import SmileIcon from 'assets/svgs/smile.svg';
 import HeartFullIcon from 'assets/svgs/heartFull.svg';
@@ -69,6 +68,7 @@ import StarIcon from 'assets/svgs/star.svg';
 import ShuffleIcon from 'assets/svgs/shuffle.svg';
 import FilterIcon from 'assets/svgs/filter-type-2.svg';
 import AttachIcon from 'assets/svgs/attachment.svg';
+import PlainReelsIcon from 'assets/svgs/plain-reels.svg';
 
 import ArrowDown from 'assets/svgs/arrow-down.svg';
 import {
@@ -82,6 +82,8 @@ import AnimatedReelsReplies from './replies-reels-wrapper';
 import ReplyReelsItem from './reply-item';
 import { likeReelsComment } from 'services/reels/like-reels-comments';
 import { unlikeReelsComment } from 'services/reels/unlike-reels-comments';
+import { createReelsComment } from 'services/reels/create-reels-comment';
+import { createReplyReelsComment } from 'services/reels/create-reels-reply-comment';
 
 interface CommentsData {
   sheetRef: React.RefObject<BottomSheetModal> | null;
@@ -155,6 +157,7 @@ export interface CommentMediaSendData {
 
 const screenHeight = Dimensions.get('window').height;
 const sheetHeight = screenHeight * 0.85;
+const MAX_HEIGHT = 140;
 
 function CommentsReels({
   sheetRef,
@@ -167,6 +170,7 @@ function CommentsReels({
     name: string;
   } | null>(null);
   const [valueComment, setValueComment] = useState('');
+  const [inputHeight, setInputHeight] = useState(42);
   const [activeCommentMenu, setActiveCommentMenu] =
     useState<CommentsItemData | null>(null);
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
@@ -329,50 +333,15 @@ function CommentsReels({
   async function handleCreateComment() {
     setIsLoadingUpload(true);
     try {
-      const uploadImage = async (image: MediaFile) => {
-        const wallpaperFile = {
-          uri: image.uri,
-          fileName: image.fileName,
-          fileSize: image.fileSize,
-          type: image.type,
-          height: image.height,
-          width: image.width
-        };
-
-        const formData = new FormData();
-
-        const fileWithName = {
-          ...wallpaperFile,
-          name: wallpaperFile.fileName
-        };
-
-        formData.append('image', fileWithName);
-
-        const response = await uploadCommentsImage(formData);
-
-        if (response.data.success) {
-          uploadedImageIdsRef.current = response.data.data.id;
-        }
-      };
-
-      if (mediaFileSend) {
-        await uploadImage(mediaFileSend);
-      }
-
       const data: {
-        post_id: number;
+        reel_id: number;
         content: string;
-        image_id?: number;
       } = {
-        post_id: reelsId as any,
+        reel_id: reelsId as any,
         content: valueComment
       };
 
-      if (uploadedImageIdsRef?.current) {
-        data.image_id = uploadedImageIdsRef.current;
-      }
-
-      await createPostComment(data);
+      await createReelsComment(data);
       refetchReelsComments();
       setValueComment('');
       setMediaFileSend(null);
@@ -389,52 +358,17 @@ function CommentsReels({
 
     try {
       if (activeReplyUser) {
-        const uploadImage = async (image: MediaFile) => {
-          const wallpaperFile = {
-            uri: image.uri,
-            fileName: image.fileName,
-            fileSize: image.fileSize,
-            type: image.type,
-            height: image.height,
-            width: image.width
-          };
-
-          const formData = new FormData();
-
-          const fileWithName = {
-            ...wallpaperFile,
-            name: wallpaperFile.fileName
-          };
-
-          formData.append('image', fileWithName);
-
-          const response = await uploadCommentsImage(formData);
-
-          if (response.data.success) {
-            uploadedReplyImageIdsRef.current = response.data.data.id;
-          }
-        };
-
-        if (mediaFileSend) {
-          await uploadImage(mediaFileSend);
-        }
-
         const data: {
-          post_id: number;
+          reel_id: number;
           comment_id: number;
           content: string;
-          image_id?: number;
         } = {
-          post_id: reelsId as any,
+          reel_id: reelsId as any,
           content: valueComment,
           comment_id: activeReplyUser?.id
         };
 
-        if (uploadedReplyImageIdsRef?.current) {
-          data.image_id = uploadedReplyImageIdsRef.current;
-        }
-
-        await createReplyPostComment(data);
+        await createReplyReelsComment(data);
         refetchReelsComments();
         setValueComment('');
         setActiveReplyUser(null);
@@ -450,6 +384,8 @@ function CommentsReels({
 
   async function handleLikeReplyCommentsToggle(id: number, is_liked: boolean) {
     try {
+      console.log('id: ' + JSON.stringify(id, null, 2));
+
       if (is_liked) {
         await unlikeReelsComment(id);
       } else {
@@ -476,60 +412,6 @@ function CommentsReels({
     } catch (e) {
       console.error('Error toggling like: ' + e);
     }
-  }
-
-  function handlePickImages() {
-    launchImageLibrary(
-      {
-        mediaType: 'photo',
-        selectionLimit: 1
-      },
-      response => {
-        if (response.didCancel) {
-          return;
-        }
-        if (response.errorCode) {
-          console.error('Image picker error: ', response.errorMessage);
-          return;
-        }
-
-        const asset = response.assets?.[0];
-        if (!asset) return;
-
-        const allowedTypes = [
-          'image/jpeg',
-          'image/png',
-          'image/jpg',
-          'image/gif',
-          'image/webp',
-          'image/bmp',
-          'image/tiff',
-          'image/svg+xml',
-          'image/heif'
-        ];
-
-        if (!allowedTypes.includes(asset.type || '')) {
-          console.warn('Unsupported file type:', asset.type);
-          return;
-        }
-
-        const selectedFile = {
-          id: generateUniqueId(),
-          uri: asset.uri || '',
-          fileName: asset.fileName || '',
-          fileSize: asset.fileSize || 0,
-          type: asset.type || '',
-          width: asset.width || 0,
-          height: asset.height || 0
-        };
-
-        setMediaFileSend(selectedFile);
-
-        if (activeEditComment?.comment_media) {
-          handleDeleteEditCommentPhoto();
-        }
-      }
-    );
   }
 
   async function handleLikeCommentsToggle(id: number) {
@@ -679,6 +561,11 @@ function CommentsReels({
     setValueComment(text);
   }
 
+  function handleContentSizeChange(event: any) {
+    const height = event.nativeEvent.contentSize.height;
+    setInputHeight(Math.min(height, MAX_HEIGHT));
+  }
+
   function handleUserSelect(user: string) {
     setSelectedUser(user);
     setValueComment(prev => prev.replace(/@\w*$/, `@${user} `));
@@ -752,7 +639,6 @@ function CommentsReels({
   }
 
   async function handleSendSticker(url: string) {
-    setIsLoadingUpload(true);
     try {
       const data: {
         post_id: number;
@@ -767,8 +653,6 @@ function CommentsReels({
       setIsEmojiPickerShowing(false);
     } catch (e) {
       console.error('Error send sticker: ' + e);
-    } finally {
-      setIsLoadingUpload(false);
     }
   }
 
@@ -803,53 +687,15 @@ function CommentsReels({
     setIsLoadingUpload(true);
     try {
       if (activeEditComment) {
-        const uploadImage = async (image: MediaFile) => {
-          const wallpaperFile = {
-            uri: image.uri,
-            fileName: image.fileName,
-            fileSize: image.fileSize,
-            type: image.type,
-            height: image.height,
-            width: image.width
-          };
-
-          const formData = new FormData();
-
-          const fileWithName = {
-            ...wallpaperFile,
-            name: wallpaperFile.fileName
-          };
-
-          formData.append('image', fileWithName);
-
-          const response = await uploadCommentsImage(formData);
-
-          if (response.data.success) {
-            uploadedImageIdsRef.current = response.data.data.id;
-          }
-        };
-
-        if (mediaFileSend && !activeEditComment?.comment_media) {
-          await uploadImage(mediaFileSend);
-        }
-
         const data: {
           comment_id: number;
           content: string;
-          image_id: number | null;
         } = {
           comment_id: activeEditComment?.comment_id,
-          content: valueComment,
-          image_id: uploadedImageIdsRef.current
-            ? uploadedImageIdsRef.current
-            : null
+          content: valueComment
         };
 
-        if (uploadedImageIdsRef?.current) {
-          data.image_id = uploadedImageIdsRef.current;
-        }
-
-        const res = await editPosComment(data);
+        // const res = await editPosComment(data);
         refetchReelsComments();
         setValueComment('');
         setActiveEditComment(null);
@@ -1373,51 +1219,44 @@ function CommentsReels({
           </View>
           <View
             style={[!allowComments && { pointerEvents: 'none' }]}
-            className={`mx-4 relative flex-row items-center justify-between bg-primary-bg h-[48px] border border-gray-2 pl-5 pr-10 rounded-lg ${
+            className={`relative flex-row items-center justify-between h-[58px] border-t border-blue-2 pl-3 ml-[-4px] pr-[43px] ${
               !isEmojiPickerShowing
                 ? IS_IOS
                   ? 'mb-[35px]'
                   : 'mb-[15px]'
                 : 'mb-[5px]'
             }`}>
-            <View className='flex-row items-center'>
-              <IconButton onPress={handleEmojiPicker}>
-                <SmileIcon
-                  color={isEmojiPickerShowing ? COLORS.lightBlue : '#717171'}
-                />
-              </IconButton>
+            <View className='flex-row items-center mr-[8px]'>
               <TextInput
                 value={valueComment}
                 onChangeText={handleTextChange}
-                placeholder='Type comment ...'
-                className='font-inter text-sm font-normal text-lm-primary ml-4 mb-1 flex-1 mr-1'
+                placeholder='Write a message...'
+                className='font-inter text-sm font-normal text-lm-primary px-3 h-[42px] bg-[#181a2a] border border-blue-2 rounded-2xl pb-[2px] flex-1'
                 placeholderTextColor='rgba(255, 255, 255, 0.3)'
                 onFocus={handleCloseEmojiWindow}
               />
             </View>
-            <View>
-              {!!valueComment.trim() || mediaFileSend ? (
-                <IconButton
-                  onPress={
-                    activeEditComment
-                      ? handleEditComment
-                      : activeReplyUser
-                      ? handleCreateReplyComment
-                      : handleCreateComment
-                  }>
-                  <TelegramIcon />
-                </IconButton>
-              ) : (
-                <View className='flex-row items-center'>
-                  <IconButton onPress={handlePickImages}>
-                    <ClipIcon />
-                  </IconButton>
-                  {/* <IconButton className='ml-4'>
-                    <MicrophoneIcon />
-                  </IconButton> */}
-                </View>
-              )}
-            </View>
+            <IconButton
+              onPress={
+                activeEditComment
+                  ? handleEditComment
+                  : activeReplyUser
+                  ? handleCreateReplyComment
+                  : handleCreateComment
+              }
+              disabled={!valueComment.trim()}
+              // className=''>
+              className={`p-[9px] rounded-full ${
+                !!valueComment.trim() || mediaFileSend
+                  ? 'bg-red-9'
+                  : 'bg-primary-bg'
+              }`}>
+              <PlainReelsIcon
+                color={
+                  !!valueComment.trim() || mediaFileSend ? 'white' : '#ffffff33'
+                }
+              />
+            </IconButton>
           </View>
           <NoticeModal
             isOpen={isVisibleNotice}
