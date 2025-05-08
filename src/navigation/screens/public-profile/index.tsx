@@ -27,7 +27,7 @@ import { showSuccessToast } from 'lib/utils/toast';
 import { IS_ANDROID } from 'lib/constants/platform';
 import ProfilePosts from 'components/profile-posts';
 import LoadingModal from 'components/modals/loading';
-import { blockUser } from 'services/user/block-user';
+import { blockUser, unBlockUser } from 'services/user/block-user';
 import useUserPosts from 'services/posts/get-user-posts';
 import StyledFastImage from 'components/styled/fast-image';
 import MenuSheetButton from 'components/menu-sheet-button';
@@ -72,7 +72,6 @@ function PublicProfileScreen({
 
   const { data: publicUser, isLoading, refetch } = useProfileById({ id, save });
   const [isVisibleNotice, setIsVisibleNotice] = useState<boolean>(false);
-
   const { data: referralData } = useReferralLink({
     user_id: publicUser?.user_id
   });
@@ -81,7 +80,7 @@ function PublicProfileScreen({
   const profileBtns: MenuSheetButtonProps[] = [
     {
       icon: <BlockIcon />,
-      text: 'Block User',
+      text: publicUser?.is_blocked ? 'Unblock User' : 'Block User',
       onPress: () => handleVisibleNotice()
     },
     // {
@@ -295,9 +294,15 @@ function PublicProfileScreen({
 
   async function handleBlockUser() {
     try {
-      await blockUser(publicUser?.id as string);
+      if (publicUser?.is_blocked) {
+        await unBlockUser(publicUser?.id as string);
+        showSuccessToast('User successfully unblocked');
+      } else {
+        await blockUser(publicUser?.id as string);
+        showSuccessToast('User successfully blocked');
+      }
+      await refetch();
       setIsVisibleNotice(false);
-      showSuccessToast('User successfully blocked');
     } catch (error) {
       console.error('Error deleting post:', error);
     }
@@ -307,6 +312,10 @@ function PublicProfileScreen({
     await refetchUserPosts();
     await refetchPhotosPosts();
     await refetchVideosPosts();
+  }
+
+  function renderMainHeaderItem() {
+    return <View></View>;
   }
 
   function renderHeaderItem() {
@@ -381,48 +390,51 @@ function PublicProfileScreen({
                 </Text>
               </View>
             </View> */}
-            <View className='mx-8 rounded-lg flex-row items-center justify-between mt-6'>
-              <TouchableOpacity className='items-center'>
-                <Text className='font-inter text-base font-medium text-lm-primary'>
-                  {publicUser?.total_posts}
-                </Text>
-                <Text className='font-inter text-xs font-normal text-gray-1'>
-                  Posts
-                </Text>
-              </TouchableOpacity>
-              <View className='h-9 w-[1px] bg-blue-2' />
-              <TouchableOpacity
-                className='items-center'
-                onPress={() => handleNavigatePress('Followers')}>
-                <Text className='font-inter text-base font-medium text-lm-primary'>
-                  {formatNumber(publicUser?.followers)}
-                </Text>
-                <Text className='font-inter text-xs font-normal text-gray-1'>
-                  Followers
-                </Text>
-              </TouchableOpacity>
-              <View className='h-9 w-[1px] bg-blue-2' />
-              <TouchableOpacity
-                className='items-center'
-                onPress={() => handleNavigatePress('Followings')}>
-                <Text className='font-inter text-base font-medium text-lm-primary'>
-                  {formatNumber(publicUser?.followings)}
-                </Text>
-                <Text className='font-inter text-xs font-normal text-gray-1'>
-                  Following
-                </Text>
-              </TouchableOpacity>
-              <View className='h-9 w-[1px] bg-blue-2' />
-              <TouchableOpacity className='items-center'>
-                <Text className='font-inter text-base font-medium text-lm-primary'>
-                  {publicUser?.total_likes}
-                </Text>
-                <Text className='font-inter text-xs font-normal text-gray-1'>
-                  Likes
-                </Text>
-              </TouchableOpacity>
-            </View>
-            {!isOwner && (
+            {!publicUser?.blocked_by && (
+              <View className='mx-8 rounded-lg flex-row items-center justify-between mt-6'>
+                <TouchableOpacity className='items-center'>
+                  <Text className='font-inter text-base font-medium text-lm-primary'>
+                    {publicUser?.total_posts}
+                  </Text>
+                  <Text className='font-inter text-xs font-normal text-gray-1'>
+                    Posts
+                  </Text>
+                </TouchableOpacity>
+                <View className='h-9 w-[1px] bg-blue-2' />
+                <TouchableOpacity
+                  className='items-center'
+                  onPress={() => handleNavigatePress('Followers')}>
+                  <Text className='font-inter text-base font-medium text-lm-primary'>
+                    {formatNumber(publicUser?.followers)}
+                  </Text>
+                  <Text className='font-inter text-xs font-normal text-gray-1'>
+                    Followers
+                  </Text>
+                </TouchableOpacity>
+                <View className='h-9 w-[1px] bg-blue-2' />
+                <TouchableOpacity
+                  className='items-center'
+                  onPress={() => handleNavigatePress('Followings')}>
+                  <Text className='font-inter text-base font-medium text-lm-primary'>
+                    {formatNumber(publicUser?.followings)}
+                  </Text>
+                  <Text className='font-inter text-xs font-normal text-gray-1'>
+                    Following
+                  </Text>
+                </TouchableOpacity>
+                <View className='h-9 w-[1px] bg-blue-2' />
+                <TouchableOpacity className='items-center'>
+                  <Text className='font-inter text-base font-medium text-lm-primary'>
+                    {publicUser?.total_likes}
+                  </Text>
+                  <Text className='font-inter text-xs font-normal text-gray-1'>
+                    Likes
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
+            {!isOwner && !publicUser?.blocked_by && (
               <View className='flex-row items-center mx-4 mt-6'>
                 <PublicProfileFollowButton
                   userId={id}
@@ -437,7 +449,7 @@ function PublicProfileScreen({
                 </IconButton>
               </View>
             )}
-            {!publicUser?.private_profile && (
+            {!publicUser?.private_profile && !publicUser?.blocked_by && (
               <View className='flex-row items-center justify-between my-3 px-5'>
                 {PROFILE_TAB_BUTTONS.map(tab => (
                   <TouchableOpacity
@@ -465,22 +477,36 @@ function PublicProfileScreen({
   }
 
   const tabData = [
-    { id: PROFILE_TAB_BUTTONS[0]?.id, data: posts, loadMore: loadMoreUsers },
+    {
+      id: PROFILE_TAB_BUTTONS[0]?.id,
+      data: posts,
+      loadMore: loadMoreUsers,
+      refetchPosts: refetchUserPosts,
+      isLoadingPosts: isLoadingUserPost
+    },
     {
       id: PROFILE_TAB_BUTTONS[1]?.id,
       data: photosPosts,
-      loadMore: loadMorePhotos
+      loadMore: loadMorePhotos,
+      refetchPosts: refetchPhotosPosts,
+      isLoadingPosts: isLoadingPhotosPost
     },
     {
       id: PROFILE_TAB_BUTTONS[2]?.id,
       data: photosVideos,
-      loadMore: loadMoreVideos
+      loadMore: loadMoreVideos,
+      refetchPosts: refetchVideosPosts,
+      isLoadingPosts: isLoadingVideosPost
     }
   ];
 
-  const { data, loadMore } = tabData.find(tab => tab.id === selectedTabId) || {
+  const { data, loadMore, refetchPosts, isLoadingPosts } = tabData.find(
+    tab => tab.id === selectedTabId
+  ) || {
     data: [],
-    loadMore: () => {}
+    loadMore: () => {},
+    refetchPosts: () => {},
+    isLoadingPosts: false
   };
 
   useFocusEffect(
@@ -510,34 +536,48 @@ function PublicProfileScreen({
   ) : (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <StatusBar translucent backgroundColor='transparent' />
-      <FlashList
-        data={data}
-        estimatedItemSize={200}
-        keyExtractor={(_, index) => index.toString()}
-        renderItem={({ item }) => (
-          <View className='px-4'>
-            <ProfilePosts item={item} refetch={allRefetch} />
-          </View>
-        )}
-        ListHeaderComponent={
-          <View>
-            {renderHeaderItem()}
-            {data.length === 0 && (
-              <TextSecondary className='text-center flex-1 mt-2'>
-                No results found
-              </TextSecondary>
-            )}
-          </View>
-        }
-        ListFooterComponent={<View />}
-        onEndReached={loadMore}
-        onEndReachedThreshold={0.5}
-      />
+      {publicUser?.blocked_by ? (
+        renderHeaderItem()
+      ) : (
+        <FlashList
+          data={data}
+          estimatedItemSize={200}
+          keyExtractor={(_, index) => index.toString()}
+          renderItem={({ item }) => (
+            <View className='px-4'>
+              <ProfilePosts item={item} refetch={allRefetch} />
+            </View>
+          )}
+          ListHeaderComponent={
+            <View>
+              {renderHeaderItem()}
+              {data.length === 0 && (
+                <TextSecondary className='text-center flex-1 mt-2'>
+                  No results found
+                </TextSecondary>
+              )}
+            </View>
+          }
+          ListFooterComponent={<View />}
+          onEndReached={loadMore}
+          onEndReachedThreshold={0.5}
+          onRefresh={() => {
+            refetch();
+            refetchPosts();
+          }}
+          refreshing={isLoading || isLoadingPosts}
+        />
+      )}
+
       <NoticeModal
         isOpen={isVisibleNotice}
         setIsOpen={setIsVisibleNotice}
-        title='Are you sure you want to block this user?'
-        btnText='Yes, block'
+        title={
+          publicUser?.is_blocked
+            ? 'Are you sure you want to unblock this user?'
+            : 'Are you sure you want to block this user?'
+        }
+        btnText={publicUser?.is_blocked ? 'Yes, unblock' : 'Yes, block'}
         handleBtnClick={handleBlockUser}
         type='bad'
       />

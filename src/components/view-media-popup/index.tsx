@@ -14,14 +14,46 @@ import { isVideo } from 'lib/utils/is-video';
 import ArrowIcon from 'assets/svgs/arrow-right.svg';
 import CloseIcon from 'assets/svgs/close.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
+import { User } from 'types/base/User';
+import { useNavigation } from '@react-navigation/native';
+import useUser from 'store/user';
 
 interface ViewMediaPopupProps {
   isOpen: boolean;
   setIsOpen: () => void;
   media: string;
+  isPost: boolean;
+  user: User;
 }
 
-function ViewMediaPopup({ isOpen, setIsOpen, media }: ViewMediaPopupProps) {
+function ViewMediaPopup({
+  isOpen,
+  setIsOpen,
+  media,
+  user,
+  isPost
+}: ViewMediaPopupProps) {
+  const navigation = useNavigation();
+  const ownUser = useUser(state => state.user);
+
+  function handleRedirectToProfile() {
+    setIsOpen();
+
+    if (ownUser?.user_id === user?.user_id) {
+      navigation.navigate('MyProfile', {
+        screen: 'Profile',
+        params: { sentContactEmail: false }
+      });
+    } else {
+      navigation.navigate('PublicProfile', {
+        screen: 'Profile',
+        params: {
+          id: user?.user_id
+        }
+      });
+    }
+  }
+
   return (
     <Modal
       isVisible={isOpen}
@@ -85,63 +117,62 @@ function ViewMediaPopup({ isOpen, setIsOpen, media }: ViewMediaPopupProps) {
         </View>
         <View className='mt-5 flex-row items-center justify-between w-full'>
           <View className='flex-row items-center'>
-            <View className='relative w-[40px] h-[40px] mr-2'>
-              <UserAvatar
-                category={'GRAY'}
-                className='w-10 h-10'
-                source={{
-                  uri: 'https://cdn.britannica.com/95/94195-050-FCBF777E/Golden-Gate-Bridge-San-Francisco.jpg'
-                }}
-              />
-              <View
-                className={`w-[10px] h-[10px] absolute bottom-0 right-0 min-w-[10px] min-h-[10px] rounded-full ${
-                  true ? 'bg-green-1' : 'bg-gray-4'
-                }`}
-              />
-            </View>
-            <View>
+            <UserAvatar
+              category={'GRAY'}
+              className='w-10 h-10'
+              source={{
+                uri: user?.profile_photo
+              }}
+            />
+            <View className='ml-2'>
               <Text className='font-inter text-sm font-light text-lm-primary'>
-                Annette Black
+                {user?.username}
               </Text>
             </View>
           </View>
-          <TouchableOpacity className='flex-row items-center'>
+          <TouchableOpacity
+            className='flex-row items-center'
+            onPress={handleRedirectToProfile}>
             <Text className='font-inter text-xs font-normal text-gray-19 mr-2'>
               View profile
             </Text>
             <ArrowIcon color='#717171' />
           </TouchableOpacity>
         </View>
-        <View
-          className='flex-row items-start w-full mt-6'
-          style={{
-            gap: 46
-          }}>
-          <View>
-            <Text className='font-inter text-xs font-normal text-gray-1'>
-              Purchase date
-            </Text>
-            <Text className='font-inter text-base font-medium text-lm-primary'>
-              01.01.2024
-            </Text>
+        {!isPost && (
+          <View
+            className='flex-row items-start w-full mt-6'
+            style={{
+              gap: 46
+            }}>
+            <View>
+              <Text className='font-inter text-xs font-normal text-gray-1'>
+                Purchase date
+              </Text>
+              <Text className='font-inter text-base font-medium text-lm-primary'>
+                01.01.2024
+              </Text>
+            </View>
+            <View>
+              <Text className='font-inter text-xs font-normal text-gray-1'>
+                Price
+              </Text>
+              <Text className='font-inter text-base font-medium text-lm-primary'>
+                $10
+              </Text>
+            </View>
           </View>
-          <View>
-            <Text className='font-inter text-xs font-normal text-gray-1'>
-              Price
-            </Text>
-            <Text className='font-inter text-base font-medium text-lm-primary'>
-              $10
-            </Text>
+        )}
+        {!isPost && (
+          <View className='w-full mt-6'>
+            <TouchableOpacity className='flex-row items-center w-[78px]'>
+              <TrashIcon color='#717171' />
+              <Text className='font-inter text-xs font-normal text-lm-primary ml-2'>
+                Remove
+              </Text>
+            </TouchableOpacity>
           </View>
-        </View>
-        <View className='w-full mt-6'>
-          <TouchableOpacity className='flex-row items-center w-[78px]'>
-            <TrashIcon color='#717171' />
-            <Text className='font-inter text-xs font-normal text-lm-primary ml-2'>
-              Remove
-            </Text>
-          </TouchableOpacity>
-        </View>
+        )}
       </View>
     </Modal>
   );

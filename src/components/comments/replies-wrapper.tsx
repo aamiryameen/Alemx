@@ -49,7 +49,7 @@ function AnimatedReplies({
   useEffect(() => {
     Animated.timing(heightAnim, {
       toValue: isVisible ? contentHeight : 0,
-      duration: 200,
+      duration: 0,
       easing: Easing.ease,
       useNativeDriver: false
     }).start();

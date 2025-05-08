@@ -73,12 +73,15 @@ import StarIcon from 'assets/svgs/star.svg';
 import ShuffleIcon from 'assets/svgs/shuffle.svg';
 import FilterIcon from 'assets/svgs/filter-type-2.svg';
 import AttachIcon from 'assets/svgs/attachment.svg';
+import ReplyItem from './reply-item';
 
 interface CommentsData {
   sheetRef: React.RefObject<BottomSheetModal> | null;
   storyId: number;
   isSheetOpen: boolean;
   setIsSheetOpen: (value: boolean) => void;
+  customHandleClose: () => void;
+  isAllowComments: boolean;
 }
 
 export interface CommentsItemData {
@@ -151,7 +154,9 @@ function CommentsStory({
   sheetRef,
   storyId,
   isSheetOpen,
-  setIsSheetOpen
+  setIsSheetOpen,
+  customHandleClose,
+  isAllowComments
 }: CommentsData) {
   const [activeReplyUser, setActiveReplyUser] = useState<{
     id: number;
@@ -940,27 +945,29 @@ function CommentsStory({
   useEffect(() => {
     if (data?.pages) {
       const commentsData = data.pages.flatMap(page =>
-        page.comments.map(comment => ({
-          id: comment.comment_id,
-          created_at: comment.created_at,
-          comment_text: comment.comment_text,
-          reply_count: comment.reply_count,
-          user_id: comment.user_id,
-          likes_count: comment.likes_count,
-          user_photo: comment.user_photo || null,
-          user_name: comment.user_name,
-          nickname: comment.nickname,
-          is_liked: comment.is_liked,
-          comment_id: comment.comment_id,
-          username: comment.username,
-          comment_media: comment.comment_media,
-          is_my_comment: comment.is_my_comment,
-          mentions: comment.mentions
-        }))
+        Array.isArray(page.comments)
+          ? page.comments.map(comment => ({
+              id: comment.comment_id,
+              created_at: comment.created_at,
+              comment_text: comment.comment_text,
+              reply_count: comment.reply_count,
+              user_id: comment.user_id,
+              likes_count: comment.likes_count,
+              user_photo: comment.user_photo || null,
+              user_name: comment.user_name,
+              nickname: comment.nickname,
+              is_liked: comment.is_liked,
+              comment_id: comment.comment_id,
+              username: comment.username,
+              comment_media: comment.comment_media,
+              is_my_comment: comment.is_my_comment,
+              mentions: comment.mentions
+            }))
+          : []
       );
 
       const totalComments = data.pages.reduce(
-        (total, page) => total + page.total_comments,
+        (total, page) => total + (page.total_comments || 0),
         0
       );
 
@@ -1000,7 +1007,10 @@ function CommentsStory({
       height={sheetHeight}
       isLine
       bg='rgba(36, 36, 57, 1)'
-      onSheetClose={() => setIsSheetOpen(false)}>
+      onSheetClose={() => {
+        setIsSheetOpen(false);
+        customHandleClose();
+      }}>
       <Animated.View
         style={{ paddingBottom: keyboardHeight }}
         className='flex-1'>
@@ -1151,7 +1161,7 @@ function CommentsStory({
                                 </View>
                               )}
                             </View>
-                            <AnimatedReplies
+                            {/* <AnimatedReplies
                               item={item}
                               expandedComments={expandedComments}
                               visibleRepliesCount={visibleRepliesCount}
@@ -1168,7 +1178,33 @@ function CommentsStory({
                               activeCommentMenu={activeCommentMenu}
                               myCommentsBtns={myCommentsBtns}
                               otherCommentsBtns={otherCommentsBtns}
-                            />
+                            /> */}
+                            {item?.reply_count > 0 &&
+                              replyComments
+                                .find(rc => rc.comment_id === item.id)
+                                ?.replies.slice(
+                                  0,
+                                  visibleRepliesCount[item.id] || 5
+                                )
+                                .map((reply, index) => (
+                                  <ReplyItem
+                                    key={index}
+                                    reply={reply}
+                                    handleLikeReplyCommentsToggle={
+                                      handleLikeReplyCommentsToggle
+                                    }
+                                    handleRedirectToProfileUser={
+                                      handleRedirectToProfileUser
+                                    }
+                                    handleOnLongPress={handleOnLongPress}
+                                    handleOnPress={handleOnPress}
+                                    activeCommentMenu={activeCommentMenu}
+                                    setReplyComments={setReplyComments}
+                                    commentId={item.id}
+                                    myCommentsBtns={myCommentsBtns}
+                                    otherCommentsBtns={otherCommentsBtns}
+                                  />
+                                ))}
                             <View className='mt-3 flex-row items-center px-3'>
                               {expandedComments.includes(item.id) ? (
                                 <View className='flex-row items-center'>
@@ -1356,6 +1392,7 @@ function CommentsStory({
             )}
           </View>
           <View
+            style={[!isAllowComments && { pointerEvents: 'none' }]}
             className={`mx-4 relative flex-row items-center justify-between bg-primary-bg h-[48px] border border-gray-2 pl-5 ${
               valueComment ? 'pr-[72px]' : 'pr-[72px]'
             } rounded-lg ${

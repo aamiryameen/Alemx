@@ -32,3 +32,7 @@
 -keep class io.realm.**  { * ;  }
 
 -dontwarn io.branch.**
+
+# Google Maps specific rules
+-keep class com.google.android.gms.maps.** { *; }
+-keep interface com.google.android.gms.maps.** { *; }

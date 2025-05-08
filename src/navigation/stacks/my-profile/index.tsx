@@ -21,6 +21,9 @@ import ContactSupportScreen from 'navigation/screens/contact-support';
 import ContactFormScreen from 'navigation/screens/contact-form';
 import MyStoriesScreen from 'navigation/screens/my-stories';
 import AdsIntensityScreen from 'navigation/screens/ads-intensity/idex';
+import AttentionScreen from 'navigation/screens/attention';
+import AttentionPriceScreen from 'navigation/screens/attention-price';
+import TransactionHistoryScreen from 'navigation/screens/transaction-history';
 
 const Stack = createNativeStackNavigator<MyProfileStackParamList>();
 
@@ -59,6 +62,12 @@ function MyProfileStack() {
         <Stack.Screen name='FAQ' component={FAQScreen} />
         <Stack.Screen name='ContactForm' component={ContactFormScreen} />
         <Stack.Screen name='MyStoriesScreen' component={MyStoriesScreen} />
+        <Stack.Screen name='Attention' component={AttentionScreen} />
+        <Stack.Screen name='AttentionPrice' component={AttentionPriceScreen} />
+        <Stack.Screen
+          name='TransactionHistory'
+          component={TransactionHistoryScreen}
+        />
       </Stack.Group>
       <Stack.Screen
         name='MyFollowings'

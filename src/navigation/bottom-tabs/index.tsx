@@ -10,8 +10,14 @@ import TabBarActionButton from 'components/tab-bar-action-button';
 import { COLORS } from 'lib/colors';
 import HomeStack from 'navigation/stacks/home';
 import { IS_IOS } from 'lib/constants/platform';
+import WalletStack from 'navigation/stacks/wallet';
+import ReelsStack from 'navigation/stacks/reels';
 import { navigationRef } from 'lib/utils/navigation';
-import { showTabBarOnChats, showTabBarOnWallet } from 'lib/utils/bottom-tabs';
+import {
+  showTabBarOnChats,
+  showTabBarOnWallet,
+  showTabBarOnReels
+} from 'lib/utils/bottom-tabs';
 
 import type { BottomTabsParamList } from 'types/navigation';
 
@@ -21,6 +27,7 @@ import WalletIcon from 'assets/svgs/wallet.svg';
 import { WalletNavigator } from 'walletFeature/wallet/navigation/WalletNavigator';
 import { useNavigationState } from '@react-navigation/native';
 import { WalletRoute } from 'walletFeature/wallet/navigation/constants';
+import ReelsIcon from 'assets/svgs/reels.svg';
 
 const Tab = createBottomTabNavigator<BottomTabsParamList>();
 
@@ -85,17 +92,7 @@ function BottomTabs() {
             headerShown: false
           }}
         />
-        <Tab.Screen
-          name='ActionButton'
-          component={() => null}
-          options={{
-            tabBarButton: props => (
-              <View {...props}>
-                <TabBarActionButton />
-              </View>
-            )
-          }}
-        />
+
         <Tab.Screen
           name='WalletStack'
           component={WalletNavigator}
@@ -112,6 +109,50 @@ function BottomTabs() {
             };
           }}
         />
+        <Tab.Screen
+          name='ActionButton'
+          component={() => null}
+          options={{
+            tabBarButton: props => (
+              <View {...props}>
+                <TabBarActionButton />
+              </View>
+            )
+          }}
+        />
+        {/* <Tab.Screen
+          name='ReelsStack'
+          component={ReelsStack}
+          options={({ route }) => {
+            return {
+              tabBarIcon: ({ focused }) => (
+                <View className='justify-center items-center'>
+                  <ReelsIcon color={focused ? 'white' : '#4E455A'} />
+                </View>
+              ),
+              tabBarLabel: () => null,
+              headerShown: false,
+              ...showTabBarOnReels(route)
+            };
+          }}
+          listeners={{
+            tabPress: e => {
+              e.preventDefault();
+
+              navigationRef.reset({
+                index: 0,
+                routes: [
+                  {
+                    name: 'ReelsStack',
+                    params: {
+                      screen: 'Reels'
+                    }
+                  }
+                ]
+              });
+            }
+          }}
+        /> */}
         <Tab.Screen
           name='ChatsStack'
           component={ChatsStack}

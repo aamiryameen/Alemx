@@ -30,6 +30,7 @@ import { SAVED_SEARCH_USERS_LIMIT } from 'lib/constants/pagination';
 import type { SearchedUserType } from 'types/services/user';
 
 import SearchIcon from 'assets/svgs/search.svg';
+import { countSharePost } from 'services/posts/count-share-post';
 
 interface SharePostActionSheetProps {
   sheetRef: React.RefObject<BottomSheetModal> | null;
@@ -37,6 +38,9 @@ interface SharePostActionSheetProps {
   isOpen: boolean;
   isFeed?: boolean;
   photoLink: string;
+  toggleFeedRepost?: (value: number) => void;
+  shareId: string;
+  refetch: () => void;
 }
 
 interface UserSearchProps {
@@ -53,7 +57,10 @@ function SharePostActionSheet({
   id,
   isOpen,
   isFeed = false,
-  photoLink
+  photoLink,
+  toggleFeedRepost,
+  shareId,
+  refetch
 }: SharePostActionSheetProps) {
   const [isSearch, setIsSearch] = useState(false);
   const [searchText, setSearchText] = useState('');
@@ -104,6 +111,7 @@ function SharePostActionSheet({
       if (id) {
         await addPostToMyFeed(id);
         handleCloseWindow();
+        toggleFeedRepost && toggleFeedRepost(id);
         showSuccessToast('You have successfully added a post to your feed');
       }
     } catch (e) {
@@ -133,6 +141,9 @@ function SharePostActionSheet({
       });
 
       handleCloseWindow();
+      await countSharePost(shareId);
+      await refetch();
+      toggleFeedRepost && toggleFeedRepost(id as number);
       showSuccessToast(`You've successfully shared the post`);
     } catch (e) {
       console.error('Error get profile: ' + e);
@@ -164,7 +175,7 @@ function SharePostActionSheet({
                   onBlur={() => setIsFocus(false)}
                 />
                 <IconButton onPress={handleClickSearch}>
-                  <SearchIcon />
+                  <SearchIcon color='white' />
                 </IconButton>
               </View>
               <UserSearch
@@ -179,7 +190,7 @@ function SharePostActionSheet({
                 Share
               </Text>
               <IconButton onPress={handleClickSearch}>
-                <SearchIcon />
+                <SearchIcon color='white' />
               </IconButton>
             </View>
           )}
@@ -210,7 +221,6 @@ function SharePostActionSheet({
         <View className='flex-1 max-h-[200px] border-t border-blue-2'>
           <ShareLinks
             referralLink={`https://staging-api.alemx.com/post/${id}`}
-            gapInside={25}
             handleCloseSheet={() => {}}
             isPost
             isFeed={isFeed}

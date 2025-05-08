@@ -163,6 +163,7 @@ function EditProfileScreen({
       }
     }
   });
+
   const [permission, setPermission] = useState<ProfilePermission>({
     privateProfile: false,
     showMyStars: false,
@@ -176,14 +177,16 @@ function EditProfileScreen({
   });
   const formData = useWatch({ control });
   const gender = formData.gender;
-  const dateOfBirth = formData.birthdate;
+  // const dateOfBirth = formData.birthdate;
   const [description, setDescription] = useState('');
   const [isLoadingSwitchers, setIsLoadingSwitchers] = useState(false);
   const isChanged = Object.keys(dirtyFields).length > 0;
   const isButtonEnabled =
     wallpaperFile ||
     isChanged ||
-    user?.birthdate !== formatDateToCustomFormat(watch('birthdate') as Date);
+    user?.birthdate !== formatDateToCustomFormat(watch('birthdate') as Date) ||
+    user?.gender !== watch('gender') ||
+    typeof watch('avatar') !== 'string';
 
   const links: MenuSheetButtonProps[] = [
     // {
@@ -456,7 +459,7 @@ function EditProfileScreen({
       const { nickname, name, surname, birthdate, gender, avatar, info, link } =
         data;
 
-      if (avatar) {
+      if (typeof avatar !== 'string') {
         const fileWithName = {
           ...avatar,
           name: avatar.fileName
@@ -506,7 +509,7 @@ function EditProfileScreen({
         if (resDescr) {
           setUser({
             ...(user as User),
-            ...resDescr
+            description: resDescr.description
           });
         }
       }
@@ -690,36 +693,41 @@ function EditProfileScreen({
               control={control}
               error={errors.email}
               label='Email'
-              editable={isChangeEmail}
+              editable={false}
               labelClassName='font-inter text-sm font-normal text-gray-5 mt-3'
               wrapperClassName='rounded-lg h-[48px] bg-primary-bg border-gray-2'
               className='text-base'
               endIcon={
                 user?.auth_type == 'internal' ? (
-                  <>
-                    {!isChangeEmail ? (
-                      <IconButton
-                        className='mr-4 w-9 h-9'
-                        onPress={() => setIsChangeEmail(true)}>
-                        <SettingsIcon />
-                      </IconButton>
-                    ) : (
-                      <View className='flex-row items-center mx-4 '>
-                        <IconButton
-                          onPress={handleChangeEmailPress}
-                          className='w-6 h-6'>
-                          <SuccessIcon color='white' />
-                        </IconButton>
-                        <IconButton
-                          className='rotate-45 ml-2 w-6 h-6'
-                          onPress={() => {
-                            setIsChangeEmail(false);
-                          }}>
-                          <CloseIcon width={14} height={14} />
-                        </IconButton>
-                      </View>
-                    )}
-                  </>
+                  // <>
+                  //   {!isChangeEmail ? (
+                  //     <IconButton
+                  //       className='mr-4 w-9 h-9'
+                  //       onPress={() => setIsChangeEmail(true)}>
+                  //       <SettingsIcon />
+                  //     </IconButton>
+                  //   ) : (
+                  //     <View className='flex-row items-center mx-4 '>
+                  //       <IconButton
+                  //         onPress={handleChangeEmailPress}
+                  //         className='w-6 h-6'>
+                  //         <SuccessIcon color='white' />
+                  //       </IconButton>
+                  //       <IconButton
+                  //         className='rotate-45 ml-2 w-6 h-6'
+                  //         onPress={() => {
+                  //           setIsChangeEmail(false);
+                  //         }}>
+                  //         <CloseIcon width={14} height={14} />
+                  //       </IconButton>
+                  //     </View>
+                  //   )}
+                  // </>
+                  <IconButton
+                    className='mr-4 w-9 h-9'
+                    onPress={handleChangeEmailPress}>
+                    <SettingsIcon />
+                  </IconButton>
                 ) : undefined
               }
             />
@@ -745,8 +753,8 @@ function EditProfileScreen({
                 </TextPrimary>
                 <DateInput
                   open={dateOpen}
-                  date={dateOfBirth ?? new Date()}
-                  selectedDate={dateOfBirth}
+                  date={watch('birthdate') ?? new Date()}
+                  selectedDate={watch('birthdate')}
                   onCancel={toggleDateOpen}
                   onConfirm={handleDateConfirm}
                   togglePicker={toggleDateOpen}

@@ -5,12 +5,14 @@ import {
   Image,
   Dimensions,
   TouchableOpacity,
-  Linking
+  Linking,
+  StyleSheet
 } from 'react-native';
 import Video from 'react-native-video';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import ReanimatedCarousel from 'react-native-reanimated-carousel';
 import { useNavigation } from '@react-navigation/native';
+import Swiper from 'react-native-swiper';
 
 import UserAvatar from 'components/avatar/user';
 import PostControllers from 'components/post-controllers';
@@ -52,6 +54,8 @@ import { MediaFile } from 'navigation/screens/add-post';
 import { smileData } from 'components/post-controllers/smile-data';
 import PostTagText from 'components/post-pag-text';
 import ReportActionSheet from 'components/report-action-sheet';
+import ViewMediaPopup from 'components/view-media-popup';
+import WhoLikesActionSheet from 'components/who-likes-action-sheet';
 
 import PointsIcon from 'assets/svgs/points.svg';
 import DocumentIcon from 'assets/svgs/document.svg';
@@ -64,6 +68,9 @@ import SaveIcon from 'assets/svgs/saved.svg';
 import SaveFullIcon from 'assets/svgs/saved-full.svg';
 import FollowIcon from 'assets/svgs/follow.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
+import CLockIcon from 'assets/svgs/clock-sec.svg';
+import FullScreenIcon from 'assets/svgs/full-screen.svg';
+import { User } from 'types/base/User';
 
 interface CustomError extends Error {
   response?: {
@@ -84,11 +91,13 @@ interface ProfilePostProps {
   toggleFeedLike?: (value: number) => void;
   toggleFeedSavePost?: (value: number) => void;
   toggleFeedFollow?: (value: number) => void;
+  toggleFeedRepost?: (value: number) => void;
+  toggleFeedComents?: (value: number) => void;
   handleScrollToIndex?: () => void;
 }
 
-const { width } = Dimensions.get('window');
-const itemWidth = width * 0.875;
+const { width, height } = Dimensions.get('window');
+const itemWidth = width * 0.855;
 const isBuy = false;
 
 const ProfilePosts = ({
@@ -102,10 +111,13 @@ const ProfilePosts = ({
   toggleFeedLike,
   toggleFeedSavePost,
   toggleFeedFollow,
-  handleScrollToIndex
+  toggleFeedRepost,
+  handleScrollToIndex,
+  toggleFeedComents
 }: ProfilePostProps) => {
   const [activeFreeSlide, setActiveFreeSlide] = useState(0);
   const [activePaidSlide, setActivePaidSlide] = useState(0);
+  const [activeMedia, setActiveMedia] = useState<string | null>(null);
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
   const [titleNotice, setTitleNotice] = useState('');
   const [btnNotice, setBtnNotice] = useState('');
@@ -125,7 +137,10 @@ const ProfilePosts = ({
   const menuSheetRef = useRef<BottomSheetModal>(null);
   const [showMoreTags, setShowMoreTags] = useState(false);
   const [showMoreReactions, setShowMoreReactions] = useState(false);
+  const [isVisibleMediaPopup, setIsVisibleMediaPopup] = useState(false);
   const reportRef = useRef<BottomSheetModal>(null);
+  const whoLikesRef = useRef<BottomSheetModal>(null);
+  const [isVisibleWhoLikes, setIsVisibleWhoLikes] = useState(false);
 
   const renderItem = ({ item }: { item: PostData['post_images'][0] }) => {
     const filters = parseFilters(item.images.filters);
@@ -143,15 +158,17 @@ const ProfilePosts = ({
     };
 
     return (
-      <View
-        className={`${
-          IS_ANDROID ? 'ml-[0px] mr-[53px]' : 'ml-[27px] mr-[32px]'
-        } min-h-[236px] rounded-full`}>
+      <TouchableOpacity
+        className='mx-[10px] min-h-[236px] rounded-full'
+        onPress={e => {
+          e.stopPropagation();
+          handleOpenMediaPopup(item.images.image_url);
+        }}>
         {isVideo(item.images.image_url) ? (
           <Video
             source={{ uri: item.images.image_url }}
             style={{
-              width: itemWidth,
+              width: '100%',
               height: '100%'
             }}
             resizeMode='cover'
@@ -173,7 +190,7 @@ const ProfilePosts = ({
             minHeight={236}
           />
         )}
-      </View>
+      </TouchableOpacity>
     );
   };
 
@@ -252,6 +269,22 @@ const ProfilePosts = ({
             icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
             text: item?.is_saved ? 'Unsave post' : 'Save post',
             onPress: () => handleSaveOrUnSavePost()
+          },
+          {
+            icon: <CLockIcon color='#717171' />,
+            text: 'Likes',
+            onPress: () => {
+              handleOpenWhoLikesSheet();
+              handleMenuClose();
+            }
+          },
+          {
+            icon: <FullScreenIcon color='#717171' />,
+            text: 'Open in full screen',
+            onPress: () => {
+              handleRedirectToViewPost();
+              handleMenuClose();
+            }
           }
         ];
       } else {
@@ -270,6 +303,22 @@ const ProfilePosts = ({
             icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
             text: item?.is_saved ? 'Unsave post' : 'Save post',
             onPress: () => handleSaveOrUnSavePost()
+          },
+          {
+            icon: <CLockIcon color='#717171' />,
+            text: 'Likes',
+            onPress: () => {
+              handleOpenWhoLikesSheet();
+              handleMenuClose();
+            }
+          },
+          {
+            icon: <FullScreenIcon color='#717171' />,
+            text: 'Open in full screen',
+            onPress: () => {
+              handleRedirectToViewPost();
+              handleMenuClose();
+            }
           }
           // {
           //   icon: <DownloadIcon color='rgba(113, 113, 113, 1)' />,
@@ -284,6 +333,22 @@ const ProfilePosts = ({
           icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
           text: item?.is_saved ? 'Unsave post' : 'Save post',
           onPress: () => handleSaveOrUnSavePost()
+        },
+        {
+          icon: <CLockIcon color='#717171' />,
+          text: 'Likes',
+          onPress: () => {
+            handleOpenWhoLikesSheet();
+            handleMenuClose();
+          }
+        },
+        {
+          icon: <FullScreenIcon color='#717171' />,
+          text: 'Open in full screen',
+          onPress: () => {
+            handleRedirectToViewPost();
+            handleMenuClose();
+          }
         }
       ];
     } else {
@@ -326,6 +391,22 @@ const ProfilePosts = ({
             icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
             text: item?.is_saved ? 'Unsave post' : 'Save post',
             onPress: () => handleSaveOrUnSavePost()
+          },
+          {
+            icon: <CLockIcon color='#717171' />,
+            text: 'Likes',
+            onPress: () => {
+              handleOpenWhoLikesSheet();
+              handleMenuClose();
+            }
+          },
+          {
+            icon: <FullScreenIcon color='#717171' />,
+            text: 'Open in full screen',
+            onPress: () => {
+              handleRedirectToViewPost();
+              handleMenuClose();
+            }
           }
         ];
       } else {
@@ -359,6 +440,22 @@ const ProfilePosts = ({
             icon: <FlagIcon />,
             text: 'Report',
             onPress: () => handleOpenReportSheet()
+          },
+          {
+            icon: <CLockIcon color='#717171' />,
+            text: 'Likes',
+            onPress: () => {
+              handleOpenWhoLikesSheet();
+              handleMenuClose();
+            }
+          },
+          {
+            icon: <FullScreenIcon color='#717171' />,
+            text: 'Open in full screen',
+            onPress: () => {
+              handleRedirectToViewPost();
+              handleMenuClose();
+            }
           }
         ];
       }
@@ -398,6 +495,13 @@ const ProfilePosts = ({
       setBtnNotice('');
       setIsVisibleNotice(false);
       refetch();
+
+      if (user) {
+        setUser({
+          ...user,
+          total_posts: user.total_posts - 1
+        });
+      }
     } catch (error) {
       console.error('Error deleting post:', error);
     }
@@ -499,6 +603,11 @@ const ProfilePosts = ({
     }
   }, []);
 
+  const handleOpenWhoLikesSheet = useCallback(() => {
+    whoLikesRef.current?.present();
+    setIsVisibleWhoLikes(!isVisibleWhoLikes);
+  }, []);
+
   async function handleSendReport(reason: string) {
     if (reason && item?.id) {
       try {
@@ -520,10 +629,10 @@ const ProfilePosts = ({
   async function handlePinPost() {
     try {
       if (item?.is_pin) {
-        await unpinPost(item?.id);
+        await unpinPost(item?.post_id);
         showSuccessToast('The post has been successfully unpinned');
       } else {
-        const res = await pinPost(item?.id);
+        const res = await pinPost(item?.post_id);
 
         if (res?.status_code === 409 && res?.detail === 'ReachedPinLimit') {
           showErrorToast('You have reached the pin limit');
@@ -555,6 +664,26 @@ const ProfilePosts = ({
     }
   }
 
+  function handleClickHashtag(hashtag: string) {
+    navigation.navigate('UsersSearch', { hashtag });
+  }
+
+  function handleRedirectToViewPost() {
+    if (item?.id) {
+      navigation.navigate('Post', { postId: item?.id as unknown as string });
+    }
+  }
+
+  function handleOpenMediaPopup(url: string) {
+    setActiveMedia(url);
+    setIsVisibleMediaPopup(true);
+  }
+
+  function handleCloseMediaPopup() {
+    setIsVisibleMediaPopup(false);
+    setActiveMedia(null);
+  }
+
   return (
     <View>
       <View className='relative py-4 bg-dm-primary border border-brdr-primary-dm rounded-2xl overflow-hidden my-2'>
@@ -574,7 +703,7 @@ const ProfilePosts = ({
             )}
             <View className='ml-[10px]'>
               <Text className='font-inter text-sm font-normal text-txt-dm-primary'>
-                {item?.profile_data?.username}
+                {item?.profile_data?.nickname}
               </Text>
               <Text className='font-inter text-xs font-normal text-gray-6 mt-2'>
                 {timeAgo(item.updated)}
@@ -586,7 +715,9 @@ const ProfilePosts = ({
               <View className='flex-row items-center max-w-[155px]'>
                 <LocationIcon color='rgba(113, 113, 113, 1)' />
                 <Text className='font-inter text-xs font-normal text-gray-6 pr-4 whitespace-normal'>
-                  {item?.location?.city}
+                  {item?.location?.city
+                    ? item?.location?.city
+                    : item?.location?.country}
                 </Text>
               </View>
             )}
@@ -599,46 +730,27 @@ const ProfilePosts = ({
           item={item}
           handleRedirectToProfileUser={handleRedirectToProfileUser}
         />
-        <View
-          style={{
-            minHeight:
-              item.post_images.filter(
-                image =>
-                  !image.images.is_paid &&
-                  image?.images?.payment_data?.price === null
-              ).length > 0
-                ? 236
-                : 'auto'
-          }}>
-          <View
-            className={`flex-1 relative overflow-hidden rounded-2xl ${
-              IS_ANDROID ? 'mx-[10px]' : 'ml-[-15px]'
-            }`}>
-            {freeImages.length > 0 && (
-              <ReanimatedCarousel
-                data={freeImages}
-                renderItem={renderItem}
-                width={width}
-                height={236}
-                onSnapToItem={index => setActiveFreeSlide(index)}
-                scrollAnimationDuration={250}
-                loop={false}
-                panGestureHandlerProps={{
-                  activeOffsetX: [-10, 10]
-                }}
-              />
-            )}
-            {freeImages.length > 1 && (
-              <View
-                className={`w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[14px] ${
-                  IS_ANDROID ? 'left-[14px]' : 'left-[43px]'
-                } justify-center items-center`}>
-                <Text className='text-sm font-bold text-txt-dm-primary pb-[3px]'>
-                  {activeFreeSlide + 1}/{freeImages.length}
-                </Text>
-              </View>
-            )}
-          </View>
+        <View>
+          {freeImages.length > 0 && (
+            <Swiper
+              autoplay={false}
+              loop={false}
+              showsPagination={false}
+              className='h-[236px]'>
+              {freeImages.map((slide, index) =>
+                slide ? (
+                  <View key={index}>{renderItem({ item: slide })}</View>
+                ) : null
+              )}
+            </Swiper>
+          )}
+          {/* {freeImages.length > 1 && (
+            <View className='w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[14px] left-[24px] justify-center items-center'>
+              <Text className='text-sm font-bold text-txt-dm-primary pb-[3px]'>
+                {activeFreeSlide + 1}/{freeImages.length}
+              </Text>
+            </View>
+          )} */}
         </View>
         <View className='flex flex-col ml-0 mt-[-10px]'>
           {item.post_images
@@ -804,15 +916,16 @@ const ProfilePosts = ({
               ? item?.hashtags
               : item?.hashtags?.slice(0, 20)
             )?.map((hashtag, index) => (
-              <View
+              <TouchableOpacity
                 className='flex flex-row mr-1 rounded items-center'
-                key={index}>
+                key={index}
+                onPress={() => handleClickHashtag(hashtag)}>
                 <Text
                   key={index}
                   className='mr-1 text-sm font-int-medium font-normal text-blue-4'>
                   #{hashtag}
                 </Text>
-              </View>
+              </TouchableOpacity>
             ))}
             {item?.hashtags?.length > 20 && (
               <TouchableOpacity
@@ -842,6 +955,7 @@ const ProfilePosts = ({
           handleShare={handleOpenShareSheet}
           refetch={refetch}
           toggleFeedLike={toggleFeedLike}
+          toggleFeedComents={toggleFeedComents}
         />
         <View
           className='flex-row items-center mt-3 mx-4 flex-wrap'
@@ -911,6 +1025,9 @@ const ProfilePosts = ({
         isOpen={isOpenShare}
         isFeed={isFeed}
         photoLink={item?.post_images[0]?.images?.image_url || ''}
+        toggleFeedRepost={toggleFeedRepost}
+        shareId={item.post_id}
+        refetch={refetch}
       />
       <MenuSheet ref={menuSheetRef} height={postBtns.length * 50}>
         {postBtns.map(btn => (
@@ -925,6 +1042,19 @@ const ProfilePosts = ({
       <ReportActionSheet
         sheetRef={reportRef}
         handleSendReport={handleSendReport}
+      />
+      <ViewMediaPopup
+        isOpen={isVisibleMediaPopup}
+        setIsOpen={handleCloseMediaPopup}
+        media={activeMedia as string}
+        user={item.profile_data as unknown as User}
+        isPost
+      />
+      <WhoLikesActionSheet
+        sheetRef={whoLikesRef}
+        postId={item?.post_id}
+        setIsVisibleWhoLikes={setIsVisibleWhoLikes}
+        isVisibleWhoLikes={isVisibleWhoLikes}
       />
     </View>
   );

@@ -20,16 +20,27 @@ import { showSuccessToast } from 'lib/utils/toast';
 import useFeedPosts from 'services/posts/get-feed-posts';
 import AdPost from 'components/ad-post';
 import { campaignView } from 'services/adv/campaign-view';
+import useFeedStories, {
+  StoryItemData
+} from 'services/stories/get-feed-stories';
+import { refetchNewFeed } from 'services/posts/refetch-new-feed';
 
 function HomeScreen() {
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useFeedPosts();
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    refetch,
+    isLoading
+  } = useFeedPosts();
   const ref = useRef<FlashList<''> | null>(null);
   const [posts, setPosts] = useState<any[]>([]);
   const [isOpenStartNotice, setIsOpenStarsNotice] = useState(false);
   const [activeIdAdv, setActiveIdAdv] = useState<number | null>(null);
   const viewedAdsRef = useRef(new Set<number>());
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const { data: storiesData, refetch: refetchStories } = useFeedStories();
 
   const postsData = useMemo(() => {
     if (data) {
@@ -74,6 +85,40 @@ function HomeScreen() {
     },
     [posts]
   );
+
+  const toggleFeedRepost = useCallback(
+    (postId: number) => {
+      const updatedPosts = posts.map(post =>
+        post.id === postId
+          ? {
+              ...post,
+              total_reposts: post.total_reposts + 1
+            }
+          : post
+      );
+      setPosts(updatedPosts);
+    },
+    [posts]
+  );
+
+  const toggleFeedComents = useCallback(
+    (postId: number) => {
+      const updatedPosts = posts.map(post =>
+        post.id === postId
+          ? {
+              ...post,
+              total_comments: post.total_comments + 1
+            }
+          : post
+      );
+      setPosts(updatedPosts);
+    },
+    [posts]
+  );
+
+  // function toggleFeedRepost() {
+  //   console.log(1);
+  // }
 
   const toggleFeedSavePost = useCallback(
     (postId: number) => {
@@ -150,6 +195,16 @@ function HomeScreen() {
     }
   }, []);
 
+  async function handleRefetchNewFeed() {
+    try {
+      await refetchNewFeed();
+      refetch();
+      refetchStories();
+    } catch (e) {
+      console.log('Error refetch new feed: ' + e);
+    }
+  }
+
   return (
     <SafeAreaView className='flex-1' edges={['left', 'right']}>
       <FlashList
@@ -174,6 +229,8 @@ function HomeScreen() {
                 toggleFeedLike={toggleFeedLike}
                 toggleFeedSavePost={toggleFeedSavePost}
                 toggleFeedFollow={toggleFeedFollow}
+                toggleFeedRepost={toggleFeedRepost}
+                toggleFeedComents={toggleFeedComents}
               />
             )}
           </View>
@@ -181,19 +238,27 @@ function HomeScreen() {
         ListFooterComponent={<View />}
         ListHeaderComponent={
           <View className='mx-3 mb-2'>
-            <HomePageStories />
+            <HomePageStories
+              data={
+                storiesData as {
+                  data: StoryItemData[];
+                }
+              }
+            />
             <HomeWidgets />
             <AttentionButton />
           </View>
         }
         onEndReached={loadMorePosts}
         onEndReachedThreshold={0.5}
-        onViewableItemsChanged={onViewableItemsChanged}
-        viewabilityConfig={viewabilityConfig}
-        viewabilityConfigCallbackPairs={
-          useRef([{ viewabilityConfig, onViewableItemsChanged }]).current
-        }
-        scrollEnabled={!activeIdAdv}
+        // onViewableItemsChanged={onViewableItemsChanged}
+        // viewabilityConfig={viewabilityConfig}
+        // viewabilityConfigCallbackPairs={
+        //   useRef([{ viewabilityConfig, onViewableItemsChanged }]).current
+        // }
+        // scrollEnabled={!activeIdAdv}
+        onRefresh={handleRefetchNewFeed}
+        refreshing={isLoading}
       />
       <StarsNotice
         isOpen={isOpenStartNotice}

@@ -7,12 +7,11 @@ import IconButton from 'components/icon-button';
 import ClearIcon from 'assets/svgs/close.svg';
 import SearchIcon from 'assets/svgs/search.svg';
 
-
 const hitSlop = {
   top: 5,
   bottom: 5,
   left: 10,
-  right: 10,
+  right: 10
 };
 
 interface Props extends ViewProps {
@@ -20,12 +19,7 @@ interface Props extends ViewProps {
   handleValueChange: (value: string) => void;
 }
 
-function SearchBar({
-  value,
-  handleValueChange,
-  className,
-  ...rest
-}: Props) {
+function SearchBar({ value, handleValueChange, className, ...rest }: Props) {
   function handleClear() {
     handleValueChange('');
   }
@@ -38,8 +32,7 @@ function SearchBar({
           ${!!value && 'border-secondary'}
           ${className}
         `}
-        {...rest}
-      >
+        {...rest}>
         <TextInput
           value={value}
           onChangeText={handleValueChange}
@@ -54,24 +47,23 @@ function SearchBar({
             <MotiView
               from={{
                 opacity: 0,
-                right: -3,
+                right: -3
               }}
               animate={{
                 opacity: 1,
-                right: 0,
+                right: 0
               }}
               exit={{
                 opacity: 0,
-                right: -3,
-              }}
-            >
+                right: -3
+              }}>
               <IconButton onPress={handleClear} className='mr-2'>
                 <ClearIcon />
               </IconButton>
             </MotiView>
           )}
         </AnimatePresence>
-        <SearchIcon />
+        <SearchIcon color='white' />
       </View>
     </>
   );

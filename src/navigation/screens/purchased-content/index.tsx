@@ -16,7 +16,10 @@ import ViewMediaPopup from 'components/view-media-popup';
 import MenuSheet from 'components/bottom-sheets/menu-sheet';
 import MenuSheetButton from 'components/menu-sheet-button';
 
+import useUser from 'store/user';
 import PurchasedContentFilter from 'lib/constants/purchased-content-filter';
+
+import type { User } from 'types/base/User';
 
 import type {
   MyProfileStackScreenProps,
@@ -37,6 +40,7 @@ type ScreenProps = CompositeScreenProps<
 function PurchasedContentScreen({ navigation }: ScreenProps) {
   const [activeTab, setActiveTab] = useState<'content' | 'profit'>('content');
   const [searchText, setSearchText] = useState('');
+  const user = useUser(state => state.user);
   const [data, setData] = useState({
     files: [
       {
@@ -292,6 +296,8 @@ function PurchasedContentScreen({ navigation }: ScreenProps) {
           isOpen={isVisiblePopup}
           setIsOpen={handleCloseMediaPopup}
           media={activeMedia as string}
+          isPost={false}
+          user={user as User}
         />
         <PurchasedContentFilter
           sheetRef={filterRef}
