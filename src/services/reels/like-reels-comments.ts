@@ -1,5 +1,4 @@
 import client from 'lib/utils/client';
-import { UserConfig } from 'services/user/config';
 import { ReelsConfig } from './config';
 
 export async function likeReelsComment(comment_id: number) {

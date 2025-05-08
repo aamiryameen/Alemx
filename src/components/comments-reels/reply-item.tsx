@@ -158,31 +158,11 @@ function ReplyReelsItem({
               </IconButton>
             )}
             <Text className='font-sans text-[13px] font-normal text-gray-16 ml-[6px]'>
-              {reply.likes_count}
+              {reply?.likes_count != 0 && reply?.likes_count}
             </Text>
           </View>
         </View>
       </View>
-      {/* <View className='flex-col'>
-        {reply?.is_liked ? (
-          <IconButton
-            onPress={() =>
-              handleLikeReplyCommentsToggle(reply?.comment_id, reply?.is_liked)
-            }>
-            <HeartFullIcon />
-          </IconButton>
-        ) : (
-          <IconButton
-            onPress={() =>
-              handleLikeReplyCommentsToggle(reply?.comment_id, reply?.is_liked)
-            }>
-            <HeartIcon />
-          </IconButton>
-        )}
-        <Text className='font-sans text-[14px] font-medium text-lm-primary mt-1 text-center'>
-          {reply.likes_count}
-        </Text>
-      </View> */}
       <PopupButtons
         isOpen={activeCommentMenu?.id === reply.comment_id}
         st='top-[15px] right-[110px] w-[122px] h-auto'

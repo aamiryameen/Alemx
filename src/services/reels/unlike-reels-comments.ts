@@ -3,7 +3,8 @@ import { ReelsConfig } from './config';
 
 export async function unlikeReelsComment(comment_id: number) {
   const res = await client.post(
-    `${ReelsConfig.unlikePostComment}${comment_id}`
+    `${ReelsConfig.unlikeReelsComment}${comment_id}`
   );
+
   return res.data;
 }

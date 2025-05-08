@@ -16,74 +16,52 @@ import { useNavigation } from '@react-navigation/native';
 import FastImage from 'react-native-fast-image';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { FlashList } from '@shopify/flash-list';
 
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 import IconButton from 'components/icon-button';
 import UserAvatar from 'components/avatar/user';
 import TextSecondary from 'components/typography/text-secondary';
-import TextPrimary from 'components/typography/text-primary';
-import Caption from 'components/typography/caption';
-import PopupButtons from 'components/popup-buttons';
 import NoticeModal from 'components/NoticeModal';
 import DropdownTagUsers from 'components/dropdown-tag-users';
 import EmojiOverlay from 'components/chat/emoji-overlay';
 import CommentTagText from 'components/CommentTagText';
-// import AnimatedReplies from './replies-wrapper';
 import Skeleton from 'components/skeleton';
 import ReportActionSheet from 'components/report-action-sheet';
-
+import ReplyReelsItem from './reply-item';
+import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 import useUser from 'store/user';
+import ReelsDropDown from 'components/reels-dropdown';
 
 import { createPostComment } from 'services/posts/create-comment';
 import { createReplyPostComment } from 'services/posts/create-reply-comment';
 import { deletePostComment } from 'services/posts/delete-comment';
-import { uploadCommentsImage } from 'services/posts/upload-comments-image';
-import { editPosComment } from 'services/posts/edit-comment';
 import { reportPost } from 'services/posts/report-post';
-
-import { REPLY_COMMENTS_LIMIT } from 'lib/constants/pagination';
-import { COLORS } from 'lib/colors';
-import { formatDateReelsComments, timeAgo } from 'lib/utils/date';
-import { generateUniqueId } from 'lib/utils/generateUniqueId';
-import { IS_IOS } from 'lib/constants/platform';
-import { showSuccessToast } from 'lib/utils/toast';
-
-import type { MediaFile } from 'types/form/adv-form';
-import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
-
-import TelegramIcon from 'assets/svgs/telegram.svg';
-import ClipIcon from 'assets/svgs/clip.svg';
-import SmileIcon from 'assets/svgs/smile.svg';
-import HeartFullIcon from 'assets/svgs/heartFull.svg';
-import HeartIcon from 'assets/svgs/heart.svg';
-import ReplyIcon from 'assets/svgs/reply.svg';
-import ArrowDownIcon from 'assets/svgs/arrow-down.svg';
-import CloseIcon from 'assets/svgs/lightClosePlus.svg';
-import EditIcon from 'assets/svgs/edit.svg';
-import TrashIcon from 'assets/svgs/trash.svg';
-import FlagIcon from 'assets/svgs/flag.svg';
-import BlockIcon from 'assets/svgs/block.svg';
-import ArrowLineIcon from 'assets/svgs/arrow-line.svg';
-import StarIcon from 'assets/svgs/star.svg';
-import ShuffleIcon from 'assets/svgs/shuffle.svg';
-import FilterIcon from 'assets/svgs/filter-type-2.svg';
-import AttachIcon from 'assets/svgs/attachment.svg';
-import PlainReelsIcon from 'assets/svgs/plain-reels.svg';
-
-import ArrowDown from 'assets/svgs/arrow-down.svg';
-import {
-  fetchReelsReplyComments,
-  replyReelsComment
-} from 'services/reels/get-reply-reels-comments';
-import useRefetchReelsComments from 'services/reels/ger-reels-comments';
-import ReelsDropDown from 'components/reels-dropdown';
-import { DropDownReelsType } from 'navigation/screens/reels';
-import AnimatedReelsReplies from './replies-reels-wrapper';
-import ReplyReelsItem from './reply-item';
 import { likeReelsComment } from 'services/reels/like-reels-comments';
 import { unlikeReelsComment } from 'services/reels/unlike-reels-comments';
 import { createReelsComment } from 'services/reels/create-reels-comment';
 import { createReplyReelsComment } from 'services/reels/create-reels-reply-comment';
+import useRefetchReelsComments from 'services/reels/ger-reels-comments';
+
+import { REPLY_COMMENTS_LIMIT } from 'lib/constants/pagination';
+import { formatDateReelsComments, timeAgo } from 'lib/utils/date';
+import { IS_IOS } from 'lib/constants/platform';
+import { showSuccessToast } from 'lib/utils/toast';
+
+import type { DropDownReelsType } from 'navigation/screens/reels';
+
+import HeartFullIcon from 'assets/svgs/heartFull.svg';
+import HeartIcon from 'assets/svgs/heart.svg';
+import ArrowDownIcon from 'assets/svgs/arrow-down.svg';
+import CloseIcon from 'assets/svgs/close-reels.svg';
+import EditIcon from 'assets/svgs/edit.svg';
+import TrashIcon from 'assets/svgs/trash.svg';
+import FlagIcon from 'assets/svgs/flag.svg';
+import BlockIcon from 'assets/svgs/block.svg';
+import PlainReelsIcon from 'assets/svgs/plain-reels.svg';
+import ArrowDown from 'assets/svgs/arrow-down.svg';
+import ShowAllReplyComments from 'components/show-all-reply-comments';
+import SelectedComment from 'components/selected-comments';
 
 interface CommentsData {
   sheetRef: React.RefObject<BottomSheetModal> | null;
@@ -170,14 +148,10 @@ function CommentsReels({
     name: string;
   } | null>(null);
   const [valueComment, setValueComment] = useState('');
-  const [inputHeight, setInputHeight] = useState(42);
   const [activeCommentMenu, setActiveCommentMenu] =
     useState<CommentsItemData | null>(null);
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
   const [expandedComments, setExpandedComments] = useState<number[]>([]);
-  const [visibleRepliesCount, setVisibleRepliesCount] = useState<{
-    [key: number]: number;
-  }>({});
   const [isOpenFilterMenu, setIsOpenFilterMenu] = useState(false);
   const [sort, setSort] = useState<
     'newest' | 'oldest' | 'popularity' | 'hybrid'
@@ -199,12 +173,7 @@ function CommentsReels({
   const [replyComments, setReplyComments] = useState<ReplyCommentsData[]>([]);
   const [selectedUser, setSelectedUser] = useState<string | null>(null);
   const chatInputRef = createRef<TextInput>();
-  const [mediaFileSend, setMediaFileSend] =
-    useState<CommentMediaSendData | null>(null);
-  const uploadedImageIdsRef = useRef<number | null>(null);
-  const uploadedReplyImageIdsRef = useRef<number | null>(null);
   const [isEmojiPickerShowing, setIsEmojiPickerShowing] = useState(false);
-  const [isLoadingUpload, setIsLoadingUpload] = useState(false);
   const targetRef = useRef<View>(null);
   const scrollViewRef = useRef(null);
   const navigation = useNavigation();
@@ -215,10 +184,9 @@ function CommentsReels({
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
   const [wrapperCommentId, setWrapperCommentId] = useState<number | null>(null);
   const reportRef = useRef<BottomSheetModal>(null);
-
-  const handleOpenReportSheet = useCallback(() => {
-    reportRef.current?.present();
-  }, []);
+  const ref = useRef<FlashList<''> | null>(null);
+  const [activeReplyComment, setActiveReplyComment] =
+    useState<CommentsItemData | null>(null);
 
   const handleCloseReportSheet = useCallback(() => {
     if (reportRef?.current) {
@@ -245,10 +213,6 @@ function CommentsReels({
     setActiveReplyUser(null);
     setActiveCommentMenu(null);
 
-    if (mediaFileSend) {
-      setMediaFileSend(null);
-    }
-
     if (valueComment) {
       setValueComment('');
     }
@@ -259,31 +223,6 @@ function CommentsReels({
       sheetRef.current.dismiss();
     }
   }, [sheetRef]);
-
-  const myCommentsBtns: MenuSheetButtonProps[] = [
-    {
-      icon: <EditIcon color='#717171' />,
-      text: 'Edit',
-      onPress: () => handleEdit()
-    },
-    {
-      icon: <TrashIcon color='#717171' />,
-      text: 'Delete',
-      onPress: () => setIsVisibleNotice(true)
-    }
-  ];
-
-  const otherCommentsBtns: MenuSheetButtonProps[] = [
-    {
-      icon: <FlagIcon color='#717171' />,
-      text: 'Report',
-      onPress: () => handleOpenReportSheet()
-    },
-    {
-      icon: <BlockIcon color='#717171' />,
-      text: 'Block'
-    }
-  ];
 
   function formatSortCommentsReels(type: string) {
     switch (type) {
@@ -331,7 +270,6 @@ function CommentsReels({
   }
 
   async function handleCreateComment() {
-    setIsLoadingUpload(true);
     try {
       const data: {
         reel_id: number;
@@ -344,18 +282,12 @@ function CommentsReels({
       await createReelsComment(data);
       refetchReelsComments();
       setValueComment('');
-      setMediaFileSend(null);
-      uploadedImageIdsRef.current = null;
     } catch (e) {
       console.error('Error create comment: ' + e);
-    } finally {
-      setIsLoadingUpload(false);
     }
   }
 
   async function handleCreateReplyComment() {
-    setIsLoadingUpload(true);
-
     try {
       if (activeReplyUser) {
         const data: {
@@ -372,45 +304,9 @@ function CommentsReels({
         refetchReelsComments();
         setValueComment('');
         setActiveReplyUser(null);
-        setMediaFileSend(null);
-        uploadedReplyImageIdsRef.current = null;
       }
     } catch (e) {
       console.error('Error create reply comment: ' + e);
-    } finally {
-      setIsLoadingUpload(false);
-    }
-  }
-
-  async function handleLikeReplyCommentsToggle(id: number, is_liked: boolean) {
-    try {
-      console.log('id: ' + JSON.stringify(id, null, 2));
-
-      if (is_liked) {
-        await unlikeReelsComment(id);
-      } else {
-        await likeReelsComment(id);
-      }
-
-      setReplyComments(prevComments => {
-        return prevComments.map(comment => ({
-          ...comment,
-          replies: comment.replies.map(reply => {
-            if (reply.comment_id === id) {
-              return {
-                ...reply,
-                is_liked: !reply.is_liked,
-                likes_count: reply.is_liked
-                  ? reply.likes_count - 1
-                  : reply.likes_count + 1
-              };
-            }
-            return reply;
-          })
-        }));
-      });
-    } catch (e) {
-      console.error('Error toggling like: ' + e);
     }
   }
 
@@ -444,103 +340,58 @@ function CommentsReels({
         } else {
           await likeReelsComment(id);
         }
-        // refetchPostComments();
+        // refetchReelsComments();
       }
     } catch (e) {
       console.error('Error toggling like: ' + e);
     }
   }
 
-  async function handleFetchReplyComments(comment_id: number) {
+  async function handleLikeActiveCommentToggle() {
     try {
-      const comment = replyComments.find(c => c.comment_id === comment_id);
-      const page = comment ? comment.currentPage : 1;
+      if (!activeCommentMenu) return;
 
-      const newReplies = await fetchReelsReplyComments(comment_id, page);
+      const commentId = activeCommentMenu.comment_id;
+      const isCurrentlyLiked = activeCommentMenu.is_liked;
 
-      if (newReplies.length > 0) {
-        setReplyComments(prevComments => {
-          const commentIndex = prevComments.findIndex(
-            c => c.comment_id === comment_id
-          );
+      setComments(prevComments => {
+        if (!prevComments) return null;
 
-          if (commentIndex !== -1) {
-            const updatedComments = [...prevComments];
-
-            if (updatedComments[commentIndex]) {
-              updatedComments[commentIndex] = {
-                ...updatedComments[commentIndex],
-                replies: [
-                  ...(updatedComments[commentIndex].replies ?? []),
-                  ...newReplies
-                ],
-                currentPage: page + 1
+        return {
+          ...prevComments,
+          comments: prevComments.comments.map(comment => {
+            if (comment.id === activeCommentMenu.comment_id) {
+              return {
+                ...comment,
+                is_liked: !comment.is_liked,
+                likes_count: comment.is_liked
+                  ? comment.likes_count - 1
+                  : comment.likes_count + 1
               };
             }
+            return comment;
+          })
+        };
+      });
 
-            return updatedComments;
-          } else {
-            return [
-              ...prevComments,
-              {
-                comment_id: comment_id ?? 0,
-                replies: newReplies,
-                currentPage: 1
-              }
-            ];
-          }
-        });
-      }
-    } catch (error) {
-      console.error('Error fetching comments:', error);
-    }
-  }
-
-  async function handleLoadMoreReplies(comment_id: number) {
-    setVisibleRepliesCount(prev => ({
-      ...prev,
-      [comment_id]:
-        (prev[comment_id] || REPLY_COMMENTS_LIMIT) + REPLY_COMMENTS_LIMIT
-    }));
-
-    try {
-      const comment = replyComments.find(c => c.comment_id === comment_id);
-
-      if (!comment) {
-        return;
-      }
-
-      const currentReplies = comment.replies || [];
-      const nextPage = comment.currentPage + 1;
-
-      const res = await replyReelsComment(comment_id, nextPage);
-      const newReplies = res.data;
-
-      if (Array.isArray(newReplies) && newReplies.length > 0) {
-        setReplyComments(prevComments =>
-          prevComments.map(c =>
-            c.comment_id === comment_id
-              ? {
-                  ...c,
-                  replies: [
-                    ...currentReplies,
-                    ...newReplies.filter(
-                      newReply =>
-                        !currentReplies.some(
-                          reply => reply.comment_id === newReply.comment_id
-                        )
-                    )
-                  ],
-                  currentPage: nextPage
-                }
-              : c
-          )
-        );
+      if (isCurrentlyLiked) {
+        await unlikeReelsComment(commentId);
       } else {
-        console.warn(`No new replies found for comment ${comment_id}.`);
+        await likeReelsComment(commentId);
       }
-    } catch (error) {
-      console.error('Error loading more comments:', error);
+
+      setActiveCommentMenu(prev => {
+        if (!prev) return null;
+        return {
+          ...prev,
+          is_liked: !isCurrentlyLiked,
+          likes_count: isCurrentlyLiked
+            ? prev.likes_count - 1
+            : prev.likes_count + 1
+        };
+      });
+    } catch (e) {
+      console.error('Error toggling like on active comment: ' + e);
     }
   }
 
@@ -561,38 +412,13 @@ function CommentsReels({
     setValueComment(text);
   }
 
-  function handleContentSizeChange(event: any) {
-    const height = event.nativeEvent.contentSize.height;
-    setInputHeight(Math.min(height, MAX_HEIGHT));
-  }
-
   function handleUserSelect(user: string) {
     setSelectedUser(user);
     setValueComment(prev => prev.replace(/@\w*$/, `@${user} `));
   }
 
-  function handleEmojiPicker() {
-    setIsEmojiPickerShowing(!isEmojiPickerShowing);
-
-    if (isEmojiPickerShowing) {
-      chatInputRef?.current?.focus();
-    } else {
-      Keyboard.dismiss();
-    }
-  }
-
   function handleCloseEmojiWindow() {
     setIsEmojiPickerShowing(false);
-  }
-
-  function handleEmojiSelect(emojis: string) {
-    if (emojis.startsWith('https://')) {
-      activeReplyUser
-        ? handleSendReplySticker(emojis)
-        : handleSendSticker(emojis);
-    } else {
-      setValueComment(valueComment + emojis);
-    }
   }
 
   async function handleDeleteComment() {
@@ -638,53 +464,7 @@ function CommentsReels({
     }
   }
 
-  async function handleSendSticker(url: string) {
-    try {
-      const data: {
-        post_id: number;
-        content: string;
-      } = {
-        post_id: reelsId as any,
-        content: `stck/${url}`
-      };
-
-      await createPostComment(data);
-      refetchReelsComments();
-      setIsEmojiPickerShowing(false);
-    } catch (e) {
-      console.error('Error send sticker: ' + e);
-    }
-  }
-
-  async function handleSendReplySticker(url: string) {
-    setIsLoadingUpload(true);
-
-    try {
-      if (activeReplyUser) {
-        const data: {
-          post_id: number;
-          comment_id: number;
-          content: string;
-        } = {
-          post_id: reelsId as any,
-          content: `stck/${url}`,
-          comment_id: activeReplyUser?.id
-        };
-
-        await createReplyPostComment(data);
-        setActiveReplyUser(null);
-        refetchReelsComments();
-        setIsEmojiPickerShowing(false);
-      }
-    } catch (e) {
-      console.error('Error send reply sticker: ' + e);
-    } finally {
-      setIsLoadingUpload(false);
-    }
-  }
-
   async function handleEditComment() {
-    setIsLoadingUpload(true);
     try {
       if (activeEditComment) {
         const data: {
@@ -699,17 +479,12 @@ function CommentsReels({
         refetchReelsComments();
         setValueComment('');
         setActiveEditComment(null);
-        setMediaFileSend(null);
-        uploadedImageIdsRef.current = null;
-
         if (wrapperCommentId) {
           handleCloseReplyComments(wrapperCommentId);
         }
       }
     } catch (e) {
       console.error('Error create comment: ' + e);
-    } finally {
-      setIsLoadingUpload(false);
     }
   }
 
@@ -724,7 +499,6 @@ function CommentsReels({
 
   function handleCloseEditComment() {
     setActiveEditComment(null);
-    setMediaFileSend(null);
     setValueComment('');
   }
 
@@ -760,6 +534,140 @@ function CommentsReels({
         console.log('Error send report: ' + e);
       }
     }
+  }
+
+  function renderCommentsData(item: any) {
+    const foundReply = replyComments.find(
+      reply => reply.comment_id === item.id
+    );
+    const repliesLength = foundReply ? foundReply.replies.length : 0;
+
+    return (
+      <View
+        key={item.id}
+        className={`flex-row items-start rounded-2xl px-4 py-2 ${
+          activeCommentMenu?.id === item.id && 'bg-gray-2'
+        }`}>
+        <TouchableOpacity
+          onPress={() => handleRedirectToProfileUser(item.user_id)}>
+          <UserAvatar
+            category={'GRAY'}
+            className='w-11 h-11'
+            source={{ uri: item?.user_photo as string }}
+          />
+        </TouchableOpacity>
+        <View className='flex-row items-start relative mr-[40px] '>
+          <View
+            className={`${
+              foundReply && item.reply_count > repliesLength && 'pb-4'
+            } flex-1`}>
+            <TouchableOpacity
+              activeOpacity={1}
+              onLongPress={() => {
+                handleOnLongPress(item);
+              }}
+              onPress={handleOnPress}
+              className='rounded-2xl pl-3'>
+              <View className='flex-row items-center'>
+                <TouchableOpacity
+                  className='flex-row items-center'
+                  onPress={() => handleRedirectToProfileUser(item.user_id)}>
+                  <Text className='font-sans font-normal text-sm text-lm-primary'>
+                    {item.nickname}
+                  </Text>
+                  {item.user_id === user?.user_id && (
+                    <Text className='font-sans font-normal text-[13px] text-gray-5 mt-[2px] ml-[6px]'>
+                      Author
+                    </Text>
+                  )}
+                </TouchableOpacity>
+              </View>
+              {item.comment_media && (
+                <FastImage
+                  className='w-[140px] h-[115px] object-cover mt-3 rounded-2xl'
+                  source={{
+                    uri: item.comment_media,
+                    priority: FastImage.priority.normal
+                  }}
+                  resizeMode={FastImage.resizeMode.cover}
+                />
+              )}
+              {item.comment_text && (
+                <View className='max-w-[95%]'>
+                  {item.comment_text.startsWith('stck/') ? (
+                    <FastImage
+                      className='w-[140px] h-[115px] object-cover mt-3 rounded-2xl'
+                      source={{
+                        uri: item.comment_text?.split('stck/')?.[1],
+                        priority: FastImage.priority.normal
+                      }}
+                      resizeMode={FastImage.resizeMode.cover}
+                    />
+                  ) : (
+                    <CommentTagText
+                      item={item}
+                      handleRedirectToProfileUser={handleRedirectToProfileUser}
+                      isReels
+                    />
+                  )}
+                </View>
+              )}
+              <View className='flex-1 flex-row items-center justify-between mt-[7px] w-full min-h-[20px]'>
+                <View className='flex-row items-center'>
+                  <Text className='font-sans font-normal text-[13px] text-gray-5'>
+                    {formatDateReelsComments(item?.created_at)}
+                  </Text>
+                  <TouchableOpacity
+                    className='mx-2'
+                    onPress={() => handleReply(item.id, item.nickname)}>
+                    <Text className='text-lm-primary font-sans text-[13px] font-normal ml-1'>
+                      Reply
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+                <View className='flex-row items-center'>
+                  {item?.is_liked ? (
+                    <IconButton
+                      onPress={() => handleLikeCommentsToggle(item?.id)}>
+                      <HeartFullIcon />
+                    </IconButton>
+                  ) : (
+                    <IconButton
+                      onPress={() => handleLikeCommentsToggle(item?.id)}>
+                      <HeartIcon />
+                    </IconButton>
+                  )}
+                  <Text className='font-sans text-[13px] font-normal text-gray-16 ml-[6px]'>
+                    {item?.likes_count != 0 && item?.likes_count}
+                  </Text>
+                </View>
+              </View>
+              <View className='pt-4 flex-row items-center'>
+                {!expandedComments.includes(item.id) &&
+                  item.reply_count !== 0 && (
+                    <View className='flex-row items-center justify-between '>
+                      <View className='h-[1px] bg-blue-16 flex-1 max-w-[36px]' />
+                      <TouchableOpacity
+                        className='flex-row items-center mx-2'
+                        onPress={() => setActiveReplyComment(item)}>
+                        <Text className='text-lm-primary font-sans text-[13px] font-normal mr-1'>
+                          Show all replies
+                        </Text>
+                        <ArrowDownIcon width={14} height={14} color='#717171' />
+                      </TouchableOpacity>
+                      <View className='h-[1px] bg-blue-16 flex-1' />
+                    </View>
+                  )}
+              </View>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    );
+  }
+
+  function handleClose() {
+    setActiveReplyComment(null);
   }
 
   useEffect(() => {
@@ -829,457 +737,249 @@ function CommentsReels({
     <ActionSheet
       ref={sheetRef}
       height={sheetHeight}
-      title='Comments'
+      title={activeReplyComment ? 'Comment replies' : 'Comments'}
       btnClose
+      handleBtnCustomClose={
+        activeReplyComment ? handleClose : handleSheetDismiss
+      }
       bg='rgba(21, 22, 35, 1)'>
-      <Animated.View
-        style={{ paddingBottom: keyboardHeight }}
-        className='flex-1'>
-        <TouchableOpacity
-          className={`flex-1 ${
-            isEmojiPickerShowing && (IS_IOS ? 'mb-[30px]' : 'mb-[15px]')
-          } mx-[-16px]`}
-          onPress={handleOnPress}
-          activeOpacity={1}>
-          <View className='relative z-50'>
-            <TouchableOpacity
-              className='flex-row items-center relative mx-4 mt-6 z-50'
-              onPress={() => {
-                setIsOpenFilterMenu(!isOpenFilterMenu);
-                setActiveCommentMenu(null);
-              }}>
-              <Text className='font-sans font-normal text-sm text-lm-primary mt-1'>
-                Sort by {formatSortCommentsReels(sort)}
-              </Text>
-              <ArrowDown
-                color='white'
-                width={14}
-                height={14}
-                className='mt-[5px] ml-2'
-              />
-            </TouchableOpacity>
-            {isOpenFilterMenu && (
-              <View className='absolute w-[264px] top-[56px] left-[16px]'>
-                <ReelsDropDown
-                  data={sortTypes}
-                  activeTab={'123'}
-                  blurType='light'
+      {activeReplyComment ? (
+        <ShowAllReplyComments
+          sheetRef={sheetRef}
+          isSheetOpen={isSheetOpen}
+          allowComments
+          reelsId={reelsId}
+          comment={activeReplyComment}
+        />
+      ) : (
+        <Animated.View
+          style={{ paddingBottom: keyboardHeight }}
+          className='flex-1'>
+          <TouchableOpacity
+            className={`flex-1 ${
+              isEmojiPickerShowing && (IS_IOS ? 'mb-[30px]' : 'mb-[15px]')
+            } mx-[-16px]`}
+            onPress={handleOnPress}
+            activeOpacity={1}>
+            <View className='relative z-50'>
+              <TouchableOpacity
+                className='flex-row items-center relative mx-4 mt-6 z-50'
+                onPress={() => {
+                  setIsOpenFilterMenu(!isOpenFilterMenu);
+                  setActiveCommentMenu(null);
+                }}>
+                <Text className='font-sans font-normal text-sm text-lm-primary mt-1'>
+                  Sort by {formatSortCommentsReels(sort)}
+                </Text>
+                <ArrowDown
+                  color='white'
+                  width={14}
+                  height={14}
+                  className='mt-[5px] ml-2'
                 />
-              </View>
-            )}
-          </View>
-          {isLoading ? (
-            <ScrollView className='flex-1 mt-4 mx-4'>
-              {Array.from(
-                {
-                  length: 10
-                },
-                (_, index) => (
-                  <View className='my-4' key={index}>
-                    <View className='flex-row items-center'>
-                      <Skeleton width={42} height={42} borderRadius={100} />
-                      <View className='ml-3'>
-                        <Skeleton
-                          width={100}
-                          height={12}
-                          borderRadius={8}
-                          style={{ marginBottom: 10 }}
-                        />
-                        <Skeleton width={75} height={12} borderRadius={8} />
-                      </View>
-                    </View>
-                    <Skeleton
-                      width={280}
-                      height={12}
-                      borderRadius={8}
-                      style={{
-                        marginTop: 16
-                      }}
-                    />
-                  </View>
-                )
+              </TouchableOpacity>
+              {isOpenFilterMenu && (
+                <View className='absolute w-[264px] top-[56px] left-[16px]'>
+                  <ReelsDropDown
+                    data={sortTypes}
+                    activeTab={'123'}
+                    blurType='light'
+                  />
+                </View>
               )}
-            </ScrollView>
-          ) : (
-            <View className='flex-1 mx-4'>
-              {comments && comments?.comments?.length > 0 ? (
-                <ScrollView
-                  className='mt-4 mx-[-8px] -z-10'
-                  bounces={false}
-                  ref={scrollViewRef}
-                  contentContainerStyle={{ paddingBottom: 0, marginBottom: 0 }}
-                  onScroll={handleScroll}
-                  scrollEventThrottle={16}
-                  showsVerticalScrollIndicator={false}
-                  showsHorizontalScrollIndicator={false}>
-                  {comments?.comments.map(item => {
-                    const foundReply = replyComments.find(
-                      reply => reply.comment_id === item.id
-                    );
-                    const repliesLength = foundReply
-                      ? foundReply.replies.length
-                      : 0;
-
-                    return (
-                      <View key={item.id} className='flex-row items-start'>
-                        <TouchableOpacity
-                          onPress={() =>
-                            handleRedirectToProfileUser(item.user_id)
-                          }>
-                          <UserAvatar
-                            category={'GRAY'}
-                            className='w-11 h-11'
-                            source={{ uri: item?.user_photo as string }}
+            </View>
+            {isLoading ? (
+              <ScrollView className='flex-1 mt-4 mx-4'>
+                {Array.from(
+                  {
+                    length: 10
+                  },
+                  (_, index) => (
+                    <View className='my-4' key={index}>
+                      <View className='flex-row items-center'>
+                        <Skeleton width={42} height={42} borderRadius={100} />
+                        <View className='ml-3'>
+                          <Skeleton
+                            width={100}
+                            height={12}
+                            borderRadius={8}
+                            style={{ marginBottom: 10 }}
                           />
-                        </TouchableOpacity>
-                        <View className='flex-row items-start relative mr-[48px]'>
-                          {/* <View className='pb-4 flex-1'> */}
-                          <View
-                            className={`${
-                              foundReply &&
-                              item.reply_count > repliesLength &&
-                              'pb-4'
-                            } flex-1`}>
-                            <TouchableOpacity
-                              activeOpacity={1}
-                              onLongPress={() => {
-                                handleOnLongPress(item);
-                              }}
-                              onPress={handleOnPress}
-                              className={`rounded-2xl px-3 ${
-                                activeCommentMenu?.id === item.id && 'bg-gray-2'
-                              }`}>
-                              <View className='flex-row items-center'>
-                                <TouchableOpacity
-                                  className='flex-row items-center'
-                                  onPress={() =>
-                                    handleRedirectToProfileUser(item.user_id)
-                                  }>
-                                  <Text className='font-sans font-normal text-sm text-lm-primary'>
-                                    {item.nickname}
-                                  </Text>
-                                  {item.user_id === user?.user_id && (
-                                    <Text className='font-sans font-normal text-[13px] text-gray-5 mt-[2px] ml-[6px]'>
-                                      Author
-                                    </Text>
-                                  )}
-                                </TouchableOpacity>
-                              </View>
-                              {item.comment_media && (
-                                <FastImage
-                                  className='w-[140px] h-[115px] object-cover mt-3 rounded-2xl'
-                                  source={{
-                                    uri: item.comment_media,
-                                    priority: FastImage.priority.normal
-                                  }}
-                                  resizeMode={FastImage.resizeMode.cover}
-                                />
-                              )}
-                              {item.comment_text && (
-                                <View className='max-w-[95%]'>
-                                  {item.comment_text.startsWith('stck/') ? (
-                                    <FastImage
-                                      className='w-[140px] h-[115px] object-cover mt-3 rounded-2xl'
-                                      source={{
-                                        uri: item.comment_text?.split(
-                                          'stck/'
-                                        )?.[1],
-                                        priority: FastImage.priority.normal
-                                      }}
-                                      resizeMode={FastImage.resizeMode.cover}
-                                    />
-                                  ) : (
-                                    <CommentTagText
-                                      item={item}
-                                      handleRedirectToProfileUser={
-                                        handleRedirectToProfileUser
-                                      }
-                                      isReels
-                                    />
-                                  )}
-                                </View>
-                              )}
-                              <View className='flex-1 flex-row items-center justify-between mt-[7px] w-full min-h-[20px]'>
-                                <View className='flex-row items-center'>
-                                  <Text className='font-sans font-normal text-[13px] text-gray-5'>
-                                    {formatDateReelsComments(item?.created_at)}
-                                  </Text>
-                                  <TouchableOpacity
-                                    className='mx-2'
-                                    onPress={() =>
-                                      handleReply(item.id, item.nickname)
-                                    }>
-                                    <Text className='text-lm-primary font-sans text-[13px] font-normal ml-1'>
-                                      Reply
-                                    </Text>
-                                  </TouchableOpacity>
-                                  {!expandedComments.includes(item.id) ? (
-                                    <View>
-                                      {item.reply_count !== 0 && (
-                                        <TouchableOpacity
-                                          className='flex-row items-center'
-                                          onPress={() => {
-                                            toggleExpandComment(item.id);
-                                            setVisibleRepliesCount(prev => ({
-                                              ...prev,
-                                              [item.id]: REPLY_COMMENTS_LIMIT
-                                            }));
-                                            handleFetchReplyComments(item?.id);
-                                          }}>
-                                          <Text className='text-lm-primary font-sans text-[13px] font-normal'>
-                                            See replies ({item.reply_count})
-                                          </Text>
-                                          <ArrowDownIcon
-                                            width={14}
-                                            height={14}
-                                            color='white'
-                                            className='mt-[1px] ml-1'
-                                          />
-                                        </TouchableOpacity>
-                                      )}
-                                    </View>
-                                  ) : (
-                                    <TouchableOpacity
-                                      className='flex-row items-center'
-                                      onPress={() => {
-                                        handleCloseReplyComments(item.id);
-                                      }}>
-                                      <Text className='text-lm-primary font-sans text-[13px] font-normal mr-1'>
-                                        Hide replies
-                                      </Text>
-                                      <ArrowDownIcon
-                                        width={14}
-                                        height={14}
-                                        color='white'
-                                        className='rotate-180'
-                                      />
-                                    </TouchableOpacity>
-                                  )}
-                                </View>
-                                <View className='flex-row items-center'>
-                                  {item?.is_liked ? (
-                                    <IconButton
-                                      onPress={() =>
-                                        handleLikeCommentsToggle(item?.id)
-                                      }>
-                                      <HeartFullIcon />
-                                    </IconButton>
-                                  ) : (
-                                    <IconButton
-                                      onPress={() =>
-                                        handleLikeCommentsToggle(item?.id)
-                                      }>
-                                      <HeartIcon />
-                                    </IconButton>
-                                  )}
-                                  <Text className='font-sans text-[13px] font-normal text-gray-16 ml-[6px]'>
-                                    {item?.likes_count}
-                                  </Text>
-                                </View>
-                              </View>
-                            </TouchableOpacity>
-                            <View className='mt-5' />
-                            {replyComments
-                              .find(rc => rc.comment_id === item.id)
-                              ?.replies.slice(
-                                0,
-                                visibleRepliesCount[item.id] || 5
-                              )
-                              .map((reply, index) => (
-                                <ReplyReelsItem
-                                  key={index}
-                                  toUserReply={item.nickname}
-                                  reply={reply}
-                                  handleLikeReplyCommentsToggle={
-                                    handleLikeReplyCommentsToggle
-                                  }
-                                  handleRedirectToProfileUser={
-                                    handleRedirectToProfileUser
-                                  }
-                                  handleOnLongPress={handleOnLongPress}
-                                  handleOnPress={handleOnPress}
-                                  activeCommentMenu={activeCommentMenu}
-                                  setReplyComments={setReplyComments}
-                                  commentId={item.id}
-                                  myCommentsBtns={myCommentsBtns}
-                                  otherCommentsBtns={otherCommentsBtns}
-                                />
-                              ))}
-                            <View className='mt-3 flex-row items-center px-3'>
-                              {expandedComments.includes(item.id) && (
-                                <View className='flex-row items-center'>
-                                  {foundReply &&
-                                    item.reply_count > repliesLength && (
-                                      <View className='flex-row items-center justify-between'>
-                                        <View className='h-[1px] bg-blue-16 flex-1' />
-                                        <TouchableOpacity
-                                          className='flex-row items-center mx-2'
-                                          onPress={() =>
-                                            handleLoadMoreReplies(item.id)
-                                          }>
-                                          <Text className='text-lm-primary font-sans text-[13px] font-normal mr-1'>
-                                            View other{' '}
-                                            {item.reply_count - repliesLength}{' '}
-                                            replies
-                                          </Text>
-                                          <ArrowDownIcon
-                                            width={14}
-                                            height={14}
-                                            color='#717171'
-                                          />
-                                        </TouchableOpacity>
-                                        <View className='h-[1px] bg-blue-16 flex-1' />
-                                      </View>
-                                    )}
-                                </View>
-                              )}
-                            </View>
-                          </View>
+                          <Skeleton width={75} height={12} borderRadius={8} />
                         </View>
                       </View>
-                    );
-                  })}
-                  <View ref={targetRef} className='h-[5px]' />
-                </ScrollView>
-              ) : (
-                <TextSecondary className='text-center flex-1'>
-                  No results found
-                </TextSecondary>
-              )}
-              {activeReplyUser && (
-                <View className='h-[34px] bg-blue-8 w-full rounded-lg flex-row items-center justify-between px-3 mb-1'>
-                  <Text className='font-inter text-[14px] font-normal text-gray-5'>
-                    Reply to {activeReplyUser?.name}
-                  </Text>
-                  <IconButton onPress={() => setActiveReplyUser(null)}>
-                    <CloseIcon width={16} height={16} />
-                  </IconButton>
-                </View>
-              )}
-              {activeEditComment && (
-                <View className='h-[34px] bg-blue-8 w-full rounded-lg flex-row items-center justify-between px-3 mb-1'>
-                  <Text className='font-inter text-[14px] font-normal text-gray-5'>
-                    Edit comment
-                  </Text>
-                  <IconButton onPress={handleCloseEditComment}>
-                    <CloseIcon width={16} height={16} />
-                  </IconButton>
-                </View>
-              )}
-            </View>
-          )}
-          <View className='relative mx-4'>
-            <DropdownTagUsers
-              st='bottom-1 left-0 z-10'
-              valueSearch={valueComment}
-              onSelectUser={handleUserSelect}
-            />
-            {mediaFileSend && (
-              <View
-                className={`flex-row flex-wrap justify-end bg-dm-primary absolute  right-8 -z-10 rounded-md ${
-                  activeEditComment
-                    ? 'bottom-[45px]'
-                    : activeReplyUser
-                    ? 'bottom-11'
-                    : 'bottom-1'
-                }`}>
-                <TouchableOpacity
-                  key={mediaFileSend.uri}
-                  className='h-12 flex-row items-center px-2 border rounded-md border-brdr-primary-lm w-[225px]'>
-                  <AttachIcon width={20} height={20} />
-                  <View className='flex-1 px-1 pl-[10px]'>
-                    <TextPrimary numberOfLines={1} className='text-xs'>
-                      {mediaFileSend.fileName}
-                    </TextPrimary>
-                    <Caption className='uppercase text-[11px]'>
-                      {mediaFileSend.type?.split('/')?.[1]}
-                    </Caption>
+                      <Skeleton
+                        width={280}
+                        height={12}
+                        borderRadius={8}
+                        style={{
+                          marginTop: 16
+                        }}
+                      />
+                    </View>
+                  )
+                )}
+              </ScrollView>
+            ) : (
+              <View className='flex-1 mx-4'>
+                {comments && comments?.comments?.length > 0 ? (
+                  IS_IOS ? (
+                    <View className='flex-1 mt-4 mx-[-12px] -z-10'>
+                      <FlashList
+                        data={comments?.comments}
+                        estimatedItemSize={200}
+                        ref={ref}
+                        showsVerticalScrollIndicator={false}
+                        keyExtractor={item => item.id}
+                        renderItem={({
+                          item,
+                          index
+                        }: {
+                          item: any;
+                          index: number;
+                        }) => renderCommentsData(item)}
+                        ListFooterComponent={<View />}
+                        ListHeaderComponent={<View />}
+                        onEndReached={loadMoreComments}
+                        onEndReachedThreshold={0.5}
+                        extraData={[activeCommentMenu, replyComments]}
+                      />
+                    </View>
+                  ) : (
+                    <ScrollView
+                      className='mt-4 mx-[-12px] -z-10'
+                      bounces={false}
+                      ref={scrollViewRef}
+                      contentContainerStyle={{
+                        paddingBottom: 0,
+                        marginBottom: 0
+                      }}
+                      onScroll={handleScroll}
+                      scrollEventThrottle={16}
+                      showsVerticalScrollIndicator={false}
+                      showsHorizontalScrollIndicator={false}>
+                      {comments?.comments.map(item => renderCommentsData(item))}
+                      <View ref={targetRef} className='h-[5px]' />
+                    </ScrollView>
+                  )
+                ) : (
+                  <TextSecondary className='text-center flex-1'>
+                    No results found
+                  </TextSecondary>
+                )}
+                {activeEditComment && (
+                  <View className='h-[34px] bg-blue-8 w-full rounded-lg flex-row items-center justify-between px-3 mb-1'>
+                    <Text className='font-inter text-[14px] font-normal text-gray-5'>
+                      Edit comment
+                    </Text>
+                    <IconButton onPress={handleCloseEditComment}>
+                      <CloseIcon width={16} height={16} />
+                    </IconButton>
                   </View>
-                  <IconButton onPress={() => setMediaFileSend(null)}>
+                )}
+              </View>
+            )}
+            <View className='relative mx-4'>
+              <DropdownTagUsers
+                st='bottom-1 left-0 z-10'
+                valueSearch={valueComment}
+                onSelectUser={handleUserSelect}
+              />
+              {activeEditComment?.comment_media && (
+                <View className='flex-row flex-wrap justify-end bg-blue-8  absolute  right-8 -z-10 rounded-md p-1 bottom-[45px]'>
+                  <FastImage
+                    className='w-[50px] h-[40px] object-cover rounded mr-2'
+                    source={{
+                      uri: activeEditComment?.comment_media,
+                      priority: FastImage.priority.normal
+                    }}
+                    resizeMode={FastImage.resizeMode.cover}
+                  />
+                  <IconButton onPress={handleDeleteEditCommentPhoto}>
                     <CloseIcon width={16} height={16} />
                   </IconButton>
-                </TouchableOpacity>
-              </View>
-            )}
-            {activeEditComment?.comment_media && (
-              <View className='flex-row flex-wrap justify-end bg-blue-8  absolute  right-8 -z-10 rounded-md p-1 bottom-[45px]'>
-                <FastImage
-                  className='w-[50px] h-[40px] object-cover rounded mr-2'
-                  source={{
-                    uri: activeEditComment?.comment_media,
-                    priority: FastImage.priority.normal
-                  }}
-                  resizeMode={FastImage.resizeMode.cover}
-                />
-                <IconButton onPress={handleDeleteEditCommentPhoto}>
-                  <CloseIcon width={16} height={16} />
-                </IconButton>
-              </View>
-            )}
-          </View>
-          <View
-            style={[!allowComments && { pointerEvents: 'none' }]}
-            className={`relative flex-row items-center justify-between h-[58px] border-t border-blue-2 pl-3 ml-[-4px] pr-[43px] ${
-              !isEmojiPickerShowing
-                ? IS_IOS
-                  ? 'mb-[35px]'
-                  : 'mb-[15px]'
-                : 'mb-[5px]'
-            }`}>
-            <View className='flex-row items-center mr-[8px]'>
-              <TextInput
-                value={valueComment}
-                onChangeText={handleTextChange}
-                placeholder='Write a message...'
-                className='font-inter text-sm font-normal text-lm-primary px-3 h-[42px] bg-[#181a2a] border border-blue-2 rounded-2xl pb-[2px] flex-1'
-                placeholderTextColor='rgba(255, 255, 255, 0.3)'
-                onFocus={handleCloseEmojiWindow}
-              />
+                </View>
+              )}
             </View>
-            <IconButton
-              onPress={
-                activeEditComment
-                  ? handleEditComment
-                  : activeReplyUser
-                  ? handleCreateReplyComment
-                  : handleCreateComment
-              }
-              disabled={!valueComment.trim()}
-              // className=''>
-              className={`p-[9px] rounded-full ${
-                !!valueComment.trim() || mediaFileSend
-                  ? 'bg-red-9'
-                  : 'bg-primary-bg'
+            <View
+              style={[!allowComments && { pointerEvents: 'none' }]}
+              className={`relative flex-row items-end justify-between ${
+                activeReplyUser ? 'h-[84px]' : 'h-[58px]'
+              } border-t border-blue-2 px-3 mx-[-4px] ${
+                !isEmojiPickerShowing
+                  ? IS_IOS
+                    ? 'mb-[35px]'
+                    : 'mb-[15px]'
+                  : 'mb-[5px]'
               }`}>
-              <PlainReelsIcon
-                color={
-                  !!valueComment.trim() || mediaFileSend ? 'white' : '#ffffff33'
+              <View className='flex-1'>
+                {activeReplyUser && (
+                  <View className='py-[7px] px-3 border-t border-r border-l border-blue-15 rounded-2xl rounded-b-none flex-row items-center justify-between bg-blue-17 mb-[-3px]'>
+                    <Text className='font-inter text-[12px] font-normal text-gray-20'>
+                      Replying to {activeReplyUser?.name}
+                    </Text>
+                    <IconButton onPress={() => setActiveReplyUser(null)}>
+                      <CloseIcon color='white' />
+                    </IconButton>
+                  </View>
+                )}
+                <View className='flex-row items-center'>
+                  <TextInput
+                    value={valueComment}
+                    onChangeText={handleTextChange}
+                    placeholder='Write a message...'
+                    className={`font-inter text-sm font-normal text-lm-primary px-3 h-[42px] bg-[#181a2a] border-r border-b border-l ${
+                      !activeReplyUser && 'border-t'
+                    } border-blue-2  rounded-2xl pb-[2px] flex-1 ${
+                      activeReplyUser && 'rounded-t-none border-blue-15'
+                    }`}
+                    placeholderTextColor='rgba(255, 255, 255, 0.3)'
+                    onFocus={handleCloseEmojiWindow}
+                  />
+                </View>
+              </View>
+              <IconButton
+                onPress={
+                  activeEditComment
+                    ? handleEditComment
+                    : activeReplyUser
+                    ? handleCreateReplyComment
+                    : handleCreateComment
                 }
+                disabled={!valueComment.trim()}
+                className={`ml-[8px] p-[9px] rounded-full ${
+                  !!valueComment.trim() ? 'bg-red-9' : 'bg-primary-bg'
+                }`}>
+                <PlainReelsIcon
+                  color={!!valueComment.trim() ? 'white' : '#ffffff33'}
+                />
+              </IconButton>
+            </View>
+            <NoticeModal
+              isOpen={isVisibleNotice}
+              setIsOpen={setIsVisibleNotice}
+              title='Are you sure you want to delete your comment?'
+              btnText='Delete comment'
+              handleBtnClick={handleDeleteComment}
+              type='bad'
+            />
+            {activeCommentMenu && (
+              <SelectedComment
+                isOpen={!!activeCommentMenu}
+                setIsOpen={handleOnPress}
+                comment={activeCommentMenu as CommentMediaSendData}
+                isReply={false}
+                handleRedirectToProfileUser={handleRedirectToProfileUser}
+                handleLikeCommentsToggle={handleLikeActiveCommentToggle}
               />
-            </IconButton>
-          </View>
-          <NoticeModal
-            isOpen={isVisibleNotice}
-            setIsOpen={setIsVisibleNotice}
-            title='Are you sure you want to delete your comment?'
-            btnText='Delete comment'
-            handleBtnClick={handleDeleteComment}
-            type='bad'
-          />
-          <EmojiOverlay
-            state={valueComment}
-            setState={setValueComment}
-            visible={isEmojiPickerShowing}
-            onClose={handleCloseEmojiWindow}
-            onSelect={handleEmojiSelect}
-            isComments
-          />
-          <ReportActionSheet
-            sheetRef={reportRef}
-            handleSendReport={handleSendReport}
-          />
-        </TouchableOpacity>
-      </Animated.View>
+            )}
+            <ReportActionSheet
+              sheetRef={reportRef}
+              handleSendReport={handleSendReport}
+            />
+          </TouchableOpacity>
+        </Animated.View>
+      )}
     </ActionSheet>
   );
 }

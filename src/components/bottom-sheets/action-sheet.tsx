@@ -25,6 +25,7 @@ interface Props {
   bg?: string;
   btnClose?: boolean;
   onSheetClose?: () => void;
+  handleBtnCustomClose?: () => void;
 }
 
 function ActionSheet(
@@ -35,7 +36,8 @@ function ActionSheet(
     isLine = false,
     bg,
     onSheetClose,
-    btnClose = false
+    btnClose = false,
+    handleBtnCustomClose
   }: Props,
   ref: ForwardedRef<BottomSheetModal>
 ) {
@@ -80,7 +82,9 @@ function ActionSheet(
           )}
           {btnClose && (
             <IconButton
-              onPress={handleCloseSheet}
+              onPress={
+                handleBtnCustomClose ? handleBtnCustomClose : handleCloseSheet
+              }
               className='absolute left-0 top-[12px] z-50 bg-gray-2 p-[7px]'>
               <CloseIcon />
             </IconButton>

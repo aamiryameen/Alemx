@@ -110,7 +110,6 @@ export interface CommentsItemData {
 }
 
 export interface ReplyCommentItemData {
-  id: number;
   user_id: string;
   user_photo: string;
   reply_text: string;
@@ -1270,7 +1269,7 @@ function Comments({
                                 onPress={() =>
                                   handleReply(item.id, item.nickname)
                                 }>
-                                <ReplyIcon />
+                                <ReplyIcon color='#717171' />
                                 <Text className='text-gray-16 font-sans text-[11px] font-normal ml-1'>
                                   Reply
                                 </Text>
