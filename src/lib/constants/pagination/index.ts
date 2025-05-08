@@ -6,3 +6,4 @@ export const FEED_POSTS_LIMIT = 3;
 export const COMMENTS_LIMIT = 5;
 export const REPLY_COMMENTS_LIMIT = 2;
 export const POST_SEARCH_LIMIT = 5;
+export const FEED_REELS_LIMIT = 3;

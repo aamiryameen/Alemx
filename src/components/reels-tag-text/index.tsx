@@ -74,13 +74,13 @@ function ReelsTagText({ item, customHandle }: CommentTagText) {
         setIsExpanded(!isExpanded);
         customHandle();
       }}
-      disabled={item.caption.length <= quantity}
+      disabled={!item.caption || item.caption.length <= quantity}
       className='mt-[10px] max-w-[80%]'>
       <Text className='items-center font-inter text-sm font-normal text-txt-dm-primary'>
-        {isExpanded || item.caption.length <= quantity
-          ? renderTextWithMentions(item.caption, item.mentioned_users)
+        {isExpanded || !item.caption || item.caption.length <= quantity
+          ? renderTextWithMentions(item.caption ?? '', item.mentioned_users)
           : renderTextWithMentions(truncatedText, item.mentioned_users)}
-        {item.caption.length > quantity && (
+        {item.caption && item.caption.length > quantity && (
           <Text className='items-center font-inter text-sm font-normal text-red-7 whitespace-nowrap'>
             {isExpanded ? ' Hide' : ' More'}
           </Text>

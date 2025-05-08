@@ -43,3 +43,8 @@ export interface ReelsData {
   >;
   caption: string;
 }
+
+export interface FeedReelsData {
+  success: boolean;
+  data: ReelsData[];
+}
