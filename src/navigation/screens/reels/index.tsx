@@ -133,7 +133,7 @@ function ReelsScreen() {
     },
     {
       title: 'REPORT',
-      svg: <RepostReelsIcon />,
+      svg: <RepostReelsIcon color='white' />,
       onPress: () => {
         handlePressOutside();
       }

@@ -1276,7 +1276,7 @@ function CommentsStory({
                                 onPress={() =>
                                   handleReply(item.id, item.nickname)
                                 }>
-                                <ReplyIcon />
+                                <ReplyIcon color='#717171' />
                                 <Text className='text-gray-16 font-sans text-[11px] font-normal ml-1'>
                                   Reply
                                 </Text>
