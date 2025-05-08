@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Dimensions,
   FlatList,
@@ -24,8 +24,11 @@ import ReelsDropDown from 'components/reels-dropdown';
 import ReelsTagText from 'components/reels-tag-text';
 import UserAvatar from 'components/avatar/user';
 import ShareReels from 'components/share-reels';
+import CommentsReels from 'components/comments-reels';
 
 import { ReelsData } from 'types/services/reels';
+
+import useFeedReels from 'services/reels/get-feed-reels';
 
 import ArrowDownIcon from 'assets/svgs/arrow-down.svg';
 import BtcReelsIcon from 'assets/svgs/btc-reels.svg';
@@ -45,7 +48,6 @@ import RepostReelsIcon from 'assets/svgs/report-reels.svg';
 import SaveReelsIcon from 'assets/svgs/save-reels.svg';
 import ShareReelsIcon from 'assets/svgs/share-reels.svg';
 import { IS_IOS } from 'lib/constants/platform';
-import CommentsReels from 'components/comments-reels';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 const videoHeight = IS_IOS ? SCREEN_HEIGHT - 94 : SCREEN_HEIGHT - 125;
@@ -79,6 +81,20 @@ function ReelsScreen() {
   const commentsSheetRef = useRef<BottomSheetModal>(null);
   const [isOpenShare, setIsOpenShare] = useState(false);
   const [isOpenComments, setIsOpenComments] = useState(false);
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    refetch,
+    isLoading
+  } = useFeedReels();
+  const reelsData = useMemo(() => {
+    if (data) {
+      return data.pages.flatMap(page => page.data);
+    }
+    return [];
+  }, [data]);
 
   const sortTypes: DropDownReelsType[] = [
     {
@@ -376,6 +392,7 @@ function ReelsScreen() {
   return (
     <SafeAreaView className='flex-1' edges={[]}>
       <FlatList
+        // data={tempReelsData}
         data={tempReelsData}
         renderItem={renderItem}
         keyExtractor={item => item.id.toString()}

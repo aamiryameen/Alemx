@@ -34,7 +34,7 @@ import CommentTagText from 'components/CommentTagText';
 
 interface NoticeModalProps {
   isOpen: boolean;
-  setIsOpen: (value: boolean) => void;
+  setIsOpen: () => void;
   comment: CommentsItemData | ReplyCommentItemData;
   isReply: boolean;
   handleRedirectToProfileUser: (value: string) => void;
@@ -86,12 +86,6 @@ const SelectedComment = ({
       isRed: false,
       onPress: () => {}
     },
-    // {
-    //   icon: <></>,
-    //   text: 'Add to story',
-    //   isRed: false,
-    //   onPress: () => {}
-    // },
     {
       icon: (
         <ReportIcon

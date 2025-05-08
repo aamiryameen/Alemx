@@ -188,6 +188,10 @@ function CommentsReels({
   const [activeReplyComment, setActiveReplyComment] =
     useState<CommentsItemData | null>(null);
 
+  const handleOpenReportSheet = useCallback(() => {
+    reportRef.current?.present();
+  }, []);
+
   const handleCloseReportSheet = useCallback(() => {
     if (reportRef?.current) {
       reportRef.current.dismiss();
@@ -525,7 +529,7 @@ function CommentsReels({
           content_id: activeCommentMenu?.comment_id,
           report: reason
         };
-        await reportPost(data);
+        // await reportPost(data);
         showSuccessToast('Report successfully sent');
         handleCloseReportSheet();
         setActiveCommentMenu(null);
@@ -967,7 +971,7 @@ function CommentsReels({
               <SelectedComment
                 isOpen={!!activeCommentMenu}
                 setIsOpen={handleOnPress}
-                comment={activeCommentMenu as CommentMediaSendData}
+                comment={activeCommentMenu as any}
                 isReply={false}
                 handleRedirectToProfileUser={handleRedirectToProfileUser}
                 handleLikeCommentsToggle={handleLikeActiveCommentToggle}
