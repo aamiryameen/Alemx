@@ -114,26 +114,22 @@ function ProfileReferralSheet({
           <View className='flex-1 min-w-[2px] min-h-[2px] mb-3'>
             {isLoadingUsers && <LoadingIndicator />}
             {users.length ? (
-              0 && (
-                <FlashList
-                  data={users}
-                  renderItem={renderUser}
-                  estimatedItemSize={69}
-                  extraData={searchText}
-                  bounces={false}
-                  showsVerticalScrollIndicator={false}
-                  onEndReached={loadMoreUsers}
-                  onEndReachedThreshold={0.5}
-                  ListFooterComponent={() =>
-                    isLoadingUsers ? <LoadingIndicator /> : undefined
-                  }
-                  ListEmptyComponent={() =>
-                    !!searchText ? (
-                      <ListEmpty text='No users found' />
-                    ) : undefined
-                  }
-                />
-              )
+              <FlashList
+                data={users}
+                renderItem={renderUser}
+                estimatedItemSize={69}
+                extraData={searchText}
+                bounces={false}
+                showsVerticalScrollIndicator={false}
+                onEndReached={loadMoreUsers}
+                onEndReachedThreshold={0.5}
+                ListFooterComponent={() =>
+                  isLoadingUsers ? <LoadingIndicator /> : undefined
+                }
+                ListEmptyComponent={() =>
+                  !!searchText ? <ListEmpty text='No users found' /> : undefined
+                }
+              />
             ) : (
               <View className='flex-col justify-center items-center mt-[42px] px-[40px]'>
                 <PersonIcon />
