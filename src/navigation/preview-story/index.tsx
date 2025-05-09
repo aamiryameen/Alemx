@@ -66,6 +66,7 @@ import TrashIcon from 'assets/svgs/trash.svg';
 import OffEyeIcon from 'assets/svgs/off-eye.svg';
 import { unhideStory } from 'services/stories/unhide-story';
 import LoadingModal from 'components/modals/loading';
+import { LocationDataResponse } from 'types/form/adv-form';
 
 interface PreviewStoryProps {
   stories: StoriesData;
@@ -79,6 +80,7 @@ interface PreviewStoryProps {
   music: StoryMusic | null;
   customTapLeft?: (value: string) => void;
   customTapRight?: (value: string) => void;
+  previewLocation?: LocationDataResponse | null;
 }
 
 interface ActiveStoryData {
@@ -130,7 +132,8 @@ function PreviewStory({
   user,
   music,
   customTapLeft,
-  customTapRight
+  customTapRight,
+  previewLocation
 }: PreviewStoryProps) {
   const [currentStoryIndex, setCurrentStoryIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -961,10 +964,18 @@ function PreviewStory({
           <Text className='font-inter text-base font-medium text-lm-primary'>
             {user?.nickname || ''}
           </Text>
-          {activeStory?.location && (
+          {previewLocation ? (
             <Text className='font-inter text-xs font-normal text-gray-5'>
-              {activeStory?.location?.city} {activeStory?.location?.country}
+              {previewLocation?.address.city} {previewLocation?.address.country}
             </Text>
+          ) : (
+            <>
+              {activeStory?.location && (
+                <Text className='font-inter text-xs font-normal text-gray-5'>
+                  {activeStory?.location?.city} {activeStory?.location?.country}
+                </Text>
+              )}
+            </>
           )}
         </View>
       </View>

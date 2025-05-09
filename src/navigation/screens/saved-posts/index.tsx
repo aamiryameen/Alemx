@@ -31,7 +31,15 @@ function SavedPostsScreen({ navigation }: ScreenProps) {
     isFetchingNextPage,
     refetchSavePosts
   } = useSavePosts();
-  const posts = userPostData?.pages.flatMap(page => page.data.posts) || [];
+  const posts = useMemo(() => {
+    const allPosts = userPostData?.pages.flatMap(page => page.data.posts) || [];
+
+    if (!searchText.trim()) return allPosts;
+
+    return allPosts.filter(post =>
+      post.post.caption?.toLowerCase().includes(searchText.toLowerCase())
+    );
+  }, [userPostData, searchText]);
 
   const handleSearchValueChange = useCallback((newValue: string) => {
     setSearchText(newValue);
