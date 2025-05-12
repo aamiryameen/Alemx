@@ -1,9 +1,17 @@
 import { FC, useCallback, useMemo } from 'react';
 import { SwapTransaction } from '@app/walletFeature/wallet/redux/types';
-import { AppIcon, AppText, AppTouchable, AppView } from '@app/walletFeature/wallet/common/components';
+import {
+  AppIcon,
+  AppText,
+  AppTouchable,
+  AppView
+} from '@app/walletFeature/wallet/common/components';
 import { useAppTheme } from '@app/walletFeature/wallet/common/theme';
 import { capitalizeFirstLetter } from '@app/walletFeature/wallet/common/utils/common';
-import { formatNumber, getDecimals } from '@app/walletFeature/wallet/common/utils/number';
+import {
+  formatNumber,
+  getDecimals
+} from '@app/walletFeature/wallet/common/utils/number';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { WalletParamList } from '@app/walletFeature/wallet/navigation/types';
 import dayjs from 'dayjs';
@@ -18,20 +26,20 @@ export const SwapItemCoin: FC<SwatItemProps> = ({ item }) => {
   const { colors } = useAppTheme();
 
   return (
-    <AppView flexDirection="row" alignItems="center" gap={5}>
+    <AppView flexDirection='row' alignItems='center' gap={5}>
       <AppView
         height={12}
         width={12}
         borderRadius={12}
         backgroundColor={colors.buttonPrimary}
       />
-      <AppText textStyle="medium_14_20">USDC</AppText>
-      <AppText color={colors.inputLabelColor} textStyle="regular_14_20">
+      <AppText textStyle='medium_14_20'>USDC</AppText>
+      <AppText color={colors.inputLabelColor} textStyle='regular_14_20'>
         {formatNumber(
           4353.3453,
           'currency',
           0,
-          getDecimals(item.cryptoAsset.decimals),
+          getDecimals(item.cryptoAsset.decimals)
         )}
       </AppText>
     </AppView>
@@ -48,16 +56,16 @@ export const SwapItem: FC<SwatItemProps> = ({ item }) => {
       'Transaction type': capitalizeFirstLetter(item.transactionType),
       'Asset type': 'Crypto',
       Receiver: 'item.externalDestinationAddress',
-      Date: dayjs(item.createdAt).format('MMM DD, YYYY [at] HH:MM'),
+      Date: dayjs(item.createdAt).format('MMM DD, YYYY [at] HH:mm')
     }),
-    [item.createdAt, item.transactionType],
+    [item.createdAt, item.transactionType]
   );
 
   const onPress = useCallback(() => {
     navigate(WalletRoute.TransactionDetails, {
       header: <TransactionDetailsHeader item={item} />,
       title: `Withdraw ${item.cryptoAsset.symbol}`,
-      rows: renderedRows,
+      rows: renderedRows
     });
   }, [item, navigate, renderedRows]);
 
@@ -71,16 +79,16 @@ export const SwapItem: FC<SwatItemProps> = ({ item }) => {
       padding={10}
       borderRadius={8}
       borderWidth={1}
-      flexDirection="row"
-      alignItems="center"
+      flexDirection='row'
+      alignItems='center'
       borderColor={colors.inputBorderColor}>
-      <AppIcon marginRight={10} name="Switch" color={colors.inputLabelColor} />
-      <AppView justifyContent="space-between" flex={1}>
+      <AppIcon marginRight={10} name='Switch' color={colors.inputLabelColor} />
+      <AppView justifyContent='space-between' flex={1}>
         <SwapItemCoin item={item} />
         <SwapItemCoin item={item} />
       </AppView>
-      <AppView marginLeft={10} justifyContent="center" alignItems="flex-end">
-        <AppText color={colors.successToastIcon} textStyle="medium_14_20">
+      <AppView marginLeft={10} justifyContent='center' alignItems='flex-end'>
+        <AppText color={colors.successToastIcon} textStyle='medium_14_20'>
           Success
         </AppText>
       </AppView>
