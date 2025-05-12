@@ -62,6 +62,7 @@ import PlainReelsIcon from 'assets/svgs/plain-reels.svg';
 import ArrowDown from 'assets/svgs/arrow-down.svg';
 import ShowAllReplyComments from 'components/show-all-reply-comments';
 import SelectedComment from 'components/selected-comments';
+import ShareReels from 'components/share-reels';
 
 interface CommentsData {
   sheetRef: React.RefObject<BottomSheetModal> | null;
@@ -135,7 +136,6 @@ export interface CommentMediaSendData {
 
 const screenHeight = Dimensions.get('window').height;
 const sheetHeight = screenHeight * 0.85;
-const MAX_HEIGHT = 140;
 
 function CommentsReels({
   sheetRef,
@@ -187,6 +187,8 @@ function CommentsReels({
   const ref = useRef<FlashList<''> | null>(null);
   const [activeReplyComment, setActiveReplyComment] =
     useState<CommentsItemData | null>(null);
+  const shareSheetRef = useRef<BottomSheetModal>(null);
+  const [isOpenShare, setIsOpenShare] = useState(false);
 
   const handleOpenReportSheet = useCallback(() => {
     reportRef.current?.present();
@@ -674,6 +676,16 @@ function CommentsReels({
     setActiveReplyComment(null);
   }
 
+  function handleReplyActiveComment(id: number, nickname: string) {
+    setActiveCommentMenu(null);
+    handleReply(id, nickname);
+  }
+
+  const handleOpenShareSheet = useCallback(() => {
+    shareSheetRef.current?.present();
+    setIsOpenShare(true);
+  }, []);
+
   useEffect(() => {
     if (isSheetOpen) {
       refetchReelsComments();
@@ -754,6 +766,9 @@ function CommentsReels({
           allowComments
           reelsId={reelsId}
           comment={activeReplyComment}
+          handleOpenReportSheet={handleOpenReportSheet}
+          handleCommentsClose={handleSheetDismiss}
+          handleOpenShare={handleOpenShareSheet}
         />
       ) : (
         <Animated.View
@@ -975,15 +990,20 @@ function CommentsReels({
                 isReply={false}
                 handleRedirectToProfileUser={handleRedirectToProfileUser}
                 handleLikeCommentsToggle={handleLikeActiveCommentToggle}
+                handleOpenReportSheet={handleOpenReportSheet}
+                handleReply={handleReplyActiveComment}
+                handleCommentsClose={handleSheetDismiss}
+                handleOpenShare={handleOpenShareSheet}
               />
             )}
-            <ReportActionSheet
-              sheetRef={reportRef}
-              handleSendReport={handleSendReport}
-            />
           </TouchableOpacity>
         </Animated.View>
       )}
+      <ReportActionSheet
+        sheetRef={reportRef}
+        handleSendReport={handleSendReport}
+      />
+      <ShareReels sheetRef={shareSheetRef} isOpen={isOpenShare} />
     </ActionSheet>
   );
 }
