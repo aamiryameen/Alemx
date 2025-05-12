@@ -41,6 +41,7 @@ interface SharePostActionSheetProps {
   toggleFeedRepost?: (value: number) => void;
   shareId: string;
   refetch: () => void;
+  customLink: string | null;
 }
 
 interface UserSearchProps {
@@ -60,7 +61,8 @@ function SharePostActionSheet({
   photoLink,
   toggleFeedRepost,
   shareId,
-  refetch
+  refetch,
+  customLink
 }: SharePostActionSheetProps) {
   const [isSearch, setIsSearch] = useState(false);
   const [searchText, setSearchText] = useState('');
@@ -220,8 +222,8 @@ function SharePostActionSheet({
         </View>
         <View className='flex-1 max-h-[200px] border-t border-blue-2'>
           <ShareLinks
-            referralLink={`https://staging-api.alemx.com/post/${id}`}
-            handleCloseSheet={() => {}}
+            referralLink={customLink || ''}
+            handleCloseSheet={handleCloseWindow}
             isPost
             isFeed={isFeed}
             handleAddToMyFeed={handleAddToMyFeed}

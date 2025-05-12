@@ -47,6 +47,7 @@ export type ContactSupportStackParamList = {
 
 export type ReelsStackParamList = {
   Reels: undefined;
+  LocationReels: { location: LocationDataResponse };
 };
 
 export type ChatsStackParamList = {
@@ -188,6 +189,9 @@ export type TabsScreenProps<T extends keyof BottomTabsParamList> =
 
 export type MyProfileStackScreenProps<T extends keyof MyProfileStackParamList> =
   NativeStackScreenProps<MyProfileStackParamList, T>;
+
+export type ReelsStackScreenProps<T extends keyof ReelsStackParamList> =
+  NativeStackScreenProps<ReelsStackParamList, T>;
 
 export type PublicProfileStackScreenProps<
   T extends keyof PublicProfileStackParamList
