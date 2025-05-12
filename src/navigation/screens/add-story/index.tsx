@@ -712,6 +712,7 @@ function AddStoryScreen() {
           createStory={createStory}
           user={user}
           music={music}
+          previewLocation={location}
         />
       )}
       {step === 3 && (

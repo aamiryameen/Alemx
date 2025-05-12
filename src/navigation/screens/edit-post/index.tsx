@@ -59,6 +59,7 @@ import GalleryIcon from 'assets/svgs/gallery.svg';
 import CloseIcon from 'assets/svgs/close.svg';
 import AttachIcon from 'assets/svgs/attachment.svg';
 import DropdownTagUsers from 'components/dropdown-tag-users';
+import MapView from 'react-native-maps';
 
 interface PostData {
   caption: string;
@@ -356,7 +357,8 @@ function EdiePostScreen({
 
   function handleOpenSheet() {
     navigation.navigate('AddLocation', {
-      handleSaveLocation: addLocationToPost
+      handleSaveLocation: addLocationToPost,
+      location: location
     });
   }
 
@@ -703,6 +705,47 @@ function EdiePostScreen({
               handlePressLocation={handleOpenSheet}
               st='mb-8'
             />
+            {location && (
+              <View className='flex-row items-center mx-4 mt-[-10px]'>
+                <View className='relative w-[50px] h-[50px] bg-red rounded-xl overflow-hidden'>
+                  <IconButton
+                    className='absolute top-[4px] right-[4px] w-4 h-4 rounded-full bg-[#6a6f7d] z-50'
+                    onPress={() => setLocation(null)}>
+                    <CloseIcon width={10} height={10} />
+                  </IconButton>
+                  <MapView
+                    key='default'
+                    style={{ flex: 1 }}
+                    initialRegion={{
+                      latitude:
+                        (location?.lat as unknown as number) || 37.78825,
+                      longitude:
+                        (location?.lon as unknown as number) || -122.4324,
+                      latitudeDelta: 0.01,
+                      longitudeDelta: 0.01
+                    }}
+                  />
+                </View>
+                <View className='flex-col ml-3 mr-[50px]'>
+                  <Text
+                    className='font-sans font-normal text-base text-lm-primary'
+                    numberOfLines={1}
+                    ellipsizeMode='tail'>
+                    {location.address.city
+                      ? `${location.address.city}, ${location.address.country}`
+                      : location.address.country}
+                  </Text>
+                  {location.name && (
+                    <Text
+                      numberOfLines={1}
+                      ellipsizeMode='tail'
+                      className='font-sans font-normal text-sm text-gray-21'>
+                      {location.name}
+                    </Text>
+                  )}
+                </View>
+              </View>
+            )}
           </ScrollView>
           <View className='flex flex-row w-full px-4'>
             <TouchableOpacity

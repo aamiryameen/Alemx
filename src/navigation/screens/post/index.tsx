@@ -94,6 +94,23 @@ function PostScreen({ route }: RootStackScreenProps<'Post'>) {
     setPost(updatedPost);
   }, [post]);
 
+  const togglePostComment = useCallback(() => {
+    if (!post?.data?.post) return;
+
+    const updatedPost = {
+      ...post,
+      data: {
+        ...post.data,
+        post: {
+          ...post.data.post,
+          total_comments: post.data.post.total_comments + 1
+        }
+      }
+    };
+
+    setPost(updatedPost);
+  }, [post]);
+
   useEffect(() => {
     async function fetchPostData() {
       try {
@@ -128,10 +145,13 @@ function PostScreen({ route }: RootStackScreenProps<'Post'>) {
               item={post?.data.post as PostData}
               refetch={() => {}}
               isFeed
+              isFull
               toggleFeedLike={togglePostLike}
               toggleFeedSavePost={togglePostSave}
               toggleFeedFollow={togglePostFollow}
               toggleFeedRepost={togglePostRepost}
+              // toggleFeedComents={togglePostComment}
+              toggleFeedComents={togglePostComment}
             />
           </ScrollView>
         )

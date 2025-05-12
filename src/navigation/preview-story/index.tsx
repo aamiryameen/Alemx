@@ -65,6 +65,8 @@ import FlagIcon from 'assets/svgs/flag.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
 import OffEyeIcon from 'assets/svgs/off-eye.svg';
 import { unhideStory } from 'services/stories/unhide-story';
+import LoadingModal from 'components/modals/loading';
+import { LocationDataResponse } from 'types/form/adv-form';
 
 interface PreviewStoryProps {
   stories: StoriesData;
@@ -78,6 +80,7 @@ interface PreviewStoryProps {
   music: StoryMusic | null;
   customTapLeft?: (value: string) => void;
   customTapRight?: (value: string) => void;
+  previewLocation?: LocationDataResponse | null;
 }
 
 interface ActiveStoryData {
@@ -129,7 +132,8 @@ function PreviewStory({
   user,
   music,
   customTapLeft,
-  customTapRight
+  customTapRight,
+  previewLocation
 }: PreviewStoryProps) {
   const [currentStoryIndex, setCurrentStoryIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -160,6 +164,7 @@ function PreviewStory({
   const [windowHeight, setWindowHeight] = useState(
     Dimensions.get('window').height
   );
+  const [showComments, setShowComments] = useState(false);
 
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
@@ -383,16 +388,48 @@ function PreviewStory({
     setIsLike(!isLike);
   }
 
+  // function renderComments() {
+  //   if (!activeStory || !activeStory.text) return null;
+
+  //   return activeStory.text.map((comment, index) => {
+  //     const panResponder = PanResponder.create({
+  //       onStartShouldSetPanResponder: () => true,
+  //       onPanResponderMove: (_, gestureState) => {
+  //         if (release) {
+  //           return;
+  //         }
+  //         updateCommentPosition(index, gestureState.dx, gestureState.dy);
+  //       },
+  //       onPanResponderRelease: () => {
+  //         saveCommentPosition(index);
+  //       }
+  //     });
+
+  //     return (
+  //       <Text
+  //         key={index}
+  //         {...panResponder.panHandlers}
+  //         style={{
+  //           position: 'absolute',
+  //           left: `${comment.x}%`,
+  //           top: `${comment.y}%`,
+  //           zIndex: 1
+  //         }}
+  //         className='font-inter text-[24px] font-medium text-lm-primary'>
+  //         {comment.text}
+  //       </Text>
+  //     );
+  //   });
+  // }
+
   function renderComments() {
-    if (!activeStory || !activeStory.text) return null;
+    if (!activeStory || !activeStory.text || !showComments) return null;
 
     return activeStory.text.map((comment, index) => {
       const panResponder = PanResponder.create({
         onStartShouldSetPanResponder: () => true,
         onPanResponderMove: (_, gestureState) => {
-          if (release) {
-            return;
-          }
+          if (release) return;
           updateCommentPosition(index, gestureState.dx, gestureState.dy);
         },
         onPanResponderRelease: () => {
@@ -623,6 +660,38 @@ function PreviewStory({
     }
   }
 
+  function toggleCommentStory() {
+    const currentStory = stories.content.find(
+      story => Number(story.content.id) === activeStory.content.id
+    );
+
+    if (currentStory) {
+      currentStory.totalComments += 1;
+
+      console.log(
+        'currentStory.totalComments: ' +
+          JSON.stringify(currentStory.totalComments, null, 2)
+      );
+
+      setStories((prevStories: StoriesData) => {
+        const updatedContent = prevStories.content.map(story =>
+          story.content.id === currentStory.content.id ? currentStory : story
+        );
+
+        return {
+          ...prevStories,
+          content: updatedContent,
+          id: prevStories.id,
+          file: prevStories.file,
+          date: prevStories.date,
+          totalLikes: prevStories.totalLikes,
+          totalComments: prevStories.totalComments,
+          isLiked: prevStories.isLiked
+        } as StoriesData;
+      });
+    }
+  }
+
   async function handleLikeStory() {
     if (activeStory) {
       try {
@@ -753,6 +822,15 @@ function PreviewStory({
 
     return () => subscription.remove();
   }, []);
+
+  useEffect(() => {
+    setShowComments(false);
+    const timer = setTimeout(() => {
+      setShowComments(true);
+    }, 25);
+
+    return () => clearTimeout(timer);
+  }, [currentStoryIndex]);
 
   return (
     <View className='relative flex-1'>
@@ -886,10 +964,18 @@ function PreviewStory({
           <Text className='font-inter text-base font-medium text-lm-primary'>
             {user?.nickname || ''}
           </Text>
-          {activeStory?.location && (
+          {previewLocation ? (
             <Text className='font-inter text-xs font-normal text-gray-5'>
-              {activeStory?.location?.city} {activeStory?.location?.country}
+              {previewLocation?.address.city} {previewLocation?.address.country}
             </Text>
+          ) : (
+            <>
+              {activeStory?.location && (
+                <Text className='font-inter text-xs font-normal text-gray-5'>
+                  {activeStory?.location?.city} {activeStory?.location?.country}
+                </Text>
+              )}
+            </>
           )}
         </View>
       </View>
@@ -1054,6 +1140,7 @@ function PreviewStory({
         setIsSheetOpen={setIsSheetOpen}
         customHandleClose={handleKeyboardClose}
         isAllowComments={activeStory.allow_comments as boolean}
+        toggleCommentStory={toggleCommentStory}
       />
       <ReportActionSheet
         sheetRef={reportRef}

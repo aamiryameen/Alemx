@@ -3,6 +3,7 @@ import type {
   NavigatorScreenParams
 } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { LocationDataResponse } from 'types/form/adv-form';
 import { WalletParamList } from '@app/walletFeature/wallet/navigation/types';
 
 export type AuthStackParamList = {
@@ -172,6 +173,7 @@ export type RootStackParamList = {
   BlockAccessStory: { storyId: string };
   AddLocation: {
     handleSaveLocation: (latitude: number, longitude: number) => void;
+    location: LocationDataResponse | null;
   };
 };
 

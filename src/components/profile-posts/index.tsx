@@ -85,6 +85,7 @@ interface ProfilePostProps {
   refetch: () => void;
   isSave?: boolean;
   isFeed?: boolean;
+  isFull?: boolean;
   handleUnPinPost?: (postId: number, section_id: number) => void;
   sectionId?: number;
   isPublic?: boolean;
@@ -105,6 +106,7 @@ const ProfilePosts = ({
   refetch,
   isSave = false,
   isFeed = false,
+  isFull = false,
   handleUnPinPost,
   sectionId,
   isPublic = false,
@@ -287,7 +289,7 @@ const ProfilePosts = ({
             }
           }
         ];
-      } else {
+      } else if (!isFull && isFeed) {
         newBtns = [
           {
             icon: <FlagIcon />,
@@ -320,11 +322,32 @@ const ProfilePosts = ({
               handleMenuClose();
             }
           }
-          // {
-          //   icon: <DownloadIcon color='rgba(113, 113, 113, 1)' />,
-          //   text: 'Download',
-          //   onPress: () => {}
-          // }
+        ];
+      } else {
+        newBtns = [
+          {
+            icon: <FlagIcon />,
+            text: 'Report',
+            onPress: () => handleOpenReportSheet()
+          },
+          {
+            icon: <FollowIcon color='rgba(113, 113, 113, 1)' />,
+            text: item?.profile_data?.is_followed ? 'Unfollow' : 'Follow',
+            onPress: () => handleFollow()
+          },
+          {
+            icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
+            text: item?.is_saved ? 'Unsave post' : 'Save post',
+            onPress: () => handleSaveOrUnSavePost()
+          },
+          {
+            icon: <CLockIcon color='#717171' />,
+            text: 'Likes',
+            onPress: () => {
+              handleOpenWhoLikesSheet();
+              handleMenuClose();
+            }
+          }
         ];
       }
     } else if (isPublic) {
@@ -706,13 +729,13 @@ const ProfilePosts = ({
                 {item?.profile_data?.nickname}
               </Text>
               <Text className='font-inter text-xs font-normal text-gray-6 mt-2'>
-                {timeAgo(item.updated)}
+                {timeAgo(item.created)}
               </Text>
             </View>
           </TouchableOpacity>
           <View className='relative flex flex-row items-center'>
             {item.location && (
-              <View className='flex-row items-center max-w-[155px]'>
+              <View className='flex-row items-center max-w-[105px]'>
                 <LocationIcon color='rgba(113, 113, 113, 1)' />
                 <Text className='font-inter text-xs font-normal text-gray-6 pr-4 whitespace-normal'>
                   {item?.location?.city

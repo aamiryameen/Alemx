@@ -224,7 +224,8 @@ const EditStory = ({
 
   function handleOpenSheet() {
     navigation.navigate('AddLocation', {
-      handleSaveLocation: addLocationToStory
+      handleSaveLocation: addLocationToStory,
+      location: location
     });
   }
 

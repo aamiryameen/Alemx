@@ -1,9 +1,10 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Dimensions,
   FlatList,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  ScrollView,
   Text,
   View
 } from 'react-native';
@@ -17,6 +18,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import useUser from 'store/user';
 import { tempReelsData } from './temp-reels';
 import { formatSortReelsType } from 'lib/utils/format-types-reels';
+import { IS_IOS } from 'lib/constants/platform';
 
 import BlurButton from 'components/blur-button';
 import IconButton from 'components/icon-button';
@@ -24,8 +26,11 @@ import ReelsDropDown from 'components/reels-dropdown';
 import ReelsTagText from 'components/reels-tag-text';
 import UserAvatar from 'components/avatar/user';
 import ShareReels from 'components/share-reels';
+import CommentsReels from 'components/comments-reels';
 
 import { ReelsData } from 'types/services/reels';
+
+import useFeedReels from 'services/reels/get-feed-reels';
 
 import ArrowDownIcon from 'assets/svgs/arrow-down.svg';
 import BtcReelsIcon from 'assets/svgs/btc-reels.svg';
@@ -44,8 +49,8 @@ import PointsIcon from 'assets/svgs/points.svg';
 import RepostReelsIcon from 'assets/svgs/report-reels.svg';
 import SaveReelsIcon from 'assets/svgs/save-reels.svg';
 import ShareReelsIcon from 'assets/svgs/share-reels.svg';
-import { IS_IOS } from 'lib/constants/platform';
-import CommentsReels from 'components/comments-reels';
+import PersonReelsIcon from 'assets/svgs/person-reels.svg';
+import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 const videoHeight = IS_IOS ? SCREEN_HEIGHT - 94 : SCREEN_HEIGHT - 125;
@@ -79,6 +84,22 @@ function ReelsScreen() {
   const commentsSheetRef = useRef<BottomSheetModal>(null);
   const [isOpenShare, setIsOpenShare] = useState(false);
   const [isOpenComments, setIsOpenComments] = useState(false);
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    refetch,
+    isLoading
+  } = useFeedReels();
+  const reelsData = useMemo(() => {
+    if (data) {
+      return data.pages.flatMap(page => page.data);
+    }
+    return [];
+  }, [data]);
+
+  console.log('reelsData: ' + JSON.stringify(reelsData, null, 2));
 
   const sortTypes: DropDownReelsType[] = [
     {
@@ -133,7 +154,7 @@ function ReelsScreen() {
     },
     {
       title: 'REPORT',
-      svg: <RepostReelsIcon />,
+      svg: <RepostReelsIcon color='white' />,
       onPress: () => {
         handlePressOutside();
       }
@@ -287,6 +308,32 @@ function ReelsScreen() {
                   </TouchableOpacity>
                 </View>
                 <ReelsTagText item={item} customHandle={handlePressOutside} />
+                {(item.taggedUsers.length !== 0 || item.location) && (
+                  <ScrollView
+                    horizontal
+                    className='mt-[10px] mr-[75px]'
+                    showsHorizontalScrollIndicator={false}>
+                    {item.taggedUsers.length !== 0 && (
+                      <TouchableOpacity className='flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]'>
+                        <PersonReelsIcon />
+                        <Text className='font-inter font-normal text-[12px] text-lm-primary ml-[6px]'>
+                          {item.taggedUsers.length} people
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                    {item.location && (
+                      <TouchableOpacity
+                        className={`${
+                          item.taggedUsers.length !== 0 && 'ml-[10px]'
+                        } flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]`}>
+                        <MarkerReelsIcon />
+                        <Text className='font-inter font-normal text-[12px] text-lm-primary ml-[6px]'>
+                          {item.location.name}, {item.location.city}
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                  </ScrollView>
+                )}
               </View>
             </View>
             <View className='absolute bottom-[33px] right-6'>
@@ -376,6 +423,7 @@ function ReelsScreen() {
   return (
     <SafeAreaView className='flex-1' edges={[]}>
       <FlatList
+        // data={tempReelsData}
         data={tempReelsData}
         renderItem={renderItem}
         keyExtractor={item => item.id.toString()}
