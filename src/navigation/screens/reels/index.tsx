@@ -51,9 +51,13 @@ import SaveReelsIcon from 'assets/svgs/save-reels.svg';
 import ShareReelsIcon from 'assets/svgs/share-reels.svg';
 import PersonReelsIcon from 'assets/svgs/person-reels.svg';
 import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
+import TaggedPeople from 'components/tagged-people';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 const videoHeight = IS_IOS ? SCREEN_HEIGHT - 94 : SCREEN_HEIGHT - 125;
+const viewabilityConfig = {
+  itemVisiblePercentThreshold: 50
+};
 
 export interface DropDownReelsType {
   title: string;
@@ -81,6 +85,7 @@ function ReelsScreen() {
     svg: <LikeReelsIcon />
   });
   const shareSheetRef = useRef<BottomSheetModal>(null);
+  const taggedSheetRef = useRef<BottomSheetModal>(null);
   const commentsSheetRef = useRef<BottomSheetModal>(null);
   const [isOpenShare, setIsOpenShare] = useState(false);
   const [isOpenComments, setIsOpenComments] = useState(false);
@@ -92,14 +97,20 @@ function ReelsScreen() {
     refetch,
     isLoading
   } = useFeedReels();
+  const [activeItem, setActiveItem] = useState<ReelsData | null>(null);
+
+  const onViewableItemsChanged = useRef(({ viewableItems }: any) => {
+    if (viewableItems.length > 0) {
+      setActiveItem(viewableItems[0].item);
+    }
+  }).current;
+
   const reelsData = useMemo(() => {
     if (data) {
       return data.pages.flatMap(page => page.data);
     }
     return [];
   }, [data]);
-
-  console.log('reelsData: ' + JSON.stringify(reelsData, null, 2));
 
   const sortTypes: DropDownReelsType[] = [
     {
@@ -198,6 +209,12 @@ function ReelsScreen() {
           id: user_id
         }
       });
+    }
+  }
+
+  function handleRedirectToLocation() {
+    if (activeItem?.location) {
+      navigation.navigate('LocationReels', { location: activeItem?.location });
     }
   }
 
@@ -314,7 +331,9 @@ function ReelsScreen() {
                     className='mt-[10px] mr-[75px]'
                     showsHorizontalScrollIndicator={false}>
                     {item.taggedUsers.length !== 0 && (
-                      <TouchableOpacity className='flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]'>
+                      <TouchableOpacity
+                        className='flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]'
+                        onPress={handleOpenTaggedSheet}>
                         <PersonReelsIcon />
                         <Text className='font-inter font-normal text-[12px] text-lm-primary ml-[6px]'>
                           {item.taggedUsers.length} people
@@ -325,7 +344,8 @@ function ReelsScreen() {
                       <TouchableOpacity
                         className={`${
                           item.taggedUsers.length !== 0 && 'ml-[10px]'
-                        } flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]`}>
+                        } flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]`}
+                        onPress={handleRedirectToLocation}>
                         <MarkerReelsIcon />
                         <Text className='font-inter font-normal text-[12px] text-lm-primary ml-[6px]'>
                           {item.location.name}, {item.location.city}
@@ -415,6 +435,10 @@ function ReelsScreen() {
     setIsOpenShare(true);
   }, []);
 
+  const handleOpenTaggedSheet = useCallback(() => {
+    taggedSheetRef.current?.present();
+  }, []);
+
   const handleOpenSheetComments = useCallback(() => {
     commentsSheetRef.current?.present();
     setIsOpenComments(true);
@@ -422,7 +446,7 @@ function ReelsScreen() {
 
   return (
     <SafeAreaView className='flex-1' edges={[]}>
-      <FlatList
+      {/* <FlatList
         // data={tempReelsData}
         data={tempReelsData}
         renderItem={renderItem}
@@ -433,7 +457,21 @@ function ReelsScreen() {
         onScrollBeginDrag={() => setIsSliderVisible(false)}
         onMomentumScrollEnd={() => setIsSliderVisible(true)}
         scrollEventThrottle={16}
+      /> */}
+      <FlatList
+        data={tempReelsData}
+        renderItem={renderItem}
+        keyExtractor={item => item.id.toString()}
+        pagingEnabled
+        showsVerticalScrollIndicator={false}
+        onScroll={handleScroll}
+        onScrollBeginDrag={() => setIsSliderVisible(false)}
+        onMomentumScrollEnd={() => setIsSliderVisible(true)}
+        scrollEventThrottle={16}
+        onViewableItemsChanged={onViewableItemsChanged}
+        viewabilityConfig={viewabilityConfig}
       />
+
       {isSliderVisible && (
         <View className='absolute bottom-[-18px] left-5 right-5 z-50 h-[35px] justify-end mx-[-24px]'>
           <Slider
@@ -529,6 +567,10 @@ function ReelsScreen() {
         </View>
       )}
       <ShareReels sheetRef={shareSheetRef} isOpen={isOpenShare} />
+      <TaggedPeople
+        sheetRef={taggedSheetRef}
+        data={(activeItem && activeItem.taggedUsers) || []}
+      />
       <CommentsReels
         sheetRef={commentsSheetRef}
         isSheetOpen={isOpenComments}

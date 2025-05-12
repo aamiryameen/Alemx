@@ -71,6 +71,7 @@ import FlagIcon from 'assets/svgs/flag.svg';
 import CLockIcon from 'assets/svgs/clock-sec.svg';
 import FullScreenIcon from 'assets/svgs/full-screen.svg';
 import { User } from 'types/base/User';
+import { fetchSharePostLink } from 'services/posts/get-share-link';
 
 interface CustomError extends Error {
   response?: {
@@ -143,6 +144,7 @@ const ProfilePosts = ({
   const reportRef = useRef<BottomSheetModal>(null);
   const whoLikesRef = useRef<BottomSheetModal>(null);
   const [isVisibleWhoLikes, setIsVisibleWhoLikes] = useState(false);
+  const [shareLink, setShareLink] = useState<string | null>(null);
 
   const renderItem = ({ item }: { item: PostData['post_images'][0] }) => {
     const filters = parseFilters(item.images.filters);
@@ -499,7 +501,20 @@ const ProfilePosts = ({
     setPostShareId(id);
     setIsOpenShare(true);
     shareRef.current?.present();
+    handleFetchShareLink();
   }, []);
+
+  async function handleFetchShareLink() {
+    try {
+      const res = await fetchSharePostLink(item.post_id);
+
+      if (res) {
+        setShareLink(res.data.url);
+      }
+    } catch (e) {
+      console.log('Error fetch share link: ' + e);
+    }
+  }
 
   const handleMenuPress = useCallback(() => {
     menuSheetRef.current?.present();
@@ -1051,6 +1066,7 @@ const ProfilePosts = ({
         toggleFeedRepost={toggleFeedRepost}
         shareId={item.post_id}
         refetch={refetch}
+        customLink={shareLink}
       />
       <MenuSheet ref={menuSheetRef} height={postBtns.length * 50}>
         {postBtns.map(btn => (
