@@ -4,6 +4,7 @@ import type {
 } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { LocationDataResponse } from 'types/form/adv-form';
+import { WalletParamList } from '@app/walletFeature/wallet/navigation/types';
 
 export type AuthStackParamList = {
   Welcome: undefined;
@@ -126,7 +127,7 @@ export type PublicProfileStackParamList = {
 
 export type BottomTabsParamList = {
   HomeStack: NavigatorScreenParams<HomeStackParamList>;
-  WalletStack: NavigatorScreenParams<WalletStackParamList>;
+  WalletStack: NavigatorScreenParams<WalletParamList>;
   ActionButton: undefined;
   ReelsStack: NavigatorScreenParams<ReelsStackParamList>;
   ChatsStack: NavigatorScreenParams<ChatsStackParamList>;

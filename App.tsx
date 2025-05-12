@@ -16,10 +16,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import useUser from '@store/user';
 import { COLORS } from 'lib/colors';
-import {
-  getAccessToken,
-  clearUserCredentials,
-} from 'lib/utils/user';
+import { getAccessToken, clearUserCredentials } from 'lib/utils/user';
 import store from '@store/redux/store';
 import useToggle from 'hooks/useToggle';
 import Offline from 'components/offline';
@@ -35,14 +32,16 @@ import { navigationRef } from 'lib/utils/navigation';
 
 import {
   configureReanimatedLogger,
-  ReanimatedLogLevel,
+  ReanimatedLogLevel
 } from 'react-native-reanimated';
+
+import { AppToastProvider } from '@app/walletFeature/wallet/common/components/AppToast/AppToast';
+import { AppModalProvider } from '@app/walletFeature/wallet/common/components';
 
 configureReanimatedLogger({
   level: ReanimatedLogLevel.warn,
-  strict: false,
+  strict: false
 });
-
 
 enableFreeze();
 
@@ -67,9 +66,9 @@ function App() {
           clearUserCredentials();
         }
       }
-    }
+    };
 
-    init().finally(() => setInitializing(false))
+    init().finally(() => setInitializing(false));
   }, []);
 
   useEffect(() => {
@@ -110,7 +109,7 @@ function App() {
 
       const nonBranchLink = params?.['+non_branch_link'] as string;
 
-      if (!!nonBranchLink) {
+      if (nonBranchLink) {
         const splittedLink = nonBranchLink?.split('/');
         const referralCode = splittedLink[splittedLink.length - 1];
         secureStorage.set(StorageConfig.installReferrer, referralCode!);
@@ -118,12 +117,15 @@ function App() {
         return;
       }
 
-      const referralCode = params?.['referral_code'] as string;
+      const referralCode = params?.referral_code as string;
 
       if (referralCode) {
         if (referralCode?.includes('?')) {
           const splittedReferralCode = referralCode?.split('?');
-          secureStorage.set(StorageConfig.installReferrer, splittedReferralCode?.[0]!);
+          secureStorage.set(
+            StorageConfig.installReferrer,
+            splittedReferralCode?.[0]!
+          );
         } else {
           secureStorage.set(StorageConfig.installReferrer, referralCode!);
         }
@@ -134,7 +136,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const unsubscribe = NetInfo.addEventListener(state => { 
+    const unsubscribe = NetInfo.addEventListener(state => {
       setHasNetConnection(!!state.isConnected);
     });
 
@@ -146,26 +148,31 @@ function App() {
       <QueryClientProvider client={queryClient}>
         <GestureHandlerRootView className='flex-1'>
           <SafeAreaProvider>
-            <NavigationContainer
-              ref={navigationRef}
-              linking={APP_LINKING}
-              theme={NAVIGATION_THEME}
-              onReady={toggleNavigationReady}
-            >
-              <BottomSheetModalProvider>
-                <StatusBar
-                  backgroundColor={COLORS.primaryBg}
-                  barStyle='light-content'
-                />
-                {!initializing && (
-                  <>
-                    {hasNetConnection && <RootContainer />}
-                    {!hasNetConnection && <Offline setHasNetConnection={setHasNetConnection} />}
-                    <ToastContainer />
-                  </>
-                )}  
-              </BottomSheetModalProvider>
-            </NavigationContainer>
+            <AppToastProvider>
+              <AppModalProvider>
+                <NavigationContainer
+                  ref={navigationRef}
+                  linking={APP_LINKING}
+                  theme={NAVIGATION_THEME}
+                  onReady={toggleNavigationReady}>
+                  <BottomSheetModalProvider>
+                    <StatusBar
+                      backgroundColor={COLORS.primaryBg}
+                      barStyle='light-content'
+                    />
+                    {!initializing && (
+                      <>
+                        {hasNetConnection && <RootContainer />}
+                        {!hasNetConnection && (
+                          <Offline setHasNetConnection={setHasNetConnection} />
+                        )}
+                        <ToastContainer />
+                      </>
+                    )}
+                  </BottomSheetModalProvider>
+                </NavigationContainer>
+              </AppModalProvider>
+            </AppToastProvider>
           </SafeAreaProvider>
         </GestureHandlerRootView>
       </QueryClientProvider>
