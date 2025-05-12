@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Keyboard,
   Pressable,
@@ -11,6 +11,7 @@ import {
 import Modal from 'react-native-modal';
 import { BlurView } from '@react-native-community/blur';
 import Clipboard from '@react-native-clipboard/clipboard';
+import SDK from 'lib/mirrorfly-sdk';
 
 import UserAvatar from 'components/avatar/user';
 import FastImage from 'react-native-fast-image';
@@ -31,6 +32,8 @@ import UnblockReelsIcon from 'assets/svgs/unblock-reels.svg';
 import { ReplyCommentItemData } from 'components/show-all-reply-comments';
 import { CommentsItemData } from 'components/comments';
 import CommentTagText from 'components/CommentTagText';
+import useUser from 'store/user';
+import { useNavigation } from '@react-navigation/native';
 
 interface NoticeModalProps {
   isOpen: boolean;
@@ -39,6 +42,10 @@ interface NoticeModalProps {
   isReply: boolean;
   handleRedirectToProfileUser: (value: string) => void;
   handleLikeCommentsToggle: () => void;
+  handleOpenReportSheet: () => void;
+  handleReply?: (id: number, nickname: string) => void;
+  handleCommentsClose: () => void;
+  handleOpenShare: () => void;
 }
 
 const SelectedComment = ({
@@ -47,68 +54,222 @@ const SelectedComment = ({
   comment,
   isReply,
   handleRedirectToProfileUser,
-  handleLikeCommentsToggle
+  handleLikeCommentsToggle,
+  handleOpenReportSheet,
+  handleReply,
+  handleCommentsClose,
+  handleOpenShare
 }: NoticeModalProps) => {
   const [showContent, setShowContent] = useState(false);
   const [isCopy, setIsCopy] = useState(false);
-  const buttons = [
+  const ownUser = useUser(state => state.user);
+  const navigation = useNavigation();
+  const [btns, setBtns] = useState<
     {
-      icon: comment?.is_liked ? (
-        <UnlikeReelsIcon />
-      ) : (
-        <HeartIcon width={18} height={18} />
-      ),
-      text: comment?.is_liked ? 'Unlike' : 'Like',
-      isRed: false,
-      onPress: () => handleLikeCommentsToggle()
-    },
-    {
-      icon: <ReplyIcon color='white' width={20} height={20} />,
-      text: 'Reply',
-      isRed: false,
-      onPress: () => {}
-    },
-    {
-      icon: <ChatIcon />,
-      text: 'Message',
-      isRed: false,
-      onPress: () => {}
-    },
-    {
-      icon: <CopyIcon width={20} />,
-      text: 'Copy',
-      isRed: false,
-      onPress: () => handleCopy()
-    },
-    {
-      icon: <ShareIcon width={20} height={20} />,
-      text: 'Share',
-      isRed: false,
-      onPress: () => {}
-    },
-    {
-      icon: (
-        <ReportIcon
-          width={20}
-          height={20}
-          color={comment?.is_liked ? 'white' : '#FF8000'}
-        />
-      ),
-      text: 'Report',
-      isRed: !comment?.is_liked,
-      onPress: () => {}
-    },
-    {
-      icon: comment?.is_liked ? (
-        <UnblockReelsIcon />
-      ) : (
-        <BlockIcon color='#FF8000' />
-      ),
-      text: 'Block',
-      isRed: !comment?.is_liked,
-      onPress: () => {}
+      icon: React.ReactNode;
+      text: string;
+      isRed: boolean;
+      onPress: () => void;
+    }[]
+  >([]);
+
+  useEffect(() => {
+    let newBtns = [];
+
+    if (ownUser?.user_id === comment.user_id) {
+      if (isReply) {
+        newBtns = [
+          {
+            icon: comment?.is_liked ? (
+              <UnlikeReelsIcon />
+            ) : (
+              <HeartIcon width={18} height={18} />
+            ),
+            text: comment?.is_liked ? 'Unlike' : 'Like',
+            isRed: false,
+            onPress: () => handleLikeCommentsToggle()
+          },
+          {
+            icon: <CopyIcon width={20} />,
+            text: 'Copy',
+            isRed: false,
+            onPress: () => handleCopy()
+          },
+          {
+            icon: <ShareIcon width={20} height={20} />,
+            text: 'Share',
+            isRed: false,
+            onPress: () => {
+              handleOpenShare();
+              setIsOpen();
+            }
+          }
+        ];
+      } else {
+        newBtns = [
+          {
+            icon: comment?.is_liked ? (
+              <UnlikeReelsIcon />
+            ) : (
+              <HeartIcon width={18} height={18} />
+            ),
+            text: comment?.is_liked ? 'Unlike' : 'Like',
+            isRed: false,
+            onPress: () => handleLikeCommentsToggle()
+          },
+          {
+            icon: <ReplyIcon color='white' width={20} height={20} />,
+            text: 'Reply',
+            isRed: false,
+            onPress: () =>
+              handleReply && handleReply(comment.comment_id, comment.nickname)
+          },
+          {
+            icon: <CopyIcon width={20} />,
+            text: 'Copy',
+            isRed: false,
+            onPress: () => handleCopy()
+          },
+          {
+            icon: <ShareIcon width={20} height={20} />,
+            text: 'Share',
+            isRed: false,
+            onPress: () => {
+              handleOpenShare();
+              setIsOpen();
+            }
+          }
+        ];
+      }
+    } else if (isReply) {
+      newBtns = [
+        {
+          icon: comment?.is_liked ? (
+            <UnlikeReelsIcon />
+          ) : (
+            <HeartIcon width={18} height={18} />
+          ),
+          text: comment?.is_liked ? 'Unlike' : 'Like',
+          isRed: false,
+          onPress: () => handleLikeCommentsToggle()
+        },
+        {
+          icon: <ChatIcon />,
+          text: 'Message',
+          isRed: false,
+          onPress: () => handleNavigateToChat()
+        },
+        {
+          icon: <CopyIcon width={20} />,
+          text: 'Copy',
+          isRed: false,
+          onPress: () => handleCopy()
+        },
+        {
+          icon: <ShareIcon width={20} height={20} />,
+          text: 'Share',
+          isRed: false,
+          onPress: () => {
+            handleOpenShare();
+            setIsOpen();
+          }
+        },
+        {
+          icon: (
+            <ReportIcon
+              width={20}
+              height={20}
+              color={comment?.is_liked ? 'white' : '#FF8000'}
+            />
+          ),
+          text: 'Report',
+          isRed: !comment?.is_liked,
+          onPress: () => {
+            handleOpenReportSheet();
+            setIsOpen();
+          }
+        },
+        {
+          icon: comment?.is_liked ? (
+            <UnblockReelsIcon />
+          ) : (
+            <BlockIcon color='#FF8000' />
+          ),
+          text: 'Block',
+          isRed: !comment?.is_liked,
+          onPress: () => {}
+        }
+      ];
+    } else {
+      newBtns = [
+        {
+          icon: comment?.is_liked ? (
+            <UnlikeReelsIcon />
+          ) : (
+            <HeartIcon width={18} height={18} />
+          ),
+          text: comment?.is_liked ? 'Unlike' : 'Like',
+          isRed: false,
+          onPress: () => handleLikeCommentsToggle()
+        },
+        {
+          icon: <ReplyIcon color='white' width={20} height={20} />,
+          text: 'Reply',
+          isRed: false,
+          onPress: () =>
+            handleReply && handleReply(comment.comment_id, comment.nickname)
+        },
+        {
+          icon: <ChatIcon />,
+          text: 'Message',
+          isRed: false,
+          onPress: () => handleNavigateToChat()
+        },
+        {
+          icon: <CopyIcon width={20} />,
+          text: 'Copy',
+          isRed: false,
+          onPress: () => handleCopy()
+        },
+        {
+          icon: <ShareIcon width={20} height={20} />,
+          text: 'Share',
+          isRed: false,
+          onPress: () => {
+            handleOpenShare();
+            setIsOpen();
+          }
+        },
+        {
+          icon: (
+            <ReportIcon
+              width={20}
+              height={20}
+              color={comment?.is_liked ? 'white' : '#FF8000'}
+            />
+          ),
+          text: 'Report',
+          isRed: !comment?.is_liked,
+          onPress: () => {
+            handleOpenReportSheet();
+            setIsOpen();
+          }
+        },
+        {
+          icon: comment?.is_liked ? (
+            <UnblockReelsIcon />
+          ) : (
+            <BlockIcon color='#FF8000' />
+          ),
+          text: 'Block',
+          isRed: !comment?.is_liked,
+          onPress: () => {}
+        }
+      ];
     }
-  ];
+
+    setBtns(newBtns);
+  }, [comment]);
 
   function handleCopy() {
     if (isReply) {
@@ -119,15 +280,37 @@ const SelectedComment = ({
     setIsCopy(true);
 
     setTimeout(() => {
-      setIsOpen(false);
+      setIsOpen();
     }, 1000);
+  }
+
+  function handleNavigateToChat() {
+    setIsOpen();
+    handleCommentsClose();
+
+    setTimeout(() => {
+      const userJidData = SDK.getJid(comment?.user_id);
+
+      const userJid = userJidData?.userJid || '';
+
+      navigation.navigate('BottomTabs', {
+        screen: 'ChatsStack',
+        params: {
+          screen: 'Messages',
+          params: {
+            userId: comment?.user_id as string,
+            chatUser: userJid
+          }
+        }
+      });
+    }, 150);
   }
 
   return (
     <Modal
       isVisible={isOpen}
-      onBackdropPress={() => setIsOpen(false)}
-      onBackButtonPress={() => setIsOpen(false)}
+      onBackdropPress={() => setIsOpen()}
+      onBackButtonPress={() => setIsOpen()}
       onModalShow={() => setShowContent(true)}
       onModalHide={() => setShowContent(false)}
       backdropOpacity={1}
@@ -143,7 +326,7 @@ const SelectedComment = ({
             right: 0,
             bottom: 0
           }}
-          onPress={() => setIsOpen(false)}>
+          onPress={() => setIsOpen()}>
           <BlurView
             style={{
               flex: 1
@@ -172,7 +355,7 @@ const SelectedComment = ({
                   className={`flex-row items-start rounded-2xl px-4 py-3 pb-8 bg-gray-2`}>
                   <TouchableOpacity
                     onPress={() => {
-                      setIsOpen(false);
+                      setIsOpen();
                       handleRedirectToProfileUser(comment.user_id);
                     }}>
                     <UserAvatar
@@ -190,7 +373,7 @@ const SelectedComment = ({
                           <TouchableOpacity
                             className='flex-row items-center'
                             onPress={() => {
-                              setIsOpen(false);
+                              setIsOpen();
                               handleRedirectToProfileUser(comment.user_id);
                             }}>
                             <Text className='font-sans font-normal text-sm text-lm-primary'>
@@ -290,15 +473,16 @@ const SelectedComment = ({
               <TouchableOpacity
                 activeOpacity={1}
                 className='flex-row justify-end mt-3'
-                onPress={() => setIsOpen(false)}>
+                onPress={() => setIsOpen()}>
                 <View className='w-[282px]'>
-                  {buttons.map((item, index) => (
+                  {btns.map((item, index, arr) => (
                     <TouchableOpacity
                       key={index}
                       className={`bg-gray-2 border-b border-gray-2 px-4 py-2 ${
                         index === 0 && 'rounded-t-2xl'
-                      } ${index === buttons.length - 1 && 'rounded-b-2xl'} ${
-                        index === 4 &&
+                      } ${index === arr.length - 1 && 'rounded-b-2xl'} ${
+                        ownUser?.user_id !== comment.user_id &&
+                        index === arr.length - 3 &&
                         !comment?.is_liked &&
                         'mb-2 border-b-transparent'
                       } flex-row items-center`}
