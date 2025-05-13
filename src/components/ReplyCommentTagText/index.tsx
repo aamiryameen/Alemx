@@ -4,11 +4,13 @@ import { ReplyCommentItemData } from 'components/comments';
 interface ReplyCommentTagTextData {
   item: ReplyCommentItemData;
   handleRedirectToProfileUser: (value: string) => void;
+  isReels?: boolean;
 }
 
 function ReplyCommentTagText({
   item,
-  handleRedirectToProfileUser
+  handleRedirectToProfileUser,
+  isReels = false
 }: ReplyCommentTagTextData) {
   const renderTextWithMentions = (
     text: string,
@@ -25,7 +27,10 @@ function ReplyCommentTagText({
     const parts = text.split(/(\@\w+)/g);
 
     return (
-      <Text className='font-sans text-[14px] font-normal text-gray-5 whitespace-normal mt-3 max-w-[350px]'>
+      <Text
+        className={`font-sans text-[14px] font-normal ${
+          isReels ? 'text-lm-primary' : 'text-gray-5'
+        } whitespace-normal mt-3 max-w-[350px]`}>
         {parts.map((part, index) => {
           if (part.startsWith('@') && mentions[part]) {
             const mention = mentions[part];
@@ -34,7 +39,9 @@ function ReplyCommentTagText({
                 key={index}
                 onPress={() => handleRedirectToProfileUser(mention.profile_id)}
                 className='mt-[-2.5px]'>
-                <Text className='text-blue-4'>{part}</Text>
+                <Text className={`${isReels ? 'text-red-9' : 'text-blue-4'}`}>
+                  {part}
+                </Text>
               </TouchableOpacity>
             );
           }

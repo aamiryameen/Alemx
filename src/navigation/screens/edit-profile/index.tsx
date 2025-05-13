@@ -693,36 +693,41 @@ function EditProfileScreen({
               control={control}
               error={errors.email}
               label='Email'
-              editable={isChangeEmail}
+              editable={false}
               labelClassName='font-inter text-sm font-normal text-gray-5 mt-3'
               wrapperClassName='rounded-lg h-[48px] bg-primary-bg border-gray-2'
               className='text-base'
               endIcon={
                 user?.auth_type == 'internal' ? (
-                  <>
-                    {!isChangeEmail ? (
-                      <IconButton
-                        className='mr-4 w-9 h-9'
-                        onPress={() => setIsChangeEmail(true)}>
-                        <SettingsIcon />
-                      </IconButton>
-                    ) : (
-                      <View className='flex-row items-center mx-4 '>
-                        <IconButton
-                          onPress={handleChangeEmailPress}
-                          className='w-6 h-6'>
-                          <SuccessIcon color='white' />
-                        </IconButton>
-                        <IconButton
-                          className='rotate-45 ml-2 w-6 h-6'
-                          onPress={() => {
-                            setIsChangeEmail(false);
-                          }}>
-                          <CloseIcon width={14} height={14} />
-                        </IconButton>
-                      </View>
-                    )}
-                  </>
+                  // <>
+                  //   {!isChangeEmail ? (
+                  //     <IconButton
+                  //       className='mr-4 w-9 h-9'
+                  //       onPress={() => setIsChangeEmail(true)}>
+                  //       <SettingsIcon />
+                  //     </IconButton>
+                  //   ) : (
+                  //     <View className='flex-row items-center mx-4 '>
+                  //       <IconButton
+                  //         onPress={handleChangeEmailPress}
+                  //         className='w-6 h-6'>
+                  //         <SuccessIcon color='white' />
+                  //       </IconButton>
+                  //       <IconButton
+                  //         className='rotate-45 ml-2 w-6 h-6'
+                  //         onPress={() => {
+                  //           setIsChangeEmail(false);
+                  //         }}>
+                  //         <CloseIcon width={14} height={14} />
+                  //       </IconButton>
+                  //     </View>
+                  //   )}
+                  // </>
+                  <IconButton
+                    className='mr-4 w-9 h-9'
+                    onPress={handleChangeEmailPress}>
+                    <SettingsIcon />
+                  </IconButton>
                 ) : undefined
               }
             />

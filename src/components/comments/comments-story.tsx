@@ -73,6 +73,7 @@ import StarIcon from 'assets/svgs/star.svg';
 import ShuffleIcon from 'assets/svgs/shuffle.svg';
 import FilterIcon from 'assets/svgs/filter-type-2.svg';
 import AttachIcon from 'assets/svgs/attachment.svg';
+import ReplyItem from './reply-item';
 
 interface CommentsData {
   sheetRef: React.RefObject<BottomSheetModal> | null;
@@ -81,6 +82,7 @@ interface CommentsData {
   setIsSheetOpen: (value: boolean) => void;
   customHandleClose: () => void;
   isAllowComments: boolean;
+  toggleCommentStory: () => void;
 }
 
 export interface CommentsItemData {
@@ -155,7 +157,8 @@ function CommentsStory({
   isSheetOpen,
   setIsSheetOpen,
   customHandleClose,
-  isAllowComments
+  isAllowComments,
+  toggleCommentStory
 }: CommentsData) {
   const [activeReplyUser, setActiveReplyUser] = useState<{
     id: number;
@@ -396,6 +399,7 @@ function CommentsStory({
       setValueComment('');
       setMediaFileSend(null);
       uploadedImageIdsRef.current = null;
+      toggleCommentStory();
     } catch (e) {
       console.error('Error create comment: ' + e);
     } finally {
@@ -459,6 +463,7 @@ function CommentsStory({
         setActiveReplyUser(null);
         setMediaFileSend(null);
         uploadedReplyImageIdsRef.current = null;
+        toggleCommentStory();
       }
     } catch (e) {
       console.error('Error create reply comment: ' + e);
@@ -1160,7 +1165,7 @@ function CommentsStory({
                                 </View>
                               )}
                             </View>
-                            <AnimatedReplies
+                            {/* <AnimatedReplies
                               item={item}
                               expandedComments={expandedComments}
                               visibleRepliesCount={visibleRepliesCount}
@@ -1177,7 +1182,33 @@ function CommentsStory({
                               activeCommentMenu={activeCommentMenu}
                               myCommentsBtns={myCommentsBtns}
                               otherCommentsBtns={otherCommentsBtns}
-                            />
+                            /> */}
+                            {item?.reply_count > 0 &&
+                              replyComments
+                                .find(rc => rc.comment_id === item.id)
+                                ?.replies.slice(
+                                  0,
+                                  visibleRepliesCount[item.id] || 5
+                                )
+                                .map((reply, index) => (
+                                  <ReplyItem
+                                    key={index}
+                                    reply={reply}
+                                    handleLikeReplyCommentsToggle={
+                                      handleLikeReplyCommentsToggle
+                                    }
+                                    handleRedirectToProfileUser={
+                                      handleRedirectToProfileUser
+                                    }
+                                    handleOnLongPress={handleOnLongPress}
+                                    handleOnPress={handleOnPress}
+                                    activeCommentMenu={activeCommentMenu}
+                                    setReplyComments={setReplyComments}
+                                    commentId={item.id}
+                                    myCommentsBtns={myCommentsBtns}
+                                    otherCommentsBtns={otherCommentsBtns}
+                                  />
+                                ))}
                             <View className='mt-3 flex-row items-center px-3'>
                               {expandedComments.includes(item.id) ? (
                                 <View className='flex-row items-center'>
@@ -1245,7 +1276,7 @@ function CommentsStory({
                                 onPress={() =>
                                   handleReply(item.id, item.nickname)
                                 }>
-                                <ReplyIcon />
+                                <ReplyIcon color='#717171' />
                                 <Text className='text-gray-16 font-sans text-[11px] font-normal ml-1'>
                                   Reply
                                 </Text>

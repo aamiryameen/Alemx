@@ -19,7 +19,7 @@ function ScreenHeader({
   rightElement,
   customHandle,
   st,
-  textStyles,
+  textStyles
 }: Props) {
   const navigation = useNavigation();
 
@@ -35,7 +35,9 @@ function ScreenHeader({
         <ArrowIcon />
       </IconButton>
       <TextPrimary
-        className={`flex-1 text-xl font-int-regular ml-3 bottom-[1px] ${textStyles}`}>
+        className={`flex-1 text-xl font-int-regular ml-3 bottom-[1px] ${textStyles}`}
+        numberOfLines={1}
+        ellipsizeMode='tail'>
         {title}
       </TextPrimary>
       {rightElement}

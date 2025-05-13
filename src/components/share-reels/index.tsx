@@ -130,7 +130,12 @@ function ShareReels({ sheetRef, isOpen }: ShareReelsProps) {
   }
 
   return (
-    <ActionSheet height={sheetHeight} ref={sheetRef} btnClose title='Share'>
+    <ActionSheet
+      height={sheetHeight}
+      ref={sheetRef}
+      btnClose
+      title='Share'
+      bg='rgba(21, 22, 35, 1)'>
       <View className='w-full mt-[18px] flex-col justify-between flex-1'>
         <View className='flex-1'>
           <SearchReels value={searchValue} handleChange={handleSearch} />

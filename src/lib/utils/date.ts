@@ -199,3 +199,8 @@ export function formatDateToCustomFormat(date: Date | null): string {
   const formattedDate = dayjs(date);
   return formattedDate.format('DD-MM-YYYY');
 }
+
+export function formatDateReelsComments(input: string): string {
+  const parsed = dayjs(input);
+  return parsed.format('MMM D, HH:mm');
+}

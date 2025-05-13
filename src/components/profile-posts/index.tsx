@@ -71,6 +71,7 @@ import FlagIcon from 'assets/svgs/flag.svg';
 import CLockIcon from 'assets/svgs/clock-sec.svg';
 import FullScreenIcon from 'assets/svgs/full-screen.svg';
 import { User } from 'types/base/User';
+import { fetchSharePostLink } from 'services/posts/get-share-link';
 
 interface CustomError extends Error {
   response?: {
@@ -85,6 +86,7 @@ interface ProfilePostProps {
   refetch: () => void;
   isSave?: boolean;
   isFeed?: boolean;
+  isFull?: boolean;
   handleUnPinPost?: (postId: number, section_id: number) => void;
   sectionId?: number;
   isPublic?: boolean;
@@ -105,6 +107,7 @@ const ProfilePosts = ({
   refetch,
   isSave = false,
   isFeed = false,
+  isFull = false,
   handleUnPinPost,
   sectionId,
   isPublic = false,
@@ -141,6 +144,7 @@ const ProfilePosts = ({
   const reportRef = useRef<BottomSheetModal>(null);
   const whoLikesRef = useRef<BottomSheetModal>(null);
   const [isVisibleWhoLikes, setIsVisibleWhoLikes] = useState(false);
+  const [shareLink, setShareLink] = useState<string | null>(null);
 
   const renderItem = ({ item }: { item: PostData['post_images'][0] }) => {
     const filters = parseFilters(item.images.filters);
@@ -287,7 +291,7 @@ const ProfilePosts = ({
             }
           }
         ];
-      } else {
+      } else if (!isFull && isFeed) {
         newBtns = [
           {
             icon: <FlagIcon />,
@@ -320,11 +324,32 @@ const ProfilePosts = ({
               handleMenuClose();
             }
           }
-          // {
-          //   icon: <DownloadIcon color='rgba(113, 113, 113, 1)' />,
-          //   text: 'Download',
-          //   onPress: () => {}
-          // }
+        ];
+      } else {
+        newBtns = [
+          {
+            icon: <FlagIcon />,
+            text: 'Report',
+            onPress: () => handleOpenReportSheet()
+          },
+          {
+            icon: <FollowIcon color='rgba(113, 113, 113, 1)' />,
+            text: item?.profile_data?.is_followed ? 'Unfollow' : 'Follow',
+            onPress: () => handleFollow()
+          },
+          {
+            icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
+            text: item?.is_saved ? 'Unsave post' : 'Save post',
+            onPress: () => handleSaveOrUnSavePost()
+          },
+          {
+            icon: <CLockIcon color='#717171' />,
+            text: 'Likes',
+            onPress: () => {
+              handleOpenWhoLikesSheet();
+              handleMenuClose();
+            }
+          }
         ];
       }
     } else if (isPublic) {
@@ -476,7 +501,20 @@ const ProfilePosts = ({
     setPostShareId(id);
     setIsOpenShare(true);
     shareRef.current?.present();
+    handleFetchShareLink();
   }, []);
+
+  async function handleFetchShareLink() {
+    try {
+      const res = await fetchSharePostLink(item.post_id);
+
+      if (res) {
+        setShareLink(res.data.url);
+      }
+    } catch (e) {
+      console.log('Error fetch share link: ' + e);
+    }
+  }
 
   const handleMenuPress = useCallback(() => {
     menuSheetRef.current?.present();
@@ -706,13 +744,13 @@ const ProfilePosts = ({
                 {item?.profile_data?.nickname}
               </Text>
               <Text className='font-inter text-xs font-normal text-gray-6 mt-2'>
-                {timeAgo(item.updated)}
+                {timeAgo(item.created)}
               </Text>
             </View>
           </TouchableOpacity>
           <View className='relative flex flex-row items-center'>
             {item.location && (
-              <View className='flex-row items-center max-w-[155px]'>
+              <View className='flex-row items-center max-w-[105px]'>
                 <LocationIcon color='rgba(113, 113, 113, 1)' />
                 <Text className='font-inter text-xs font-normal text-gray-6 pr-4 whitespace-normal'>
                   {item?.location?.city
@@ -1028,6 +1066,7 @@ const ProfilePosts = ({
         toggleFeedRepost={toggleFeedRepost}
         shareId={item.post_id}
         refetch={refetch}
+        customLink={shareLink}
       />
       <MenuSheet ref={menuSheetRef} height={postBtns.length * 50}>
         {postBtns.map(btn => (

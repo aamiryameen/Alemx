@@ -3,6 +3,8 @@ import type {
   NavigatorScreenParams
 } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { LocationDataResponse } from 'types/form/adv-form';
+import { WalletParamList } from '@app/walletFeature/wallet/navigation/types';
 
 export type AuthStackParamList = {
   Welcome: undefined;
@@ -45,6 +47,7 @@ export type ContactSupportStackParamList = {
 
 export type ReelsStackParamList = {
   Reels: undefined;
+  LocationReels: { location: LocationDataResponse };
 };
 
 export type ChatsStackParamList = {
@@ -125,7 +128,7 @@ export type PublicProfileStackParamList = {
 
 export type BottomTabsParamList = {
   HomeStack: NavigatorScreenParams<HomeStackParamList>;
-  WalletStack: NavigatorScreenParams<WalletStackParamList>;
+  WalletStack: NavigatorScreenParams<WalletParamList>;
   ActionButton: undefined;
   ReelsStack: NavigatorScreenParams<ReelsStackParamList>;
   ChatsStack: NavigatorScreenParams<ChatsStackParamList>;
@@ -171,6 +174,7 @@ export type RootStackParamList = {
   BlockAccessStory: { storyId: string };
   AddLocation: {
     handleSaveLocation: (latitude: number, longitude: number) => void;
+    location: LocationDataResponse | null;
   };
 };
 
@@ -185,6 +189,9 @@ export type TabsScreenProps<T extends keyof BottomTabsParamList> =
 
 export type MyProfileStackScreenProps<T extends keyof MyProfileStackParamList> =
   NativeStackScreenProps<MyProfileStackParamList, T>;
+
+export type ReelsStackScreenProps<T extends keyof ReelsStackParamList> =
+  NativeStackScreenProps<ReelsStackParamList, T>;
 
 export type PublicProfileStackScreenProps<
   T extends keyof PublicProfileStackParamList

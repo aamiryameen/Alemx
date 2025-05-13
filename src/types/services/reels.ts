@@ -42,4 +42,14 @@ export interface ReelsData {
     }
   >;
   caption: string;
+  taggedUsers: {
+    id: string;
+    nickname: string;
+    profile_photo: string;
+  }[];
+}
+
+export interface FeedReelsData {
+  success: boolean;
+  data: ReelsData[];
 }

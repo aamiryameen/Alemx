@@ -7,17 +7,17 @@ module.exports = {
       {
         envName: 'APP_ENV',
         moduleName: '@env',
-        path: '.env',
-      },
+        path: '.env'
+      }
     ],
     [
       'module-resolver',
       {
         root: ['./'],
         alias: {
-          'moti/skeleton': 'moti/skeleton/react-native-linear-gradient',
-        },
-      },
+          'moti/skeleton': 'moti/skeleton/react-native-linear-gradient'
+        }
+      }
     ],
     [
       'module-resolver',
@@ -25,19 +25,19 @@ module.exports = {
         root: ['./src'],
         extensions: ['.ios.js', '.android.js', '.js', '.ts', '.tsx', '.json'],
         alias: {
-          "@components": "./src/components",
-          "@hooks": "./src/hooks",
-          "@lib": "./src/lib",
-          "@navigation": "./src/navigation",
-          "@services": "./src/services",
-          "@store": "./src/store",
-          "@types": "./src/types",
-          'assets': './assets',
-        },
+          '@app': './src',
+          '@components': './src/components',
+          '@hooks': './src/hooks',
+          '@lib': './src/lib',
+          '@navigation': './src/navigation',
+          '@services': './src/services',
+          '@store': './src/store',
+          '@types': './src/types',
+          assets: './assets'
+        }
       },
-      'custom-path-alias',
+      'custom-path-alias'
     ],
-    'react-native-reanimated/plugin',
-  ],
+    'react-native-reanimated/plugin'
+  ]
 };
-

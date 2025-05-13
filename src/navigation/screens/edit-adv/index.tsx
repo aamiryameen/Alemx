@@ -387,7 +387,8 @@ function EditAdvScreen({ route }: RootStackScreenProps<'EditAdv'>) {
 
   function handleOpenSheet() {
     navigation.navigate('AddLocation', {
-      handleSaveLocation: addLocationToPost
+      handleSaveLocation: addLocationToPost,
+      location: watch('location')
     });
   }
 

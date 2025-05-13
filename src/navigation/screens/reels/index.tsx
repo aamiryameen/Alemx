@@ -1,9 +1,10 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Dimensions,
   FlatList,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  ScrollView,
   Text,
   View
 } from 'react-native';
@@ -17,6 +18,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import useUser from 'store/user';
 import { tempReelsData } from './temp-reels';
 import { formatSortReelsType } from 'lib/utils/format-types-reels';
+import { IS_IOS } from 'lib/constants/platform';
 
 import BlurButton from 'components/blur-button';
 import IconButton from 'components/icon-button';
@@ -24,8 +26,11 @@ import ReelsDropDown from 'components/reels-dropdown';
 import ReelsTagText from 'components/reels-tag-text';
 import UserAvatar from 'components/avatar/user';
 import ShareReels from 'components/share-reels';
+import CommentsReels from 'components/comments-reels';
 
 import { ReelsData } from 'types/services/reels';
+
+import useFeedReels from 'services/reels/get-feed-reels';
 
 import ArrowDownIcon from 'assets/svgs/arrow-down.svg';
 import BtcReelsIcon from 'assets/svgs/btc-reels.svg';
@@ -44,15 +49,20 @@ import PointsIcon from 'assets/svgs/points.svg';
 import RepostReelsIcon from 'assets/svgs/report-reels.svg';
 import SaveReelsIcon from 'assets/svgs/save-reels.svg';
 import ShareReelsIcon from 'assets/svgs/share-reels.svg';
-import { IS_IOS } from 'lib/constants/platform';
+import PersonReelsIcon from 'assets/svgs/person-reels.svg';
+import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
+import TaggedPeople from 'components/tagged-people';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
-const videoHeight = IS_IOS ? SCREEN_HEIGHT - 94 : SCREEN_HEIGHT - 125;
-// const videoHeight = SCREEN_HEIGHT - IS_IOS ? 94 : 125;
+// const videoHeight = IS_IOS ? SCREEN_HEIGHT - 94 : SCREEN_HEIGHT - 125;
+const videoHeight = 693.4545288085938;
+const viewabilityConfig = {
+  itemVisiblePercentThreshold: 50
+};
 
-interface DropDownType {
+export interface DropDownReelsType {
   title: string;
-  svg: React.JSX.Element;
+  svg?: React.JSX.Element;
   onPress: () => void;
 }
 
@@ -76,9 +86,35 @@ function ReelsScreen() {
     svg: <LikeReelsIcon />
   });
   const shareSheetRef = useRef<BottomSheetModal>(null);
+  const taggedSheetRef = useRef<BottomSheetModal>(null);
+  const commentsSheetRef = useRef<BottomSheetModal>(null);
   const [isOpenShare, setIsOpenShare] = useState(false);
+  const [isOpenComments, setIsOpenComments] = useState(false);
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    refetch,
+    isLoading
+  } = useFeedReels();
+  const [activeItem, setActiveItem] = useState<ReelsData | null>(null);
+  const [height, setHeight] = useState(0);
 
-  const sortTypes: DropDownType[] = [
+  const onViewableItemsChanged = useRef(({ viewableItems }: any) => {
+    if (viewableItems.length > 0) {
+      setActiveItem(viewableItems[0].item);
+    }
+  }).current;
+
+  const reelsData = useMemo(() => {
+    if (data) {
+      return data.pages.flatMap(page => page.data);
+    }
+    return [];
+  }, [data]);
+
+  const sortTypes: DropDownReelsType[] = [
     {
       title: 'RECOMMENDED',
       svg: <LikeReelsIcon />,
@@ -114,7 +150,7 @@ function ReelsScreen() {
     }
   ];
 
-  const menuTypes: DropDownType[] = [
+  const menuTypes: DropDownReelsType[] = [
     {
       title: 'SAVE',
       svg: <SaveReelsIcon />,
@@ -131,7 +167,7 @@ function ReelsScreen() {
     },
     {
       title: 'REPORT',
-      svg: <RepostReelsIcon />,
+      svg: <RepostReelsIcon color='white' />,
       onPress: () => {
         handlePressOutside();
       }
@@ -149,7 +185,7 @@ function ReelsScreen() {
   }
 
   function handleScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
-    const index = Math.round(event.nativeEvent.contentOffset.y / videoHeight);
+    const index = Math.round(event.nativeEvent.contentOffset.y / height);
     setCurrentIndex(index);
     setCurrentTime(0);
     handlePressOutside();
@@ -178,11 +214,17 @@ function ReelsScreen() {
     }
   }
 
+  function handleRedirectToLocation() {
+    if (activeItem?.location) {
+      navigation.navigate('LocationReels', { location: activeItem?.location });
+    }
+  }
+
   function renderItem({ item }: { item: ReelsData }) {
     const isActive = tempReelsData[currentIndex]?.id === item.id;
 
     return (
-      <View style={{ height: videoHeight, width: '100%' }}>
+      <View style={{ height: height, width: '100%' }}>
         <TouchableOpacity
           onPress={() => {
             handleClickPause(item.id);
@@ -207,6 +249,30 @@ function ReelsScreen() {
             }}
           />
         </TouchableOpacity>
+        {/* <TouchableOpacity
+          onPress={() => {
+            handleClickPause(item.id);
+            handlePressOutside();
+          }}
+          activeOpacity={1}>
+          <Video
+            ref={ref => {
+              if (ref) videoRefs.current.set(item.id, ref);
+            }}
+            source={{ uri: item.reel_images[0]?.images.image_url }}
+            resizeMode='cover'
+            repeat
+            paused={isPause[item.id] || !isActive}
+            style={{ height: SCREEN_HEIGHT, width: '100%' }}
+            volume={0}
+            onLoad={meta => setDuration(meta.duration)}
+            onProgress={progress => {
+              if (!isManuallySeeking) {
+                setCurrentTime(progress.currentTime);
+              }
+            }}
+          />
+        </TouchableOpacity> */}
         {isPause[item.id] && (
           <View className='absolute w-full h-full justify-center items-center'>
             <BlurButton
@@ -285,6 +351,35 @@ function ReelsScreen() {
                   </TouchableOpacity>
                 </View>
                 <ReelsTagText item={item} customHandle={handlePressOutside} />
+                {(item.taggedUsers.length !== 0 || item.location) && (
+                  <ScrollView
+                    horizontal
+                    className='mt-[10px] mr-[75px]'
+                    showsHorizontalScrollIndicator={false}>
+                    {item.taggedUsers.length !== 0 && (
+                      <TouchableOpacity
+                        className='flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]'
+                        onPress={handleOpenTaggedSheet}>
+                        <PersonReelsIcon />
+                        <Text className='font-inter font-normal text-[12px] text-lm-primary ml-[6px]'>
+                          {item.taggedUsers.length} people
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                    {item.location && (
+                      <TouchableOpacity
+                        className={`${
+                          item.taggedUsers.length !== 0 && 'ml-[10px]'
+                        } flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]`}
+                        onPress={handleRedirectToLocation}>
+                        <MarkerReelsIcon />
+                        <Text className='font-inter font-normal text-[12px] text-lm-primary ml-[6px]'>
+                          {item.location.name}, {item.location.city}
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                  </ScrollView>
+                )}
               </View>
             </View>
             <View className='absolute bottom-[33px] right-6'>
@@ -302,6 +397,7 @@ function ReelsScreen() {
                 className='flex-col items-center my-[20px]'
                 onPress={() => {
                   handlePressOutside();
+                  handleOpenSheetComments();
                 }}>
                 <ChatReelsIcon />
                 <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
@@ -365,6 +461,15 @@ function ReelsScreen() {
     setIsOpenShare(true);
   }, []);
 
+  const handleOpenTaggedSheet = useCallback(() => {
+    taggedSheetRef.current?.present();
+  }, []);
+
+  const handleOpenSheetComments = useCallback(() => {
+    commentsSheetRef.current?.present();
+    setIsOpenComments(true);
+  }, []);
+
   return (
     <SafeAreaView className='flex-1' edges={[]}>
       <FlatList
@@ -377,7 +482,10 @@ function ReelsScreen() {
         onScrollBeginDrag={() => setIsSliderVisible(false)}
         onMomentumScrollEnd={() => setIsSliderVisible(true)}
         scrollEventThrottle={16}
+        onViewableItemsChanged={onViewableItemsChanged}
+        viewabilityConfig={viewabilityConfig}
       />
+
       {isSliderVisible && (
         <View className='absolute bottom-[-18px] left-5 right-5 z-50 h-[35px] justify-end mx-[-24px]'>
           <Slider
@@ -472,7 +580,25 @@ function ReelsScreen() {
           </SafeAreaView>
         </View>
       )}
+      <View
+        className='absolute top-0 left-0 w-full h-full justify-end -z-50'
+        onLayout={event => {
+          const { height } = event.nativeEvent.layout;
+          setHeight(height);
+          console.log('View height:', height);
+        }}
+      />
       <ShareReels sheetRef={shareSheetRef} isOpen={isOpenShare} />
+      <TaggedPeople
+        sheetRef={taggedSheetRef}
+        data={(activeItem && activeItem.taggedUsers) || []}
+      />
+      <CommentsReels
+        sheetRef={commentsSheetRef}
+        isSheetOpen={isOpenComments}
+        reelsId='a279d9a3d4c948de9477ff783d97f6e5'
+        allowComments
+      />
     </SafeAreaView>
   );
 }
