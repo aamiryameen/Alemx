@@ -47,7 +47,16 @@ export type ContactSupportStackParamList = {
 
 export type ReelsStackParamList = {
   Reels: undefined;
-  LocationReels: { location: LocationDataResponse };
+  LocationReels: {
+    location: {
+      name: string;
+      city: string;
+      state: string;
+      country: string;
+      latitude: number;
+      longitude: number;
+    };
+  };
 };
 
 export type ChatsStackParamList = {
