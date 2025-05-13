@@ -30,7 +30,7 @@ PODS:
     - ExpoModulesCore
   - ExpoKeepAwake (13.0.2):
     - ExpoModulesCore
-  - ExpoModulesCore (1.12.26):
+  - ExpoModulesCore (1.12.20):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -2311,7 +2311,7 @@ SPEC CHECKSUMS:
   ExpoFileSystem: 2988caaf68b7cb706e36d382829d99811d9d76a5
   ExpoFont: 38dddf823e32740c2a9f37c926a33aeca736b5c4
   ExpoKeepAwake: dd02e65d49f1cfd9194640028ae2857e536eb1c9
-  ExpoModulesCore: c11bcbf466b123a92eb66ab2ae9e0eaef61b7e97
+  ExpoModulesCore: 214a468f045ed35e348b7f2a42fd6ca39164f563
   FBAEMKit: 58cb5f302cdd715a56d4c1d0dfdd2e423ac1421a
   FBLazyVector: 4b1589d37c9ff4dba11a63083fe7515fad3ac111
   FBSDKCoreKit: 94d7461d0cecf441b1ba7c41acfff41daa8ccd41
