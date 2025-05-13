@@ -6,21 +6,26 @@ import {
   ScrollView,
   Linking
 } from 'react-native';
+
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MapView, { LatLng, Marker } from 'react-native-maps';
 import BottomSheet from '@gorhom/bottom-sheet';
-import ScreenHeader from 'components/screen-header';
-import { ReelsStackScreenProps } from 'types/navigation';
 import FastImage from 'react-native-fast-image';
+import Clipboard from '@react-native-clipboard/clipboard';
+
+import { showSuccessToast } from 'lib/utils/toast';
+
+import ScreenHeader from 'components/screen-header';
+import IconButton from 'components/icon-button';
+import ReelsDropDown from 'components/reels-dropdown';
+
+import type { ReelsStackScreenProps } from 'types/navigation';
+import type { DropDownReelsType } from '../reels';
+
 import DocumentIcon from 'assets/svgs/post-reels.svg';
 import ReelsIcon from 'assets/svgs/reels.svg';
 import StoryIcon from 'assets/svgs/story.svg';
 import ShareIcon from 'assets/svgs/share-reels.svg';
-import IconButton from 'components/icon-button';
-import ReelsDropDown from 'components/reels-dropdown';
-import { DropDownReelsType } from '../reels';
-import Clipboard from '@react-native-clipboard/clipboard';
-import { showSuccessToast } from 'lib/utils/toast';
 
 function LocationReelsScreen({
   route,
