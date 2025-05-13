@@ -752,14 +752,19 @@ const ProfilePosts = ({
             {item.location && (
               <View className='flex-row items-center max-w-[105px]'>
                 <LocationIcon color='rgba(113, 113, 113, 1)' />
-                <Text className='font-inter text-xs font-normal text-gray-6 pr-4 whitespace-normal'>
+                <Text
+                  className='font-inter text-xs font-normal text-gray-6 pr-4 whitespace-normal text-right'
+                  numberOfLines={1}
+                  ellipsizeMode='tail'>
                   {item?.location?.city
                     ? item?.location?.city
                     : item?.location?.country}
                 </Text>
               </View>
             )}
-            <TouchableOpacity onPress={() => handleMenuPress()}>
+            <TouchableOpacity
+              onPress={() => handleMenuPress()}
+              className={`${item.location && 'ml-2'}`}>
               <PointsIcon color='rgba(205, 208, 219, 0.5)' />
             </TouchableOpacity>
           </View>

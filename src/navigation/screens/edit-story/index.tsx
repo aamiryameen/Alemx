@@ -4,6 +4,8 @@ import {
   Alert,
   Dimensions,
   Image,
+  Permission,
+  PermissionsAndroid,
   ScrollView,
   Text,
   TextInput,
@@ -37,6 +39,7 @@ import ArrowRightIcon from 'assets/svgs/arrow-right.svg';
 import LocationIcon from 'assets/svgs/location.svg';
 import ToggleSwitch from 'components/toggle-switch';
 import { useNavigation } from '@react-navigation/native';
+import { IS_ANDROID } from 'lib/constants/platform';
 
 interface EditStoryProps {
   handleBack: () => void;
@@ -222,7 +225,24 @@ const EditStory = ({
     }
   }
 
-  function handleOpenSheet() {
+  async function handleOpenSheet() {
+    let hasPermission = false;
+
+    if (IS_ANDROID) {
+      const granted = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION as Permission
+      );
+
+      hasPermission = granted === PermissionsAndroid.RESULTS.GRANTED;
+    } else {
+      hasPermission = true;
+    }
+
+    if (!hasPermission) {
+      showErrorToast('Location permission not granted.');
+      return;
+    }
+
     navigation.navigate('AddLocation', {
       handleSaveLocation: addLocationToStory,
       location: location
