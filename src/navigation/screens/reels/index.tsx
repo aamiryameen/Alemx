@@ -54,7 +54,8 @@ import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
 import TaggedPeople from 'components/tagged-people';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
-const videoHeight = IS_IOS ? SCREEN_HEIGHT - 94 : SCREEN_HEIGHT - 125;
+// const videoHeight = IS_IOS ? SCREEN_HEIGHT - 94 : SCREEN_HEIGHT - 125;
+const videoHeight = 693.4545288085938;
 const viewabilityConfig = {
   itemVisiblePercentThreshold: 50
 };
@@ -98,6 +99,7 @@ function ReelsScreen() {
     isLoading
   } = useFeedReels();
   const [activeItem, setActiveItem] = useState<ReelsData | null>(null);
+  const [height, setHeight] = useState(0);
 
   const onViewableItemsChanged = useRef(({ viewableItems }: any) => {
     if (viewableItems.length > 0) {
@@ -183,7 +185,7 @@ function ReelsScreen() {
   }
 
   function handleScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
-    const index = Math.round(event.nativeEvent.contentOffset.y / videoHeight);
+    const index = Math.round(event.nativeEvent.contentOffset.y / height);
     setCurrentIndex(index);
     setCurrentTime(0);
     handlePressOutside();
@@ -222,7 +224,7 @@ function ReelsScreen() {
     const isActive = tempReelsData[currentIndex]?.id === item.id;
 
     return (
-      <View style={{ height: videoHeight, width: '100%' }}>
+      <View style={{ height: height, width: '100%' }}>
         <TouchableOpacity
           onPress={() => {
             handleClickPause(item.id);
@@ -247,6 +249,30 @@ function ReelsScreen() {
             }}
           />
         </TouchableOpacity>
+        {/* <TouchableOpacity
+          onPress={() => {
+            handleClickPause(item.id);
+            handlePressOutside();
+          }}
+          activeOpacity={1}>
+          <Video
+            ref={ref => {
+              if (ref) videoRefs.current.set(item.id, ref);
+            }}
+            source={{ uri: item.reel_images[0]?.images.image_url }}
+            resizeMode='cover'
+            repeat
+            paused={isPause[item.id] || !isActive}
+            style={{ height: SCREEN_HEIGHT, width: '100%' }}
+            volume={0}
+            onLoad={meta => setDuration(meta.duration)}
+            onProgress={progress => {
+              if (!isManuallySeeking) {
+                setCurrentTime(progress.currentTime);
+              }
+            }}
+          />
+        </TouchableOpacity> */}
         {isPause[item.id] && (
           <View className='absolute w-full h-full justify-center items-center'>
             <BlurButton
@@ -446,18 +472,6 @@ function ReelsScreen() {
 
   return (
     <SafeAreaView className='flex-1' edges={[]}>
-      {/* <FlatList
-        // data={tempReelsData}
-        data={tempReelsData}
-        renderItem={renderItem}
-        keyExtractor={item => item.id.toString()}
-        pagingEnabled
-        showsVerticalScrollIndicator={false}
-        onScroll={handleScroll}
-        onScrollBeginDrag={() => setIsSliderVisible(false)}
-        onMomentumScrollEnd={() => setIsSliderVisible(true)}
-        scrollEventThrottle={16}
-      /> */}
       <FlatList
         data={tempReelsData}
         renderItem={renderItem}
@@ -566,6 +580,14 @@ function ReelsScreen() {
           </SafeAreaView>
         </View>
       )}
+      <View
+        className='absolute top-0 left-0 w-full h-full justify-end -z-50'
+        onLayout={event => {
+          const { height } = event.nativeEvent.layout;
+          setHeight(height);
+          console.log('View height:', height);
+        }}
+      />
       <ShareReels sheetRef={shareSheetRef} isOpen={isOpenShare} />
       <TaggedPeople
         sheetRef={taggedSheetRef}
