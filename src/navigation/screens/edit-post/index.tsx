@@ -470,8 +470,8 @@ function EdiePostScreen({
             city: location?.address?.city,
             state: location?.address?.state,
             country: location?.address?.country,
-            latitude: location?.lat,
-            longitude: location?.lon
+            latitude: parseFloat(location?.lat as string),
+            longitude: parseFloat(location?.lon as string)
           }
         : null,
       is_paid: false
