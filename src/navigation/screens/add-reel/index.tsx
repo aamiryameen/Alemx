@@ -18,6 +18,7 @@ import {
   useSharedValue,
   withTiming
 } from 'react-native-reanimated';
+import { FFmpegKit } from 'ffmpeg-kit-react-native';
 
 import type { RootStackScreenProps } from 'types/navigation';
 
@@ -35,6 +36,7 @@ import NotFlashIcon from 'assets/svgs/not-flash-reels.svg';
 import FlashIcon from 'assets/svgs/flash-reels.svg';
 import GalleryIcon from 'assets/svgs/gallery-story.svg';
 import SwitchCameraIcon from 'assets/svgs/switch-camera-reels.svg';
+import PreviewCreateReel from 'components/preview-create-reel';
 
 export interface RecordReelData {
   uri: string;
@@ -62,13 +64,13 @@ export interface UploadReelData {
   type: string;
 }
 
-interface ReelContentData {
+export interface ReelContentData {
   content: RecordReelData | UploadReelData;
   type: 'upload' | 'record';
   //   text:
 }
 
-interface ReelCreateData {
+export interface ReelCreateData {
   id: string;
   content: ReelContentData[];
   date: Date;
@@ -121,16 +123,8 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
         date: new Date()
       };
 
-      setReel(prevReel => {
-        if (prevReel) {
-          return {
-            ...prevReel,
-            content: [...prevReel.content, newContent]
-          };
-        } else {
-          return newStory;
-        }
-      });
+      setReel(newStory);
+      setStep(2);
     } catch (error) {
       console.error('Photo capture error:', error);
     }
@@ -168,16 +162,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
             date: new Date()
           };
 
-          setReel(prevReel => {
-            if (prevReel) {
-              return {
-                ...prevReel,
-                content: [...prevReel.content, newContent]
-              };
-            } else {
-              return newStory;
-            }
-          });
+          setReel(newStory);
 
           setIsRecording(false);
           progress.value = withTiming(0, { duration: 300 });
@@ -198,6 +183,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
     if (!isRecording || !cameraRef.current) return;
     try {
       await cameraRef.current.stopRecording();
+      setStep(2);
     } catch (error) {
       console.error('Stop recording error:', error);
     }
@@ -209,7 +195,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
     try {
       const result = await launchImageLibrary({
         mediaType: 'mixed',
-        selectionLimit: 10
+        selectionLimit: 1
       });
 
       if (result.assets && result.assets.length > 0) {
@@ -229,30 +215,23 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
           type: 'upload'
         }));
 
-        setReel((prevStories: any) => {
-          if (prevStories) {
-            return {
-              ...prevStories,
-              content: [
-                ...prevStories.content,
-                ...newContents
-              ] as ReelContentData[]
-            };
-          } else {
-            return {
-              id: generateUniqueId(),
-              content: newContents,
-              date: new Date(),
-              file: null
-            };
-          }
-        });
+        const newStory: ReelCreateData = {
+          id: generateUniqueId(),
+          content: newContents,
+          date: new Date(),
+          file: null
+        };
+
+        setReel(newStory);
+        setStep(2);
       }
     } catch (error) {
       console.error('Error opening gallery:', error);
       showErrorToast('Failed to open gallery.');
     }
   }
+
+  console.log('reels: ' + JSON.stringify(reel, null, 2));
 
   return (
     <SafeAreaView className='flex-1' edges={['top', 'left', 'right', 'bottom']}>
@@ -376,6 +355,12 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
             </TouchableOpacity>
           </View>
         </View>
+      )}
+      {step === 2 && (
+        <PreviewCreateReel
+          handleClose={() => setStep(1)}
+          activeReel={reel?.content[0] as ReelContentData}
+        />
       )}
     </SafeAreaView>
   );
