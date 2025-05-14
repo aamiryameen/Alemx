@@ -16,6 +16,7 @@ import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 import PostIcon from 'assets/svgs/postChat.svg';
 import CopyIcon from 'assets/svgs/copyLight.svg';
 import SoundIcon from 'assets/svgs/sound.svg';
+import ReelsIcon from 'assets/svgs/reels.svg';
 
 interface BottomBtnsProps {
   menuSheetRef: React.RefObject<BottomSheetModal> | null;
@@ -36,6 +37,17 @@ function BottomBtns({ menuSheetRef }: BottomBtnsProps) {
     }
   };
 
+  async function handleNavigateToAddReel() {
+    const cameraPermission = await Camera.requestCameraPermission();
+    const microphonePermission = await Camera.requestMicrophonePermission();
+
+    if (cameraPermission === 'denied' || microphonePermission === 'denied') {
+      showErrorToast('Camera or Microphone permission not granted.');
+    } else {
+      navigation.navigate('AddReel');
+    }
+  }
+
   const bottomBtns: MenuSheetButtonProps[] = [
     {
       icon: <PostIcon />,
@@ -55,6 +67,15 @@ function BottomBtns({ menuSheetRef }: BottomBtnsProps) {
         handleNavigateToAddStory();
       }
     },
+    {
+      icon: <ReelsIcon color='#717171' height={20} />,
+      text: 'Create Reel',
+      onPress: (e?: GestureResponderEvent) => {
+        e?.preventDefault();
+        handleSheetDismiss();
+        handleNavigateToAddReel();
+      }
+    }
     // {
     //   icon: <SoundIcon />,
     //   text: 'Adv Campaigns',

@@ -109,7 +109,8 @@ module.exports = {
         'black-8': '#000000b3',
         'yellow-1': '#b79f3d',
         'yellow-2': '#cfa20080',
-        'yellow-3': '#FFC700'
+        'yellow-3': '#FFC700',
+        'yellow-4': '#ffa800'
       }
     }
   },

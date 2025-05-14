@@ -39,6 +39,8 @@ import EditAdvScreen from 'navigation/screens/edit-adv';
 import EditPostScreen from 'navigation/screens/edit-post';
 import BlockAccessStory from 'navigation/screens/block-access-story';
 import AddLocationScreen from 'navigation/screens/add-location';
+import AddReelScreen from 'navigation/screens/add-reel';
+import LocationReelsScreen from 'navigation/screens/location-reels';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -172,6 +174,8 @@ function RootContainer() {
           />
           <Stack.Screen name='Post' component={PostScreen} />
           <Stack.Screen name='AddLocation' component={AddLocationScreen} />
+          <Stack.Screen name='AddReel' component={AddReelScreen} />
+          <Stack.Screen name='LocationReels' component={LocationReelsScreen} />
         </>
       )}
     </Stack.Navigator>
