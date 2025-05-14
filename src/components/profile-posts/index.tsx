@@ -741,7 +741,8 @@ const ProfilePosts = ({
             )}
             <View className='ml-[10px]'>
               <Text className='font-inter text-sm font-normal text-txt-dm-primary'>
-                {item?.profile_data?.nickname}
+                {/* {item?.profile_data?.nickname} */}
+                {isVisibleMediaPopup ? 'true' : 'false'}
               </Text>
               <Text className='font-inter text-xs font-normal text-gray-6 mt-2'>
                 {timeAgo(item.created)}
@@ -1087,13 +1088,15 @@ const ProfilePosts = ({
         sheetRef={reportRef}
         handleSendReport={handleSendReport}
       />
-      <ViewMediaPopup
-        isOpen={isVisibleMediaPopup}
-        setIsOpen={handleCloseMediaPopup}
-        media={activeMedia as string}
-        user={item.profile_data as unknown as User}
-        isPost
-      />
+      {isVisibleMediaPopup && activeMedia && (
+        <ViewMediaPopup
+          isOpen={isVisibleMediaPopup}
+          setIsOpen={handleCloseMediaPopup}
+          media={activeMedia as string}
+          user={item.profile_data as unknown as User}
+          isPost
+        />
+      )}
       <WhoLikesActionSheet
         sheetRef={whoLikesRef}
         postId={item?.post_id}

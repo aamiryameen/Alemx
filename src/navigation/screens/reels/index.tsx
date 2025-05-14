@@ -52,6 +52,8 @@ import ShareReelsIcon from 'assets/svgs/share-reels.svg';
 import PersonReelsIcon from 'assets/svgs/person-reels.svg';
 import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
 import TaggedPeople from 'components/tagged-people';
+import { Camera } from 'react-native-vision-camera';
+import { showErrorToast } from 'lib/utils/toast';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 // const videoHeight = IS_IOS ? SCREEN_HEIGHT - 94 : SCREEN_HEIGHT - 125;
@@ -470,6 +472,17 @@ function ReelsScreen() {
     setIsOpenComments(true);
   }, []);
 
+  async function handleNavigateToAddReel() {
+    const cameraPermission = await Camera.requestCameraPermission();
+    const microphonePermission = await Camera.requestMicrophonePermission();
+
+    if (cameraPermission === 'denied' || microphonePermission === 'denied') {
+      showErrorToast('Camera or Microphone permission not granted.');
+    } else {
+      navigation.navigate('AddReel');
+    }
+  }
+
   return (
     <SafeAreaView className='flex-1' edges={[]}>
       <FlatList
@@ -555,6 +568,7 @@ function ReelsScreen() {
               <IconButton
                 onPress={() => {
                   handlePressOutside();
+                  handleNavigateToAddReel();
                 }}>
                 <PlusIcon width={16} height={16} />
               </IconButton>
@@ -585,7 +599,6 @@ function ReelsScreen() {
         onLayout={event => {
           const { height } = event.nativeEvent.layout;
           setHeight(height);
-          console.log('View height:', height);
         }}
       />
       <ShareReels sheetRef={shareSheetRef} isOpen={isOpenShare} />

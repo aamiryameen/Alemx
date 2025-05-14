@@ -37,6 +37,7 @@ import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import { getAccessToken } from 'lib/utils/user';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
 import { IS_IOS } from 'lib/constants/platform';
+import { getFileNameWithType, getImageFormat } from 'lib/utils/split-link';
 
 import type { LocationDataResponse } from 'types/form/adv-form';
 
@@ -168,17 +169,6 @@ function AddStoryScreen() {
       strokeDashoffset
     };
   });
-
-  function getImageFormat(uri: string): string {
-    const extension = uri.split('.').pop();
-    return extension ? extension.toLowerCase() : '';
-  }
-
-  function getFileNameWithType(uri: string): string {
-    const segments = uri.split('/');
-    const fileName = segments.pop();
-    return fileName ? fileName : '';
-  }
 
   const requestPermissions = async () => {
     const cameraPermission = await Camera.requestCameraPermission();
