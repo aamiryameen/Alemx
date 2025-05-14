@@ -483,14 +483,14 @@ function AddPostScreen() {
             postData.hashtags = freeContent.hashtags;
           }
 
-          if (location?.display_name) {
+          if (location?.display_name && location?.lat && location?.lon) {
             postData.location = {
               name: location.display_name || '',
               city: location.address?.city || '',
               state: location.address?.state || '',
               country: location.address?.country || '',
-              latitude: location.lat || '',
-              longitude: location.lon || ''
+              latitude: parseFloat(location.lat) || 0,
+              longitude: parseFloat(location.lon) || 0
             };
           }
 
