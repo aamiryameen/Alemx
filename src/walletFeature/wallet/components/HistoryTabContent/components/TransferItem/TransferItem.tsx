@@ -138,7 +138,7 @@ export const TransferItem: FC<{ item: TransferTransaction }> = ({ item }) => {
           numberOfLines={1}
           textStyle='regular_12_18'>
           <AppText color={colors.inputLabelColor}>
-            {isReceiver ? 'From' : 'To'}'
+            {isReceiver ? 'From' : 'To'}
           </AppText>{' '}
           {isReceiver
             ? item.senderUser.username || item.senderUser.email
