@@ -741,7 +741,8 @@ const ProfilePosts = ({
             )}
             <View className='ml-[10px]'>
               <Text className='font-inter text-sm font-normal text-txt-dm-primary'>
-                {item?.profile_data?.nickname}
+                {/* {item?.profile_data?.nickname} */}
+                {isVisibleMediaPopup ? 'true' : 'false'}
               </Text>
               <Text className='font-inter text-xs font-normal text-gray-6 mt-2'>
                 {timeAgo(item.created)}
@@ -752,14 +753,19 @@ const ProfilePosts = ({
             {item.location && (
               <View className='flex-row items-center max-w-[105px]'>
                 <LocationIcon color='rgba(113, 113, 113, 1)' />
-                <Text className='font-inter text-xs font-normal text-gray-6 pr-4 whitespace-normal'>
+                <Text
+                  className='font-inter text-xs font-normal text-gray-6 pr-4 whitespace-normal text-right'
+                  numberOfLines={1}
+                  ellipsizeMode='tail'>
                   {item?.location?.city
                     ? item?.location?.city
                     : item?.location?.country}
                 </Text>
               </View>
             )}
-            <TouchableOpacity onPress={() => handleMenuPress()}>
+            <TouchableOpacity
+              onPress={() => handleMenuPress()}
+              className={`${item.location && 'ml-2'}`}>
               <PointsIcon color='rgba(205, 208, 219, 0.5)' />
             </TouchableOpacity>
           </View>
@@ -1082,13 +1088,15 @@ const ProfilePosts = ({
         sheetRef={reportRef}
         handleSendReport={handleSendReport}
       />
-      <ViewMediaPopup
-        isOpen={isVisibleMediaPopup}
-        setIsOpen={handleCloseMediaPopup}
-        media={activeMedia as string}
-        user={item.profile_data as unknown as User}
-        isPost
-      />
+      {isVisibleMediaPopup && activeMedia && (
+        <ViewMediaPopup
+          isOpen={isVisibleMediaPopup}
+          setIsOpen={handleCloseMediaPopup}
+          media={activeMedia as string}
+          user={item.profile_data as unknown as User}
+          isPost
+        />
+      )}
       <WhoLikesActionSheet
         sheetRef={whoLikesRef}
         postId={item?.post_id}

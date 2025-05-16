@@ -37,7 +37,6 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
   const [isLoading, setIsLoading] = useState(false);
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [activeTab, setActiveTab] = useState<'search' | 'map'>('search');
-  const [hasPermission, setHasPermission] = useState(false);
   const [location, setLocation] = useState<{
     latitude: number;
     longitude: number;
@@ -74,38 +73,8 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
   }, [debouncedSearch]);
 
   function handleSwitchTab(tab: 'search' | 'map') {
-    if (tab === 'search') {
-      setActiveTab('search');
-    } else if (tab === 'map' && hasPermission) {
-      setActiveTab('map');
-    }
+    setActiveTab(tab);
   }
-
-  useEffect(() => {
-    const requestLocationPermission = async () => {
-      try {
-        if (IS_ANDROID) {
-          const granted = await PermissionsAndroid.request(
-            PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION as Permission
-          );
-          if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
-            console.error('Permission denied');
-            return;
-          }
-        }
-        setHasPermission(true);
-        getLocation();
-      } catch (error) {
-        console.error('Error requesting location permission:', error);
-      }
-    };
-
-    requestLocationPermission();
-
-    if (!IS_ANDROID) {
-      setHasPermission(true);
-    }
-  }, []);
 
   useEffect(() => {
     if (activeLocation) {

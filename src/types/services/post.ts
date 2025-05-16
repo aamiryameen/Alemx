@@ -15,8 +15,8 @@ export interface AddPostSendData {
     city: string;
     state: string;
     country: string;
-    latitude: string;
-    longitude: string;
+    latitude: number;
+    longitude: number;
   } | null;
   price?: number;
   asset?: string;

@@ -47,7 +47,6 @@ export type ContactSupportStackParamList = {
 
 export type ReelsStackParamList = {
   Reels: undefined;
-  LocationReels: { location: LocationDataResponse };
 };
 
 export type ChatsStackParamList = {
@@ -176,6 +175,17 @@ export type RootStackParamList = {
     handleSaveLocation: (latitude: number, longitude: number) => void;
     location: LocationDataResponse | null;
   };
+  LocationReels: {
+    location: {
+      name: string;
+      city: string;
+      state: string;
+      country: string;
+      latitude: number;
+      longitude: number;
+    };
+  };
+  AddReel: undefined;
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =

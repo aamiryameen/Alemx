@@ -5,7 +5,9 @@ import {
   View,
   TouchableOpacity,
   ScrollView,
-  Dimensions
+  Dimensions,
+  PermissionsAndroid,
+  Permission
 } from 'react-native';
 import {
   CameraOptions,
@@ -15,7 +17,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import * as DocumentPicker from 'react-native-document-picker';
-
+import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
 
@@ -42,7 +44,7 @@ import { getAccessToken } from 'lib/utils/user';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import { fetchLocationData } from 'services/location';
 import { requestCameraPermission } from 'lib/utils/camera';
-import { IS_ANDROID } from 'lib/constants/platform';
+import { IS_ANDROID, IS_IOS } from 'lib/constants/platform';
 import { bytesToKB } from 'lib/utils/bytes-to-kb';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
 
@@ -54,7 +56,7 @@ import CameraIcon from 'assets/svgs/camera.svg';
 import GalleryIcon from 'assets/svgs/gallery.svg';
 import CloseIcon from 'assets/svgs/close.svg';
 import AttachIcon from 'assets/svgs/attachment.svg';
-import MapView, { Marker } from 'react-native-maps';
+import LocationIcon from 'assets/svgs/location.svg';
 
 export interface MediaFile {
   id: string;
@@ -352,7 +354,24 @@ function AddPostScreen() {
     }
   }
 
-  function handleOpenSheet() {
+  async function handleOpenSheet() {
+    let hasPermission = false;
+
+    if (IS_ANDROID) {
+      const granted = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION as Permission
+      );
+
+      hasPermission = granted === PermissionsAndroid.RESULTS.GRANTED;
+    } else {
+      hasPermission = true;
+    }
+
+    if (!hasPermission) {
+      showErrorToast('Location permission not granted.');
+      return;
+    }
+
     navigation.navigate('AddLocation', {
       handleSaveLocation: addLocationToPost,
       location: location
@@ -464,14 +483,14 @@ function AddPostScreen() {
             postData.hashtags = freeContent.hashtags;
           }
 
-          if (location?.display_name) {
+          if (location?.display_name && location?.lat && location?.lon) {
             postData.location = {
               name: location.display_name || '',
               city: location.address?.city || '',
               state: location.address?.state || '',
               country: location.address?.country || '',
-              latitude: location.lat || '',
-              longitude: location.lon || ''
+              latitude: parseFloat(location.lat) || 0,
+              longitude: parseFloat(location.lon) || 0
             };
           }
 
@@ -764,25 +783,7 @@ function AddPostScreen() {
             />
             {location && (
               <View className='flex-row items-center mx-4 mt-4'>
-                <View className='relative w-[50px] h-[50px] bg-red rounded-xl overflow-hidden'>
-                  <IconButton
-                    className='absolute top-[4px] right-[4px] w-4 h-4 rounded-full bg-[#6a6f7d] z-50'
-                    onPress={() => setLocation(null)}>
-                    <CloseIcon width={10} height={10} />
-                  </IconButton>
-                  <MapView
-                    key='default'
-                    style={{ flex: 1 }}
-                    initialRegion={{
-                      latitude:
-                        (location?.lat as unknown as number) || 37.78825,
-                      longitude:
-                        (location?.lon as unknown as number) || -122.4324,
-                      latitudeDelta: 0.01,
-                      longitudeDelta: 0.01
-                    }}
-                  />
-                </View>
+                <LocationIcon color='white' />
                 <View className='flex-col ml-3 mr-[50px]'>
                   <Text
                     className='font-sans font-normal text-base text-lm-primary'
@@ -801,6 +802,11 @@ function AddPostScreen() {
                     </Text>
                   )}
                 </View>
+                <IconButton
+                  onPress={() => setLocation(null)}
+                  className='absolute right-0'>
+                  <CloseIcon />
+                </IconButton>
               </View>
             )}
             {activePlan === 'paid' && (

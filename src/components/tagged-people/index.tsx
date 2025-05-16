@@ -6,8 +6,7 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
-
-import { BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 import UserAvatar from 'components/avatar/user';
