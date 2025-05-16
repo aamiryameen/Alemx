@@ -18,7 +18,6 @@ import {
   useSharedValue,
   withTiming
 } from 'react-native-reanimated';
-import { FFmpegKit } from 'ffmpeg-kit-react-native';
 
 import type { RootStackScreenProps } from 'types/navigation';
 
@@ -37,6 +36,7 @@ import FlashIcon from 'assets/svgs/flash-reels.svg';
 import GalleryIcon from 'assets/svgs/gallery-story.svg';
 import SwitchCameraIcon from 'assets/svgs/switch-camera-reels.svg';
 import PreviewCreateReel from 'components/preview-create-reel';
+import EditPreviewReel from 'components/edit-preview-reel';
 
 export interface RecordReelData {
   uri: string;
@@ -64,15 +64,34 @@ export interface UploadReelData {
   type: string;
 }
 
+export interface ReelStickerData {
+  url: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface ReelTextsData {
+  text: string;
+  x: number;
+  y: number;
+  size: number;
+  bg: string;
+  color: string;
+  fontFamily: string;
+}
+
 export interface ReelContentData {
   content: RecordReelData | UploadReelData;
   type: 'upload' | 'record';
-  //   text:
+  stickers: ReelStickerData[];
+  texts: ReelTextsData[];
 }
 
 export interface ReelCreateData {
   id: string;
-  content: ReelContentData[];
+  content: ReelContentData;
   date: Date;
 }
 
@@ -93,7 +112,6 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
   const progress = useSharedValue(0);
   const [isCameraReady, setIsCameraReady] = useState(false);
   const [step, setStep] = useState(1);
-
   async function takePhoto() {
     if (!cameraRef.current) return;
 
@@ -102,7 +120,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
         flash: flashOn ? 'on' : 'off'
       });
 
-      const newContent: ReelContentData = {
+      const contentData: any = {
         content: {
           id: generateUniqueId(),
           uri: photo.path,
@@ -114,16 +132,17 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
           fileName: getFileNameWithType(photo.path),
           type: `video/${getImageFormat(photo.path)}`
         },
-        type: 'record'
+        type: 'record',
+        stickers: []
       };
 
-      const newStory: ReelCreateData = {
+      const newReel: ReelCreateData = {
         id: Date.now().toString(),
-        content: [newContent],
+        content: contentData,
         date: new Date()
       };
 
-      setReel(newStory);
+      setReel(newReel);
       setStep(2);
     } catch (error) {
       console.error('Photo capture error:', error);
@@ -137,12 +156,11 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
 
     try {
       setIsRecording(true);
-
       progress.value = withTiming(1, { duration: MAX_RECORDING_TIME });
 
       await cameraRef.current.startRecording({
         onRecordingFinished: (video: { path: string }) => {
-          const newContent: ReelContentData = {
+          const contentData: any = {
             content: {
               id: generateUniqueId(),
               uri: video.path,
@@ -153,17 +171,17 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
               fileName: getFileNameWithType(video.path),
               type: `image/${getImageFormat(video.path)}`
             },
-            type: 'record'
+            type: 'record',
+            stickers: []
           };
 
-          const newStory: ReelCreateData = {
+          const newReel: ReelCreateData = {
             id: Date.now().toString(),
-            content: [newContent],
+            content: contentData,
             date: new Date()
           };
 
-          setReel(newStory);
-
+          setReel(newReel);
           setIsRecording(false);
           progress.value = withTiming(0, { duration: 300 });
         },
@@ -199,7 +217,10 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
       });
 
       if (result.assets && result.assets.length > 0) {
-        const newContents = result.assets.map(selectedMedia => ({
+        const selectedMedia = result.assets[0];
+        if (!selectedMedia) return;
+
+        const contentData: any = {
           content: {
             id: generateUniqueId(),
             uri: selectedMedia.uri ?? '',
@@ -211,18 +232,17 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
             fileSize: selectedMedia.fileSize ?? 0,
             type: selectedMedia.type ?? ''
           },
-          text: null,
-          type: 'upload'
-        }));
-
-        const newStory: ReelCreateData = {
-          id: generateUniqueId(),
-          content: newContents,
-          date: new Date(),
-          file: null
+          type: 'upload',
+          stickers: []
         };
 
-        setReel(newStory);
+        const newReel: ReelCreateData = {
+          id: generateUniqueId(),
+          content: contentData,
+          date: new Date()
+        };
+
+        setReel(newReel);
         setStep(2);
       }
     } catch (error) {
@@ -231,11 +251,9 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
     }
   }
 
-  console.log('reels: ' + JSON.stringify(reel, null, 2));
-
   return (
     <SafeAreaView className='flex-1' edges={['top', 'left', 'right', 'bottom']}>
-      {!device && <LoadingModal />}
+      {/* {!device && <LoadingModal />} */}
       {step === 1 && (
         <View className='w-full h-full relative'>
           <View className='bg-gray-2 rounded-3xl relative overflow-hidden flex-1'>
@@ -316,7 +334,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
                 <SwitchCameraIcon />
               </IconButton>
             </View>
-            <Camera
+            {/* <Camera
               ref={cameraRef}
               device={device as CameraDevice}
               isActive={true}
@@ -326,7 +344,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
               torch={flashOn ? 'on' : 'off'}
               className='flex-1 w-full'
               onInitialized={() => setIsCameraReady(true)}
-            />
+            /> */}
           </View>
           <View className='flex-row items-center justify-center mt-[14px]'>
             <TouchableOpacity
@@ -359,8 +377,14 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
       {step === 2 && (
         <PreviewCreateReel
           handleClose={() => setStep(1)}
-          activeReel={reel?.content[0] as ReelContentData}
+          reel={reel as ReelCreateData}
+          activeReel={reel?.content as ReelContentData}
+          setReel={setReel}
+          setStep={setStep}
         />
+      )}
+      {step === 3 && (
+        <EditPreviewReel reel={reel as ReelCreateData} setStep={setStep} />
       )}
     </SafeAreaView>
   );

@@ -723,6 +723,8 @@ function Comments({
   }
 
   function handleEmojiSelect(emojis: string) {
+    console.log('emojis: ' + JSON.stringify(emojis, null, 2));
+
     if (emojis.startsWith('https://')) {
       activeReplyUser
         ? handleSendReplySticker(emojis)
