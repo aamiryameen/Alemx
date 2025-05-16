@@ -16,6 +16,7 @@ import { EmptyListPlaceholder } from '@app/walletFeature/wallet/components/Empty
 import { UserItem } from '@app/walletFeature/wallet/components/UsersList/components/UserItem/UserItem';
 import { useFocusEffect } from '@react-navigation/native';
 import { AppActivityIndicator } from '@app/walletFeature/wallet/common/components/AppActivityIndicator/AppActivityIndicator';
+import UserAvatar from 'components/avatar/user';
 
 export const UsersList: FC<{
   onPress?: (item: UserData) => void;
@@ -75,6 +76,11 @@ export const UsersList: FC<{
                 textStyle="regular_12_18">
                 {title}
               </AppText>
+              // <UserAvatar
+              //         className='w-10 h-10'
+              //         source={{ uri: item.following_profile_photo! }}
+              //         category='GRAY'
+              //       />
             ) : null
           }
           data={users.data}

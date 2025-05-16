@@ -15,6 +15,7 @@ client.interceptors.request.use(
 
     if (accessToken) {
       config.headers['x-token'] = accessToken;
+      console.log(accessToken)
     }
 
     return config;

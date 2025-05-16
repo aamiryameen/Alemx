@@ -78,6 +78,7 @@ export type UserData = {
   id: number;
   username: string;
   email: string;
+  profilePhoto: string | null;
 };
 
 export type AssetNetwork = {

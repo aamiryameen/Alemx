@@ -1,6 +1,7 @@
 import { AppText, AppTouchable, AppView } from '@app/walletFeature/wallet/common/components';
 import { useAppTheme } from '@app/walletFeature/wallet/common/theme';
 import { UserData } from '@app/walletFeature/wallet/redux/types';
+import UserAvatar from 'components/avatar/user';
 
 export function UserItem({
   item,
@@ -34,9 +35,14 @@ export function UserItem({
         borderRadius={icon.borderRadius}
         backgroundColor={colors.buttonPrimary}
         marginRight={icon.marginRight}>
-        <AppText textStyle="semi_bold_12_18">
+        {/* <AppText textStyle="semi_bold_12_18">
           {item.username?.slice(0, 1).toUpperCase() || 'U'}
-        </AppText>
+        </AppText> */}
+          <UserAvatar
+            className='w-10 h-10'
+            source={{ uri: item.profilePhoto! }}
+            category='GRAY'
+          />
       </AppView>
 
       <AppView flex={1}>
