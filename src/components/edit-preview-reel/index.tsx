@@ -1,5 +1,5 @@
 import IconButton from 'components/icon-button';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ArrowIcon from 'assets/svgs/arrow-down.svg';
 import ArrowLineIcon from 'assets/svgs/arrow-line.svg';
@@ -10,12 +10,17 @@ import SmileIcon from 'assets/svgs/smile-reels.svg';
 import CutIcon from 'assets/svgs/cut-reels.svg';
 import Video from 'react-native-video';
 import FastImage from 'react-native-fast-image';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import PlayIcon from 'assets/svgs/play.svg';
 import PauseIcon from 'assets/svgs/pause.svg';
 import NextReelIcon from 'assets/svgs/next-reel.svg';
 import BackReelIcon from 'assets/svgs/back-reel.svg';
+import NoteIcon from 'assets/svgs/note.svg';
 import { ReelCreateData } from 'navigation/screens/add-reel';
+
+import { createThumbnail } from 'react-native-create-thumbnail';
+
+import RNFS from 'react-native-fs';
 
 interface EditPreviewReelProps {
   reel: ReelCreateData;
@@ -28,6 +33,7 @@ function EditPreviewReel({ reel, setStep }: EditPreviewReelProps) {
   const [duration, setDuration] = useState(0);
   const videoPlayerRef = useRef(null);
   const [isEnded, setIsEnded] = useState(false);
+  const [thumbnails, setThumbnails] = useState<string[]>([]);
 
   function formatTime(seconds: number) {
     const mins = Math.floor(seconds / 60);
@@ -71,28 +77,26 @@ function EditPreviewReel({ reel, setStep }: EditPreviewReelProps) {
 
     return (
       <View className='flex-1 border-t'>
-        <View className='bg-[#0b0c13] flex-1'>
-          <View className='flex-row items-start pt-[16px] px-[17px] justify-between mb-[46px]'>
-            <IconButton
-              onPress={() => setStep(2)}
-              className='mr-[30px] w-[40px] justify-center'>
-              <ArrowIcon
-                color='white'
-                width={30}
-                height={30}
-                className='rotate-180'
-              />
-            </IconButton>
-
-            <View className='flex-1'>
-              {isVideo ? (
+        <View className='bg-[#0b0c13] flex-1 relative'>
+          {isVideo ? (
+            <View className='flex-row items-start pt-[16px] px-[17px] justify-between mb-[46px]'>
+              <IconButton
+                onPress={() => setStep(2)}
+                className='mr-[30px] w-[40px] justify-center'>
+                <ArrowIcon
+                  color='white'
+                  width={30}
+                  height={30}
+                  className='rotate-180'
+                />
+              </IconButton>
+              <View className='flex-1 rounded-xl overflow-hidden border border-blue-2'>
                 <Video
                   ref={videoPlayerRef}
                   source={{ uri }}
-                  className='w-full h-full'
+                  className='w-full h-full '
                   resizeMode='cover'
                   paused={isPause}
-                  onError={e => console.error('Video error:', e)}
                   onProgress={({ currentTime }) => {
                     setCurrentTime(currentTime);
                     if (currentTime < duration) setIsEnded(false);
@@ -103,23 +107,49 @@ function EditPreviewReel({ reel, setStep }: EditPreviewReelProps) {
                     setIsPause(true);
                   }}
                 />
-              ) : (
+              </View>
+              <IconButton
+                className='w-[40px] h-[40px] bg-red-8 rounded-full ml-[30px]'
+                onPress={() => setStep(4)}>
+                <ArrowLineIcon
+                  color='white'
+                  width={18}
+                  height={18}
+                  className='rotate-90'
+                />
+              </IconButton>
+            </View>
+          ) : (
+            <>
+              <View className='absolute z-10 flex-row items-start pt-[16px] px-[17px] justify-between w-full'>
+                <IconButton onPress={() => setStep(2)} className='w-[40px]'>
+                  <ArrowIcon
+                    color='white'
+                    width={30}
+                    height={30}
+                    className='rotate-180'
+                  />
+                </IconButton>
+                <IconButton
+                  className='w-[40px] h-[40px] bg-red-8 rounded-full'
+                  onPress={() => setStep(4)}>
+                  <ArrowLineIcon
+                    color='white'
+                    width={18}
+                    height={18}
+                    className='rotate-90'
+                  />
+                </IconButton>
+              </View>
+              <View className='flex-1'>
                 <FastImage
                   className='h-full object-cover'
                   source={{ uri, priority: FastImage.priority.normal }}
                   resizeMode={FastImage.resizeMode.cover}
                 />
-              )}
-            </View>
-            <IconButton className='w-[40px] h-[40px] bg-red-8 rounded-full ml-[30px]'>
-              <ArrowLineIcon
-                color='white'
-                width={18}
-                height={18}
-                className='rotate-90'
-              />
-            </IconButton>
-          </View>
+              </View>
+            </>
+          )}
         </View>
         {isVideo && (
           <View className='flex-row items-center justify-between bg-[#0b0c13] py-[10px] px-4'>
@@ -159,38 +189,106 @@ function EditPreviewReel({ reel, setStep }: EditPreviewReelProps) {
             </View>
           </View>
         )}
-        <View className='h-[172px] justify-center px-4 mt-2'>
-          {isVideo && (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              <View className='flex-row items-start pt-3'>
-                {Array.from({ length: Math.floor(duration) }).map((_, i) => {
-                  const showLabel = i % 5 === 0;
-                  return (
-                    <View key={i} className='flex-col items-center mr-[20px]'>
-                      {showLabel ? (
-                        <>
-                          <Text className='text-gray-21 font-inter font-normal text-[10px] mb-[4px]'>
-                            {i}s
-                          </Text>
-                        </>
-                      ) : (
-                        <View className='w-[2px] h-[2px] rounded-full mt-[5px] bg-gray-21' />
-                      )}
-                    </View>
-                  );
-                })}
-                <View className='flex-col items-center'>
-                  <Text className='text-gray-21 font-inter font-normal text-[10px]'>
-                    {Math.floor(duration)}s
-                  </Text>
+        <View className='justify-center px-4 mt-2 pb-5'>
+          <>
+            {isVideo && (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                className='max-h-[24px] mt-2'>
+                <View className='flex-row items-start'>
+                  {Array.from({ length: Math.floor(duration) }).map((_, i) => {
+                    const showLabel = i % 5 === 0;
+                    return (
+                      <View key={i} className='flex-col items-center mr-[20px]'>
+                        {showLabel ? (
+                          <>
+                            <Text className='text-gray-21 font-inter font-normal text-[10px] mb-[4px]'>
+                              {i}s
+                            </Text>
+                          </>
+                        ) : (
+                          <View className='w-[2px] h-[2px] rounded-full mt-[5px] bg-gray-21' />
+                        )}
+                      </View>
+                    );
+                  })}
+                  <View className='flex-col items-center'>
+                    <Text className='text-gray-21 font-inter font-normal text-[10px]'>
+                      {Math.floor(duration)}s
+                    </Text>
+                  </View>
                 </View>
-              </View>
-            </ScrollView>
-          )}
+              </ScrollView>
+            )}
+            <TouchableOpacity className='p-3 rounded-xl bg-dm-primary border border-blue-2 flex-row items-center mt-3'>
+              <NoteIcon />
+              <Text className='font-inter font-normal text-[14px] text-lm-primary ml-[10px]'>
+                Add music
+              </Text>
+            </TouchableOpacity>
+            {isVideo && (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                className='max-h-[70px] mt-2'>
+                {thumbnails.map((uri, index) => (
+                  <FastImage
+                    className={`h-[70px] w-[40px] object-cover border-l border-t border-b border-dm-primary ${
+                      index === 0 && 'rounded-tl-xl rounded-bl-xl'
+                    } ${
+                      index === thumbnails.length - 1 &&
+                      'rounded-tr-xl rounded-br-xl border-r'
+                    }`}
+                    source={{ uri, priority: FastImage.priority.normal }}
+                    resizeMode={FastImage.resizeMode.cover}
+                  />
+                ))}
+              </ScrollView>
+            )}
+          </>
         </View>
       </View>
     );
   }
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const generateThumbnails = async () => {
+      setThumbnails([]);
+      const thumbs: string[] = [];
+
+      const step = 1;
+      const maxFrames = 50;
+      const totalFrames = Math.min(Math.floor(duration / step), maxFrames);
+
+      for (let i = 0; i < totalFrames; i++) {
+        try {
+          const result = await createThumbnail({
+            url: reel.content.content.uri,
+            timeStamp: i * step * 1000
+          });
+          if (!isMounted) return;
+
+          thumbs.push(result.path);
+          setThumbnails(prev => [...prev, result.path]);
+
+          await new Promise(r => setTimeout(r, 100));
+        } catch (e) {
+          console.warn('Thumbnail error at', i, e);
+        }
+      }
+    };
+
+    if (duration > 0) {
+      generateThumbnails();
+    }
+
+    return () => {
+      isMounted = false;
+    };
+  }, [duration]);
 
   return (
     <>

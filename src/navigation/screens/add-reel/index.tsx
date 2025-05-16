@@ -37,6 +37,7 @@ import GalleryIcon from 'assets/svgs/gallery-story.svg';
 import SwitchCameraIcon from 'assets/svgs/switch-camera-reels.svg';
 import PreviewCreateReel from 'components/preview-create-reel';
 import EditPreviewReel from 'components/edit-preview-reel';
+import PublishingReel from 'components/publishing-reel';
 
 export interface RecordReelData {
   uri: string;
@@ -386,6 +387,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
       {step === 3 && (
         <EditPreviewReel reel={reel as ReelCreateData} setStep={setStep} />
       )}
+      {step === 4 && <PublishingReel setStep={setStep} reel={reel} />}
     </SafeAreaView>
   );
 }
