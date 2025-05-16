@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import {
   Permission,
@@ -41,10 +41,35 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
     latitude: number;
     longitude: number;
   } | null>(null);
+  const [userLocation, setUserLocation] = useState(null);
 
   function handleSearch(value: string) {
     setValueSearch(value);
   }
+
+  const memoizedMapView = useMemo(() => {
+    return (
+      <MapView
+        key='default'
+        style={{ flex: 1 }}
+        onPress={e => {
+          const { latitude, longitude } = e.nativeEvent.coordinate;
+          setLocation({ latitude, longitude });
+        }}
+        initialRegion={
+          location || userLocation
+            ? {
+                latitude: (location || userLocation).latitude,
+                longitude: (location || userLocation).longitude,
+                latitudeDelta: 0.01,
+                longitudeDelta: 0.01
+              }
+            : undefined
+        }>
+        {location && <Marker coordinate={location} />}
+      </MapView>
+    );
+  }, [location, userLocation]);
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -84,6 +109,29 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
       });
     }
   }, [activeLocation]);
+
+  useEffect(() => {
+    const requestLocation = async () => {
+      Geolocation.getCurrentPosition(
+        position => {
+          const { latitude, longitude } = position.coords;
+          setUserLocation({ latitude, longitude });
+        },
+        error => {
+          console.warn(error.code, error.message);
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 10000,
+          forceRequestLocation: true,
+          showLocationDialog: true
+        }
+      );
+    };
+
+    requestLocation();
+  }, []);
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
@@ -202,21 +250,7 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
       )}
       {activeTab === 'map' && (
         <View className='relative flex-1'>
-          <MapView
-            key='default'
-            style={{ flex: 1 }}
-            onPress={e => {
-              const { latitude, longitude } = e.nativeEvent.coordinate;
-              setLocation({ latitude, longitude });
-            }}
-            initialRegion={{
-              latitude: location?.latitude || 37.78825,
-              longitude: location?.longitude || -122.4324,
-              latitudeDelta: 0.01,
-              longitudeDelta: 0.01
-            }}>
-            {location && <Marker coordinate={location} />}
-          </MapView>
+          {memoizedMapView}
           <View className='absolute left-0 bottom-7 w-full px-4'>
             <TouchableOpacity
               className={`flex-1 justify-center items-center bg-red-1 h-[49px] rounded-lg ${

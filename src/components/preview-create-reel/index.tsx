@@ -709,7 +709,9 @@ function PreviewCreateReel({
             Edit
           </Text>
         </TouchableOpacity>
-        <TouchableOpacity className='py-3 rounded-xl ml-3 bg-red-11 flex-1'>
+        <TouchableOpacity
+          className='py-3 rounded-xl ml-3 bg-red-11 flex-1'
+          onPress={() => setStep(4)}>
           <Text className='font-inter font-normal text-[15px] text-lm-primary text-center'>
             Continue
           </Text>
