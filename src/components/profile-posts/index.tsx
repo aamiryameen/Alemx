@@ -268,29 +268,47 @@ const ProfilePosts = ({
       ];
     } else if (isFeed) {
       if (user?.nickname === item?.profile_data?.nickname) {
-        newBtns = [
-          {
-            icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
-            text: item?.is_saved ? 'Unsave post' : 'Save post',
-            onPress: () => handleSaveOrUnSavePost()
-          },
-          {
-            icon: <CLockIcon color='#717171' />,
-            text: 'Likes',
-            onPress: () => {
-              handleOpenWhoLikesSheet();
-              handleMenuClose();
+        if (isFull) {
+          newBtns = [
+            {
+              icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
+              text: item?.is_saved ? 'Unsave post' : 'Save post',
+              onPress: () => handleSaveOrUnSavePost()
+            },
+            {
+              icon: <CLockIcon color='#717171' />,
+              text: 'Likes',
+              onPress: () => {
+                handleOpenWhoLikesSheet();
+                handleMenuClose();
+              }
             }
-          },
-          {
-            icon: <FullScreenIcon color='#717171' />,
-            text: 'Open in full screen',
-            onPress: () => {
-              handleRedirectToViewPost();
-              handleMenuClose();
+          ];
+        } else {
+          newBtns = [
+            {
+              icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
+              text: item?.is_saved ? 'Unsave post' : 'Save post',
+              onPress: () => handleSaveOrUnSavePost()
+            },
+            {
+              icon: <CLockIcon color='#717171' />,
+              text: 'Likes',
+              onPress: () => {
+                handleOpenWhoLikesSheet();
+                handleMenuClose();
+              }
+            },
+            {
+              icon: <FullScreenIcon color='#717171' />,
+              text: 'Open in full screen',
+              onPress: () => {
+                handleRedirectToViewPost();
+                handleMenuClose();
+              }
             }
-          }
-        ];
+          ];
+        }
       } else if (!isFull && isFeed) {
         newBtns = [
           {
@@ -741,8 +759,7 @@ const ProfilePosts = ({
             )}
             <View className='ml-[10px]'>
               <Text className='font-inter text-sm font-normal text-txt-dm-primary'>
-                {/* {item?.profile_data?.nickname} */}
-                {isVisibleMediaPopup ? 'true' : 'false'}
+                {item?.profile_data?.nickname}
               </Text>
               <Text className='font-inter text-xs font-normal text-gray-6 mt-2'>
                 {timeAgo(item.created)}
