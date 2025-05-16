@@ -1,8 +1,19 @@
-import { useRef, useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Animated,
+  GestureResponderEvent,
+  Keyboard,
+  PanResponder,
+  PanResponderGestureState,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
+} from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Video from 'react-native-video';
-
 import IconButton from 'components/icon-button';
 
 import CloseIcon from 'assets/svgs/close-reels.svg';
@@ -11,18 +22,321 @@ import MusicIcon from 'assets/svgs/music-reels.svg';
 import TextIcon from 'assets/svgs/text-reels.svg';
 import SmileIcon from 'assets/svgs/smile-reels.svg';
 import CutIcon from 'assets/svgs/cut-reels.svg';
-import { ReelContentData } from 'navigation/screens/add-reel';
+import TrashIcon from 'assets/svgs/trash.svg';
+import {
+  ReelContentData,
+  ReelCreateData,
+  ReelStickerData,
+  ReelTextsData
+} from 'navigation/screens/add-reel';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import PickSmileReel from 'components/pick-smile-reel';
+import LinearGradient from 'react-native-linear-gradient';
+import TrackIcon from 'assets/svgs/track.svg';
+import NightModeOffIcon from 'assets/svgs/night-mode-off.svg';
+import NightModeOnIcon from 'assets/svgs/night-mode-on.svg';
+import TextReelRightIcon from 'assets/svgs/text-reel-right.svg';
+import TextReelLeftIcon from 'assets/svgs/text-left-reel.svg';
+import PaletteIcon from 'assets/svgs/palette.svg';
+import StyleTextIcon from 'assets/svgs/style-text.svg';
+import { colorsForCreateReel } from './colors';
+import { useNavigation } from '@react-navigation/native';
+
+const MIN_Y = 10;
+const MAX_Y = 70;
+const MAX_X = 90;
 
 interface PreviewCreateReelProps {
   handleClose: () => void;
   activeReel: ReelContentData | null;
+  reel: ReelCreateData;
+  setReel: (value: any) => void;
+  setStep: (value: number) => void;
 }
 
 function PreviewCreateReel({
   handleClose,
-  activeReel
+  activeReel,
+  reel,
+  setReel,
+  setStep
 }: PreviewCreateReelProps) {
   const videoPlayerRef = useRef<any>(null);
+  const smileSheetRef = useRef<BottomSheetModal>(null);
+  const [height, setHeight] = useState(0);
+  const [width, setWidth] = useState(0);
+  const [activeStickerDelete, setActiveStickerDelete] =
+    useState<ReelStickerData | null>(null);
+  const [activeTextDelete, setActiveTextDelete] =
+    useState<ReelTextsData | null>(null);
+  const sliderHeight = 280;
+  const minFontSize = 12;
+  const maxFontSize = 48;
+  const [fontSize, setFontSize] = useState(maxFontSize);
+  const [sliderY, setSliderY] = useState(0);
+  const [isAddText, setIsAddText] = useState(false);
+  const [tempInfoText, setTempInfoText] = useState({
+    size: fontSize,
+    bg: 'transparent',
+    isNight: false,
+    x: 20,
+    y: 30,
+    text: '',
+    color: 'white',
+    fontFamily: 'Inter-Regular'
+  });
+  const [isNight, setIsNight] = useState(false);
+  const [isPalette, setIsPalette] = useState(false);
+  const fonts = [
+    'Arista-Pro-Regular-trial',
+    'Inter-Bold',
+    'Inter-Light',
+    'Inter-Medium',
+    'Inter-Regular',
+    'Inter-SemiBold'
+  ];
+  const [isTextLeft, setIsTextLeft] = useState(true);
+  const navigation = useNavigation();
+
+  function updateStickerPosition(index: number, dx: number, dy: number) {
+    if (!reel) {
+      console.error('Reel is undefined or null');
+      return;
+    }
+
+    const stickers = reel.content.stickers ?? [];
+
+    if (!stickers[index]) {
+      console.error('Invalid sticker index');
+      return;
+    }
+
+    const sticker = stickers[index];
+
+    const newX = Math.min(MAX_X, Math.max(0, sticker.x + (dx / width) * 100));
+    const newY = Math.min(
+      MAX_Y,
+      Math.max(MIN_Y, sticker.y + (dy / height) * 100)
+    );
+
+    const updatedStickers = [...stickers];
+    updatedStickers[index] = { ...sticker, x: newX, y: newY };
+
+    setReel((prev: any) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        content: {
+          ...prev.content,
+          stickers: updatedStickers
+        }
+      };
+    });
+  }
+
+  function updateTextPosition(index: number, dx: number, dy: number) {
+    if (!reel) {
+      console.error('Reel is undefined or null');
+      return;
+    }
+
+    const texts = reel.content.texts ?? [];
+
+    if (!texts[index]) {
+      console.error('Invalid sticker index');
+      return;
+    }
+
+    const text = texts[index];
+
+    const newX = Math.min(MAX_X, Math.max(0, text.x + (dx / width) * 100));
+    const newY = Math.min(MAX_Y, Math.max(MIN_Y, text.y + (dy / height) * 100));
+
+    const updatedTexts = [...texts];
+    updatedTexts[index] = { ...text, x: newX, y: newY };
+
+    setReel((prev: any) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        content: {
+          ...prev.content,
+          texts: updatedTexts
+        }
+      };
+    });
+  }
+
+  function saveStickerPosition(index: number) {
+    if (!reel) {
+      console.error('Reel is undefined or null');
+      return;
+    }
+
+    const stickers = reel.content.stickers ?? [];
+
+    if (!stickers[index]) {
+      console.error('Invalid sticker index');
+      return;
+    }
+
+    const sticker = stickers[index];
+  }
+
+  function saveTextPosition(index: number) {
+    if (!reel) {
+      console.error('Reel is undefined or null');
+      return;
+    }
+
+    const texts = reel.content.texts ?? [];
+
+    if (!texts[index]) {
+      console.error('Invalid sticker index');
+      return;
+    }
+
+    const text = texts[index];
+  }
+
+  const handleOpenShareSheet = useCallback(() => {
+    smileSheetRef.current?.present();
+  }, []);
+
+  function handlePickStiker(url: string) {
+    setReel((prev: any) => {
+      if (!prev) return prev;
+
+      const updatedStickers = [
+        ...(prev.content.stickers ?? []),
+        { url, x: 5, y: 5, width: 110, height: 110 }
+      ];
+
+      return {
+        ...prev,
+        content: {
+          ...prev.content,
+          stickers: updatedStickers
+        }
+      };
+    });
+  }
+
+  function deleteActiveSticker() {
+    if (!reel || !activeStickerDelete) return;
+
+    const updatedStickers = reel.content.stickers.filter(
+      sticker =>
+        !(
+          sticker.url === activeStickerDelete.url &&
+          sticker.x === activeStickerDelete.x &&
+          sticker.y === activeStickerDelete.y &&
+          sticker.width === activeStickerDelete.width &&
+          sticker.height === activeStickerDelete.height
+        )
+    );
+
+    setReel({
+      ...reel,
+      content: {
+        ...reel.content,
+        stickers: updatedStickers
+      }
+    });
+
+    setActiveStickerDelete(null);
+  }
+
+  function deleteActiveText() {
+    if (!reel || !activeTextDelete) return;
+
+    const updatedTexts = reel.content.texts.filter(
+      text =>
+        !(
+          text.text === activeTextDelete.text &&
+          text.x === activeTextDelete.x &&
+          text.y === activeTextDelete.y &&
+          text.size === activeTextDelete.size &&
+          text.bg === activeTextDelete.bg &&
+          text.color === activeTextDelete.color
+        )
+    );
+
+    setReel({
+      ...reel,
+      content: {
+        ...reel.content,
+        texts: updatedTexts
+      }
+    });
+
+    setActiveTextDelete(null);
+  }
+
+  const panResponder = PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onPanResponderMove: (
+      _: GestureResponderEvent,
+      gestureState: PanResponderGestureState
+    ) => {
+      let newY = Math.min(sliderHeight, Math.max(0, sliderY + gestureState.dy));
+      setSliderY(newY);
+
+      const percentage = 1 - newY / sliderHeight;
+      const newFontSize =
+        minFontSize + (maxFontSize - minFontSize) * percentage;
+      setFontSize(newFontSize);
+    }
+  });
+
+  function handlePressNightMode() {
+    if (isNight) {
+      setIsNight(false);
+    } else {
+      setIsNight(true);
+      setTempInfoText(prev => ({ ...prev, bg: 'white', color: 'black' }));
+    }
+  }
+
+  function handleAddText() {
+    if (tempInfoText.text) {
+      setReel((prev: any) => {
+        if (!prev) return prev;
+
+        const updatedTexts = [
+          ...(prev.content.texts ?? []),
+          {
+            text: tempInfoText.text,
+            x: tempInfoText.x,
+            y: tempInfoText.y,
+            size: tempInfoText.size,
+            bg: tempInfoText.bg,
+            color: tempInfoText.color
+          }
+        ];
+
+        return {
+          ...prev,
+          content: {
+            ...prev.content,
+            texts: updatedTexts
+          }
+        };
+      });
+      setIsAddText(false);
+      setTempInfoText({
+        size: fontSize,
+        bg: 'transparent',
+        isNight: false,
+        x: 20,
+        y: 30,
+        text: '',
+        color: 'white',
+        fontFamily: 'Inter-Regular'
+      });
+      setIsTextLeft(true);
+    }
+  }
 
   function renderReelContent() {
     if (!activeReel || !activeReel.content) return null;
@@ -63,35 +377,334 @@ function PreviewCreateReel({
     );
   }
 
+  function renderStickers() {
+    if (!activeReel?.stickers) return null;
+
+    return activeReel.stickers.map((item, index) => {
+      let longPressTimeout: NodeJS.Timeout;
+      let startX = item.x;
+      let startY = item.y;
+
+      const panResponder = PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onPanResponderGrant: () => {
+          startX = item.x;
+          startY = item.y;
+
+          longPressTimeout = setTimeout(() => {
+            setActiveStickerDelete(item);
+            setIsAddText(false);
+          }, 400);
+        },
+        onPanResponderMove: (_, gestureState) => {
+          clearTimeout(longPressTimeout);
+          updateStickerPosition(index, gestureState.dx, gestureState.dy);
+        },
+        onPanResponderRelease: () => {
+          clearTimeout(longPressTimeout);
+          saveStickerPosition(index);
+
+          const endX = activeReel.stickers[index].x;
+          const endY = activeReel.stickers[index].y;
+
+          const deltaX = Math.abs(endX - startX);
+          const deltaY = Math.abs(endY - startY);
+          const movementThreshold = 3;
+
+          if (deltaX < movementThreshold && deltaY < movementThreshold) {
+            setActiveStickerDelete(item);
+            setIsAddText(false);
+          }
+        },
+        onPanResponderTerminate: () => {
+          clearTimeout(longPressTimeout);
+        }
+      });
+
+      return (
+        <View
+          key={index}
+          {...panResponder.panHandlers}
+          style={{
+            position: 'absolute',
+            left: `${item.x}%`,
+            top: `${item.y}%`,
+            width: item.width,
+            height: item.height,
+            zIndex: 1
+          }}>
+          <FastImage
+            style={{ width: '100%', height: '100%' }}
+            source={{ uri: item.url }}
+            resizeMode={FastImage.resizeMode.cover}
+          />
+        </View>
+      );
+    });
+  }
+
+  function renderTexts() {
+    if (!activeReel?.texts) return null;
+
+    return activeReel.texts.map((item, index) => {
+      let longPressTimeout: NodeJS.Timeout;
+      let startX = item.x;
+      let startY = item.y;
+
+      const panResponder = PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onPanResponderGrant: () => {
+          startX = item.x;
+          startY = item.y;
+
+          longPressTimeout = setTimeout(() => {
+            setActiveTextDelete(item);
+            setIsAddText(false);
+          }, 400);
+        },
+        onPanResponderMove: (_, gestureState) => {
+          clearTimeout(longPressTimeout);
+          updateTextPosition(index, gestureState.dx, gestureState.dy);
+        },
+        onPanResponderRelease: () => {
+          clearTimeout(longPressTimeout);
+          saveTextPosition(index);
+
+          const endX = activeReel.texts[index].x;
+          const endY = activeReel.texts[index].y;
+
+          const deltaX = Math.abs(endX - startX);
+          const deltaY = Math.abs(endY - startY);
+          const movementThreshold = 3;
+
+          if (deltaX < movementThreshold && deltaY < movementThreshold) {
+            setActiveTextDelete(item);
+            setIsAddText(false);
+          }
+        },
+        onPanResponderTerminate: () => {
+          clearTimeout(longPressTimeout);
+        }
+      });
+
+      return (
+        <Text
+          key={index}
+          {...panResponder.panHandlers}
+          style={{
+            left: `${item.x}%`,
+            top: `${item.y}%`,
+            color: item.color,
+            backgroundColor: item.bg,
+            borderRadius: 8,
+            overflow: 'hidden',
+            fontSize: item.size
+          }}
+          className='font-inter font-medium text-lm-primary absolute z-10  p-2'>
+          {item.text}
+        </Text>
+      );
+    });
+  }
+
   return (
     <View className='w-full h-full'>
-      <View className='bg-gray-2 relative overflow-hidden flex-1'>
-        <IconButton
-          onPress={handleClose}
-          className='absolute top-[16px] left-[17px] z-20'>
-          <CloseIcon width={30} height={30} />
-        </IconButton>
-        {renderReelContent()}
-        <View className='absolute bottom-[34px] left-0 flex-row items-center justify-between px-6 w-full z-20'>
-          <IconButton className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2'>
-            <FilterIcon />
+      <View
+        className='bg-gray-2 relative overflow-hidden flex-1'
+        onLayout={event => {
+          const { height, width } = event.nativeEvent.layout;
+          setHeight(height);
+          setWidth(width);
+        }}>
+        {!isAddText ? (
+          <IconButton
+            onPress={handleClose}
+            className='absolute top-[16px] left-[17px] z-20'>
+            <CloseIcon width={30} height={30} />
           </IconButton>
-          <IconButton className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2'>
-            <MusicIcon />
-          </IconButton>
-          <IconButton className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2'>
-            <TextIcon />
-          </IconButton>
-          <IconButton className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2'>
-            <SmileIcon />
-          </IconButton>
-          <IconButton className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2'>
-            <CutIcon />
-          </IconButton>
-        </View>
+        ) : (
+          <View className='absolute top-[16px] left-0 z-20 px-[17px] flex-row items-center justify-between w-full'>
+            <IconButton onPress={handleClose}>
+              <CloseIcon width={30} height={30} />
+            </IconButton>
+            <View className='flex-row items-center'>
+              <IconButton onPress={handlePressNightMode}>
+                {isNight ? <NightModeOnIcon /> : <NightModeOffIcon />}
+              </IconButton>
+              <IconButton
+                className='mx-[13px]'
+                onPress={() => {
+                  setIsTextLeft(!isTextLeft);
+                  setTempInfoText(prev => ({
+                    ...prev,
+                    x: 90
+                  }));
+                }}>
+                {isTextLeft ? <TextReelLeftIcon /> : <TextReelRightIcon />}
+              </IconButton>
+              <IconButton onPress={() => setIsPalette(!isPalette)}>
+                {isPalette ? <PaletteIcon /> : <StyleTextIcon />}
+              </IconButton>
+            </View>
+            <TouchableOpacity onPress={handleAddText}>
+              <Text className='font-inter font-normal text-[17px] text-lm-primary'>
+                Done
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+        <TouchableOpacity
+          activeOpacity={1}
+          onPress={() => {
+            activeStickerDelete && setActiveStickerDelete(null);
+            isAddText && setIsAddText(false);
+            activeTextDelete && setActiveTextDelete(null);
+          }}>
+          {renderReelContent()}
+        </TouchableOpacity>
+        {renderStickers()}
+        {renderTexts()}
+        {!activeStickerDelete && !activeTextDelete && !isAddText && (
+          <View className='absolute bottom-[34px] left-0 flex-row items-center justify-between px-6 w-full z-20'>
+            <IconButton className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2'>
+              <FilterIcon />
+            </IconButton>
+            <IconButton className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2'>
+              <MusicIcon />
+            </IconButton>
+            <IconButton
+              className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2'
+              onPress={() => setIsAddText(true)}>
+              <TextIcon />
+            </IconButton>
+            <IconButton
+              className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2'
+              onPress={handleOpenShareSheet}>
+              <SmileIcon />
+            </IconButton>
+            <IconButton className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2'>
+              <CutIcon />
+            </IconButton>
+          </View>
+        )}
+        {isAddText && (
+          <ScrollView
+            className='absolute bottom-[0px] w-full z-20 mb-4'
+            horizontal
+            showsHorizontalScrollIndicator={false}>
+            {isPalette
+              ? colorsForCreateReel.map((item, index) => (
+                  <TouchableOpacity
+                    key={index}
+                    onPress={() =>
+                      setTempInfoText(prev => ({ ...prev, bg: item }))
+                    }>
+                    <View
+                      className='border-2 border-lm-primary w-[36px] h-[36px] mx-2 rounded-[15px] justify-center items-center'
+                      style={{
+                        backgroundColor: item
+                      }}>
+                      {item === tempInfoText.bg && (
+                        <View className='w-[14px] h-[14px] bg-lm-primary rounded-full' />
+                      )}
+                    </View>
+                  </TouchableOpacity>
+                ))
+              : fonts.map((item, index) => (
+                  <TouchableOpacity
+                    key={index}
+                    className={`px-[11px] py-[9px] mx-2 rounded-2xl border border-transparent ${
+                      item === tempInfoText.fontFamily &&
+                      'bg-gray-10 border-gray-12'
+                    }`}
+                    onPress={() =>
+                      setTempInfoText(prev => ({ ...prev, fontFamily: item }))
+                    }>
+                    <Text
+                      style={{
+                        fontFamily: item
+                      }}
+                      className='text-lm-primary text-[20px]'>
+                      Aa
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+          </ScrollView>
+        )}
+        {isAddText && (
+          <View className={`z-20 absolute top-[198px] left-[65px]`}>
+            <TextInput
+              autoFocus
+              value={tempInfoText.text}
+              onChangeText={text =>
+                setTempInfoText(prev => ({ ...prev, text }))
+              }
+              placeholderTextColor='rgba(255,255,255,0.6)'
+              style={{
+                fontSize: fontSize,
+                color: tempInfoText.color,
+                backgroundColor: tempInfoText.bg,
+                fontFamily: tempInfoText.fontFamily
+              }}
+              className='rounded-2xl p-2'
+              onStartShouldSetResponder={() => false}
+            />
+          </View>
+        )}
+        {activeStickerDelete && (
+          <View className='absolute bottom-[34px] left-0 flex-row items-center justify-between px-6 w-full z-20'>
+            <View />
+            <IconButton
+              className='w-[52px] h-[52px] rounded-full bg-[#ff3f5f26] border border-[#d6334e]'
+              onPress={deleteActiveSticker}>
+              <TrashIcon color='white' />
+            </IconButton>
+            <View />
+          </View>
+        )}
+        {activeTextDelete && (
+          <View className='absolute bottom-[34px] left-0 flex-row items-center justify-between px-6 w-full z-20'>
+            <View />
+            <IconButton
+              className='w-[52px] h-[52px] rounded-full bg-[#ff3f5f26] border border-[#d6334e]'
+              onPress={deleteActiveText}>
+              <TrashIcon color='white' />
+            </IconButton>
+            <View />
+          </View>
+        )}
+        {isAddText && (
+          <View className='absolute top-[157px] left-[32px]'>
+            <View style={{ alignItems: 'center' }}>
+              <View
+                style={{
+                  height: sliderHeight
+                }}
+                className='relative justify-center items-center'>
+                <View
+                  style={{
+                    height: sliderHeight
+                  }}
+                  className='absolute  justify-center items-center'>
+                  <TrackIcon style={{ transform: [{ rotate: '0deg' }] }} />
+                </View>
+
+                <View
+                  {...panResponder.panHandlers}
+                  style={{
+                    top: sliderY - 16
+                  }}
+                  className='z-10 bg-lm-primary rounded-full w-[32px] h-[32px] absolute'
+                />
+              </View>
+            </View>
+          </View>
+        )}
       </View>
       <View className='flex-row items-center justify-center mt-3 mb-2 px-4'>
-        <TouchableOpacity className='py-3 rounded-xl bg-gray-2 flex-1'>
+        <TouchableOpacity
+          className='py-3 rounded-xl bg-gray-2 flex-1'
+          onPress={() => setStep(3)}>
           <Text className='font-inter font-normal text-[15px] text-lm-primary text-center'>
             Edit
           </Text>
@@ -102,6 +715,10 @@ function PreviewCreateReel({
           </Text>
         </TouchableOpacity>
       </View>
+      <PickSmileReel
+        sheetRef={smileSheetRef}
+        handlePickStiker={handlePickStiker}
+      />
     </View>
   );
 }
