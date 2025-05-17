@@ -1209,6 +1209,8 @@ PODS:
   - react-native-compressor (1.6.1):
     - NextLevelSessionExporter
     - React-Core
+  - react-native-create-thumbnail (2.1.1):
+    - React-Core
   - react-native-date-picker (5.0.8):
     - React-Core
   - react-native-document-picker (9.3.1):
@@ -1962,6 +1964,7 @@ DEPENDENCIES:
   - "react-native-blur (from `../node_modules/@react-native-community/blur`)"
   - react-native-branch (from `../node_modules/react-native-branch`)
   - react-native-compressor (from `../node_modules/react-native-compressor`)
+  - react-native-create-thumbnail (from `../node_modules/react-native-create-thumbnail`)
   - react-native-date-picker (from `../node_modules/react-native-date-picker`)
   - react-native-document-picker (from `../node_modules/react-native-document-picker`)
   - react-native-fbsdk-next (from `../node_modules/react-native-fbsdk-next`)
@@ -2163,6 +2166,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-branch"
   react-native-compressor:
     :path: "../node_modules/react-native-compressor"
+  react-native-create-thumbnail:
+    :path: "../node_modules/react-native-create-thumbnail"
   react-native-date-picker:
     :path: "../node_modules/react-native-date-picker"
   react-native-document-picker:
@@ -2381,6 +2386,7 @@ SPEC CHECKSUMS:
   react-native-blur: ea0f2cd4d0a737885d4d0b5da493877f697afcc1
   react-native-branch: b3186ea540c320e02158e6ee5d5fb0de18d10998
   react-native-compressor: 03783a630b60aff10832932359da4b90f20f425d
+  react-native-create-thumbnail: 733160dca9a548262e1030e7fcdae90a93d203ca
   react-native-date-picker: efc84d576cf2637a9697853e790c40f2790bd977
   react-native-document-picker: e530c1eb77d367ad0c80a6a02bd2892ef5c0f7c2
   react-native-fbsdk-next: 8dc76b449a731540591366c7f2874df3701da8bd
