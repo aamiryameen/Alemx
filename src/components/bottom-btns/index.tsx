@@ -67,16 +67,16 @@ function BottomBtns({ menuSheetRef }: BottomBtnsProps) {
         handleSheetDismiss();
         handleNavigateToAddStory();
       }
+    },
+    {
+      icon: <ReelsIcon color='#717171' height={20} />,
+      text: 'Create Reel',
+      onPress: (e?: GestureResponderEvent) => {
+        e?.preventDefault();
+        handleSheetDismiss();
+        handleNavigateToAddReel();
+      }
     }
-    // {
-    //   icon: <ReelsIcon color='#717171' height={20} />,
-    //   text: 'Create Reel',
-    //   onPress: (e?: GestureResponderEvent) => {
-    //     e?.preventDefault();
-    //     handleSheetDismiss();
-    //     handleNavigateToAddReel();
-    //   }
-    // }
     // {
     //   icon: <SoundIcon />,
     //   text: 'Adv Campaigns',
