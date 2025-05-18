@@ -387,7 +387,9 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
       {step === 3 && (
         <EditPreviewReel reel={reel as ReelCreateData} setStep={setStep} />
       )}
-      {step === 4 && <PublishingReel setStep={setStep} reel={reel} />}
+      {step === 4 && (
+        <PublishingReel setStep={setStep} reel={reel as ReelCreateData} />
+      )}
     </SafeAreaView>
   );
 }
