@@ -1,6 +1,13 @@
+import { useEffect, useRef, useState } from 'react';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import Video from 'react-native-video';
+import FastImage from 'react-native-fast-image';
+import { createThumbnail } from 'react-native-create-thumbnail';
+
 import IconButton from 'components/icon-button';
-import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { ReelCreateData } from 'navigation/screens/add-reel';
+
 import ArrowIcon from 'assets/svgs/arrow-down.svg';
 import ArrowLineIcon from 'assets/svgs/arrow-line.svg';
 import FilterIcon from 'assets/svgs/filters-reels.svg';
@@ -8,19 +15,11 @@ import MusicIcon from 'assets/svgs/music-reels.svg';
 import TextIcon from 'assets/svgs/text-reels.svg';
 import SmileIcon from 'assets/svgs/smile-reels.svg';
 import CutIcon from 'assets/svgs/cut-reels.svg';
-import Video from 'react-native-video';
-import FastImage from 'react-native-fast-image';
-import { useEffect, useRef, useState } from 'react';
 import PlayIcon from 'assets/svgs/play.svg';
 import PauseIcon from 'assets/svgs/pause.svg';
 import NextReelIcon from 'assets/svgs/next-reel.svg';
 import BackReelIcon from 'assets/svgs/back-reel.svg';
 import NoteIcon from 'assets/svgs/note.svg';
-import { ReelCreateData } from 'navigation/screens/add-reel';
-
-import { createThumbnail } from 'react-native-create-thumbnail';
-
-import RNFS from 'react-native-fs';
 
 interface EditPreviewReelProps {
   reel: ReelCreateData;
@@ -254,6 +253,10 @@ function EditPreviewReel({ reel, setStep }: EditPreviewReelProps) {
 
   useEffect(() => {
     let isMounted = true;
+    console.log(
+      'reel.content.content.uri: ' +
+        JSON.stringify(reel.content.content.uri, null, 2)
+    );
 
     const generateThumbnails = async () => {
       setThumbnails([]);

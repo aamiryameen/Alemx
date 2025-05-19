@@ -85,7 +85,7 @@ function ActionSheet(
               onPress={
                 handleBtnCustomClose ? handleBtnCustomClose : handleCloseSheet
               }
-              className='absolute left-0 top-[12px] z-50 bg-gray-2 p-[7px]'>
+              className='absolute left-0 top-[0px] z-50 bg-gray-2 p-[7px]'>
               <CloseIcon />
             </IconButton>
           )}
@@ -95,8 +95,8 @@ function ActionSheet(
             </View>
           )}
           <Headline
-            className={`flex-1 text-center font-int-semibold ${
-              btnClose && 'text-lm-primary mt-[8px]'
+            className={`flex-1 text-center font-int-semibold mt-[-2px] ${
+              btnClose && 'text-lm-primary mt-[-2px]'
             }`}>
             {title}
           </Headline>

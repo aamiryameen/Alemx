@@ -1,12 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Animated,
   GestureResponderEvent,
-  Keyboard,
   PanResponder,
   PanResponderGestureState,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
@@ -14,7 +11,18 @@ import {
 } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Video from 'react-native-video';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useNavigation } from '@react-navigation/native';
+
 import IconButton from 'components/icon-button';
+import PickSmileReel from 'components/pick-smile-reel';
+
+import {
+  ReelContentData,
+  ReelCreateData,
+  ReelStickerData,
+  ReelTextsData
+} from 'navigation/screens/add-reel';
 
 import CloseIcon from 'assets/svgs/close-reels.svg';
 import FilterIcon from 'assets/svgs/filters-reels.svg';
@@ -23,15 +31,6 @@ import TextIcon from 'assets/svgs/text-reels.svg';
 import SmileIcon from 'assets/svgs/smile-reels.svg';
 import CutIcon from 'assets/svgs/cut-reels.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
-import {
-  ReelContentData,
-  ReelCreateData,
-  ReelStickerData,
-  ReelTextsData
-} from 'navigation/screens/add-reel';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import PickSmileReel from 'components/pick-smile-reel';
-import LinearGradient from 'react-native-linear-gradient';
 import TrackIcon from 'assets/svgs/track.svg';
 import NightModeOffIcon from 'assets/svgs/night-mode-off.svg';
 import NightModeOnIcon from 'assets/svgs/night-mode-on.svg';
@@ -39,8 +38,8 @@ import TextReelRightIcon from 'assets/svgs/text-reel-right.svg';
 import TextReelLeftIcon from 'assets/svgs/text-left-reel.svg';
 import PaletteIcon from 'assets/svgs/palette.svg';
 import StyleTextIcon from 'assets/svgs/style-text.svg';
+
 import { colorsForCreateReel } from './colors';
-import { useNavigation } from '@react-navigation/native';
 
 const MIN_Y = 10;
 const MAX_Y = 70;

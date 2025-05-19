@@ -64,7 +64,7 @@ function PickSmileReel({ sheetRef, handlePickStiker }: PickSmileReelProps) {
               } mr-2`}>
               <Text
                 className={`font-inter font-normal text-[13px] ${
-                  item !== activeFilter ? 'text-lm-primary' : 'text-[#0a0b13]'
+                  item !== activeFilter ? 'text-lm-primary' : 'text-black-9'
                 }`}>
                 {item === 'Recently used' && `#  `}
                 {item}

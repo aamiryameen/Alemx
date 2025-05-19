@@ -111,6 +111,7 @@ module.exports = {
         'black-6': '#212328',
         'black-7': '#191b2a',
         'black-8': '#000000b3',
+        'black-9': '#0a0b13',
         'yellow-1': '#b79f3d',
         'yellow-2': '#cfa20080',
         'yellow-3': '#FFC700',
