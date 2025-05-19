@@ -1,0 +1,343 @@
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { Dimensions, ScrollView, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Video from 'react-native-video';
+import { TouchableOpacity } from 'react-native-gesture-handler';
+import { useNavigation } from '@react-navigation/native';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import FastImage from 'react-native-fast-image';
+
+import useUser from 'store/user';
+import { formatSortReelsType } from 'lib/utils/format-types-reels';
+import { IS_IOS } from 'lib/constants/platform';
+
+import type { RootStackScreenProps } from 'types/navigation';
+
+import BlurButton from 'components/blur-button';
+import IconButton from 'components/icon-button';
+import ReelsDropDown from 'components/reels-dropdown';
+import ReelsTagText from 'components/reels-tag-text';
+import UserAvatar from 'components/avatar/user';
+
+import ArrowDownIcon from 'assets/svgs/arrow-down.svg';
+import ChatReelsIcon from 'assets/svgs/chat-reels.svg';
+import DislikeReelsIcon from 'assets/svgs/dislike-reels.svg';
+import HeartReelsIcon from 'assets/svgs/heart-reels.svg';
+import LikeReelsIcon from 'assets/svgs/like-reels.svg';
+import PauseReelsIcon from 'assets/svgs/pause-reels.svg';
+import PlusIcon from 'assets/svgs/plus.svg';
+import PointsIcon from 'assets/svgs/points.svg';
+import RepostReelsIcon from 'assets/svgs/report-reels.svg';
+import SaveReelsIcon from 'assets/svgs/save-reels.svg';
+import ShareReelsIcon from 'assets/svgs/share-reels.svg';
+import PersonReelsIcon from 'assets/svgs/person-reels.svg';
+import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
+import TaggedPeople from 'components/tagged-people';
+
+export interface DropDownReelsType {
+  title: string;
+  svg?: React.JSX.Element;
+  onPress: () => void;
+}
+
+function PreviewPublishReelsScreen({
+  route,
+  navigation
+}: RootStackScreenProps<'PreviewPublishReels'>) {
+  const reel = route?.params?.reel;
+  const [isPause, setIsPause] = useState(false);
+  const user = useUser(state => state.user);
+  const [isVisibleSort, setIsVisibleSort] = useState(false);
+  const [isVisibleMenu, setIsVisibleMenu] = useState(false);
+  const [activeSort, setActiveSort] = useState({
+    title: 'MY_REELS',
+    svg: <LikeReelsIcon />
+  });
+  const taggedSheetRef = useRef<BottomSheetModal>(null);
+
+  const [height, setHeight] = useState(0);
+
+  const menuTypes: DropDownReelsType[] = [
+    {
+      title: 'SAVE',
+      svg: <SaveReelsIcon />,
+      onPress: () => {
+        handlePressOutside();
+      }
+    },
+    {
+      title: 'NOT_INTERESTED',
+      svg: <DislikeReelsIcon />,
+      onPress: () => {
+        handlePressOutside();
+      }
+    },
+    {
+      title: 'REPORT',
+      svg: <RepostReelsIcon color='white' />,
+      onPress: () => {
+        handlePressOutside();
+      }
+    }
+  ];
+
+  function handlePressOutside() {
+    if (isVisibleSort) {
+      setIsVisibleSort(false);
+    }
+
+    if (isVisibleMenu) {
+      setIsVisibleMenu(false);
+    }
+  }
+
+  function handleRedirectToProfileUser(user_id: string) {
+    if (user?.user_id === user_id) {
+      navigation.navigate('MyProfile', {
+        screen: 'Profile',
+        params: { sentContactEmail: false }
+      });
+    } else {
+      navigation.navigate('PublicProfile', {
+        screen: 'Profile',
+        params: {
+          id: user_id
+        }
+      });
+    }
+  }
+
+  function handleRedirectToLocation() {
+    if (reel?.location) {
+      navigation.navigate('LocationReels', {
+        location: {
+          name: reel.location.display_name || '',
+          city: reel.location.address?.city || '',
+          state: reel.location.address?.state || '',
+          country: reel.location.address?.country || '',
+          latitude: parseFloat(reel.location.lat as string) || 0,
+          longitude: parseFloat(reel.location.lon as string) || 0
+        }
+      });
+    }
+  }
+
+  function renderItem() {
+    const isVideo =
+      reel.content.content.uri.endsWith('.mp4') ||
+      reel.content.content.uri.endsWith('.mov') ||
+      reel.content.content.uri.endsWith('.avi');
+
+    const uri = reel.content.content.uri.startsWith('/')
+      ? `file://${reel.content.content.uri}`
+      : reel.content.content.uri;
+
+    return (
+      <View style={{ height: height, width: '100%' }}>
+        <TouchableOpacity
+          onPress={() => {
+            isVideo && setIsPause(!isPause);
+            handlePressOutside();
+          }}
+          activeOpacity={1}>
+          {isVideo ? (
+            <Video
+              source={{ uri }}
+              resizeMode='cover'
+              repeat
+              paused={isPause}
+              style={{ height: '100%', width: '100%' }}
+              volume={0}
+            />
+          ) : (
+            <FastImage
+              className='w-full h-full object-cover'
+              source={{
+                uri: uri,
+                priority: FastImage.priority.normal
+              }}
+              resizeMode={FastImage.resizeMode.cover}
+            />
+          )}
+        </TouchableOpacity>
+        {isPause && isVideo && (
+          <View className='absolute w-full h-full justify-center items-center'>
+            <BlurButton
+              icon={<PauseReelsIcon />}
+              handleClick={() => {
+                setIsPause(!isPause);
+                handlePressOutside();
+              }}
+              width={80}
+              height={80}
+              borderRadius={40}
+            />
+          </View>
+        )}
+        <View className='absolute bottom-[33px] left-[0px] bg-transparent w-full px-6 flex-col'>
+          <View>
+            <View className='flex-row items-center'>
+              <TouchableOpacity
+                className='flex-row items-center mr-[10px]'
+                onPress={() => {
+                  handleRedirectToProfileUser(user?.user_id as string);
+                  handlePressOutside();
+                }}>
+                <UserAvatar
+                  category={'GRAY'}
+                  className='w-10 h-10'
+                  source={{ uri: user?.profile_photo }}
+                />
+                <Text className='font-normal text-[14px] text-center text-lm-primary ml-[10px]'>
+                  {user?.nickname}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                className='px-2 py-[5px] border border-gray-10 rounded-lg'
+                onPress={() => {
+                  handlePressOutside();
+                }}>
+                <Text className='font-normal text-[14px] text-center text-lm-primary'>
+                  Follow
+                </Text>
+              </TouchableOpacity>
+            </View>
+            <ReelsTagText
+              caption={reel.caption}
+              customHandle={handlePressOutside}
+            />
+            {((reel.people && reel.people.length !== 0) || reel.location) && (
+              <ScrollView
+                horizontal
+                className='mt-[10px] mr-[75px]'
+                showsHorizontalScrollIndicator={false}>
+                {reel.people && reel.people.length !== 0 && (
+                  <TouchableOpacity
+                    className='flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]'
+                    onPress={handleOpenTaggedSheet}>
+                    <PersonReelsIcon />
+                    <Text className='font-inter font-normal text-[12px] text-lm-primary ml-[6px]'>
+                      {reel.people.length} people
+                    </Text>
+                  </TouchableOpacity>
+                )}
+                {reel.location && (
+                  <TouchableOpacity
+                    className={`${
+                      reel.people && reel.people.length !== 0 && 'ml-[10px]'
+                    } flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]`}
+                    onPress={handleRedirectToLocation}>
+                    <MarkerReelsIcon />
+                    <Text className='font-inter font-normal text-[12px] text-lm-primary ml-[6px]'>
+                      {reel.location.name}, {reel.location.address.city}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </ScrollView>
+            )}
+          </View>
+        </View>
+        <View className='absolute bottom-[33px] right-6'>
+          <TouchableOpacity
+            className='flex-col items-center'
+            onPress={() => {
+              handlePressOutside();
+            }}>
+            <HeartReelsIcon />
+            <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
+              0
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className='flex-col items-center my-[20px]'
+            onPress={() => {
+              handlePressOutside();
+            }}>
+            <ChatReelsIcon />
+            <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
+              0
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className='flex-col items-center'
+            onPress={() => {
+              handlePressOutside();
+            }}>
+            <ShareReelsIcon />
+            <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
+              0
+            </Text>
+          </TouchableOpacity>
+          <IconButton
+            className='mt-[40px]'
+            onPress={() => {
+              setIsVisibleMenu(!isVisibleMenu);
+              isVisibleSort && setIsVisibleSort(false);
+            }}>
+            <PointsIcon color='white' />
+          </IconButton>
+        </View>
+      </View>
+    );
+  }
+
+  const handleOpenTaggedSheet = useCallback(() => {
+    taggedSheetRef.current?.present();
+  }, []);
+
+  return (
+    <SafeAreaView className='flex-1' edges={[]}>
+      {renderItem()}
+      <View
+        className={`z-50 absolute ${
+          IS_IOS ? 'top-0' : 'top-1'
+        } left-0 w-full bg-transparent`}>
+        <SafeAreaView
+          edges={['left', 'right', 'top']}
+          className='flex-1 z-50 mx-[26px] mt-2'>
+          <View className='flex-row items-center justify-between'>
+            <TouchableOpacity
+              className='flex-row items-center'
+              onPress={() => {
+                setIsVisibleSort(!isVisibleSort);
+                isVisibleMenu && setIsVisibleMenu(false);
+              }}>
+              <Text className='font-semibold text-[20px] font-inter text-lm-primary mr-[10px]'>
+                {formatSortReelsType(activeSort.title)}
+              </Text>
+              <ArrowDownIcon color='rgba(255, 255, 255, 0.6)' />
+            </TouchableOpacity>
+            <IconButton
+              onPress={() => {
+                handlePressOutside();
+              }}>
+              <PlusIcon width={16} height={16} />
+            </IconButton>
+          </View>
+        </SafeAreaView>
+      </View>
+      {isVisibleMenu && (
+        <View className='absolute w-[264px] right-[69px] bottom-[24px]'>
+          <SafeAreaView
+            edges={['left', 'right', 'top']}
+            className='flex-1 z-50'>
+            <ReelsDropDown data={menuTypes} />
+          </SafeAreaView>
+        </View>
+      )}
+      <View
+        className='absolute top-0 left-0 w-full h-full justify-end -z-50'
+        onLayout={event => {
+          const { height } = event.nativeEvent.layout;
+          setHeight(height);
+        }}
+      />
+      <TaggedPeople
+        sheetRef={taggedSheetRef}
+        data={reel.people ? reel.people : []}
+      />
+    </SafeAreaView>
+  );
+}
+
+export default PreviewPublishReelsScreen;

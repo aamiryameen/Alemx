@@ -37,7 +37,13 @@ const screenHeight = Dimensions.get('window').height;
 const sheetHeight = screenHeight * 0.85;
 
 function AddPeopleReel({ sheetRef, reel, setReel }: PollReelProps) {
-  const [tempIds, setTempIds] = useState<string[]>([]);
+  const [tempUsers, setTempUsers] = useState<
+    {
+      id: string;
+      nickname: string;
+      profile_photo: string;
+    }[]
+  >([]);
   const [searchValue, setSearchValue] = useState('');
   const { data: savedUsersData, isLoading: savedUsersLoading } =
     useSavedSearchResults();
@@ -67,21 +73,26 @@ function AddPeopleReel({ sheetRef, reel, setReel }: PollReelProps) {
     setSearchValue(value);
   }
 
-  function toggleActiveUser(id: string) {
-    setTempIds(prev => {
-      if (prev.includes(id)) {
-        return prev.filter(userId => userId !== id);
+  function toggleActiveUser(user: {
+    id: string;
+    nickname: string;
+    profile_photo: string;
+  }) {
+    setTempUsers(prev => {
+      const exists = prev.some(u => u.id === user.id);
+      if (exists) {
+        return prev.filter(u => u.id !== user.id);
       } else {
-        return [...prev, id];
+        return [...prev, user];
       }
     });
   }
 
   function handleSavePeople() {
-    if (tempIds.length !== 0) {
+    if (tempUsers.length !== 0) {
       setReel({
         ...reel,
-        people: [...tempIds]
+        people: [...tempUsers]
       });
       handleSheetDismiss();
     }
@@ -89,9 +100,9 @@ function AddPeopleReel({ sheetRef, reel, setReel }: PollReelProps) {
 
   useEffect(() => {
     if (reel.people) {
-      setTempIds(reel.people);
+      setTempUsers(reel.people);
     } else {
-      setTempIds([]);
+      setTempUsers([]);
     }
   }, [reel.people]);
 
@@ -106,7 +117,7 @@ function AddPeopleReel({ sheetRef, reel, setReel }: PollReelProps) {
         <TouchableOpacity className='absolute top-[-27px] right-0'>
           <Text
             className={`font-inter font-normal text-[17px] ${
-              tempIds.length !== 0 ? 'text-lm-primary' : 'text-gray-21'
+              tempUsers.length !== 0 ? 'text-lm-primary' : 'text-gray-21'
             }`}
             onPress={handleSavePeople}>
             Done
@@ -121,11 +132,43 @@ function AddPeopleReel({ sheetRef, reel, setReel }: PollReelProps) {
           keyExtractor={item => item.id.toString()}
           ListHeaderComponent={<></>}
           showsVerticalScrollIndicator={false}
-          extraData={tempIds}
+          extraData={tempUsers}
           renderItem={({ item }) => (
+            // <TouchableOpacity
+            //   className='flex-row items-center justify-between my-[9px]'
+            //   onPress={() => toggleActiveUser({
+
+            //   })}>
+            //   <View className='flex-row items-center'>
+            //     <UserAvatar
+            //       category={'GRAY'}
+            //       className='w-10 h-10'
+            //       source={{ uri: item?.profile_photo as string }}
+            //     />
+            //     <Text className='font-sans font-normal text-base text-lm-primary ml-4'>
+            //       {item?.nickname}
+            //     </Text>
+            //   </View>
+            //   <View
+            //     className={`w-[26px] h-[26px] rounded-full p-[6px] border ${
+            //       tempUsers.includes(item.id.toString())
+            //         ? 'border-red-8'
+            //         : 'border-gray-21'
+            //     }`}>
+            //     {tempUsers.includes(item.id.toString()) && (
+            //       <View className='w-full h-full bg-red-8 rounded-full' />
+            //     )}
+            //   </View>
+            // </TouchableOpacity>
             <TouchableOpacity
               className='flex-row items-center justify-between my-[9px]'
-              onPress={() => toggleActiveUser(item.id.toString())}>
+              onPress={() =>
+                toggleActiveUser({
+                  id: item.id,
+                  nickname: item.nickname,
+                  profile_photo: item.profile_photo as string
+                })
+              }>
               <View className='flex-row items-center'>
                 <UserAvatar
                   category={'GRAY'}
@@ -138,11 +181,11 @@ function AddPeopleReel({ sheetRef, reel, setReel }: PollReelProps) {
               </View>
               <View
                 className={`w-[26px] h-[26px] rounded-full p-[6px] border ${
-                  tempIds.includes(item.id.toString())
+                  tempUsers.some(u => u.id === item.id)
                     ? 'border-red-8'
                     : 'border-gray-21'
                 }`}>
-                {tempIds.includes(item.id.toString()) && (
+                {tempUsers.some(u => u.id === item.id) && (
                   <View className='w-full h-full bg-red-8 rounded-full' />
                 )}
               </View>

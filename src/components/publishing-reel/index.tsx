@@ -222,7 +222,11 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
         <View className='mt-5 items-center justify-center w-full'>
           <View className='rounded-xl overflow-hidden relative'>
             {renderReelContent()}
-            <IconButton className='absolute top-[10px] right-[10px] bg-[#6a6f7d] rounded-full w-6 h-6'>
+            <IconButton
+              className='absolute top-[10px] right-[10px] bg-[#6a6f7d] rounded-full w-6 h-6'
+              onPress={() =>
+                navigation.navigate('PreviewPublishReels', { reel: reel })
+              }>
               <FullScreenIcon width={12} height={12} color='white' />
             </IconButton>
             <View className='absolute left-0 bottom-[10px] px-[10px] flex-1'>
@@ -310,9 +314,6 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
             onPress={handleOpenPeopleSheet}>
             <View className='flex-row items-center'>
               <GroupPeopleIcon width={20} height={20} color='white' />
-              {/* <Text className='font-inter font-normal text-[16px] text-lm-primary ml-3'>
-                Add people
-              </Text> */}
               <View className='ml-3'>
                 <Text className='font-inter font-normal text-[16px] text-lm-primary mb-[2px]'>
                   Add people

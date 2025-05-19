@@ -106,7 +106,13 @@ export interface ReelCreateData {
     disableVoteChange: boolean;
     endTime: Date | null;
   };
-  people: string[] | null;
+  people:
+    | {
+        id: string;
+        nickname: string;
+        profile_photo: string;
+      }[]
+    | null;
   whoCanSee: 'Everyone' | 'Followers' | 'Close friends';
   closeFriend?: null | string[];
 }
@@ -128,6 +134,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
   const progress = useSharedValue(0);
   const [isCameraReady, setIsCameraReady] = useState(false);
   const [step, setStep] = useState(1);
+
   async function takePhoto() {
     if (!cameraRef.current) return;
 
