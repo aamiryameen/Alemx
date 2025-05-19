@@ -352,7 +352,11 @@ function ReelsScreen() {
                     </Text>
                   </TouchableOpacity>
                 </View>
-                <ReelsTagText item={item} customHandle={handlePressOutside} />
+                <ReelsTagText
+                  caption={item.caption}
+                  mentioned_users={item.mentioned_users}
+                  customHandle={handlePressOutside}
+                />
                 {(item.taggedUsers.length !== 0 || item.location) && (
                   <ScrollView
                     horizontal

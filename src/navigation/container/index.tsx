@@ -41,6 +41,7 @@ import BlockAccessStory from 'navigation/screens/block-access-story';
 import AddLocationScreen from 'navigation/screens/add-location';
 import AddReelScreen from 'navigation/screens/add-reel';
 import LocationReelsScreen from 'navigation/screens/location-reels';
+import PreviewPublishReelsScreen from 'navigation/screens/preview-publish-reels';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -176,6 +177,10 @@ function RootContainer() {
           <Stack.Screen name='AddLocation' component={AddLocationScreen} />
           <Stack.Screen name='AddReel' component={AddReelScreen} />
           <Stack.Screen name='LocationReels' component={LocationReelsScreen} />
+          <Stack.Screen
+            name='PreviewPublishReels'
+            component={PreviewPublishReelsScreen}
+          />
         </>
       )}
     </Stack.Navigator>

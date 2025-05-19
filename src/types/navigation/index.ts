@@ -5,6 +5,7 @@ import type {
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { LocationDataResponse } from 'types/form/adv-form';
 import { WalletParamList } from '@app/walletFeature/wallet/navigation/types';
+import { ReelCreateData } from 'navigation/screens/add-reel';
 
 export type AuthStackParamList = {
   Welcome: undefined;
@@ -186,6 +187,7 @@ export type RootStackParamList = {
     };
   };
   AddReel: undefined;
+  PreviewPublishReels: { reel: ReelCreateData };
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =

@@ -1,25 +1,34 @@
 import { useState } from 'react';
 import { Text, TouchableOpacity } from 'react-native';
-import { IS_ANDROID } from 'lib/constants/platform';
-import { ReelsData } from 'types/services/reels';
 import useUser from 'store/user';
 import { useNavigation } from '@react-navigation/native';
 
 interface CommentTagText {
-  item: ReelsData;
   customHandle: () => void;
+  caption: string;
+  mentioned_users?: Record<
+    string,
+    {
+      profile_id: string;
+      nickname: string;
+    }
+  >;
 }
 
-function ReelsTagText({ item, customHandle }: CommentTagText) {
+function ReelsTagText({
+  caption,
+  mentioned_users,
+  customHandle
+}: CommentTagText) {
   const [isExpanded, setIsExpanded] = useState(false);
   const quantity = 30;
   const ownerUser = useUser(state => state.user);
   const navigation = useNavigation();
 
   const truncatedText =
-    item?.caption?.length > quantity
-      ? item?.caption.substring(0, quantity) + '...'
-      : item?.caption;
+    caption?.length > quantity
+      ? caption.substring(0, quantity) + '...'
+      : caption;
 
   const renderTextWithMentions = (
     text: string,
@@ -74,13 +83,13 @@ function ReelsTagText({ item, customHandle }: CommentTagText) {
         setIsExpanded(!isExpanded);
         customHandle();
       }}
-      disabled={!item.caption || item.caption.length <= quantity}
+      disabled={!caption || caption.length <= quantity}
       className='mt-[10px] max-w-[80%]'>
       <Text className='items-center font-inter text-sm font-normal text-txt-dm-primary'>
-        {isExpanded || !item.caption || item.caption.length <= quantity
-          ? renderTextWithMentions(item.caption ?? '', item.mentioned_users)
-          : renderTextWithMentions(truncatedText, item.mentioned_users)}
-        {item.caption && item.caption.length > quantity && (
+        {isExpanded || !caption || caption.length <= quantity
+          ? renderTextWithMentions(caption ?? '', mentioned_users)
+          : renderTextWithMentions(truncatedText, mentioned_users)}
+        {caption && caption.length > quantity && (
           <Text className='items-center font-inter text-sm font-normal text-red-7 whitespace-nowrap'>
             {isExpanded ? ' Hide' : ' More'}
           </Text>

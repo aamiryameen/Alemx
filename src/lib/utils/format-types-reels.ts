@@ -12,6 +12,8 @@ export function formatSortReelsType(type: string) {
       return 'I’m not interested';
     case 'REPORT':
       return 'Report';
+    case 'MY_REELS':
+      return 'My reels';
     default:
       return type;
   }
