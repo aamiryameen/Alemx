@@ -16,13 +16,16 @@ import {
   Animated,
   TextInput
 } from 'react-native';
+
 import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 import ActionSheet from 'components/bottom-sheets/action-sheet';
-import { ReelCreateData } from 'navigation/screens/add-reel';
+import CancelCaptionReel from 'components/cancel-caption-reel';
+
+import type { ReelCreateData } from 'navigation/screens/add-reel';
+
 import GalleryIcon from 'assets/svgs/gallery-story.svg';
 import FileIcon from 'assets/svgs/file.svg';
-import CancelCaptionReel from 'components/cancel-caption-reel';
 
 interface CaptionReelProps {
   sheetRef: React.RefObject<BottomSheetModal> | null;

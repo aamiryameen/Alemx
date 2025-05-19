@@ -1,27 +1,41 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
 import {
   Permission,
   PermissionsAndroid,
   ScrollView,
   Text,
-  TextInput,
   TouchableOpacity,
   View
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
 import FastImage from 'react-native-fast-image';
 import Video from 'react-native-video';
+
+import { useNavigation } from '@react-navigation/native';
 import DatePicker from 'react-native-date-picker';
 import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { createThumbnail } from 'react-native-create-thumbnail';
 
 import IconButton from 'components/icon-button';
 import TextPrimary from 'components/typography/text-primary';
 import ToggleSwitchReel from 'components/toggle-switch-reel';
 import CaptionReel from 'components/caption-reel';
+import CaptionWithHashtags from 'components/caption-hashtags';
+import PollReel from 'components/poll-reel';
+import AddPeopleReel from 'components/add-people-reel';
+import WhoCanSeeReel from 'components/who-can-see-reel';
+import ChangeCoverReel from 'components/change-cover-reel';
 
 import { ReelCreateData } from 'navigation/screens/add-reel';
 
-import ArrowIcon from 'assets/svgs/arrow-left.svg';
+import { IS_ANDROID } from 'lib/constants/platform';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
+import { formatReelPublishDate } from 'lib/utils/date';
+import { generateUniqueId } from 'lib/utils/generateUniqueId';
+
+import { fetchLocationData } from 'services/location';
+
+import ArrowIcon from 'assets/svgs/arrow-down.svg';
 import MarkerIcon from 'assets/svgs/location.svg';
 import ArrowRightIcon from 'assets/svgs/arrow-right.svg';
 import StatsReelsIcon from 'assets/svgs/stats-reels.svg';
@@ -35,15 +49,6 @@ import KeyboardIcon from 'assets/svgs/keyboard.svg';
 import TranslateReelIcon from 'assets/svgs/translate-reel.svg';
 import FullScreenIcon from 'assets/svgs/full-screen.svg';
 import CloseIcon from 'assets/svgs/close-reels.svg';
-
-import { IS_ANDROID } from 'lib/constants/platform';
-import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
-import { formatReelPublishDate } from 'lib/utils/date';
-import { fetchLocationData } from 'services/location';
-import CaptionWithHashtags from 'components/caption-hashtags';
-import PollReel from 'components/poll-reel';
-import AddPeopleReel from 'components/add-people-reel';
-import WhoCanSeeReel from 'components/who-can-see-reel';
 
 interface PublishingReelProps {
   setStep: (value: number) => void;
@@ -59,6 +64,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
   const pollRef = useRef<BottomSheetModal>(null);
   const addPeopleRef = useRef<BottomSheetModal>(null);
   const whoCanSeeRef = useRef<BottomSheetModal>(null);
+  const [isEditCover, setIsEditCover] = useState(false);
   const [publishingSettingsBtns, setPublishingSettingsBtns] = useState([
     {
       icon: <PostReelsIcon />,
@@ -97,6 +103,15 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
       status: false
     }
   ]);
+  const isVideo =
+    reel.content.content.uri.endsWith('.mp4') ||
+    reel.content.content.uri.endsWith('.mov') ||
+    reel.content.content.uri.endsWith('.avi');
+  const uri = reel.content.content.uri.startsWith('/')
+    ? `file://${reel.content.content.uri}`
+    : reel.content.content.uri;
+  const [duration, setDuration] = useState(0);
+  const [thumbnails, setThumbnails] = useState<string[]>([]);
 
   const handleOpenCaptionSheet = useCallback(() => {
     sheetRef.current?.present();
@@ -171,30 +186,29 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
     });
   }
 
-  function renderReelContent() {
+  function renderReelContent(width: number, height: number) {
     if (!reel || !reel.content || !reel.content.content) return null;
-
-    const isVideo =
-      reel.content.content.uri.endsWith('.mp4') ||
-      reel.content.content.uri.endsWith('.mov') ||
-      reel.content.content.uri.endsWith('.avi');
-
-    const uri = reel.content.content.uri.startsWith('/')
-      ? `file://${reel.content.content.uri}`
-      : reel.content.content.uri;
 
     return isVideo ? (
       <Video
         ref={videoPlayerRef}
         source={{ uri }}
-        className='w-[130px] h-[232px]'
         resizeMode='cover'
         repeat={false}
+        style={{
+          width: width,
+          height: height
+        }}
         onError={error => console.error('Video error:', error)}
+        onLoad={({ duration }) => setDuration(duration)}
       />
     ) : (
       <FastImage
-        className='w-[130px] h-[232px] object-cover'
+        className='object-cover'
+        style={{
+          width: width,
+          height: height
+        }}
         source={{
           uri: uri,
           priority: FastImage.priority.normal
@@ -204,11 +218,91 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
     );
   }
 
-  return (
+  useEffect(() => {
+    let isMounted = true;
+    const generateThumbnails = async () => {
+      setThumbnails([]);
+      const thumbs: string[] = [];
+
+      const step = 1;
+      const maxFrames = 50;
+      const totalFrames = Math.min(Math.floor(duration / step), maxFrames);
+
+      for (let i = 0; i < totalFrames; i++) {
+        try {
+          const result = await createThumbnail({
+            url: reel.content.content.uri,
+            timeStamp: i * step * 1000
+          });
+          if (!isMounted) return;
+
+          thumbs.push(result.path);
+          setThumbnails(prev => [...prev, result.path]);
+
+          await new Promise(r => setTimeout(r, 100));
+        } catch (e) {
+          console.warn('Thumbnail error at', i, e);
+        }
+      }
+    };
+
+    if (duration > 0) {
+      generateThumbnails();
+    }
+
+    return () => {
+      isMounted = false;
+    };
+  }, [duration]);
+
+  useEffect(() => {
+    if (!reel.cover) {
+      if (isVideo) {
+        if (thumbnails[0]) {
+          const contentData = {
+            id: generateUniqueId(),
+            uri: thumbnails[0],
+            height: 1280,
+            width: 720,
+            fileName: generateUniqueId(),
+            fileSize: 0,
+            type: 'image/jpeg'
+          };
+
+          setReel({
+            ...reel,
+            cover: contentData
+          });
+        }
+      } else {
+        const contentData = {
+          id: reel.content.content.id,
+          uri: reel.content.content.uri,
+          height: reel.content.content.height,
+          width: reel.content.content.width,
+          fileName: reel.content.content.fileName,
+          fileSize: reel.content.content.fileSize,
+          type: reel.content.content.type
+        };
+
+        setReel({
+          ...reel,
+          cover: contentData
+        });
+      }
+    }
+  }, [reel]);
+
+  return !isEditCover ? (
     <View className='flex-1'>
       <View className='flex-row items-center justify-between px-[17px]'>
         <IconButton onPress={() => setStep(2)}>
-          <ArrowIcon width={30} height={30} />
+          <ArrowIcon
+            width={30}
+            height={30}
+            color='white'
+            className='rotate-90'
+          />
         </IconButton>
         <TextPrimary
           className='text-xl font-int-regular ml-3 bottom-[1px]'
@@ -221,7 +315,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
       <ScrollView>
         <View className='mt-5 items-center justify-center w-full'>
           <View className='rounded-xl overflow-hidden relative'>
-            {renderReelContent()}
+            {renderReelContent(130, 232)}
             <IconButton
               className='absolute top-[10px] right-[10px] bg-[#6a6f7d] rounded-full w-6 h-6'
               onPress={() =>
@@ -230,7 +324,9 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
               <FullScreenIcon width={12} height={12} color='white' />
             </IconButton>
             <View className='absolute left-0 bottom-[10px] px-[10px] flex-1'>
-              <TouchableOpacity className='bg-[#6a6f7d] rounded-full w-[110px] h-[20px] justify-center'>
+              <TouchableOpacity
+                className='bg-[#6a6f7d] rounded-full w-[110px] h-[20px] justify-center'
+                onPress={() => setIsEditCover(true)}>
                 <Text className='font-inter font-normal text-[10px] text-lm-primary text-center'>
                   Edit cover
                 </Text>
@@ -488,6 +584,15 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
       <AddPeopleReel sheetRef={addPeopleRef} reel={reel} setReel={setReel} />
       <WhoCanSeeReel sheetRef={whoCanSeeRef} reel={reel} setReel={setReel} />
     </View>
+  ) : (
+    <ChangeCoverReel
+      setIsEditCover={setIsEditCover}
+      renderReelContent={renderReelContent}
+      thumbnails={thumbnails}
+      reel={reel}
+      isVideo={isVideo}
+      setReel={setReel}
+    />
   );
 }
 

@@ -12,23 +12,25 @@ import {
   Dimensions,
   TouchableOpacity,
   Text,
-  Keyboard,
-  Animated,
   TextInput
 } from 'react-native';
-import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
+
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import DatePicker from 'react-native-date-picker';
 
 import ActionSheet from 'components/bottom-sheets/action-sheet';
+import IconButton from 'components/icon-button';
+import CancelPollReel from 'components/cancel-poll-reel';
+
 import { ReelCreateData } from 'navigation/screens/add-reel';
+
 import PlusIcon from 'assets/svgs/plus.svg';
 import PlusTinyIcon from 'assets/svgs/plus-tiny.svg';
 import MinusIcon from 'assets/svgs/minus-reel.svg';
 import SuccessIcon from 'assets/svgs/success-reels.svg';
-import IconButton from 'components/icon-button';
-import DatePicker from 'react-native-date-picker';
-import { formatReelPublishDate } from 'lib/utils/date';
 import ArrowBottom from 'assets/svgs/arrow-down.svg';
-import CancelPollReel from 'components/cancel-poll-reel';
+
+import { formatReelPublishDate } from 'lib/utils/date';
 
 interface PollReelProps {
   sheetRef: React.RefObject<BottomSheetModal> | null;
