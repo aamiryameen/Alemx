@@ -23,7 +23,9 @@ import type { RootStackScreenProps } from 'types/navigation';
 import type { LocationDataResponse } from 'types/form/adv-form';
 
 import IconButton from 'components/icon-button';
-import LoadingModal from 'components/modals/loading';
+import PreviewCreateReel from 'components/preview-create-reel';
+import EditPreviewReel from 'components/edit-preview-reel';
+import PublishingReel from 'components/publishing-reel';
 
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
 import { getFileNameWithType, getImageFormat } from 'lib/utils/split-link';
@@ -36,9 +38,6 @@ import NotFlashIcon from 'assets/svgs/not-flash-reels.svg';
 import FlashIcon from 'assets/svgs/flash-reels.svg';
 import GalleryIcon from 'assets/svgs/gallery-story.svg';
 import SwitchCameraIcon from 'assets/svgs/switch-camera-reels.svg';
-import PreviewCreateReel from 'components/preview-create-reel';
-import EditPreviewReel from 'components/edit-preview-reel';
-import PublishingReel from 'components/publishing-reel';
 
 export interface RecordReelData {
   uri: string;
@@ -115,6 +114,15 @@ export interface ReelCreateData {
     | null;
   whoCanSee: 'Everyone' | 'Followers' | 'Close friends';
   closeFriend?: null | string[];
+  cover: {
+    id: string;
+    uri: string;
+    height: number;
+    width: number;
+    fileName: string;
+    fileSize: number;
+    type: string;
+  } | null;
 }
 
 const MAX_RECORDING_TIME = 60000;

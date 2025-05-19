@@ -253,10 +253,6 @@ function EditPreviewReel({ reel, setStep }: EditPreviewReelProps) {
 
   useEffect(() => {
     let isMounted = true;
-    console.log(
-      'reel.content.content.uri: ' +
-        JSON.stringify(reel.content.content.uri, null, 2)
-    );
 
     const generateThumbnails = async () => {
       setThumbnails([]);

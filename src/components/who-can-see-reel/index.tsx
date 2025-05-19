@@ -1,26 +1,23 @@
-import {
-  View,
-  Dimensions,
-  TouchableOpacity,
-  Text,
-  Keyboard,
-  Animated,
-  TextInput
-} from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+
+import { View, Dimensions, TouchableOpacity, Text } from 'react-native';
+
 import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { FlashList } from '@shopify/flash-list';
 
 import ActionSheet from 'components/bottom-sheets/action-sheet';
+import SearchReels from 'components/search-reels';
+import UserAvatar from 'components/avatar/user';
+
 import { ReelCreateData } from 'navigation/screens/add-reel';
+
 import EyeIcon from 'assets/svgs/eye-reels.svg';
 import CoupPeopleIcon from 'assets/svgs/group-people-2.svg';
 import GroupPeopleIcon from 'assets/svgs/group-people-3.svg';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+
 import useSavedSearchResults from 'services/user/use-saved-search';
 import useSearchUsers from 'services/user/use-search-users';
 import { SAVED_SEARCH_USERS_LIMIT } from 'lib/constants/pagination';
-import SearchReels from 'components/search-reels';
-import { FlashList } from '@shopify/flash-list';
-import UserAvatar from 'components/avatar/user';
 
 interface PollReelProps {
   sheetRef: React.RefObject<BottomSheetModal> | null;
