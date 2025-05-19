@@ -204,3 +204,16 @@ export function formatDateReelsComments(input: string): string {
   const parsed = dayjs(input);
   return parsed.format('MMM D, HH:mm');
 }
+
+export function formatReelPublishDate(date: Date) {
+  const now = dayjs();
+  const target = dayjs(date);
+
+  if (target.isSame(now.add(1, 'day'), 'day')) {
+    return `Tomorrow at ${target.format('HH:mm')}`;
+  } else if (target.isSame(now, 'day')) {
+    return `Today at ${target.format('HH:mm')}`;
+  } else {
+    return target.format('MMM D HH:mm'); // Apr 21 09:41
+  }
+}

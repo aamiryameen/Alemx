@@ -5263,6 +5263,7 @@ __metadata:
     react-native-chart-kit: ^6.12.0
     react-native-compressor: 1.6.1
     react-native-convert-ph-asset: 1.0.3
+    react-native-create-thumbnail: ^2.1.1
     react-native-date-picker: ^5.0.0
     react-native-device-info: ^11.1.0
     react-native-document-picker: ^9.3.1
@@ -13501,6 +13502,15 @@ __metadata:
   peerDependencies:
     react-native: ^0.41.2
   checksum: 2dadef6fbc899f8240491eea1e4ce2eb1921951e7b71c56bb5817c2dcd2828a6776f741c1125b3e202349ea43cdd75d27d47fd91d8d0c9e51bb3660d330958bf
+  languageName: node
+  linkType: hard
+
+"react-native-create-thumbnail@npm:^2.1.1":
+  version: 2.1.1
+  resolution: "react-native-create-thumbnail@npm:2.1.1"
+  peerDependencies:
+    react-native: ">=0.59.0"
+  checksum: 430a3b19b1d69fa8fa9089d8b5684cbf5098756fffb1489a44e3d89ad4aff796be2c556d6f50046d2b1a58fea0f5b0e7f94c82e8d99fbf8fe73efde471a08f34
   languageName: node
   linkType: hard
 

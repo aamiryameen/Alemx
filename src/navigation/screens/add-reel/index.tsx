@@ -20,6 +20,7 @@ import {
 } from 'react-native-reanimated';
 
 import type { RootStackScreenProps } from 'types/navigation';
+import type { LocationDataResponse } from 'types/form/adv-form';
 
 import IconButton from 'components/icon-button';
 import LoadingModal from 'components/modals/loading';
@@ -94,6 +95,20 @@ export interface ReelCreateData {
   id: string;
   content: ReelContentData;
   date: Date;
+  location: LocationDataResponse | null;
+  publishDate: Date | null;
+  caption: string;
+  poll: null | {
+    question: string;
+    variants: string[];
+    anonymousPoll: boolean;
+    multipleAnswers: boolean;
+    disableVoteChange: boolean;
+    endTime: Date | null;
+  };
+  people: string[] | null;
+  whoCanSee: 'Everyone' | 'Followers' | 'Close friends';
+  closeFriend?: null | string[];
 }
 
 const MAX_RECORDING_TIME = 60000;
@@ -388,7 +403,11 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
         <EditPreviewReel reel={reel as ReelCreateData} setStep={setStep} />
       )}
       {step === 4 && (
-        <PublishingReel setStep={setStep} reel={reel as ReelCreateData} />
+        <PublishingReel
+          setStep={setStep}
+          reel={reel as ReelCreateData}
+          setReel={setReel}
+        />
       )}
     </SafeAreaView>
   );
