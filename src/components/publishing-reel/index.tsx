@@ -35,7 +35,7 @@ import { generateUniqueId } from 'lib/utils/generateUniqueId';
 
 import { fetchLocationData } from 'services/location';
 
-import ArrowIcon from 'assets/svgs/arrow-down.svg';
+import ArrowIcon from 'assets/svgs/arrow-up-tiny.svg';
 import MarkerIcon from 'assets/svgs/location.svg';
 import ArrowRightIcon from 'assets/svgs/arrow-right.svg';
 import StatsReelsIcon from 'assets/svgs/stats-reels.svg';
@@ -295,13 +295,13 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
 
   return !isEditCover ? (
     <View className='flex-1'>
-      <View className='flex-row items-center justify-between px-[17px]'>
+      <View className='flex-row items-center justify-between px-[17px] py-2'>
         <IconButton onPress={() => setStep(2)}>
           <ArrowIcon
             width={30}
             height={30}
             color='white'
-            className='rotate-90'
+            style={{ transform: [{ rotate: '270deg' }] }}
           />
         </IconButton>
         <TextPrimary
