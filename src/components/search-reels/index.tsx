@@ -10,8 +10,8 @@ function SearchReels({ value, handleChange }: SearchReelsProps) {
   return (
     <View className='flex-row items-center'>
       <View
-        className={`${
-          value && 'border border-blue-15'
+        className={`border border-blue-2 ${
+          value && 'border-blue-15'
         } bg-blue-14 h-[44px] flex-row items-center flex-1 px-3 rounded-[28px]`}>
         <SearchIcon color={value ? 'white' : 'rgba(255, 255, 255, 0.4)'} />
         <TextInput
