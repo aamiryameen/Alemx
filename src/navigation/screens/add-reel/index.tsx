@@ -38,6 +38,7 @@ import NotFlashIcon from 'assets/svgs/not-flash-reels.svg';
 import FlashIcon from 'assets/svgs/flash-reels.svg';
 import GalleryIcon from 'assets/svgs/gallery-story.svg';
 import SwitchCameraIcon from 'assets/svgs/switch-camera-reels.svg';
+import FiltersReel from 'components/filters-reel';
 
 export interface RecordReelData {
   uri: string;
@@ -167,13 +168,13 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
         stickers: []
       };
 
-      const newReel: ReelCreateData = {
+      const newReel = {
         id: Date.now().toString(),
         content: contentData,
         date: new Date()
       };
 
-      setReel(newReel);
+      setReel(newReel as ReelCreateData);
       setStep(2);
     } catch (error) {
       console.error('Photo capture error:', error);
@@ -206,13 +207,13 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
             stickers: []
           };
 
-          const newReel: ReelCreateData = {
+          const newReel = {
             id: Date.now().toString(),
             content: contentData,
             date: new Date()
           };
 
-          setReel(newReel);
+          setReel(newReel as ReelCreateData);
           setIsRecording(false);
           progress.value = withTiming(0, { duration: 300 });
         },
@@ -267,13 +268,13 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
           stickers: []
         };
 
-        const newReel: ReelCreateData = {
+        const newReel = {
           id: generateUniqueId(),
           content: contentData,
           date: new Date()
         };
 
-        setReel(newReel);
+        setReel(newReel as ReelCreateData);
         setStep(2);
       }
     } catch (error) {
@@ -281,6 +282,8 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
       showErrorToast('Failed to open gallery.');
     }
   }
+
+  console.log('reel: ' + JSON.stringify(reel, null, 2));
 
   return (
     <SafeAreaView className='flex-1' edges={['top', 'left', 'right', 'bottom']}>
@@ -422,6 +425,13 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
           setStep={setStep}
           reel={reel as ReelCreateData}
           setReel={setReel}
+        />
+      )}
+      {step === 5 && (
+        <FiltersReel
+          setStep={setStep}
+          reel={reel as ReelCreateData}
+          // setReel={setReel}
         />
       )}
     </SafeAreaView>

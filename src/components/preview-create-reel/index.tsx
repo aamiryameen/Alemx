@@ -47,7 +47,7 @@ const MAX_X = 90;
 
 interface PreviewCreateReelProps {
   handleClose: () => void;
-  activeReel: ReelContentData | null;
+  activeReel: ReelContentData;
   reel: ReelCreateData;
   setReel: (value: any) => void;
   setStep: (value: number) => void;
@@ -96,6 +96,10 @@ function PreviewCreateReel({
   ];
   const [isTextLeft, setIsTextLeft] = useState(true);
   const navigation = useNavigation();
+  const isVideo =
+    activeReel.content.uri.endsWith('.mp4') ||
+    activeReel.content.uri.endsWith('.mov') ||
+    activeReel.content.uri.endsWith('.avi');
 
   function updateStickerPosition(index: number, dx: number, dy: number) {
     if (!reel) {
@@ -340,11 +344,6 @@ function PreviewCreateReel({
   function renderReelContent() {
     if (!activeReel || !activeReel.content) return null;
 
-    const isVideo =
-      activeReel.content.uri.endsWith('.mp4') ||
-      activeReel.content.uri.endsWith('.mov') ||
-      activeReel.content.uri.endsWith('.avi');
-
     const uri = activeReel.content.uri.startsWith('/')
       ? `file://${activeReel.content.uri}`
       : activeReel.content.uri;
@@ -403,7 +402,9 @@ function PreviewCreateReel({
           clearTimeout(longPressTimeout);
           saveStickerPosition(index);
 
+          // @ts-ignore
           const endX = activeReel.stickers[index].x;
+          // @ts-ignore
           const endY = activeReel.stickers[index].y;
 
           const deltaX = Math.abs(endX - startX);
@@ -469,7 +470,9 @@ function PreviewCreateReel({
           clearTimeout(longPressTimeout);
           saveTextPosition(index);
 
+          // @ts-ignore
           const endX = activeReel.texts[index].x;
+          // @ts-ignore
           const endY = activeReel.texts[index].y;
 
           const deltaX = Math.abs(endX - startX);
@@ -564,24 +567,28 @@ function PreviewCreateReel({
         {renderStickers()}
         {renderTexts()}
         {!activeStickerDelete && !activeTextDelete && !isAddText && (
-          <View className='absolute bottom-[34px] left-0 flex-row items-center justify-between px-6 w-full z-20'>
-            <IconButton className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2'>
-              <FilterIcon />
-            </IconButton>
-            <IconButton className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2'>
+          <View className='absolute bottom-[34px] left-0 flex-row items-center justify-center px-6 w-full z-20'>
+            {!isVideo && (
+              <IconButton
+                className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2 mx-3'
+                onPress={() => setStep(5)}>
+                <FilterIcon />
+              </IconButton>
+            )}
+            <IconButton className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2 mx-3'>
               <MusicIcon />
             </IconButton>
             <IconButton
-              className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2'
+              className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2 mx-3'
               onPress={() => setIsAddText(true)}>
               <TextIcon />
             </IconButton>
             <IconButton
-              className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2'
+              className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2 mx-3'
               onPress={handleOpenShareSheet}>
               <SmileIcon />
             </IconButton>
-            <IconButton className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2'>
+            <IconButton className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2 mx-3'>
               <CutIcon />
             </IconButton>
           </View>

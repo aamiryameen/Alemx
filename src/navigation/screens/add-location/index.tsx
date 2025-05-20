@@ -41,13 +41,50 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
     latitude: number;
     longitude: number;
   } | null>(null);
-  const [userLocation, setUserLocation] = useState(null);
+  const [userLocation, setUserLocation] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
+
+  const parseCoordinate = (value: any): number => {
+    const parsed = parseFloat(value);
+    return isNaN(parsed) ? 0 : parsed;
+  };
 
   function handleSearch(value: string) {
     setValueSearch(value);
   }
 
   const memoizedMapView = useMemo(() => {
+    const initialRegion = location || userLocation;
+
+    const defaultRegion = {
+      latitude: 0,
+      longitude: 0,
+      latitudeDelta: 0.01,
+      longitudeDelta: 0.01
+    };
+
+    if (
+      !initialRegion ||
+      isNaN(initialRegion.latitude) ||
+      isNaN(initialRegion.longitude) ||
+      (initialRegion.latitude === 0 && initialRegion.longitude === 0)
+    ) {
+      return (
+        <MapView
+          key='default'
+          style={{ flex: 1 }}
+          initialRegion={defaultRegion}
+          onPress={e => {
+            const { latitude, longitude } = e.nativeEvent.coordinate;
+            setLocation({ latitude, longitude });
+          }}>
+          {location && <Marker coordinate={location} />}
+        </MapView>
+      );
+    }
+
     return (
       <MapView
         key='default'
@@ -56,16 +93,12 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
           const { latitude, longitude } = e.nativeEvent.coordinate;
           setLocation({ latitude, longitude });
         }}
-        initialRegion={
-          location || userLocation
-            ? {
-                latitude: (location || userLocation).latitude,
-                longitude: (location || userLocation).longitude,
-                latitudeDelta: 0.01,
-                longitudeDelta: 0.01
-              }
-            : undefined
-        }>
+        initialRegion={{
+          latitude: initialRegion.latitude,
+          longitude: initialRegion.longitude,
+          latitudeDelta: 0.01,
+          longitudeDelta: 0.01
+        }}>
         {location && <Marker coordinate={location} />}
       </MapView>
     );
@@ -103,10 +136,11 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
 
   useEffect(() => {
     if (activeLocation) {
-      setLocation({
-        latitude: activeLocation.lat as unknown as number,
-        longitude: activeLocation.lon as unknown as number
-      });
+      const lat = parseCoordinate(activeLocation.lat);
+      const lon = parseCoordinate(activeLocation.lon);
+      if (lat !== 0 && lon !== 0) {
+        setLocation({ latitude: lat, longitude: lon });
+      }
     }
   }, [activeLocation]);
 
@@ -119,6 +153,7 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
         },
         error => {
           console.warn(error.code, error.message);
+          setUserLocation({ latitude: 0, longitude: 0 });
         },
         {
           enableHighAccuracy: true,
@@ -226,14 +261,12 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
                 <TouchableOpacity
                   className='flex-col my-[9px]'
                   onPress={() => {
-                    handleSaveLocation(
-                      item.lat as unknown as number,
-                      item.lon as unknown as number
-                    );
-                    setLocation({
-                      longitude: item.lon as unknown as number,
-                      latitude: item.lat as unknown as number
-                    });
+                    const lat = parseCoordinate(item.lat);
+                    const lon = parseCoordinate(item.lon);
+                    if (lat !== 0 && lon !== 0) {
+                      handleSaveLocation(lat, lon);
+                      setLocation({ latitude: lat, longitude: lon });
+                    }
                   }}>
                   <Text className='font-sans font-normal text-base text-lm-primary'>
                     {item.name}

@@ -8,7 +8,7 @@ import IconButton from 'components/icon-button';
 
 import { ReelCreateData } from 'navigation/screens/add-reel';
 
-import ArrowIcon from 'assets/svgs/arrow-down.svg';
+import ArrowIcon from 'assets/svgs/arrow-up-tiny.svg';
 import ArrowLineIcon from 'assets/svgs/arrow-line.svg';
 import FilterIcon from 'assets/svgs/filters-reels.svg';
 import MusicIcon from 'assets/svgs/music-reels.svg';
@@ -76,18 +76,13 @@ function EditPreviewReel({ reel, setStep }: EditPreviewReelProps) {
 
     return (
       <View className='flex-1 border-t'>
-        <View className='bg-[#0b0c13] flex-1 relative'>
+        <View className='bg-black-10 flex-1 relative'>
           {isVideo ? (
             <View className='flex-row items-start pt-[16px] px-[17px] justify-between mb-[46px]'>
               <IconButton
                 onPress={() => setStep(2)}
                 className='mr-[30px] w-[40px] justify-center'>
-                <ArrowIcon
-                  color='white'
-                  width={30}
-                  height={30}
-                  className='rotate-180'
-                />
+                <ArrowIcon color='white' width={30} height={30} />
               </IconButton>
               <View className='flex-1 rounded-xl overflow-hidden border border-blue-2'>
                 <Video
@@ -122,12 +117,7 @@ function EditPreviewReel({ reel, setStep }: EditPreviewReelProps) {
             <>
               <View className='absolute z-10 flex-row items-start pt-[16px] px-[17px] justify-between w-full'>
                 <IconButton onPress={() => setStep(2)} className='w-[40px]'>
-                  <ArrowIcon
-                    color='white'
-                    width={30}
-                    height={30}
-                    className='rotate-180'
-                  />
+                  <ArrowIcon color='white' width={30} height={30} />
                 </IconButton>
                 <IconButton
                   className='w-[40px] h-[40px] bg-red-8 rounded-full'
@@ -151,7 +141,7 @@ function EditPreviewReel({ reel, setStep }: EditPreviewReelProps) {
           )}
         </View>
         {isVideo && (
-          <View className='flex-row items-center justify-between bg-[#0b0c13] py-[10px] px-4'>
+          <View className='flex-row items-center justify-between bg-black-10 py-[10px] px-4'>
             <View className='flex-row items-center w-1/3'>
               <Text className='font-inter font-normal text-[14px] text-lm-primary'>
                 {formatTime(currentTime)}
