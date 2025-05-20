@@ -271,6 +271,34 @@ const ProfilePosts = ({
         if (isFull) {
           newBtns = [
             {
+              icon: <EditIcon color='rgba(113, 113, 113, 1)' width={24} />,
+              text: 'Edit',
+              onPress: () => {
+                handleMenuClose();
+                navigation.navigate('EditPost', { postId: item.id });
+              }
+            },
+            {
+              icon: item?.is_pin ? (
+                <UnPinIcon />
+              ) : (
+                <PinIcon color='rgba(113, 113, 113, 1)' />
+              ),
+              text: item?.is_pin ? 'Unpin post' : 'Pin post',
+              onPress: () => handlePinPost()
+            },
+            {
+              icon: (
+                <TrashIcon
+                  color='rgba(113, 113, 113, 1)'
+                  width={22}
+                  height={22}
+                />
+              ),
+              text: 'Remove',
+              onPress: () => handleClickDeletePost()
+            },
+            {
               icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
               text: item?.is_saved ? 'Unsave post' : 'Save post',
               onPress: () => handleSaveOrUnSavePost()
@@ -386,6 +414,11 @@ const ProfilePosts = ({
           }
         },
         {
+          icon: <FlagIcon />,
+          text: 'Report',
+          onPress: () => handleOpenReportSheet()
+        },
+        {
           icon: <FullScreenIcon color='#717171' />,
           text: 'Open in full screen',
           onPress: () => {
@@ -425,11 +458,6 @@ const ProfilePosts = ({
             text: 'Remove',
             onPress: () => handleClickDeletePost()
           },
-          // {
-          //   icon: <MoneyIcon color='#717171' />,
-          //   text: 'Set price',
-          //   onPress: () => handleOpenSheet()
-          // },
           {
             icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
             text: item?.is_saved ? 'Unsave post' : 'Save post',
@@ -454,15 +482,6 @@ const ProfilePosts = ({
         ];
       } else {
         newBtns = [
-          {
-            icon: item?.is_pin ? (
-              <UnPinIcon />
-            ) : (
-              <PinIcon color='rgba(113, 113, 113, 1)' />
-            ),
-            text: item?.is_pin ? 'Unpin post' : 'Pin post',
-            onPress: () => handlePinPost()
-          },
           {
             icon: (
               <TrashIcon
