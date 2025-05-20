@@ -188,6 +188,8 @@ export type RootStackParamList = {
   };
   AddReel: undefined;
   PreviewPublishReels: { reel: ReelCreateData };
+  BalanceDetail: undefined;
+  EarningHistory: undefined;
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =

@@ -7,16 +7,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import WalletBalance from 'navigation/screens/wallet/balance';
 // import MyWalletAssets from 'navigation/screens/wallet/my-assets';
 import MyTransactions from 'navigation/screens/wallet/transactions';
+import WalletHeader from 'components/wallet-header';
 
-
-function WalletScreen() {
+function BalanceDetailScreen() {
   return (
     <SafeAreaView className='flex-1' edges={['left', 'right']}>
+      <WalletHeader title='Balance' />
       <ScrollView
         className='flex-1 pl-3'
         bounces={false}
-        showsVerticalScrollIndicator={false}
-      >
+        showsVerticalScrollIndicator={false}>
         {/* <WalletUsers /> */}
         <WalletBalance />
         {/* <WalletActions /> */}
@@ -27,4 +27,4 @@ function WalletScreen() {
   );
 }
 
-export default WalletScreen;
+export default BalanceDetailScreen;

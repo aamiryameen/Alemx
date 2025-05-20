@@ -51,9 +51,10 @@ function HomeWidgets() {
   }, []);
 
   function handleBalancePress() {
-    navigation.navigate('WalletStack', {
-      screen: 'Wallet'
-    });
+    // navigation.navigate('WalletStack', {
+    //   screen: 'BalanceDetail'
+    // });
+    navigation.navigate('BalanceDetail');
   }
 
   // useEffect(() => {
