@@ -1,6 +1,19 @@
 import { ReelCreateData } from 'navigation/screens/add-reel';
-import React, { useEffect, useRef, memo, useCallback } from 'react';
-import { View, Text, Dimensions, Animated, PanResponder } from 'react-native';
+import React, {
+  useEffect,
+  useRef,
+  useCallback,
+  useMemo,
+  useState
+} from 'react';
+import {
+  View,
+  Text,
+  Dimensions,
+  Animated,
+  PanResponder,
+  Platform
+} from 'react-native';
 import {
   Sepia,
   Polaroid,
@@ -11,26 +24,53 @@ import {
   Grayscale,
   Contrast,
   Saturate,
-  HueRotate
+  HueRotate,
+  Nightvision,
+  Technicolor,
+  DuoTone,
+  Tint,
+  ColorTone,
+  Predator,
+  Lsd,
+  Protanomaly,
+  Deuteranomaly,
+  Tritanomaly,
+  Achromatopsia,
+  Achromatomaly
 } from 'react-native-color-matrix-image-filters';
 import { TouchableOpacity, ScrollView } from 'react-native-gesture-handler';
 import FastImage from 'react-native-fast-image';
 import IconButton from 'components/icon-button';
 import ArrowIcon from 'assets/svgs/arrow-up-tiny.svg';
 import ArrowLineIcon from 'assets/svgs/arrow-line.svg';
+import CancelPollReel from 'components/cancel-poll-reel';
 
 interface FiltersReelProps {
   setStep: (value: number) => void;
   reel: ReelCreateData;
+  setReel: (value: ReelCreateData) => void;
 }
 
-const FILTER_LIST = [
-  'none',
+const INTENSITY_FILTERS = [
   'sepia',
   'grayscale',
   'contrast',
   'saturate',
-  'huerotate',
+  'huerotate'
+];
+
+const EXTRA_FILTERS = [
+  'nightvision',
+  'technicolor',
+  'duotone',
+  'tint',
+  'colortone',
+  'predator',
+  'lsd'
+];
+
+const BASE_FILTERS = [
+  'none',
   'polaroid',
   'kodachrome',
   'vintage',
@@ -38,170 +78,308 @@ const FILTER_LIST = [
   'warm'
 ];
 
+const FILTER_LIST =
+  Platform.OS === 'ios'
+    ? [...BASE_FILTERS, ...EXTRA_FILTERS]
+    : [...INTENSITY_FILTERS, ...BASE_FILTERS, ...EXTRA_FILTERS];
+
 const { width } = Dimensions.get('window');
 const SLIDER_WIDTH = width - 40;
 const STEP_COUNT = 50;
 
-const filterComponents: Record<
-  string,
-  React.FC<{ children: React.ReactNode; amount?: number }>
-> = {
-  sepia: ({ children, amount = 1 }) => (
-    <Sepia amount={amount}>{children}</Sepia>
-  ),
-  grayscale: ({ children, amount = 1 }) => (
-    <Grayscale amount={amount}>{children}</Grayscale>
-  ),
-  polaroid: ({ children }) => <Polaroid>{children}</Polaroid>,
-  kodachrome: ({ children }) => <Kodachrome>{children}</Kodachrome>,
-  vintage: ({ children }) => <Vintage>{children}</Vintage>,
-  cool: ({ children }) => <Cool>{children}</Cool>,
-  warm: ({ children }) => <Warm>{children}</Warm>,
-  contrast: ({ children, amount = 1 }) => (
-    <Contrast amount={amount}>{children}</Contrast>
-  ),
-  saturate: ({ children, amount = 1 }) => (
-    <Saturate amount={amount}>{children}</Saturate>
-  ),
-  huerotate: ({ children, amount = 1 }) => (
-    <HueRotate amount={amount * 3.14}>{children}</HueRotate>
-  )
+type FilterComponentProps = {
+  children: React.ReactNode;
+  amount?: number;
 };
 
-interface FilterButtonProps {
-  filter: string;
-  isActive: boolean;
-  onPress: () => void;
-  imageUri: string;
-  intensity: number;
-}
+const FilteredImage = React.forwardRef<
+  { updateIntensity: (value: number) => void },
+  {
+    uri: string;
+    filter: string;
+    intensity: number;
+    filterComponents: Record<
+      string,
+      React.FC<{ children: React.ReactNode; amount?: number }>
+    >;
+    onIntensityChange?: (value: number) => void;
+    isDragging: boolean;
+  }
+>(
+  (
+    {
+      uri,
+      filter,
+      intensity: initialIntensity,
+      filterComponents,
+      onIntensityChange,
+      isDragging
+    },
+    ref
+  ) => {
+    const [localIntensity, setLocalIntensity] =
+      React.useState(initialIntensity);
 
-const FilterButton = memo(
-  ({ filter, isActive, onPress, imageUri, intensity }: FilterButtonProps) => {
-    const renderFilterPreview = useCallback(() => {
-      const image = (
-        <FastImage
-          className='h-[70px] w-[70px] rounded-xl border border-gray-2 object-cover'
-          source={{
-            uri: imageUri,
-            priority: FastImage.priority.normal
-          }}
-          resizeMode={FastImage.resizeMode.cover}
-        />
-      );
-      const FilterComponent = filterComponents[filter];
-      if (!FilterComponent) return image;
-      return (
-        <FilterComponent amount={isActive ? intensity : 1}>
-          {image}
-        </FilterComponent>
-      );
-    }, [filter, imageUri, isActive, intensity]);
-
-    return (
-      <TouchableOpacity
-        className={`relative rounded-xl ${
-          isActive ? 'border border-lm-primary' : ''
-        }`}
-        onPress={onPress}>
-        {renderFilterPreview()}
-        {isActive &&
-          ['sepia', 'grayscale', 'contrast', 'saturate', 'huerotate'].includes(
-            filter
-          ) && (
-            <View className='absolute w-full h-full items-center justify-center'>
-              <Text className='font-inter font-medium text-[15px] text-lm-primary'>
-                {(intensity * 100).toFixed(0)}
-              </Text>
-            </View>
-          )}
-      </TouchableOpacity>
+    React.useImperativeHandle(
+      ref,
+      () => ({
+        updateIntensity: (value: number) => {
+          setLocalIntensity(value);
+          onIntensityChange?.(value);
+        }
+      }),
+      [onIntensityChange]
     );
-  },
-  (prevProps, nextProps) => {
-    if (prevProps.isActive !== nextProps.isActive) return false;
-    if (prevProps.filter !== nextProps.filter) return false;
-    if (prevProps.imageUri !== nextProps.imageUri) return false;
-    if (prevProps.isActive && prevProps.intensity !== nextProps.intensity)
-      return false;
-    return true;
+
+    React.useEffect(() => {
+      if (!isDragging) {
+        setLocalIntensity(initialIntensity);
+      }
+    }, [initialIntensity, isDragging]);
+
+    const image = (
+      <FastImage
+        className='h-[422px] w-[226px] rounded-xl border border-gray-2 object-cover'
+        source={{
+          uri,
+          priority: FastImage.priority.normal
+        }}
+        resizeMode={FastImage.resizeMode.cover}
+      />
+    );
+
+    const FilterComponent = filterComponents[filter];
+    if (!FilterComponent) return image;
+    return <FilterComponent amount={localIntensity}>{image}</FilterComponent>;
   }
 );
 
-function FiltersReel({ setStep, reel }: FiltersReelProps) {
-  const [selectedFilter, setSelectedFilter] = React.useState<string>('none');
-  const [intensity, setIntensity] = React.useState<number>(1);
+const FilterPreview = React.memo(
+  ({
+    uri,
+    filter,
+    filterComponents
+  }: {
+    uri: string;
+    filter: string;
+    filterComponents: Record<
+      string,
+      React.FC<{ children: React.ReactNode; amount?: number }>
+    >;
+  }) => {
+    const image = (
+      <FastImage
+        className='h-[70px] w-[70px] rounded-xl border border-gray-2 object-cover'
+        source={{
+          uri,
+          priority: FastImage.priority.normal
+        }}
+        resizeMode={FastImage.resizeMode.cover}
+      />
+    );
+    const FilterComponent = filterComponents[filter];
+    if (!FilterComponent) return image;
+    return <FilterComponent amount={1}>{image}</FilterComponent>;
+  }
+);
+
+function FiltersReel({ setStep, reel, setReel }: FiltersReelProps) {
+  const [selectedFilter, setSelectedFilter] = useState<string>('none');
+  const [intensity, setIntensity] = useState<number>(1);
+  const currentIntensity = useRef(intensity);
+  const isDragging = useRef(false);
+  const lastGestureX = useRef(0);
+  const [isVisibleCancelModal, setIsVisibleCancelModal] = useState(false);
+
+  const thumbX = useRef(new Animated.Value(intensity * SLIDER_WIDTH)).current;
+
+  const updateFinalIntensity = useCallback((value: number) => {
+    setIntensity(value);
+    currentIntensity.current = value;
+  }, []);
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderGrant: (_, gesture) => {
+        isDragging.current = true;
+        lastGestureX.current = gesture.x0;
+      },
+      onPanResponderMove: (_, gesture) => {
+        if (Platform.OS === 'ios') {
+          const newX = Math.max(
+            0,
+            Math.min(SLIDER_WIDTH, lastGestureX.current + gesture.dx - 20)
+          );
+          Animated.timing(thumbX, {
+            toValue: newX,
+            duration: 0,
+            useNativeDriver: true
+          }).start();
+
+          const newIntensity = newX / SLIDER_WIDTH;
+          currentIntensity.current = newIntensity;
+
+          if (FilteredImageRef.current) {
+            requestAnimationFrame(() => {
+              FilteredImageRef.current?.updateIntensity(newIntensity);
+            });
+          }
+        } else {
+          const newX = Math.max(0, Math.min(SLIDER_WIDTH, gesture.moveX - 20));
+          Animated.timing(thumbX, {
+            toValue: newX,
+            duration: 0,
+            useNativeDriver: true
+          }).start();
+
+          const newIntensity = newX / SLIDER_WIDTH;
+          currentIntensity.current = newIntensity;
+
+          if (FilteredImageRef.current) {
+            FilteredImageRef.current.updateIntensity(newIntensity);
+          }
+        }
+      },
+      onPanResponderRelease: (_, gesture) => {
+        isDragging.current = false;
+        const finalX =
+          Platform.OS === 'ios'
+            ? Math.max(
+                0,
+                Math.min(SLIDER_WIDTH, lastGestureX.current + gesture.dx - 20)
+              )
+            : Math.max(0, Math.min(SLIDER_WIDTH, gesture.moveX - 20));
+        const finalIntensity = finalX / SLIDER_WIDTH;
+
+        Animated.spring(thumbX, {
+          toValue: finalX,
+          useNativeDriver: true,
+          speed: 12,
+          bounciness: 0
+        }).start(() => {
+          updateFinalIntensity(finalIntensity);
+        });
+      },
+      onPanResponderTerminate: () => {
+        isDragging.current = false;
+        updateFinalIntensity(currentIntensity.current);
+      }
+    })
+  ).current;
+
+  const FilteredImageRef = useRef<{ updateIntensity: (value: number) => void }>(
+    null
+  );
+
+  const filterComponents = useMemo(
+    () => ({
+      sepia: ({ children, amount = 1 }: FilterComponentProps) => (
+        <Sepia amount={amount}>{children}</Sepia>
+      ),
+      grayscale: ({ children, amount = 1 }: FilterComponentProps) => (
+        <Grayscale amount={amount}>{children}</Grayscale>
+      ),
+      contrast: ({ children, amount = 1 }: FilterComponentProps) => (
+        <Contrast amount={amount}>{children}</Contrast>
+      ),
+      saturate: ({ children, amount = 1 }: FilterComponentProps) => (
+        <Saturate amount={amount}>{children}</Saturate>
+      ),
+      huerotate: ({ children, amount = 1 }: FilterComponentProps) => (
+        <HueRotate amount={amount * 3.14}>{children}</HueRotate>
+      ),
+      polaroid: ({ children }: FilterComponentProps) => (
+        <Polaroid>{children}</Polaroid>
+      ),
+      kodachrome: ({ children }: FilterComponentProps) => (
+        <Kodachrome>{children}</Kodachrome>
+      ),
+      vintage: ({ children }: FilterComponentProps) => (
+        <Vintage>{children}</Vintage>
+      ),
+      cool: ({ children }: FilterComponentProps) => <Cool>{children}</Cool>,
+      warm: ({ children }: FilterComponentProps) => <Warm>{children}</Warm>,
+      nightvision: ({ children }: FilterComponentProps) => (
+        <Nightvision>{children}</Nightvision>
+      ),
+      technicolor: ({ children }: FilterComponentProps) => (
+        <Technicolor>{children}</Technicolor>
+      ),
+      duotone: ({ children }: FilterComponentProps) => (
+        <DuoTone>{children}</DuoTone>
+      ),
+      tint: ({ children }: FilterComponentProps) => <Tint>{children}</Tint>,
+      colortone: ({ children }: FilterComponentProps) => (
+        <ColorTone>{children}</ColorTone>
+      ),
+      predator: ({ children }: FilterComponentProps) => (
+        <Predator>{children}</Predator>
+      ),
+      lsd: ({ children }: FilterComponentProps) => <Lsd>{children}</Lsd>
+    }),
+    []
+  );
 
   const handleFilterSelect = useCallback((filter: string) => {
     setSelectedFilter(filter);
   }, []);
 
-  const ImageComponent = () => (
-    <FastImage
-      className='h-[422px] w-[226px] rounded-xl border border-gray-2 object-cover'
-      source={{
-        uri: reel.content.content.uri,
-        priority: FastImage.priority.normal
-      }}
-      resizeMode={FastImage.resizeMode.cover}
-    />
-  );
-
-  const thumbX = useRef(new Animated.Value(intensity * SLIDER_WIDTH)).current;
-
-  useEffect(() => {
-    thumbX.setValue(intensity * SLIDER_WIDTH);
-  }, [intensity]);
-
-  const panResponder = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onPanResponderMove: (_, gesture) => {
-        let newX = Math.max(0, Math.min(SLIDER_WIDTH, gesture.moveX - 20));
-        thumbX.setValue(newX);
-        setIntensity(newX / SLIDER_WIDTH);
-      }
-    })
-  ).current;
-
-  const renderWithFilter = () => {
-    const image = <ImageComponent />;
-    const FilterComponent = filterComponents[selectedFilter];
-    if (!FilterComponent) return image;
-    const shouldApplyIntensity = [
-      'sepia',
-      'grayscale',
-      'contrast',
-      'saturate',
-      'huerotate'
-    ].includes(selectedFilter);
-    return (
-      <FilterComponent amount={shouldApplyIntensity ? intensity : 1}>
-        {image}
-      </FilterComponent>
-    );
-  };
-
-  function formatFilterName(filterKey: string) {
+  const formatFilterName = useCallback((filterKey: string) => {
     return filterKey
       .replace(/([A-Z])/g, ' $1')
       .trim()
       .split(' ')
       .map(word => word.charAt(0).toUpperCase() + word.slice(1))
       .join(' ');
+  }, []);
+
+  const showIntensitySlider = useMemo(
+    () =>
+      Platform.OS !== 'ios' &&
+      selectedFilter !== 'none' &&
+      INTENSITY_FILTERS.includes(selectedFilter),
+    [selectedFilter]
+  );
+
+  function handleSaveFilter() {
+    if (selectedFilter && selectedFilter !== 'none') {
+      setReel({
+        ...reel,
+        content: {
+          ...reel.content,
+          filter: selectedFilter,
+          intensity: intensity ? intensity : null
+        }
+      });
+      setStep(2);
+    }
   }
 
   return (
     <View className='flex-1 flex-col justify-between'>
-      <View>
+      <View className='relative'>
         <View className='bg-black-10'>
           <View className='flex-row items-start pt-[16px] px-[17px] justify-between'>
             <IconButton
-              onPress={() => setStep(2)}
+              onPress={() => setIsVisibleCancelModal(true)}
               className='mr-[30px] w-[40px] justify-center'>
               <ArrowIcon color='white' width={30} height={30} />
             </IconButton>
-            {renderWithFilter()}
+            <FilteredImage
+              ref={FilteredImageRef}
+              uri={reel.content.content.uri}
+              filter={selectedFilter}
+              intensity={intensity}
+              filterComponents={filterComponents}
+              isDragging={isDragging.current}
+              onIntensityChange={value => {
+                if (!isDragging.current) {
+                  updateFinalIntensity(value);
+                }
+              }}
+            />
             <IconButton
               className='w-[40px] h-[40px] bg-red-8 rounded-full ml-[30px]'
               onPress={() => setStep(4)}>
@@ -233,61 +411,110 @@ function FiltersReel({ setStep, reel }: FiltersReelProps) {
           horizontal
           showsHorizontalScrollIndicator={false}
           className='mt-[46px] mx-4'>
-          {FILTER_LIST.map((filter, index) => (
-            <View key={filter} className={index !== 0 ? 'ml-[10px]' : ''}>
-              <FilterButton
-                filter={filter}
-                isActive={selectedFilter === filter}
-                onPress={() => handleFilterSelect(filter)}
-                imageUri={reel.content.content.uri}
-                intensity={intensity}
+          {FILTER_LIST.map((filter, index) => {
+            const isActive = selectedFilter === filter;
+            return (
+              <TouchableOpacity
+                key={filter}
+                className={`relative rounded-xl ${
+                  index !== 0 ? 'ml-[10px]' : ''
+                } ${isActive ? 'border border-lm-primary' : ''}`}
+                onPress={() => handleFilterSelect(filter)}>
+                <FilterPreview
+                  uri={reel.content.content.uri}
+                  filter={filter}
+                  filterComponents={filterComponents}
+                />
+                {isActive &&
+                  Platform.OS !== 'ios' &&
+                  INTENSITY_FILTERS.includes(filter) && (
+                    <View className='absolute w-full h-full items-center justify-center'>
+                      <Text className='font-inter font-medium text-[15px] text-lm-primary'>
+                        {(intensity * 100).toFixed(0)}
+                      </Text>
+                    </View>
+                  )}
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+        {showIntensitySlider && (
+          <View className='mt-[36px] items-center'>
+            <View
+              style={{
+                width: SLIDER_WIDTH
+              }}
+              className='flex-row justify-between h-[14px]'>
+              {Array.from({ length: STEP_COUNT }).map((_, i) => (
+                <View
+                  key={i}
+                  className={`w-[1px] h-[16px] ${
+                    i === 0 || (i + 1) % 10 === 0
+                      ? 'bg-lm-primary'
+                      : 'bg-gray-5'
+                  }`}
+                />
+              ))}
+            </View>
+            <View
+              style={{
+                width: SLIDER_WIDTH
+              }}
+              className='top-[10px] left-[17px] h-[40px] absolute'>
+              <Animated.View
+                {...panResponder.panHandlers}
+                style={{
+                  transform: [{ translateX: thumbX }],
+                  position: 'absolute',
+                  top: -22,
+                  width: 2,
+                  height: 40,
+                  backgroundColor: 'white',
+                  borderRadius: 16,
+                  zIndex: 10,
+                  ...(Platform.OS === 'ios' && {
+                    shadowOpacity: 0,
+                    shadowRadius: 0,
+                    shadowOffset: { width: 0, height: 0 },
+                    shadowColor: 'transparent'
+                  })
+                }}
+                hitSlop={{ top: 10, bottom: 10, left: 20, right: 20 }}
               />
             </View>
-          ))}
-        </ScrollView>
-        {selectedFilter !== 'none' &&
-          ['sepia', 'grayscale', 'contrast', 'saturate', 'huerotate'].includes(
-            selectedFilter
-          ) && (
-            <View className='mt-[36px] items-center'>
-              <View
-                style={{
-                  width: SLIDER_WIDTH
-                }}
-                className='flex-row justify-between h-[14px]'>
-                {Array.from({ length: STEP_COUNT }).map((_, i) => (
-                  <View
-                    key={i}
-                    className={`w-[1px] h-[16px] ${
-                      i === 0 || (i + 1) % 10 === 0
-                        ? 'bg-lm-primary'
-                        : 'bg-gray-5'
-                    }`}
-                  />
-                ))}
-              </View>
-              <View
-                style={{
-                  width: SLIDER_WIDTH
-                }}
-                className='top-[10px] left-[17px] h-[40px] absolute'>
-                <Animated.View
-                  {...panResponder.panHandlers}
-                  style={{
-                    transform: [{ translateX: thumbX }]
-                  }}
-                  className='top-[-22px] w-1 h-[40px] bg-lm-primary rounded-xl z-10 absolute'
-                  hitSlop={{ top: 10, bottom: 10, left: 20, right: 20 }}
-                />
-              </View>
-            </View>
-          )}
+          </View>
+        )}
         <Text className='mt-6 text-center font-inter font-normal text-[11px] text-lm-primary'>
           {formatFilterName(selectedFilter)}
         </Text>
       </View>
+      <View className='flex-row w-full px-4 h-[45px]'>
+        <View className='flex-1 mr-3'>
+          <TouchableOpacity
+            className='w-full h-full py-3 rounded-xl bg-gray-2 items-center justify-center'
+            onPress={() => setIsVisibleCancelModal(true)}>
+            <Text className='text-center font-inter font-normal text-[15px] text-lm-primary'>
+              Cancel
+            </Text>
+          </TouchableOpacity>
+        </View>
+        <View className='flex-1'>
+          <TouchableOpacity
+            className='w-full h-full py-3 rounded-xl bg-red-11 items-center justify-center'
+            onPress={handleSaveFilter}>
+            <Text className='text-center font-inter font-normal text-[15px] text-lm-primary'>
+              Add
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+      <CancelPollReel
+        isOpen={isVisibleCancelModal}
+        setIsOpen={() => setIsVisibleCancelModal(false)}
+        handleDelete={() => setStep(2)}
+      />
     </View>
   );
 }
 
-export default FiltersReel;
+export default React.memo(FiltersReel);

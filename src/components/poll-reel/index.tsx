@@ -12,7 +12,8 @@ import {
   Dimensions,
   TouchableOpacity,
   Text,
-  TextInput
+  TextInput,
+  ScrollView
 } from 'react-native';
 
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -143,7 +144,7 @@ function PollReel({ sheetRef, reel, setReel }: PollReelProps) {
       btnClose
       title='Add poll'
       handleBtnCustomClose={() => setIsVisibleNotice(true)}>
-      <View className='flex-1 relative'>
+      <ScrollView className='flex-1 relative'>
         <TouchableOpacity className='absolute top-[-27px] right-0'>
           <Text
             className={`font-inter font-normal text-[17px] ${
@@ -212,14 +213,16 @@ function PollReel({ sheetRef, reel, setReel }: PollReelProps) {
                 />
               </View>
             )}
-            <TouchableOpacity
-              className='mt-6 flex-row items-center'
-              onPress={() => setIsAddVariant(true)}>
-              <PlusIcon width={18} height={18} />
-              <Text className='ml-3 font-inter font-normal text-[15px] text-lm-primary'>
-                Add variant
-              </Text>
-            </TouchableOpacity>
+            {tempVariants.length < 10 && (
+              <TouchableOpacity
+                className='mt-6 flex-row items-center'
+                onPress={() => setIsAddVariant(true)}>
+                <PlusIcon width={18} height={18} />
+                <Text className='ml-3 font-inter font-normal text-[15px] text-lm-primary'>
+                  Add variant
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
         </View>
         <View className='mt-[32px]'>
@@ -312,7 +315,7 @@ function PollReel({ sheetRef, reel, setReel }: PollReelProps) {
             )}
           </View>
         </View>
-      </View>
+      </ScrollView>
       <DatePicker
         modal
         open={isOpenDatePicker}

@@ -89,6 +89,8 @@ export interface ReelContentData {
   type: 'upload' | 'record';
   stickers: ReelStickerData[];
   texts: ReelTextsData[];
+  filter: string | null;
+  intensity: number | null;
 }
 
 export interface ReelCreateData {
@@ -431,7 +433,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
         <FiltersReel
           setStep={setStep}
           reel={reel as ReelCreateData}
-          // setReel={setReel}
+          setReel={setReel}
         />
       )}
     </SafeAreaView>

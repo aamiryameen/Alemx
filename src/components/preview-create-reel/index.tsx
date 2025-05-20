@@ -40,6 +40,8 @@ import PaletteIcon from 'assets/svgs/palette.svg';
 import StyleTextIcon from 'assets/svgs/style-text.svg';
 
 import { colorsForCreateReel } from './colors';
+import FilteredImageWrapper from 'components/filtered-image-wrapper';
+import CancelPollReel from 'components/cancel-poll-reel';
 
 const MIN_Y = 10;
 const MAX_Y = 70;
@@ -100,6 +102,7 @@ function PreviewCreateReel({
     activeReel.content.uri.endsWith('.mp4') ||
     activeReel.content.uri.endsWith('.mov') ||
     activeReel.content.uri.endsWith('.avi');
+  const [isVisibleCancelModal, setIsVisibleCancelModal] = useState(false);
 
   function updateStickerPosition(index: number, dx: number, dy: number) {
     if (!reel) {
@@ -341,6 +344,22 @@ function PreviewCreateReel({
     }
   }
 
+  function handleCloseAddText() {
+    setIsAddText(false);
+    setTempInfoText({
+      size: fontSize,
+      bg: 'transparent',
+      isNight: false,
+      x: 20,
+      y: 30,
+      text: '',
+      color: 'white',
+      fontFamily: 'Inter-Regular'
+    });
+    setIsTextLeft(true);
+    setIsVisibleCancelModal(false);
+  }
+
   function renderReelContent() {
     if (!activeReel || !activeReel.content) return null;
 
@@ -355,22 +374,22 @@ function PreviewCreateReel({
         className='w-full h-full'
         resizeMode='cover'
         repeat={false}
-        // onLoad={data => {
-        //   setVideoDuration(data.duration);
-        //   videoPlayerRef.current?.seek(0);
-        // }}
-        // onProgress={() => syncMusicWithVideo(!isPaused)}
-        // volume={music ? 0 : isMuted ? 0 : 1}
         onError={error => console.error('Video error:', error)}
       />
     ) : (
-      <FastImage
-        className='w-full h-full object-cover'
-        source={{
-          uri: uri,
-          priority: FastImage.priority.normal
-        }}
-        resizeMode={FastImage.resizeMode.cover}
+      // <FastImage
+      //   className='w-full h-full object-cover'
+      //   source={{
+      //     uri: uri,
+      //     priority: FastImage.priority.normal
+      //   }}
+      //   resizeMode={FastImage.resizeMode.cover}
+      // />
+      <FilteredImageWrapper
+        uri={uri}
+        filter={reel.content.filter ?? undefined}
+        intensity={reel.content.intensity ?? undefined}
+        style={{ width: '100%', height: '100%' }}
       />
     );
   }
@@ -526,7 +545,7 @@ function PreviewCreateReel({
           </IconButton>
         ) : (
           <View className='absolute top-[16px] left-0 z-20 px-[17px] flex-row items-center justify-between w-full'>
-            <IconButton onPress={handleClose}>
+            <IconButton onPress={() => setIsVisibleCancelModal(true)}>
               <CloseIcon width={30} height={30} />
             </IconButton>
             <View className='flex-row items-center'>
@@ -726,6 +745,11 @@ function PreviewCreateReel({
       <PickSmileReel
         sheetRef={smileSheetRef}
         handlePickStiker={handlePickStiker}
+      />
+      <CancelPollReel
+        isOpen={isVisibleCancelModal}
+        setIsOpen={() => setIsVisibleCancelModal(false)}
+        handleDelete={handleCloseAddText}
       />
     </View>
   );
