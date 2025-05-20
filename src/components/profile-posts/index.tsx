@@ -786,19 +786,6 @@ const ProfilePosts = ({
             </View>
           </TouchableOpacity>
           <View className='relative flex flex-row items-center'>
-            {item.location && (
-              <View className='flex-row items-center max-w-[105px]'>
-                <LocationIcon color='rgba(113, 113, 113, 1)' />
-                <Text
-                  className='font-inter text-xs font-normal text-gray-6 pr-4 whitespace-normal text-right'
-                  numberOfLines={1}
-                  ellipsizeMode='tail'>
-                  {item?.location?.city
-                    ? item?.location?.city
-                    : item?.location?.country}
-                </Text>
-              </View>
-            )}
             <TouchableOpacity
               onPress={() => handleMenuPress()}
               className={`${item.location && 'ml-2'}`}>
@@ -1025,6 +1012,28 @@ const ProfilePosts = ({
                 </Text>
               </TouchableOpacity>
             )}
+          </View>
+        )}
+        {item.location && (
+          <View className='flex-row items-center px-3'>
+            <View className='w-[30px] h-[30px] bg-gray-2 flex items-center justify-center rounded-lg'>
+              <LocationIcon color='white' width={16} height={16} />
+            </View>
+            <View className='ml-2 flex-col items-start'>
+              <Text
+                className='font-inter text-xs font-normal text-gray-6 pr-10 whitespace-normal text-right'
+                numberOfLines={1}
+                ellipsizeMode='tail'>
+                {item?.location?.country && item?.location?.country}
+                {item?.location?.city && `, ${item?.location?.city}`}
+              </Text>
+              <Text
+                className='font-inter text-xs font-normal text-gray-6 pr-10 whitespace-normal text-right'
+                numberOfLines={1}
+                ellipsizeMode='tail'>
+                {item?.location?.name && item?.location?.name}
+              </Text>
+            </View>
           </View>
         )}
         <PostControllers
