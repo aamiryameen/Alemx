@@ -1,12 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import Video from 'react-native-video';
+import Video, { VideoRef } from 'react-native-video';
 import FastImage from 'react-native-fast-image';
 import { createThumbnail } from 'react-native-create-thumbnail';
 
 import IconButton from 'components/icon-button';
+import TextReelLine from 'components/text-reel-line';
+import StickersReelLine from 'components/stickers-reel-line';
+import WaveformView from 'components/wave-form-view';
+import TestMusic from 'components/wave-form-view';
 
-import { ReelCreateData } from 'navigation/screens/add-reel';
+import {
+  ReelCreateData,
+  ReelStickerData,
+  ReelTextsData
+} from 'navigation/screens/add-reel';
 
 import ArrowIcon from 'assets/svgs/arrow-up-tiny.svg';
 import ArrowLineIcon from 'assets/svgs/arrow-line.svg';
@@ -23,14 +31,25 @@ import NoteIcon from 'assets/svgs/note.svg';
 
 interface EditPreviewReelProps {
   reel: ReelCreateData;
+  setPreviewStep: (value: number) => void;
   setStep: (value: number) => void;
+  handleChangeText: (text: ReelTextsData) => void;
+  setReel: (reel: any) => void;
+  handleChangeSticker: () => void;
 }
 
-function EditPreviewReel({ reel, setStep }: EditPreviewReelProps) {
+function EditPreviewReel({
+  reel,
+  setPreviewStep,
+  setStep,
+  handleChangeText,
+  setReel,
+  handleChangeSticker
+}: EditPreviewReelProps) {
   const [isPause, setIsPause] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const videoPlayerRef = useRef(null);
+  const videoPlayerRef = useRef<VideoRef>(null);
   const [isEnded, setIsEnded] = useState(false);
   const [thumbnails, setThumbnails] = useState<string[]>([]);
 
@@ -42,12 +61,15 @@ function EditPreviewReel({ reel, setStep }: EditPreviewReelProps) {
   }
 
   function renderReelContent() {
-    if (!reel || !reel.content) return null;
+    if (!reel || !reel.content) {
+      return null;
+    }
 
     const isVideo =
       reel.content.content.uri.endsWith('.mp4') ||
       reel.content.content.uri.endsWith('.mov') ||
       reel.content.content.uri.endsWith('.avi');
+
     const uri = reel.content.content.uri.startsWith('/')
       ? `file://${reel.content.content.uri}`
       : reel.content.content.uri;
@@ -80,7 +102,7 @@ function EditPreviewReel({ reel, setStep }: EditPreviewReelProps) {
           {isVideo ? (
             <View className='flex-row items-start pt-[16px] px-[17px] justify-between mb-[46px]'>
               <IconButton
-                onPress={() => setStep(2)}
+                onPress={() => setPreviewStep(1)}
                 className='mr-[30px] w-[40px] justify-center'>
                 <ArrowIcon color='white' width={30} height={30} />
               </IconButton>
@@ -114,13 +136,22 @@ function EditPreviewReel({ reel, setStep }: EditPreviewReelProps) {
               </IconButton>
             </View>
           ) : (
-            <>
-              <View className='absolute z-10 flex-row items-start pt-[16px] px-[17px] justify-between w-full'>
-                <IconButton onPress={() => setStep(2)} className='w-[40px]'>
+            <View className='flex-1'>
+              <View className='flex-row items-start pt-[16px] px-[17px] justify-between mb-[36px]'>
+                <IconButton
+                  onPress={() => setPreviewStep(1)}
+                  className='mr-[30px] w-[40px] justify-center'>
                   <ArrowIcon color='white' width={30} height={30} />
                 </IconButton>
+                <View className='flex-1 rounded-xl overflow-hidden border border-blue-2'>
+                  <FastImage
+                    className='w-full h-full'
+                    source={{ uri, priority: FastImage.priority.normal }}
+                    resizeMode={FastImage.resizeMode.cover}
+                  />
+                </View>
                 <IconButton
-                  className='w-[40px] h-[40px] bg-red-8 rounded-full'
+                  className='w-[40px] h-[40px] bg-red-8 rounded-full ml-[30px]'
                   onPress={() => setStep(4)}>
                   <ArrowLineIcon
                     color='white'
@@ -130,14 +161,7 @@ function EditPreviewReel({ reel, setStep }: EditPreviewReelProps) {
                   />
                 </IconButton>
               </View>
-              <View className='flex-1'>
-                <FastImage
-                  className='h-full object-cover'
-                  source={{ uri, priority: FastImage.priority.normal }}
-                  resizeMode={FastImage.resizeMode.cover}
-                />
-              </View>
-            </>
+            </View>
           )}
         </View>
         {isVideo && (
@@ -155,7 +179,7 @@ function EditPreviewReel({ reel, setStep }: EditPreviewReelProps) {
             </View>
             <IconButton
               onPress={() => {
-                if (isEnded) {
+                if (isEnded && videoPlayerRef.current) {
                   videoPlayerRef.current.seek(0);
                   setIsPause(false);
                   setIsEnded(false);
@@ -178,8 +202,10 @@ function EditPreviewReel({ reel, setStep }: EditPreviewReelProps) {
             </View>
           </View>
         )}
-        <View className='justify-center px-4 mt-2 pb-5'>
-          <>
+        <ScrollView
+          showsHorizontalScrollIndicator={false}
+          className='max-h-[224px] px-4 mt-2 pb-5'>
+          <View className='mb-3'>
             {isVideo && (
               <ScrollView
                 horizontal
@@ -191,11 +217,11 @@ function EditPreviewReel({ reel, setStep }: EditPreviewReelProps) {
                     return (
                       <View key={i} className='flex-col items-center mr-[20px]'>
                         {showLabel ? (
-                          <>
+                          <View>
                             <Text className='text-gray-21 font-inter font-normal text-[10px] mb-[4px]'>
                               {i}s
                             </Text>
-                          </>
+                          </View>
                         ) : (
                           <View className='w-[2px] h-[2px] rounded-full mt-[5px] bg-gray-21' />
                         )}
@@ -216,27 +242,61 @@ function EditPreviewReel({ reel, setStep }: EditPreviewReelProps) {
                 Add music
               </Text>
             </TouchableOpacity>
-            {isVideo && (
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                className='max-h-[70px] mt-2'>
-                {thumbnails.map((uri, index) => (
-                  <FastImage
-                    className={`h-[70px] w-[40px] object-cover border-l border-t border-b border-dm-primary ${
-                      index === 0 && 'rounded-tl-xl rounded-bl-xl'
-                    } ${
-                      index === thumbnails.length - 1 &&
-                      'rounded-tr-xl rounded-br-xl border-r'
-                    }`}
-                    source={{ uri, priority: FastImage.priority.normal }}
-                    resizeMode={FastImage.resizeMode.cover}
-                  />
-                ))}
-              </ScrollView>
-            )}
-          </>
-        </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              className='mt-2'>
+              <View className='flex-col'>
+                {reel.content.texts &&
+                  reel.content.texts.length > 0 &&
+                  reel.content.texts.map((text, index) => (
+                    <TextReelLine
+                      key={index}
+                      text={text}
+                      index={index}
+                      widthLine={text.duration ? text.duration * 40 : 400}
+                      handleChangeText={handleChangeText}
+                      reel={reel}
+                      setReel={setReel}
+                    />
+                  ))}
+                {reel.content.stickers &&
+                  reel.content.stickers.length > 0 &&
+                  reel.content.stickers.map((stiker, index) => (
+                    <StickersReelLine
+                      key={index}
+                      stiker={stiker}
+                      index={index}
+                      widthLine={stiker.duration ? stiker.duration * 40 : 400}
+                      handleChangeStiker={handleChangeSticker}
+                      reel={reel}
+                      setReel={setReel}
+                    />
+                  ))}
+                {/* {reel.music && (
+                  <WaveformView waveformData={reel.music.waveform} />
+                )} */}
+                {isVideo && (
+                  <View className='flex-row'>
+                    {thumbnails.map((uri, index) => (
+                      <FastImage
+                        key={index}
+                        className={`h-[70px] w-[40px] object-cover border-l border-t border-b border-dm-primary ${
+                          index === 0 && 'rounded-tl-xl rounded-bl-xl'
+                        } ${
+                          index === thumbnails.length - 1 &&
+                          'rounded-tr-xl rounded-br-xl border-r'
+                        }`}
+                        source={{ uri, priority: FastImage.priority.normal }}
+                        resizeMode={FastImage.resizeMode.cover}
+                      />
+                    ))}
+                  </View>
+                )}
+              </View>
+            </ScrollView>
+          </View>
+        </ScrollView>
       </View>
     );
   }
@@ -279,8 +339,71 @@ function EditPreviewReel({ reel, setStep }: EditPreviewReelProps) {
     };
   }, [duration]);
 
+  useEffect(() => {
+    if (reel && reel.content.texts) {
+      setReel((prev: any) => {
+        if (!prev) return prev;
+
+        const updatedTexts = prev.content.texts.map((text: ReelTextsData) => {
+          if (
+            text.duration === undefined ||
+            text.duration === null ||
+            text.duration === 0
+          ) {
+            return {
+              ...text,
+              duration: duration ?? 10
+            };
+          }
+          return text;
+        });
+
+        return {
+          ...prev,
+          content: {
+            ...prev.content,
+            texts: updatedTexts
+          }
+        };
+      });
+    }
+
+    if (reel && reel.content.stickers) {
+      setReel((prev: any) => {
+        if (!prev) return prev;
+
+        const updatedStickers = prev.content.stickers.map(
+          (sticker: ReelTextsData) => {
+            if (
+              sticker.duration === undefined ||
+              sticker.duration === null ||
+              sticker.duration === 0
+            ) {
+              return {
+                ...sticker,
+                duration: duration ?? 10
+              };
+            }
+            return sticker;
+          }
+        );
+
+        return {
+          ...prev,
+          content: {
+            ...prev.content,
+            stickers: updatedStickers
+          }
+        };
+      });
+    }
+  }, [duration]);
+
+  console.log('reel: ' + JSON.stringify(reel, null, 2));
+  console.log('duration: ' + JSON.stringify(duration, null, 2));
+
   return (
-    <>
+    <View className='flex-1'>
       {renderReelContent()}
       <View className='flex-row items-center justify-between pt-[10px] pb-[32px] px-5 border-t border-gray-2'>
         <TouchableOpacity className='flex-col items-center'>
@@ -314,7 +437,7 @@ function EditPreviewReel({ reel, setStep }: EditPreviewReelProps) {
           </Text>
         </TouchableOpacity>
       </View>
-    </>
+    </View>
   );
 }
 

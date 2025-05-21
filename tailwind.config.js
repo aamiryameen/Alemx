@@ -91,6 +91,7 @@ module.exports = {
         'blue-17': '#1d1e2f',
         'blue-18': '#181a2a',
         'blue-19': '#242535',
+        'blue-20': '#258eff',
         'green-1': '#00AB6D',
         'red-1': '#9A2337',
         'red-2': '#c16d7b',

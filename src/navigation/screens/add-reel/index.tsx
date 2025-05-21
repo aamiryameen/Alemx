@@ -72,6 +72,7 @@ export interface ReelStickerData {
   y: number;
   width: number;
   height: number;
+  duration: number | null;
 }
 
 export interface ReelTextsData {
@@ -82,6 +83,7 @@ export interface ReelTextsData {
   bg: string;
   color: string;
   fontFamily: string;
+  duration: number | null;
 }
 
 export interface ReelContentData {
@@ -125,6 +127,17 @@ export interface ReelCreateData {
     fileName: string;
     fileSize: number;
     type: string;
+  } | null;
+  music: {
+    id: string;
+    fileCopyUri: string;
+    fileSize: number;
+    fileName: string;
+    type: string;
+    uri: string;
+    height: number;
+    width: number;
+    waveform: string;
   } | null;
 }
 
@@ -305,7 +318,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
               </IconButton>
             </View>
             {gridOn && (
-              <>
+              <View className='flex-1'>
                 <View
                   style={[{ top: '33%' }]}
                   className='absolute w-full h-[1px] bg-lm-primary z-10'
@@ -322,7 +335,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
                   style={[{ left: '66%' }]}
                   className='absolute w-[1px] h-full bg-lm-primary z-10'
                 />
-              </>
+              </View>
             )}
             {activeType === 'VIDEO' && (
               <View className='absolute bottom-[128px] left-0 w-full px-5 flex-row items-center justify-between z-10'>
@@ -418,9 +431,6 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
           setReel={setReel}
           setStep={setStep}
         />
-      )}
-      {step === 3 && (
-        <EditPreviewReel reel={reel as ReelCreateData} setStep={setStep} />
       )}
       {step === 4 && (
         <PublishingReel
