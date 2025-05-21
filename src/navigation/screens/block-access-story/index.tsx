@@ -18,6 +18,7 @@ import useUserBlockAccess, {
 } from 'services/stories/get-user-stories';
 import { blockAccessUser } from 'services/stories/block-user';
 import { unBlockAccessUser } from 'services/stories/unblock-user';
+import ScreenHeader from 'components/screen-header';
 
 function BlockAccessStory({
   navigation,
@@ -128,7 +129,8 @@ function BlockAccessStory({
   }, [data, searchValue]);
 
   return (
-    <SafeAreaView className='flex-1' edges={['top', 'left', 'right']}>
+    <SafeAreaView className='flex-1' edges={['left', 'right']}>
+      <ScreenHeader title='Block access' />
       <View className='mx-3 mt-1'>
         <SearchBar
           value={searchText}

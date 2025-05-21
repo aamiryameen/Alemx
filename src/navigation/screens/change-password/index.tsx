@@ -102,94 +102,88 @@ function ChangePasswordScreen({
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       {isCheckingCurrentPassword && <LoadingModal />}
-      <KeyboardAvoid>
-        <ScreenHeader
-          title='Change Password'
-          customHandle={() => navigation.goBack()}
-          rightElement={<View className='w-[32px]' />}
-          st='flex-row justify-between'
-          textStyles='text-center'
-        />
-        <View className='items-center mt-8'>
-          <Text className='font-inter text-xs font-medium text-gray-5 text-center max-w-[288px]'>
-            Lorem ipsum dolor sit amet, sea simul facilisis vituperata ea, mea
-            eirmod prompta invenire te.
+      <ScreenHeader
+        title='Change Password'
+        customHandle={() => navigation.goBack()}
+        rightElement={<View className='w-[32px]' />}
+        st='flex-row justify-between'
+        textStyles='text-center'
+      />
+      <View className='items-center mt-8'>
+        <Text className='font-inter text-xs font-medium text-gray-5 text-center max-w-[288px]'>
+          Lorem ipsum dolor sit amet, sea simul facilisis vituperata ea, mea
+          eirmod prompta invenire te.
+        </Text>
+      </View>
+      <ScrollView className='mx-5 mt-16'>
+        <View className='flex-row items-center justify-between mb-2'>
+          <Text className='font-inter text-sm font-normal text-gray-5'>
+            Current password
           </Text>
-        </View>
-        <ScrollView className='mx-5 mt-16'>
-          <View className='flex-row items-center justify-between mb-2'>
-            <Text className='font-inter text-sm font-normal text-gray-5'>
-              Current password
+          <TouchableOpacity onPress={handleForgotPassword}>
+            <Text className='font-inter text-sm font-normal text-red'>
+              I forgot current password
             </Text>
-            <TouchableOpacity onPress={handleForgotPassword}>
-              <Text className='font-inter text-sm font-normal text-red'>
-                I forgot current password
-              </Text>
-            </TouchableOpacity>
-          </View>
-          <TextInput
-            name='current_password'
-            control={control}
-            endIcon={
-              <IconButton
-                className='w-10 pr-2'
-                onPress={toggleCurrentSecureText}>
-                <EyeIcon />
-              </IconButton>
-            }
-            error={errors.current_password}
-            placeholder='Current password'
-            secureTextEntry={currentSecureText}
-            wrapperClassName='rounded-lg h-[48px] bg-primary-bg border-gray-2 mb-4'
-          />
-          <TextInput
-            name='new_password'
-            control={control}
-            endIcon={
-              <IconButton className='w-10 pr-2' onPress={toggleNewSecureText}>
-                <EyeIcon />
-              </IconButton>
-            }
-            error={errors.new_password}
-            placeholder='New password'
-            secureTextEntry={newSecureText}
-            label='New password'
-            labelClassName='font-inter text-sm font-normal text-gray-5'
-            wrapperClassName='rounded-lg h-[48px] bg-primary-bg border-gray-2 mb-4'
-          />
-          <TextInput
-            name='password_confirm'
-            control={control}
-            endIcon={
-              <IconButton
-                className='w-10 pr-2'
-                onPress={toggleConfirmSecureText}>
-                <EyeIcon />
-              </IconButton>
-            }
-            error={errors.password_confirm}
-            placeholder='Confirm new password'
-            secureTextEntry={confirmSecureText}
-            label='Confirm new password'
-            labelClassName='font-inter text-sm font-normal text-gray-5'
-            wrapperClassName='rounded-lg h-[48px] bg-primary-bg border-gray-2'
-          />
-        </ScrollView>
-        <TouchableOpacity
-          className='bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-9'
-          onPress={handleSubmit(handleContinue)}>
-          <Text className='font-inter text-sm font-semibold text-lm-primary'>
-            UPDATE
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          className='rounded-lg justify-center items-center h-[49px] mx-4 mt-2'
-          onPress={() => navigation.goBack()}>
-          <Text className='font-inter text-sm font-semibold text-lm-primary'>
-            Cancel
-          </Text>
-        </TouchableOpacity>
-      </KeyboardAvoid>
+          </TouchableOpacity>
+        </View>
+        <TextInput
+          name='current_password'
+          control={control}
+          endIcon={
+            <IconButton className='w-10 pr-2' onPress={toggleCurrentSecureText}>
+              <EyeIcon />
+            </IconButton>
+          }
+          error={errors.current_password}
+          placeholder='Current password'
+          secureTextEntry={currentSecureText}
+          wrapperClassName='rounded-lg h-[48px] bg-primary-bg border-gray-2 mb-4'
+        />
+        <TextInput
+          name='new_password'
+          control={control}
+          endIcon={
+            <IconButton className='w-10 pr-2' onPress={toggleNewSecureText}>
+              <EyeIcon />
+            </IconButton>
+          }
+          error={errors.new_password}
+          placeholder='New password'
+          secureTextEntry={newSecureText}
+          label='New password'
+          labelClassName='font-inter text-sm font-normal text-gray-5'
+          wrapperClassName='rounded-lg h-[48px] bg-primary-bg border-gray-2 mb-4'
+        />
+        <TextInput
+          name='password_confirm'
+          control={control}
+          endIcon={
+            <IconButton className='w-10 pr-2' onPress={toggleConfirmSecureText}>
+              <EyeIcon />
+            </IconButton>
+          }
+          error={errors.password_confirm}
+          placeholder='Confirm new password'
+          secureTextEntry={confirmSecureText}
+          label='Confirm new password'
+          labelClassName='font-inter text-sm font-normal text-gray-5'
+          wrapperClassName='rounded-lg h-[48px] bg-primary-bg border-gray-2'
+        />
+      </ScrollView>
+      <TouchableOpacity
+        className='bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4 mt-9'
+        onPress={handleSubmit(handleContinue)}>
+        <Text className='font-inter text-sm font-semibold text-lm-primary'>
+          UPDATE
+        </Text>
+      </TouchableOpacity>
+      <TouchableOpacity
+        className='rounded-lg justify-center items-center h-[49px] mx-4 mt-2'
+        onPress={() => navigation.goBack()}>
+        <Text className='font-inter text-sm font-semibold text-lm-primary'>
+          Cancel
+        </Text>
+      </TouchableOpacity>
     </SafeAreaView>
   );
 }
