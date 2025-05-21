@@ -529,7 +529,7 @@ const ProfilePosts = ({
   const handleClickDeletePost = () => {
     handleMenuClose();
 
-    setTitleNotice('You are going to delete your post. Are you sure?');
+    setTitleNotice('Do you want to delete this post?');
     setBtnNotice('DELETE');
     setIsVisibleNotice(true);
   };
