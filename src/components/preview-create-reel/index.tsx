@@ -109,10 +109,11 @@ function PreviewCreateReel({
   ];
   const [isTextLeft, setIsTextLeft] = useState(true);
   const navigation = useNavigation();
-  const isVideo =
-    activeReel.content.uri.endsWith('.mp4') ||
-    activeReel.content.uri.endsWith('.mov') ||
-    activeReel.content.uri.endsWith('.avi');
+  const isVideo = activeReel?.content?.uri
+    ? activeReel.content.uri.endsWith('.mp4') ||
+      activeReel.content.uri.endsWith('.mov') ||
+      activeReel.content.uri.endsWith('.avi')
+    : false;
   const [isVisibleCancelModal, setIsVisibleCancelModal] = useState(false);
   const [previewStep, setPreviewStep] = useState(1);
 
@@ -674,9 +675,9 @@ function PreviewCreateReel({
                   onPress={handleOpenShareSheet}>
                   <SmileIcon />
                 </IconButton>
-                <IconButton className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2 mx-3'>
+                {/* <IconButton className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2 mx-3'>
                   <CutIcon />
-                </IconButton>
+                </IconButton> */}
               </View>
             )}
             {isAddText && (
@@ -797,15 +798,15 @@ function PreviewCreateReel({
             )}
           </View>
           <View className='flex-row items-center justify-center mt-3 mb-2 px-4'>
-            <TouchableOpacity
-              className='py-3 rounded-xl bg-gray-2 flex-1'
+            {/* <TouchableOpacity
+              className='py-3 rounded-xl bg-gray-2 flex-1 mr-3'
               onPress={() => setPreviewStep(2)}>
               <Text className='font-inter font-normal text-[15px] text-lm-primary text-center'>
                 Edit
               </Text>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
             <TouchableOpacity
-              className='py-3 rounded-xl ml-3 bg-red-11 flex-1'
+              className='py-3 rounded-xl bg-red-11 flex-1'
               onPress={() => setStep(4)}>
               <Text className='font-inter font-normal text-[15px] text-lm-primary text-center'>
                 Continue

@@ -101,7 +101,7 @@ function ChangeCoverReel({
   }, [reel.cover]);
 
   return (
-    <View className='flex-1 flex-col justify-between mb-3'>
+    <View className='flex-1 flex-col justify-between mb-3 mt-2'>
       <View>
         <View className='flex-row items-center justify-between px-[17px]'>
           <IconButton onPress={() => setIsEditCover(false)}>
@@ -157,7 +157,7 @@ function ChangeCoverReel({
                 <TouchableOpacity onPress={() => handlePressCover(uri)}>
                   {tempCover?.uri === uri ? (
                     <View
-                      className={`py-[3px] px-2 bg-red-8  ${
+                      className={`py-[2px] px-1 bg-red-8  ${
                         index === 0 && 'rounded-tl-xl rounded-bl-xl'
                       } ${
                         index === thumbnails.length - 1 &&

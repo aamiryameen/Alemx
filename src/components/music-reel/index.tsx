@@ -150,14 +150,15 @@ function MusicReel({ setPreviewStep, setReel }: PickSmileReelProps) {
             ...prev,
             music: {
               id: music.id,
-              fileCopyUri: downloadDest,
+              fileAlbumImage: music.album_image,
               fileSize: fileInfo.size,
               fileName: fileName,
               type: 'audio/mpeg',
               uri: downloadDest,
               height: 0,
               width: 0,
-              waveform: music.waveform
+              waveform: music.waveform,
+              duration: music.duration
             }
           }));
 
