@@ -360,7 +360,7 @@ function EditPreviewReel({
           ) {
             return {
               ...text,
-              duration: duration ?? 10
+              duration: duration ?? 10000
             };
           }
           return text;
@@ -389,7 +389,7 @@ function EditPreviewReel({
             ) {
               return {
                 ...sticker,
-                duration: duration ?? 10
+                duration: duration ?? 10000
               };
             }
             return sticker;

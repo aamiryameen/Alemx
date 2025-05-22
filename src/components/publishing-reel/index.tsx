@@ -26,7 +26,12 @@ import AddPeopleReel from 'components/add-people-reel';
 import WhoCanSeeReel from 'components/who-can-see-reel';
 import ChangeCoverReel from 'components/change-cover-reel';
 
-import { ReelCreateData } from 'navigation/screens/add-reel';
+import {
+  RecordReelData,
+  ReelCreateData,
+  ReelTextsData,
+  UploadReelData
+} from 'navigation/screens/add-reel';
 
 import { IS_ANDROID } from 'lib/constants/platform';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
@@ -49,11 +54,40 @@ import KeyboardIcon from 'assets/svgs/keyboard.svg';
 import TranslateReelIcon from 'assets/svgs/translate-reel.svg';
 import FullScreenIcon from 'assets/svgs/full-screen.svg';
 import CloseIcon from 'assets/svgs/close-reels.svg';
+import LoadingModal from 'components/modals/loading';
+import { uploadPostImage } from 'services/posts/upload-image';
+import { uploadContentReel } from 'services/reels/upload-content-reel';
+import { addReel } from 'services/reels/add-reel';
 
 interface PublishingReelProps {
   setStep: (value: number) => void;
   reel: ReelCreateData;
   setReel: (value: ReelCreateData) => void;
+}
+
+export interface AddReelSendData {
+  contents: string[];
+  cover: string | null;
+  location: {
+    name: string;
+    city: string;
+    state: string;
+    country: string;
+    latitude: number;
+    longitude: number;
+  } | null;
+  caption: string | null;
+  privacy: 'EVERYONE' | 'FOLLOWERS' | 'CLOSE_FRIENDS';
+  block_people: string[] | null;
+  people: string[] | null;
+  schedule_publish: Date | null;
+  poll: {
+    question: string;
+    answers: string[];
+    anonymous: boolean;
+    multiple_choice: boolean;
+    vote_change: boolean;
+  } | null;
 }
 
 function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
@@ -112,6 +146,8 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
     : reel.content.content.uri;
   const [duration, setDuration] = useState(0);
   const [thumbnails, setThumbnails] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const uploadedImageIdsRef = useRef<number[]>([]);
 
   const handleOpenCaptionSheet = useCallback(() => {
     sheetRef.current?.present();
@@ -218,6 +254,150 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
     );
   }
 
+  function msToTime(ms: number) {
+    const totalSeconds = Math.floor(ms / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    const pad = (n: number) => String(n).padStart(2, '0');
+
+    return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+  }
+
+  async function createReel() {
+    try {
+      setIsLoading(true);
+
+      const uploadImage = async (
+        image: RecordReelData | UploadReelData,
+        texts: ReelTextsData[] = [],
+        filter: {
+          filter: string | null;
+          intensity: number | null;
+        } = { filter: null, intensity: null }
+      ) => {
+        const wallpaperFile = {
+          uri: image.uri,
+          fileName: image.fileName,
+          fileSize: image.fileSize,
+          type: image.type,
+          height: image.height,
+          width: image.width
+        };
+
+        const formData = new FormData();
+
+        const fileWithName = {
+          ...wallpaperFile,
+          name: wallpaperFile.fileName
+        };
+
+        formData.append('content', fileWithName);
+
+        if (filter?.filter == null) {
+          formData.append('filters', {});
+        } else {
+          formData.append(
+            'filters',
+            JSON.stringify({
+              filter: filter.filter,
+              intensity: filter.intensity ?? null
+            })
+          );
+        }
+
+        if (texts.length > 0) {
+          const processedTexts = texts.map(text => ({
+            text: text.text,
+            x_align: text.x,
+            y_align: text.y,
+            rotate: 0.0,
+            color_hex: text.color,
+            start_time: msToTime(0),
+            end_time: msToTime(text.duration || 10000)
+          }));
+          formData.append('data', JSON.stringify({ texts: processedTexts }));
+        } else {
+          formData.append('data', JSON.stringify({ texts: [] }));
+        }
+
+        const response = await uploadContentReel(formData);
+
+        console.log('response: ' + JSON.stringify(response, null, 2));
+
+        if (response.data.success) {
+          uploadedImageIdsRef.current.push(response.data.data.id);
+        }
+
+        console.log(
+          'uploadedImageIdsRef: ' +
+            JSON.stringify(uploadedImageIdsRef.current, null, 2)
+        );
+      };
+
+      if (reel.content.content) {
+        await uploadImage(reel.content.content, reel.content.texts, {
+          filter: reel.content.filter ?? null,
+          intensity: (reel.content.intensity as number) ?? null
+        });
+      }
+
+      if (uploadedImageIdsRef.current) {
+        const reelData: AddReelSendData = {
+          contents: uploadedImageIdsRef.current.map(String),
+          cover: null,
+          location: reel.location
+            ? {
+                name: reel.location.display_name || '',
+                city: reel.location.address?.city || '',
+                state: reel.location.address?.state || '',
+                country: reel.location.address?.country || '',
+                latitude: parseFloat(reel.location.lat as string) || 0,
+                longitude: parseFloat(reel.location.lon as string) || 0
+              }
+            : null,
+          caption: reel.caption ? reel.caption : '',
+          privacy: reel.whoCanSee || 'EVERYONE',
+          block_people: reel.blockPeople
+            ? reel.blockPeople.map(person => String(person.id))
+            : null,
+          people: reel.people
+            ? reel.people.map(person => String(person.id))
+            : null,
+          schedule_publish: reel.publishDate ? reel.publishDate : null,
+          poll: reel.poll
+            ? {
+                question: reel.poll.question,
+                answers: reel.poll.variants,
+                anonymous: reel.poll.anonymousPoll,
+                multiple_choice: reel.poll.multipleAnswers,
+                vote_change: reel.poll.disableVoteChange
+              }
+            : null
+        };
+
+        const formData = new FormData();
+
+        formData.append('data', JSON.stringify(reelData));
+
+        console.log('reelData: ' + JSON.stringify(reelData, null, 2));
+
+        const response = await addReel(formData);
+
+        if (response.data.success) {
+          navigation.goBack();
+        }
+      }
+
+      showSuccessToast('The reel is successfully creating');
+    } catch (error) {
+      console.log('error: ' + error);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
   useEffect(() => {
     let isMounted = true;
     const generateThumbnails = async () => {
@@ -295,6 +475,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
 
   return !isEditCover ? (
     <View className='flex-1'>
+      {isLoading && <LoadingModal />}
       <View className='flex-row items-center justify-between px-[17px] py-2'>
         <IconButton onPress={() => setStep(2)}>
           <ArrowIcon
@@ -558,7 +739,9 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
               Save to draft
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity className='w-1/2 flex-1 py-3 rounded-xl bg-red-11 ml-3'>
+          <TouchableOpacity
+            className='w-1/2 flex-1 py-3 rounded-xl bg-red-11 ml-3'
+            onPress={createReel}>
             <Text className='text-center font-inter font-normal text-[15px] text-lm-primary'>
               Publish
             </Text>
@@ -597,3 +780,6 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
 }
 
 export default PublishingReel;
+function uploadImage(content: RecordReelData | UploadReelData, arg1: boolean) {
+  throw new Error('Function not implemented.');
+}

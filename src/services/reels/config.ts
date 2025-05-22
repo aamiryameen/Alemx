@@ -5,6 +5,7 @@ export const ReelsConfig = {
   unlikeReelsComment: '/reels/comment/unlike?comment_id=',
   createReelsComment: '/reels/comment/create',
   createReplyReelsComment: '/reels/comments/reply',
-  feedReels: '/feed/reels/'
+  feedReels: '/feed/reels/',
+  uploadContentReel: '/reels/upload-content',
+  createReel: '/reels/'
 } as const;
-

@@ -1159,7 +1159,7 @@ PODS:
   - React-Mapbuffer (0.74.6):
     - glog
     - React-debug
-  - react-native-audio-waveform (2.1.2):
+  - react-native-audio-waveform (2.1.5):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -2386,7 +2386,7 @@ SPEC CHECKSUMS:
   React-jsitracing: 7726b50d9bd58a8d1350aebe81efeff9329ba108
   React-logger: 76e7467052f51022eca5bcfe0c700004ad88954d
   React-Mapbuffer: 3c306279e23069c9ece39c968015d65a73400077
-  react-native-audio-waveform: 70140f92ea05fac400b3df0423fd75e2e102c709
+  react-native-audio-waveform: 78df3743a0b0891fce663a5ae70c1493d1018f39
   react-native-background-timer: 4638ae3bee00320753647900b21260b10587b6f7
   react-native-blur: ea0f2cd4d0a737885d4d0b5da493877f697afcc1
   react-native-branch: b3186ea540c320e02158e6ee5d5fb0de18d10998
