@@ -54,6 +54,7 @@ import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
 import TaggedPeople from 'components/tagged-people';
 import { Camera } from 'react-native-vision-camera';
 import { showErrorToast } from 'lib/utils/toast';
+import FastImage from 'react-native-fast-image';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 // const videoHeight = IS_IOS ? SCREEN_HEIGHT - 94 : SCREEN_HEIGHT - 125;
@@ -224,6 +225,14 @@ function ReelsScreen() {
 
   function renderItem({ item }: { item: ReelsData }) {
     const isActive = tempReelsData[currentIndex]?.id === item.id;
+    const isVideo =
+      item.reel_images[0]?.images.image_url.endsWith('.mp4') ||
+      item.reel_images[0]?.images.image_url.endsWith('.mov') ||
+      item.reel_images[0]?.images.image_url.endsWith('.avi');
+
+    const uri = item.reel_images[0]?.images.image_url.startsWith('/')
+      ? `file://${item.reel_images[0]?.images.image_url}`
+      : item.reel_images[0]?.images.image_url;
 
     return (
       <View style={{ height: height, width: '100%' }}>
@@ -233,48 +242,32 @@ function ReelsScreen() {
             handlePressOutside();
           }}
           activeOpacity={1}>
-          <Video
-            ref={ref => {
-              if (ref) videoRefs.current.set(item.id, ref);
-            }}
-            source={{ uri: item.reel_images[0]?.images.image_url }}
-            resizeMode='cover'
-            repeat
-            paused={isPause[item.id] || !isActive}
-            style={{ height: '100%', width: '100%' }}
-            volume={0}
-            onLoad={meta => setDuration(meta.duration)}
-            onProgress={progress => {
-              if (!isManuallySeeking) {
-                setCurrentTime(progress.currentTime);
-              }
-            }}
-          />
+          {isVideo ? (
+            <Video
+              ref={ref => {
+                if (ref) videoRefs.current.set(item.id, ref);
+              }}
+              source={{ uri }}
+              resizeMode='cover'
+              repeat
+              paused={isPause[item.id] || !isActive}
+              style={{ height: '100%', width: '100%' }}
+              volume={0}
+              onLoad={meta => setDuration(meta.duration)}
+              onProgress={progress => {
+                if (!isManuallySeeking) {
+                  setCurrentTime(progress.currentTime);
+                }
+              }}
+            />
+          ) : (
+            <FastImage
+              className='w-full h-full'
+              source={{ uri, priority: FastImage.priority.normal }}
+              resizeMode={FastImage.resizeMode.cover}
+            />
+          )}
         </TouchableOpacity>
-        {/* <TouchableOpacity
-          onPress={() => {
-            handleClickPause(item.id);
-            handlePressOutside();
-          }}
-          activeOpacity={1}>
-          <Video
-            ref={ref => {
-              if (ref) videoRefs.current.set(item.id, ref);
-            }}
-            source={{ uri: item.reel_images[0]?.images.image_url }}
-            resizeMode='cover'
-            repeat
-            paused={isPause[item.id] || !isActive}
-            style={{ height: SCREEN_HEIGHT, width: '100%' }}
-            volume={0}
-            onLoad={meta => setDuration(meta.duration)}
-            onProgress={progress => {
-              if (!isManuallySeeking) {
-                setCurrentTime(progress.currentTime);
-              }
-            }}
-          />
-        </TouchableOpacity> */}
         {isPause[item.id] && (
           <View className='absolute w-full h-full justify-center items-center'>
             <BlurButton
@@ -357,25 +350,27 @@ function ReelsScreen() {
                   mentioned_users={item.mentioned_users}
                   customHandle={handlePressOutside}
                 />
-                {(item.taggedUsers.length !== 0 || item.location) && (
+                {(item.people || item.location) && (
                   <ScrollView
                     horizontal
                     className='mt-[10px] mr-[75px]'
                     showsHorizontalScrollIndicator={false}>
-                    {item.taggedUsers.length !== 0 && (
+                    {item.people && Object.keys(item.people).length > 0 && (
                       <TouchableOpacity
                         className='flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]'
                         onPress={handleOpenTaggedSheet}>
                         <PersonReelsIcon />
                         <Text className='font-inter font-normal text-[12px] text-lm-primary ml-[6px]'>
-                          {item.taggedUsers.length} people
+                          {Object.keys(item.people).length} people
                         </Text>
                       </TouchableOpacity>
                     )}
                     {item.location && (
                       <TouchableOpacity
                         className={`${
-                          item.taggedUsers.length !== 0 && 'ml-[10px]'
+                          item.people && Object.keys(item.people).length > 0
+                            ? 'ml-[10px]'
+                            : ''
                         } flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]`}
                         onPress={handleRedirectToLocation}>
                         <MarkerReelsIcon />
@@ -606,14 +601,14 @@ function ReelsScreen() {
         }}
       />
       <ShareReels sheetRef={shareSheetRef} isOpen={isOpenShare} />
-      <TaggedPeople
+      {/* <TaggedPeople
         sheetRef={taggedSheetRef}
         data={(activeItem && activeItem.taggedUsers) || []}
-      />
+      /> */}
       <CommentsReels
         sheetRef={commentsSheetRef}
         isSheetOpen={isOpenComments}
-        reelsId='a279d9a3d4c948de9477ff783d97f6e5'
+        reelsId={activeItem?.reel_id}
         allowComments
       />
     </SafeAreaView>

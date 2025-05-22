@@ -471,8 +471,8 @@ function PreviewStory({
     }
 
     const comment = updatedStories.content[0].text[index];
-    const MIN_Y = 10;
-    const MAX_Y = 70;
+    const MIN_Y = 8;
+    const MAX_Y = 97;
     const MAX_X = 90;
 
     const newX = Math.min(
