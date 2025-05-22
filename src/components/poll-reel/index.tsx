@@ -144,8 +144,8 @@ function PollReel({ sheetRef, reel, setReel }: PollReelProps) {
       btnClose
       title='Add poll'
       handleBtnCustomClose={() => setIsVisibleNotice(true)}>
-      <ScrollView className='flex-1 relative'>
-        <TouchableOpacity className='absolute top-[-27px] right-0'>
+      <View className='flex-1 relative'>
+        <TouchableOpacity className='absolute top-[-27px] right-0 z-10'>
           <Text
             className={`font-inter font-normal text-[17px] ${
               tempQuestion && tempVariants.length !== 0
@@ -156,166 +156,172 @@ function PollReel({ sheetRef, reel, setReel }: PollReelProps) {
             Done
           </Text>
         </TouchableOpacity>
-        <View className='mt-[32px]'>
-          <View className='flex-row items-center justify-between'>
+        <ScrollView className='flex-1 relative'>
+          <View className='mt-[32px]'>
+            <View className='flex-row items-center justify-between'>
+              <Text className='font-inter font-normal text-[13px] text-gray-22'>
+                QUESTION
+              </Text>
+              <Text
+                className={`font-inter font-normal text-[13px] ${
+                  tempQuestion.length >= 70 ? 'text-[#ffa352]' : 'text-gray-22'
+                }`}>
+                {tempQuestion.length}/80
+              </Text>
+            </View>
+            <TextInput
+              value={tempQuestion}
+              onChangeText={text => {
+                if (text.length <= 80) {
+                  setTempQuestion(text);
+                }
+              }}
+              placeholderTextColor='rgba(255,255,255,0.6)'
+              className='p-2 font-inter font-normal text-[15px] text-lm-primary w-full py-[11px] px-3 border border-gray-2 bg-dm-primary rounded-xl mt-3'
+              onStartShouldSetResponder={() => false}
+              placeholder='Add poll theme'
+            />
+          </View>
+          <View className='mt-[32px]'>
             <Text className='font-inter font-normal text-[13px] text-gray-22'>
-              QUESTION
+              VARIANTS
             </Text>
-            <Text
-              className={`font-inter font-normal text-[13px] ${
-                tempQuestion.length >= 70 ? 'text-[#ffa352]' : 'text-gray-22'
-              }`}>
-              {tempQuestion.length}/80
-            </Text>
-          </View>
-          <TextInput
-            value={tempQuestion}
-            onChangeText={text => {
-              if (text.length <= 80) {
-                setTempQuestion(text);
-              }
-            }}
-            placeholderTextColor='rgba(255,255,255,0.6)'
-            className='p-2 font-inter font-normal text-[15px] text-lm-primary w-full py-[11px] px-3 border border-gray-2 bg-dm-primary rounded-xl mt-3'
-            onStartShouldSetResponder={() => false}
-            placeholder='Add poll theme'
-          />
-        </View>
-        <View className='mt-[32px]'>
-          <Text className='font-inter font-normal text-[13px] text-gray-22'>
-            VARIANTS
-          </Text>
-          <View>
-            {tempVariants.map((item, index) => (
-              <View className='flex-row items-center mt-3' key={index}>
-                <IconButton onPress={() => handleRemoveVariant(index)}>
-                  <MinusIcon />
-                </IconButton>
-                <View className='py-[11px] px-3 border border-gray-2 bg-dm-primary rounded-xl ml-3 flex-1'>
-                  <Text className='text-gray-22 font-inter font-normal text-[16px]'>
-                    {item}
-                  </Text>
+            <View>
+              {tempVariants.map((item, index) => (
+                <View className='flex-row items-center mt-3' key={index}>
+                  <IconButton onPress={() => handleRemoveVariant(index)}>
+                    <MinusIcon />
+                  </IconButton>
+                  <View className='py-[11px] px-3 border border-gray-2 bg-dm-primary rounded-xl ml-3 flex-1'>
+                    <Text className='text-gray-22 font-inter font-normal text-[16px]'>
+                      {item}
+                    </Text>
+                  </View>
                 </View>
-              </View>
-            ))}
-            {isAddVariant && (
-              <View className='flex-row items-center mt-3'>
-                <IconButton onPress={handleAddVariant}>
-                  <PlusTinyIcon width={30} height={30} className='ml-[-5px]' />
-                </IconButton>
-                <TextInput
-                  value={tempVariantTitle}
-                  onChangeText={setTempVariantTitle}
-                  placeholderTextColor='rgba(255,255,255,0.6)'
-                  className='p-2 font-inter font-normal text-[15px] text-lm-primary flex-1 py-[11px] px-3 border border-gray-2 bg-dm-primary rounded-xl ml-[8px]'
-                  onStartShouldSetResponder={() => false}
-                  placeholder='Add poll theme'
-                />
-              </View>
-            )}
-            {tempVariants.length < 10 && (
-              <TouchableOpacity
-                className='mt-6 flex-row items-center'
-                onPress={() => setIsAddVariant(true)}>
-                <PlusIcon width={18} height={18} />
-                <Text className='ml-3 font-inter font-normal text-[15px] text-lm-primary'>
-                  Add variant
-                </Text>
-              </TouchableOpacity>
-            )}
+              ))}
+              {isAddVariant && (
+                <View className='flex-row items-center mt-3'>
+                  <IconButton onPress={handleAddVariant}>
+                    <PlusTinyIcon
+                      width={30}
+                      height={30}
+                      className='ml-[-5px]'
+                    />
+                  </IconButton>
+                  <TextInput
+                    value={tempVariantTitle}
+                    onChangeText={setTempVariantTitle}
+                    placeholderTextColor='rgba(255,255,255,0.6)'
+                    className='p-2 font-inter font-normal text-[15px] text-lm-primary flex-1 py-[11px] px-3 border border-gray-2 bg-dm-primary rounded-xl ml-[8px]'
+                    onStartShouldSetResponder={() => false}
+                    placeholder='Add poll theme'
+                  />
+                </View>
+              )}
+              {tempVariants.length < 10 && (
+                <TouchableOpacity
+                  className='mt-6 flex-row items-center'
+                  onPress={() => setIsAddVariant(true)}>
+                  <PlusIcon width={18} height={18} />
+                  <Text className='ml-3 font-inter font-normal text-[15px] text-lm-primary'>
+                    Add variant
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
           </View>
-        </View>
-        <View className='mt-[32px]'>
-          <Text className='font-inter font-normal text-[13px] text-gray-22'>
-            SETTINGS
-          </Text>
-          <View className='mt-[18px]'>
-            <TouchableOpacity
-              className='flex-row items-center'
-              onPress={() => {
-                setTempSettings({
-                  ...tempSettings,
-                  anonymousPoll: !tempSettings.anonymousPoll
-                });
-              }}>
-              <View
-                className={`w-[22px] h-[22px] rounded-md border border-lm-primary ${
-                  tempSettings.anonymousPoll &&
-                  'border-red-8 bg-red-8 items-center justify-center'
-                }`}>
-                {tempSettings.anonymousPoll && (
-                  <SuccessIcon width={15} height={15} />
-                )}
-              </View>
-              <Text className='ml-3 font-inter font-normal text-[15px] text-lm-primary'>
-                Anonymous poll
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              className='flex-row items-center mt-[22px]'
-              onPress={() => {
-                setTempSettings({
-                  ...tempSettings,
-                  multipleAnswers: !tempSettings.multipleAnswers
-                });
-              }}>
-              <View
-                className={`w-[22px] h-[22px] rounded-md border border-lm-primary ${
-                  tempSettings.multipleAnswers &&
-                  'border-red-8 bg-red-8 items-center justify-center'
-                }`}>
-                {tempSettings.multipleAnswers && (
-                  <SuccessIcon width={15} height={15} />
-                )}
-              </View>
-              <Text className='ml-3 font-inter font-normal text-[15px] text-lm-primary'>
-                Multiple answers
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              className='flex-row items-center mt-[22px]'
-              onPress={() => {
-                setTempSettings({
-                  ...tempSettings,
-                  disableVoteChange: !tempSettings.disableVoteChange
-                });
-              }}>
-              <View
-                className={`w-[22px] h-[22px] rounded-md border border-lm-primary ${
-                  tempSettings.disableVoteChange &&
-                  'border-red-8 bg-red-8 items-center justify-center'
-                }`}>
-                {tempSettings.disableVoteChange && (
-                  <SuccessIcon width={15} height={15} />
-                )}
-              </View>
-              <Text className='ml-3 font-inter font-normal text-[15px] text-lm-primary'>
-                Disable vote change
-              </Text>
-            </TouchableOpacity>
-            {tempSettings.endTime ? (
+          <View className='mt-[32px]'>
+            <Text className='font-inter font-normal text-[13px] text-gray-22'>
+              SETTINGS
+            </Text>
+            <View className='mt-[18px]'>
               <TouchableOpacity
-                className='flex-row items-center justify-between py-[11px] px-3 border border-gray-2 bg-dm-primary rounded-xl h-[44px] mt-3'
-                onPress={() => setIsOpenDatePicker(true)}>
-                <Text className='text-gray-22 font-inter font-normal text-[16px]'>
-                  {tempSettings.endTime &&
-                    formatReelPublishDate(tempSettings.endTime)}
+                className='flex-row items-center'
+                onPress={() => {
+                  setTempSettings({
+                    ...tempSettings,
+                    anonymousPoll: !tempSettings.anonymousPoll
+                  });
+                }}>
+                <View
+                  className={`w-[22px] h-[22px] rounded-md border border-lm-primary ${
+                    tempSettings.anonymousPoll &&
+                    'border-red-8 bg-red-8 items-center justify-center'
+                  }`}>
+                  {tempSettings.anonymousPoll && (
+                    <SuccessIcon width={15} height={15} />
+                  )}
+                </View>
+                <Text className='ml-3 font-inter font-normal text-[15px] text-lm-primary'>
+                  Anonymous poll
                 </Text>
-                <ArrowBottom color='white' />
               </TouchableOpacity>
-            ) : (
               <TouchableOpacity
                 className='flex-row items-center mt-[22px]'
-                onPress={() => setIsOpenDatePicker(true)}>
-                <View className='w-[22px] h-[22px] rounded-md border border-lm-primary' />
+                onPress={() => {
+                  setTempSettings({
+                    ...tempSettings,
+                    multipleAnswers: !tempSettings.multipleAnswers
+                  });
+                }}>
+                <View
+                  className={`w-[22px] h-[22px] rounded-md border border-lm-primary ${
+                    tempSettings.multipleAnswers &&
+                    'border-red-8 bg-red-8 items-center justify-center'
+                  }`}>
+                  {tempSettings.multipleAnswers && (
+                    <SuccessIcon width={15} height={15} />
+                  )}
+                </View>
                 <Text className='ml-3 font-inter font-normal text-[15px] text-lm-primary'>
-                  Set end time
+                  Multiple answers
                 </Text>
               </TouchableOpacity>
-            )}
+              <TouchableOpacity
+                className='flex-row items-center mt-[22px]'
+                onPress={() => {
+                  setTempSettings({
+                    ...tempSettings,
+                    disableVoteChange: !tempSettings.disableVoteChange
+                  });
+                }}>
+                <View
+                  className={`w-[22px] h-[22px] rounded-md border border-lm-primary ${
+                    tempSettings.disableVoteChange &&
+                    'border-red-8 bg-red-8 items-center justify-center'
+                  }`}>
+                  {tempSettings.disableVoteChange && (
+                    <SuccessIcon width={15} height={15} />
+                  )}
+                </View>
+                <Text className='ml-3 font-inter font-normal text-[15px] text-lm-primary'>
+                  Disable vote change
+                </Text>
+              </TouchableOpacity>
+              {tempSettings.endTime ? (
+                <TouchableOpacity
+                  className='flex-row items-center justify-between py-[11px] px-3 border border-gray-2 bg-dm-primary rounded-xl h-[44px] mt-3'
+                  onPress={() => setIsOpenDatePicker(true)}>
+                  <Text className='text-gray-22 font-inter font-normal text-[16px]'>
+                    {tempSettings.endTime &&
+                      formatReelPublishDate(tempSettings.endTime)}
+                  </Text>
+                  <ArrowBottom color='white' />
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  className='flex-row items-center mt-[22px]'
+                  onPress={() => setIsOpenDatePicker(true)}>
+                  <View className='w-[22px] h-[22px] rounded-md border border-lm-primary' />
+                  <Text className='ml-3 font-inter font-normal text-[15px] text-lm-primary'>
+                    Set end time
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
           </View>
-        </View>
-      </ScrollView>
+        </ScrollView>
+      </View>
       <DatePicker
         modal
         open={isOpenDatePicker}
