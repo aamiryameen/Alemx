@@ -9,12 +9,35 @@ export interface ReelsData {
     latitude: number;
     longitude: number;
   } | null;
+  caption: string;
+  hashtags: string[];
+  mentioned_users: Record<
+    string,
+    {
+      id: number;
+      user_id: string;
+      username: string;
+      nickname: string;
+      profile_photo: string;
+    }
+  >;
+  people: Record<
+    string,
+    {
+      id: number;
+      user_id: string;
+      username: string;
+      nickname: string;
+      profile_photo: string;
+    }
+  > | null;
   total_likes: number;
   total_comments: number;
   total_views: number;
   total_shares: number;
   is_liked: boolean;
   allow_comments: boolean;
+  cover: string | null;
   reel_images: {
     reel_id: number;
     image_id: number;
@@ -24,8 +47,37 @@ export interface ReelsData {
       filters: string;
       image_url: string;
     };
+    texts: {
+      id: number;
+      content: number;
+      text: string;
+      x_align: number;
+      y_align: number;
+      rotate: number;
+      color_hex: string;
+      start_time: string;
+      end_time: string;
+      status: string;
+    }[];
   }[];
-  reel_music: any;
+  reel_music: any[];
+  poll: {
+    id: number;
+    question: string;
+    answers: {
+      id: number;
+      answer: string;
+    }[];
+    anonymous: boolean;
+    multiple_choice: boolean;
+    vote_change: boolean;
+    end_time: string | null;
+    is_answered: boolean;
+    total_answers: number;
+    answers_percents: any;
+    user_answers: any;
+    status: string;
+  } | null;
   created: string;
   profile: {
     id: number;
@@ -34,19 +86,6 @@ export interface ReelsData {
     nickname: string;
     profile_photo: string;
   };
-  mentioned_users?: Record<
-    string,
-    {
-      profile_id: string;
-      nickname: string;
-    }
-  >;
-  caption: string;
-  taggedUsers: {
-    id: string;
-    nickname: string;
-    profile_photo: string;
-  }[];
 }
 
 export interface FeedReelsData {
