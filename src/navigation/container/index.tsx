@@ -45,6 +45,7 @@ import PreviewPublishReelsScreen from 'navigation/screens/preview-publish-reels'
 import BalanceDetailScreen from 'navigation/screens/wallet';
 import EarningHistoryScreen from 'navigation/screens/earning-history';
 import ScreenHeader from 'components/screen-header';
+import MyReelsScreen from 'navigation/screens/my-reels';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -179,6 +180,7 @@ function RootContainer() {
           <Stack.Screen name='Post' component={PostScreen} />
           <Stack.Screen name='AddLocation' component={AddLocationScreen} />
           <Stack.Screen name='AddReel' component={AddReelScreen} />
+          <Stack.Screen name='MyReels' component={MyReelsScreen} />
           <Stack.Screen name='LocationReels' component={LocationReelsScreen} />
           <Stack.Screen
             name='PreviewPublishReels'

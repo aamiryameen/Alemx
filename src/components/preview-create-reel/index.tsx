@@ -331,6 +331,7 @@ function PreviewCreateReel({
             size: tempInfoText.size,
             bg: tempInfoText.bg,
             color: tempInfoText.color,
+            fontFamily: tempInfoText.fontFamily,
             duration: null
           }
         ];
@@ -821,6 +822,9 @@ function PreviewCreateReel({
             isOpen={isVisibleCancelModal}
             setIsOpen={() => setIsVisibleCancelModal(false)}
             handleDelete={handleCloseAddText}
+            title='Discard changes?'
+            descr='If you return, changes will not be saved.'
+            btnText='Discard'
           />
         </View>
       )}

@@ -6,6 +6,8 @@ export function formatSortReelsType(type: string) {
       return 'Friends';
     case 'NEAR_YOU':
       return 'Near You';
+    case 'MY_REELS':
+      return 'My reels';
     case 'SAVE':
       return 'Save';
     case 'NOT_INTERESTED':
