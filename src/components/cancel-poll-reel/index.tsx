@@ -11,12 +11,18 @@ interface CancelPollReelProps {
   isOpen: boolean;
   setIsOpen: () => void;
   handleDelete: () => void;
+  title: string;
+  descr?: string;
+  btnText: string;
 }
 
 function CancelPollReel({
   isOpen,
   setIsOpen,
-  handleDelete
+  handleDelete,
+  title,
+  descr,
+  btnText
 }: CancelPollReelProps) {
   const [showContent, setShowContent] = useState(false);
 
@@ -34,12 +40,14 @@ function CancelPollReel({
         <TouchableWithoutFeedback className='flex-1 justify-center items-center'>
           <View className='w-full h-[100px] px-[50px]'>
             <View className='bg-[#2c2e3e] pt-[19px] rounded-xl'>
-              <Text className='font-medium text-[17px] font-inter text-center text-lm-primary'>
-                Discard changes?
+              <Text className='font-medium text-[17px] font-inter text-center text-lm-primary mx-8'>
+                {title}
               </Text>
-              <Text className='font-normal text-[13px] font-inter text-center text-lm-primary mt-[2px] break-words'>
-                If you return, changes will not be saved.
-              </Text>
+              {descr && (
+                <Text className='font-normal text-[13px] font-inter text-center text-lm-primary mt-[2px] break-words'>
+                  {descr}
+                </Text>
+              )}
               <View className='border-t border-gray-2 mt-[19px] flex-row items-center'>
                 <TouchableOpacity
                   onPress={() => {
@@ -55,7 +63,7 @@ function CancelPollReel({
                   onPress={handleDelete}
                   className='py-[11px] w-1/2 flex-1 border-l border-gray-2'>
                   <Text className='font-medium text-[17px] font-inter text-center text-red-8'>
-                    Discard
+                    {btnText}
                   </Text>
                 </TouchableOpacity>
               </View>

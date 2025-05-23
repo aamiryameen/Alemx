@@ -33,10 +33,15 @@ import ReelsTagText from 'components/reels-tag-text';
 import UserAvatar from 'components/avatar/user';
 import ShareReels from 'components/share-reels';
 import CommentsReels from 'components/comments-reels';
+import ReportActionSheet from 'components/report-action-sheet';
 
 import { ReelsData } from 'types/services/reels';
+import type { ReelsStackScreenProps } from 'types/navigation';
 
 import useFeedReels from 'services/reels/get-feed-reels';
+import { likeReel } from 'services/reels/like-reel';
+import { unlikeReel } from 'services/reels/unlike-reel';
+import { reportReel } from 'services/reels/report-reel';
 
 import ArrowDownIcon from 'assets/svgs/arrow-down.svg';
 import BtcReelsIcon from 'assets/svgs/btc-reels.svg';
@@ -49,6 +54,7 @@ import HeartReelsIcon from 'assets/svgs/heart-reels.svg';
 import LikeReelsIcon from 'assets/svgs/like-reels.svg';
 import LineReelsIcon from 'assets/svgs/line-reels.svg';
 import MapReelsIcon from 'assets/svgs/map-reels.svg';
+import MyReelsIcon from 'assets/svgs/my-reels.svg';
 import PauseReelsIcon from 'assets/svgs/pause-reels.svg';
 import PlusIcon from 'assets/svgs/plus.svg';
 import PointsIcon from 'assets/svgs/points.svg';
@@ -59,7 +65,7 @@ import PersonReelsIcon from 'assets/svgs/person-reels.svg';
 import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
 import TaggedPeople from 'components/tagged-people';
 import { Camera } from 'react-native-vision-camera';
-import { showErrorToast } from 'lib/utils/toast';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import FastImage from 'react-native-fast-image';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -72,9 +78,10 @@ export interface DropDownReelsType {
   title: string;
   svg?: React.JSX.Element;
   onPress: () => void;
+  customColor?: string;
 }
 
-function ReelsScreen() {
+function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
@@ -97,6 +104,7 @@ function ReelsScreen() {
   const shareSheetRef = useRef<BottomSheetModal>(null);
   const taggedSheetRef = useRef<BottomSheetModal>(null);
   const commentsSheetRef = useRef<BottomSheetModal>(null);
+  const reportSheetRef = useRef<BottomSheetModal>(null);
   const [isOpenShare, setIsOpenShare] = useState(false);
   const [isOpenComments, setIsOpenComments] = useState(false);
   const {
@@ -110,6 +118,10 @@ function ReelsScreen() {
   const [activeItem, setActiveItem] = useState<ReelsData | null>(null);
   const [height, setHeight] = useState(0);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const isVideo =
+    activeItem?.reel_images[0]?.images.image_url.endsWith('.mp4') ||
+    activeItem?.reel_images[0]?.images.image_url.endsWith('.mov') ||
+    activeItem?.reel_images[0]?.images.image_url.endsWith('.avi');
 
   const onViewableItemsChanged = useRef(({ viewableItems }: any) => {
     if (viewableItems.length > 0) {
@@ -163,16 +175,28 @@ function ReelsScreen() {
       }
     },
     {
-      title: 'NEAR_YOU',
-      svg: <MapReelsIcon />,
+      title: 'MY_REELS',
+      svg: <MyReelsIcon />,
       onPress: () => {
-        setActiveSort({
-          title: 'NEAR_YOU',
-          svg: <MapReelsIcon />
-        }),
-          handlePressOutside();
+        // setActiveSort({
+        //   title: 'MY_REELS',
+        //   svg: <MyReelsIcon />
+        // }),
+        navigation.navigate('MyReels');
+        handlePressOutside();
       }
     }
+    // {
+    //   title: 'NEAR_YOU',
+    //   svg: <MapReelsIcon />,
+    //   onPress: () => {
+    //     setActiveSort({
+    //       title: 'NEAR_YOU',
+    //       svg: <MapReelsIcon />
+    //     }),
+    //       handlePressOutside();
+    //   }
+    // }
   ];
 
   const menuTypes: DropDownReelsType[] = [
@@ -195,6 +219,7 @@ function ReelsScreen() {
       svg: <RepostReelsIcon color='white' />,
       onPress: () => {
         handlePressOutside();
+        handleOpenSheetReport();
       }
     }
   ];
@@ -305,9 +330,9 @@ function ReelsScreen() {
           </View>
         )}
         {!isPreviewVisible && (
-          <>
+          <View>
             <View className='absolute bottom-[33px] left-[0px] bg-transparent w-full px-6 flex-col'>
-              <View className='flex-row justify-between mb-[25px]'>
+              {/* <View className='flex-row justify-between mb-[25px]'>
                 <View>
                   <BlurButton
                     icon={<DollarReelsIcon />}
@@ -339,7 +364,7 @@ function ReelsScreen() {
                     borderRadius={20}
                   />
                 </View>
-              </View>
+              </View> */}
               <View>
                 <View className='flex-row items-center'>
                   <TouchableOpacity
@@ -367,11 +392,13 @@ function ReelsScreen() {
                     </Text>
                   </TouchableOpacity>
                 </View>
-                <ReelsTagText
-                  caption={item.caption}
-                  mentioned_users={item.mentioned_users as any}
-                  customHandle={handlePressOutside}
-                />
+                {item.caption && (
+                  <ReelsTagText
+                    caption={item.caption}
+                    mentioned_users={item.mentioned_users as any}
+                    customHandle={handlePressOutside}
+                  />
+                )}
                 {(item.people || item.location) && (
                   <ScrollView
                     horizontal
@@ -410,6 +437,7 @@ function ReelsScreen() {
                 className='flex-col items-center'
                 onPress={() => {
                   handlePressOutside();
+                  handleLikeReelToggle(item.reel_id);
                 }}>
                 {item.is_liked ? <HeartFullReelsIcon /> : <HeartReelsIcon />}
                 <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
@@ -447,7 +475,7 @@ function ReelsScreen() {
                 <PointsIcon color='white' />
               </IconButton>
             </View>
-          </>
+          </View>
         )}
       </View>
     );
@@ -493,6 +521,16 @@ function ReelsScreen() {
     setIsOpenComments(true);
   }, []);
 
+  const handleOpenSheetReport = useCallback(() => {
+    reportSheetRef.current?.present();
+  }, []);
+
+  const handleCloseReportSheet = useCallback(() => {
+    if (reportSheetRef?.current) {
+      reportSheetRef.current.dismiss();
+    }
+  }, []);
+
   async function handleNavigateToAddReel() {
     const cameraPermission = await Camera.requestCameraPermission();
     const microphonePermission = await Camera.requestMicrophonePermission();
@@ -501,6 +539,24 @@ function ReelsScreen() {
       showErrorToast('Camera or Microphone permission not granted.');
     } else {
       navigation.navigate('AddReel');
+    }
+  }
+
+  async function handleSendReport(reason: string) {
+    if (reason && activeItem?.id) {
+      try {
+        const data = {
+          content_type: 'POST',
+          content_id: activeItem?.id,
+          report: reason
+        };
+
+        await reportReel(data);
+        showSuccessToast('Report successfully sent');
+        handleCloseReportSheet();
+      } catch (e) {
+        console.log('Error send report: ' + e);
+      }
     }
   }
 
@@ -516,9 +572,42 @@ function ReelsScreen() {
     }
   }, [refetch]);
 
+  async function handleLikeReelToggle(id: string) {
+    try {
+      setStoredReels(prevReels =>
+        prevReels.map(reel => {
+          if (reel.reel_id === id) {
+            const isLiked = !reel.is_liked;
+            const likesCount = isLiked
+              ? reel.total_likes + 1
+              : reel.total_likes - 1;
+
+            return {
+              ...reel,
+              is_liked: isLiked,
+              total_likes: likesCount
+            };
+          }
+          return reel;
+        })
+      );
+
+      const reel = storedReels.find(reel => reel.reel_id === id);
+
+      if (reel) {
+        if (reel.is_liked) {
+          await unlikeReel(reel.reel_id);
+        } else {
+          await likeReel(reel.reel_id);
+        }
+      }
+    } catch (e) {
+      console.error('Error toggling like: ' + e);
+    }
+  }
+
   useEffect(() => {
     if (reelsData.length === 0 && !isLoading && !isFetchingNextPage) {
-      console.log('[ReelsScreen] No reels available, attempting to refetch');
       handleRefresh();
     }
   }, [reelsData.length, isLoading, isFetchingNextPage, handleRefresh]);
@@ -543,13 +632,11 @@ function ReelsScreen() {
         onRefresh={handleRefresh}
       />
       {(isFetchingNextPage || isRefreshing) && (
-        <View className='absolute bottom-8 left-0 right-0 items-center justify-center z-50'>
-          <View className='bg-black/50 px-4 py-2 rounded-full'>
-            <ActivityIndicator size='small' color='white' />
-          </View>
+        <View className='absolute top-0 bottom-0 left-0 right-0 items-center justify-center z-50'>
+          <ActivityIndicator size='small' color='white' />
         </View>
       )}
-      {isSliderVisible && (
+      {isSliderVisible && isVideo && (
         <View className='absolute bottom-[-18px] left-5 right-5 z-50 h-[35px] justify-end mx-[-24px]'>
           <Slider
             minimumValue={0}
@@ -575,7 +662,7 @@ function ReelsScreen() {
           />
         </View>
       )}
-      {isPreviewVisible && (
+      {isPreviewVisible && isVideo && (
         <View
           style={{
             left: previewPosition - 42.5
@@ -661,6 +748,10 @@ function ReelsScreen() {
         isSheetOpen={isOpenComments}
         reelsId={activeItem?.reel_id as string}
         allowComments
+      />
+      <ReportActionSheet
+        sheetRef={reportSheetRef}
+        handleSendReport={handleSendReport}
       />
     </SafeAreaView>
   );

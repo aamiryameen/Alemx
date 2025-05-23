@@ -29,6 +29,7 @@ import ChangeCoverReel from 'components/change-cover-reel';
 import {
   RecordReelData,
   ReelCreateData,
+  ReelStickerData,
   ReelTextsData,
   UploadReelData
 } from 'navigation/screens/add-reel';
@@ -148,6 +149,8 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
   const [thumbnails, setThumbnails] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const uploadedImageIdsRef = useRef<number[]>([]);
+
+  console.log('reel: ' + JSON.stringify(reel, null, 2));
 
   const handleOpenCaptionSheet = useCallback(() => {
     sheetRef.current?.present();
@@ -272,6 +275,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
       const uploadImage = async (
         image: RecordReelData | UploadReelData,
         texts: ReelTextsData[] = [],
+        stickers: ReelStickerData[] = [],
         filter: {
           filter: string | null;
           intensity: number | null;
@@ -307,17 +311,38 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
           );
         }
 
-        if (texts.length > 0) {
+        if (texts.length > 0 || stickers.length > 0) {
           const processedTexts = texts.map(text => ({
             text: text.text,
             x_align: text.x,
             y_align: text.y,
             rotate: 0.0,
+            size: text.size,
             color_hex: text.color,
-            start_time: msToTime(0),
-            end_time: msToTime(text.duration || 10000)
+            background_hex: text.bg,
+            font_family: text.fontFamily,
+            end_time: msToTime(text.duration || 10000),
+            start_time: '00:00:00'
           }));
-          formData.append('data', JSON.stringify({ texts: processedTexts }));
+
+          const processedStickers = stickers.map(sticker => ({
+            sticker_url: sticker.url,
+            x_align: sticker.x,
+            y_align: sticker.y,
+            rotate: 0.0,
+            width: sticker.width,
+            height: sticker.height,
+            start_time: '00:00:00',
+            end_time: msToTime(sticker.duration || 10000)
+          }));
+
+          formData.append(
+            'data',
+            JSON.stringify({
+              texts: processedTexts ? processedTexts : [],
+              stickers: processedStickers ? processedStickers : []
+            })
+          );
         } else {
           formData.append('data', JSON.stringify({ texts: [] }));
         }
@@ -337,10 +362,15 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
       };
 
       if (reel.content.content) {
-        await uploadImage(reel.content.content, reel.content.texts, {
-          filter: reel.content.filter ?? null,
-          intensity: (reel.content.intensity as number) ?? null
-        });
+        await uploadImage(
+          reel.content.content,
+          reel.content.texts,
+          reel.content.stickers,
+          {
+            filter: reel.content.filter ?? null,
+            intensity: (reel.content.intensity as number) ?? null
+          }
+        );
       }
 
       if (uploadedImageIdsRef.current) {

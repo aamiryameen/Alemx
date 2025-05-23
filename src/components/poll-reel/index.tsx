@@ -341,6 +341,9 @@ function PollReel({ sheetRef, reel, setReel }: PollReelProps) {
           isOpen={isVisibleNotice}
           setIsOpen={() => setIsVisibleNotice(false)}
           handleDelete={handleCustomCancel}
+          title='Discard changes?'
+          descr='If you return, changes will not be saved.'
+          btnText='Discard'
         />
       )}
     </ActionSheet>

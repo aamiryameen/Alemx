@@ -512,6 +512,9 @@ function FiltersReel({ setStep, reel, setReel }: FiltersReelProps) {
         isOpen={isVisibleCancelModal}
         setIsOpen={() => setIsVisibleCancelModal(false)}
         handleDelete={() => setStep(2)}
+        title='Discard changes?'
+        descr='If you return, changes will not be saved.'
+        btnText='Discard'
       />
     </View>
   );
