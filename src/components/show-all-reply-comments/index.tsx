@@ -17,6 +17,7 @@ import FastImage from 'react-native-fast-image';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list';
+import type { FlashList as FlashListType } from '@shopify/flash-list';
 
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 import IconButton from 'components/icon-button';
@@ -124,7 +125,7 @@ function ShowAllReplyComments({
     isLoading,
     isFetchingNextPage
   } = useRefetchReelsReplyComments(comment.comment_id, isSheetOpen);
-  const [comments, setComments] = useState<ReplyCommentItemData[] | null>(null);
+  const [comments, setComments] = useState<ReplyCommentItemData[]>([]);
   const [selectedUser, setSelectedUser] = useState<string | null>(null);
   const [isEmojiPickerShowing, setIsEmojiPickerShowing] = useState(false);
   const targetRef = useRef<View>(null);
@@ -135,13 +136,13 @@ function ShowAllReplyComments({
     useState<ReplyCommentItemData | null>(null);
   const [keyboardHeight] = useState(new Animated.Value(0));
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
-  const ref = useRef<FlashList<''> | null>(null);
+  const ref = useRef<FlashListType<ReplyCommentItemData>>(null);
 
   const loadMoreComments = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage) {
+    if (hasNextPage && !isFetchingNextPage && comments.length > 0) {
       fetchNextPage();
     }
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage, comments.length]);
 
   function handleEdit() {
     setActiveEditComment(activeCommentMenu);
@@ -182,10 +183,10 @@ function ShowAllReplyComments({
 
   async function handleLikeCommentsToggle(id: number) {
     try {
-      setComments(prevComments => {
+      setComments((prevComments: any) => {
         if (!prevComments) return null;
 
-        return prevComments.map(comment => {
+        return prevComments.map((comment: any) => {
           if (comment.comment_id === id) {
             const isCurrentlyLiked = comment.is_liked;
             return {
@@ -221,10 +222,10 @@ function ShowAllReplyComments({
       const commentId = activeCommentMenu.comment_id;
       const isCurrentlyLiked = activeCommentMenu.is_liked;
 
-      setComments(prevComments => {
+      setComments((prevComments: any) => {
         if (!prevComments) return null;
 
-        return prevComments.map(comment => {
+        return prevComments.map((comment: any) => {
           if (comment.comment_id === commentId) {
             return {
               ...comment,
@@ -536,7 +537,7 @@ function ShowAllReplyComments({
 
   useEffect(() => {
     if (data?.pages) {
-      const allReplyComments = data?.pages.flatMap(page => page.comments) ?? [];
+      const allReplyComments = data.pages.flatMap(page => page.comments || []);
       setComments(allReplyComments);
     }
   }, [data]);
@@ -606,7 +607,7 @@ function ShowAllReplyComments({
           </ScrollView>
         ) : (
           <View className='flex-1 mx-4'>
-            {comments && comments?.length > 0 ? (
+            {comments && comments.length > 0 ? (
               IS_IOS ? (
                 <View className='flex-1 mt-4 mx-[-12px] -z-10'>
                   <FlashList
@@ -614,12 +615,12 @@ function ShowAllReplyComments({
                     estimatedItemSize={200}
                     ref={ref}
                     showsVerticalScrollIndicator={false}
-                    keyExtractor={item => item.comment_id}
+                    keyExtractor={item => item.comment_id.toString()}
                     renderItem={({
                       item,
                       index
                     }: {
-                      item: any;
+                      item: ReplyCommentItemData;
                       index: number;
                     }) => renderCommentsData(item, index)}
                     ListFooterComponent={<View />}
