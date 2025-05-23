@@ -5,9 +5,10 @@ import React, {
   useCallback,
   useRef
 } from 'react';
-import { View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 
 import HomeWidgets from './widgets';
 import HomePageStories from './stories';
@@ -199,11 +200,21 @@ function HomeScreen() {
     try {
       await refetchNewFeed();
       refetch();
-      refetchStories();
+      // refetchStories();
     } catch (e) {
       console.log('Error refetch new feed: ' + e);
     }
   }
+
+  useEffect(() => {
+    refetchStories();
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      refetchStories();
+    }, [])
+  );
 
   return (
     <SafeAreaView className='flex-1' edges={['left', 'right']}>

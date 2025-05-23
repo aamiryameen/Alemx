@@ -1,4 +1,10 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  useEffect
+} from 'react';
 import {
   Dimensions,
   FlatList,
@@ -6,7 +12,8 @@ import {
   NativeSyntheticEvent,
   ScrollView,
   Text,
-  View
+  View,
+  ActivityIndicator
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Video from 'react-native-video';
@@ -16,7 +23,6 @@ import { useNavigation } from '@react-navigation/native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 import useUser from 'store/user';
-import { tempReelsData } from './temp-reels';
 import { formatSortReelsType } from 'lib/utils/format-types-reels';
 import { IS_IOS } from 'lib/constants/platform';
 
@@ -54,9 +60,9 @@ import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
 import TaggedPeople from 'components/tagged-people';
 import { Camera } from 'react-native-vision-camera';
 import { showErrorToast } from 'lib/utils/toast';
+import FastImage from 'react-native-fast-image';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
-// const videoHeight = IS_IOS ? SCREEN_HEIGHT - 94 : SCREEN_HEIGHT - 125;
 const videoHeight = 693.4545288085938;
 const viewabilityConfig = {
   itemVisiblePercentThreshold: 50
@@ -73,6 +79,7 @@ function ReelsScreen() {
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const [isManuallySeeking, setIsManuallySeeking] = useState(false);
+  const [storedReels, setStoredReels] = useState<ReelsData[]>([]);
   const videoRefs = useRef(new Map());
   const [isSliderVisible, setIsSliderVisible] = useState(true);
   const [isPause, setIsPause] = useState<{ [key: number]: boolean }>({});
@@ -102,6 +109,7 @@ function ReelsScreen() {
   } = useFeedReels();
   const [activeItem, setActiveItem] = useState<ReelsData | null>(null);
   const [height, setHeight] = useState(0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const onViewableItemsChanged = useRef(({ viewableItems }: any) => {
     if (viewableItems.length > 0) {
@@ -109,12 +117,27 @@ function ReelsScreen() {
     }
   }).current;
 
-  const reelsData = useMemo(() => {
+  useEffect(() => {
     if (data) {
-      return data.pages.flatMap(page => page.data);
+      const newReels = data.pages.flatMap(page => page.data);
+      setStoredReels(prevReels => {
+        const uniqueNewReels = newReels.filter(
+          newReel => !prevReels.some(prevReel => prevReel.id === newReel.id)
+        );
+        return [...prevReels, ...uniqueNewReels];
+      });
     }
-    return [];
   }, [data]);
+
+  const reelsData = useMemo(() => {
+    return storedReels;
+  }, [storedReels]);
+
+  const loadMoreReels = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const sortTypes: DropDownReelsType[] = [
     {
@@ -223,7 +246,15 @@ function ReelsScreen() {
   }
 
   function renderItem({ item }: { item: ReelsData }) {
-    const isActive = tempReelsData[currentIndex]?.id === item.id;
+    const isActive = reelsData[currentIndex]?.id === item.id;
+    const isVideo =
+      item.reel_images[0]?.images.image_url.endsWith('.mp4') ||
+      item.reel_images[0]?.images.image_url.endsWith('.mov') ||
+      item.reel_images[0]?.images.image_url.endsWith('.avi');
+
+    const uri = item.reel_images[0]?.images.image_url.startsWith('/')
+      ? `file://${item.reel_images[0]?.images.image_url}`
+      : item.reel_images[0]?.images.image_url;
 
     return (
       <View style={{ height: height, width: '100%' }}>
@@ -233,48 +264,32 @@ function ReelsScreen() {
             handlePressOutside();
           }}
           activeOpacity={1}>
-          <Video
-            ref={ref => {
-              if (ref) videoRefs.current.set(item.id, ref);
-            }}
-            source={{ uri: item.reel_images[0]?.images.image_url }}
-            resizeMode='cover'
-            repeat
-            paused={isPause[item.id] || !isActive}
-            style={{ height: '100%', width: '100%' }}
-            volume={0}
-            onLoad={meta => setDuration(meta.duration)}
-            onProgress={progress => {
-              if (!isManuallySeeking) {
-                setCurrentTime(progress.currentTime);
-              }
-            }}
-          />
+          {isVideo ? (
+            <Video
+              ref={ref => {
+                if (ref) videoRefs.current.set(item.id, ref);
+              }}
+              source={{ uri }}
+              resizeMode='cover'
+              repeat
+              paused={isPause[item.id] || !isActive}
+              style={{ height: '100%', width: '100%' }}
+              volume={0}
+              onLoad={meta => setDuration(meta.duration)}
+              onProgress={progress => {
+                if (!isManuallySeeking) {
+                  setCurrentTime(progress.currentTime);
+                }
+              }}
+            />
+          ) : (
+            <FastImage
+              className='w-full h-full'
+              source={{ uri, priority: FastImage.priority.normal }}
+              resizeMode={FastImage.resizeMode.cover}
+            />
+          )}
         </TouchableOpacity>
-        {/* <TouchableOpacity
-          onPress={() => {
-            handleClickPause(item.id);
-            handlePressOutside();
-          }}
-          activeOpacity={1}>
-          <Video
-            ref={ref => {
-              if (ref) videoRefs.current.set(item.id, ref);
-            }}
-            source={{ uri: item.reel_images[0]?.images.image_url }}
-            resizeMode='cover'
-            repeat
-            paused={isPause[item.id] || !isActive}
-            style={{ height: SCREEN_HEIGHT, width: '100%' }}
-            volume={0}
-            onLoad={meta => setDuration(meta.duration)}
-            onProgress={progress => {
-              if (!isManuallySeeking) {
-                setCurrentTime(progress.currentTime);
-              }
-            }}
-          />
-        </TouchableOpacity> */}
         {isPause[item.id] && (
           <View className='absolute w-full h-full justify-center items-center'>
             <BlurButton
@@ -330,16 +345,16 @@ function ReelsScreen() {
                   <TouchableOpacity
                     className='flex-row items-center mr-[10px]'
                     onPress={() => {
-                      handleRedirectToProfileUser(user?.user_id as string);
+                      handleRedirectToProfileUser(item.profile.user_id);
                       handlePressOutside();
                     }}>
                     <UserAvatar
                       category={'GRAY'}
                       className='w-10 h-10'
-                      source={{ uri: user?.profile_photo }}
+                      source={{ uri: item.profile.profile_photo }}
                     />
                     <Text className='font-normal text-[14px] text-center text-lm-primary ml-[10px]'>
-                      {user?.nickname}
+                      {item.profile.nickname}
                     </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -352,26 +367,32 @@ function ReelsScreen() {
                     </Text>
                   </TouchableOpacity>
                 </View>
-                <ReelsTagText item={item} customHandle={handlePressOutside} />
-                {(item.taggedUsers.length !== 0 || item.location) && (
+                <ReelsTagText
+                  caption={item.caption}
+                  mentioned_users={item.mentioned_users as any}
+                  customHandle={handlePressOutside}
+                />
+                {(item.people || item.location) && (
                   <ScrollView
                     horizontal
                     className='mt-[10px] mr-[75px]'
                     showsHorizontalScrollIndicator={false}>
-                    {item.taggedUsers.length !== 0 && (
+                    {item.people && Object.keys(item.people).length > 0 && (
                       <TouchableOpacity
                         className='flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]'
                         onPress={handleOpenTaggedSheet}>
                         <PersonReelsIcon />
                         <Text className='font-inter font-normal text-[12px] text-lm-primary ml-[6px]'>
-                          {item.taggedUsers.length} people
+                          {Object.keys(item.people).length} people
                         </Text>
                       </TouchableOpacity>
                     )}
                     {item.location && (
                       <TouchableOpacity
                         className={`${
-                          item.taggedUsers.length !== 0 && 'ml-[10px]'
+                          item.people && Object.keys(item.people).length > 0
+                            ? 'ml-[10px]'
+                            : ''
                         } flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]`}
                         onPress={handleRedirectToLocation}>
                         <MarkerReelsIcon />
@@ -433,8 +454,8 @@ function ReelsScreen() {
   }
 
   function handleSeek(value: number) {
-    if (tempReelsData[currentIndex]) {
-      const currentId = tempReelsData[currentIndex].id;
+    if (reelsData[currentIndex]) {
+      const currentId = reelsData[currentIndex].id;
       const currentVideoRef = videoRefs.current.get(currentId);
 
       if (currentVideoRef) {
@@ -483,10 +504,29 @@ function ReelsScreen() {
     }
   }
 
+  const handleRefresh = useCallback(async () => {
+    try {
+      setIsRefreshing(true);
+      setStoredReels([]);
+      await refetch();
+    } catch (error) {
+      console.error('[ReelsScreen] Error refreshing:', error);
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [refetch]);
+
+  useEffect(() => {
+    if (reelsData.length === 0 && !isLoading && !isFetchingNextPage) {
+      console.log('[ReelsScreen] No reels available, attempting to refetch');
+      handleRefresh();
+    }
+  }, [reelsData.length, isLoading, isFetchingNextPage, handleRefresh]);
+
   return (
     <SafeAreaView className='flex-1' edges={[]}>
       <FlatList
-        data={tempReelsData}
+        data={reelsData}
         renderItem={renderItem}
         keyExtractor={item => item.id.toString()}
         pagingEnabled
@@ -497,8 +537,18 @@ function ReelsScreen() {
         scrollEventThrottle={16}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
+        onEndReached={loadMoreReels}
+        onEndReachedThreshold={0.5}
+        refreshing={isRefreshing}
+        onRefresh={handleRefresh}
       />
-
+      {(isFetchingNextPage || isRefreshing) && (
+        <View className='absolute bottom-8 left-0 right-0 items-center justify-center z-50'>
+          <View className='bg-black/50 px-4 py-2 rounded-full'>
+            <ActivityIndicator size='small' color='white' />
+          </View>
+        </View>
+      )}
       {isSliderVisible && (
         <View className='absolute bottom-[-18px] left-5 right-5 z-50 h-[35px] justify-end mx-[-24px]'>
           <Slider
@@ -535,8 +585,8 @@ function ReelsScreen() {
             ref={previewRef}
             source={{
               uri:
-                tempReelsData[currentIndex] &&
-                tempReelsData[currentIndex].reel_images[0]?.images.image_url
+                reelsData[currentIndex] &&
+                reelsData[currentIndex].reel_images[0]?.images.image_url
             }}
             resizeMode='cover'
             muted
@@ -604,12 +654,12 @@ function ReelsScreen() {
       <ShareReels sheetRef={shareSheetRef} isOpen={isOpenShare} />
       <TaggedPeople
         sheetRef={taggedSheetRef}
-        data={(activeItem && activeItem.taggedUsers) || []}
+        data={(activeItem && activeItem.people) || {}}
       />
       <CommentsReels
         sheetRef={commentsSheetRef}
         isSheetOpen={isOpenComments}
-        reelsId='a279d9a3d4c948de9477ff783d97f6e5'
+        reelsId={activeItem?.reel_id as string}
         allowComments
       />
     </SafeAreaView>

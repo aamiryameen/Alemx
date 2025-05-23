@@ -1159,7 +1159,7 @@ PODS:
   - React-Mapbuffer (0.74.6):
     - glog
     - React-debug
-  - react-native-audio-waveform (2.1.2):
+  - react-native-audio-waveform (2.1.5):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1205,6 +1205,8 @@ PODS:
     - Yoga
   - react-native-branch (6.4.0):
     - BranchSDK (= 3.6.5)
+    - React-Core
+  - react-native-color-matrix-image-filters (7.0.2):
     - React-Core
   - react-native-compressor (1.6.1):
     - NextLevelSessionExporter
@@ -1963,6 +1965,7 @@ DEPENDENCIES:
   - react-native-background-timer (from `../node_modules/react-native-background-timer`)
   - "react-native-blur (from `../node_modules/@react-native-community/blur`)"
   - react-native-branch (from `../node_modules/react-native-branch`)
+  - react-native-color-matrix-image-filters (from `../node_modules/react-native-color-matrix-image-filters`)
   - react-native-compressor (from `../node_modules/react-native-compressor`)
   - react-native-create-thumbnail (from `../node_modules/react-native-create-thumbnail`)
   - react-native-date-picker (from `../node_modules/react-native-date-picker`)
@@ -2164,6 +2167,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@react-native-community/blur"
   react-native-branch:
     :path: "../node_modules/react-native-branch"
+  react-native-color-matrix-image-filters:
+    :path: "../node_modules/react-native-color-matrix-image-filters"
   react-native-compressor:
     :path: "../node_modules/react-native-compressor"
   react-native-create-thumbnail:
@@ -2381,10 +2386,11 @@ SPEC CHECKSUMS:
   React-jsitracing: 7726b50d9bd58a8d1350aebe81efeff9329ba108
   React-logger: 76e7467052f51022eca5bcfe0c700004ad88954d
   React-Mapbuffer: 3c306279e23069c9ece39c968015d65a73400077
-  react-native-audio-waveform: 70140f92ea05fac400b3df0423fd75e2e102c709
+  react-native-audio-waveform: 78df3743a0b0891fce663a5ae70c1493d1018f39
   react-native-background-timer: 4638ae3bee00320753647900b21260b10587b6f7
   react-native-blur: ea0f2cd4d0a737885d4d0b5da493877f697afcc1
   react-native-branch: b3186ea540c320e02158e6ee5d5fb0de18d10998
+  react-native-color-matrix-image-filters: c87e5fd9de35250e1edebd49ba9a4501bf5eef7a
   react-native-compressor: 03783a630b60aff10832932359da4b90f20f425d
   react-native-create-thumbnail: 733160dca9a548262e1030e7fcdae90a93d203ca
   react-native-date-picker: efc84d576cf2637a9697853e790c40f2790bd977

@@ -1,20 +1,43 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Animated,
   GestureResponderEvent,
-  Keyboard,
   PanResponder,
   PanResponderGestureState,
+  Permission,
+  PermissionsAndroid,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  View
+  View,
+  Platform
 } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Video from 'react-native-video';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useNavigation } from '@react-navigation/native';
+import {
+  PERMISSIONS,
+  RESULTS,
+  requestMultiple
+} from 'react-native-permissions';
+
 import IconButton from 'components/icon-button';
+import PickSmileReel from 'components/pick-smile-reel';
+import FilteredImageWrapper from 'components/filtered-image-wrapper';
+import CancelPollReel from 'components/cancel-poll-reel';
+import EditPreviewReel from 'components/edit-preview-reel';
+import MusicReel from 'components/music-reel';
+import { colorsForCreateReel } from './colors';
+
+import {
+  ReelContentData,
+  ReelCreateData,
+  ReelStickerData,
+  ReelTextsData
+} from 'navigation/screens/add-reel';
+
+import { IS_ANDROID } from 'lib/constants/platform';
 
 import CloseIcon from 'assets/svgs/close-reels.svg';
 import FilterIcon from 'assets/svgs/filters-reels.svg';
@@ -23,15 +46,6 @@ import TextIcon from 'assets/svgs/text-reels.svg';
 import SmileIcon from 'assets/svgs/smile-reels.svg';
 import CutIcon from 'assets/svgs/cut-reels.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
-import {
-  ReelContentData,
-  ReelCreateData,
-  ReelStickerData,
-  ReelTextsData
-} from 'navigation/screens/add-reel';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import PickSmileReel from 'components/pick-smile-reel';
-import LinearGradient from 'react-native-linear-gradient';
 import TrackIcon from 'assets/svgs/track.svg';
 import NightModeOffIcon from 'assets/svgs/night-mode-off.svg';
 import NightModeOnIcon from 'assets/svgs/night-mode-on.svg';
@@ -39,8 +53,6 @@ import TextReelRightIcon from 'assets/svgs/text-reel-right.svg';
 import TextReelLeftIcon from 'assets/svgs/text-left-reel.svg';
 import PaletteIcon from 'assets/svgs/palette.svg';
 import StyleTextIcon from 'assets/svgs/style-text.svg';
-import { colorsForCreateReel } from './colors';
-import { useNavigation } from '@react-navigation/native';
 
 const MIN_Y = 10;
 const MAX_Y = 70;
@@ -48,7 +60,7 @@ const MAX_X = 90;
 
 interface PreviewCreateReelProps {
   handleClose: () => void;
-  activeReel: ReelContentData | null;
+  activeReel: ReelContentData;
   reel: ReelCreateData;
   setReel: (value: any) => void;
   setStep: (value: number) => void;
@@ -97,6 +109,13 @@ function PreviewCreateReel({
   ];
   const [isTextLeft, setIsTextLeft] = useState(true);
   const navigation = useNavigation();
+  const isVideo = activeReel?.content?.uri
+    ? activeReel.content.uri.endsWith('.mp4') ||
+      activeReel.content.uri.endsWith('.mov') ||
+      activeReel.content.uri.endsWith('.avi')
+    : false;
+  const [isVisibleCancelModal, setIsVisibleCancelModal] = useState(false);
+  const [previewStep, setPreviewStep] = useState(1);
 
   function updateStickerPosition(index: number, dx: number, dy: number) {
     if (!reel) {
@@ -209,7 +228,7 @@ function PreviewCreateReel({
 
       const updatedStickers = [
         ...(prev.content.stickers ?? []),
-        { url, x: 5, y: 5, width: 110, height: 110 }
+        { url, x: 5, y: 5, width: 110, height: 110, duration: null }
       ];
 
       return {
@@ -311,7 +330,8 @@ function PreviewCreateReel({
             y: tempInfoText.y,
             size: tempInfoText.size,
             bg: tempInfoText.bg,
-            color: tempInfoText.color
+            color: tempInfoText.color,
+            duration: null
           }
         ];
 
@@ -338,13 +358,80 @@ function PreviewCreateReel({
     }
   }
 
+  function handleCloseAddText() {
+    setIsAddText(false);
+    setTempInfoText({
+      size: fontSize,
+      bg: 'transparent',
+      isNight: false,
+      x: 20,
+      y: 30,
+      text: '',
+      color: 'white',
+      fontFamily: 'Inter-Regular'
+    });
+    setIsTextLeft(true);
+    setIsVisibleCancelModal(false);
+  }
+
+  function handleChangeText(text: ReelTextsData) {
+    setIsAddText(true);
+    setTempInfoText({
+      size: text.size,
+      bg: text.bg,
+      isNight: false,
+      x: text.x,
+      y: text.y,
+      text: text.text,
+      color: text.color,
+      fontFamily: text.fontFamily
+    });
+    setPreviewStep(1);
+  }
+
+  function handleChangeSticker() {
+    setPreviewStep(1);
+
+    setTimeout(() => {
+      handleOpenShareSheet();
+    }, 100);
+  }
+
+  async function handleRedirectToMusic() {
+    if (IS_ANDROID) {
+      try {
+        const isAndroid13 = Number(Platform.Version) >= 33;
+        const permissions = isAndroid13
+          ? [PERMISSIONS.ANDROID.READ_MEDIA_AUDIO]
+          : [
+              PERMISSIONS.ANDROID.WRITE_EXTERNAL_STORAGE,
+              PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE
+            ];
+
+        const grants = await requestMultiple(permissions);
+
+        const hasPermission = isAndroid13
+          ? grants[PERMISSIONS.ANDROID.READ_MEDIA_AUDIO] === RESULTS.GRANTED
+          : grants[PERMISSIONS.ANDROID.WRITE_EXTERNAL_STORAGE] ===
+              RESULTS.GRANTED &&
+            grants[PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE] ===
+              RESULTS.GRANTED;
+
+        if (hasPermission) {
+          setPreviewStep(3);
+        } else {
+          console.log('Required permissions not granted');
+        }
+      } catch (err) {
+        console.error('Error requesting permissions:', err);
+      }
+    } else {
+      setPreviewStep(3);
+    }
+  }
+
   function renderReelContent() {
     if (!activeReel || !activeReel.content) return null;
-
-    const isVideo =
-      activeReel.content.uri.endsWith('.mp4') ||
-      activeReel.content.uri.endsWith('.mov') ||
-      activeReel.content.uri.endsWith('.avi');
 
     const uri = activeReel.content.uri.startsWith('/')
       ? `file://${activeReel.content.uri}`
@@ -357,22 +444,14 @@ function PreviewCreateReel({
         className='w-full h-full'
         resizeMode='cover'
         repeat={false}
-        // onLoad={data => {
-        //   setVideoDuration(data.duration);
-        //   videoPlayerRef.current?.seek(0);
-        // }}
-        // onProgress={() => syncMusicWithVideo(!isPaused)}
-        // volume={music ? 0 : isMuted ? 0 : 1}
         onError={error => console.error('Video error:', error)}
       />
     ) : (
-      <FastImage
-        className='w-full h-full object-cover'
-        source={{
-          uri: uri,
-          priority: FastImage.priority.normal
-        }}
-        resizeMode={FastImage.resizeMode.cover}
+      <FilteredImageWrapper
+        uri={uri}
+        filter={reel.content.filter ?? undefined}
+        intensity={reel.content.intensity ?? undefined}
+        style={{ width: '100%', height: '100%' }}
       />
     );
   }
@@ -404,7 +483,9 @@ function PreviewCreateReel({
           clearTimeout(longPressTimeout);
           saveStickerPosition(index);
 
+          // @ts-ignore
           const endX = activeReel.stickers[index].x;
+          // @ts-ignore
           const endY = activeReel.stickers[index].y;
 
           const deltaX = Math.abs(endX - startX);
@@ -470,7 +551,9 @@ function PreviewCreateReel({
           clearTimeout(longPressTimeout);
           saveTextPosition(index);
 
+          // @ts-ignore
           const endX = activeReel.texts[index].x;
+          // @ts-ignore
           const endY = activeReel.texts[index].y;
 
           const deltaX = Math.abs(endX - startX);
@@ -507,220 +590,253 @@ function PreviewCreateReel({
     });
   }
 
+  console.log('reel: ' + JSON.stringify(reel, null, 2));
+
   return (
-    <View className='w-full h-full'>
-      <View
-        className='bg-gray-2 relative overflow-hidden flex-1'
-        onLayout={event => {
-          const { height, width } = event.nativeEvent.layout;
-          setHeight(height);
-          setWidth(width);
-        }}>
-        {!isAddText ? (
-          <IconButton
-            onPress={handleClose}
-            className='absolute top-[16px] left-[17px] z-20'>
-            <CloseIcon width={30} height={30} />
-          </IconButton>
-        ) : (
-          <View className='absolute top-[16px] left-0 z-20 px-[17px] flex-row items-center justify-between w-full'>
-            <IconButton onPress={handleClose}>
-              <CloseIcon width={30} height={30} />
-            </IconButton>
-            <View className='flex-row items-center'>
-              <IconButton onPress={handlePressNightMode}>
-                {isNight ? <NightModeOnIcon /> : <NightModeOffIcon />}
-              </IconButton>
+    <View className='flex-1'>
+      {previewStep === 1 && (
+        <View className='w-full h-full'>
+          <View
+            className='bg-gray-2 relative overflow-hidden flex-1'
+            onLayout={event => {
+              const { height, width } = event.nativeEvent.layout;
+              setHeight(height);
+              setWidth(width);
+            }}>
+            {!isAddText ? (
               <IconButton
-                className='mx-[13px]'
-                onPress={() => {
-                  setIsTextLeft(!isTextLeft);
-                  setTempInfoText(prev => ({
-                    ...prev,
-                    x: 90
-                  }));
-                }}>
-                {isTextLeft ? <TextReelLeftIcon /> : <TextReelRightIcon />}
+                onPress={handleClose}
+                className='absolute top-[16px] left-[17px] z-20'>
+                <CloseIcon width={30} height={30} />
               </IconButton>
-              <IconButton onPress={() => setIsPalette(!isPalette)}>
-                {isPalette ? <PaletteIcon /> : <StyleTextIcon />}
-              </IconButton>
-            </View>
-            <TouchableOpacity onPress={handleAddText}>
-              <Text className='font-inter font-normal text-[17px] text-lm-primary'>
-                Done
+            ) : (
+              <View className='absolute top-[16px] left-0 z-20 px-[17px] flex-row items-center justify-between w-full'>
+                <IconButton onPress={() => setIsVisibleCancelModal(true)}>
+                  <CloseIcon width={30} height={30} />
+                </IconButton>
+                <View className='flex-row items-center'>
+                  <IconButton onPress={handlePressNightMode}>
+                    {isNight ? <NightModeOnIcon /> : <NightModeOffIcon />}
+                  </IconButton>
+                  <IconButton
+                    className='mx-[13px]'
+                    onPress={() => {
+                      setIsTextLeft(!isTextLeft);
+                      setTempInfoText(prev => ({
+                        ...prev,
+                        x: 90
+                      }));
+                    }}>
+                    {isTextLeft ? <TextReelLeftIcon /> : <TextReelRightIcon />}
+                  </IconButton>
+                  <IconButton onPress={() => setIsPalette(!isPalette)}>
+                    {isPalette ? <PaletteIcon /> : <StyleTextIcon />}
+                  </IconButton>
+                </View>
+                <TouchableOpacity onPress={handleAddText}>
+                  <Text className='font-inter font-normal text-[17px] text-lm-primary'>
+                    Done
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+            <TouchableOpacity
+              activeOpacity={1}
+              onPress={() => {
+                activeStickerDelete && setActiveStickerDelete(null);
+                isAddText && setIsAddText(false);
+                activeTextDelete && setActiveTextDelete(null);
+              }}>
+              {renderReelContent()}
+            </TouchableOpacity>
+            {renderStickers()}
+            {renderTexts()}
+            {!activeStickerDelete && !activeTextDelete && !isAddText && (
+              <View className='absolute bottom-[34px] left-0 flex-row items-center justify-center px-6 w-full z-20'>
+                {!isVideo && (
+                  <IconButton
+                    className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2 mx-3'
+                    onPress={() => setStep(5)}>
+                    <FilterIcon />
+                  </IconButton>
+                )}
+                <IconButton
+                  className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2 mx-3'
+                  onPress={handleRedirectToMusic}>
+                  <MusicIcon />
+                </IconButton>
+                <IconButton
+                  className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2 mx-3'
+                  onPress={() => setIsAddText(true)}>
+                  <TextIcon />
+                </IconButton>
+                <IconButton
+                  className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2 mx-3'
+                  onPress={handleOpenShareSheet}>
+                  <SmileIcon />
+                </IconButton>
+                {/* <IconButton className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2 mx-3'>
+                  <CutIcon />
+                </IconButton> */}
+              </View>
+            )}
+            {isAddText && (
+              <ScrollView
+                className='absolute bottom-[0px] w-full z-20 mb-4'
+                horizontal
+                showsHorizontalScrollIndicator={false}>
+                {isPalette
+                  ? colorsForCreateReel.map((item, index) => (
+                      <TouchableOpacity
+                        key={index}
+                        onPress={() =>
+                          setTempInfoText(prev => ({ ...prev, bg: item }))
+                        }>
+                        <View
+                          className='border-2 border-lm-primary w-[36px] h-[36px] mx-2 rounded-[15px] justify-center items-center'
+                          style={{
+                            backgroundColor: item
+                          }}>
+                          {item === tempInfoText.bg && (
+                            <View className='w-[14px] h-[14px] bg-lm-primary rounded-full' />
+                          )}
+                        </View>
+                      </TouchableOpacity>
+                    ))
+                  : fonts.map((item, index) => (
+                      <TouchableOpacity
+                        key={index}
+                        className={`px-[11px] py-[9px] mx-2 rounded-2xl border border-transparent ${
+                          item === tempInfoText.fontFamily &&
+                          'bg-gray-10 border-gray-12'
+                        }`}
+                        onPress={() =>
+                          setTempInfoText(prev => ({
+                            ...prev,
+                            fontFamily: item
+                          }))
+                        }>
+                        <Text
+                          style={{
+                            fontFamily: item
+                          }}
+                          className='text-lm-primary text-[20px]'>
+                          Aa
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+              </ScrollView>
+            )}
+            {isAddText && (
+              <View className={`z-20 absolute top-[198px] left-[65px]`}>
+                <TextInput
+                  autoFocus
+                  value={tempInfoText.text}
+                  onChangeText={text =>
+                    setTempInfoText(prev => ({ ...prev, text }))
+                  }
+                  placeholderTextColor='rgba(255,255,255,0.6)'
+                  style={{
+                    fontSize: fontSize,
+                    color: tempInfoText.color,
+                    backgroundColor: tempInfoText.bg,
+                    fontFamily: tempInfoText.fontFamily
+                  }}
+                  className='rounded-2xl p-2'
+                  onStartShouldSetResponder={() => false}
+                />
+              </View>
+            )}
+            {activeStickerDelete && (
+              <View className='absolute bottom-[34px] left-0 flex-row items-center justify-between px-6 w-full z-20'>
+                <View />
+                <IconButton
+                  className='w-[52px] h-[52px] rounded-full bg-[#ff3f5f26] border border-[#d6334e]'
+                  onPress={deleteActiveSticker}>
+                  <TrashIcon color='white' />
+                </IconButton>
+                <View />
+              </View>
+            )}
+            {activeTextDelete && (
+              <View className='absolute bottom-[34px] left-0 flex-row items-center justify-between px-6 w-full z-20'>
+                <View />
+                <IconButton
+                  className='w-[52px] h-[52px] rounded-full bg-[#ff3f5f26] border border-[#d6334e]'
+                  onPress={deleteActiveText}>
+                  <TrashIcon color='white' />
+                </IconButton>
+                <View />
+              </View>
+            )}
+            {isAddText && (
+              <View className='absolute top-[157px] left-[32px]'>
+                <View style={{ alignItems: 'center' }}>
+                  <View
+                    style={{
+                      height: sliderHeight
+                    }}
+                    className='relative justify-center items-center'>
+                    <View
+                      style={{
+                        height: sliderHeight
+                      }}
+                      className='absolute  justify-center items-center'>
+                      <TrackIcon style={{ transform: [{ rotate: '0deg' }] }} />
+                    </View>
+
+                    <View
+                      {...panResponder.panHandlers}
+                      style={{
+                        top: sliderY - 16
+                      }}
+                      className='z-10 bg-lm-primary rounded-full w-[32px] h-[32px] absolute'
+                    />
+                  </View>
+                </View>
+              </View>
+            )}
+          </View>
+          <View className='flex-row items-center justify-center mt-3 mb-2 px-4'>
+            {/* <TouchableOpacity
+              className='py-3 rounded-xl bg-gray-2 flex-1 mr-3'
+              onPress={() => setPreviewStep(2)}>
+              <Text className='font-inter font-normal text-[15px] text-lm-primary text-center'>
+                Edit
+              </Text>
+            </TouchableOpacity> */}
+            <TouchableOpacity
+              className='py-3 rounded-xl bg-red-11 flex-1'
+              onPress={() => setStep(4)}>
+              <Text className='font-inter font-normal text-[15px] text-lm-primary text-center'>
+                Continue
               </Text>
             </TouchableOpacity>
           </View>
-        )}
-        <TouchableOpacity
-          activeOpacity={1}
-          onPress={() => {
-            activeStickerDelete && setActiveStickerDelete(null);
-            isAddText && setIsAddText(false);
-            activeTextDelete && setActiveTextDelete(null);
-          }}>
-          {renderReelContent()}
-        </TouchableOpacity>
-        {renderStickers()}
-        {renderTexts()}
-        {!activeStickerDelete && !activeTextDelete && !isAddText && (
-          <View className='absolute bottom-[34px] left-0 flex-row items-center justify-between px-6 w-full z-20'>
-            <IconButton className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2'>
-              <FilterIcon />
-            </IconButton>
-            <IconButton className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2'>
-              <MusicIcon />
-            </IconButton>
-            <IconButton
-              className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2'
-              onPress={() => setIsAddText(true)}>
-              <TextIcon />
-            </IconButton>
-            <IconButton
-              className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2'
-              onPress={handleOpenShareSheet}>
-              <SmileIcon />
-            </IconButton>
-            <IconButton className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2'>
-              <CutIcon />
-            </IconButton>
-          </View>
-        )}
-        {isAddText && (
-          <ScrollView
-            className='absolute bottom-[0px] w-full z-20 mb-4'
-            horizontal
-            showsHorizontalScrollIndicator={false}>
-            {isPalette
-              ? colorsForCreateReel.map((item, index) => (
-                  <TouchableOpacity
-                    key={index}
-                    onPress={() =>
-                      setTempInfoText(prev => ({ ...prev, bg: item }))
-                    }>
-                    <View
-                      className='border-2 border-lm-primary w-[36px] h-[36px] mx-2 rounded-[15px] justify-center items-center'
-                      style={{
-                        backgroundColor: item
-                      }}>
-                      {item === tempInfoText.bg && (
-                        <View className='w-[14px] h-[14px] bg-lm-primary rounded-full' />
-                      )}
-                    </View>
-                  </TouchableOpacity>
-                ))
-              : fonts.map((item, index) => (
-                  <TouchableOpacity
-                    key={index}
-                    className={`px-[11px] py-[9px] mx-2 rounded-2xl border border-transparent ${
-                      item === tempInfoText.fontFamily &&
-                      'bg-gray-10 border-gray-12'
-                    }`}
-                    onPress={() =>
-                      setTempInfoText(prev => ({ ...prev, fontFamily: item }))
-                    }>
-                    <Text
-                      style={{
-                        fontFamily: item
-                      }}
-                      className='text-lm-primary text-[20px]'>
-                      Aa
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-          </ScrollView>
-        )}
-        {isAddText && (
-          <View className={`z-20 absolute top-[198px] left-[65px]`}>
-            <TextInput
-              autoFocus
-              value={tempInfoText.text}
-              onChangeText={text =>
-                setTempInfoText(prev => ({ ...prev, text }))
-              }
-              placeholderTextColor='rgba(255,255,255,0.6)'
-              style={{
-                fontSize: fontSize,
-                color: tempInfoText.color,
-                backgroundColor: tempInfoText.bg,
-                fontFamily: tempInfoText.fontFamily
-              }}
-              className='rounded-2xl p-2'
-              onStartShouldSetResponder={() => false}
-            />
-          </View>
-        )}
-        {activeStickerDelete && (
-          <View className='absolute bottom-[34px] left-0 flex-row items-center justify-between px-6 w-full z-20'>
-            <View />
-            <IconButton
-              className='w-[52px] h-[52px] rounded-full bg-[#ff3f5f26] border border-[#d6334e]'
-              onPress={deleteActiveSticker}>
-              <TrashIcon color='white' />
-            </IconButton>
-            <View />
-          </View>
-        )}
-        {activeTextDelete && (
-          <View className='absolute bottom-[34px] left-0 flex-row items-center justify-between px-6 w-full z-20'>
-            <View />
-            <IconButton
-              className='w-[52px] h-[52px] rounded-full bg-[#ff3f5f26] border border-[#d6334e]'
-              onPress={deleteActiveText}>
-              <TrashIcon color='white' />
-            </IconButton>
-            <View />
-          </View>
-        )}
-        {isAddText && (
-          <View className='absolute top-[157px] left-[32px]'>
-            <View style={{ alignItems: 'center' }}>
-              <View
-                style={{
-                  height: sliderHeight
-                }}
-                className='relative justify-center items-center'>
-                <View
-                  style={{
-                    height: sliderHeight
-                  }}
-                  className='absolute  justify-center items-center'>
-                  <TrackIcon style={{ transform: [{ rotate: '0deg' }] }} />
-                </View>
-
-                <View
-                  {...panResponder.panHandlers}
-                  style={{
-                    top: sliderY - 16
-                  }}
-                  className='z-10 bg-lm-primary rounded-full w-[32px] h-[32px] absolute'
-                />
-              </View>
-            </View>
-          </View>
-        )}
-      </View>
-      <View className='flex-row items-center justify-center mt-3 mb-2 px-4'>
-        <TouchableOpacity
-          className='py-3 rounded-xl bg-gray-2 flex-1'
-          onPress={() => setStep(3)}>
-          <Text className='font-inter font-normal text-[15px] text-lm-primary text-center'>
-            Edit
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          className='py-3 rounded-xl ml-3 bg-red-11 flex-1'
-          onPress={() => setStep(4)}>
-          <Text className='font-inter font-normal text-[15px] text-lm-primary text-center'>
-            Continue
-          </Text>
-        </TouchableOpacity>
-      </View>
-      <PickSmileReel
-        sheetRef={smileSheetRef}
-        handlePickStiker={handlePickStiker}
-      />
+          <PickSmileReel
+            sheetRef={smileSheetRef}
+            handlePickStiker={handlePickStiker}
+          />
+          <CancelPollReel
+            isOpen={isVisibleCancelModal}
+            setIsOpen={() => setIsVisibleCancelModal(false)}
+            handleDelete={handleCloseAddText}
+          />
+        </View>
+      )}
+      {previewStep === 2 && (
+        <EditPreviewReel
+          reel={reel as ReelCreateData}
+          setPreviewStep={setPreviewStep}
+          setStep={setStep}
+          handleChangeText={handleChangeText}
+          setReel={setReel}
+          handleChangeSticker={handleChangeSticker}
+        />
+      )}
+      {previewStep === 3 && (
+        <MusicReel setPreviewStep={setPreviewStep} setReel={setReel} />
+      )}
     </View>
   );
 }

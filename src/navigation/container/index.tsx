@@ -41,6 +41,10 @@ import BlockAccessStory from 'navigation/screens/block-access-story';
 import AddLocationScreen from 'navigation/screens/add-location';
 import AddReelScreen from 'navigation/screens/add-reel';
 import LocationReelsScreen from 'navigation/screens/location-reels';
+import PreviewPublishReelsScreen from 'navigation/screens/preview-publish-reels';
+import BalanceDetailScreen from 'navigation/screens/wallet';
+import EarningHistoryScreen from 'navigation/screens/earning-history';
+import ScreenHeader from 'components/screen-header';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -176,6 +180,15 @@ function RootContainer() {
           <Stack.Screen name='AddLocation' component={AddLocationScreen} />
           <Stack.Screen name='AddReel' component={AddReelScreen} />
           <Stack.Screen name='LocationReels' component={LocationReelsScreen} />
+          <Stack.Screen
+            name='PreviewPublishReels'
+            component={PreviewPublishReelsScreen}
+          />
+          <Stack.Screen name='BalanceDetail' component={BalanceDetailScreen} />
+          <Stack.Screen
+            name='EarningHistory'
+            component={EarningHistoryScreen}
+          />
         </>
       )}
     </Stack.Navigator>

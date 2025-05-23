@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Camera } from 'react-native-vision-camera';
@@ -27,9 +27,24 @@ function HomePageStories({ data }: HomePageStoriesProps) {
   const navigation =
     useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
 
-  const [profileIds, setProfileIds] = useState<number[]>([]);
-  const [cachedData, setCachedData] = useState<StoryItemData[]>([]);
-  const [myStories, setMyStories] = useState<StoryItemData | null>(null);
+  const { cachedData, myStories, profileIds } = useMemo(() => {
+    if (!data?.data || !Array.isArray(data.data)) {
+      return { cachedData: [], myStories: null, profileIds: [] };
+    }
+
+    const ids = data.data.map(item => item.profile.id);
+    const myStory = data.data.find(
+      item => item.profile.user_id === user?.user_id
+    );
+
+    return {
+      profileIds: ids,
+      myStories: myStory || null,
+      cachedData: myStory
+        ? data.data.filter(item => item.profile.user_id !== user?.user_id)
+        : data.data
+    };
+  }, [data, user?.user_id]);
 
   const handleNavigateToAddStory = async () => {
     const cameraPermission = await Camera.requestCameraPermission();
@@ -48,27 +63,6 @@ function HomePageStories({ data }: HomePageStoriesProps) {
       : Array.isArray(data?.data)
       ? data.data.filter(item => item.profile.user_id !== user?.user_id)
       : [];
-
-  useEffect(() => {
-    if (data?.data && Array.isArray(data.data)) {
-      const ids = data.data.map(item => item.profile.id);
-      setProfileIds(ids);
-
-      const myStory = data.data.find(
-        item => item.profile.user_id === user?.user_id
-      );
-
-      if (myStory) {
-        setMyStories(myStory);
-        const filteredData = data.data.filter(
-          item => item.profile.user_id !== user?.user_id
-        );
-        setCachedData(filteredData);
-      } else {
-        setCachedData(data.data);
-      }
-    }
-  }, [data]);
 
   return (
     <ScrollView

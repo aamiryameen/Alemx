@@ -60,7 +60,9 @@ const NoticeModal = ({
           />
         </Pressable>
       }>
-      <View className='flex-1 justify-center items-center'>
+      <TouchableOpacity
+        className='flex-1 justify-center items-center'
+        onPress={() => setIsOpen(false)}>
         {type === 'bad' && (
           <TouchableWithoutFeedback>
             <View className='bg-blue-1 rounded-lg w-[358px] h-auto border border-blue-2 px-4 py-[25px] items-center'>
@@ -106,7 +108,7 @@ const NoticeModal = ({
             </View>
           </TouchableWithoutFeedback>
         )}
-      </View>
+      </TouchableOpacity>
     </Modal>
   );
 };

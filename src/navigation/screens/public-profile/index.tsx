@@ -545,7 +545,7 @@ function PublicProfileScreen({
           keyExtractor={(_, index) => index.toString()}
           renderItem={({ item }) => (
             <View className='px-4'>
-              <ProfilePosts item={item} refetch={allRefetch} />
+              <ProfilePosts item={item} refetch={allRefetch} isPublic />
             </View>
           )}
           ListHeaderComponent={

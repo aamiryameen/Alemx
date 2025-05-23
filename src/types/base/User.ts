@@ -41,4 +41,7 @@ export type User = BaseEntity &
     interests: string;
     is_star: boolean;
     ad_intensity: UserIntensityData | null;
+    close_friends: {
+      [nickname: string]: string;
+    };
   };

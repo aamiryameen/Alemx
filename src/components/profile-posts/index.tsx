@@ -271,6 +271,34 @@ const ProfilePosts = ({
         if (isFull) {
           newBtns = [
             {
+              icon: <EditIcon color='rgba(113, 113, 113, 1)' width={24} />,
+              text: 'Edit',
+              onPress: () => {
+                handleMenuClose();
+                navigation.navigate('EditPost', { postId: item.id });
+              }
+            },
+            {
+              icon: item?.is_pin ? (
+                <UnPinIcon />
+              ) : (
+                <PinIcon color='rgba(113, 113, 113, 1)' />
+              ),
+              text: item?.is_pin ? 'Unpin post' : 'Pin post',
+              onPress: () => handlePinPost()
+            },
+            {
+              icon: (
+                <TrashIcon
+                  color='rgba(113, 113, 113, 1)'
+                  width={22}
+                  height={22}
+                />
+              ),
+              text: 'Remove',
+              onPress: () => handleClickDeletePost()
+            },
+            {
               icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
               text: item?.is_saved ? 'Unsave post' : 'Save post',
               onPress: () => handleSaveOrUnSavePost()
@@ -386,6 +414,11 @@ const ProfilePosts = ({
           }
         },
         {
+          icon: <FlagIcon />,
+          text: 'Report',
+          onPress: () => handleOpenReportSheet()
+        },
+        {
           icon: <FullScreenIcon color='#717171' />,
           text: 'Open in full screen',
           onPress: () => {
@@ -425,11 +458,6 @@ const ProfilePosts = ({
             text: 'Remove',
             onPress: () => handleClickDeletePost()
           },
-          // {
-          //   icon: <MoneyIcon color='#717171' />,
-          //   text: 'Set price',
-          //   onPress: () => handleOpenSheet()
-          // },
           {
             icon: item?.is_saved ? <SaveFullIcon /> : <SaveIcon />,
             text: item?.is_saved ? 'Unsave post' : 'Save post',
@@ -454,15 +482,6 @@ const ProfilePosts = ({
         ];
       } else {
         newBtns = [
-          {
-            icon: item?.is_pin ? (
-              <UnPinIcon />
-            ) : (
-              <PinIcon color='rgba(113, 113, 113, 1)' />
-            ),
-            text: item?.is_pin ? 'Unpin post' : 'Pin post',
-            onPress: () => handlePinPost()
-          },
           {
             icon: (
               <TrashIcon
@@ -510,7 +529,7 @@ const ProfilePosts = ({
   const handleClickDeletePost = () => {
     handleMenuClose();
 
-    setTitleNotice('You are going to delete your post. Are you sure?');
+    setTitleNotice('Do you want to delete this post?');
     setBtnNotice('DELETE');
     setIsVisibleNotice(true);
   };
@@ -767,19 +786,6 @@ const ProfilePosts = ({
             </View>
           </TouchableOpacity>
           <View className='relative flex flex-row items-center'>
-            {item.location && (
-              <View className='flex-row items-center max-w-[105px]'>
-                <LocationIcon color='rgba(113, 113, 113, 1)' />
-                <Text
-                  className='font-inter text-xs font-normal text-gray-6 pr-4 whitespace-normal text-right'
-                  numberOfLines={1}
-                  ellipsizeMode='tail'>
-                  {item?.location?.city
-                    ? item?.location?.city
-                    : item?.location?.country}
-                </Text>
-              </View>
-            )}
             <TouchableOpacity
               onPress={() => handleMenuPress()}
               className={`${item.location && 'ml-2'}`}>
@@ -1006,6 +1012,28 @@ const ProfilePosts = ({
                 </Text>
               </TouchableOpacity>
             )}
+          </View>
+        )}
+        {item.location && (
+          <View className='flex-row items-center px-3'>
+            <View className='w-[30px] h-[30px] bg-gray-2 flex items-center justify-center rounded-lg'>
+              <LocationIcon color='white' width={16} height={16} />
+            </View>
+            <View className='ml-2 flex-col items-start '>
+              <Text
+                className='font-inter text-xs font-normal text-gray-6 pr-10 whitespace-normal'
+                numberOfLines={1}
+                ellipsizeMode='tail'>
+                {item?.location?.country && item?.location?.country}
+                {item?.location?.city && `, ${item?.location?.city}`}
+              </Text>
+              <Text
+                className='font-inter text-xs font-normal text-gray-6 pr-10 whitespace-normal'
+                numberOfLines={1}
+                ellipsizeMode='tail'>
+                {item?.location?.name && item?.location?.name}
+              </Text>
+            </View>
           </View>
         )}
         <PostControllers

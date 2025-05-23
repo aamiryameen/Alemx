@@ -20,9 +20,12 @@ import {
 } from 'react-native-reanimated';
 
 import type { RootStackScreenProps } from 'types/navigation';
+import type { LocationDataResponse } from 'types/form/adv-form';
 
 import IconButton from 'components/icon-button';
-import LoadingModal from 'components/modals/loading';
+import PreviewCreateReel from 'components/preview-create-reel';
+import EditPreviewReel from 'components/edit-preview-reel';
+import PublishingReel from 'components/publishing-reel';
 
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
 import { getFileNameWithType, getImageFormat } from 'lib/utils/split-link';
@@ -35,9 +38,8 @@ import NotFlashIcon from 'assets/svgs/not-flash-reels.svg';
 import FlashIcon from 'assets/svgs/flash-reels.svg';
 import GalleryIcon from 'assets/svgs/gallery-story.svg';
 import SwitchCameraIcon from 'assets/svgs/switch-camera-reels.svg';
-import PreviewCreateReel from 'components/preview-create-reel';
-import EditPreviewReel from 'components/edit-preview-reel';
-import PublishingReel from 'components/publishing-reel';
+import FiltersReel from 'components/filters-reel';
+import LoadingModal from 'components/modals/loading';
 
 export interface RecordReelData {
   uri: string;
@@ -71,6 +73,7 @@ export interface ReelStickerData {
   y: number;
   width: number;
   height: number;
+  duration: number | null;
 }
 
 export interface ReelTextsData {
@@ -81,6 +84,7 @@ export interface ReelTextsData {
   bg: string;
   color: string;
   fontFamily: string;
+  duration: number | null;
 }
 
 export interface ReelContentData {
@@ -88,12 +92,61 @@ export interface ReelContentData {
   type: 'upload' | 'record';
   stickers: ReelStickerData[];
   texts: ReelTextsData[];
+  filter: string | null;
+  intensity: number | null;
 }
 
 export interface ReelCreateData {
   id: string;
   content: ReelContentData;
   date: Date;
+  location: LocationDataResponse | null;
+  publishDate: Date | null;
+  caption: string;
+  poll: null | {
+    question: string;
+    variants: string[];
+    anonymousPoll: boolean;
+    multipleAnswers: boolean;
+    disableVoteChange: boolean;
+    endTime: Date | null;
+  };
+  people:
+    | {
+        id: string;
+        nickname: string;
+        profile_photo: string;
+      }[]
+    | null;
+  whoCanSee: 'EVERYONE' | 'FOLLOWERS' | 'CLOSE_FRIENDS';
+  blockPeople:
+    | {
+        id: string;
+        nickname: string;
+        profile_photo: string;
+      }[]
+    | null;
+  cover: {
+    id: string;
+    uri: string;
+    height: number;
+    width: number;
+    fileName: string;
+    fileSize: number;
+    type: string;
+  } | null;
+  music: {
+    id: string;
+    fileAlbumImage: string;
+    fileSize: number;
+    fileName: string;
+    type: string;
+    uri: string;
+    height: number;
+    width: number;
+    waveform: string;
+    duration: number;
+  } | null;
 }
 
 const MAX_RECORDING_TIME = 60000;
@@ -113,6 +166,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
   const progress = useSharedValue(0);
   const [isCameraReady, setIsCameraReady] = useState(false);
   const [step, setStep] = useState(1);
+
   async function takePhoto() {
     if (!cameraRef.current) return;
 
@@ -137,13 +191,13 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
         stickers: []
       };
 
-      const newReel: ReelCreateData = {
+      const newReel = {
         id: Date.now().toString(),
         content: contentData,
         date: new Date()
       };
 
-      setReel(newReel);
+      setReel(newReel as ReelCreateData);
       setStep(2);
     } catch (error) {
       console.error('Photo capture error:', error);
@@ -176,13 +230,13 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
             stickers: []
           };
 
-          const newReel: ReelCreateData = {
+          const newReel = {
             id: Date.now().toString(),
             content: contentData,
             date: new Date()
           };
 
-          setReel(newReel);
+          setReel(newReel as ReelCreateData);
           setIsRecording(false);
           progress.value = withTiming(0, { duration: 300 });
         },
@@ -237,13 +291,13 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
           stickers: []
         };
 
-        const newReel: ReelCreateData = {
+        const newReel = {
           id: generateUniqueId(),
           content: contentData,
           date: new Date()
         };
 
-        setReel(newReel);
+        setReel(newReel as ReelCreateData);
         setStep(2);
       }
     } catch (error) {
@@ -251,6 +305,8 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
       showErrorToast('Failed to open gallery.');
     }
   }
+
+  console.log('reel: ' + JSON.stringify(reel, null, 2));
 
   return (
     <SafeAreaView className='flex-1' edges={['top', 'left', 'right', 'bottom']}>
@@ -270,7 +326,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
               </IconButton>
             </View>
             {gridOn && (
-              <>
+              <View className='flex-1'>
                 <View
                   style={[{ top: '33%' }]}
                   className='absolute w-full h-[1px] bg-lm-primary z-10'
@@ -287,7 +343,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
                   style={[{ left: '66%' }]}
                   className='absolute w-[1px] h-full bg-lm-primary z-10'
                 />
-              </>
+              </View>
             )}
             {activeType === 'VIDEO' && (
               <View className='absolute bottom-[128px] left-0 w-full px-5 flex-row items-center justify-between z-10'>
@@ -384,11 +440,19 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
           setStep={setStep}
         />
       )}
-      {step === 3 && (
-        <EditPreviewReel reel={reel as ReelCreateData} setStep={setStep} />
-      )}
       {step === 4 && (
-        <PublishingReel setStep={setStep} reel={reel as ReelCreateData} />
+        <PublishingReel
+          setStep={setStep}
+          reel={reel as ReelCreateData}
+          setReel={setReel}
+        />
+      )}
+      {step === 5 && (
+        <FiltersReel
+          setStep={setStep}
+          reel={reel as ReelCreateData}
+          setReel={setReel}
+        />
       )}
     </SafeAreaView>
   );

@@ -24,9 +24,7 @@ function useFeedReels() {
     queryKey: [QUERY_KEYS.getFeedReels],
     queryFn: async ({ pageParam }) =>
       fetchFeedReels({ pageParam: (pageParam as number) || 1 }),
-    getNextPageParam: (lastPage, allPages) => {
-      if (!lastPage || lastPage.data.length < FEED_REELS_LIMIT)
-        return undefined;
+    getNextPageParam: (_lastPage, allPages) => {
       return allPages.length + 1;
     },
     initialPageParam: 1

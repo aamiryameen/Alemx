@@ -882,7 +882,7 @@ function CommentsReels({
                     </ScrollView>
                   )
                 ) : (
-                  <TextSecondary className='text-center flex-1'>
+                  <TextSecondary className='text-center flex-1 mt-3'>
                     No results found
                   </TextSecondary>
                 )}

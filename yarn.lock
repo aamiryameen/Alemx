@@ -5261,6 +5261,7 @@ __metadata:
     react-native-branch: ^6.4.0
     react-native-calendars: ^1.1308.1
     react-native-chart-kit: ^6.12.0
+    react-native-color-matrix-image-filters: ^7.0.2
     react-native-compressor: 1.6.1
     react-native-convert-ph-asset: 1.0.3
     react-native-create-thumbnail: ^2.1.1
@@ -6331,6 +6332,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"clamp@npm:^1.0.1":
+  version: 1.0.1
+  resolution: "clamp@npm:1.0.1"
+  checksum: 799bd7083736eb975cd4a9a7e8f1a1e38cc3cb6be0384f9732c1da263accb3205385e5c2880e661a0d5a74e0066bfbf8fcd17dd2f509595ce52dd04c84522833
+  languageName: node
+  linkType: hard
+
 "clean-stack@npm:^2.0.0":
   version: 2.2.0
   resolution: "clean-stack@npm:2.2.0"
@@ -6574,6 +6582,15 @@ __metadata:
     safe-buffer: 5.2.1
     vary: ~1.1.2
   checksum: d624b5562492518eee82c4f1381ea36f69f1f10b4283bfc2dcafd7d4d7eeed17c3f0e8f2951798594b7064db7ac5a6198df34816bde2d56bb7c75ce1570880e9
+  languageName: node
+  linkType: hard
+
+"concat-color-matrices@npm:^1.0.0":
+  version: 1.0.0
+  resolution: "concat-color-matrices@npm:1.0.0"
+  dependencies:
+    invariant: ^2.2.4
+  checksum: f67c2cad8281e89f6acfb5b82e8c62445a16142756ef80e73ecd142f682496ef0d21fc81abb65c901b4fea43fd0fcaf2ad6d3f727973d2bcf07e6e54928b4eeb
   languageName: node
   linkType: hard
 
@@ -13486,6 +13503,20 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-native-color-matrix-image-filters@npm:^7.0.2":
+  version: 7.0.2
+  resolution: "react-native-color-matrix-image-filters@npm:7.0.2"
+  dependencies:
+    concat-color-matrices: ^1.0.0
+    rn-color-matrices: ^4.1.0
+    ts-tiny-invariant: ^2.0.5
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+  checksum: 0128b71ea14b736d5fa9fb60a53a4f94a93bddde74a86ac6b83f3319120122003cedd1a1a49b8b3a6f481359b486a952f1b633f6310a7e1652cf7135c5776a5d
+  languageName: node
+  linkType: hard
+
 "react-native-compressor@npm:1.6.1":
   version: 1.6.1
   resolution: "react-native-compressor@npm:1.6.1"
@@ -14706,6 +14737,17 @@ __metadata:
   bin:
     rimraf: ./bin.js
   checksum: 3ea587b981a19016297edb96d1ffe48af7e6af69660e3b371dbfc73722a73a0b0e9be5c88089fbeeb866c389c1098e07f64929c7414290504b855f54f901ab10
+  languageName: node
+  linkType: hard
+
+"rn-color-matrices@npm:^4.1.0":
+  version: 4.1.0
+  resolution: "rn-color-matrices@npm:4.1.0"
+  dependencies:
+    clamp: ^1.0.1
+  peerDependencies:
+    react-native: "*"
+  checksum: 91b92ecd6d2c7b0a54357e725ced918237f5df39f97cdf72a11f02ef0779475decb66dcd62ed5682d54e136e52f2d4f032c3a4a161b3f1dcee92eeee447bea73
   languageName: node
   linkType: hard
 
@@ -16120,6 +16162,13 @@ __metadata:
   version: 0.0.5
   resolution: "ts-object-utils@npm:0.0.5"
   checksum: 83c48fbdaba392fb2c01cea53b267ed5538d2bb44fc6c3eecc10bcfabc1780bfa6ec8569b52bbf0140d9b521d9049d5f15884e12286918244d463d854dbc73cb
+  languageName: node
+  linkType: hard
+
+"ts-tiny-invariant@npm:^2.0.5":
+  version: 2.0.5
+  resolution: "ts-tiny-invariant@npm:2.0.5"
+  checksum: 6a07ade2cd63ee0abfa458974fa4c8e7ec038b9f821dc60c99e8dc3453f85729984191d496beec8f87e342e564c8b0b48fa690284db4329456d6feae061d24c6
   languageName: node
   linkType: hard
 
