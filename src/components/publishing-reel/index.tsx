@@ -25,6 +25,7 @@ import PollReel from 'components/poll-reel';
 import AddPeopleReel from 'components/add-people-reel';
 import WhoCanSeeReel from 'components/who-can-see-reel';
 import ChangeCoverReel from 'components/change-cover-reel';
+import LoadingModal from 'components/modals/loading';
 
 import {
   RecordReelData,
@@ -38,8 +39,12 @@ import { IS_ANDROID } from 'lib/constants/platform';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import { formatReelPublishDate } from 'lib/utils/date';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
+import { formatWhoCanSeeReel } from 'lib/utils/format-types-reels';
 
 import { fetchLocationData } from 'services/location';
+import { addReel } from 'services/reels/add-reel';
+import { uploadPostImage } from 'services/posts/upload-image';
+import { uploadContentReel } from 'services/reels/upload-content-reel';
 
 import ArrowIcon from 'assets/svgs/arrow-up-tiny.svg';
 import MarkerIcon from 'assets/svgs/location.svg';
@@ -55,10 +60,6 @@ import KeyboardIcon from 'assets/svgs/keyboard.svg';
 import TranslateReelIcon from 'assets/svgs/translate-reel.svg';
 import FullScreenIcon from 'assets/svgs/full-screen.svg';
 import CloseIcon from 'assets/svgs/close-reels.svg';
-import LoadingModal from 'components/modals/loading';
-import { uploadPostImage } from 'services/posts/upload-image';
-import { uploadContentReel } from 'services/reels/upload-content-reel';
-import { addReel } from 'services/reels/add-reel';
 
 interface PublishingReelProps {
   setStep: (value: number) => void;
@@ -149,8 +150,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
   const [thumbnails, setThumbnails] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const uploadedImageIdsRef = useRef<number[]>([]);
-
-  console.log('reel: ' + JSON.stringify(reel, null, 2));
+  const uploadedCoverIdRef = useRef<number | null>(null);
 
   const handleOpenCaptionSheet = useCallback(() => {
     sheetRef.current?.present();
@@ -344,21 +344,50 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
             })
           );
         } else {
-          formData.append('data', JSON.stringify({ texts: [] }));
+          formData.append('data', JSON.stringify({ texts: [], stickers: [] }));
         }
 
         const response = await uploadContentReel(formData);
 
-        console.log('response: ' + JSON.stringify(response, null, 2));
-
         if (response.data.success) {
           uploadedImageIdsRef.current.push(response.data.data.id);
         }
+      };
 
-        console.log(
-          'uploadedImageIdsRef: ' +
-            JSON.stringify(uploadedImageIdsRef.current, null, 2)
-        );
+      const uploadCover = async (image: {
+        id: string;
+        uri: string;
+        height: number;
+        width: number;
+        fileName: string;
+        fileSize: number;
+        type: string;
+      }) => {
+        const wallpaperFile = {
+          uri: image.uri,
+          fileName: image.fileName,
+          fileSize: image.fileSize,
+          type: image.type,
+          height: image.height,
+          width: image.width
+        };
+
+        const formData = new FormData();
+
+        const fileWithName = {
+          ...wallpaperFile,
+          name: wallpaperFile.fileName
+        };
+
+        formData.append('content', fileWithName);
+        formData.append('filters', {});
+        formData.append('data', JSON.stringify({ texts: [], stickers: [] }));
+
+        const response = await uploadContentReel(formData);
+
+        if (response.data.success) {
+          uploadedCoverIdRef.current = response.data.data.id;
+        }
       };
 
       if (reel.content.content) {
@@ -373,10 +402,17 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
         );
       }
 
+      if (reel.cover) {
+        await uploadCover(reel.content.content);
+      }
+
       if (uploadedImageIdsRef.current) {
         const reelData: AddReelSendData = {
           contents: uploadedImageIdsRef.current.map(String),
-          cover: null,
+          cover:
+            uploadedCoverIdRef.current !== null
+              ? String(uploadedCoverIdRef.current)
+              : null,
           location: reel.location
             ? {
                 name: reel.location.display_name || '',
@@ -410,8 +446,6 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
         const formData = new FormData();
 
         formData.append('data', JSON.stringify(reelData));
-
-        console.log('reelData: ' + JSON.stringify(reelData, null, 2));
 
         const response = await addReel(formData);
 
@@ -688,7 +722,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
                   Who can see this reel
                 </Text>
                 <Text className='font-inter font-normal text-[13px] text-gray-20 '>
-                  {reel.whoCanSee || 'Everyone'}
+                  {formatWhoCanSeeReel(reel.whoCanSee) || 'Everyone'}
                 </Text>
               </View>
             </View>
