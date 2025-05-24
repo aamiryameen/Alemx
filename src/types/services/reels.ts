@@ -92,3 +92,8 @@ export interface FeedReelsData {
   success: boolean;
   data: ReelsData[];
 }
+
+export interface OneReelData {
+  success: boolean;
+  data: ReelsData;
+}

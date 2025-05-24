@@ -14,5 +14,13 @@ export const ReelsConfig = {
   myReels: '/reels/',
   deleteReel: '/reels/',
   addToArchiveReel: '/reels/archive/?reel_id=',
-  saveReel: '/reels/save/'
+  saveReel: '/reels/save/',
+  getOneReel: '/reels/',
+  statReel: '/reels/statistics/?reel_id=',
+  allowComments: '/reels/allow_comments/?reel_id=',
+  allowDownload: '/reels/allow_download/?reel_id=',
+  showShares: '/reels/show_shares/?reel_id=',
+  showLikes: '/reels/show_likes/?reel_id=',
+  showComments: '/reels/show_comments/?reel_id=',
+  editReel: '/reels/'
 } as const;

@@ -38,12 +38,19 @@ import ShareReels from 'components/share-reels';
 import CommentsReels from 'components/comments-reels';
 import ReportActionSheet from 'components/report-action-sheet';
 import TaggedPeople from 'components/tagged-people';
+import NoticeTimeHide from 'components/notice-time-hide';
+import CancelPollReel from 'components/cancel-poll-reel';
 
 import { ReelsData } from 'types/services/reels';
 import useRefetchMyReels from 'services/reels/get-my-reels';
 import { likeReel } from 'services/reels/like-reel';
 import { unlikeReel } from 'services/reels/unlike-reel';
 import { reportReel } from 'services/reels/report-reel';
+import { deleteReel } from 'services/reels/delete-reel';
+import { addToArchiveReel } from 'services/reels/add-to-archive';
+import { addToBookmarksReel } from 'services/reels/add-to-bookmarks';
+
+import type { DropDownReelsType } from '../reels';
 
 import ArrowDownIcon from 'assets/svgs/arrow-down.svg';
 import BtcReelsIcon from 'assets/svgs/btc-reels.svg';
@@ -69,12 +76,6 @@ import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
 import DownloadReelsIcon from 'assets/svgs/download-reels.svg';
 import SettingsReelsIcon from 'assets/svgs/settings-reel.svg';
 import ArchiveReelsIcon from 'assets/svgs/archive-reels.svg';
-import { DropDownReelsType } from '../reels';
-import { deleteReel } from 'services/reels/delete-reel';
-import CancelPollReel from 'components/cancel-poll-reel';
-import { addToArchiveReel } from 'services/reels/add-to-archive';
-import NoticeTimeHide from 'components/notice-time-hide';
-import { addToBookmarksReel } from 'services/reels/add-to-bookmarks';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 const videoHeight = 693.4545288085938;
@@ -193,6 +194,10 @@ function MyReelsScreen() {
       svg: <SettingsReelsIcon />,
       onPress: () => {
         handlePressOutside();
+        navigation.navigate('EditReel', {
+          reelId: activeItem?.reel_id as string,
+          refetch: refetch
+        });
       }
     },
     {
@@ -432,7 +437,7 @@ function MyReelsScreen() {
       : item.reel_images[0]?.images.image_url;
 
     return (
-      <View style={{ height: height, width: '100%' }}>
+      <View style={{ height: height }} className='relative w-full'>
         <TouchableOpacity
           onPress={() => {
             handleClickPause(item.id);
@@ -465,6 +470,52 @@ function MyReelsScreen() {
             />
           )}
         </TouchableOpacity>
+        {isSliderVisible && isVideo && (
+          <View className='absolute bottom-[-18px] left-5 right-5 z-50 h-[35px] justify-end mx-[-24px]'>
+            <Slider
+              minimumValue={0}
+              maximumValue={duration}
+              value={currentTime}
+              onValueChange={value => {
+                handlePressOutside();
+                setIsPreviewVisible(true);
+                setPreviewPosition(
+                  Math.min((value / duration) * SCREEN_WIDTH, SCREEN_WIDTH - 25)
+                );
+                if (previewRef.current) {
+                  previewRef.current.seek(value);
+                }
+              }}
+              onSlidingComplete={value => {
+                handleSeek(value);
+                setTimeout(() => setIsPreviewVisible(false), 300);
+              }}
+              minimumTrackTintColor='white'
+              maximumTrackTintColor='#21222e'
+              thumbTintColor='transparent'
+            />
+          </View>
+        )}
+        {isPreviewVisible && isVideo && (
+          <View
+            style={{
+              left: previewPosition - 42.5
+            }}
+            className='absolute bottom-3 w-[78px] h-[150px] z-50 rounded-lg overflow-hidden border border-blue-2'>
+            <Video
+              ref={previewRef}
+              source={{
+                uri:
+                  reelsData[currentIndex] &&
+                  reelsData[currentIndex].reel_images[0]?.images.image_url
+              }}
+              resizeMode='cover'
+              muted
+              paused={!isPreviewVisible}
+              className='w-full h-full'
+            />
+          </View>
+        )}
         {isPause[item.id] && (
           <View className='absolute w-full h-full justify-center items-center'>
             <BlurButton
@@ -648,7 +699,15 @@ function MyReelsScreen() {
           </TouchableOpacity>
         </View>
         <View className='w-1/2 pl-1.5'>
-          <TouchableOpacity className='flex-row items-center justify-center py-3 bg-gray-2 rounded-2xl'>
+          <TouchableOpacity
+            className='flex-row items-center justify-center py-3 bg-gray-2 rounded-2xl'
+            onPress={() =>
+              navigation.navigate('StatsReel', {
+                url: activeItem?.reel_images[0]?.images.image_url as string,
+                reelId: activeItem?.reel_id as string,
+                created: activeItem?.created as string
+              })
+            }>
             <Text className='font-inter font-normal text-[15px] text-center text-lm-primary'>
               Statistic
             </Text>
@@ -658,52 +717,6 @@ function MyReelsScreen() {
       {(isFetchingNextPage || isRefreshing) && (
         <View className='absolute top-0 bottom-0 left-0 right-0 items-center justify-center z-50'>
           <ActivityIndicator size='small' color='white' />
-        </View>
-      )}
-      {isSliderVisible && isVideo && (
-        <View className='absolute bottom-[-18px] left-5 right-5 z-50 h-[35px] justify-end mx-[-24px]'>
-          <Slider
-            minimumValue={0}
-            maximumValue={duration}
-            value={currentTime}
-            onValueChange={value => {
-              handlePressOutside();
-              setIsPreviewVisible(true);
-              setPreviewPosition(
-                Math.min((value / duration) * SCREEN_WIDTH, SCREEN_WIDTH - 25)
-              );
-              if (previewRef.current) {
-                previewRef.current.seek(value);
-              }
-            }}
-            onSlidingComplete={value => {
-              handleSeek(value);
-              setTimeout(() => setIsPreviewVisible(false), 300);
-            }}
-            minimumTrackTintColor='white'
-            maximumTrackTintColor='#21222e'
-            thumbTintColor='transparent'
-          />
-        </View>
-      )}
-      {isPreviewVisible && isVideo && (
-        <View
-          style={{
-            left: previewPosition - 42.5
-          }}
-          className='absolute bottom-3 w-[78px] h-[150px] z-50 rounded-lg overflow-hidden border border-blue-2'>
-          <Video
-            ref={previewRef}
-            source={{
-              uri:
-                reelsData[currentIndex] &&
-                reelsData[currentIndex].reel_images[0]?.images.image_url
-            }}
-            resizeMode='cover'
-            muted
-            paused={!isPreviewVisible}
-            className='w-full h-full'
-          />
         </View>
       )}
       {!isPreviewVisible && (
