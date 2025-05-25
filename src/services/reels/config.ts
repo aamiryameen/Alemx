@@ -26,5 +26,6 @@ export const ReelsConfig = {
   changeWhoCanSee: '/reels/privacy/?reel_id=',
   changeBlockPeople: '/reels/block-people/',
   getLikesReel: '/reels/statistics/liked_users?reel_id=',
-  getRepostsReel: '/reels/statistics/shared_users?reel_id='
+  getRepostsReel: '/reels/statistics/shared_users?reel_id=',
+  getCountriesReel: '/reels/statistics/country_views?reel_id='
 } as const;

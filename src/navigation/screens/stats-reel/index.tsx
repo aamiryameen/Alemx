@@ -36,6 +36,7 @@ import HeartFullIcon from 'assets/svgs/heart-full-2.svg';
 import FollowReelIcon from 'assets/svgs/follow-reel.svg';
 import ChatIcon from 'assets/svgs/chat-reels.svg';
 import RepostFullIcon from 'assets/svgs/repost-full.svg';
+import { getCountriesReel } from 'services/reels/get-countries-reel';
 
 function StatsReelScreen({
   navigation,
@@ -89,6 +90,12 @@ function StatsReelScreen({
         nickname: string;
         profile_photo: string;
       };
+    }[]
+  >([]);
+  const [countriesReel, setCountriesReel] = useState<
+    {
+      country: string;
+      views: number;
     }[]
   >([]);
 
@@ -200,6 +207,18 @@ function StatsReelScreen({
     }
   };
 
+  const fetchReelCountriesData = async () => {
+    try {
+      const res = await getCountriesReel(reelId);
+
+      if (res.success) {
+        setCountriesReel(res.data);
+      }
+    } catch (e) {
+      console.log('Error fetch post: ' + e);
+    }
+  };
+
   const fetchReelLikesData = async () => {
     try {
       const res = await getlikesReel(reelId);
@@ -225,6 +244,7 @@ function StatsReelScreen({
   };
 
   useEffect(() => {
+    fetchReelCountriesData();
     fetchReelLikesData();
     fetchReelRepostsData();
   }, [reelId]);
@@ -391,6 +411,31 @@ function StatsReelScreen({
               </Text>
             </TouchableOpacity>
           </View>
+          {activeTab === 'views' && (
+            <View className='mt-[22px] flex-1'>
+              <Text className='font-inter font-medium text-[18px] text-lm-primary mb-3'>
+                Viewers by country
+              </Text>
+              <FlashList
+                data={countriesReel}
+                estimatedItemSize={200}
+                keyExtractor={(_, index) => index.toString()}
+                showsVerticalScrollIndicator={false}
+                extraData={searchValue}
+                renderItem={({ item }) => (
+                  <TouchableOpacity className='flex-row items-center justify-between my-[16px]'>
+                    <Text className='font-inter font-normal text-[14px] text-lm-primary'>
+                      {item.country}
+                    </Text>
+                    <Text className='font-inter font-normal text-[14px] text-gray-22'>
+                      {item.views}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+                onEndReachedThreshold={0.5}
+              />
+            </View>
+          )}
           {activeTab === 'likes' && (
             <View className='mt-[22px] flex-1'>
               <View className='mb-[22px]'>
