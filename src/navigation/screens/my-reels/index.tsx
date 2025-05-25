@@ -40,6 +40,7 @@ import ReportActionSheet from 'components/report-action-sheet';
 import TaggedPeople from 'components/tagged-people';
 import NoticeTimeHide from 'components/notice-time-hide';
 import CancelPollReel from 'components/cancel-poll-reel';
+import ChangeWhoCanSeeReel from 'components/change-who-can-see';
 
 import { ReelsData } from 'types/services/reels';
 import useRefetchMyReels from 'services/reels/get-my-reels';
@@ -128,6 +129,7 @@ function MyReelsScreen() {
     activeItem?.reel_images[0]?.images.image_url.endsWith('.avi');
   const [isVisibleDelete, setIsVisibleDelete] = useState(false);
   const [isVisibleTimeHide, setIsVisibleTimeHide] = useState(false);
+  const whoCanSeeRef = useRef<BottomSheetModal>(null);
 
   const reelsData = useMemo(() => {
     return storedReels;
@@ -215,6 +217,10 @@ function MyReelsScreen() {
       customColor: 'text-[#ff8000]'
     }
   ];
+
+  const handleOpenWhoCanSeeSheet = useCallback(() => {
+    whoCanSeeRef.current?.present();
+  }, []);
 
   function handlePressOutside() {
     if (isVisibleSort) {
@@ -689,31 +695,36 @@ function MyReelsScreen() {
           onRefresh={handleRefresh}
         />
       </View>
-      <View className='min-h-[94px] flex-row items-start pt-3 px-5'>
-        <View className='w-1/2 pr-1.5'>
-          <TouchableOpacity className='flex-row items-center justify-center py-3 bg-transparent'>
-            <EyeReelsIcon className='mr-2' />
-            <Text className='font-inter font-normal text-[15px] text-center text-lm-primary'>
-              Everyone
-            </Text>
-          </TouchableOpacity>
+      {activeItem && (
+        <View className='min-h-[94px] flex-row items-start pt-3 px-5'>
+          <View className='w-1/2 pr-1.5'>
+            <TouchableOpacity
+              className='flex-row items-center justify-center py-3 bg-transparent'
+              onPress={handleOpenWhoCanSeeSheet}>
+              <EyeReelsIcon className='mr-2' />
+              <Text className='font-inter font-normal text-[15px] text-center text-lm-primary'>
+                Everyone
+              </Text>
+            </TouchableOpacity>
+          </View>
+          <View className='w-1/2 pl-1.5'>
+            <TouchableOpacity
+              className='flex-row items-center justify-center py-3 bg-gray-2 rounded-2xl'
+              onPress={() =>
+                navigation.navigate('StatsReel', {
+                  url: activeItem?.reel_images[0]?.images.image_url as string,
+                  reelId: activeItem?.reel_id as string,
+                  created: activeItem?.created as string
+                })
+              }>
+              <Text className='font-inter font-normal text-[15px] text-center text-lm-primary'>
+                Statistic
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
-        <View className='w-1/2 pl-1.5'>
-          <TouchableOpacity
-            className='flex-row items-center justify-center py-3 bg-gray-2 rounded-2xl'
-            onPress={() =>
-              navigation.navigate('StatsReel', {
-                url: activeItem?.reel_images[0]?.images.image_url as string,
-                reelId: activeItem?.reel_id as string,
-                created: activeItem?.created as string
-              })
-            }>
-            <Text className='font-inter font-normal text-[15px] text-center text-lm-primary'>
-              Statistic
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View>
+      )}
+
       {(isFetchingNextPage || isRefreshing) && (
         <View className='absolute top-0 bottom-0 left-0 right-0 items-center justify-center z-50'>
           <ActivityIndicator size='small' color='white' />
@@ -801,6 +812,12 @@ function MyReelsScreen() {
         isOpen={isVisibleTimeHide}
         setIsOpen={() => setIsVisibleTimeHide(false)}
         text='Saved to archive'
+      />
+      <ChangeWhoCanSeeReel
+        sheetRef={whoCanSeeRef}
+        reelId={activeItem?.reel_id as string}
+        // whoCanSee={activeItem?.privacy as 'CLOSE_FRIENDS' | 'EVERYONE' | 'FOLLOWERS'}
+        whoCanSee='EVERYONE'
       />
     </SafeAreaView>
   );

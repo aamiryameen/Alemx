@@ -22,5 +22,9 @@ export const ReelsConfig = {
   showShares: '/reels/show_shares/?reel_id=',
   showLikes: '/reels/show_likes/?reel_id=',
   showComments: '/reels/show_comments/?reel_id=',
-  editReel: '/reels/'
+  editReel: '/reels/',
+  changeWhoCanSee: '/reels/privacy/?reel_id=',
+  changeBlockPeople: '/reels/block-people/',
+  getLikesReel: '/reels/statistics/liked_users?reel_id=',
+  getRepostsReel: '/reels/statistics/shared_users?reel_id='
 } as const;
