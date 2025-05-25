@@ -4,9 +4,10 @@ import SearchIcon from 'assets/svgs/search.svg';
 interface SearchReelsProps {
   value: string;
   handleChange: (value: string) => void;
+  placeholder?: string;
 }
 
-function SearchReels({ value, handleChange }: SearchReelsProps) {
+function SearchReels({ value, handleChange, placeholder }: SearchReelsProps) {
   return (
     <View className='flex-row items-center'>
       <View
@@ -17,7 +18,9 @@ function SearchReels({ value, handleChange }: SearchReelsProps) {
         <TextInput
           value={value}
           onChangeText={handleChange}
-          placeholder='Search friends and groups...'
+          placeholder={
+            placeholder ? placeholder : 'Search friends and groups...'
+          }
           className='text-lm-primary ml-2 h-full flex-1'
           placeholderTextColor='rgba(255, 255, 255, 0.6)'
         />
