@@ -169,7 +169,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
   const cameraRef = useRef<Camera>(null);
   const devices = useCameraDevices();
   const device = devices.find(d => d.position === cameraPosition);
-  const [reel, setReel] = useState<ReelCreateData | null>(null);
+  const [reel, setReel] = useState<ReelCreateData | null>();
   const [isRecording, setIsRecording] = useState(false);
   const progress = useSharedValue(0);
   const [isCameraReady, setIsCameraReady] = useState(false);
