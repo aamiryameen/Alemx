@@ -471,11 +471,14 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
       const step = 1;
       const maxFrames = 50;
       const totalFrames = Math.min(Math.floor(duration / step), maxFrames);
+      const uri = reel.content.content.uri.startsWith('file://')
+        ? reel.content.content.uri
+        : `file://${reel.content.content.uri}`;
 
       for (let i = 0; i < totalFrames; i++) {
         try {
           const result = await createThumbnail({
-            url: reel.content.content.uri,
+            url: uri,
             timeStamp: i * step * 1000
           });
           if (!isMounted) return;
