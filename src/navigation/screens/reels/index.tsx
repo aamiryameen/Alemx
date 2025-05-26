@@ -606,6 +606,22 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     }
   }
 
+  async function handleShareReelToggle(id: string) {
+    setStoredReels(prevReels =>
+      prevReels.map(reel => {
+        if (reel.reel_id === id) {
+          const shareCount = reel.total_shares + 1;
+
+          return {
+            ...reel,
+            total_shares: shareCount
+          };
+        }
+        return reel;
+      })
+    );
+  }
+
   useEffect(() => {
     if (reelsData.length === 0 && !isLoading && !isFetchingNextPage) {
       handleRefresh();
@@ -738,7 +754,13 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
           setHeight(height);
         }}
       />
-      <ShareReels sheetRef={shareSheetRef} isOpen={isOpenShare} />
+      <ShareReels
+        sheetRef={shareSheetRef}
+        isOpen={isOpenShare}
+        photoLink={activeItem?.reel_images[0]?.images.image_url || ''}
+        reelId={activeItem?.reel_id as string}
+        toggleShareReel={handleShareReelToggle}
+      />
       <TaggedPeople
         sheetRef={taggedSheetRef}
         data={(activeItem && activeItem.people) || {}}
@@ -748,6 +770,8 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         isSheetOpen={isOpenComments}
         reelsId={activeItem?.reel_id as string}
         allowComments
+        photoReel={activeItem?.reel_images[0]?.images.image_url || ''}
+        toggleShareReel={handleShareReelToggle}
       />
       <ReportActionSheet
         sheetRef={reportSheetRef}

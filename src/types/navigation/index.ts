@@ -48,6 +48,7 @@ export type ContactSupportStackParamList = {
 
 export type ReelsStackParamList = {
   Reels: { initial?: { title: string; svg: React.JSX.Element } };
+  ReelView: { reelId: string };
 };
 
 export type ChatsStackParamList = {

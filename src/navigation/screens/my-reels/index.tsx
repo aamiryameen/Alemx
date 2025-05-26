@@ -123,10 +123,6 @@ function MyReelsScreen() {
   const [activeItem, setActiveItem] = useState<ReelsData | null>(null);
   const [height, setHeight] = useState(0);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const isVideo =
-    activeItem?.reel_images[0]?.images.image_url.endsWith('.mp4') ||
-    activeItem?.reel_images[0]?.images.image_url.endsWith('.mov') ||
-    activeItem?.reel_images[0]?.images.image_url.endsWith('.avi');
   const [isVisibleDelete, setIsVisibleDelete] = useState(false);
   const [isVisibleTimeHide, setIsVisibleTimeHide] = useState(false);
   const whoCanSeeRef = useRef<BottomSheetModal>(null);
@@ -391,6 +387,22 @@ function MyReelsScreen() {
     } catch (e) {
       console.error('Error toggling like: ' + e);
     }
+  }
+
+  async function handleShareReelToggle(id: string) {
+    setStoredReels(prevReels =>
+      prevReels.map(reel => {
+        if (reel.reel_id === id) {
+          const shareCount = reel.total_shares + 1;
+
+          return {
+            ...reel,
+            total_shares: shareCount
+          };
+        }
+        return reel;
+      })
+    );
   }
 
   async function handleDeleteReel(reel_id: string) {
@@ -786,7 +798,13 @@ function MyReelsScreen() {
           setHeight(height - 94);
         }}
       />
-      <ShareReels sheetRef={shareSheetRef} isOpen={isOpenShare} />
+      <ShareReels
+        sheetRef={shareSheetRef}
+        isOpen={isOpenShare}
+        photoLink={activeItem?.reel_images[0]?.images.image_url || ''}
+        reelId={activeItem?.reel_id as string}
+        toggleShareReel={handleShareReelToggle}
+      />
       <TaggedPeople
         sheetRef={taggedSheetRef}
         data={(activeItem && activeItem.people) || {}}
@@ -796,6 +814,8 @@ function MyReelsScreen() {
         isSheetOpen={isOpenComments}
         reelsId={activeItem?.reel_id as string}
         allowComments
+        photoReel={activeItem?.reel_images[0]?.images.image_url || ''}
+        toggleShareReel={handleShareReelToggle}
       />
       <ReportActionSheet
         sheetRef={reportSheetRef}

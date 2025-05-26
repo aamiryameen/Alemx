@@ -7,7 +7,7 @@ import { BASE_APP_URL_SCHEME, BASE_URL } from '@env';
 import type { RootStackParamList } from 'types/navigation';
 import type { LinkingOptions } from '@react-navigation/native';
 import useFieldLinkAuth from 'store/link';
-import { navigationRef } from 'lib/utils/navigation';
+import { navigationBottomTabsRef, navigationRef } from 'lib/utils/navigation';
 
 function handleReferralCode(url: string) {
   if (url && url.includes('user')) {
@@ -116,7 +116,7 @@ const APP_LINKING_CONFIG: LinkingOptions<RootStackParamList>['config'] = {
 // };
 
 export const APP_LINKING = {
-  prefixes: ['alemx://'],
+  prefixes: ['alemx://', BASE_APP_URL_SCHEME, BASE_URL],
   config: APP_LINKING_CONFIG,
   async getInitialURL() {
     const url = await Linking.getInitialURL();
@@ -140,6 +140,16 @@ export const APP_LINKING = {
           const postId = splittedUrl[splittedUrl.length - 1];
 
           navigationRef.navigate('Post', { postId: postId as string });
+        }
+
+        if (url.startsWith('alemx://reels/')) {
+          const splittedUrl = url.split('/');
+          const reelId = splittedUrl[splittedUrl.length - 1];
+
+          navigationRef.navigate('ReelsStack', {
+            screen: 'ReelView',
+            params: { reelId }
+          });
         }
       }
       listener(url);

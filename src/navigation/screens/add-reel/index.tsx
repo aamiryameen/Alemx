@@ -147,6 +147,14 @@ export interface ReelCreateData {
     waveform: string;
     duration: number;
   } | null;
+  profile?: {
+    id: number;
+    user_id: string;
+    username: string;
+    nickname: string;
+    followed: boolean;
+    profile_photo: string;
+  };
 }
 
 const MAX_RECORDING_TIME = 60000;

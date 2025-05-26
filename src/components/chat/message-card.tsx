@@ -5,6 +5,7 @@ import AudioCard from './audio-card';
 import StickerMessageCard from './sticker-card';
 import type { MFChatMessage } from 'types/mf-sdk';
 import LinkCard from './link-card';
+import LinkReelCard from './link-reel-card';
 
 interface Props {
   chatUser: string;
@@ -15,11 +16,22 @@ interface Props {
 function Message({ chatUser, item, isSender }: Props) {
   const message_type = item?.msgBody?.message_type;
   const isSticker = item?.msgBody?.message?.includes('stck/');
-  const isLink = item?.msgBody?.message?.startsWith('post-share-link');
+  const isPostLink = item?.msgBody?.message?.startsWith('post-share-link');
+  const isReelLink = item?.msgBody?.message?.startsWith('reel-share-link');
 
-  if (message_type === 'text' && isLink) {
+  if (message_type === 'text' && isPostLink) {
     return (
       <LinkCard item={item} isSender={isSender} msgStatus={item.msgStatus} />
+    );
+  }
+
+  if (message_type === 'text' && isReelLink) {
+    return (
+      <LinkReelCard
+        item={item}
+        isSender={isSender}
+        msgStatus={item.msgStatus}
+      />
     );
   }
 
