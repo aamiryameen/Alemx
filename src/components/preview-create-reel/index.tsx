@@ -688,8 +688,8 @@ function PreviewCreateReel({
                 )}
                 <IconButton
                   className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2 mx-3'
-                  // onPress={handleRedirectToMusic}>
-                  onPress={handleTest}>
+                  onPress={handleRedirectToMusic}>
+                  {/* onPress={handleTest}> */}
                   <MusicIcon />
                 </IconButton>
                 <IconButton
