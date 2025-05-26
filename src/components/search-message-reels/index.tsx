@@ -6,9 +6,14 @@ import IconButton from 'components/icon-button';
 interface SearchMessageReelsProps {
   value: string;
   handleChange: (value: string) => void;
+  handleSendMessage: () => void;
 }
 
-function SearchMessageReels({ value, handleChange }: SearchMessageReelsProps) {
+function SearchMessageReels({
+  value,
+  handleChange,
+  handleSendMessage
+}: SearchMessageReelsProps) {
   return (
     <View className='flex-row items-center'>
       <View
@@ -24,7 +29,9 @@ function SearchMessageReels({ value, handleChange }: SearchMessageReelsProps) {
         />
       </View>
       {value && (
-        <IconButton className='w-[38px] h-[38px] bg-red-8 rounded-full ml-2'>
+        <IconButton
+          className='w-[38px] h-[38px] bg-red-8 rounded-full ml-2'
+          onPress={handleSendMessage}>
           <SendMessageReelsIcon />
         </IconButton>
       )}

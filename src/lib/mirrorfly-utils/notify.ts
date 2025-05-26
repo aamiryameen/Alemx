@@ -1,5 +1,11 @@
 import { AppState, Linking } from 'react-native';
-import notifee, { AndroidImportance, AndroidStyle, AndroidVisibility, EventDetail, EventType  } from '@notifee/react-native';
+import notifee, {
+  AndroidImportance,
+  AndroidStyle,
+  AndroidVisibility,
+  EventDetail,
+  EventType
+} from '@notifee/react-native';
 
 import { BASE_APP_URL_SCHEME } from '@env';
 import { getUserIdFromJid, isActiveChat } from 'lib/utils/chat';
@@ -17,37 +23,51 @@ export async function displayRemoteNotificationAsync({
   title,
   body,
   jid,
-  importance,
+  importance
 }: {
-  id: string,
-  date: number,
-  title: string,
-  body: string,
-  jid: string,
-  importance: AndroidImportance,
+  id: string;
+  date: number;
+  title: string;
+  body: string;
+  jid: string;
+  importance: AndroidImportance;
 }) {
   const channelIds = {
-    channelId: 'Incoming Message',
+    channelId: 'Incoming Message'
   };
 
   let channelId = {
     id: channelIds.channelId,
     name: channelIds.channelId,
     importance,
-    visibility: AndroidVisibility.PUBLIC,
+    visibility: AndroidVisibility.PUBLIC
   };
 
   let channelIdData = await notifee.createChannel(channelId);
 
   const isSticker = body?.startsWith('stck/');
   const isSharedPostLink = body?.startsWith('post-share-link');
+  const isSharedReelLink = body?.startsWith('reel-share-link');
+
+  let messageBody = (() => {
+    switch (true) {
+      case isSticker:
+        return 'Sent sticker';
+      case isSharedPostLink:
+        return 'Shared a link to post';
+      case isSharedReelLink:
+        return 'Shared a link to reel';
+      default:
+        return body;
+    }
+  })();
 
   let notification = {
     id: id,
     title: title,
-    body: isSticker ? 'Sent sticker' : isSharedPostLink ? 'Shared a link to post' : body,
+    body: messageBody,
     data: {
-      fromUserJID: jid,
+      fromUserJID: jid
     },
     android: {
       channelId: channelIdData,
@@ -56,69 +76,84 @@ export async function displayRemoteNotificationAsync({
       importance,
       pressAction: {
         id: 'default',
-        launchActivity: 'default',
+        launchActivity: 'default'
       },
-      ...(isSticker ? {
-        style: {
-          type: AndroidStyle.BIGTEXT,
-          text: 'Sent sticker',
-        },
-        largeIcon: body?.split('stck/')?.[1], 
-      } : {}),
+      ...(isSticker
+        ? {
+            style: {
+              type: AndroidStyle.BIGTEXT,
+              text: 'Sent sticker'
+            },
+            largeIcon: body?.split('stck/')?.[1]
+          }
+        : {})
     },
     ios: {
       foregroundPresentationOptions: {
         alert: true,
         badge: true,
-        sound: true,
+        sound: true
       },
-      ...(isSticker ? {
-        attachments: [
-          {
-            url: body?.split('stck/')?.[1]
+      ...(isSticker
+        ? {
+            attachments: [
+              {
+                url: body?.split('stck/')?.[1]
+              }
+            ]
           }
-        ]
-      } : {}),
-    },
+        : {})
+    }
   };
 
   await notifee.displayNotification(notification);
+}
+
+export const pushNotify = async (
+  msgId: string,
+  title: string,
+  body: string,
+  sent_from: string,
+  onForGround: boolean
+) => {
+  const date = Date.now();
+  const dateStr = date.toString();
+  const id = dateStr.substring(dateStr.length - 1, 7);
+  const isActive = isActiveChat(sent_from);
+
+  if (isActive || AppState.currentState === 'background') {
+    notifyObj = {
+      ...notifyObj,
+      [msgId]: { id, date, title, sent_from, onForGround }
+    };
+
+    // @ts-ignore
+    ids.push(notifyObj?.[msgId]?.id);
+
+    await displayRemoteNotificationAsync({
+      id,
+      date,
+      title,
+      body,
+      jid: sent_from,
+      importance: AndroidImportance.HIGH
+    });
+  }
+
+  notifee.onForegroundEvent(onChatNotificationForeground);
 };
 
-export const pushNotify = async (msgId: string, title: string, body: string, sent_from: string, onForGround: boolean) => {
-    const date = Date.now();
-    const dateStr = date.toString();
-    const id = dateStr.substring(dateStr.length - 1, 7);
-    const isActive = isActiveChat(sent_from);
-    
-    if (isActive || AppState.currentState === 'background') {
-      notifyObj = {
-        ...notifyObj,
-        [msgId]: { id, date, title, sent_from, onForGround },
-      };
-
-      // @ts-ignore
-      ids.push(notifyObj?.[msgId]?.id);
- 
-      await displayRemoteNotificationAsync({
-        id,
-        date,
-        title,
-        body,
-        jid: sent_from,
-        importance: AndroidImportance.HIGH
-      });
-    }
-
-    notifee.onForegroundEvent(onChatNotificationForeground);
- };
-
- export const onChatNotificationForeground = async ({ type, detail }: { type: EventType, detail: EventDetail }) => {
-  
+export const onChatNotificationForeground = async ({
+  type,
+  detail
+}: {
+  type: EventType;
+  detail: EventDetail;
+}) => {
   if (type === EventType.PRESS) {
     const {
       // @ts-ignore
-      notification: { data: { fromUserJID = '', from_user = '' } = '' },
+      notification: { data: { fromUserJID = '', from_user = '' } = '' }
     } = detail;
 
     // const canOpen = await Linking.canOpenURL(push_url);
@@ -127,7 +162,7 @@ export const pushNotify = async (msgId: string, title: string, body: string, sen
     //   await Linking.openURL(push_url);
     // }
 
-     navigationRef.navigate('BottomTabs', {
+    navigationRef.navigate('BottomTabs', {
       screen: 'ChatsStack',
       params: {
         screen: 'Messages',
@@ -136,16 +171,21 @@ export const pushNotify = async (msgId: string, title: string, body: string, sen
           userId: getUserIdFromJid(fromUserJID) || ''
         }
       }
-     })
+    });
   }
 };
 
-export const onChatNotificationBackGround = async ({ type, detail }: { type: EventType, detail: EventDetail }) => {
+export const onChatNotificationBackGround = async ({
+  type,
+  detail
+}: {
+  type: EventType;
+  detail: EventDetail;
+}) => {
   if (type === EventType.PRESS) {
-
     const {
       // @ts-ignore
-      notification: { data: { fromUserJID = '', from_user = '' } = '' },
+      notification: { data: { fromUserJID = '', from_user = '' } = '' }
     } = detail;
 
     const jid = fromUserJID || from_user;
@@ -160,7 +200,7 @@ export const onChatNotificationBackGround = async ({ type, detail }: { type: Eve
 
     // const { statusCode, data = {} } = await SDK.getUserProfile(getUserIdFromJid(fromUserJID || from_user));
     // if (statusCode === 200) {
-    
+
     //    const { userId = '' } = data;
     //    store.dispatch(setRoasterData({ userId, ...data }));
     // }

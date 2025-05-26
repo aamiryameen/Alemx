@@ -3,7 +3,7 @@ import {
   View,
   Text,
   TouchableOpacity,
-  TouchableOpacityProps,
+  TouchableOpacityProps
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
@@ -19,7 +19,6 @@ import { usePresenceData, useTypingData } from 'store/redux/reduxHook';
 import { getMessageStatusIcon } from 'lib/constants/chat/message-status';
 import type { MessageType, MFMessageStatus } from 'types/mf-sdk';
 import type { ChatsStackScreenProps } from 'types/navigation';
-
 
 interface Props extends TouchableOpacityProps {
   type: MessageType;
@@ -53,22 +52,32 @@ function RecentChat({
 }: Props) {
   const isSticker = message?.includes('stck/');
   const isSharedPostLink = message?.startsWith('post-share-link');
-  const navigation = useNavigation<ChatsStackScreenProps<'Chats'>['navigation']>();
+  const isSharedReelLink = message?.startsWith('reel-share-link');
+  const navigation =
+    useNavigation<ChatsStackScreenProps<'Chats'>['navigation']>();
 
   const [lastSeenLoading, setLastSeenLoading] = useState(false);
-  const [lastSeenSeconds, setLastSeenSeconds] = useState<number | undefined>(undefined);
+  const [lastSeenSeconds, setLastSeenSeconds] = useState<number | undefined>(
+    undefined
+  );
 
   const typingUsers = useTypingData() || [];
   const precenseData = usePresenceData(selectedUserId) || {};
-  
+
   const isTyping = useMemo(() => {
-    const typingUser = typingUsers.find((user) => user.fromUserId == selectedUserId);
-  
+    const typingUser = typingUsers.find(
+      user => user.fromUserId == selectedUserId
+    );
+
     return typingUser && typingUser?.msgType === 'composing';
   }, [typingUsers, selectedUserId]);
 
   const isOnline = useMemo(() => {
-    if (typeof lastSeenSeconds === 'undefined' || precenseData?.status === 'unavailable') return false;
+    if (
+      typeof lastSeenSeconds === 'undefined' ||
+      precenseData?.status === 'unavailable'
+    )
+      return false;
 
     if (precenseData?.status === '') return true;
 
@@ -83,15 +92,30 @@ function RecentChat({
         params: {
           userId: selectedUserId,
           chatUser,
-          timestamp,
-        },
+          timestamp
+        }
       });
     } else {
       navigation.navigate('Messages', {
         userId: selectedUserId,
         chatUser,
-        timestamp,
+        timestamp
       });
+    }
+  }
+
+  function getMessageText() {
+    switch (true) {
+      case isSticker:
+        return 'Sent sticker';
+      case isSharedPostLink:
+        return 'Shared a link to post';
+      case isSharedReelLink:
+        return 'Shared a link to reel';
+      case type === 'audio':
+        return 'Sent voice message';
+      default:
+        return message;
     }
   }
 
@@ -100,13 +124,15 @@ function RecentChat({
 
     (async () => {
       try {
-        const lastSeenRes = await SDK.getLastSeen(`${selectedUserId}@alemxlimited-xmpp.mirrorfly.com`);
+        const lastSeenRes = await SDK.getLastSeen(
+          `${selectedUserId}@alemxlimited-xmpp.mirrorfly.com`
+        );
 
         if (lastSeenRes && lastSeenRes.statusCode === 200) {
-          setLastSeenSeconds(lastSeenRes?.data?.seconds)
-       }
+          setLastSeenSeconds(lastSeenRes?.data?.seconds);
+        }
       } catch (error) {
-        console.log('failed to fetch last seen seconds')
+        console.log('failed to fetch last seen seconds');
       } finally {
         setLastSeenLoading(false);
       }
@@ -121,37 +147,33 @@ function RecentChat({
         bg-secondary-bg py-3 px-3 rounded-md
         ${className}
       `}
-      {...rest}
-    >
+      {...rest}>
       <FadedView className='flex-row gap-2'>
         <View className='relative'>
           <StyledFastImage
             className='w-10 h-10 rounded-full'
-            source={image ? { uri: image } : require('assets/images/avatard.webp')}
+            source={
+              image ? { uri: image } : require('assets/images/avatard.webp')
+            }
           />
           <ChatOnlineDot isOnline={isOnline} />
         </View>
         <View className='flex-1'>
           <TextPrimary
             numberOfLines={1}
-            className='text-sm font-int-semibold mb-0.5'
-          >
+            className='text-sm font-int-semibold mb-0.5'>
             {nickName}
           </TextPrimary>
           <TextSecondary
             numberOfLines={1}
-            className={`text-xs text-txt-dm-primary font-int-regular ${isTyping && 'text-[#00AB6D] font-int-semibold'}`}
-          >
+            className={`text-xs text-txt-dm-primary font-int-regular ${
+              isTyping && 'text-[#00AB6D] font-int-semibold'
+            }`}>
             {isTyping && 'typing...'}
             {!isTyping && (
               <>
-                {lastIsFromMe && (
-                  <Text className='font-int-medium'>
-                    You:{' '}
-                  </Text>
-                )}
-                {
-                  isSticker ? 'Sent sticker' : isSharedPostLink ? 'Shared a link to post' : type == 'audio' ? 'Sent voice message' : message}
+                {lastIsFromMe && <Text className='font-int-medium'>You: </Text>}
+                {getMessageText()}
               </>
             )}
           </TextSecondary>

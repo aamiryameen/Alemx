@@ -48,6 +48,7 @@ import ScreenHeader from 'components/screen-header';
 import MyReelsScreen from 'navigation/screens/my-reels';
 import StatsReelScreen from 'navigation/screens/stats-reel';
 import EditReelScreen from 'navigation/screens/edit-reel';
+import ReelViewScreen from 'navigation/screens/reel-view';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 

@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   Dimensions,
+  Linking,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -19,8 +20,16 @@ import UserAvatar from 'components/avatar/user';
 
 import useSearchUsers from 'services/user/use-search-users';
 import useSavedSearchResults from 'services/user/use-saved-search';
+import { getProfileForChat } from 'services/user/get-profile-for-chat';
+import { countShareReel } from 'services/reels/count-share-reel';
+
 import { SAVED_SEARCH_USERS_LIMIT } from 'lib/constants/pagination';
 import { IS_IOS } from 'lib/constants/platform';
+import { handleSendSharePost } from 'lib/mirrorfly-utils';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
+import useUser from 'store/user';
+
+import type { SearchedUserType } from 'types/services/user';
 
 import PersonIcon from 'assets/svgs/person.svg';
 import AddCircleIcon from 'assets/svgs/add-circle.svg';
@@ -28,6 +37,11 @@ import ClipIcon from 'assets/svgs/clip-reels.svg';
 import DownloadIcon from 'assets/svgs/download.svg';
 import ShareIcon from 'assets/svgs/share.svg';
 import SuccessIcon from 'assets/svgs/success-reels.svg';
+import WhatsApp from 'assets/svgs/whatsApp.svg';
+import Facebook from 'assets/svgs/facebook.svg';
+import Instagram from 'assets/svgs/instagram.svg';
+import Discord from 'assets/svgs/discord.svg';
+import Viber from 'assets/svgs/viber.svg';
 
 const screenHeight = Dimensions.get('window').height;
 const sheetHeight = screenHeight * 0.85;
@@ -35,35 +49,103 @@ const sheetHeight = screenHeight * 0.85;
 interface ShareReelsProps {
   sheetRef: React.RefObject<BottomSheetModal> | null;
   isOpen: boolean;
+  photoLink: string;
+  reelId: string;
+  toggleShareReel: (value: string) => void;
 }
 
-function ShareReels({ sheetRef, isOpen }: ShareReelsProps) {
+function ShareReels({
+  sheetRef,
+  isOpen,
+  photoLink,
+  reelId,
+  toggleShareReel
+}: ShareReelsProps) {
   const [searchValue, setSearchValue] = useState('');
   const { data: searchedUsersData, isLoading: usersLoading } =
     useSearchUsers(searchValue);
   const { data: savedUsersData, isLoading: savedUsersLoading } =
     useSavedSearchResults();
   const [isCopy, setIsCopy] = useState(false);
+  const me = useUser(state => state.user);
+  const referralLink = '123';
   const links = [
     {
       icon: <AddCircleIcon />,
       title: 'Add to story',
-      onPress: () => {}
+      onPress: () => {},
+      bg: true
     },
     {
       icon: isCopy ? <SuccessIcon /> : <ClipIcon />,
       title: 'Copy link',
-      onPress: () => handleCopy()
+      onPress: () => handleCopy(),
+      bg: true
     },
     {
       icon: <DownloadIcon color='white' width={30} height={30} />,
       title: 'Download',
-      onPress: () => {}
+      onPress: () => {},
+      bg: true
     },
     {
       icon: <ShareIcon />,
       title: 'Share',
-      onPress: () => shareMoreLink()
+      onPress: () => shareMoreLink(),
+      bg: true
+    },
+    {
+      icon: <WhatsApp width={55} height={55} />,
+      title: 'WhatsApp',
+      onPress: () =>
+        openLink(
+          `https://wa.me/?text=${encodeURIComponent(referralLink || '')}`
+        ),
+      bg: false
+    },
+    {
+      icon: <Facebook width={55} height={55} />,
+      title: 'Facebook',
+      onPress: () =>
+        openLink(
+          `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+            referralLink || ''
+          )}`
+        ),
+      bg: false
+    },
+    {
+      icon: <Instagram width={55} height={55} />,
+      title: 'Instagram',
+      onPress: () =>
+        openLink(
+          `https://www.instagram.com/direct/new/?text=${encodeURIComponent(
+            referralLink || ''
+          )}`
+        ),
+      bg: false
+    },
+    {
+      icon: <Discord width={55} height={55} />,
+      title: 'Discord',
+      onPress: () =>
+        openLink(
+          `https://discord.com/channels/@me?message=${encodeURIComponent(
+            referralLink || ''
+          )}`
+        ),
+      bg: false
+    },
+    {
+      icon: <Viber width={55} height={55} />,
+      title: 'Viber',
+      onPress: () =>
+        openLink(
+          `https://invite.viber.com/?text=${encodeURIComponent(
+            referralLink || ''
+          )}`
+        ),
+      bg: false
     }
   ];
   const users = useMemo(() => {
@@ -76,21 +158,35 @@ function ShareReels({ sheetRef, isOpen }: ShareReelsProps) {
       return savedUsersData?.data.users.slice(0, SAVED_SEARCH_USERS_LIMIT);
     }
   }, [searchedUsersData, searchValue, isOpen]);
-  const [activeUsers, setActiveUsers] = useState<string[]>([]);
+  const [activeUser, setActiveUser] = useState<SearchedUserType | null>(null);
   const [message, setMessage] = useState('');
 
   function handleSearch(value: string) {
     setSearchValue(value);
   }
-  function handleSendMessage(value: string) {
-    setMessage(value);
+
+  function openLink(url: string) {
+    if (!referralLink) {
+      showErrorToast('Referral link is missing!');
+      return;
+    }
+
+    try {
+      Linking.openURL(url);
+      Clipboard.setString(referralLink);
+    } catch (error) {
+      console.error('Error opening link:', error);
+      showErrorToast('Failed to open link. Please try again.');
+    }
   }
 
   function renderButton() {
     return links.map((item, index) => (
-      <View className='flex-col items-center mx-2'>
+      <View className='flex-col items-center mx-3'>
         <TouchableOpacity
-          className='p-[18px] rounded-full bg-gray-2 max-w-[60px] max-h-[60px] w-[60px] h-[60px] items-center justify-center'
+          className={`rounded-full max-w-[60px] max-h-[60px] w-[60px] h-[60px] items-center justify-center ${
+            item.bg && 'bg-gray-2 p-[18px]'
+          }`}
           onPress={item.onPress}>
           {item.icon}
         </TouchableOpacity>
@@ -101,18 +197,8 @@ function ShareReels({ sheetRef, isOpen }: ShareReelsProps) {
     ));
   }
 
-  function toggleActiveUser(id: string) {
-    setActiveUsers(prev => {
-      if (prev.includes(id)) {
-        return prev.filter(userId => userId !== id);
-      } else {
-        return [...prev, id];
-      }
-    });
-  }
-
   function handleCopy() {
-    Clipboard.setString('123');
+    Clipboard.setString(referralLink);
     setIsCopy(true);
   }
 
@@ -126,6 +212,43 @@ function ShareReels({ sheetRef, isOpen }: ShareReelsProps) {
       await Share.open(shareOptions);
     } catch (error) {
       console.log('Error sharing:', error);
+    }
+  }
+
+  const handleCloseMenuSheet = useCallback(() => {
+    if (sheetRef?.current) {
+      sheetRef.current.dismiss();
+    }
+  }, []);
+
+  async function handleSendMessage(user: SearchedUserType, save: boolean) {
+    try {
+      const publicUser = await getProfileForChat({ id: user.id, save });
+
+      const data = {
+        iconReel: photoLink,
+        reelId,
+        message: message || ''
+      };
+
+      const chatUser = `${publicUser?.data?.user_id}@alemxlimited-xmpp.mirrorfly.com`;
+
+      handleSendSharePost({
+        message: `reel-share-link${JSON.stringify(data)}`,
+        metadata: {
+          images: `${me?.profile_photo}-p-${publicUser?.data?.profile_photo}`,
+          nickNames: `${me?.nickname}-n-${publicUser?.data?.nickname}`,
+          userIds: `${me?.user_id}-u-${publicUser?.data?.user_id}`
+        },
+        chatUser
+      });
+
+      handleCloseMenuSheet();
+      await countShareReel(reelId);
+      toggleShareReel && toggleShareReel(reelId);
+      showSuccessToast(`You've successfully shared the reel`);
+    } catch (e) {
+      console.error('Error get profile: ' + e);
     }
   }
 
@@ -161,11 +284,14 @@ function ShareReels({ sheetRef, isOpen }: ShareReelsProps) {
                 </View>
               }
               showsVerticalScrollIndicator={false}
-              extraData={activeUsers}
+              extraData={activeUser}
               renderItem={({ item }) => (
                 <TouchableOpacity
                   className='flex-row items-center justify-between my-[9px]'
-                  onPress={() => toggleActiveUser(item.id.toString())}>
+                  // onPress={() => toggleActiveUser(item.id.toString())}>
+                  onPress={() =>
+                    setActiveUser(activeUser === item ? null : item)
+                  }>
                   <View className='flex-row items-center'>
                     <UserAvatar
                       category={'GRAY'}
@@ -178,11 +304,11 @@ function ShareReels({ sheetRef, isOpen }: ShareReelsProps) {
                   </View>
                   <View
                     className={`w-[26px] h-[26px] rounded-full p-[6px] border ${
-                      activeUsers.includes(item.id.toString())
+                      activeUser?.id === item.id
                         ? 'border-red-8'
                         : 'border-gray-21'
                     }`}>
-                    {activeUsers.includes(item.id.toString()) && (
+                    {activeUser?.id === item.id && (
                       <View className='w-full h-full bg-red-8 rounded-full' />
                     )}
                   </View>
@@ -192,20 +318,23 @@ function ShareReels({ sheetRef, isOpen }: ShareReelsProps) {
             />
           </View>
         </View>
-        {activeUsers.length !== 0 ? (
+        {activeUser ? (
           <View className='mx-[-20px] px-4 mb-2 border-t border-gray-2 pt-4'>
             <SearchMessageReels
               value={message}
-              handleChange={handleSendMessage}
+              handleChange={setMessage}
+              handleSendMessage={() => handleSendMessage(activeUser, true)}
             />
-            <TouchableOpacity className='bg-red-8 rounded-2xl justify-center items-center h-[42px] mt-3'>
+            <TouchableOpacity
+              className='bg-red-8 rounded-2xl justify-center items-center h-[42px] mt-3'
+              onPress={() => handleSendMessage(activeUser, true)}>
               <Text className='font-inter text-sm font-semibold text-lm-primary'>
                 Send
               </Text>
             </TouchableOpacity>
           </View>
         ) : (
-          <View className='mx-[-20px] px-2 mb-2 border-t border-gray-2 pt-4 flex-1 max-h-[80px]'>
+          <View className='mx-[-20px] px-2 mb-2 border-t border-gray-2 pt-4 flex-1 max-h-[120px]'>
             {IS_IOS ? (
               <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                 {renderButton()}

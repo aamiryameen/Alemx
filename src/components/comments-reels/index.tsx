@@ -69,6 +69,8 @@ interface CommentsData {
   reelsId: string;
   isSheetOpen: boolean;
   allowComments: boolean;
+  photoReel: string;
+  toggleShareReel: (value: string) => void;
 }
 
 export interface CommentsItemData {
@@ -141,7 +143,9 @@ function CommentsReels({
   sheetRef,
   reelsId,
   isSheetOpen,
-  allowComments = true
+  allowComments = true,
+  photoReel,
+  toggleShareReel
 }: CommentsData) {
   const [activeReplyUser, setActiveReplyUser] = useState<{
     id: number;
@@ -1003,7 +1007,13 @@ function CommentsReels({
         sheetRef={reportRef}
         handleSendReport={handleSendReport}
       />
-      <ShareReels sheetRef={shareSheetRef} isOpen={isOpenShare} />
+      <ShareReels
+        sheetRef={shareSheetRef}
+        isOpen={isOpenShare}
+        photoLink={photoReel}
+        reelId={reelsId}
+        toggleShareReel={toggleShareReel}
+      />
     </ActionSheet>
   );
 }
