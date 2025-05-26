@@ -704,11 +704,14 @@ function MyReelsScreen() {
           onEndReached={loadMoreReels}
           onEndReachedThreshold={0.5}
           refreshing={isRefreshing}
-          onRefresh={handleRefresh}
+          // onRefresh={handleRefresh}
         />
       </View>
       {activeItem && (
-        <View className='min-h-[94px] flex-row items-start pt-3 px-5'>
+        <View
+          className={` flex-row items-start pt-3 px-5 z-50 ${
+            IS_IOS ? 'min-h-[94px]' : 'min-h-[74px]'
+          }`}>
           <View className='w-1/2 pr-1.5'>
             <TouchableOpacity
               className='flex-row items-center justify-center py-3 bg-transparent'
@@ -795,7 +798,7 @@ function MyReelsScreen() {
         className='absolute top-0 left-0 w-full h-full justify-end -z-50'
         onLayout={event => {
           const { height } = event.nativeEvent.layout;
-          setHeight(height - 94);
+          setHeight(IS_IOS ? height - 94 : height - 74);
         }}
       />
       <ShareReels
