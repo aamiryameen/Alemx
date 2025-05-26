@@ -1015,18 +1015,23 @@ const ProfilePosts = ({
           </View>
         )}
         {item.location && (
-          <View className='flex-row items-center px-3'>
+          <View
+            className={`flex-row items-center px-3 ${
+              freeImages.length > 0 ? 'mt-5' : 'mt-2'
+            }`}>
             <View className='w-[30px] h-[30px] bg-gray-2 flex items-center justify-center rounded-lg'>
               <LocationIcon color='white' width={16} height={16} />
             </View>
             <View className='ml-2 flex-col items-start '>
-              <Text
-                className='font-inter text-xs font-normal text-gray-6 pr-10 whitespace-normal'
-                numberOfLines={1}
-                ellipsizeMode='tail'>
-                {item?.location?.country && item?.location?.country}
-                {item?.location?.city && `, ${item?.location?.city}`}
-              </Text>
+              {item?.location?.country && item?.location?.city && (
+                <Text
+                  className='font-inter text-xs font-normal text-gray-6 pr-10 whitespace-normal'
+                  numberOfLines={1}
+                  ellipsizeMode='tail'>
+                  {item?.location?.country && item?.location?.country}
+                  {item?.location?.city && `, ${item?.location?.city}`}
+                </Text>
+              )}
               <Text
                 className='font-inter text-xs font-normal text-gray-6 pr-10 whitespace-normal'
                 numberOfLines={1}
