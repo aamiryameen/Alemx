@@ -47,18 +47,8 @@ export interface ReelsData {
       filters: string;
       image_url: string;
     };
-    texts: {
-      id: number;
-      content: number;
-      text: string;
-      x_align: number;
-      y_align: number;
-      rotate: number;
-      color_hex: string;
-      start_time: string;
-      end_time: string;
-      status: string;
-    }[];
+    texts: ReelTextsData[];
+    stickers: ReelStickersData[];
   }[];
   reel_music: any[];
   poll: {
@@ -86,6 +76,36 @@ export interface ReelsData {
     nickname: string;
     profile_photo: string;
   };
+}
+
+export interface ReelTextsData {
+  id: number;
+  content: number;
+  text: 'TEST';
+  x_align: number;
+  y_align: number;
+  rotate: number;
+  size: number;
+  color_hex: string;
+  background_hex: string;
+  font_family: string;
+  start_time: string;
+  end_time: string;
+  status: string;
+}
+
+export interface ReelStickersData {
+  id: number;
+  content: number;
+  sticker_url: string;
+  x_align: number;
+  y_align: number;
+  rotate: number;
+  width: number;
+  height: number;
+  start_time: string;
+  end_time: string;
+  status: string;
 }
 
 export interface FeedReelsData {
