@@ -3557,6 +3557,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@react-native-camera-roll/camera-roll@npm:^7.10.0":
+  version: 7.10.0
+  resolution: "@react-native-camera-roll/camera-roll@npm:7.10.0"
+  peerDependencies:
+    react-native: ">=0.59"
+  checksum: b746d652a3a2b7ac0e2f0bf22b8720c6bb61dec07b36569e7328bfb9e043a020b491335711aeb55f26281db930ed7f1ae89a796caf6a12d9db5a78f6a09bda53
+  languageName: node
+  linkType: hard
+
 "@react-native-clipboard/clipboard@npm:^1.13.2":
   version: 1.15.0
   resolution: "@react-native-clipboard/clipboard@npm:1.15.0"
@@ -5207,6 +5216,7 @@ __metadata:
     "@notifee/react-native": ^7.8.2
     "@ptomasroos/react-native-multi-slider": ^2.2.2
     "@react-native-async-storage/async-storage": 1.21.0
+    "@react-native-camera-roll/camera-roll": ^7.10.0
     "@react-native-clipboard/clipboard": ^1.13.2
     "@react-native-community/blur": ^4.4.1
     "@react-native-community/geolocation": ^3.4.0

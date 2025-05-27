@@ -1,31 +1,62 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+
 import {
   View,
   Text,
   TouchableOpacity,
   Dimensions,
-  ScrollView
+  ScrollView,
+  Platform,
+  PermissionsAndroid,
+  Permission
 } from 'react-native';
-import { getOneReel } from 'services/reels/get-one-reel';
-import { ReelsStackScreenProps, RootStackScreenProps } from 'types/navigation';
-import { ReelCreateData } from '../add-reel';
-import { useCallback, useEffect, useRef, useState } from 'react';
+
 import { SafeAreaView } from 'react-native-safe-area-context';
-import ReelsTagText from 'components/reels-tag-text';
-import { useNavigation } from '@react-navigation/native';
-import useUser from 'store/user';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { ReelsData } from 'types/services/reels';
 import Video from 'react-native-video';
 import FastImage from 'react-native-fast-image';
-import BlurButton from 'components/blur-button';
-import PauseReelsIcon from 'assets/svgs/pause-reels.svg';
-import PlusIcon from 'assets/svgs/plus.svg';
 import Slider from '@react-native-community/slider';
-import UserAvatar from 'components/avatar/user';
-import PersonReelsIcon from 'assets/svgs/person-reels.svg';
-import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
+import { Camera } from 'react-native-vision-camera';
+import RNFS from 'react-native-fs';
+import { useNavigation } from '@react-navigation/native';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { CameraRoll } from '@react-native-camera-roll/camera-roll';
+
+import { getOneReel } from 'services/reels/get-one-reel';
 import { likeReel } from 'services/reels/like-reel';
 import { unlikeReel } from 'services/reels/unlike-reel';
+import { reportReel } from 'services/reels/report-reel';
+import { addToBookmarksReel } from 'services/reels/add-to-bookmarks';
+import { addToArchiveReel } from 'services/reels/add-to-archive';
+import { deleteReel } from 'services/reels/delete-reel';
+
+import useUser from 'store/user';
+
+import { ReelsStackScreenProps, RootStackScreenProps } from 'types/navigation';
+import { ReelCreateData } from '../add-reel';
+import { ReelsData } from 'types/services/reels';
+import { DropDownReelsType } from '../reels';
+
+import ReelsTagText from 'components/reels-tag-text';
+import BlurButton from 'components/blur-button';
+import UserAvatar from 'components/avatar/user';
+import IconButton from 'components/icon-button';
+import ReelsDropDown from 'components/reels-dropdown';
+import ShareReels from 'components/share-reels';
+import TaggedPeople from 'components/tagged-people';
+import CommentsReels from 'components/comments-reels';
+import ReportActionSheet from 'components/report-action-sheet';
+import NoticeTimeHide from 'components/notice-time-hide';
+import CancelPollReel from 'components/cancel-poll-reel';
+import LoadingModal from 'components/modals/loading';
+
+import { IS_ANDROID, IS_IOS } from 'lib/constants/platform';
+import { formatSortReelsType } from 'lib/utils/format-types-reels';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
+
+import PauseReelsIcon from 'assets/svgs/pause-reels.svg';
+import PlusIcon from 'assets/svgs/plus.svg';
+import PersonReelsIcon from 'assets/svgs/person-reels.svg';
+import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
 import HeartFullReelsIcon from 'assets/svgs/heart-full-reels.svg';
 import HeartReelsIcon from 'assets/svgs/heart-reels.svg';
 import ChatReelsIcon from 'assets/svgs/chat-reels.svg';
@@ -33,31 +64,13 @@ import PointsIcon from 'assets/svgs/points.svg';
 import RepostReelsIcon from 'assets/svgs/report-reels.svg';
 import SaveReelsIcon from 'assets/svgs/save-reels.svg';
 import ShareReelsIcon from 'assets/svgs/share-reels.svg';
-import IconButton from 'components/icon-button';
-import { IS_IOS } from 'lib/constants/platform';
-import { formatSortReelsType } from 'lib/utils/format-types-reels';
 import ArrowDownIcon from 'assets/svgs/arrow-down.svg';
-import { Camera } from 'react-native-vision-camera';
-import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
-import ReelsDropDown from 'components/reels-dropdown';
-import { DropDownReelsType } from '../reels';
 import DislikeReelsIcon from 'assets/svgs/dislike-reels.svg';
-import ShareReels from 'components/share-reels';
-import TaggedPeople from 'components/tagged-people';
-import CommentsReels from 'components/comments-reels';
-import ReportActionSheet from 'components/report-action-sheet';
-import { reportReel } from 'services/reels/report-reel';
-import { addToBookmarksReel } from 'services/reels/add-to-bookmarks';
 import DownloadReelsIcon from 'assets/svgs/download-reels.svg';
 import SettingsReelsIcon from 'assets/svgs/settings-reel.svg';
 import ArchiveReelsIcon from 'assets/svgs/archive-reels.svg';
-import { addToArchiveReel } from 'services/reels/add-to-archive';
-import NoticeTimeHide from 'components/notice-time-hide';
 import TrashIcon from 'assets/svgs/trash.svg';
-import CancelPollReel from 'components/cancel-poll-reel';
-import { deleteReel } from 'services/reels/delete-reel';
 import BrokenImage from 'assets/svgs/broken-image.svg';
-import LoadingModal from 'components/modals/loading';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -110,6 +123,9 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
             svg: <DownloadReelsIcon />,
             onPress: () => {
               handlePressOutside();
+              saveMediaToGallery(
+                reel?.reel_images[0]?.images.image_url as string
+              );
             }
           },
           {
@@ -162,6 +178,92 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
             }
           }
         ];
+
+  async function hasAndroidPermission() {
+    const checkPermissions = async () => {
+      if ((Platform.Version as number) >= 33) {
+        const [hasImages, hasVideo] = await Promise.all([
+          PermissionsAndroid.check(
+            PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES as Permission
+          ),
+          PermissionsAndroid.check(
+            PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO as Permission
+          )
+        ]);
+        return hasImages && hasVideo;
+      } else {
+        return await PermissionsAndroid.check(
+          PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE as Permission
+        );
+      }
+    };
+
+    const hasPermission = await checkPermissions();
+    if (hasPermission) return true;
+
+    if ((Platform.Version as number) >= 33) {
+      const statuses = await PermissionsAndroid.requestMultiple([
+        PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES as Permission,
+        PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO as Permission
+      ]);
+      return (
+        statuses[
+          PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES as Permission
+        ] === PermissionsAndroid.RESULTS.GRANTED &&
+        statuses[
+          PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO as Permission
+        ] === PermissionsAndroid.RESULTS.GRANTED
+      );
+    } else {
+      const status = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE as Permission
+      );
+      return status === PermissionsAndroid.RESULTS.GRANTED;
+    }
+  }
+
+  async function saveMediaToGallery(url: string) {
+    try {
+      if (IS_ANDROID && !(await hasAndroidPermission())) {
+        return;
+      }
+
+      const fileName = url.split('/').pop() || 'tempfile';
+      const extension = fileName.split('.').pop()?.toLowerCase();
+
+      const videoExtensions = ['mov', 'mp4', 'avi', 'mkv', 'flv'];
+      const photoExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+
+      let mediaType: 'photo' | 'video' = 'photo';
+
+      if (extension && videoExtensions.includes(extension)) {
+        mediaType = 'video';
+      } else if (extension && photoExtensions.includes(extension)) {
+        mediaType = 'photo';
+      }
+
+      const localPath = `${RNFS.TemporaryDirectoryPath}/${fileName}`;
+
+      const downloadResult = await RNFS.downloadFile({
+        fromUrl: url,
+        toFile: localPath
+      }).promise;
+
+      if (downloadResult.statusCode !== 200) {
+        return;
+      }
+
+      const savedUri = await CameraRoll.save(localPath, {
+        type: mediaType,
+        album: 'Reels'
+      });
+
+      console.log('✅ Saved to gallery:', savedUri);
+      showSuccessToast('Reel saved to gallery');
+    } catch (error) {
+      console.error('Error saving to gallery:', error);
+    }
+  }
 
   async function handleAddToArchiveReel(reel_id: string) {
     if (reel_id) {

@@ -253,8 +253,6 @@ function StatsReelScreen({
     fetchReelData();
   }, [reelId, filterType]);
 
-  console.log('likesReel: ', JSON.stringify(likesReel, null, 2));
-
   return isLoading && !statReel ? (
     <LoadingModal />
   ) : (
