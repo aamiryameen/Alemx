@@ -14,7 +14,8 @@ import {
   Text,
   View,
   ActivityIndicator,
-  PanResponder
+  PanResponder,
+  Permission
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Video from 'react-native-video';
@@ -24,10 +25,14 @@ import { useNavigation } from '@react-navigation/native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import FastImage from 'react-native-fast-image';
 import { Camera } from 'react-native-vision-camera';
+import RNFS from 'react-native-fs';
+import { CameraRoll } from '@react-native-camera-roll/camera-roll';
+
+import { PermissionsAndroid, Platform } from 'react-native';
 
 import useUser from 'store/user';
 import { formatSortReelsType } from 'lib/utils/format-types-reels';
-import { IS_IOS } from 'lib/constants/platform';
+import { IS_ANDROID, IS_IOS } from 'lib/constants/platform';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 
 import BlurButton from 'components/blur-button';
@@ -190,6 +195,9 @@ function MyReelsScreen() {
       svg: <DownloadReelsIcon />,
       onPress: () => {
         handlePressOutside();
+        saveMediaToGallery(
+          activeItem?.reel_images[0]?.images.image_url as string
+        );
       }
     },
     {
@@ -218,6 +226,92 @@ function MyReelsScreen() {
       customColor: 'text-[#ff8000]'
     }
   ];
+
+  async function hasAndroidPermission() {
+    const checkPermissions = async () => {
+      if ((Platform.Version as number) >= 33) {
+        const [hasImages, hasVideo] = await Promise.all([
+          PermissionsAndroid.check(
+            PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES as Permission
+          ),
+          PermissionsAndroid.check(
+            PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO as Permission
+          )
+        ]);
+        return hasImages && hasVideo;
+      } else {
+        return await PermissionsAndroid.check(
+          PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE as Permission
+        );
+      }
+    };
+
+    const hasPermission = await checkPermissions();
+    if (hasPermission) return true;
+
+    if ((Platform.Version as number) >= 33) {
+      const statuses = await PermissionsAndroid.requestMultiple([
+        PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES as Permission,
+        PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO as Permission
+      ]);
+      return (
+        statuses[
+          PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES as Permission
+        ] === PermissionsAndroid.RESULTS.GRANTED &&
+        statuses[
+          PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO as Permission
+        ] === PermissionsAndroid.RESULTS.GRANTED
+      );
+    } else {
+      const status = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE as Permission
+      );
+      return status === PermissionsAndroid.RESULTS.GRANTED;
+    }
+  }
+
+  async function saveMediaToGallery(url: string) {
+    try {
+      if (IS_ANDROID && !(await hasAndroidPermission())) {
+        return;
+      }
+
+      const fileName = url.split('/').pop() || 'tempfile';
+      const extension = fileName.split('.').pop()?.toLowerCase();
+
+      const videoExtensions = ['mov', 'mp4', 'avi', 'mkv', 'flv'];
+      const photoExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+
+      let mediaType: 'photo' | 'video' = 'photo';
+
+      if (extension && videoExtensions.includes(extension)) {
+        mediaType = 'video';
+      } else if (extension && photoExtensions.includes(extension)) {
+        mediaType = 'photo';
+      }
+
+      const localPath = `${RNFS.TemporaryDirectoryPath}/${fileName}`;
+
+      const downloadResult = await RNFS.downloadFile({
+        fromUrl: url,
+        toFile: localPath
+      }).promise;
+
+      if (downloadResult.statusCode !== 200) {
+        return;
+      }
+
+      const savedUri = await CameraRoll.save(localPath, {
+        type: mediaType,
+        album: 'Reels'
+      });
+
+      console.log('✅ Saved to gallery:', savedUri);
+      showSuccessToast('Reel saved to gallery');
+    } catch (error) {
+      console.error('Error saving to gallery:', error);
+    }
+  }
 
   const handleOpenWhoCanSeeSheet = useCallback(() => {
     whoCanSeeRef.current?.present();
@@ -773,39 +867,38 @@ function MyReelsScreen() {
           // onRefresh={handleRefresh}
         />
       </View>
-      {activeItem && (
-        <View
-          className={` flex-row items-start pt-3 px-5 z-50 ${
-            IS_IOS ? 'min-h-[94px]' : 'min-h-[74px]'
-          }`}>
-          <View className='w-1/2 pr-1.5'>
-            <TouchableOpacity
-              className='flex-row items-center justify-center py-3 bg-transparent'
-              onPress={handleOpenWhoCanSeeSheet}>
-              <EyeReelsIcon className='mr-2' />
-              <Text className='font-inter font-normal text-[15px] text-center text-lm-primary'>
-                Everyone
-              </Text>
-            </TouchableOpacity>
-          </View>
-          <View className='w-1/2 pl-1.5'>
-            <TouchableOpacity
-              className='flex-row items-center justify-center py-3 bg-gray-2 rounded-2xl'
-              onPress={() =>
-                navigation.navigate('StatsReel', {
-                  url: activeItem?.reel_images[0]?.images.image_url as string,
-                  reelId: activeItem?.reel_id as string,
-                  created: activeItem?.created as string
-                })
-              }>
-              <Text className='font-inter font-normal text-[15px] text-center text-lm-primary'>
-                Statistic
-              </Text>
-            </TouchableOpacity>
-          </View>
+      <View
+        className={` flex-row items-start pt-3 px-5 z-50 ${
+          IS_IOS ? 'min-h-[94px]' : 'min-h-[74px]'
+        }`}>
+        <View className='w-1/2 pr-1.5'>
+          <TouchableOpacity
+            className='flex-row items-center justify-center py-3 bg-transparent'
+            onPress={handleOpenWhoCanSeeSheet}
+            disabled={!activeItem}>
+            <EyeReelsIcon className='mr-2' />
+            <Text className='font-inter font-normal text-[15px] text-center text-lm-primary'>
+              Everyone
+            </Text>
+          </TouchableOpacity>
         </View>
-      )}
-
+        <View className='w-1/2 pl-1.5'>
+          <TouchableOpacity
+            className='flex-row items-center justify-center py-3 bg-gray-2 rounded-2xl'
+            onPress={() =>
+              navigation.navigate('StatsReel', {
+                url: activeItem?.reel_images[0]?.images.image_url as string,
+                reelId: activeItem?.reel_id as string,
+                created: activeItem?.created as string
+              })
+            }
+            disabled={!activeItem}>
+            <Text className='font-inter font-normal text-[15px] text-center text-lm-primary'>
+              Statistic
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
       {(isFetchingNextPage || isRefreshing) && (
         <View className='absolute top-0 bottom-0 left-0 right-0 items-center justify-center z-50'>
           <ActivityIndicator size='small' color='white' />

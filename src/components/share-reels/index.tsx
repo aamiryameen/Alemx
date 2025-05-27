@@ -2,6 +2,9 @@ import { useCallback, useMemo, useState } from 'react';
 import {
   Dimensions,
   Linking,
+  Permission,
+  PermissionsAndroid,
+  Platform,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -12,6 +15,8 @@ import { BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list';
 import Clipboard from '@react-native-clipboard/clipboard';
 import Share from 'react-native-share';
+import RNFS from 'react-native-fs';
+import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 import SearchReels from 'components/search-reels';
@@ -24,7 +29,7 @@ import { getProfileForChat } from 'services/user/get-profile-for-chat';
 import { countShareReel } from 'services/reels/count-share-reel';
 
 import { SAVED_SEARCH_USERS_LIMIT } from 'lib/constants/pagination';
-import { IS_IOS } from 'lib/constants/platform';
+import { IS_ANDROID, IS_IOS } from 'lib/constants/platform';
 import { handleSendSharePost } from 'lib/mirrorfly-utils';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import useUser from 'store/user';
@@ -85,7 +90,7 @@ function ShareReels({
     {
       icon: <DownloadIcon color='white' width={30} height={30} />,
       title: 'Download',
-      onPress: () => {},
+      onPress: () => saveMediaToGallery(photoLink),
       bg: true
     },
     {
@@ -160,6 +165,93 @@ function ShareReels({
   }, [searchedUsersData, searchValue, isOpen]);
   const [activeUser, setActiveUser] = useState<SearchedUserType | null>(null);
   const [message, setMessage] = useState('');
+
+  async function hasAndroidPermission() {
+    const checkPermissions = async () => {
+      if ((Platform.Version as number) >= 33) {
+        const [hasImages, hasVideo] = await Promise.all([
+          PermissionsAndroid.check(
+            PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES as Permission
+          ),
+          PermissionsAndroid.check(
+            PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO as Permission
+          )
+        ]);
+        return hasImages && hasVideo;
+      } else {
+        return await PermissionsAndroid.check(
+          PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE as Permission
+        );
+      }
+    };
+
+    const hasPermission = await checkPermissions();
+    if (hasPermission) return true;
+
+    if ((Platform.Version as number) >= 33) {
+      const statuses = await PermissionsAndroid.requestMultiple([
+        PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES as Permission,
+        PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO as Permission
+      ]);
+      return (
+        statuses[
+          PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES as Permission
+        ] === PermissionsAndroid.RESULTS.GRANTED &&
+        statuses[
+          PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO as Permission
+        ] === PermissionsAndroid.RESULTS.GRANTED
+      );
+    } else {
+      const status = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE as Permission
+      );
+      return status === PermissionsAndroid.RESULTS.GRANTED;
+    }
+  }
+
+  async function saveMediaToGallery(url: string) {
+    try {
+      if (IS_ANDROID && !(await hasAndroidPermission())) {
+        return;
+      }
+
+      const fileName = url.split('/').pop() || 'tempfile';
+      const extension = fileName.split('.').pop()?.toLowerCase();
+
+      const videoExtensions = ['mov', 'mp4', 'avi', 'mkv', 'flv'];
+      const photoExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+
+      let mediaType: 'photo' | 'video' = 'photo';
+
+      if (extension && videoExtensions.includes(extension)) {
+        mediaType = 'video';
+      } else if (extension && photoExtensions.includes(extension)) {
+        mediaType = 'photo';
+      }
+
+      const localPath = `${RNFS.TemporaryDirectoryPath}/${fileName}`;
+
+      const downloadResult = await RNFS.downloadFile({
+        fromUrl: url,
+        toFile: localPath
+      }).promise;
+
+      if (downloadResult.statusCode !== 200) {
+        return;
+      }
+
+      const savedUri = await CameraRoll.save(localPath, {
+        type: mediaType,
+        album: 'Reels'
+      });
+
+      console.log('✅ Saved to gallery:', savedUri);
+      showSuccessToast('Reel saved to gallery');
+      handleCloseMenuSheet();
+    } catch (error) {
+      console.error('Error saving to gallery:', error);
+    }
+  }
 
   function handleSearch(value: string) {
     setSearchValue(value);
