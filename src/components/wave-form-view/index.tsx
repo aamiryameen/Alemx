@@ -34,6 +34,8 @@ interface WaveformViewProps {
   widthLine: number;
   onSelectionChange?: (startTime: number, endTime: number) => void;
   parentScrollViewRef?: React.RefObject<ScrollView>;
+  setStepEditPreview: (value: number) => void;
+  setReel: (value: any) => void;
 }
 
 function downsamplePeaks(peaks: number[], targetCount: number): number[] {
@@ -66,7 +68,9 @@ function WaveformView({
   spacing = 2,
   widthLine,
   onSelectionChange,
-  parentScrollViewRef
+  parentScrollViewRef,
+  setStepEditPreview,
+  setReel
 }: WaveformViewProps) {
   const [sound, setSound] = useState<Sound | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -116,23 +120,6 @@ function WaveformView({
     })
   ).current;
 
-  useEffect(() => {
-    if (parentScrollViewRef?.current) {
-      const scrollView = parentScrollViewRef.current;
-      const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-        if (isCutting) {
-          const scrollX = event.nativeEvent.contentOffset.x;
-          pan.setValue(lastPositionRef.current + scrollX);
-        }
-      };
-
-      scrollView.addEventListener('scroll', handleScroll);
-      return () => {
-        scrollView.removeEventListener('scroll', handleScroll);
-      };
-    }
-  }, [isCutting, lastPositionRef, parentScrollViewRef]);
-
   function stopPlayback() {
     if (!sound) return;
 
@@ -164,14 +151,48 @@ function WaveformView({
     setShowMenu(true);
   }
 
-  const handleCutPress = () => {
+  function handleCutPress() {
     setIsCutting(true);
     setShowMenu(false);
     if (!isCutting) {
       lastPositionRef.current = 0;
       pan.setValue(0);
     }
+  }
+
+  const getSelectionBounds = () => {
+    const realWidth = width - 2 * PADDING;
+    const offset = lastPositionRef.current - PADDING;
+    const startTime = (offset / realWidth) * duration;
+    const endTime = ((offset + widthLine) / realWidth) * duration;
+    console.log('Selection:', startTime, endTime);
+    return { startTime, endTime };
   };
+
+  function handleDeleteMusic() {
+    setReel((prev: any) => ({
+      ...prev,
+      music: null
+    }));
+    setShowMenu(false);
+  }
+
+  useEffect(() => {
+    if (parentScrollViewRef?.current) {
+      const scrollView = parentScrollViewRef.current;
+      const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+        if (isCutting) {
+          const scrollX = event.nativeEvent.contentOffset.x;
+          pan.setValue(lastPositionRef.current + scrollX);
+        }
+      };
+
+      scrollView.addEventListener('scroll', handleScroll);
+      return () => {
+        scrollView.removeEventListener('scroll', handleScroll);
+      };
+    }
+  }, [isCutting, lastPositionRef, parentScrollViewRef]);
 
   useEffect(() => {
     const newSound = new Sound(audioUrl, '', error => {
@@ -188,15 +209,6 @@ function WaveformView({
       }
     };
   }, [audioUrl]);
-
-  const getSelectionBounds = () => {
-    const realWidth = width - 2 * PADDING;
-    const offset = lastPositionRef.current - PADDING;
-    const startTime = (offset / realWidth) * duration;
-    const endTime = ((offset + widthLine) / realWidth) * duration;
-    console.log('Selection:', startTime, endTime);
-    return { startTime, endTime };
-  };
 
   return (
     <View className='relative'>
@@ -333,7 +345,7 @@ function WaveformView({
             }}>
             <TouchableOpacity
               className='flex-col w-1/4 h-[60px] justify-center items-center'
-              onPress={() => {}}>
+              onPress={() => setStepEditPreview(3)}>
               <SoundIcon color='white' className='mb-2' />
               <Text className='font-inter font-normal text-[12px] text-lm-primary'>
                 Volume
@@ -349,7 +361,7 @@ function WaveformView({
             </TouchableOpacity>
             <TouchableOpacity
               className='flex-col w-1/4 h-[60px] justify-center items-center'
-              onPress={() => {}}>
+              onPress={() => setStepEditPreview(2)}>
               <ReplaceIcon color='white' className='mb-2' />
               <Text className='font-inter font-normal text-[12px] text-lm-primary'>
                 Replace
@@ -357,7 +369,7 @@ function WaveformView({
             </TouchableOpacity>
             <TouchableOpacity
               className='flex-col w-1/4 h-[60px] justify-center items-center'
-              onPress={() => {}}>
+              onPress={handleDeleteMusic}>
               <TrashIcon color='white' className='mb-2' />
               <Text className='font-inter font-normal text-[12px] text-lm-primary'>
                 Delete

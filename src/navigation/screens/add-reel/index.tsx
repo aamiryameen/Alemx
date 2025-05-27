@@ -146,6 +146,7 @@ export interface ReelCreateData {
     width: number;
     waveform: string;
     duration: number;
+    volume: number;
   } | null;
   profile?: {
     id: number;
