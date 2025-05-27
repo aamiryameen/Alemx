@@ -582,7 +582,8 @@ function PreviewCreateReel({
             backgroundColor: item.bg,
             borderRadius: 8,
             overflow: 'hidden',
-            fontSize: item.size
+            fontSize: item.size,
+            fontFamily: item.fontFamily
           }}
           className='font-inter font-medium text-lm-primary absolute z-10  p-2'>
           {item.text}

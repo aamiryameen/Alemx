@@ -13,7 +13,8 @@ import {
   ScrollView,
   Text,
   View,
-  ActivityIndicator
+  ActivityIndicator,
+  PanResponder
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Video from 'react-native-video';
@@ -42,7 +43,11 @@ import NoticeTimeHide from 'components/notice-time-hide';
 import CancelPollReel from 'components/cancel-poll-reel';
 import ChangeWhoCanSeeReel from 'components/change-who-can-see';
 
-import { ReelsData } from 'types/services/reels';
+import {
+  ReelsData,
+  ReelTextsData,
+  ReelStickersData
+} from 'types/services/reels';
 import useRefetchMyReels from 'services/reels/get-my-reels';
 import { likeReel } from 'services/reels/like-reel';
 import { unlikeReel } from 'services/reels/unlike-reel';
@@ -443,6 +448,65 @@ function MyReelsScreen() {
     }
   }
 
+  function renderTexts(texts: ReelTextsData[]) {
+    if (!texts) return null;
+
+    return texts.map((text, index) => {
+      const panResponder = PanResponder.create({
+        onStartShouldSetPanResponder: () => true
+      });
+
+      return (
+        <Text
+          key={index}
+          {...panResponder.panHandlers}
+          style={{
+            left: `${text.x_align}%`,
+            top: `${text.y_align}%`,
+            color: text.color_hex,
+            backgroundColor: text.background_hex,
+            borderRadius: 8,
+            overflow: 'hidden',
+            fontSize: text.size,
+            fontFamily: text.font_family
+          }}
+          className='font-inter font-medium text-lm-primary absolute z-10  p-2'>
+          {text.text}
+        </Text>
+      );
+    });
+  }
+
+  function renderStickers(stickers: ReelStickersData[]) {
+    if (!stickers) return null;
+
+    return stickers.map((sticker, index) => {
+      const panResponder = PanResponder.create({
+        onStartShouldSetPanResponder: () => true
+      });
+
+      return (
+        <View
+          key={index}
+          {...panResponder.panHandlers}
+          style={{
+            position: 'absolute',
+            left: `${sticker.x_align}%`,
+            top: `${sticker.y_align}%`,
+            width: sticker.width,
+            height: sticker.height,
+            zIndex: 1
+          }}>
+          <FastImage
+            style={{ width: '100%', height: '100%' }}
+            source={{ uri: sticker.sticker_url }}
+            resizeMode={FastImage.resizeMode.cover}
+          />
+        </View>
+      );
+    });
+  }
+
   function renderItem({ item }: { item: ReelsData }) {
     const isActive = reelsData[currentIndex]?.id === item.id;
     const isVideo =
@@ -488,6 +552,8 @@ function MyReelsScreen() {
             />
           )}
         </TouchableOpacity>
+        {renderTexts(item?.reel_images[0]?.texts as ReelTextsData[])}
+        {renderStickers(item?.reel_images[0]?.stickers as ReelStickersData[])}
         {isSliderVisible && isVideo && (
           <View className='absolute bottom-[-18px] left-5 right-5 z-50 h-[35px] justify-end mx-[-24px]'>
             <Slider
