@@ -979,22 +979,21 @@ const ProfilePosts = ({
         )}
         {item?.hashtags?.length > 0 && (
           <View className='flex-row items-center flex-wrap mx-4 mt-5'>
-            {(showMoreTags
-              ? item?.hashtags
-              : item?.hashtags?.slice(0, 20)
-            )?.map((hashtag, index) => (
-              <TouchableOpacity
-                className='flex flex-row mr-1 rounded items-center'
-                key={index}
-                onPress={() => handleClickHashtag(hashtag)}>
-                <Text
+            {(showMoreTags ? item?.hashtags : item?.hashtags?.slice(0, 3))?.map(
+              (hashtag, index) => (
+                <TouchableOpacity
+                  className='flex flex-row mr-1 rounded items-center'
                   key={index}
-                  className='mr-1 text-sm font-int-medium font-normal text-blue-4'>
-                  #{hashtag}
-                </Text>
-              </TouchableOpacity>
-            ))}
-            {item?.hashtags?.length > 20 && (
+                  onPress={() => handleClickHashtag(hashtag)}>
+                  <Text
+                    key={index}
+                    className='mr-1 text-sm font-int-medium font-normal text-blue-4'>
+                    #{hashtag}
+                  </Text>
+                </TouchableOpacity>
+              )
+            )}
+            {item?.hashtags?.length > 3 && (
               <TouchableOpacity
                 onPress={() => {
                   setShowMoreTags(pre => !pre);
@@ -1008,7 +1007,7 @@ const ProfilePosts = ({
                   +{' '}
                   {showMoreTags
                     ? 'show less'
-                    : `${item?.hashtags?.length - 20} more`}
+                    : `${item?.hashtags?.length - 3} more`}
                 </Text>
               </TouchableOpacity>
             )}

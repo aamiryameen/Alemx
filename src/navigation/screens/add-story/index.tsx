@@ -187,6 +187,57 @@ function AddStoryScreen() {
       });
 
       if (result.assets && result.assets.length > 0) {
+        const allowedImageTypes = [
+          'image/jpeg',
+          'image/jpg',
+          'image/png',
+          'image/gif',
+          'image/webp'
+        ];
+
+        const validAssets = result.assets.filter(asset => {
+          const isImage = asset.type?.startsWith('image');
+          const isVideo = asset.type?.startsWith('video');
+          const fileSizeMB = (asset.fileSize ?? 0) / (1024 * 1024);
+          const duration = asset.duration ?? 0;
+
+          if (isImage) {
+            if (!allowedImageTypes.includes(asset.type ?? '')) {
+              showErrorToast(`Unsupported image type: ${asset.type}`);
+              return false;
+            }
+            if (fileSizeMB > 30) {
+              showErrorToast('Maximum photo size — 30MB');
+              return false;
+            }
+          }
+
+          if (isVideo) {
+            const fileExtension =
+              asset.fileName?.split('.').pop()?.toLowerCase() ?? '';
+            const allowedVideoExtensions = ['mp4', 'mov', 'mkv', 'avi'];
+
+            if (!allowedVideoExtensions.includes(fileExtension)) {
+              showErrorToast(
+                `Unsupported video format: .${fileExtension.toUpperCase()}`
+              );
+              return false;
+            }
+            if (fileSizeMB > 4096) {
+              showErrorToast('Maximum video size — 4GB');
+              return false;
+            }
+            if (duration > 60) {
+              showErrorToast('Maximum video duration — 60 seconds');
+              return false;
+            }
+          }
+
+          return true;
+        });
+
+        if (validAssets.length === 0) return;
+
         const newContents = result.assets.map(selectedMedia => ({
           content: {
             id: generateUniqueId(),

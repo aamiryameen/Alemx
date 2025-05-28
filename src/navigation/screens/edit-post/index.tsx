@@ -163,6 +163,58 @@ function EdiePostScreen({
     ref.current?.dismiss();
   }, []);
 
+  // const handlePickImages = () => {
+  //   launchImageLibrary(
+  //     {
+  //       mediaType: 'photo',
+  //       selectionLimit: 0
+  //     },
+  //     response => {
+  //       if (response.didCancel) {
+  //         console.log('User cancelled image picker');
+  //       } else if (response.errorCode) {
+  //         console.error('Image picker error: ', response.errorMessage);
+  //       } else {
+  //         const selectedFiles = response.assets
+  //           ? response.assets.map(asset => ({
+  //               id: generateUniqueId(),
+  //               uri: asset.uri,
+  //               fileName: asset.fileName,
+  //               fileSize: asset.fileSize,
+  //               type: asset.type,
+  //               width: asset.width,
+  //               height: asset.height,
+  //               brightness: 1,
+  //               contrast: 1,
+  //               saturation: 1,
+  //               sharpness: 0,
+  //               rotation: 0,
+  //               colorHue: 0
+  //             }))
+  //           : [];
+
+  //         if (postData.post_images.length < 10) {
+  //           setPostData(prevContent => ({
+  //             ...prevContent,
+  //             post_images: [
+  //               ...prevContent.post_images,
+  //               ...(selectedFiles.map(file => ({
+  //                 ...file,
+  //                 height: file.height ?? 0,
+  //                 width: file.width ?? 0
+  //               })) as MediaFile[])
+  //             ]
+  //           }));
+  //         } else {
+  //           showErrorToast(
+  //             'You have already selected the maximum amount of media content'
+  //           );
+  //         }
+  //       }
+  //     }
+  //   );
+  // };
+
   const handlePickImages = () => {
     launchImageLibrary(
       {
@@ -172,44 +224,70 @@ function EdiePostScreen({
       response => {
         if (response.didCancel) {
           console.log('User cancelled image picker');
-        } else if (response.errorCode) {
-          console.error('Image picker error: ', response.errorMessage);
-        } else {
-          const selectedFiles = response.assets
-            ? response.assets.map(asset => ({
-                id: generateUniqueId(),
-                uri: asset.uri,
-                fileName: asset.fileName,
-                fileSize: asset.fileSize,
-                type: asset.type,
-                width: asset.width,
-                height: asset.height,
-                brightness: 1,
-                contrast: 1,
-                saturation: 1,
-                sharpness: 0,
-                rotation: 0,
-                colorHue: 0
-              }))
-            : [];
+          return;
+        }
 
-          if (postData.post_images.length < 10) {
-            setPostData(prevContent => ({
-              ...prevContent,
-              post_images: [
-                ...prevContent.post_images,
-                ...(selectedFiles.map(file => ({
-                  ...file,
-                  height: file.height ?? 0,
-                  width: file.width ?? 0
-                })) as MediaFile[])
-              ]
-            }));
-          } else {
-            showErrorToast(
-              'You have already selected the maximum amount of media content'
-            );
+        if (response.errorCode) {
+          console.error('Image picker error: ', response.errorMessage);
+          return;
+        }
+
+        const allowedImageTypes = [
+          'image/jpeg',
+          'image/jpg',
+          'image/png',
+          'image/gif',
+          'image/webp'
+        ];
+
+        const validAssets = (response.assets ?? []).filter(asset => {
+          const fileSizeMB = (asset.fileSize ?? 0) / (1024 * 1024);
+
+          if (!allowedImageTypes.includes(asset.type ?? '')) {
+            showErrorToast(`Unsupported image type: ${asset.type}`);
+            return false;
           }
+
+          if (fileSizeMB > 30) {
+            showErrorToast('Maximum photo size — 30MB');
+            return false;
+          }
+
+          return true;
+        });
+
+        if (validAssets.length === 0) return;
+
+        const selectedFiles = validAssets.map(asset => ({
+          id: generateUniqueId(),
+          uri: asset.uri,
+          fileName: asset.fileName,
+          fileSize: asset.fileSize,
+          type: asset.type,
+          width: asset.width ?? 0,
+          height: asset.height ?? 0,
+          brightness: 1,
+          contrast: 1,
+          saturation: 1,
+          sharpness: 0,
+          rotation: 0,
+          colorHue: 0
+        }));
+
+        const totalImages = postData.post_images.length + selectedFiles.length;
+
+        if (totalImages <= 10) {
+          setPostData(prevContent => ({
+            ...prevContent,
+            post_images: [
+              ...prevContent.post_images,
+              ...(selectedFiles as MediaFile[])
+            ]
+          }));
+        } else {
+          showErrorToast(
+            'You have already selected the maximum amount of media content'
+          );
         }
       }
     );

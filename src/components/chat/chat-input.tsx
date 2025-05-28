@@ -4,21 +4,13 @@ import React, {
   useState,
   createRef,
   useCallback,
-  useRef,
+  useRef
 } from 'react';
-import {
-  View,
-  Keyboard,
-  TextInput,
-  BackHandler,
-} from 'react-native';
+import { View, Keyboard, TextInput, BackHandler } from 'react-native';
 import { useDispatch } from 'react-redux';
 import { useFocusEffect } from '@react-navigation/native';
 
-import {
-  sendTypingStatus,
-  sendTypingStatusGone,
-} from 'lib/utils/chat';
+import { sendTypingStatus, sendTypingStatusGone } from 'lib/utils/chat';
 import useUser from 'store/user';
 import { COLORS } from 'lib/colors';
 import CHAT_CONFIG from 'lib/chat/config';
@@ -28,7 +20,7 @@ import SendIcon from 'assets/svgs/send-btn.svg';
 // import { audioRecord } from 'lib/constants/chat';
 import {
   // useAudioRecording,
-  useTextMessage,
+  useTextMessage
 } from '@store/redux/reduxHook';
 import { setTextMessage } from '@store/redux/draftSlice';
 import { handleSendTextMessage } from 'lib/mirrorfly-utils';
@@ -70,6 +62,7 @@ function ChatInput({ chatUser, image, nickName, userId }: Props) {
   }
 
   async function onChangeMessage(text: string) {
+    if (message.length > 4096) return;
     setMessage(text);
 
     if (typingTimeoutRef.current) {
@@ -103,13 +96,13 @@ function ChatInput({ chatUser, image, nickName, userId }: Props) {
       metadata: {
         images: `${user?.profile_photo}-p-${image}`,
         nickNames: `${user?.nickname}-n-${nickName}`,
-        userIds: `${user?.user_id}-u-${userId}`,
-      },
+        userIds: `${user?.user_id}-u-${userId}`
+      }
     });
   }
 
   const renderSendButton = useMemo(() => {
-    const hasMessage = !!(message.trim());
+    const hasMessage = !!message.trim();
 
     return hasMessage ? (
       <IconButton onPress={handleSendMessage} className='mr-1'>
@@ -118,41 +111,46 @@ function ChatInput({ chatUser, image, nickName, userId }: Props) {
     ) : null;
   }, [message]);
 
-  const RenderTextInput = useMemo(() => (
-    <>
-      <View
-        className='flex-1 flex-row items-center h-12 p-2 mx-1 relative border rounded-lg border-brdr-primary-lm'
+  const RenderTextInput = useMemo(
+    () => (
+      <>
+        <View
+          className='flex-1 flex-row items-center h-12 p-2 mx-1 relative border rounded-lg border-brdr-primary-lm'
           // ${(isAudioRecording !== audioRecord.RECORDING && isAudioRecording !== audioRecord.PAUSED) && 'border rounded-lg border-brdr-primary-lm'}
-      >
-        {/* {(isAudioRecording !== audioRecord.RECORDING && isAudioRecording !== audioRecord.PAUSED) && (
+        >
+          {/* {(isAudioRecording !== audioRecord.RECORDING && isAudioRecording !== audioRecord.PAUSED) && (
           <> */}
-            <IconButton className='mr-1' onPress={handleEmojiPicker}>
-              <EmojiIcon
-                stroke={isEmojiPickerShowing ? COLORS.lightBlue : COLORS.txtDmSecondary}
-              />
-            </IconButton>
-            <TextInput
-              ref={chatInputRef}
-              value={message}
-              onChangeText={onChangeMessage}
-              placeholder='Type message...'
-              placeholderTextColor={COLORS.txtDmTertiary}
-              numberOfLines={1}
-              onFocus={handleCloseEmojiWindow}
-              className='flex-1 min-h-5 h-12 text-txt-dm-primary font-int-regular'
+          <IconButton className='mr-1' onPress={handleEmojiPicker}>
+            <EmojiIcon
+              stroke={
+                isEmojiPickerShowing ? COLORS.lightBlue : COLORS.txtDmSecondary
+              }
             />
-            {renderSendButton}
+          </IconButton>
+          <TextInput
+            ref={chatInputRef}
+            value={message}
+            onChangeText={onChangeMessage}
+            placeholder='Type message...'
+            placeholderTextColor={COLORS.txtDmTertiary}
+            numberOfLines={1}
+            onFocus={handleCloseEmojiWindow}
+            className='flex-1 min-h-5 h-12 text-txt-dm-primary font-int-regular'
+          />
+          {renderSendButton}
           {/* </>
         )} */}
-        {/* <AudioRecorderButton
+          {/* <AudioRecorderButton
           image={image}
           userId={userId}
           nickName={nickName}
           chatUser={chatUser}
         /> */}
-      </View>
-    </>
-  ), [message, isEmojiPickerShowing]);
+        </View>
+      </>
+    ),
+    [message, isEmojiPickerShowing]
+  );
 
   useFocusEffect(
     useCallback(() => {
