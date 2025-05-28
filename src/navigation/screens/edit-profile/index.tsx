@@ -390,8 +390,19 @@ function EditProfileScreen({
         const hasFileWithDimensions =
           firstFile && firstFile.width && firstFile.height;
 
+        const MAX_SIZE_MB = 2;
+        const MAX_SIZE_BYTES = MAX_SIZE_MB * 1024 * 1024;
+
         if (hasFileWithDimensions) {
-          setValue('avatar', firstFile);
+          if (firstFile.fileSize && firstFile.fileSize <= MAX_SIZE_BYTES) {
+            setValue('avatar', firstFile);
+          } else {
+            Toast.show({
+              type: 'error',
+              text1: 'Error!',
+              text2: 'Selected photo must be under 2MB'
+            });
+          }
         }
 
         if (!hasFileWithDimensions && !result.didCancel) {
@@ -687,6 +698,7 @@ function EditProfileScreen({
               className='text-base'
               placeholder='Nickname'
               placeholderTextColor='#ffffff33'
+              maxLength={20}
             />
             <TextInput
               name='email'

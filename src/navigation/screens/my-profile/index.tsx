@@ -534,7 +534,7 @@ function MyProfileScreen({
         }
         ListFooterComponent={<View />}
         onEndReached={loadMore}
-        onEndReachedThreshold={0.5}
+        onEndReachedThreshold={0.7}
         onRefresh={() => {
           refetch();
           handleRefetchUser();
