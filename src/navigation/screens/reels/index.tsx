@@ -23,10 +23,13 @@ import { TouchableOpacity } from 'react-native-gesture-handler';
 import { useNavigation } from '@react-navigation/native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import Sound from 'react-native-sound';
+import { Camera } from 'react-native-vision-camera';
+import FastImage from 'react-native-fast-image';
 
 import useUser from 'store/user';
 import { formatSortReelsType } from 'lib/utils/format-types-reels';
 import { IS_IOS } from 'lib/constants/platform';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 
 import BlurButton from 'components/blur-button';
 import IconButton from 'components/icon-button';
@@ -36,6 +39,7 @@ import UserAvatar from 'components/avatar/user';
 import ShareReels from 'components/share-reels';
 import CommentsReels from 'components/comments-reels';
 import ReportActionSheet from 'components/report-action-sheet';
+import TaggedPeople from 'components/tagged-people';
 
 import {
   ReelsData,
@@ -48,6 +52,7 @@ import useFeedReels from 'services/reels/get-feed-reels';
 import { likeReel } from 'services/reels/like-reel';
 import { unlikeReel } from 'services/reels/unlike-reel';
 import { reportReel } from 'services/reels/report-reel';
+import { addToBookmarksReel } from 'services/reels/add-to-bookmarks';
 
 import ArrowDownIcon from 'assets/svgs/arrow-down.svg';
 import BtcReelsIcon from 'assets/svgs/btc-reels.svg';
@@ -69,10 +74,6 @@ import SaveReelsIcon from 'assets/svgs/save-reels.svg';
 import ShareReelsIcon from 'assets/svgs/share-reels.svg';
 import PersonReelsIcon from 'assets/svgs/person-reels.svg';
 import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
-import TaggedPeople from 'components/tagged-people';
-import { Camera } from 'react-native-vision-camera';
-import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
-import FastImage from 'react-native-fast-image';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 const videoHeight = 693.4545288085938;
@@ -210,17 +211,15 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     {
       title: 'SAVE',
       svg: <SaveReelsIcon />,
-      onPress: () => {
-        handlePressOutside();
-      }
+      onPress: () => handleSaveReel()
     },
-    {
-      title: 'NOT_INTERESTED',
-      svg: <DislikeReelsIcon />,
-      onPress: () => {
-        handlePressOutside();
-      }
-    },
+    // {
+    //   title: 'NOT_INTERESTED',
+    //   svg: <DislikeReelsIcon />,
+    //   onPress: () => {
+    //     handlePressOutside();
+    //   }
+    // },
     {
       title: 'REPORT',
       svg: <RepostReelsIcon color='white' />,
@@ -230,6 +229,15 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
       }
     }
   ];
+
+  async function handleSaveReel() {
+    try {
+      await addToBookmarksReel(activeItem?.reel_id as string);
+      handlePressOutside();
+    } catch (e) {
+      console.log('Error save reel: ' + e);
+    }
+  }
 
   function handlePressOutside() {
     if (isVisibleSort) {
