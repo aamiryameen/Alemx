@@ -131,6 +131,7 @@ function EditReelScreen({
     type: string;
   } | null>(null);
   const uploadedCoverIdRef = useRef<number | null>(null);
+  const [tempCoverId, setTempCoverId] = useState<string>();
 
   function renderReelContent(width: number, height: number) {
     if (!reel || !reel.content || !reel.content.content) return null;
@@ -272,6 +273,7 @@ function EditReelScreen({
       if (res.success && res.data) {
         const mapped = mapReelToReelCreateData(res.data);
         setReel(mapped);
+        setTempCoverId(mapped.cover?.id);
       }
     } catch (e) {
       console.log('Error fetch post: ' + e);
@@ -375,7 +377,7 @@ function EditReelScreen({
         };
 
         formData.append('content', fileWithName);
-        formData.append('filters', {});
+        formData.append('filters', null);
         formData.append('data', JSON.stringify({ texts: [], stickers: [] }));
 
         const response = await uploadContentReel(formData);
@@ -385,8 +387,18 @@ function EditReelScreen({
         }
       };
 
-      if (reel?.cover) {
-        await uploadCover(reel.content.content);
+      if (reel?.cover?.id !== tempCoverId) {
+        await uploadCover(
+          tempCover as {
+            id: string;
+            uri: string;
+            height: number;
+            width: number;
+            fileName: string;
+            fileSize: number;
+            type: string;
+          }
+        );
       }
 
       if (reel?.content.content) {

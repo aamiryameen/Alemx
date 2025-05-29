@@ -145,15 +145,17 @@ function ChangeWhoCanSeeReel({ sheetRef, reelId, whoCanSee }: PollReelProps) {
     if (tempBlockedUsers) {
       try {
         const data = {
-          data: {
-            reel_id: reelId,
-            block_people: [...tempBlockedUsers.map(user => user.id)]
-          }
+          reel_id: reelId,
+          block_people: [...tempBlockedUsers.map(user => user.id)]
         };
 
-        const res = await changeDoNotShow(data);
+        const formData = new FormData();
 
-        if (res.success && res.data) {
+        formData.append('data', JSON.stringify(data));
+
+        const res = await changeDoNotShow(formData);
+
+        if (res.success) {
           setStep(1);
         }
       } catch (error) {
