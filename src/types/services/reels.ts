@@ -50,7 +50,22 @@ export interface ReelsData {
     texts: ReelTextsData[];
     stickers: ReelStickersData[];
   }[];
-  reel_music: any[];
+  reel_music:
+    | []
+    | {
+        id: number;
+        reel_id: number;
+        music_id: number;
+        volume: number;
+        start_time: null | string | number;
+        end_time: null | string | number;
+        music: {
+          id: number;
+          music_url: string;
+          created: Date;
+          status: string;
+        };
+      }[];
   poll: {
     id: number;
     question: string;

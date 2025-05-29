@@ -22,6 +22,7 @@ import Slider from '@react-native-community/slider';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { useNavigation } from '@react-navigation/native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import Sound from 'react-native-sound';
 
 import useUser from 'store/user';
 import { formatSortReelsType } from 'lib/utils/format-types-reels';
@@ -127,6 +128,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     activeItem?.reel_images[0]?.images.image_url.endsWith('.mp4') ||
     activeItem?.reel_images[0]?.images.image_url.endsWith('.mov') ||
     activeItem?.reel_images[0]?.images.image_url.endsWith('.avi');
+  const [musicPlayer, setMusicPlayer] = useState<Sound | null>(null);
 
   const onViewableItemsChanged = useRef(({ viewableItems }: any) => {
     if (viewableItems.length > 0) {
@@ -247,10 +249,26 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   }
 
   function handleClickPause(id: number) {
-    setIsPause(prev => ({
-      ...prev,
-      [id]: !prev[id]
-    }));
+    setIsPause(prev => {
+      const newPauseState = {
+        ...prev,
+        [id]: !prev[id]
+      };
+
+      if (musicPlayer) {
+        if (newPauseState[id]) {
+          musicPlayer.pause();
+        } else {
+          musicPlayer.play(success => {
+            if (!success) {
+              console.error('Error resuming music');
+            }
+          });
+        }
+      }
+
+      return newPauseState;
+    });
   }
 
   function handleRedirectToProfileUser(user_id: string) {
@@ -694,6 +712,97 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     }
   }, [reelsData.length, isLoading, isFetchingNextPage, handleRefresh]);
 
+  useEffect(() => {
+    if (musicPlayer) {
+      musicPlayer.stop();
+      musicPlayer.release();
+      setMusicPlayer(null);
+    }
+
+    if (
+      !activeItem ||
+      !activeItem.reel_music ||
+      activeItem.reel_music.length === 0
+    ) {
+      return;
+    }
+
+    const music = activeItem.reel_music[0];
+    if (!music?.music?.music_url) {
+      return;
+    }
+
+    const newMusic = new Sound(music.music.music_url, '', error => {
+      if (error) {
+        console.error('Error loading music:', error);
+        return;
+      }
+
+      if (music.volume) {
+        newMusic.setVolume(music.volume);
+      }
+
+      if (music.start_time) {
+        const startTime =
+          typeof music.start_time === 'string'
+            ? parseFloat(music.start_time)
+            : music.start_time;
+        newMusic.setCurrentTime(startTime);
+      }
+
+      newMusic.setNumberOfLoops(-1);
+
+      newMusic.play(success => {
+        if (!success) {
+          console.error('Error playing music');
+        }
+      });
+
+      const checkPlayback = () => {
+        newMusic.getCurrentTime(currentTime => {
+          const duration = newMusic.getDuration();
+
+          if (music.end_time && currentTime >= music.end_time) {
+            if (music.start_time) {
+              const startTime =
+                typeof music.start_time === 'string'
+                  ? parseFloat(music.start_time)
+                  : music.start_time;
+              newMusic.setCurrentTime(startTime);
+            } else {
+              newMusic.setCurrentTime(0);
+            }
+          } else if (currentTime >= duration - 0.1) {
+            if (music.start_time) {
+              const startTime =
+                typeof music.start_time === 'string'
+                  ? parseFloat(music.start_time)
+                  : music.start_time;
+              newMusic.setCurrentTime(startTime);
+            } else {
+              newMusic.setCurrentTime(0);
+            }
+          }
+        });
+      };
+
+      const interval = setInterval(checkPlayback, 100);
+
+      return () => {
+        clearInterval(interval);
+      };
+    });
+
+    setMusicPlayer(newMusic);
+
+    return () => {
+      if (newMusic) {
+        newMusic.stop();
+        newMusic.release();
+      }
+    };
+  }, [activeItem]);
+
   return (
     <SafeAreaView className='flex-1' edges={[]}>
       <FlatList
@@ -714,7 +823,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         onRefresh={handleRefresh}
       />
       {(isFetchingNextPage || isRefreshing) && (
-        <View className='absolute top-0 bottom-0 left-0 right-0 items-center justify-center z-50'>
+        <View className='absolute top-5 left-0 right-0 items-center justify-center z-50'>
           <ActivityIndicator size='small' color='white' />
         </View>
       )}

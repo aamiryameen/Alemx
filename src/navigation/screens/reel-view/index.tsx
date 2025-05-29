@@ -20,6 +20,7 @@ import RNFS from 'react-native-fs';
 import { useNavigation } from '@react-navigation/native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
+import Sound from 'react-native-sound';
 
 import { getOneReel } from 'services/reels/get-one-reel';
 import { likeReel } from 'services/reels/like-reel';
@@ -107,6 +108,7 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
   const [isPause, setIsPause] = useState(false);
   const [isVisibleTimeHide, setIsVisibleTimeHide] = useState(false);
   const [isVisibleDelete, setIsVisibleDelete] = useState(false);
+  const [musicPlayer, setMusicPlayer] = useState<Sound | null>(null);
 
   const menuTypes: DropDownReelsType[] =
     user?.user_id === reel?.profile?.user_id
@@ -375,10 +377,10 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
         currentVideoRef.seek(value);
         setCurrentTime(value);
 
-        setIsPause(true);
+        handleClickPause();
 
         setTimeout(() => {
-          setIsPause(false);
+          handleClickPause();
           setIsManuallySeeking(false);
         }, 100);
       }
@@ -448,6 +450,26 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
     }
   }
 
+  function handleClickPause() {
+    setIsPause(prev => {
+      const newPauseState = !prev;
+
+      if (musicPlayer) {
+        if (newPauseState) {
+          musicPlayer.pause();
+        } else {
+          musicPlayer.play(success => {
+            if (!success) {
+              console.error('Error resuming music');
+            }
+          });
+        }
+      }
+
+      return newPauseState;
+    });
+  }
+
   function renderItem() {
     const uri = reel?.reel_images[0]?.images.image_url.startsWith('/')
       ? `file://${reel?.reel_images[0]?.images.image_url}`
@@ -457,7 +479,7 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
       <View style={{ height: height, width: '100%' }}>
         <TouchableOpacity
           onPress={() => {
-            setIsPause(!isPause);
+            handleClickPause();
             handlePressOutside();
           }}
           activeOpacity={1}>
@@ -490,7 +512,7 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
             <BlurButton
               icon={<PauseReelsIcon />}
               handleClick={() => {
-                setIsPause(!isPause);
+                handleClickPause();
                 handlePressOutside();
               }}
               width={80}
@@ -641,10 +663,96 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
     }
   }, [reelId]);
 
+  useEffect(() => {
+    if (musicPlayer) {
+      musicPlayer.stop();
+      musicPlayer.release();
+      setMusicPlayer(null);
+    }
+
+    if (!reel || !reel.reel_music || reel.reel_music.length === 0) {
+      return;
+    }
+
+    const music = reel.reel_music[0];
+    if (!music?.music?.music_url) {
+      return;
+    }
+
+    const newMusic = new Sound(music.music.music_url, '', error => {
+      if (error) {
+        console.error('Error loading music:', error);
+        return;
+      }
+
+      if (music.volume) {
+        newMusic.setVolume(music.volume);
+      }
+
+      if (music.start_time) {
+        const startTime =
+          typeof music.start_time === 'string'
+            ? parseFloat(music.start_time)
+            : music.start_time;
+        newMusic.setCurrentTime(startTime);
+      }
+
+      newMusic.setNumberOfLoops(-1);
+
+      newMusic.play(success => {
+        if (!success) {
+          console.error('Error playing music');
+        }
+      });
+
+      const checkPlayback = () => {
+        newMusic.getCurrentTime(currentTime => {
+          const duration = newMusic.getDuration();
+
+          if (music.end_time && currentTime >= music.end_time) {
+            if (music.start_time) {
+              const startTime =
+                typeof music.start_time === 'string'
+                  ? parseFloat(music.start_time)
+                  : music.start_time;
+              newMusic.setCurrentTime(startTime);
+            } else {
+              newMusic.setCurrentTime(0);
+            }
+          } else if (currentTime >= duration - 0.1) {
+            if (music.start_time) {
+              const startTime =
+                typeof music.start_time === 'string'
+                  ? parseFloat(music.start_time)
+                  : music.start_time;
+              newMusic.setCurrentTime(startTime);
+            } else {
+              newMusic.setCurrentTime(0);
+            }
+          }
+        });
+      };
+
+      const interval = setInterval(checkPlayback, 100);
+
+      return () => {
+        clearInterval(interval);
+      };
+    });
+
+    setMusicPlayer(newMusic);
+
+    return () => {
+      if (newMusic) {
+        newMusic.stop();
+        newMusic.release();
+      }
+    };
+  }, [reel]);
+
   return (
     <SafeAreaView className='flex-1' edges={[]}>
       {isLoading && <LoadingModal />}
-
       {renderItem()}
       {isSliderVisible && isVideo && (
         <View className='absolute bottom-[-18px] left-5 right-5 z-50 h-[35px] justify-end mx-[-24px]'>
