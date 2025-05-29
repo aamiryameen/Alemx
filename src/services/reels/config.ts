@@ -24,7 +24,7 @@ export const ReelsConfig = {
   showComments: '/reels/show_comments/?reel_id=',
   editReel: '/reels/',
   changeWhoCanSee: '/reels/privacy/?reel_id=',
-  changeBlockPeople: '/reels/block-people/',
+  changeBlockPeople: '/reels/do-not-show/',
   getLikesReel: '/reels/statistics/liked_users?reel_id=',
   getRepostsReel: '/reels/statistics/shared_users?reel_id=',
   getCountriesReel: '/reels/statistics/country_views?reel_id=',
