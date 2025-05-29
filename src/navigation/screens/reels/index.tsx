@@ -819,7 +819,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         viewabilityConfig={viewabilityConfig}
         onEndReached={loadMoreReels}
         onEndReachedThreshold={0.5}
-        refreshing={isRefreshing}
+        refreshing={false}
         onRefresh={handleRefresh}
       />
       {(isFetchingNextPage || isRefreshing) && (

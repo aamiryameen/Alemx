@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import {
+  Animated,
+  Keyboard,
   Permission,
   PermissionsAndroid,
   Platform,
@@ -45,6 +47,7 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
     latitude: number;
     longitude: number;
   } | null>(null);
+  const [keyboardHeight] = useState(new Animated.Value(0));
 
   const parseCoordinate = (value: any): number => {
     const parsed = parseFloat(value);
@@ -158,6 +161,27 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
     requestLocation();
   }, []);
 
+  useEffect(() => {
+    const keyboardWillShowListener = Keyboard.addListener(
+      'keyboardWillShow',
+      event => {
+        keyboardHeight.setValue(event.endCoordinates.height);
+      }
+    );
+
+    const keyboardWillHideListener = Keyboard.addListener(
+      'keyboardWillHide',
+      () => {
+        keyboardHeight.setValue(0);
+      }
+    );
+
+    return () => {
+      keyboardWillShowListener.remove();
+      keyboardWillHideListener.remove();
+    };
+  }, []);
+
   function handleSwitchTab(tab: 'search' | 'map') {
     setActiveTab(tab);
   }
@@ -198,7 +222,9 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
         </TouchableOpacity>
       </View>
       {activeTab === 'search' && (
-        <View className='px-4 flex-1'>
+        <Animated.View
+          style={{ marginBottom: keyboardHeight }}
+          className='flex-1 px-4'>
           <View className='mb-2'>
             <SearchReels value={searchQuery} handleChange={handleSearch} />
           </View>
@@ -304,7 +330,7 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
               )}
             </>
           )}
-        </View>
+        </Animated.View>
       )}
       {activeTab === 'map' && (
         <View className='relative flex-1'>
