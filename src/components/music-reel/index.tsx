@@ -159,7 +159,9 @@ function MusicReel({ setPreviewStep, setReel }: PickSmileReelProps) {
               width: 0,
               waveform: music.waveform,
               duration: music.duration,
-              volume: 1
+              volume: 1,
+              startTime: null,
+              endTime: null
             }
           }));
 

@@ -300,7 +300,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
         formData.append('content', fileWithName);
 
         if (filter?.filter == null) {
-          formData.append('filters', {});
+          formData.append('filters', null);
         } else {
           formData.append(
             'filters',
@@ -380,7 +380,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
         };
 
         formData.append('content', fileWithName);
-        formData.append('filters', {});
+        formData.append('filters', null);
         formData.append('data', JSON.stringify({ texts: [], stickers: [] }));
 
         const response = await uploadContentReel(formData);
@@ -406,7 +406,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
         await uploadCover(reel.content.content);
       }
 
-      if (uploadedImageIdsRef.current) {
+      if (uploadedImageIdsRef.current && reel.music) {
         const reelData: AddReelSendData = {
           contents: uploadedImageIdsRef.current.map(String),
           cover:
@@ -446,6 +446,32 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
         const formData = new FormData();
 
         formData.append('data', JSON.stringify(reelData));
+
+        const end_time = reel?.music?.endTime ? reel?.music?.endTime : duration;
+
+        const musicData = {
+          start_for_cut: reel?.music?.startTime ?? null,
+          end_for_cut: end_time,
+          volume: reel?.music?.volume ?? 1,
+          start_time: null,
+          end_time: null
+        };
+
+        const musicFile = {
+          uri: reel?.music?.uri,
+          fileName: reel?.music?.fileName,
+          fileSize: reel?.music?.fileSize,
+          type: reel?.music?.type,
+          height: reel?.music?.height,
+          width: reel?.music?.width
+        };
+        const musicWithName = {
+          ...musicFile,
+          name: musicFile.fileName
+        };
+
+        formData.append('music_file', musicWithName);
+        formData.append('music_data', JSON.stringify(musicData));
 
         const response = await addReel(formData);
 

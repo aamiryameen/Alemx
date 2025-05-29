@@ -108,6 +108,18 @@ function WaveformView({
         let newPos = lastPositionRef.current + gestureState.dx;
         newPos = Math.max(0, Math.min(newPos, width - widthLine));
         pan.setValue(newPos - lastPositionRef.current);
+        const { startTime, endTime } = getSelectionBounds();
+        onSelectionChange?.(startTime, endTime);
+        setReel((prev: ReelCreateData) => ({
+          ...prev,
+          music: prev.music
+            ? {
+                ...prev.music,
+                startTime,
+                endTime
+              }
+            : null
+        }));
         forceUpdate(v => v + 1);
       },
       onPanResponderRelease: (_, gestureState) => {
@@ -116,6 +128,17 @@ function WaveformView({
         lastPositionRef.current = newPos;
         pan.flattenOffset();
         const { startTime, endTime } = getSelectionBounds();
+        onSelectionChange?.(startTime, endTime);
+        setReel((prev: ReelCreateData) => ({
+          ...prev,
+          music: prev.music
+            ? {
+                ...prev.music,
+                startTime,
+                endTime
+              }
+            : null
+        }));
       }
     })
   ).current;
@@ -291,7 +314,6 @@ function WaveformView({
                 </Svg>
               </View>
             </TouchableOpacity>
-
             {isCutting && (
               <Animated.View
                 ref={cutBlockRef}
@@ -302,7 +324,7 @@ function WaveformView({
                     top: 0,
                     left: 0,
                     width: widthLine,
-                    height: height + 18,
+                    height: height + 24,
                     backgroundColor: 'rgba(0, 122, 255, 0.2)',
                     borderWidth: 2,
                     borderColor: '#007AFF',

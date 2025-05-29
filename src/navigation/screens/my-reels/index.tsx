@@ -27,6 +27,7 @@ import FastImage from 'react-native-fast-image';
 import { Camera } from 'react-native-vision-camera';
 import RNFS from 'react-native-fs';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
+import Sound from 'react-native-sound';
 
 import { PermissionsAndroid, Platform } from 'react-native';
 
@@ -136,6 +137,7 @@ function MyReelsScreen() {
   const [isVisibleDelete, setIsVisibleDelete] = useState(false);
   const [isVisibleTimeHide, setIsVisibleTimeHide] = useState(false);
   const whoCanSeeRef = useRef<BottomSheetModal>(null);
+  const [musicPlayer, setMusicPlayer] = useState<Sound | null>(null);
 
   const reelsData = useMemo(() => {
     return storedReels;
@@ -335,10 +337,26 @@ function MyReelsScreen() {
   }
 
   function handleClickPause(id: number) {
-    setIsPause(prev => ({
-      ...prev,
-      [id]: !prev[id]
-    }));
+    setIsPause(prev => {
+      const newPauseState = {
+        ...prev,
+        [id]: !prev[id]
+      };
+
+      if (musicPlayer) {
+        if (newPauseState[id]) {
+          musicPlayer.pause();
+        } else {
+          musicPlayer.play(success => {
+            if (!success) {
+              console.error('Error resuming music');
+            }
+          });
+        }
+      }
+
+      return newPauseState;
+    });
   }
 
   function handleRedirectToProfileUser(user_id: string) {
@@ -846,6 +864,97 @@ function MyReelsScreen() {
     }
   }, [reelsData.length, isLoading, isFetchingNextPage, refetch]);
 
+  useEffect(() => {
+    if (musicPlayer) {
+      musicPlayer.stop();
+      musicPlayer.release();
+      setMusicPlayer(null);
+    }
+
+    if (
+      !activeItem ||
+      !activeItem.reel_music ||
+      activeItem.reel_music.length === 0
+    ) {
+      return;
+    }
+
+    const music = activeItem.reel_music[0];
+    if (!music?.music?.music_url) {
+      return;
+    }
+
+    const newMusic = new Sound(music.music.music_url, '', error => {
+      if (error) {
+        console.error('Error loading music:', error);
+        return;
+      }
+
+      if (music.volume) {
+        newMusic.setVolume(music.volume);
+      }
+
+      if (music.start_time) {
+        const startTime =
+          typeof music.start_time === 'string'
+            ? parseFloat(music.start_time)
+            : music.start_time;
+        newMusic.setCurrentTime(startTime);
+      }
+
+      newMusic.setNumberOfLoops(-1);
+
+      newMusic.play(success => {
+        if (!success) {
+          console.error('Error playing music');
+        }
+      });
+
+      const checkPlayback = () => {
+        newMusic.getCurrentTime(currentTime => {
+          const duration = newMusic.getDuration();
+
+          if (music.end_time && currentTime >= music.end_time) {
+            if (music.start_time) {
+              const startTime =
+                typeof music.start_time === 'string'
+                  ? parseFloat(music.start_time)
+                  : music.start_time;
+              newMusic.setCurrentTime(startTime);
+            } else {
+              newMusic.setCurrentTime(0);
+            }
+          } else if (currentTime >= duration - 0.1) {
+            if (music.start_time) {
+              const startTime =
+                typeof music.start_time === 'string'
+                  ? parseFloat(music.start_time)
+                  : music.start_time;
+              newMusic.setCurrentTime(startTime);
+            } else {
+              newMusic.setCurrentTime(0);
+            }
+          }
+        });
+      };
+
+      const interval = setInterval(checkPlayback, 100);
+
+      return () => {
+        clearInterval(interval);
+      };
+    });
+
+    setMusicPlayer(newMusic);
+
+    return () => {
+      if (newMusic) {
+        newMusic.stop();
+        newMusic.release();
+      }
+    };
+  }, [activeItem]);
+
   return (
     <SafeAreaView className='flex-1 relative' edges={[]}>
       <View className='flex-1'>
@@ -900,7 +1009,7 @@ function MyReelsScreen() {
         </View>
       </View>
       {(isFetchingNextPage || isRefreshing) && (
-        <View className='absolute top-0 bottom-0 left-0 right-0 items-center justify-center z-50'>
+        <View className='absolute top-5 left-0 right-0 items-center justify-center z-50'>
           <ActivityIndicator size='small' color='white' />
         </View>
       )}
