@@ -37,6 +37,11 @@ export interface ReelsData {
   total_shares: number;
   is_liked: boolean;
   allow_comments: boolean;
+  show_likes: boolean;
+  show_shares: boolean;
+  allow_download: boolean;
+  privacy_status: 'CLOSE_FRIENDS' | 'EVERYONE' | 'FOLLOWERS';
+  blocked_people: Record<string, string>;
   cover: string | null;
   reel_images: {
     reel_id: number;

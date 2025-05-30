@@ -35,12 +35,18 @@ interface PollReelProps {
   sheetRef: React.RefObject<BottomSheetModal> | null;
   reelId: string;
   whoCanSee: 'CLOSE_FRIENDS' | 'EVERYONE' | 'FOLLOWERS';
+  blocked_people?: Record<string, string>;
 }
 
 const screenHeight = Dimensions.get('window').height;
 const sheetHeight = screenHeight * 0.85;
 
-function ChangeWhoCanSeeReel({ sheetRef, reelId, whoCanSee }: PollReelProps) {
+function ChangeWhoCanSeeReel({
+  sheetRef,
+  reelId,
+  whoCanSee,
+  blocked_people
+}: PollReelProps) {
   const [step, setStep] = useState(1);
   const [tempWhoCanSee, setTempWhoCanSee] = useState<
     'CLOSE_FRIENDS' | 'EVERYONE' | 'FOLLOWERS'
@@ -177,6 +183,22 @@ function ChangeWhoCanSeeReel({ sheetRef, reelId, whoCanSee }: PollReelProps) {
     }
   }
 
+  useEffect(() => {
+    setTempWhoCanSee(whoCanSee);
+  }, [whoCanSee]);
+
+  useEffect(() => {
+    if (!blocked_people) return;
+
+    const users = Object.entries(blocked_people).map(([nickname, id]) => ({
+      id,
+      nickname,
+      profile_photo: ''
+    }));
+
+    setTempBlockedUsers(users);
+  }, [blocked_people]);
+
   return (
     <ActionSheet
       ref={sheetRef}
@@ -282,9 +304,9 @@ function ChangeWhoCanSeeReel({ sheetRef, reelId, whoCanSee }: PollReelProps) {
                 Add people
               </Text>
             </TouchableOpacity>
-            {/* {reel.blockPeople && reel.blockPeople.length !== 0 && (
+            {tempBlockedUsers && tempBlockedUsers.length !== 0 && (
               <ScrollView className='h-full mt-4'>
-                {reel.blockPeople.map(user => (
+                {tempBlockedUsers.map(user => (
                   <View className='flex-row items-center my-[10px]'>
                     <UserAvatar
                       category={'GRAY'}
@@ -297,7 +319,7 @@ function ChangeWhoCanSeeReel({ sheetRef, reelId, whoCanSee }: PollReelProps) {
                   </View>
                 ))}
               </ScrollView>
-            )} */}
+            )}
           </View>
         </View>
       )}
