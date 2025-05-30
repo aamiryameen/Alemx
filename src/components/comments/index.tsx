@@ -82,7 +82,6 @@ interface CommentsData {
   isSheetOpen: boolean;
   allowComments: boolean;
   toggleFeedComents?: (value: number) => void;
-  refetch?: () => void;
 }
 
 export interface CommentsItemData {
@@ -155,8 +154,7 @@ function Comments({
   postId,
   isSheetOpen,
   allowComments = true,
-  toggleFeedComents,
-  refetch
+  toggleFeedComents
 }: CommentsData) {
   const [activeReplyUser, setActiveReplyUser] = useState<{
     id: number;
@@ -394,7 +392,6 @@ function Comments({
 
       await createPostComment(data);
       toggleFeedComents && toggleFeedComents(postId);
-      refetch && refetch();
       refetchPostComments();
       setValueComment('');
       setMediaFileSend(null);
@@ -458,7 +455,6 @@ function Comments({
 
         await createReplyPostComment(data);
         toggleFeedComents && toggleFeedComents(postId);
-        refetch && refetch();
         refetchPostComments();
         setValueComment('');
         setActiveReplyUser(null);

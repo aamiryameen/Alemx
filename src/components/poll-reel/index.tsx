@@ -164,15 +164,15 @@ function PollReel({ sheetRef, reel, setReel }: PollReelProps) {
               </Text>
               <Text
                 className={`font-inter font-normal text-[13px] ${
-                  tempQuestion.length >= 15 ? 'text-[#ffa352]' : 'text-gray-22'
+                  tempQuestion.length >= 70 ? 'text-[#ffa352]' : 'text-gray-22'
                 }`}>
-                {tempQuestion.length}/20
+                {tempQuestion.length}/80
               </Text>
             </View>
             <TextInput
               value={tempQuestion}
               onChangeText={text => {
-                if (text.length <= 20) {
+                if (text.length <= 80) {
                   setTempQuestion(text);
                 }
               }}
@@ -210,7 +210,11 @@ function PollReel({ sheetRef, reel, setReel }: PollReelProps) {
                   </IconButton>
                   <TextInput
                     value={tempVariantTitle}
-                    onChangeText={setTempVariantTitle}
+                    onChangeText={text => {
+                      if (tempVariantTitle.length <= 20) {
+                        setTempVariantTitle(text);
+                      }
+                    }}
                     placeholderTextColor='rgba(255,255,255,0.6)'
                     className='p-2 font-inter font-normal text-[15px] text-lm-primary flex-1 py-[11px] px-3 border border-gray-2 bg-dm-primary rounded-xl ml-[8px]'
                     onStartShouldSetResponder={() => false}

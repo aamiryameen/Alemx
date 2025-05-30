@@ -54,21 +54,31 @@ interface FetchReelsReplyCommentsParams {
 
 interface ReelsReplyCommentsResponse {
   comments: ReplyCommentItemData[];
+  total_comments?: number;
 }
 
 async function fetchReelsReplyComments({
   pageParam,
   commentId
 }: FetchReelsReplyCommentsParams): Promise<ReelsReplyCommentsResponse> {
-  const res = await client.get(
-    `${ReelsConfig.gerReplyReelsComments}${commentId}?page=${
-      pageParam || 1
-    }&limit=${COMMENTS_LIMIT}`
-  );
+  try {
+    const res = await client.get(
+      `${ReelsConfig.gerReplyReelsComments}${commentId}?page=${
+        pageParam || 1
+      }&limit=${COMMENTS_LIMIT}`
+    );
 
-  return {
-    comments: res.data
-  };
+    return {
+      comments: Array.isArray(res.data) ? res.data : [],
+      total_comments: res.data?.length || 0
+    };
+  } catch (error) {
+    console.error('Error fetching reply comments:', error);
+    return {
+      comments: [],
+      total_comments: 0
+    };
+  }
 }
 
 function useReelsReplyComments(commentId: number, isSheetOpen: boolean) {
@@ -76,11 +86,12 @@ function useReelsReplyComments(commentId: number, isSheetOpen: boolean) {
     queryKey: [QUERY_KEYS.getReelsComments, commentId],
     queryFn: async ({ pageParam = 1 }) =>
       fetchReelsReplyComments({
-        pageParam,
+        pageParam: Number(pageParam),
         commentId
       }),
     getNextPageParam: (lastPage, allPages) => {
-      if (lastPage.comments.length < COMMENTS_LIMIT) return undefined;
+      if (!lastPage.comments || lastPage.comments.length < COMMENTS_LIMIT)
+        return undefined;
       return allPages.length + 1;
     },
     initialPageParam: 1,

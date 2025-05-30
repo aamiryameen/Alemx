@@ -29,7 +29,6 @@ interface PostControllersData {
   isFeed?: boolean;
   handleAddReactionToPost: (value: string) => void;
   handleShare: (value: number) => void;
-  refetch: () => void;
   toggleFeedLike?: (value: number) => void;
   toggleFeedComents?: (value: number) => void;
 }
@@ -40,7 +39,6 @@ function PostControllers({
   isFeed = false,
   handleAddReactionToPost,
   handleShare,
-  refetch,
   toggleFeedLike,
   toggleFeedComents
 }: PostControllersData) {
@@ -79,7 +77,6 @@ function PostControllers({
         await likePost(post?.id);
       }
 
-      await refetch();
       toggleFeedLike && toggleFeedLike(post?.id);
     } catch (e) {
       console.log('Error like post: ' + e);
@@ -205,7 +202,6 @@ function PostControllers({
         isSheetOpen={isSheetOpen}
         allowComments={post.allow_comments}
         toggleFeedComents={toggleFeedComents}
-        refetch={refetch}
       />
     </View>
   );

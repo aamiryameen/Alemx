@@ -71,6 +71,7 @@ interface CommentsData {
   allowComments: boolean;
   photoReel: string;
   toggleShareReel: (value: string) => void;
+  toggleCommentsReel: (value: string) => void;
 }
 
 export interface CommentsItemData {
@@ -145,7 +146,8 @@ function CommentsReels({
   isSheetOpen,
   allowComments = true,
   photoReel,
-  toggleShareReel
+  toggleShareReel,
+  toggleCommentsReel
 }: CommentsData) {
   const [activeReplyUser, setActiveReplyUser] = useState<{
     id: number;
@@ -292,6 +294,7 @@ function CommentsReels({
       await createReelsComment(data);
       refetchReelsComments();
       setValueComment('');
+      toggleCommentsReel && toggleCommentsReel(reelsId);
     } catch (e) {
       console.error('Error create comment: ' + e);
     }
@@ -314,6 +317,7 @@ function CommentsReels({
         refetchReelsComments();
         setValueComment('');
         setActiveReplyUser(null);
+        toggleCommentsReel && toggleCommentsReel(reelsId);
       }
     } catch (e) {
       console.error('Error create reply comment: ' + e);
@@ -773,6 +777,7 @@ function CommentsReels({
           handleOpenReportSheet={handleOpenReportSheet}
           handleCommentsClose={handleSheetDismiss}
           handleOpenShare={handleOpenShareSheet}
+          toggleCommentsReel={toggleCommentsReel}
         />
       ) : (
         <Animated.View
@@ -953,7 +958,9 @@ function CommentsReels({
                     placeholder='Write a message...'
                     className={`font-inter text-sm font-normal text-lm-primary px-3 h-[42px] bg-[#181a2a] border-r border-b border-l ${
                       !activeReplyUser && 'border-t'
-                    } border-blue-2  rounded-2xl pb-[2px] flex-1 ${
+                    } border-blue-2 rounded-2xl ${
+                      IS_IOS ? 'pb-[2px]' : 'pb-[10px]'
+                    } flex-1 ${
                       activeReplyUser && 'rounded-t-none border-blue-15'
                     }`}
                     placeholderTextColor='rgba(255, 255, 255, 0.3)'

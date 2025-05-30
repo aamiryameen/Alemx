@@ -90,6 +90,7 @@ export interface ReelsData {
     username: string;
     nickname: string;
     profile_photo: string;
+    followed: boolean;
   };
 }
 
