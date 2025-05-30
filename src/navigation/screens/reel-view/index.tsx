@@ -49,6 +49,7 @@ import ReportActionSheet from 'components/report-action-sheet';
 import NoticeTimeHide from 'components/notice-time-hide';
 import CancelPollReel from 'components/cancel-poll-reel';
 import LoadingModal from 'components/modals/loading';
+import FilteredImageWrapper from 'components/filtered-image-wrapper';
 
 import { IS_ANDROID, IS_IOS } from 'lib/constants/platform';
 import { formatSortReelsType } from 'lib/utils/format-types-reels';
@@ -492,6 +493,20 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
     const uri = reel?.reel_images[0]?.images.image_url.startsWith('/')
       ? `file://${reel?.reel_images[0]?.images.image_url}`
       : reel?.reel_images[0]?.images.image_url;
+    const rawFilters = reel?.reel_images[0]?.images.filters;
+    const parsedFilters = (() => {
+      if (!rawFilters) return null;
+      if (typeof rawFilters === 'object') return rawFilters;
+      if (typeof rawFilters === 'string') {
+        try {
+          return JSON.parse(rawFilters.replace(/'/g, '"'));
+        } catch (e) {
+          console.warn('Failed to parse filters:', e);
+          return null;
+        }
+      }
+      return null;
+    })();
 
     return (
       <View style={{ height: height, width: '100%' }}>
@@ -518,15 +533,16 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
               }}
             />
           ) : (
-            <FastImage
-              className='w-full h-full'
-              source={{ uri, priority: FastImage.priority.normal }}
-              resizeMode={FastImage.resizeMode.cover}
+            <FilteredImageWrapper
+              uri={uri as string}
+              filter={parsedFilters?.filter}
+              intensity={parsedFilters?.intensity}
+              style={{ width: '100%', height: '100%' }}
             />
           )}
         </TouchableOpacity>
         {isPause && (
-          <View className='absolute w-full h-full justify-center items-center'>
+          <View className='absolute w-full h-full justify-center items-center z-50'>
             <BlurButton
               icon={<PauseReelsIcon />}
               handleClick={() => {

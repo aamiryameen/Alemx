@@ -271,6 +271,23 @@ function EditReelScreen({
       const res = await getOneReel(reelId);
 
       if (res.success && res.data) {
+        setSettingsBtns(prev =>
+          prev.map(btn => {
+            switch (btn.title) {
+              case 'Allow comments':
+                return { ...btn, status: !!res.data.allow_comments };
+              case 'Allow reel downloads':
+                return { ...btn, status: !!res.data.allow_download };
+              case 'Show likes':
+                return { ...btn, status: !!res.data.show_likes };
+              case 'Show shares':
+                return { ...btn, status: !!res.data.show_shares };
+              default:
+                return btn;
+            }
+          })
+        );
+
         const mapped = mapReelToReelCreateData(res.data);
         setReel(mapped);
         setTempCoverId(mapped.cover?.id);

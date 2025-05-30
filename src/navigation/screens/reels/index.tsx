@@ -40,6 +40,7 @@ import ShareReels from 'components/share-reels';
 import CommentsReels from 'components/comments-reels';
 import ReportActionSheet from 'components/report-action-sheet';
 import TaggedPeople from 'components/tagged-people';
+import FilteredImageWrapper from 'components/filtered-image-wrapper';
 
 import {
   ReelsData,
@@ -55,6 +56,7 @@ import { reportReel } from 'services/reels/report-reel';
 import { addToBookmarksReel } from 'services/reels/add-to-bookmarks';
 import useFollow from 'services/user/use-follow';
 import useUnfollow from 'services/user/use-unfollow';
+import { getProfile } from 'services/user';
 
 import ArrowDownIcon from 'assets/svgs/arrow-down.svg';
 import BtcReelsIcon from 'assets/svgs/btc-reels.svg';
@@ -76,7 +78,6 @@ import SaveReelsIcon from 'assets/svgs/save-reels.svg';
 import ShareReelsIcon from 'assets/svgs/share-reels.svg';
 import PersonReelsIcon from 'assets/svgs/person-reels.svg';
 import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
-import { getProfile } from 'services/user';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 const videoHeight = 693.4545288085938;
@@ -437,6 +438,20 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     const uri = item.reel_images[0]?.images.image_url.startsWith('/')
       ? `file://${item.reel_images[0]?.images.image_url}`
       : item.reel_images[0]?.images.image_url;
+    const rawFilters = item.reel_images[0]?.images.filters;
+    const parsedFilters = (() => {
+      if (!rawFilters) return null;
+      if (typeof rawFilters === 'object') return rawFilters;
+      if (typeof rawFilters === 'string') {
+        try {
+          return JSON.parse(rawFilters.replace(/'/g, '"'));
+        } catch (e) {
+          console.warn('Failed to parse filters:', e);
+          return null;
+        }
+      }
+      return null;
+    })();
 
     return (
       <View style={{ height: height, width: '100%' }}>
@@ -465,17 +480,18 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
               }}
             />
           ) : (
-            <FastImage
-              className='w-full h-full'
-              source={{ uri, priority: FastImage.priority.normal }}
-              resizeMode={FastImage.resizeMode.cover}
+            <FilteredImageWrapper
+              uri={uri as string}
+              filter={parsedFilters?.filter}
+              intensity={parsedFilters?.intensity}
+              style={{ width: '100%', height: '100%' }}
             />
           )}
         </TouchableOpacity>
         {renderTexts(item?.reel_images[0]?.texts as ReelTextsData[])}
         {renderStickers(item?.reel_images[0]?.stickers as ReelStickersData[])}
         {isPause[item.id] && (
-          <View className='absolute w-full h-full justify-center items-center'>
+          <View className='absolute w-full h-full justify-center items-center z-50'>
             <BlurButton
               icon={<PauseReelsIcon />}
               handleClick={() => {

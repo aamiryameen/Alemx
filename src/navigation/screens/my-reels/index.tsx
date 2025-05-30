@@ -32,7 +32,10 @@ import Sound from 'react-native-sound';
 import { PermissionsAndroid, Platform } from 'react-native';
 
 import useUser from 'store/user';
-import { formatSortReelsType } from 'lib/utils/format-types-reels';
+import {
+  formatSortReelsType,
+  formatWhoCanSeeReel
+} from 'lib/utils/format-types-reels';
 import { IS_ANDROID, IS_IOS } from 'lib/constants/platform';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 
@@ -48,6 +51,7 @@ import TaggedPeople from 'components/tagged-people';
 import NoticeTimeHide from 'components/notice-time-hide';
 import CancelPollReel from 'components/cancel-poll-reel';
 import ChangeWhoCanSeeReel from 'components/change-who-can-see';
+import FilteredImageWrapper from 'components/filtered-image-wrapper';
 
 import {
   ReelsData,
@@ -649,6 +653,20 @@ function MyReelsScreen() {
     const uri = item.reel_images[0]?.images.image_url.startsWith('/')
       ? `file://${item.reel_images[0]?.images.image_url}`
       : item.reel_images[0]?.images.image_url;
+    const rawFilters = item.reel_images[0]?.images.filters;
+    const parsedFilters = (() => {
+      if (!rawFilters) return null;
+      if (typeof rawFilters === 'object') return rawFilters;
+      if (typeof rawFilters === 'string') {
+        try {
+          return JSON.parse(rawFilters.replace(/'/g, '"'));
+        } catch (e) {
+          console.warn('Failed to parse filters:', e);
+          return null;
+        }
+      }
+      return null;
+    })();
 
     return (
       <View style={{ height: height }} className='relative w-full'>
@@ -677,10 +695,11 @@ function MyReelsScreen() {
               }}
             />
           ) : (
-            <FastImage
-              className='w-full h-full'
-              source={{ uri, priority: FastImage.priority.normal }}
-              resizeMode={FastImage.resizeMode.cover}
+            <FilteredImageWrapper
+              uri={uri as string}
+              filter={parsedFilters?.filter}
+              intensity={parsedFilters?.intensity}
+              style={{ width: '100%', height: '100%' }}
             />
           )}
         </TouchableOpacity>
@@ -733,7 +752,7 @@ function MyReelsScreen() {
           </View>
         )}
         {isPause[item.id] && (
-          <View className='absolute w-full h-full justify-center items-center'>
+          <View className='absolute w-full h-full justify-center items-center z-50'>
             <BlurButton
               icon={<PauseReelsIcon />}
               handleClick={() => {
@@ -1122,7 +1141,7 @@ function MyReelsScreen() {
             disabled={!activeItem}>
             <EyeReelsIcon className='mr-2' />
             <Text className='font-inter font-normal text-[15px] text-center text-lm-primary'>
-              Everyone
+              {formatWhoCanSeeReel(activeItem?.privacy_status as string)}
             </Text>
           </TouchableOpacity>
         </View>
@@ -1243,8 +1262,13 @@ function MyReelsScreen() {
       <ChangeWhoCanSeeReel
         sheetRef={whoCanSeeRef}
         reelId={activeItem?.reel_id as string}
-        // whoCanSee={activeItem?.privacy as 'CLOSE_FRIENDS' | 'EVERYONE' | 'FOLLOWERS'}
-        whoCanSee='EVERYONE'
+        whoCanSee={
+          activeItem?.privacy_status as
+            | 'CLOSE_FRIENDS'
+            | 'EVERYONE'
+            | 'FOLLOWERS'
+        }
+        blocked_people={activeItem?.blocked_people}
       />
     </SafeAreaView>
   );
