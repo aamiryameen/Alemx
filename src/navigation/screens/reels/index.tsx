@@ -20,7 +20,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Video from 'react-native-video';
 import Slider from '@react-native-community/slider';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import Sound from 'react-native-sound';
 import { Camera } from 'react-native-vision-camera';
@@ -53,6 +53,8 @@ import { likeReel } from 'services/reels/like-reel';
 import { unlikeReel } from 'services/reels/unlike-reel';
 import { reportReel } from 'services/reels/report-reel';
 import { addToBookmarksReel } from 'services/reels/add-to-bookmarks';
+import useFollow from 'services/user/use-follow';
+import useUnfollow from 'services/user/use-unfollow';
 
 import ArrowDownIcon from 'assets/svgs/arrow-down.svg';
 import BtcReelsIcon from 'assets/svgs/btc-reels.svg';
@@ -74,6 +76,7 @@ import SaveReelsIcon from 'assets/svgs/save-reels.svg';
 import ShareReelsIcon from 'assets/svgs/share-reels.svg';
 import PersonReelsIcon from 'assets/svgs/person-reels.svg';
 import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
+import { getProfile } from 'services/user';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 const videoHeight = 693.4545288085938;
@@ -86,6 +89,14 @@ export interface DropDownReelsType {
   svg?: React.JSX.Element;
   onPress: () => void;
   customColor?: string;
+}
+
+interface CustomError extends Error {
+  response?: {
+    data?: {
+      error?: string;
+    };
+  };
 }
 
 function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
@@ -130,6 +141,12 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     activeItem?.reel_images[0]?.images.image_url.endsWith('.mov') ||
     activeItem?.reel_images[0]?.images.image_url.endsWith('.avi');
   const [musicPlayer, setMusicPlayer] = useState<Sound | null>(null);
+  const { mutate: follow } = useFollow();
+  const { mutate: unfollow } = useUnfollow();
+  const setUser = useUser(state => state.setUser);
+  const [wasPlaying, setWasPlaying] = useState(false);
+  const [isScreenFocused, setIsScreenFocused] = useState(true);
+  const lastActiveItemRef = useRef<ReelsData | null>(null);
 
   const onViewableItemsChanged = useRef(({ viewableItems }: any) => {
     if (viewableItems.length > 0) {
@@ -229,6 +246,56 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
       }
     }
   ];
+
+  function handleFollow() {
+    handlePressOutside();
+
+    const isFollowed = activeItem?.profile?.followed;
+    const changeFollowFunc = isFollowed ? unfollow : follow;
+
+    changeFollowFunc(activeItem?.profile?.user_id as string, {
+      onSuccess: async () => {
+        showSuccessToast(
+          isFollowed
+            ? `${activeItem?.profile?.username} unfollowed`
+            : `Now you are following ${activeItem?.profile?.username}`
+        );
+        const res = await getProfile();
+        if (res?.success && res?.data) {
+          setUser(res.data);
+
+          setStoredReels(prevReels => {
+            const updatedReels = prevReels.map(reel => {
+              if (reel.reel_id === activeItem?.reel_id) {
+                const newFollowed = !reel.profile.followed;
+                return {
+                  ...reel,
+                  profile: {
+                    ...reel.profile,
+                    followed: newFollowed
+                  }
+                };
+              }
+              return reel;
+            });
+
+            const updatedActiveItem = updatedReels.find(
+              reel => reel.reel_id === activeItem?.reel_id
+            );
+            if (updatedActiveItem) {
+              setActiveItem(updatedActiveItem);
+            }
+
+            return updatedReels;
+          });
+        }
+      },
+      onError: (error: CustomError) => {
+        const errorMessage = error?.response?.data?.error;
+        showErrorToast(errorMessage);
+      }
+    });
+  }
 
   async function handleSaveReel() {
     try {
@@ -424,39 +491,6 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         {!isPreviewVisible && (
           <View>
             <View className='absolute bottom-[33px] left-[0px] bg-transparent w-full px-6 flex-col'>
-              {/* <View className='flex-row justify-between mb-[25px]'>
-                <View>
-                  <BlurButton
-                    icon={<DollarReelsIcon />}
-                    handleClick={() => {
-                      handlePressOutside();
-                    }}
-                    width={40}
-                    height={40}
-                    borderRadius={20}
-                  />
-                  <View className='my-[20px]'>
-                    <BlurButton
-                      icon={<LineReelsIcon />}
-                      handleClick={() => {
-                        handlePressOutside();
-                      }}
-                      width={40}
-                      height={40}
-                      borderRadius={20}
-                    />
-                  </View>
-                  <BlurButton
-                    icon={<BtcReelsIcon />}
-                    handleClick={() => {
-                      handlePressOutside();
-                    }}
-                    width={40}
-                    height={40}
-                    borderRadius={20}
-                  />
-                </View>
-              </View> */}
               <View>
                 <View className='flex-row items-center'>
                   <TouchableOpacity
@@ -474,15 +508,15 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
                       {item.profile.nickname}
                     </Text>
                   </TouchableOpacity>
-                  <TouchableOpacity
-                    className='px-2 py-[5px] border border-gray-10 rounded-lg'
-                    onPress={() => {
-                      handlePressOutside();
-                    }}>
-                    <Text className='font-normal text-[14px] text-center text-lm-primary'>
-                      Follow
-                    </Text>
-                  </TouchableOpacity>
+                  {user?.user_id !== item.profile.user_id && (
+                    <TouchableOpacity
+                      className='px-2 py-[5px] border border-gray-10 rounded-lg'
+                      onPress={handleFollow}>
+                      <Text className='font-normal text-[14px] text-center text-lm-primary'>
+                        {item.profile.followed ? 'Unfollow' : 'Follow'}
+                      </Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
                 {item.caption && (
                   <ReelsTagText
@@ -714,13 +748,139 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     );
   }
 
-  useEffect(() => {
-    if (reelsData.length === 0 && !isLoading && !isFetchingNextPage) {
-      handleRefresh();
-    }
-  }, [reelsData.length, isLoading, isFetchingNextPage, handleRefresh]);
+  async function handleCommentsReelToggle(id: string) {
+    setStoredReels(prevReels =>
+      prevReels.map(reel => {
+        if (reel.reel_id === id) {
+          const commentsCount = reel.total_comments + 1;
+
+          return {
+            ...reel,
+            total_comments: commentsCount
+          };
+        }
+        return reel;
+      })
+    );
+  }
 
   useEffect(() => {
+    if (reelsData.length === 0 && !isLoading && !isFetchingNextPage) {
+      refetch();
+    }
+  }, [reelsData.length, isLoading, isFetchingNextPage, refetch]);
+
+  useEffect(() => {
+    if (activeItem) {
+      lastActiveItemRef.current = activeItem;
+    }
+  }, [activeItem]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const onFocus = () => {
+        setIsScreenFocused(true);
+        if (
+          wasPlaying &&
+          lastActiveItemRef.current?.reel_music?.[0]?.music?.music_url
+        ) {
+          const music = lastActiveItemRef.current.reel_music[0];
+          const newMusic = new Sound(music.music.music_url, '', error => {
+            if (error) {
+              console.error('Error loading music:', error);
+              return;
+            }
+
+            if (music.volume) {
+              newMusic.setVolume(music.volume);
+            }
+
+            if (music.start_time) {
+              const startTime =
+                typeof music.start_time === 'string'
+                  ? parseFloat(music.start_time)
+                  : music.start_time;
+              newMusic.setCurrentTime(startTime);
+            }
+
+            newMusic.setNumberOfLoops(-1);
+            newMusic.play(success => {
+              if (!success) {
+                console.error('Error playing music');
+              }
+            });
+
+            const checkPlayback = () => {
+              newMusic.getCurrentTime(currentTime => {
+                const duration = newMusic.getDuration();
+
+                if (
+                  music.end_time &&
+                  currentTime >= parseFloat(music.end_time.toString())
+                ) {
+                  if (music.start_time) {
+                    const startTime =
+                      typeof music.start_time === 'string'
+                        ? parseFloat(music.start_time)
+                        : music.start_time;
+                    newMusic.setCurrentTime(startTime);
+                  } else {
+                    newMusic.setCurrentTime(0);
+                  }
+                } else if (currentTime >= duration - 0.1) {
+                  if (music.start_time) {
+                    const startTime =
+                      typeof music.start_time === 'string'
+                        ? parseFloat(music.start_time)
+                        : music.start_time;
+                    newMusic.setCurrentTime(startTime);
+                  } else {
+                    newMusic.setCurrentTime(0);
+                  }
+                }
+              });
+            };
+
+            const interval = setInterval(checkPlayback, 100);
+            setMusicPlayer(newMusic);
+
+            return () => {
+              clearInterval(interval);
+            };
+          });
+        }
+      };
+
+      const onBlur = () => {
+        setIsScreenFocused(false);
+        if (musicPlayer) {
+          setWasPlaying(!musicPlayer.isPlaying());
+          musicPlayer.stop();
+          musicPlayer.release();
+          setMusicPlayer(null);
+        }
+      };
+
+      const unsubscribe = navigation.addListener('focus', onFocus);
+      const unsubscribeBlur = navigation.addListener('blur', onBlur);
+
+      onFocus();
+
+      return () => {
+        unsubscribe();
+        unsubscribeBlur();
+        if (musicPlayer) {
+          musicPlayer.stop();
+          musicPlayer.release();
+          setMusicPlayer(null);
+        }
+      };
+    }, [wasPlaying, navigation])
+  );
+
+  useEffect(() => {
+    if (!isScreenFocused) return;
+
     if (musicPlayer) {
       musicPlayer.stop();
       musicPlayer.release();
@@ -763,6 +923,8 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
       newMusic.play(success => {
         if (!success) {
           console.error('Error playing music');
+        } else {
+          setWasPlaying(true);
         }
       });
 
@@ -770,7 +932,10 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         newMusic.getCurrentTime(currentTime => {
           const duration = newMusic.getDuration();
 
-          if (music.end_time && currentTime >= music.end_time) {
+          if (
+            music.end_time &&
+            currentTime >= parseFloat(music.end_time.toString())
+          ) {
             if (music.start_time) {
               const startTime =
                 typeof music.start_time === 'string'
@@ -809,7 +974,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         newMusic.release();
       }
     };
-  }, [activeItem]);
+  }, [activeItem, isScreenFocused]);
 
   return (
     <SafeAreaView className='flex-1' edges={[]}>
@@ -831,9 +996,11 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         onRefresh={handleRefresh}
       />
       {(isFetchingNextPage || isRefreshing) && (
-        <View className='absolute top-5 left-0 right-0 items-center justify-center z-50'>
+        <SafeAreaView
+          edges={['left', 'right', 'top']}
+          className='absolute left-0 right-0 items-center justify-center z-50 top-10'>
           <ActivityIndicator size='small' color='white' />
-        </View>
+        </SafeAreaView>
       )}
       {isSliderVisible && isVideo && (
         <View className='absolute bottom-[-18px] left-5 right-5 z-50 h-[35px] justify-end mx-[-24px]'>
@@ -955,6 +1122,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         allowComments
         photoReel={activeItem?.reel_images[0]?.images.image_url || ''}
         toggleShareReel={handleShareReelToggle}
+        toggleCommentsReel={handleCommentsReelToggle}
       />
       <ReportActionSheet
         sheetRef={reportSheetRef}

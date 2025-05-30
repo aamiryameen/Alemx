@@ -17,7 +17,7 @@ import FastImage from 'react-native-fast-image';
 import Slider from '@react-native-community/slider';
 import { Camera } from 'react-native-vision-camera';
 import RNFS from 'react-native-fs';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
 import Sound from 'react-native-sound';
@@ -109,6 +109,9 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
   const [isVisibleTimeHide, setIsVisibleTimeHide] = useState(false);
   const [isVisibleDelete, setIsVisibleDelete] = useState(false);
   const [musicPlayer, setMusicPlayer] = useState<Sound | null>(null);
+  const [wasPlaying, setWasPlaying] = useState(false);
+  const [isScreenFocused, setIsScreenFocused] = useState(true);
+  const lastActiveItemRef = useRef<ReelsData | null>(null);
 
   const menuTypes: DropDownReelsType[] =
     user?.user_id === reel?.profile?.user_id
@@ -426,6 +429,21 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
     );
   }
 
+  function handleCommentsReelToggle() {
+    if (!reel) return;
+
+    const commentsCount = reel.total_comments + 1;
+
+    setReel(prev =>
+      prev
+        ? {
+            ...prev,
+            total_comments: commentsCount
+          }
+        : null
+    );
+  }
+
   const handleCloseReportSheet = useCallback(() => {
     if (reportSheetRef?.current) {
       reportSheetRef.current.dismiss();
@@ -663,7 +681,204 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
     }
   }, [reelId]);
 
+  // useEffect(() => {
+  //   if (musicPlayer) {
+  //     musicPlayer.stop();
+  //     musicPlayer.release();
+  //     setMusicPlayer(null);
+  //   }
+
+  //   if (!reel || !reel.reel_music || reel.reel_music.length === 0) {
+  //     return;
+  //   }
+
+  //   const music = reel.reel_music[0];
+  //   if (!music?.music?.music_url) {
+  //     return;
+  //   }
+
+  //   const newMusic = new Sound(music.music.music_url, '', error => {
+  //     if (error) {
+  //       console.error('Error loading music:', error);
+  //       return;
+  //     }
+
+  //     if (music.volume) {
+  //       newMusic.setVolume(music.volume);
+  //     }
+
+  //     if (music.start_time) {
+  //       const startTime =
+  //         typeof music.start_time === 'string'
+  //           ? parseFloat(music.start_time)
+  //           : music.start_time;
+  //       newMusic.setCurrentTime(startTime);
+  //     }
+
+  //     newMusic.setNumberOfLoops(-1);
+
+  //     newMusic.play(success => {
+  //       if (!success) {
+  //         console.error('Error playing music');
+  //       }
+  //     });
+
+  //     const checkPlayback = () => {
+  //       newMusic.getCurrentTime(currentTime => {
+  //         const duration = newMusic.getDuration();
+
+  //         if (music.end_time && currentTime >= music.end_time) {
+  //           if (music.start_time) {
+  //             const startTime =
+  //               typeof music.start_time === 'string'
+  //                 ? parseFloat(music.start_time)
+  //                 : music.start_time;
+  //             newMusic.setCurrentTime(startTime);
+  //           } else {
+  //             newMusic.setCurrentTime(0);
+  //           }
+  //         } else if (currentTime >= duration - 0.1) {
+  //           if (music.start_time) {
+  //             const startTime =
+  //               typeof music.start_time === 'string'
+  //                 ? parseFloat(music.start_time)
+  //                 : music.start_time;
+  //             newMusic.setCurrentTime(startTime);
+  //           } else {
+  //             newMusic.setCurrentTime(0);
+  //           }
+  //         }
+  //       });
+  //     };
+
+  //     const interval = setInterval(checkPlayback, 100);
+
+  //     return () => {
+  //       clearInterval(interval);
+  //     };
+  //   });
+
+  //   setMusicPlayer(newMusic);
+
+  //   return () => {
+  //     if (newMusic) {
+  //       newMusic.stop();
+  //       newMusic.release();
+  //     }
+  //   };
+  // }, [reel]);
+
   useEffect(() => {
+    if (reel) {
+      lastActiveItemRef.current = reel;
+    }
+  }, [reel]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const onFocus = () => {
+        setIsScreenFocused(true);
+        if (
+          wasPlaying &&
+          lastActiveItemRef.current?.reel_music?.[0]?.music?.music_url
+        ) {
+          const music = lastActiveItemRef.current.reel_music[0];
+          const newMusic = new Sound(music.music.music_url, '', error => {
+            if (error) {
+              console.error('Error loading music:', error);
+              return;
+            }
+
+            if (music.volume) {
+              newMusic.setVolume(music.volume);
+            }
+
+            if (music.start_time) {
+              const startTime =
+                typeof music.start_time === 'string'
+                  ? parseFloat(music.start_time)
+                  : music.start_time;
+              newMusic.setCurrentTime(startTime);
+            }
+
+            newMusic.setNumberOfLoops(-1);
+            newMusic.play(success => {
+              if (!success) {
+                console.error('Error playing music');
+              }
+            });
+
+            const checkPlayback = () => {
+              newMusic.getCurrentTime(currentTime => {
+                const duration = newMusic.getDuration();
+
+                if (
+                  music.end_time &&
+                  currentTime >= parseFloat(music.end_time.toString())
+                ) {
+                  if (music.start_time) {
+                    const startTime =
+                      typeof music.start_time === 'string'
+                        ? parseFloat(music.start_time)
+                        : music.start_time;
+                    newMusic.setCurrentTime(startTime);
+                  } else {
+                    newMusic.setCurrentTime(0);
+                  }
+                } else if (currentTime >= duration - 0.1) {
+                  if (music.start_time) {
+                    const startTime =
+                      typeof music.start_time === 'string'
+                        ? parseFloat(music.start_time)
+                        : music.start_time;
+                    newMusic.setCurrentTime(startTime);
+                  } else {
+                    newMusic.setCurrentTime(0);
+                  }
+                }
+              });
+            };
+
+            const interval = setInterval(checkPlayback, 100);
+            setMusicPlayer(newMusic);
+
+            return () => {
+              clearInterval(interval);
+            };
+          });
+        }
+      };
+
+      const onBlur = () => {
+        setIsScreenFocused(false);
+        if (musicPlayer) {
+          setWasPlaying(!musicPlayer.isPlaying());
+          musicPlayer.stop();
+          musicPlayer.release();
+          setMusicPlayer(null);
+        }
+      };
+
+      const unsubscribe = navigation.addListener('focus', onFocus);
+      const unsubscribeBlur = navigation.addListener('blur', onBlur);
+
+      onFocus();
+
+      return () => {
+        unsubscribe();
+        unsubscribeBlur();
+        if (musicPlayer) {
+          musicPlayer.stop();
+          musicPlayer.release();
+          setMusicPlayer(null);
+        }
+      };
+    }, [wasPlaying, navigation])
+  );
+
+  useEffect(() => {
+    if (!isScreenFocused) return;
+
     if (musicPlayer) {
       musicPlayer.stop();
       musicPlayer.release();
@@ -702,6 +917,8 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
       newMusic.play(success => {
         if (!success) {
           console.error('Error playing music');
+        } else {
+          setWasPlaying(true);
         }
       });
 
@@ -709,7 +926,10 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
         newMusic.getCurrentTime(currentTime => {
           const duration = newMusic.getDuration();
 
-          if (music.end_time && currentTime >= music.end_time) {
+          if (
+            music.end_time &&
+            currentTime >= parseFloat(music.end_time.toString())
+          ) {
             if (music.start_time) {
               const startTime =
                 typeof music.start_time === 'string'
@@ -748,7 +968,7 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
         newMusic.release();
       }
     };
-  }, [reel]);
+  }, [reel, isScreenFocused]);
 
   return (
     <SafeAreaView className='flex-1' edges={[]}>
@@ -853,6 +1073,7 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
         allowComments
         photoReel={reel?.reel_images[0]?.images.image_url || ''}
         toggleShareReel={handleShareReelToggle}
+        toggleCommentsReel={handleCommentsReelToggle}
       />
       <ReportActionSheet
         sheetRef={reportSheetRef}

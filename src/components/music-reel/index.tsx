@@ -65,10 +65,12 @@ function MusicReel({ setPreviewStep, setReel }: PickSmileReelProps) {
           currentOffset
         );
 
+        const filteredResults = data.results.slice(1);
+
         if (isNewSearch) {
-          setMusic(data.results);
+          setMusic(filteredResults);
         } else {
-          setMusic(prev => [...prev, ...data.results]);
+          setMusic(prev => [...prev, ...filteredResults]);
         }
 
         setOffset(currentOffset + data.results.length);
@@ -216,7 +218,7 @@ function MusicReel({ setPreviewStep, setReel }: PickSmileReelProps) {
                   resizeMode={FastImage.resizeMode.cover}
                 />
                 <Text className='font-inter font-medium text-[15px] text-black-9 ml-2'>
-                  Add Song
+                  Add Song {Math.round(downloadingMusic.progress * 100)}%
                 </Text>
               </View>
               <TouchableOpacity

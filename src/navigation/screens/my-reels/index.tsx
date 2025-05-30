@@ -21,7 +21,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Video from 'react-native-video';
 import Slider from '@react-native-community/slider';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import FastImage from 'react-native-fast-image';
 import { Camera } from 'react-native-vision-camera';
@@ -138,6 +138,9 @@ function MyReelsScreen() {
   const [isVisibleTimeHide, setIsVisibleTimeHide] = useState(false);
   const whoCanSeeRef = useRef<BottomSheetModal>(null);
   const [musicPlayer, setMusicPlayer] = useState<Sound | null>(null);
+  const [wasPlaying, setWasPlaying] = useState(false);
+  const [isScreenFocused, setIsScreenFocused] = useState(true);
+  const lastActiveItemRef = useRef<ReelsData | null>(null);
 
   const reelsData = useMemo(() => {
     return storedReels;
@@ -506,6 +509,23 @@ function MyReelsScreen() {
     }
   }
 
+  async function handleCommentsReelToggle(id: string) {
+    console.log('handleCommentsReelToggle', id);
+    setStoredReels(prevReels =>
+      prevReels.map(reel => {
+        if (reel.reel_id === id) {
+          const commentsCount = reel.total_comments + 1;
+
+          return {
+            ...reel,
+            total_comments: commentsCount
+          };
+        }
+        return reel;
+      })
+    );
+  }
+
   async function handleShareReelToggle(id: string) {
     setStoredReels(prevReels =>
       prevReels.map(reel => {
@@ -865,6 +885,116 @@ function MyReelsScreen() {
   }, [reelsData.length, isLoading, isFetchingNextPage, refetch]);
 
   useEffect(() => {
+    if (activeItem) {
+      lastActiveItemRef.current = activeItem;
+    }
+  }, [activeItem]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const onFocus = () => {
+        setIsScreenFocused(true);
+        if (
+          wasPlaying &&
+          lastActiveItemRef.current?.reel_music?.[0]?.music?.music_url
+        ) {
+          const music = lastActiveItemRef.current.reel_music[0];
+          const newMusic = new Sound(music.music.music_url, '', error => {
+            if (error) {
+              console.error('Error loading music:', error);
+              return;
+            }
+
+            if (music.volume) {
+              newMusic.setVolume(music.volume);
+            }
+
+            if (music.start_time) {
+              const startTime =
+                typeof music.start_time === 'string'
+                  ? parseFloat(music.start_time)
+                  : music.start_time;
+              newMusic.setCurrentTime(startTime);
+            }
+
+            newMusic.setNumberOfLoops(-1);
+            newMusic.play(success => {
+              if (!success) {
+                console.error('Error playing music');
+              }
+            });
+
+            const checkPlayback = () => {
+              newMusic.getCurrentTime(currentTime => {
+                const duration = newMusic.getDuration();
+
+                if (
+                  music.end_time &&
+                  currentTime >= parseFloat(music.end_time.toString())
+                ) {
+                  if (music.start_time) {
+                    const startTime =
+                      typeof music.start_time === 'string'
+                        ? parseFloat(music.start_time)
+                        : music.start_time;
+                    newMusic.setCurrentTime(startTime);
+                  } else {
+                    newMusic.setCurrentTime(0);
+                  }
+                } else if (currentTime >= duration - 0.1) {
+                  if (music.start_time) {
+                    const startTime =
+                      typeof music.start_time === 'string'
+                        ? parseFloat(music.start_time)
+                        : music.start_time;
+                    newMusic.setCurrentTime(startTime);
+                  } else {
+                    newMusic.setCurrentTime(0);
+                  }
+                }
+              });
+            };
+
+            const interval = setInterval(checkPlayback, 100);
+            setMusicPlayer(newMusic);
+
+            return () => {
+              clearInterval(interval);
+            };
+          });
+        }
+      };
+
+      const onBlur = () => {
+        setIsScreenFocused(false);
+        if (musicPlayer) {
+          setWasPlaying(!musicPlayer.isPlaying());
+          musicPlayer.stop();
+          musicPlayer.release();
+          setMusicPlayer(null);
+        }
+      };
+
+      const unsubscribe = navigation.addListener('focus', onFocus);
+      const unsubscribeBlur = navigation.addListener('blur', onBlur);
+
+      onFocus();
+
+      return () => {
+        unsubscribe();
+        unsubscribeBlur();
+        if (musicPlayer) {
+          musicPlayer.stop();
+          musicPlayer.release();
+          setMusicPlayer(null);
+        }
+      };
+    }, [wasPlaying, navigation])
+  );
+
+  useEffect(() => {
+    if (!isScreenFocused) return;
+
     if (musicPlayer) {
       musicPlayer.stop();
       musicPlayer.release();
@@ -907,6 +1037,8 @@ function MyReelsScreen() {
       newMusic.play(success => {
         if (!success) {
           console.error('Error playing music');
+        } else {
+          setWasPlaying(true);
         }
       });
 
@@ -914,7 +1046,10 @@ function MyReelsScreen() {
         newMusic.getCurrentTime(currentTime => {
           const duration = newMusic.getDuration();
 
-          if (music.end_time && currentTime >= music.end_time) {
+          if (
+            music.end_time &&
+            currentTime >= parseFloat(music.end_time.toString())
+          ) {
             if (music.start_time) {
               const startTime =
                 typeof music.start_time === 'string'
@@ -953,7 +1088,7 @@ function MyReelsScreen() {
         newMusic.release();
       }
     };
-  }, [activeItem]);
+  }, [activeItem, isScreenFocused]);
 
   return (
     <SafeAreaView className='flex-1 relative' edges={[]}>
@@ -1087,6 +1222,7 @@ function MyReelsScreen() {
         allowComments
         photoReel={activeItem?.reel_images[0]?.images.image_url || ''}
         toggleShareReel={handleShareReelToggle}
+        toggleCommentsReel={handleCommentsReelToggle}
       />
       <ReportActionSheet
         sheetRef={reportSheetRef}

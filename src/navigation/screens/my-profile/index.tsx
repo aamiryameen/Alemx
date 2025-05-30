@@ -109,9 +109,9 @@ function MyProfileScreen({
     isFetchingNextPage: isFetchingNextPageVideos,
     refetchVideosPosts
   } = useRefetchVideosPosts(selectedTabId, PROFILE_TAB_BTNS);
-  const posts = userPostData?.pages.flatMap(page => page.data.posts) || [];
-  const photosPosts = photosPostData?.pages.flatMap(page => page) || [];
-  const photosVideos = videosPostData?.pages.flatMap(page => page) || [];
+  const [posts, setPosts] = useState<any[]>([]);
+  const [photosPosts, setPhotosPosts] = useState<any[]>([]);
+  const [photosVideos, setPhotosVideos] = useState<any[]>([]);
   const sendMenuSheetRef = useRef<BottomSheetModal>(null);
   const controllersSheetRef = useRef<BottomSheetModal>(null);
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
@@ -304,6 +304,18 @@ function MyProfileScreen({
       toggleSuccessModalVisible();
     }
   }, [route.params]);
+
+  useEffect(() => {
+    setPosts(userPostData?.pages.flatMap(page => page.data.posts) || []);
+  }, [userPostData]);
+
+  useEffect(() => {
+    setPhotosPosts(photosPostData?.pages.flatMap(page => page) || []);
+  }, [photosPostData]);
+
+  useEffect(() => {
+    setPhotosVideos(videosPostData?.pages.flatMap(page => page) || []);
+  }, [videosPostData]);
 
   const formatNumber = (num: number | null): string => {
     if (num === null) {
@@ -510,6 +522,132 @@ function MyProfileScreen({
     }
   }
 
+  const handleLike = useCallback(
+    (postId: number) => {
+      if (selectedTabId === 0) {
+        const updatedPosts = posts.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                is_liked: !post.is_liked,
+                total_likes: post.is_liked
+                  ? post.total_likes - 1
+                  : post.total_likes + 1
+              }
+            : post
+        );
+        setPosts(updatedPosts);
+      }
+      if (selectedTabId === 2) {
+        const updatedPosts = photosPosts.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                is_liked: !post.is_liked,
+                total_likes: post.is_liked
+                  ? post.total_likes - 1
+                  : post.total_likes + 1
+              }
+            : post
+        );
+        setPhotosPosts(updatedPosts);
+      }
+      if (selectedTabId === 3) {
+        const updatedPosts = photosVideos.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                is_liked: !post.is_liked,
+                total_likes: post.is_liked
+                  ? post.total_likes - 1
+                  : post.total_likes + 1
+              }
+            : post
+        );
+        setPhotosVideos(updatedPosts);
+      }
+    },
+    [posts, photosPosts, photosVideos, selectedTabId]
+  );
+
+  const handleComents = useCallback(
+    (postId: number) => {
+      if (selectedTabId === 0) {
+        const updatedPosts = posts.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                total_comments: post.total_comments + 1
+              }
+            : post
+        );
+        setPosts(updatedPosts);
+      }
+      if (selectedTabId === 2) {
+        const updatedPosts = photosPosts.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                total_comments: post.total_comments + 1
+              }
+            : post
+        );
+        setPhotosPosts(updatedPosts);
+      }
+      if (selectedTabId === 3) {
+        const updatedPosts = photosVideos.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                total_comments: post.total_comments + 1
+              }
+            : post
+        );
+        setPhotosVideos(updatedPosts);
+      }
+    },
+    [posts, photosPosts, photosVideos, selectedTabId]
+  );
+
+  const handleRepost = useCallback(
+    (postId: number) => {
+      if (selectedTabId === 0) {
+        const updatedPosts = posts.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                total_reposts: post.total_reposts + 1
+              }
+            : post
+        );
+        setPosts(updatedPosts);
+      }
+      if (selectedTabId === 2) {
+        const updatedPosts = photosPosts.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                total_reposts: post.total_reposts + 1
+              }
+            : post
+        );
+        setPhotosPosts(updatedPosts);
+      }
+      if (selectedTabId === 3) {
+        const updatedPosts = photosVideos.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                total_reposts: post.total_reposts + 1
+              }
+            : post
+        );
+        setPhotosVideos(updatedPosts);
+      }
+    },
+    [posts, photosPosts, photosVideos, selectedTabId]
+  );
+
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <StatusBar translucent backgroundColor='transparent' />
@@ -519,7 +657,13 @@ function MyProfileScreen({
         keyExtractor={(_, index) => index.toString()}
         renderItem={({ item }) => (
           <View className='px-4'>
-            <ProfilePosts item={item} refetch={allRefetch} />
+            <ProfilePosts
+              item={item}
+              toggleFeedLike={handleLike}
+              toggleFeedComents={handleComents}
+              toggleFeedRepost={handleRepost}
+              refetch={allRefetch}
+            />
           </View>
         )}
         ListHeaderComponent={

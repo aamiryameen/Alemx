@@ -602,7 +602,7 @@ const ProfilePosts = ({
     try {
       if (item?.is_saved) {
         await unSavePost(item.id);
-        showSuccessToast('The post was successfully deleted from saved posts');
+        showSuccessToast('Post removed from saved');
       } else {
         await savePost(item.id);
         showSuccessToast('The post was successfully saved');
@@ -1046,7 +1046,6 @@ const ProfilePosts = ({
           isFeed={isFeed}
           handleAddReactionToPost={handleAddReactionToPost}
           handleShare={handleOpenShareSheet}
-          refetch={refetch}
           toggleFeedLike={toggleFeedLike}
           toggleFeedComents={toggleFeedComents}
         />

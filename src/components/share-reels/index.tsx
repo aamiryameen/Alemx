@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Dimensions,
   Linking,
@@ -47,6 +47,7 @@ import Facebook from 'assets/svgs/facebook.svg';
 import Instagram from 'assets/svgs/instagram.svg';
 import Discord from 'assets/svgs/discord.svg';
 import Viber from 'assets/svgs/viber.svg';
+import { fetchShareReelLink } from 'services/reels/fetch-share-link';
 
 const screenHeight = Dimensions.get('window').height;
 const sheetHeight = screenHeight * 0.85;
@@ -73,7 +74,6 @@ function ShareReels({
     useSavedSearchResults();
   const [isCopy, setIsCopy] = useState(false);
   const me = useUser(state => state.user);
-  const referralLink = '123';
   const links = [
     {
       icon: <AddCircleIcon />,
@@ -103,9 +103,7 @@ function ShareReels({
       icon: <WhatsApp width={55} height={55} />,
       title: 'WhatsApp',
       onPress: () =>
-        openLink(
-          `https://wa.me/?text=${encodeURIComponent(referralLink || '')}`
-        ),
+        openLink(`https://wa.me/?text=${encodeURIComponent(shareLink || '')}`),
       bg: false
     },
     {
@@ -114,7 +112,7 @@ function ShareReels({
       onPress: () =>
         openLink(
           `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-            referralLink || ''
+            shareLink || ''
           )}`
         ),
       bg: false
@@ -125,7 +123,7 @@ function ShareReels({
       onPress: () =>
         openLink(
           `https://www.instagram.com/direct/new/?text=${encodeURIComponent(
-            referralLink || ''
+            shareLink || ''
           )}`
         ),
       bg: false
@@ -136,7 +134,7 @@ function ShareReels({
       onPress: () =>
         openLink(
           `https://discord.com/channels/@me?message=${encodeURIComponent(
-            referralLink || ''
+            shareLink || ''
           )}`
         ),
       bg: false
@@ -147,7 +145,7 @@ function ShareReels({
       onPress: () =>
         openLink(
           `https://invite.viber.com/?text=${encodeURIComponent(
-            referralLink || ''
+            shareLink || ''
           )}`
         ),
       bg: false
@@ -165,6 +163,7 @@ function ShareReels({
   }, [searchedUsersData, searchValue, isOpen]);
   const [activeUser, setActiveUser] = useState<SearchedUserType | null>(null);
   const [message, setMessage] = useState('');
+  const [shareLink, setShareLink] = useState<string | null>(null);
 
   async function hasAndroidPermission() {
     const checkPermissions = async () => {
@@ -258,14 +257,14 @@ function ShareReels({
   }
 
   function openLink(url: string) {
-    if (!referralLink) {
+    if (!shareLink) {
       showErrorToast('Referral link is missing!');
       return;
     }
 
     try {
       Linking.openURL(url);
-      Clipboard.setString(referralLink);
+      Clipboard.setString(shareLink);
     } catch (error) {
       console.error('Error opening link:', error);
       showErrorToast('Failed to open link. Please try again.');
@@ -290,15 +289,17 @@ function ShareReels({
   }
 
   function handleCopy() {
-    Clipboard.setString(referralLink);
-    setIsCopy(true);
+    if (shareLink) {
+      Clipboard.setString(shareLink);
+      setIsCopy(true);
+    }
   }
 
   async function shareMoreLink() {
     try {
       const shareOptions = {
         title: 'Share profile',
-        url: '123'
+        url: shareLink || ''
       };
 
       await Share.open(shareOptions);
@@ -339,10 +340,30 @@ function ShareReels({
       await countShareReel(reelId);
       toggleShareReel && toggleShareReel(reelId);
       showSuccessToast(`You've successfully shared the reel`);
+      setMessage('');
+      setActiveUser(null);
     } catch (e) {
       console.error('Error get profile: ' + e);
     }
   }
+
+  async function handleFetchShareLink() {
+    try {
+      const res = await fetchShareReelLink(reelId);
+
+      if (res) {
+        setShareLink(res.data.url);
+      }
+    } catch (e) {
+      console.log('Error fetch share link: ' + e);
+    }
+  }
+
+  useEffect(() => {
+    if (isOpen) {
+      handleFetchShareLink();
+    }
+  }, [isOpen]);
 
   return (
     <ActionSheet
@@ -417,13 +438,15 @@ function ShareReels({
               handleChange={setMessage}
               handleSendMessage={() => handleSendMessage(activeUser, true)}
             />
-            <TouchableOpacity
-              className='bg-red-8 rounded-2xl justify-center items-center h-[42px] mt-3'
-              onPress={() => handleSendMessage(activeUser, true)}>
-              <Text className='font-inter text-sm font-semibold text-lm-primary'>
-                Send
-              </Text>
-            </TouchableOpacity>
+            {!message && (
+              <TouchableOpacity
+                className='bg-red-8 rounded-2xl justify-center items-center h-[42px] mt-3'
+                onPress={() => handleSendMessage(activeUser, true)}>
+                <Text className='font-inter text-sm font-semibold text-lm-primary'>
+                  Send
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
         ) : (
           <View className='mx-[-20px] px-2 mb-2 border-t border-gray-2 pt-4 flex-1 max-h-[120px]'>

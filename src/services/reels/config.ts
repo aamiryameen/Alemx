@@ -28,5 +28,6 @@ export const ReelsConfig = {
   getLikesReel: '/reels/statistics/liked_users?reel_id=',
   getRepostsReel: '/reels/statistics/shared_users?reel_id=',
   getCountriesReel: '/reels/statistics/country_views?reel_id=',
-  countShareReel: '/reels/view/?reel_id='
+  countShareReel: '/reels/view/?reel_id=',
+  shareLink: '/reels/share/link?reel_id='
 } as const;
