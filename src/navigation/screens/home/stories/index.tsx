@@ -15,6 +15,7 @@ import HomeStoryCard from './story';
 import UserAvatar from 'components/avatar/user';
 
 import PlusIcon from 'assets/svgs/plus.svg';
+import useRefetchFeedStories from 'store/is-refetch-feed-stories';
 
 interface HomePageStoriesProps {
   data: {
@@ -26,6 +27,7 @@ function HomePageStories({ data }: HomePageStoriesProps) {
   const user = useUser(state => state.user);
   const navigation =
     useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
+  const isRefetch = useRefetchFeedStories(state => state.isRefetchFeedStories);
 
   const { cachedData, myStories, profileIds } = useMemo(() => {
     if (!data?.data || !Array.isArray(data.data)) {
@@ -44,7 +46,8 @@ function HomePageStories({ data }: HomePageStoriesProps) {
         ? data.data.filter(item => item.profile.user_id !== user?.user_id)
         : data.data
     };
-  }, [data, user?.user_id]);
+    // }, [data, user?.user_id]);
+  }, [user?.user_id, isRefetch]);
 
   const handleNavigateToAddStory = async () => {
     const cameraPermission = await Camera.requestCameraPermission();

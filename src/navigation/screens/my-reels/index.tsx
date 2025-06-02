@@ -1141,7 +1141,8 @@ function MyReelsScreen() {
             disabled={!activeItem}>
             <EyeReelsIcon className='mr-2' />
             <Text className='font-inter font-normal text-[15px] text-center text-lm-primary'>
-              {formatWhoCanSeeReel(activeItem?.privacy_status as string)}
+              {formatWhoCanSeeReel(activeItem?.privacy_status as string) ||
+                'Everyone'}
             </Text>
           </TouchableOpacity>
         </View>

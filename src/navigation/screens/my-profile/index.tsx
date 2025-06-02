@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 
 import { View, StatusBar, TouchableOpacity, Text } from 'react-native';
 import {
@@ -648,9 +654,8 @@ function MyProfileScreen({
     [posts, photosPosts, photosVideos, selectedTabId]
   );
 
-  return (
-    <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
-      <StatusBar translucent backgroundColor='transparent' />
+  const memoizedFlashList = useMemo(
+    () => (
       <FlashList
         data={data}
         estimatedItemSize={200}
@@ -685,6 +690,26 @@ function MyProfileScreen({
         }}
         refreshing={isLoading}
       />
+    ),
+    [
+      data,
+      isLoading,
+      isFetchingNextPage,
+      handleLike,
+      handleComents,
+      handleRepost,
+      allRefetch,
+      loadMore,
+      refetch,
+      handleRefetchUser,
+      renderHeaderItem
+    ]
+  );
+
+  return (
+    <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
+      <StatusBar translucent backgroundColor='transparent' />
+      {memoizedFlashList}
       <SuccessModal
         isVisible={successModalVisible}
         onClose={toggleSuccessModalVisible}
