@@ -92,6 +92,7 @@ import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
 import DownloadReelsIcon from 'assets/svgs/download-reels.svg';
 import SettingsReelsIcon from 'assets/svgs/settings-reel.svg';
 import ArchiveReelsIcon from 'assets/svgs/archive-reels.svg';
+import ReelsIcon from 'assets/svgs/reels.svg';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 const videoHeight = 693.4545288085938;
@@ -1112,57 +1113,87 @@ function MyReelsScreen() {
   return (
     <SafeAreaView className='flex-1 relative' edges={[]}>
       <View className='flex-1'>
-        <FlatList
-          data={reelsData}
-          renderItem={renderItem}
-          keyExtractor={item => item.id.toString()}
-          pagingEnabled
-          showsVerticalScrollIndicator={false}
-          onScroll={handleScroll}
-          onScrollBeginDrag={() => setIsSliderVisible(false)}
-          onMomentumScrollEnd={() => setIsSliderVisible(true)}
-          scrollEventThrottle={16}
-          onViewableItemsChanged={onViewableItemsChanged}
-          viewabilityConfig={viewabilityConfig}
-          onEndReached={loadMoreReels}
-          onEndReachedThreshold={0.5}
-          refreshing={isRefreshing}
-          // onRefresh={handleRefresh}
-        />
-      </View>
-      <View
-        className={` flex-row items-start pt-3 px-5 z-50 ${
-          IS_IOS ? 'min-h-[94px]' : 'min-h-[74px]'
-        }`}>
-        <View className='w-1/2 pr-1.5'>
-          <TouchableOpacity
-            className='flex-row items-center justify-center py-3 bg-transparent'
-            onPress={handleOpenWhoCanSeeSheet}
-            disabled={!activeItem}>
-            <EyeReelsIcon className='mr-2' />
-            <Text className='font-inter font-normal text-[15px] text-center text-lm-primary'>
-              {formatWhoCanSeeReel(activeItem?.privacy_status as string) ||
-                'Everyone'}
+        {reelsData.length > 0 ? (
+          <FlatList
+            data={reelsData}
+            renderItem={renderItem}
+            keyExtractor={item => item.id.toString()}
+            pagingEnabled
+            showsVerticalScrollIndicator={false}
+            onScroll={handleScroll}
+            onScrollBeginDrag={() => setIsSliderVisible(false)}
+            onMomentumScrollEnd={() => setIsSliderVisible(true)}
+            scrollEventThrottle={16}
+            onViewableItemsChanged={onViewableItemsChanged}
+            viewabilityConfig={viewabilityConfig}
+            onEndReached={loadMoreReels}
+            onEndReachedThreshold={0.5}
+            refreshing={isRefreshing}
+            // onRefresh={handleRefresh}
+          />
+        ) : (
+          <View className='w-full h-full items-center justify-center'>
+            <ReelsIcon
+              color='rgba(255, 255, 255, 0.2)'
+              width={60}
+              height={60}
+            />
+            <Text className='font-inter font-normal text-[18px] text-gray-20 mt-4'>
+              No reels yet
             </Text>
-          </TouchableOpacity>
-        </View>
-        <View className='w-1/2 pl-1.5'>
-          <TouchableOpacity
-            className='flex-row items-center justify-center py-3 bg-gray-2 rounded-2xl'
-            onPress={() =>
-              navigation.navigate('StatsReel', {
-                url: activeItem?.reel_images[0]?.images.image_url as string,
-                reelId: activeItem?.reel_id as string,
-                created: activeItem?.created as string
-              })
-            }
-            disabled={!activeItem}>
-            <Text className='font-inter font-normal text-[15px] text-center text-lm-primary'>
-              Statistic
+            <Text className='font-inter font-normal text-[15px] text-gray-20 mt-4 text-center mx-[45px]'>
+              Looks like you haven’t posted any reels. Ready to share something
+              fun?
             </Text>
-          </TouchableOpacity>
-        </View>
+            <TouchableOpacity
+              className='bg-gray-2 mt-4 py-[10px] px-[51px] rounded-xl'
+              onPress={() => {
+                handlePressOutside();
+                handleNavigateToAddReel();
+              }}>
+              <Text className='font-inter font-normal text-[13px] text-lm-primary'>
+                Add reel
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
+      {reelsData.length > 0 && (
+        <View
+          className={` flex-row items-start pt-3 px-5 z-50 ${
+            IS_IOS ? 'min-h-[94px]' : 'min-h-[74px]'
+          }`}>
+          <View className='w-1/2 pr-1.5'>
+            <TouchableOpacity
+              className='flex-row items-center justify-center py-3 bg-transparent'
+              onPress={handleOpenWhoCanSeeSheet}
+              disabled={!activeItem}>
+              <EyeReelsIcon className='mr-2' />
+              <Text className='font-inter font-normal text-[15px] text-center text-lm-primary'>
+                {formatWhoCanSeeReel(activeItem?.privacy_status as string) ||
+                  'Everyone'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+          <View className='w-1/2 pl-1.5'>
+            <TouchableOpacity
+              className='flex-row items-center justify-center py-3 bg-gray-2 rounded-2xl'
+              onPress={() =>
+                navigation.navigate('StatsReel', {
+                  url: activeItem?.reel_images[0]?.images.image_url as string,
+                  reelId: activeItem?.reel_id as string,
+                  created: activeItem?.created as string
+                })
+              }
+              disabled={!activeItem}>
+              <Text className='font-inter font-normal text-[15px] text-center text-lm-primary'>
+                Statistic
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
+
       {(isFetchingNextPage || isRefreshing) && (
         <View className='absolute top-5 left-0 right-0 items-center justify-center z-50'>
           <ActivityIndicator size='small' color='white' />
