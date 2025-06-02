@@ -25,6 +25,7 @@ import useFeedStories, {
   StoryItemData
 } from 'services/stories/get-feed-stories';
 import { refetchNewFeed } from 'services/posts/refetch-new-feed';
+import useRefetchFeedStories from 'store/is-refetch-feed-stories';
 
 function HomeScreen() {
   const {
@@ -42,6 +43,9 @@ function HomeScreen() {
   const viewedAdsRef = useRef(new Set<number>());
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const { data: storiesData, refetch: refetchStories } = useFeedStories();
+  const handleRefetch = useRefetchFeedStories(
+    state => state.toggleIsRefetchFeedStories
+  );
 
   const postsData = useMemo(() => {
     if (data) {
@@ -116,10 +120,6 @@ function HomeScreen() {
     },
     [posts]
   );
-
-  // function toggleFeedRepost() {
-  //   console.log(1);
-  // }
 
   const toggleFeedSavePost = useCallback(
     (postId: number) => {
@@ -200,7 +200,8 @@ function HomeScreen() {
     try {
       await refetchNewFeed();
       refetch();
-      // refetchStories();
+      refetchStories();
+      handleRefetch();
     } catch (e) {
       console.log('Error refetch new feed: ' + e);
     }
@@ -215,6 +216,12 @@ function HomeScreen() {
       refetchStories();
     }, [])
   );
+
+  useEffect(() => {
+    setTimeout(() => {
+      handleRefetch();
+    }, 1000);
+  }, []);
 
   return (
     <SafeAreaView className='flex-1' edges={['left', 'right']}>

@@ -46,6 +46,7 @@ import FlashIcon from 'assets/svgs/flash.svg';
 import CloseIcon from 'assets/svgs/closeTiny.svg';
 import ReverseIcon from 'assets/svgs/reverse.svg';
 import GalleryIcon from 'assets/svgs/gallery-story.svg';
+import useRefetchFeedStories from 'store/is-refetch-feed-stories';
 
 export interface RecordStoryData {
   uri: string;
@@ -162,6 +163,9 @@ function AddStoryScreen() {
   const [music, setMusic] = useState<StoryMusic | null>(null);
   const { refetch } = useFeedStories();
   const [allowComments, setAllowComments] = useState(true);
+  const handleRefetch = useRefetchFeedStories(
+    state => state.toggleIsRefetchFeedStories
+  );
 
   const animatedProps = useAnimatedProps(() => {
     const strokeDashoffset = 2 * Math.PI * 75 * (1 - progress.value);
@@ -517,6 +521,10 @@ function AddStoryScreen() {
         const response = await addStory(formData);
 
         if (response.data.success) {
+          setTimeout(() => {
+            handleRefetch();
+          }, 1000);
+
           navigation.goBack();
           await refetch();
         }

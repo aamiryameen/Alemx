@@ -406,6 +406,10 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
         await uploadCover(reel.content.content);
       }
 
+      console.log(
+        'uploadedImageIdsRef.current: ' + uploadedImageIdsRef.current
+      );
+
       if (uploadedImageIdsRef.current) {
         const reelData: AddReelSendData = {
           contents: uploadedImageIdsRef.current.map(String),
@@ -445,6 +449,8 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
 
         const formData = new FormData();
 
+        console.log('reelData: ' + JSON.stringify(reelData, null, 2));
+
         formData.append('data', JSON.stringify(reelData));
 
         if (reel.music) {
@@ -453,12 +459,15 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
             : duration;
 
           const musicData = {
-            start_for_cut: reel?.music?.startTime ?? null,
-            end_for_cut: end_time,
+            start_for_cut:
+              parseInt(reel?.music?.startTime?.toFixed(0) as string) ?? null,
+            end_for_cut: parseInt(end_time.toFixed(0)),
             volume: reel?.music?.volume ?? 1,
             start_time: null,
             end_time: null
           };
+
+          console.log('musicData: ' + JSON.stringify(musicData, null, 2));
 
           const musicFile = {
             uri: reel?.music?.uri,
