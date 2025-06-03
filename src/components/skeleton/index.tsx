@@ -6,9 +6,16 @@ interface SkeletonProps {
   height: number;
   borderRadius?: number;
   style?: ViewStyle;
+  outputRange?: string[];
 }
 
-function Skeleton({ width, height, borderRadius = 4, style }: SkeletonProps) {
+function Skeleton({
+  width,
+  height,
+  borderRadius = 4,
+  style,
+  outputRange
+}: SkeletonProps) {
   const backgroundColor = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -30,7 +37,7 @@ function Skeleton({ width, height, borderRadius = 4, style }: SkeletonProps) {
 
   const interpolatedColor = backgroundColor.interpolate({
     inputRange: [0, 1],
-    outputRange: ['#ffffff66', '#ffffff4d']
+    outputRange: outputRange ? outputRange : ['#ffffff66', '#ffffff4d']
   });
 
   return (
