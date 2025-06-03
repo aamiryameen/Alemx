@@ -4,7 +4,7 @@ import {
   AppText,
   AppView
 } from '@app/walletFeature/wallet/common/components';
-import { FlatList, ListRenderItem, RefreshControl } from 'react-native';
+import { FlatList, ListRenderItem, RefreshControl, View } from 'react-native';
 import { FC, useCallback, useMemo, useState } from 'react';
 import {
   AssetBalance,
@@ -27,6 +27,7 @@ import {
   getUnifiedBalanceThunk
 } from '@app/walletFeature/wallet/redux/thunks';
 import { BalanceItem } from '@app/walletFeature/wallet/components/BalancesList/components/BalanceItem/BalanceItem';
+import { SkeletonBalancesList } from '../SkeletonBalancesList';
 
 export type WalletAssetWithBalance = AssetsData & AssetBalance;
 
@@ -113,7 +114,7 @@ export const BalancesList: FC<{
   return (
     <AppView flex={1}>
       {isUnifiedBalanceByNetworkLoading ? (
-        <AppActivityIndicator absoluteFill />
+        <SkeletonBalancesList />
       ) : (
         <>
           {withSearch && (

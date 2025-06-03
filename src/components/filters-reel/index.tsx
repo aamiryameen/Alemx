@@ -190,6 +190,9 @@ function FiltersReel({ setStep, reel, setReel }: FiltersReelProps) {
   const isDragging = useRef(false);
   const lastGestureX = useRef(0);
   const [isVisibleCancelModal, setIsVisibleCancelModal] = useState(false);
+  const uri = reel.content.content.uri.startsWith('/')
+    ? `file://${reel.content.content.uri}`
+    : reel.content.content.uri;
 
   const thumbX = useRef(new Animated.Value(intensity * SLIDER_WIDTH)).current;
 
@@ -369,7 +372,7 @@ function FiltersReel({ setStep, reel, setReel }: FiltersReelProps) {
             </IconButton>
             <FilteredImage
               ref={FilteredImageRef}
-              uri={reel.content.content.uri}
+              uri={uri}
               filter={selectedFilter}
               intensity={intensity}
               filterComponents={filterComponents}
@@ -421,7 +424,7 @@ function FiltersReel({ setStep, reel, setReel }: FiltersReelProps) {
                 } ${isActive ? 'border border-lm-primary' : ''}`}
                 onPress={() => handleFilterSelect(filter)}>
                 <FilterPreview
-                  uri={reel.content.content.uri}
+                  uri={uri}
                   filter={filter}
                   filterComponents={filterComponents}
                 />

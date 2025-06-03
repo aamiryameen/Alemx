@@ -45,8 +45,6 @@ const sheetHeight = screenHeight * 0.85;
 function PollReel({ sheetRef, reel, setReel }: PollReelProps) {
   const [tempQuestion, setTempQuestion] = useState('');
   const [tempVariants, setTempVariants] = useState<string[]>([]);
-  const [isAddVariant, setIsAddVariant] = useState(false);
-  const [tempVariantTitle, setTempVariantTitle] = useState('');
   const [tempSettings, setTempSettings] = useState<{
     anonymousPoll: boolean;
     multipleAnswers: boolean;
@@ -66,14 +64,6 @@ function PollReel({ sheetRef, reel, setReel }: PollReelProps) {
       sheetRef.current.dismiss();
     }
   }, []);
-
-  const handleAddVariant = () => {
-    if (tempVariantTitle) {
-      setTempVariants(prev => [...prev, tempVariantTitle]);
-      setIsAddVariant(false);
-      setTempVariantTitle('');
-    }
-  };
 
   const handleRemoveVariant = (index: number) => {
     setTempVariants(prev => prev.filter((_, i) => i !== index));
@@ -103,8 +93,6 @@ function PollReel({ sheetRef, reel, setReel }: PollReelProps) {
     if (reel.poll) {
       setTempQuestion(reel?.poll?.question);
       setTempVariants(reel?.poll?.variants);
-      setTempVariantTitle('');
-      setIsAddVariant(false);
       setTempSettings({
         anonymousPoll: reel?.poll?.anonymousPoll,
         multipleAnswers: reel?.poll?.multipleAnswers,
@@ -112,6 +100,10 @@ function PollReel({ sheetRef, reel, setReel }: PollReelProps) {
         endTime: reel?.poll?.endTime
       });
     }
+  }
+
+  function handleAddNewVariant() {
+    setTempVariants(prev => [...prev, `Variant ${prev.length + 1}`]);
   }
 
   useEffect(() => {
@@ -192,40 +184,26 @@ function PollReel({ sheetRef, reel, setReel }: PollReelProps) {
                   <IconButton onPress={() => handleRemoveVariant(index)}>
                     <MinusIcon />
                   </IconButton>
-                  <View className='py-[11px] px-3 border border-gray-2 bg-dm-primary rounded-xl ml-3 flex-1'>
-                    <Text className='text-gray-22 font-inter font-normal text-[16px]'>
-                      {item}
-                    </Text>
-                  </View>
-                </View>
-              ))}
-              {isAddVariant && (
-                <View className='flex-row items-center mt-3'>
-                  <IconButton onPress={handleAddVariant}>
-                    <PlusTinyIcon
-                      width={30}
-                      height={30}
-                      className='ml-[-5px]'
-                    />
-                  </IconButton>
                   <TextInput
-                    value={tempVariantTitle}
+                    value={item}
                     onChangeText={text => {
-                      if (tempVariantTitle.length <= 20) {
-                        setTempVariantTitle(text);
+                      if (text.length <= 20) {
+                        const updatedVariants = [...tempVariants];
+                        updatedVariants[index] = text;
+                        setTempVariants(updatedVariants);
                       }
                     }}
                     placeholderTextColor='rgba(255,255,255,0.6)'
                     className='p-2 font-inter font-normal text-[15px] text-lm-primary flex-1 py-[11px] px-3 border border-gray-2 bg-dm-primary rounded-xl ml-[8px]'
                     onStartShouldSetResponder={() => false}
-                    placeholder='Add poll theme'
+                    placeholder={item}
                   />
                 </View>
-              )}
+              ))}
               {tempVariants.length < 10 && (
                 <TouchableOpacity
                   className='mt-6 flex-row items-center'
-                  onPress={() => setIsAddVariant(true)}>
+                  onPress={handleAddNewVariant}>
                   <PlusIcon width={18} height={18} />
                   <Text className='ml-3 font-inter font-normal text-[15px] text-lm-primary'>
                     Add variant
