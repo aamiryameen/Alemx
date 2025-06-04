@@ -63,6 +63,7 @@ import ArrowDown from 'assets/svgs/arrow-down.svg';
 import ShowAllReplyComments from 'components/show-all-reply-comments';
 import SelectedComment from 'components/selected-comments';
 import ShareReels from 'components/share-reels';
+import LoadingModal from 'components/modals/loading';
 
 interface CommentsData {
   sheetRef: React.RefObject<BottomSheetModal> | null;
@@ -162,7 +163,6 @@ function CommentsReels({
   const [sort, setSort] = useState<
     'newest' | 'oldest' | 'popularity' | 'hybrid'
   >('hybrid');
-
   const {
     data,
     fetchNextPage,
@@ -171,7 +171,6 @@ function CommentsReels({
     isLoading,
     isFetchingNextPage
   } = useRefetchReelsComments(reelsId, sort, isSheetOpen);
-
   const [comments, setComments] = useState<{
     total_comments: number;
     comments: CommentsItemData[];
@@ -195,6 +194,7 @@ function CommentsReels({
     useState<CommentsItemData | null>(null);
   const shareSheetRef = useRef<BottomSheetModal>(null);
   const [isOpenShare, setIsOpenShare] = useState(false);
+  const [isLoadingSend, setIsLoadingSend] = useState(false);
 
   const handleOpenReportSheet = useCallback(() => {
     reportRef.current?.present();
@@ -283,6 +283,7 @@ function CommentsReels({
 
   async function handleCreateComment() {
     try {
+      setIsLoadingSend(true);
       const data: {
         reel_id: number;
         content: string;
@@ -297,11 +298,14 @@ function CommentsReels({
       toggleCommentsReel && toggleCommentsReel(reelsId);
     } catch (e) {
       console.error('Error create comment: ' + e);
+    } finally {
+      setIsLoadingSend(false);
     }
   }
 
   async function handleCreateReplyComment() {
     try {
+      setIsLoadingSend(true);
       if (activeReplyUser) {
         const data: {
           reel_id: number;
@@ -321,6 +325,8 @@ function CommentsReels({
       }
     } catch (e) {
       console.error('Error create reply comment: ' + e);
+    } finally {
+      setIsLoadingSend(false);
     }
   }
 
@@ -767,6 +773,7 @@ function CommentsReels({
         activeReplyComment ? handleClose : handleSheetDismiss
       }
       bg='rgba(21, 22, 35, 1)'>
+      {isLoadingSend && <LoadingModal />}
       {activeReplyComment ? (
         <ShowAllReplyComments
           sheetRef={sheetRef}
@@ -778,6 +785,7 @@ function CommentsReels({
           handleCommentsClose={handleSheetDismiss}
           handleOpenShare={handleOpenShareSheet}
           toggleCommentsReel={toggleCommentsReel}
+          setIsLoadingSend={setIsLoadingSend}
         />
       ) : (
         <Animated.View
