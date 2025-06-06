@@ -310,7 +310,7 @@ function AddStoryScreen() {
           width: photo.width,
           fileSize: 0,
           fileName: getFileNameWithType(photo.path),
-          type: `video/${getImageFormat(photo.path)}`
+          type: `image/${getImageFormat(photo.path)}`
         },
         text: null,
         type: 'record',
@@ -358,7 +358,7 @@ function AddStoryScreen() {
               duration: MAX_RECORDING_TIME / 1000,
               fileSize: 0,
               fileName: getFileNameWithType(video.path),
-              type: `image/${getImageFormat(video.path)}`
+              type: `video/${getImageFormat(video.path)}`
             },
             text: null,
             type: 'record'
