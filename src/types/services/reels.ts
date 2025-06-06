@@ -134,6 +134,11 @@ export interface FeedReelsData {
   data: ReelsData[];
 }
 
+export interface SelectDraftData {
+  success: boolean;
+  data: ReelsData[];
+}
+
 export interface OneReelData {
   success: boolean;
   data: ReelsData;

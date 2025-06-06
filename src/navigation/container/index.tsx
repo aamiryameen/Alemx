@@ -49,6 +49,7 @@ import MyReelsScreen from 'navigation/screens/my-reels';
 import StatsReelScreen from 'navigation/screens/stats-reel';
 import EditReelScreen from 'navigation/screens/edit-reel';
 import ReelViewScreen from 'navigation/screens/reel-view';
+import SelectDraftScreen from 'navigation/screens/select-draft';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -183,6 +184,7 @@ function RootContainer() {
           <Stack.Screen name='Post' component={PostScreen} />
           <Stack.Screen name='AddLocation' component={AddLocationScreen} />
           <Stack.Screen name='AddReel' component={AddReelScreen} />
+          <Stack.Screen name='SelectDraft' component={SelectDraftScreen} />
           <Stack.Screen name='MyReels' component={MyReelsScreen} />
           <Stack.Screen name='StatsReel' component={StatsReelScreen} />
           <Stack.Screen name='EditReel' component={EditReelScreen} />
