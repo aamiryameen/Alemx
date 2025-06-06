@@ -369,7 +369,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
           width: photo.width,
           fileSize: 0,
           fileName: getFileNameWithType(photo.path),
-          type: `video/${getImageFormat(photo.path)}`
+          type: `image/${getImageFormat(photo.path)}`
         },
         type: 'record',
         stickers: []

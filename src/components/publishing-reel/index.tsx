@@ -285,7 +285,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
         } = { filter: null, intensity: null }
       ) => {
         const wallpaperFile = {
-          uri: image.uri,
+          uri: image.uri.startsWith('/') ? `file://${image.uri}` : image.uri,
           fileName: image.fileName,
           fileSize: image.fileSize,
           type: image.type,
@@ -367,7 +367,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
         type: string;
       }) => {
         const wallpaperFile = {
-          uri: image.uri,
+          uri: image.uri.startsWith('/') ? `file://${image.uri}` : image.uri,
           fileName: image.fileName,
           fileSize: image.fileSize,
           type: image.type,
@@ -445,7 +445,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
                 vote_change: reel.poll.disableVoteChange
               }
             : null,
-            status
+          status
         };
 
         formData.append('data', JSON.stringify(reelData));
@@ -854,7 +854,9 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
           </View>
         </View>
         <View className='mt-[132px] flex-row items-center px-4'>
-          <TouchableOpacity className='w-1/2 flex-1 py-3 rounded-xl bg-gray-2' onPress={() => createReel('DRAFT')}>
+          <TouchableOpacity
+            className='w-1/2 flex-1 py-3 rounded-xl bg-gray-2'
+            onPress={() => createReel('DRAFT')}>
             <Text className='text-center font-inter font-normal text-[15px] text-lm-primary'>
               Save to draft
             </Text>
