@@ -753,7 +753,14 @@ function MyReelsScreen() {
           </View>
         )}
         {isPause[item.id] && (
-          <View className='absolute w-full h-full justify-center items-center z-50'>
+          <View
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: [{ translateX: -40 }, { translateY: -40 }],
+              zIndex: 50
+            }}>
             <BlurButton
               icon={<PauseReelsIcon />}
               handleClick={() => {

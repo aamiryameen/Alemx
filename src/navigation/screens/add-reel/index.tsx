@@ -480,8 +480,6 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
     }
   }
 
-  console.log('reel: ' + JSON.stringify(reel, null, 2));
-
   useEffect(() => {
     return () => {
       if (recordingInterval.current) {
@@ -608,6 +606,13 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
                   activeType === 'PHOTO' ? 'text-yellow-4' : 'text-lm-primary'
                 }`}>
                 PHOTO
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className='py-[6px] px-[10px] rounded-xl mx-[2px]'
+              onPress={() => navigation.navigate('SelectDraft')}>
+              <Text className='font-inter font-semibold text-[13px] text-lm-primary'>
+                DRAFT
               </Text>
             </TouchableOpacity>
           </View>

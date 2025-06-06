@@ -60,6 +60,7 @@ import KeyboardIcon from 'assets/svgs/keyboard.svg';
 import TranslateReelIcon from 'assets/svgs/translate-reel.svg';
 import FullScreenIcon from 'assets/svgs/full-screen.svg';
 import CloseIcon from 'assets/svgs/close-reels.svg';
+import NoticeTimeHide from 'components/notice-time-hide';
 
 interface PublishingReelProps {
   setStep: (value: number) => void;
@@ -90,6 +91,7 @@ export interface AddReelSendData {
     multiple_choice: boolean;
     vote_change: boolean;
   } | null;
+  status: 'PUBLISHED' | 'DRAFT';
 }
 
 function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
@@ -151,6 +153,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
   const [isLoading, setIsLoading] = useState(false);
   const uploadedImageIdsRef = useRef<number[]>([]);
   const uploadedCoverIdRef = useRef<number | null>(null);
+  const [isVisibleNotice, setIsVisibleNotice] = useState(false);
 
   const handleOpenCaptionSheet = useCallback(() => {
     sheetRef.current?.present();
@@ -268,7 +271,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
     return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
   }
 
-  async function createReel() {
+  async function createReel(status: 'PUBLISHED' | 'DRAFT') {
     try {
       setIsLoading(true);
 
@@ -350,7 +353,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
         const response = await uploadContentReel(formData);
 
         if (response.data.success) {
-          uploadedImageIdsRef.current.push(response.data.data.id);
+          uploadedImageIdsRef.current = [response.data.data.id];
         }
       };
 
@@ -406,11 +409,8 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
         await uploadCover(reel.content.content);
       }
 
-      console.log(
-        'uploadedImageIdsRef.current: ' + uploadedImageIdsRef.current
-      );
-
       if (uploadedImageIdsRef.current) {
+        const formData = new FormData();
         const reelData: AddReelSendData = {
           contents: uploadedImageIdsRef.current.map(String),
           cover:
@@ -444,12 +444,9 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
                 multiple_choice: reel.poll.multipleAnswers,
                 vote_change: reel.poll.disableVoteChange
               }
-            : null
+            : null,
+            status
         };
-
-        const formData = new FormData();
-
-        console.log('reelData: ' + JSON.stringify(reelData, null, 2));
 
         formData.append('data', JSON.stringify(reelData));
 
@@ -466,8 +463,6 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
             start_time: null,
             end_time: null
           };
-
-          console.log('musicData: ' + JSON.stringify(musicData, null, 2));
 
           const musicFile = {
             uri: reel?.music?.uri,
@@ -499,7 +494,16 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
         const response = await addReel(formData);
 
         if (response.data.success) {
-          navigation.goBack();
+          if (status === 'DRAFT') {
+            setIsVisibleNotice(true);
+
+            setTimeout(() => {
+              setIsVisibleNotice(false);
+              navigation.goBack();
+            }, 1000);
+          } else {
+            navigation.goBack();
+          }
         }
       }
 
@@ -850,14 +854,14 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
           </View>
         </View>
         <View className='mt-[132px] flex-row items-center px-4'>
-          <TouchableOpacity className='w-1/2 flex-1 py-3 rounded-xl bg-gray-2'>
+          <TouchableOpacity className='w-1/2 flex-1 py-3 rounded-xl bg-gray-2' onPress={() => createReel('DRAFT')}>
             <Text className='text-center font-inter font-normal text-[15px] text-lm-primary'>
               Save to draft
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             className='w-1/2 flex-1 py-3 rounded-xl bg-red-11 ml-3'
-            onPress={createReel}>
+            onPress={() => createReel('PUBLISHED')}>
             <Text className='text-center font-inter font-normal text-[15px] text-lm-primary'>
               Publish
             </Text>
@@ -882,6 +886,13 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
       <PollReel sheetRef={pollRef} reel={reel} setReel={setReel} />
       <AddPeopleReel sheetRef={addPeopleRef} reel={reel} setReel={setReel} />
       <WhoCanSeeReel sheetRef={whoCanSeeRef} reel={reel} setReel={setReel} />
+      {isVisibleNotice && (
+        <NoticeTimeHide
+          isOpen={isVisibleNotice}
+          setIsOpen={() => setIsVisibleNotice(false)}
+          text='Saved to draft'
+        />
+      )}
     </View>
   ) : (
     <ChangeCoverReel
@@ -896,6 +907,3 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
 }
 
 export default PublishingReel;
-function uploadImage(content: RecordReelData | UploadReelData, arg1: boolean) {
-  throw new Error('Function not implemented.');
-}

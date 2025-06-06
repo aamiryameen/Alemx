@@ -194,6 +194,7 @@ export type RootStackParamList = {
   EarningHistory: undefined;
   StatsReel: { url: string; reelId: string; created: string };
   EditReel: { reelId: string; refetch: () => void };
+  SelectDraft: undefined;
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =

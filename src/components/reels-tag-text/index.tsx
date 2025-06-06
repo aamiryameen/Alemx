@@ -44,15 +44,15 @@ function ReelsTagText({
           if (part.startsWith('@') && mentions[part]) {
             const mention = mentions[part];
             return (
-              <TouchableOpacity
+              <Text
                 key={index}
+                className='text-red-7'
                 onPress={() => {
                   handleRedirectToProfileUser(mention.profile_id);
                   customHandle();
-                }}
-                className='mt-[-1px]'>
-                <Text className='text-red-7'>{part}</Text>
-              </TouchableOpacity>
+                }}>
+                {part}
+              </Text>
             );
           }
           return <Text key={index}>{part}</Text>;
