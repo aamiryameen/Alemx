@@ -47,7 +47,8 @@ export type ContactSupportStackParamList = {
 };
 
 export type ReelsStackParamList = {
-  Reels: undefined;
+  Reels: { initial?: { title: string; svg: React.JSX.Element } };
+  ReelView: { reelId: string };
 };
 
 export type ChatsStackParamList = {
@@ -188,8 +189,12 @@ export type RootStackParamList = {
   };
   AddReel: undefined;
   PreviewPublishReels: { reel: ReelCreateData };
+  MyReels: undefined;
   BalanceDetail: undefined;
   EarningHistory: undefined;
+  StatsReel: { url: string; reelId: string; created: string };
+  EditReel: { reelId: string; refetch: () => void };
+  SelectDraft: undefined;
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =

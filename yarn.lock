@@ -3557,6 +3557,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@react-native-camera-roll/camera-roll@npm:^7.10.0":
+  version: 7.10.0
+  resolution: "@react-native-camera-roll/camera-roll@npm:7.10.0"
+  peerDependencies:
+    react-native: ">=0.59"
+  checksum: b746d652a3a2b7ac0e2f0bf22b8720c6bb61dec07b36569e7328bfb9e043a020b491335711aeb55f26281db930ed7f1ae89a796caf6a12d9db5a78f6a09bda53
+  languageName: node
+  linkType: hard
+
 "@react-native-clipboard/clipboard@npm:^1.13.2":
   version: 1.15.0
   resolution: "@react-native-clipboard/clipboard@npm:1.15.0"
@@ -5207,6 +5216,7 @@ __metadata:
     "@notifee/react-native": ^7.8.2
     "@ptomasroos/react-native-multi-slider": ^2.2.2
     "@react-native-async-storage/async-storage": 1.21.0
+    "@react-native-camera-roll/camera-roll": ^7.10.0
     "@react-native-clipboard/clipboard": ^1.13.2
     "@react-native-community/blur": ^4.4.1
     "@react-native-community/geolocation": ^3.4.0
@@ -5285,6 +5295,7 @@ __metadata:
     react-native-modal: ^13.0.1
     react-native-pager-view: ^6.4.1
     react-native-permissions: 5.0.0
+    react-native-photoeditorsdk: ^3.3.0
     react-native-progress: ^5.0.1
     react-native-qrcode-styled: ^0.3.2
     react-native-qrcode-svg: ^6.3.15
@@ -5292,6 +5303,7 @@ __metadata:
     react-native-reanimated-carousel: ^3.5.1
     react-native-safe-area-context: ^4.11.0
     react-native-screens: ^3.34.0
+    react-native-shadow-2: ^7.1.1
     react-native-share: ^12.0.3
     react-native-snap-carousel: ^3.9.1
     react-native-sound: ^0.11.2
@@ -5302,7 +5314,9 @@ __metadata:
     react-native-tab-view: ^3.5.2
     react-native-text-input-mask: ^3.2.0
     react-native-toast-message: ^2.2.0
+    react-native-track-player: ^4.1.1
     react-native-video: ^6.8.2
+    react-native-videoeditorsdk: ^3.3.0
     react-native-vision-camera: ^4.6.3
     react-native-webrtc: 118.0.5
     react-native-webview: ^13.12.5
@@ -6493,6 +6507,13 @@ __metadata:
     color-convert: ^2.0.1
     color-string: ^1.9.0
   checksum: 0579629c02c631b426780038da929cca8e8d80a40158b09811a0112a107c62e10e4aad719843b791b1e658ab4e800558f2e87ca4522c8b32349d497ecb6adeb4
+  languageName: node
+  linkType: hard
+
+"colord@npm:2.9.2":
+  version: 2.9.2
+  resolution: "colord@npm:2.9.2"
+  checksum: 2aa6a9b3abbce74ba3c563886cfeb433ea0d7df5ad6f4a560005eddab1ddf7c0fc98f39b09b599767a19c86dd3837b77f66f036e479515d4b17347006dbd6d9f
   languageName: node
   linkType: hard
 
@@ -13691,6 +13712,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-native-imglysdk@npm:3.3.0":
+  version: 3.3.0
+  resolution: "react-native-imglysdk@npm:3.3.0"
+  checksum: 5da129f9c7d386e36eea99763d9b6b92008ae458771340a6d834078d4c1080eebab72521c24fb4d62d87e45fabf440d12de0e62ef578f0886737ad72a2647642
+  languageName: node
+  linkType: hard
+
 "react-native-iphone-x-helper@npm:^1.0.3":
   version: 1.3.1
   resolution: "react-native-iphone-x-helper@npm:1.3.1"
@@ -13804,6 +13832,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-native-photoeditorsdk@npm:^3.3.0":
+  version: 3.3.0
+  resolution: "react-native-photoeditorsdk@npm:3.3.0"
+  dependencies:
+    react-native-imglysdk: 3.3.0
+  peerDependencies:
+    react-native: ">=0.60.0 <1.0.x"
+  checksum: bd765a0c86e1c9ff0c6daa8850c5842a6a8e36ecadfff029fb712eda242bcc94aaa14651f2aed6cb5e5a4a48891d26a5fd9eaf89ad904ce72eb389ce64499b6f
+  languageName: node
+  linkType: hard
+
 "react-native-progress@npm:^5.0.1":
   version: 5.0.1
   resolution: "react-native-progress@npm:5.0.1"
@@ -13899,6 +13938,18 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: cb8a0c8d8a41a8a1065cc2253e4272a970366a7d80bc54e889b2f48de7ccccd3e828e2701de39c0453a67956ec0cad140fb506324cce04419b5e2eb495c038c2
+  languageName: node
+  linkType: hard
+
+"react-native-shadow-2@npm:^7.1.1":
+  version: 7.1.1
+  resolution: "react-native-shadow-2@npm:7.1.1"
+  dependencies:
+    colord: 2.9.2
+  peerDependencies:
+    react-native: "*"
+    react-native-svg: ">=12.1.0"
+  checksum: 3855eff4b28ef239f0c63cae5d7459f5597524853f02ddd6388504ad9e407215c78919a732aa25d888f3cd5f9c15f55d5b2184652e499cf387c9361c2f4f5f53
   languageName: node
   linkType: hard
 
@@ -14024,6 +14075,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-native-track-player@npm:^4.1.1":
+  version: 4.1.1
+  resolution: "react-native-track-player@npm:4.1.1"
+  peerDependencies:
+    react: ">=16.8.6"
+    react-native: ">=0.60.0-rc.2"
+    react-native-windows: ">=0.63.0"
+    shaka-player: ^4.7.9
+  peerDependenciesMeta:
+    react-native-windows:
+      optional: true
+    shaka-player:
+      optional: true
+  checksum: df1e78d8bda18789a1d0d8118f5c676d10436397df3b20d87408e4abc5312a35613b348bc020b8aceb99e883745f68c915f897a26e798e230c0bfcaf491aeb8e
+  languageName: node
+  linkType: hard
+
 "react-native-video@npm:^6.8.2":
   version: 6.9.1
   resolution: "react-native-video@npm:6.9.1"
@@ -14031,6 +14099,17 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: 769b2ef297f1a9c6f886fdae989bb84f8fe4ec516948ebd3c47a433b56d464d8382ddcba1a68b46ff5a8ab79e2e8dcca12c532e540f7c6f036e2d632bbaba6a8
+  languageName: node
+  linkType: hard
+
+"react-native-videoeditorsdk@npm:^3.3.0":
+  version: 3.3.0
+  resolution: "react-native-videoeditorsdk@npm:3.3.0"
+  dependencies:
+    react-native-imglysdk: 3.3.0
+  peerDependencies:
+    react-native: ">=0.60.0 <1.0.x"
+  checksum: 78c9ea865483c029b9b74aca34924f4cc4945d270e939958139cdcd896ff342b88ee0443d6d9e2fefafc5a119b4a33d175f87c949d25c0d88dfeb2564869a43a
   languageName: node
   linkType: hard
 

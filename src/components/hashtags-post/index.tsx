@@ -30,7 +30,7 @@ const HashtagsPost = ({
           value={newHashtag}
           onChangeText={text => setNewHashtag(text)}
         />
-        {value.length < 5 && (
+        {value.length < 10 && (
           <TouchableOpacity
             onPress={() => {
               if (newHashtag !== '') {

@@ -11,6 +11,7 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import SearchReels from 'components/search-reels';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 import FastImage from 'react-native-fast-image';
+import { tempStikersData } from './temp-stikers-data';
 
 const screenHeight = Dimensions.get('window').height;
 const sheetHeight = screenHeight * 0.85;
@@ -36,14 +37,6 @@ function PickSmileReel({ sheetRef, handlePickStiker }: PickSmileReelProps) {
   function handleSearch(value: string) {
     setSearchValue(value);
   }
-
-  const stickers = [
-    'https://img.stipop.io/2024/9/5/1725506224468_fmc65yj7pr.gif',
-    'https://img.stipop.io/2024/9/5/1725506224468_fmc65yj7pr.gif',
-    'https://img.stipop.io/2024/9/5/1725506224468_fmc65yj7pr.gif',
-    'https://img.stipop.io/2024/9/5/1725506224468_fmc65yj7pr.gif',
-    'https://img.stipop.io/2024/9/5/1725506224468_fmc65yj7pr.gif'
-  ];
 
   return (
     <ActionSheet
@@ -78,22 +71,31 @@ function PickSmileReel({ sheetRef, handlePickStiker }: PickSmileReelProps) {
             flexDirection: 'row',
             flexWrap: 'wrap',
             alignItems: 'flex-start'
-          }}>
-          {stickers.map((item, index) => (
-            <TouchableOpacity
-              key={index}
-              className='h-[130px] w-1/3 p-[10px]'
-              onPress={() => handleSheetDismiss(item)}>
-              <FastImage
-                className='w-[110px] h-[110px]'
-                source={{
-                  uri: item,
-                  priority: FastImage.priority.normal
-                }}
-                resizeMode={FastImage.resizeMode.cover}
-              />
-            </TouchableOpacity>
-          ))}
+          }}
+          showsVerticalScrollIndicator={false}>
+          {tempStikersData
+            .filter(item =>
+              item.name.toLowerCase().includes(searchValue.toLowerCase())
+            )
+            .filter(
+              item =>
+                activeFilter === 'Recently used' || item.type === activeFilter
+            )
+            .map((item, index) => (
+              <TouchableOpacity
+                key={index}
+                className='h-[130px] w-1/3 p-[10px]'
+                onPress={() => handleSheetDismiss(item.icon)}>
+                <FastImage
+                  className='w-[110px] h-[110px]'
+                  source={{
+                    uri: item.icon,
+                    priority: FastImage.priority.normal
+                  }}
+                  resizeMode={FastImage.resizeMode.cover}
+                />
+              </TouchableOpacity>
+            ))}
         </ScrollView>
       </View>
     </ActionSheet>

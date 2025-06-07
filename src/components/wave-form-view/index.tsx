@@ -6,7 +6,12 @@ import {
   Text,
   PanResponder,
   Animated,
-  GestureResponderEvent
+  GestureResponderEvent,
+  ScrollView,
+  findNodeHandle,
+  Dimensions,
+  NativeScrollEvent,
+  NativeSyntheticEvent
 } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Svg, { Rect } from 'react-native-svg';
@@ -28,6 +33,9 @@ interface WaveformViewProps {
   spacing?: number;
   widthLine: number;
   onSelectionChange?: (startTime: number, endTime: number) => void;
+  parentScrollViewRef?: React.RefObject<ScrollView>;
+  setStepEditPreview: (value: number) => void;
+  setReel: (value: any) => void;
 }
 
 function downsamplePeaks(peaks: number[], targetCount: number): number[] {
@@ -47,6 +55,8 @@ function downsamplePeaks(peaks: number[], targetCount: number): number[] {
   return sampled;
 }
 
+const PADDING = 0;
+
 function WaveformView({
   waveformData,
   duration,
@@ -57,16 +67,21 @@ function WaveformView({
   barWidth = 2,
   spacing = 2,
   widthLine,
-  onSelectionChange
+  onSelectionChange,
+  parentScrollViewRef,
+  setStepEditPreview,
+  setReel
 }: WaveformViewProps) {
   const [sound, setSound] = useState<Sound | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isCuttingMode, setIsCuttingMode] = useState(false);
-  const [selectionPosition, setSelectionPosition] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
+  const [isCutting, setIsCutting] = useState(false);
+  const [, forceUpdate] = useState(0);
   const pan = useRef(new Animated.Value(0)).current;
   const waveformRef = useRef<View>(null);
-  const [waveformLayout, setWaveformLayout] = useState({ x: 0, width: 0 });
+  const cutBlockRef = useRef<View>(null);
+  const lastPositionRef = useRef(0);
+  const SCROLL_THRESHOLD = 50;
+  const SCROLL_SPEED = 5;
   const parsed = JSON.parse(waveformData);
   const originalPeaks: number[] = parsed.peaks;
   const totalBars = Math.min(
@@ -86,42 +101,47 @@ function WaveformView({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
       onPanResponderGrant: () => {
-        setIsDragging(true);
+        pan.setOffset(lastPositionRef.current);
+        pan.setValue(0);
       },
-      onPanResponderMove: Animated.event([null, { dx: pan }], {
-        useNativeDriver: false,
-        listener: (_, gestureState) => {
-          if (!isCuttingMode) return;
-
-          const newPosition = Math.max(
-            0,
-            Math.min(gestureState.dx, waveformLayout.width - widthLine)
-          );
-
-          setSelectionPosition(newPosition);
-
-          const startTime = (newPosition / waveformLayout.width) * duration;
-          const endTime =
-            ((newPosition + widthLine) / waveformLayout.width) * duration;
-          onSelectionChange?.(startTime, endTime);
-        }
-      }),
-      onPanResponderRelease: () => {
-        setIsDragging(false);
+      onPanResponderMove: (_, gestureState) => {
+        let newPos = lastPositionRef.current + gestureState.dx;
+        newPos = Math.max(0, Math.min(newPos, width - widthLine));
+        pan.setValue(newPos - lastPositionRef.current);
+        const { startTime, endTime } = getSelectionBounds();
+        onSelectionChange?.(startTime, endTime);
+        setReel((prev: ReelCreateData) => ({
+          ...prev,
+          music: prev.music
+            ? {
+                ...prev.music,
+                startTime,
+                endTime
+              }
+            : null
+        }));
+        forceUpdate(v => v + 1);
       },
-      onPanResponderTerminate: () => {
-        setIsDragging(false);
+      onPanResponderRelease: (_, gestureState) => {
+        let newPos = lastPositionRef.current + gestureState.dx;
+        newPos = Math.max(0, Math.min(newPos, width - widthLine));
+        lastPositionRef.current = newPos;
+        pan.flattenOffset();
+        const { startTime, endTime } = getSelectionBounds();
+        onSelectionChange?.(startTime, endTime);
+        setReel((prev: ReelCreateData) => ({
+          ...prev,
+          music: prev.music
+            ? {
+                ...prev.music,
+                startTime,
+                endTime
+              }
+            : null
+        }));
       }
     })
   ).current;
-
-  // Reset position when entering cutting mode
-  useEffect(() => {
-    if (isCuttingMode) {
-      pan.setValue(0);
-      setSelectionPosition(0);
-    }
-  }, [isCuttingMode]);
 
   function stopPlayback() {
     if (!sound) return;
@@ -142,7 +162,6 @@ function WaveformView({
         if (success) {
           setIsPlaying(false);
         } else {
-          console.log('Playback failed');
         }
       });
       setIsPlaying(true);
@@ -155,15 +174,52 @@ function WaveformView({
     setShowMenu(true);
   }
 
-  const handleCutPress = () => {
-    setIsCuttingMode(true);
+  function handleCutPress() {
+    setIsCutting(true);
     setShowMenu(false);
+    if (!isCutting) {
+      lastPositionRef.current = 0;
+      pan.setValue(0);
+    }
+  }
+
+  const getSelectionBounds = () => {
+    const realWidth = width - 2 * PADDING;
+    const offset = lastPositionRef.current - PADDING;
+    const startTime = (offset / realWidth) * duration;
+    const endTime = ((offset + widthLine) / realWidth) * duration;
+    console.log('Selection:', startTime, endTime);
+    return { startTime, endTime };
   };
+
+  function handleDeleteMusic() {
+    setReel((prev: any) => ({
+      ...prev,
+      music: null
+    }));
+    setShowMenu(false);
+  }
+
+  useEffect(() => {
+    if (parentScrollViewRef?.current) {
+      const scrollView = parentScrollViewRef.current;
+      const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+        if (isCutting) {
+          const scrollX = event.nativeEvent.contentOffset.x;
+          pan.setValue(lastPositionRef.current + scrollX);
+        }
+      };
+
+      scrollView.addEventListener('scroll', handleScroll);
+      return () => {
+        scrollView.removeEventListener('scroll', handleScroll);
+      };
+    }
+  }, [isCutting, lastPositionRef, parentScrollViewRef]);
 
   useEffect(() => {
     const newSound = new Sound(audioUrl, '', error => {
       if (error) {
-        console.log('Failed to load sound', error);
         return;
       }
     });
@@ -209,6 +265,7 @@ function WaveformView({
                     width={barWidth}
                     height={barHeight}
                     fill='#007AFF'
+                    opacity={1}
                     rx={barWidth / 2}
                   />
                 ))}
@@ -218,49 +275,7 @@ function WaveformView({
         </View>
       ) : (
         <View className='relative'>
-          <View
-            ref={waveformRef}
-            onLayout={event => {
-              const { x, width } = event.nativeEvent.layout;
-              setWaveformLayout({ x, width });
-            }}
-            className='relative'>
-            {isCuttingMode && (
-              <View
-                style={{
-                  position: 'absolute',
-                  top: -20,
-                  left: 0,
-                  right: 0,
-                  height: height + 20,
-                  zIndex: 1
-                }}>
-                <Animated.View
-                  {...panResponder.panHandlers}
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: pan,
-                    width: widthLine,
-                    height: height + 20,
-                    backgroundColor: isDragging
-                      ? 'rgba(0, 122, 255, 0.3)'
-                      : 'rgba(0, 122, 255, 0.2)',
-                    borderWidth: 2,
-                    borderColor: '#007AFF',
-                    borderRadius: 4,
-                    shadowColor: '#000',
-                    shadowOffset: {
-                      width: 0,
-                      height: 2
-                    },
-                    shadowOpacity: 0.25,
-                    shadowRadius: 3.84,
-                    elevation: 5
-                  }}
-                />
-              </View>
-            )}
+          <View ref={waveformRef} className='relative'>
             <TouchableOpacity
               onLongPress={handleLongPress}
               delayLongPress={200}
@@ -283,11 +298,6 @@ function WaveformView({
                 <Svg width={width} height={height}>
                   {scaledPeaks.map((barHeight: number, index: number) => {
                     const x = index * (barWidth + spacing);
-                    const isInSelection =
-                      isCuttingMode &&
-                      x >= selectionPosition &&
-                      x <= selectionPosition + widthLine;
-
                     return (
                       <Rect
                         key={index}
@@ -296,7 +306,7 @@ function WaveformView({
                         width={barWidth}
                         height={barHeight}
                         fill='#007AFF'
-                        opacity={isCuttingMode ? (isInSelection ? 1 : 0.4) : 1}
+                        opacity={1}
                         rx={barWidth / 2}
                       />
                     );
@@ -304,18 +314,39 @@ function WaveformView({
                 </Svg>
               </View>
             </TouchableOpacity>
+            {isCutting && (
+              <Animated.View
+                ref={cutBlockRef}
+                {...panResponder.panHandlers}
+                style={[
+                  {
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: widthLine,
+                    height: height + 24,
+                    backgroundColor: 'rgba(0, 122, 255, 0.2)',
+                    borderWidth: 2,
+                    borderColor: '#007AFF',
+                    borderRadius: 16,
+                    transform: [{ translateX: pan }]
+                  }
+                ]}>
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: -20,
+                    left: '50%',
+                    transform: [{ translateX: -10 }],
+                    width: 20,
+                    height: 20,
+                    backgroundColor: '#007AFF',
+                    borderRadius: 10
+                  }}
+                />
+              </Animated.View>
+            )}
           </View>
-          {isCuttingMode && (
-            <TouchableOpacity
-              onPress={() => {
-                setIsCuttingMode(false);
-                pan.setValue(0);
-                setSelectionPosition(0);
-              }}
-              className='absolute top-2 right-2 bg-blue-500 px-3 py-1 rounded-full z-10'>
-              <Text className='text-white'>Done</Text>
-            </TouchableOpacity>
-          )}
         </View>
       )}
       <Modal
@@ -331,13 +362,12 @@ function WaveformView({
             className='flex-row px-[10px] py-[4px] bg-blue-20 w-[228px] rounded-2xl border border-blue-2'
             style={{
               position: 'absolute',
-              top: menuPosition.y + 5,
-              left: '40%',
-              transform: [{ translateX: -62 }]
+              top: menuPosition.y - 65,
+              left: '23%'
             }}>
             <TouchableOpacity
               className='flex-col w-1/4 h-[60px] justify-center items-center'
-              onPress={() => {}}>
+              onPress={() => setStepEditPreview(3)}>
               <SoundIcon color='white' className='mb-2' />
               <Text className='font-inter font-normal text-[12px] text-lm-primary'>
                 Volume
@@ -353,7 +383,7 @@ function WaveformView({
             </TouchableOpacity>
             <TouchableOpacity
               className='flex-col w-1/4 h-[60px] justify-center items-center'
-              onPress={() => {}}>
+              onPress={() => setStepEditPreview(2)}>
               <ReplaceIcon color='white' className='mb-2' />
               <Text className='font-inter font-normal text-[12px] text-lm-primary'>
                 Replace
@@ -361,7 +391,7 @@ function WaveformView({
             </TouchableOpacity>
             <TouchableOpacity
               className='flex-col w-1/4 h-[60px] justify-center items-center'
-              onPress={() => {}}>
+              onPress={handleDeleteMusic}>
               <TrashIcon color='white' className='mb-2' />
               <Text className='font-inter font-normal text-[12px] text-lm-primary'>
                 Delete

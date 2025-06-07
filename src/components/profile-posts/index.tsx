@@ -602,7 +602,7 @@ const ProfilePosts = ({
     try {
       if (item?.is_saved) {
         await unSavePost(item.id);
-        showSuccessToast('The post was successfully deleted from saved posts');
+        showSuccessToast('Post removed from saved');
       } else {
         await savePost(item.id);
         showSuccessToast('The post was successfully saved');
@@ -979,22 +979,21 @@ const ProfilePosts = ({
         )}
         {item?.hashtags?.length > 0 && (
           <View className='flex-row items-center flex-wrap mx-4 mt-5'>
-            {(showMoreTags
-              ? item?.hashtags
-              : item?.hashtags?.slice(0, 20)
-            )?.map((hashtag, index) => (
-              <TouchableOpacity
-                className='flex flex-row mr-1 rounded items-center'
-                key={index}
-                onPress={() => handleClickHashtag(hashtag)}>
-                <Text
+            {(showMoreTags ? item?.hashtags : item?.hashtags?.slice(0, 3))?.map(
+              (hashtag, index) => (
+                <TouchableOpacity
+                  className='flex flex-row mr-1 rounded items-center'
                   key={index}
-                  className='mr-1 text-sm font-int-medium font-normal text-blue-4'>
-                  #{hashtag}
-                </Text>
-              </TouchableOpacity>
-            ))}
-            {item?.hashtags?.length > 20 && (
+                  onPress={() => handleClickHashtag(hashtag)}>
+                  <Text
+                    key={index}
+                    className='mr-1 text-sm font-int-medium font-normal text-blue-4'>
+                    #{hashtag}
+                  </Text>
+                </TouchableOpacity>
+              )
+            )}
+            {item?.hashtags?.length > 3 && (
               <TouchableOpacity
                 onPress={() => {
                   setShowMoreTags(pre => !pre);
@@ -1008,25 +1007,30 @@ const ProfilePosts = ({
                   +{' '}
                   {showMoreTags
                     ? 'show less'
-                    : `${item?.hashtags?.length - 20} more`}
+                    : `${item?.hashtags?.length - 3} more`}
                 </Text>
               </TouchableOpacity>
             )}
           </View>
         )}
         {item.location && (
-          <View className='flex-row items-center px-3'>
+          <View
+            className={`flex-row items-center px-3 ${
+              freeImages.length > 0 ? 'mt-5' : 'mt-2'
+            }`}>
             <View className='w-[30px] h-[30px] bg-gray-2 flex items-center justify-center rounded-lg'>
               <LocationIcon color='white' width={16} height={16} />
             </View>
             <View className='ml-2 flex-col items-start '>
-              <Text
-                className='font-inter text-xs font-normal text-gray-6 pr-10 whitespace-normal'
-                numberOfLines={1}
-                ellipsizeMode='tail'>
-                {item?.location?.country && item?.location?.country}
-                {item?.location?.city && `, ${item?.location?.city}`}
-              </Text>
+              {item?.location?.country && item?.location?.city && (
+                <Text
+                  className='font-inter text-xs font-normal text-gray-6 pr-10 whitespace-normal'
+                  numberOfLines={1}
+                  ellipsizeMode='tail'>
+                  {item?.location?.country && item?.location?.country}
+                  {item?.location?.city && `, ${item?.location?.city}`}
+                </Text>
+              )}
               <Text
                 className='font-inter text-xs font-normal text-gray-6 pr-10 whitespace-normal'
                 numberOfLines={1}
@@ -1042,7 +1046,6 @@ const ProfilePosts = ({
           isFeed={isFeed}
           handleAddReactionToPost={handleAddReactionToPost}
           handleShare={handleOpenShareSheet}
-          refetch={refetch}
           toggleFeedLike={toggleFeedLike}
           toggleFeedComents={toggleFeedComents}
         />

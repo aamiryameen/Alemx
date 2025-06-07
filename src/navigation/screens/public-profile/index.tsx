@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   StatusBar,
@@ -149,9 +149,12 @@ function PublicProfileScreen({
     publicUser?.user_id,
     true
   );
-  const posts = userPostData?.pages.flatMap(page => page.data.posts) || [];
-  const photosPosts = photosPostData?.pages.flatMap(page => page) || [];
-  const photosVideos = videosPostData?.pages.flatMap(page => page) || [];
+  // const posts = userPostData?.pages.flatMap(page => page.data.posts) || [];
+  // const photosPosts = photosPostData?.pages.flatMap(page => page) || [];
+  // const photosVideos = videosPostData?.pages.flatMap(page => page) || [];
+  const [posts, setPosts] = useState<any[]>([]);
+  const [photosPosts, setPhotosPosts] = useState<any[]>([]);
+  const [photosVideos, setPhotosVideos] = useState<any[]>([]);
   const menuSheetRef = useRef<BottomSheetModal>(null);
 
   const loadMoreUsers = useCallback(() => {
@@ -509,6 +512,132 @@ function PublicProfileScreen({
     isLoadingPosts: false
   };
 
+  const handleLike = useCallback(
+    (postId: number) => {
+      if (selectedTabId === 0) {
+        const updatedPosts = posts.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                is_liked: !post.is_liked,
+                total_likes: post.is_liked
+                  ? post.total_likes - 1
+                  : post.total_likes + 1
+              }
+            : post
+        );
+        setPosts(updatedPosts);
+      }
+      if (selectedTabId === 2) {
+        const updatedPosts = photosPosts.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                is_liked: !post.is_liked,
+                total_likes: post.is_liked
+                  ? post.total_likes - 1
+                  : post.total_likes + 1
+              }
+            : post
+        );
+        setPhotosPosts(updatedPosts);
+      }
+      if (selectedTabId === 3) {
+        const updatedPosts = photosVideos.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                is_liked: !post.is_liked,
+                total_likes: post.is_liked
+                  ? post.total_likes - 1
+                  : post.total_likes + 1
+              }
+            : post
+        );
+        setPhotosVideos(updatedPosts);
+      }
+    },
+    [posts, photosPosts, photosVideos, selectedTabId]
+  );
+
+  const handleComents = useCallback(
+    (postId: number) => {
+      if (selectedTabId === 0) {
+        const updatedPosts = posts.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                total_comments: post.total_comments + 1
+              }
+            : post
+        );
+        setPosts(updatedPosts);
+      }
+      if (selectedTabId === 2) {
+        const updatedPosts = photosPosts.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                total_comments: post.total_comments + 1
+              }
+            : post
+        );
+        setPhotosPosts(updatedPosts);
+      }
+      if (selectedTabId === 3) {
+        const updatedPosts = photosVideos.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                total_comments: post.total_comments + 1
+              }
+            : post
+        );
+        setPhotosVideos(updatedPosts);
+      }
+    },
+    [posts, photosPosts, photosVideos, selectedTabId]
+  );
+
+  const handleRepost = useCallback(
+    (postId: number) => {
+      if (selectedTabId === 0) {
+        const updatedPosts = posts.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                total_reposts: post.total_reposts + 1
+              }
+            : post
+        );
+        setPosts(updatedPosts);
+      }
+      if (selectedTabId === 2) {
+        const updatedPosts = photosPosts.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                total_reposts: post.total_reposts + 1
+              }
+            : post
+        );
+        setPhotosPosts(updatedPosts);
+      }
+      if (selectedTabId === 3) {
+        const updatedPosts = photosVideos.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                total_reposts: post.total_reposts + 1
+              }
+            : post
+        );
+        setPhotosVideos(updatedPosts);
+      }
+    },
+    [posts, photosPosts, photosVideos, selectedTabId]
+  );
+
   useFocusEffect(
     useCallback(() => {
       const onBackPress = () => {
@@ -531,6 +660,18 @@ function PublicProfileScreen({
     }, [navigation])
   );
 
+  useEffect(() => {
+    setPosts(userPostData?.pages.flatMap(page => page.data.posts) || []);
+  }, [userPostData]);
+
+  useEffect(() => {
+    setPhotosPosts(photosPostData?.pages.flatMap(page => page) || []);
+  }, [photosPostData]);
+
+  useEffect(() => {
+    setPhotosVideos(videosPostData?.pages.flatMap(page => page) || []);
+  }, [videosPostData]);
+
   return isLoading ? (
     <LoadingModal />
   ) : (
@@ -544,8 +685,15 @@ function PublicProfileScreen({
           estimatedItemSize={200}
           keyExtractor={(_, index) => index.toString()}
           renderItem={({ item }) => (
-            <View className='px-4'>
-              <ProfilePosts item={item} refetch={allRefetch} isPublic />
+            <View className='px-4 mt-2'>
+              <ProfilePosts
+                item={item}
+                refetch={allRefetch}
+                isPublic
+                toggleFeedLike={handleLike}
+                toggleFeedComents={handleComents}
+                toggleFeedRepost={handleRepost}
+              />
             </View>
           )}
           ListHeaderComponent={

@@ -3,74 +3,55 @@ import client from 'lib/utils/client';
 import { QUERY_KEYS } from 'lib/constants/query-keys';
 import { COMMENTS_LIMIT } from 'lib/constants/pagination';
 import { ReelsConfig } from './config';
-
-export interface Comment {
-  id: number;
-  user_id: string;
-  user_photo: string;
-  comment_text: string;
-  created_at: string;
-  likes_count: number;
-  reply_count: number;
-  user_name: string;
-  nickname: string;
-  is_liked: boolean;
-  comment_id: number;
-  username: string;
-  comment_media: any;
-  is_my_comment: boolean;
-  mentions?: Record<
-    string,
-    {
-      profile_id: string;
-      nickname: string;
-    }
-  >;
-}
-
-interface ReelsCommentsResponse {
-  total_comments: number;
-  comments: Comment[];
-  is_my_reel: boolean;
-}
+import type { CommentsItemData } from 'components/comments-reels';
 
 interface FetchReelsCommentsParams {
   pageParam: number;
   reelsId: string;
-  sortBy: string;
+  sort: string;
+}
+
+interface ReelsCommentsResponse {
+  comments: CommentsItemData[];
+  total_comments: number;
 }
 
 async function fetchReelsComments({
   pageParam,
   reelsId,
-  sortBy
+  sort
 }: FetchReelsCommentsParams): Promise<ReelsCommentsResponse> {
-  const res = await client.get(
-    `${
-      ReelsConfig.gerReelsComments
-    }${reelsId}?sort_by=${sortBy}&limit=${COMMENTS_LIMIT}0&page=${
-      pageParam || 1
-    }`
-  );
+  try {
+    const res = await client.get(
+      `${ReelsConfig.gerReelsComments}${reelsId}?page=${
+        pageParam || 1
+      }&limit=${COMMENTS_LIMIT}&sort=${sort}`
+    );
 
-  return res.data as ReelsCommentsResponse;
+    return {
+      comments: Array.isArray(res.data?.comments) ? res.data.comments : [],
+      total_comments: res.data?.total_comments || 0
+    };
+  } catch (error) {
+    console.error('Error fetching reels comments:', error);
+    return {
+      comments: [],
+      total_comments: 0
+    };
+  }
 }
 
-function useReelsComments(
-  reelsId: string,
-  sortBy: string,
-  isSheetOpen: boolean
-) {
+function useReelsComments(reelsId: string, sort: string, isSheetOpen: boolean) {
   return useInfiniteQuery<ReelsCommentsResponse, Error>({
-    queryKey: [QUERY_KEYS.getReelsComments, reelsId, sortBy],
-    queryFn: async ({ pageParam }) =>
+    queryKey: [QUERY_KEYS.getReelsComments, reelsId, sort],
+    queryFn: async ({ pageParam = 1 }) =>
       fetchReelsComments({
-        pageParam: (pageParam as number) || 1,
+        pageParam: Number(pageParam),
         reelsId,
-        sortBy
+        sort
       }),
     getNextPageParam: (lastPage, allPages) => {
-      if (!lastPage || lastPage.comments.length < COMMENTS_LIMIT)
+      if (!lastPage.comments || lastPage.comments.length < COMMENTS_LIMIT)
         return undefined;
       return allPages.length + 1;
     },
@@ -82,10 +63,10 @@ function useReelsComments(
 
 function useRefetchReelsComments(
   reelsId: string,
-  sortBy: string,
+  sort: string,
   isSheetOpen: boolean
 ) {
-  const query = useReelsComments(reelsId, sortBy, isSheetOpen);
+  const query = useReelsComments(reelsId, sort, isSheetOpen);
 
   const refetchReelsComments = async () => {
     try {

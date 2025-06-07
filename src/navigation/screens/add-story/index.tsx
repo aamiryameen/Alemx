@@ -46,6 +46,7 @@ import FlashIcon from 'assets/svgs/flash.svg';
 import CloseIcon from 'assets/svgs/closeTiny.svg';
 import ReverseIcon from 'assets/svgs/reverse.svg';
 import GalleryIcon from 'assets/svgs/gallery-story.svg';
+import useRefetchFeedStories from 'store/is-refetch-feed-stories';
 
 export interface RecordStoryData {
   uri: string;
@@ -162,6 +163,9 @@ function AddStoryScreen() {
   const [music, setMusic] = useState<StoryMusic | null>(null);
   const { refetch } = useFeedStories();
   const [allowComments, setAllowComments] = useState(true);
+  const handleRefetch = useRefetchFeedStories(
+    state => state.toggleIsRefetchFeedStories
+  );
 
   const animatedProps = useAnimatedProps(() => {
     const strokeDashoffset = 2 * Math.PI * 75 * (1 - progress.value);
@@ -187,6 +191,57 @@ function AddStoryScreen() {
       });
 
       if (result.assets && result.assets.length > 0) {
+        const allowedImageTypes = [
+          'image/jpeg',
+          'image/jpg',
+          'image/png',
+          'image/gif',
+          'image/webp'
+        ];
+
+        const validAssets = result.assets.filter(asset => {
+          const isImage = asset.type?.startsWith('image');
+          const isVideo = asset.type?.startsWith('video');
+          const fileSizeMB = (asset.fileSize ?? 0) / (1024 * 1024);
+          const duration = asset.duration ?? 0;
+
+          if (isImage) {
+            if (!allowedImageTypes.includes(asset.type ?? '')) {
+              showErrorToast(`Unsupported image type: ${asset.type}`);
+              return false;
+            }
+            if (fileSizeMB > 30) {
+              showErrorToast('Maximum photo size — 30MB');
+              return false;
+            }
+          }
+
+          if (isVideo) {
+            const fileExtension =
+              asset.fileName?.split('.').pop()?.toLowerCase() ?? '';
+            const allowedVideoExtensions = ['mp4', 'mov', 'mkv', 'avi'];
+
+            if (!allowedVideoExtensions.includes(fileExtension)) {
+              showErrorToast(
+                `Unsupported video format: .${fileExtension.toUpperCase()}`
+              );
+              return false;
+            }
+            if (fileSizeMB > 4096) {
+              showErrorToast('Maximum video size — 4GB');
+              return false;
+            }
+            if (duration > 60) {
+              showErrorToast('Maximum video duration — 60 seconds');
+              return false;
+            }
+          }
+
+          return true;
+        });
+
+        if (validAssets.length === 0) return;
+
         const newContents = result.assets.map(selectedMedia => ({
           content: {
             id: generateUniqueId(),
@@ -255,7 +310,7 @@ function AddStoryScreen() {
           width: photo.width,
           fileSize: 0,
           fileName: getFileNameWithType(photo.path),
-          type: `video/${getImageFormat(photo.path)}`
+          type: `image/${getImageFormat(photo.path)}`
         },
         text: null,
         type: 'record',
@@ -303,7 +358,7 @@ function AddStoryScreen() {
               duration: MAX_RECORDING_TIME / 1000,
               fileSize: 0,
               fileName: getFileNameWithType(video.path),
-              type: `image/${getImageFormat(video.path)}`
+              type: `video/${getImageFormat(video.path)}`
             },
             text: null,
             type: 'record'
@@ -466,6 +521,10 @@ function AddStoryScreen() {
         const response = await addStory(formData);
 
         if (response.data.success) {
+          setTimeout(() => {
+            handleRefetch();
+          }, 1000);
+
           navigation.goBack();
           await refetch();
         }

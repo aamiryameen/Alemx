@@ -21,6 +21,17 @@ import {
   RESULTS,
   requestMultiple
 } from 'react-native-permissions';
+import {
+  PESDK,
+  PhotoEditorModal,
+  Configuration as PhotoConfig,
+  ImageExportType
+} from 'react-native-photoeditorsdk';
+import {
+  VESDK,
+  VideoEditorModal,
+  Configuration as VideoConfig
+} from 'react-native-videoeditorsdk';
 
 import IconButton from 'components/icon-button';
 import PickSmileReel from 'components/pick-smile-reel';
@@ -331,6 +342,7 @@ function PreviewCreateReel({
             size: tempInfoText.size,
             bg: tempInfoText.bg,
             color: tempInfoText.color,
+            fontFamily: tempInfoText.fontFamily,
             duration: null
           }
         ];
@@ -428,6 +440,14 @@ function PreviewCreateReel({
     } else {
       setPreviewStep(3);
     }
+  }
+
+  function handleClickStickers() {
+    setPreviewStep(1);
+
+    setTimeout(() => {
+      handleOpenShareSheet();
+    }, 100);
   }
 
   function renderReelContent() {
@@ -581,7 +601,8 @@ function PreviewCreateReel({
             backgroundColor: item.bg,
             borderRadius: 8,
             overflow: 'hidden',
-            fontSize: item.size
+            fontSize: item.size,
+            fontFamily: item.fontFamily
           }}
           className='font-inter font-medium text-lm-primary absolute z-10  p-2'>
           {item.text}
@@ -590,7 +611,54 @@ function PreviewCreateReel({
     });
   }
 
-  console.log('reel: ' + JSON.stringify(reel, null, 2));
+  const handleEdit = async () => {
+    const content = reel.content;
+
+    if (!content || !('uri' in content.content)) return;
+
+    const uri = content.content.uri;
+
+    try {
+      if (
+        content.type === 'upload' &&
+        content.content.type.startsWith('video')
+      ) {
+        const result = await VESDK.openEditor(uri, videoConfig);
+        if (result?.video) {
+          setReel((prev: any) => ({
+            ...prev,
+            content: {
+              ...prev.content,
+              content: {
+                ...prev.content.content,
+                uri: result.video
+              }
+            }
+          }));
+        }
+      } else {
+        const result = await PESDK.openEditor(uri, photoConfig);
+        if (result?.image) {
+          setReel((prev: any) => ({
+            ...prev,
+            content: {
+              ...prev.content,
+              content: {
+                ...prev.content.content,
+                uri: result.image
+              }
+            }
+          }));
+        }
+      }
+    } catch (err) {
+      console.warn('Editing cancelled or failed:', err);
+    }
+  };
+
+  const photoConfig: PhotoConfig = {};
+
+  const videoConfig: VideoConfig = {};
 
   return (
     <View className='flex-1'>
@@ -663,6 +731,7 @@ function PreviewCreateReel({
                 <IconButton
                   className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2 mx-3'
                   onPress={handleRedirectToMusic}>
+                  {/* onPress={handleTest}> */}
                   <MusicIcon />
                 </IconButton>
                 <IconButton
@@ -798,13 +867,14 @@ function PreviewCreateReel({
             )}
           </View>
           <View className='flex-row items-center justify-center mt-3 mb-2 px-4'>
-            {/* <TouchableOpacity
+            <TouchableOpacity
               className='py-3 rounded-xl bg-gray-2 flex-1 mr-3'
               onPress={() => setPreviewStep(2)}>
+              {/* onPress={handleEdit}> */}
               <Text className='font-inter font-normal text-[15px] text-lm-primary text-center'>
                 Edit
               </Text>
-            </TouchableOpacity> */}
+            </TouchableOpacity>
             <TouchableOpacity
               className='py-3 rounded-xl bg-red-11 flex-1'
               onPress={() => setStep(4)}>
@@ -821,6 +891,9 @@ function PreviewCreateReel({
             isOpen={isVisibleCancelModal}
             setIsOpen={() => setIsVisibleCancelModal(false)}
             handleDelete={handleCloseAddText}
+            title='Discard changes?'
+            descr='If you return, changes will not be saved.'
+            btnText='Discard'
           />
         </View>
       )}
@@ -832,6 +905,12 @@ function PreviewCreateReel({
           handleChangeText={handleChangeText}
           setReel={setReel}
           handleChangeSticker={handleChangeSticker}
+          handleClickFilters={() => setStep(5)}
+          handleClickTexts={() => {
+            setPreviewStep(1);
+            setIsAddText(true);
+          }}
+          handleClickStickers={handleClickStickers}
         />
       )}
       {previewStep === 3 && (

@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState, useEffect } from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { FlashList } from '@shopify/flash-list';
 
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
@@ -77,6 +78,11 @@ function MyStoriesScreen() {
   const [isLoadingDelete, setIsLoadingDelete] = useState(false);
   const [stories, setStories] = useState<MyStoriesData[]>([]);
   const { refetch } = useFeedStories();
+
+  const CARD_MARGIN = 8; // или ваш отступ
+  const NUM_COLUMNS = 3;
+  const screenWidth = Dimensions.get('window').width;
+  const cardWidth = (screenWidth - CARD_MARGIN * 2 * NUM_COLUMNS) / NUM_COLUMNS;
 
   const handleCloseSheet = useCallback(() => {
     sheetRef.current?.dismiss();
@@ -204,29 +210,52 @@ function MyStoriesScreen() {
     setIsPreview(false);
   }
 
+  const renderItem = useCallback(
+    ({ item }: { item: MyStoriesData }) => (
+      <View style={{ width: cardWidth }}>
+        <StoryCard
+          item={item as { music: StoryMusic | null; story: StoriesData }}
+          key={item.story.id}
+          handleClickStory={handleClickStory}
+          handleOpenMenu={handleOpenStoryMenu}
+          handleClickDelete={handleClickDelete}
+          activeStoryMenu={activeStoryMenu}
+        />
+      </View>
+    ),
+    [
+      handleClickStory,
+      handleOpenStoryMenu,
+      handleClickDelete,
+      activeStoryMenu,
+      cardWidth
+    ]
+  );
+
+  const keyExtractor = useCallback((item: MyStoriesData) => item.story.id, []);
+
   return !isPreview ? (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <ScreenHeader title='Stories' />
-      <ScrollView>
-        {stories.length > 0 ? (
-          <View className='flex-1 flex-row items-center flex-wrap mx-3'>
-            {stories.map(item => (
-              <StoryCard
-                item={item as { music: StoryMusic | null; story: StoriesData }}
-                key={item.story.id}
-                handleClickStory={handleClickStory}
-                handleOpenMenu={handleOpenStoryMenu}
-                handleClickDelete={handleClickDelete}
-                activeStoryMenu={activeStoryMenu}
-              />
-            ))}
-          </View>
-        ) : (
-          <TextSecondary className='text-center mt-5'>
-            No results found
-          </TextSecondary>
-        )}
-      </ScrollView>
+      {stories.length > 0 ? (
+        <FlashList
+          data={stories}
+          renderItem={renderItem}
+          keyExtractor={keyExtractor}
+          estimatedItemSize={200}
+          numColumns={NUM_COLUMNS}
+          contentContainerStyle={{ padding: 8 }}
+          ListEmptyComponent={
+            <TextSecondary className='text-center mt-5'>
+              No results found
+            </TextSecondary>
+          }
+        />
+      ) : (
+        <TextSecondary className='text-center mt-5'>
+          No results found
+        </TextSecondary>
+      )}
       <ActionSheet ref={sheetRef} height={420} isLine bg='rgba(36, 36, 57, 1)'>
         <Text className='font-inter text-lg font-normal text-lm-primary ml-4 mt-5'>
           Filter

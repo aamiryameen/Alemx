@@ -107,6 +107,8 @@ const fileMargin = 12;
 const screenHorizontalPadding = 20;
 const width = Dimensions.get('screen').width;
 const fileWidth = (width - screenHorizontalPadding * 2 - fileMargin) / 2;
+const MAX_FILE_SIZE_MB = 10;
+const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
 function AddPostScreen() {
   const [activePlan, setActivePlan] = useState<'free' | 'paid'>('free');
@@ -134,6 +136,8 @@ function AddPostScreen() {
   const user = useUser(state => state.user);
 
   function handleChangeDescr(newValue: string, isFree: boolean) {
+    if (newValue.length > 2200) return;
+
     if (isFree) {
       setFreeContent(prevContent => ({
         ...prevContent,
@@ -170,10 +174,68 @@ function AddPostScreen() {
     }));
   }
 
+  // function handlePickImages(isFree: boolean) {
+  //   launchImageLibrary(
+  //     {
+  //       mediaType: 'photo',
+  //       selectionLimit: 0
+  //     },
+  //     response => {
+  //       if (response.didCancel) {
+  //         console.log('User cancelled image picker');
+  //       } else if (response.errorCode) {
+  //         console.error('Image picker error: ', response.errorMessage);
+  //       } else {
+  //         const selectedFiles = response.assets
+  //           ? response.assets.map(asset => ({
+  //               id: generateUniqueId(),
+  //               uri: asset.uri,
+  //               fileName: asset.fileName,
+  //               fileSize: asset.fileSize,
+  //               type: asset.type,
+  //               width: asset.width,
+  //               height: asset.height,
+  //               brightness: 1,
+  //               contrast: 1,
+  //               saturation: 1,
+  //               sharpness: 0,
+  //               rotation: 0,
+  //               colorHue: 0
+  //             }))
+  //           : [];
+
+  //         if (isFree) {
+  //           if (freeContent.media.length + freeContent.file.length + 1 <= 10) {
+  //             setFreeContent(prevContent => ({
+  //               ...prevContent,
+  //               media: [...prevContent.media, ...(selectedFiles as MediaFile[])]
+  //             }));
+  //           } else {
+  //             showErrorToast(
+  //               'You have already selected the maximum amount of media in free content'
+  //             );
+  //           }
+  //         } else {
+  //           if (paidContent.media.length + paidContent.file.length + 1 <= 10) {
+  //             setPaidContent(prevContent => ({
+  //               ...prevContent,
+  //               media: [...prevContent.media, ...(selectedFiles as MediaFile[])]
+  //             }));
+  //           } else {
+  //             showErrorToast(
+  //               'You have already selected the maximum amount of media in paid content'
+  //             );
+  //           }
+  //         }
+  //       }
+  //     }
+  //   );
+  // }
+
   function handlePickImages(isFree: boolean) {
     launchImageLibrary(
       {
-        mediaType: 'photo',
+        mediaType: 'mixed',
         selectionLimit: 0
       },
       response => {
@@ -182,7 +244,7 @@ function AddPostScreen() {
         } else if (response.errorCode) {
           console.error('Image picker error: ', response.errorMessage);
         } else {
-          const selectedFiles = response.assets
+          let selectedFiles = response.assets
             ? response.assets.map(asset => ({
                 id: generateUniqueId(),
                 uri: asset.uri,
@@ -191,6 +253,7 @@ function AddPostScreen() {
                 type: asset.type,
                 width: asset.width,
                 height: asset.height,
+                duration: asset.duration,
                 brightness: 1,
                 contrast: 1,
                 saturation: 1,
@@ -200,8 +263,40 @@ function AddPostScreen() {
               }))
             : [];
 
+          const MAX_VIDEO_SIZE_MB = 200;
+          const MAX_VIDEO_DURATION_SEC = 5 * 60;
+          const MAX_VIDEO_SIZE_BYTES = MAX_VIDEO_SIZE_MB * 1024 * 1024;
+
+          const invalidVideos = selectedFiles.filter(
+            file =>
+              file.type?.startsWith('video') &&
+              ((file.fileSize && file.fileSize > MAX_VIDEO_SIZE_BYTES) ||
+                (file.duration && file.duration > MAX_VIDEO_DURATION_SEC))
+          );
+
+          if (invalidVideos.length > 0) {
+            showErrorToast(
+              `Some videos exceed the 200MB size or 5-minute duration limit and were not added.`
+            );
+            selectedFiles = selectedFiles.filter(
+              file =>
+                !(
+                  file.type?.startsWith('video') &&
+                  ((file.fileSize && file.fileSize > MAX_VIDEO_SIZE_BYTES) ||
+                    (file.duration && file.duration > MAX_VIDEO_DURATION_SEC))
+                )
+            );
+          }
+
+          if (selectedFiles.length === 0) return;
+
           if (isFree) {
-            if (freeContent.media.length + freeContent.file.length + 1 <= 10) {
+            if (
+              freeContent.media.length +
+                freeContent.file.length +
+                selectedFiles.length <=
+              10
+            ) {
               setFreeContent(prevContent => ({
                 ...prevContent,
                 media: [...prevContent.media, ...(selectedFiles as MediaFile[])]
@@ -212,7 +307,12 @@ function AddPostScreen() {
               );
             }
           } else {
-            if (paidContent.media.length + paidContent.file.length + 1 <= 10) {
+            if (
+              paidContent.media.length +
+                paidContent.file.length +
+                selectedFiles.length <=
+              10
+            ) {
               setPaidContent(prevContent => ({
                 ...prevContent,
                 media: [...prevContent.media, ...(selectedFiles as MediaFile[])]
@@ -277,6 +377,14 @@ function AddPostScreen() {
         allowMultiSelection: true
       });
 
+      const oversizedFile = response.find(
+        file => file.size && file.size > MAX_FILE_SIZE_BYTES
+      );
+      if (oversizedFile) {
+        showErrorToast(`File "${oversizedFile.name}" exceeds the 10MB limit`);
+        return;
+      }
+
       const fileData = response.map(
         (file: DocumentPicker.DocumentPickerResponse) => ({
           id: generateUniqueId(),
@@ -289,28 +397,30 @@ function AddPostScreen() {
         })
       );
 
+      const isUnderLimit =
+        (isFree
+          ? freeContent.media.length + freeContent.file.length + 1
+          : paidContent.media.length + paidContent.file.length + 1) <= 10;
+
+      if (!isUnderLimit) {
+        showErrorToast(
+          `You have already selected the maximum amount of media in ${
+            isFree ? 'free' : 'paid'
+          } content`
+        );
+        return;
+      }
+
       if (isFree) {
-        if (freeContent.media.length + freeContent.file.length + 1 <= 10) {
-          setFreeContent(prevContent => ({
-            ...prevContent,
-            file: [...(prevContent.file ?? []), ...(fileData as PostFileData[])]
-          }));
-        } else {
-          showErrorToast(
-            'You have already selected the maximum amount of media in free content'
-          );
-        }
+        setFreeContent(prevContent => ({
+          ...prevContent,
+          file: [...(prevContent.file ?? []), ...(fileData as PostFileData[])]
+        }));
       } else {
-        if (paidContent.media.length + paidContent.file.length + 1 <= 10) {
-          setPaidContent(prevContent => ({
-            ...prevContent,
-            file: [...(prevContent.file ?? []), ...(fileData as PostFileData[])]
-          }));
-        } else {
-          showErrorToast(
-            'You have already selected the maximum amount of media in paid content'
-          );
-        }
+        setPaidContent(prevContent => ({
+          ...prevContent,
+          file: [...(prevContent.file ?? []), ...(fileData as PostFileData[])]
+        }));
       }
     } catch (err) {
       if (DocumentPicker.isCancel(err)) {
@@ -544,22 +654,63 @@ function AddPostScreen() {
 
         const result = await launchCamera(options as CameraOptions);
 
+        const allowedImageTypes = [
+          'image/jpeg',
+          'image/jpg',
+          'image/png',
+          'image/gif',
+          'image/webp'
+        ];
+
         const selectedFiles = result?.assets
-          ? result.assets.map(asset => ({
-              id: generateUniqueId(),
-              uri: asset.uri,
-              fileName: asset.fileName,
-              fileSize: asset.fileSize,
-              type: asset.type,
-              width: asset.width,
-              height: asset.height,
-              brightness: 1,
-              contrast: 1,
-              saturation: 1,
-              sharpness: 0,
-              rotation: 0,
-              colorHue: 0
-            }))
+          ? result.assets
+              .map(asset => {
+                const isImage = asset.type?.startsWith('image');
+                const isVideo = asset.type?.startsWith('video');
+                const fileSizeMB = (asset.fileSize ?? 0) / (1024 * 1024);
+                const duration = asset.duration ?? 0;
+
+                if (isImage) {
+                  if (!allowedImageTypes.includes(asset.type ?? '')) {
+                    showErrorToast(
+                      'Unsupported image type. Allowed: JPG, PNG, GIF, WEBP'
+                    );
+                    return null;
+                  }
+                  if (fileSizeMB > 30) {
+                    showErrorToast('Maximum photo size — 30MB');
+                    return null;
+                  }
+                }
+
+                if (isVideo) {
+                  if (fileSizeMB > 4096) {
+                    showErrorToast('Maximum video size — 4GB');
+                    return null;
+                  }
+                  if (duration > 60) {
+                    showErrorToast('Maximum video duration — 60 seconds');
+                    return null;
+                  }
+                }
+
+                return {
+                  id: generateUniqueId(),
+                  uri: asset.uri,
+                  fileName: asset.fileName,
+                  fileSize: asset.fileSize,
+                  type: asset.type,
+                  width: asset.width,
+                  height: asset.height,
+                  brightness: 1,
+                  contrast: 1,
+                  saturation: 1,
+                  sharpness: 0,
+                  rotation: 0,
+                  colorHue: 0
+                };
+              })
+              .filter(Boolean)
           : [];
 
         if (selectedFiles.length > 0) {
@@ -657,7 +808,24 @@ function AddPostScreen() {
     setActivePlan('paid');
   }
 
+  // function handleUserSelect(user: string) {
+  //   setFreeContent(prevContent => ({
+  //     ...prevContent,
+  //     descr: prevContent.descr.replace(/@\w*$/, `@${user} `)
+  //   }));
+  // }
+
   function handleUserSelect(user: string) {
+    const currentMentions = [...freeContent.descr.matchAll(/@(\w+)/g)].map(
+      match => match[1]
+    );
+    const uniqueMentions = Array.from(new Set(currentMentions));
+
+    if (uniqueMentions.length >= 21) {
+      showErrorToast('You can mention up to 20 users only.');
+      return;
+    }
+
     setFreeContent(prevContent => ({
       ...prevContent,
       descr: prevContent.descr.replace(/@\w*$/, `@${user} `)

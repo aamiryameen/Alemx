@@ -25,10 +25,12 @@ import PollReel from 'components/poll-reel';
 import AddPeopleReel from 'components/add-people-reel';
 import WhoCanSeeReel from 'components/who-can-see-reel';
 import ChangeCoverReel from 'components/change-cover-reel';
+import LoadingModal from 'components/modals/loading';
 
 import {
   RecordReelData,
   ReelCreateData,
+  ReelStickerData,
   ReelTextsData,
   UploadReelData
 } from 'navigation/screens/add-reel';
@@ -37,8 +39,12 @@ import { IS_ANDROID } from 'lib/constants/platform';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import { formatReelPublishDate } from 'lib/utils/date';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
+import { formatWhoCanSeeReel } from 'lib/utils/format-types-reels';
 
 import { fetchLocationData } from 'services/location';
+import { addReel } from 'services/reels/add-reel';
+import { uploadPostImage } from 'services/posts/upload-image';
+import { uploadContentReel } from 'services/reels/upload-content-reel';
 
 import ArrowIcon from 'assets/svgs/arrow-up-tiny.svg';
 import MarkerIcon from 'assets/svgs/location.svg';
@@ -54,10 +60,7 @@ import KeyboardIcon from 'assets/svgs/keyboard.svg';
 import TranslateReelIcon from 'assets/svgs/translate-reel.svg';
 import FullScreenIcon from 'assets/svgs/full-screen.svg';
 import CloseIcon from 'assets/svgs/close-reels.svg';
-import LoadingModal from 'components/modals/loading';
-import { uploadPostImage } from 'services/posts/upload-image';
-import { uploadContentReel } from 'services/reels/upload-content-reel';
-import { addReel } from 'services/reels/add-reel';
+import NoticeTimeHide from 'components/notice-time-hide';
 
 interface PublishingReelProps {
   setStep: (value: number) => void;
@@ -88,6 +91,7 @@ export interface AddReelSendData {
     multiple_choice: boolean;
     vote_change: boolean;
   } | null;
+  status: 'PUBLISHED' | 'DRAFT';
 }
 
 function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
@@ -148,6 +152,8 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
   const [thumbnails, setThumbnails] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const uploadedImageIdsRef = useRef<number[]>([]);
+  const uploadedCoverIdRef = useRef<number | null>(null);
+  const [isVisibleNotice, setIsVisibleNotice] = useState(false);
 
   const handleOpenCaptionSheet = useCallback(() => {
     sheetRef.current?.present();
@@ -265,20 +271,21 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
     return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
   }
 
-  async function createReel() {
+  async function createReel(status: 'PUBLISHED' | 'DRAFT') {
     try {
       setIsLoading(true);
 
       const uploadImage = async (
         image: RecordReelData | UploadReelData,
         texts: ReelTextsData[] = [],
+        stickers: ReelStickerData[] = [],
         filter: {
           filter: string | null;
           intensity: number | null;
         } = { filter: null, intensity: null }
       ) => {
         const wallpaperFile = {
-          uri: image.uri,
+          uri: image.uri.startsWith('/') ? `file://${image.uri}` : image.uri,
           fileName: image.fileName,
           fileSize: image.fileSize,
           type: image.type,
@@ -296,7 +303,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
         formData.append('content', fileWithName);
 
         if (filter?.filter == null) {
-          formData.append('filters', {});
+          formData.append('filters', null);
         } else {
           formData.append(
             'filters',
@@ -307,46 +314,109 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
           );
         }
 
-        if (texts.length > 0) {
+        if (texts.length > 0 || stickers.length > 0) {
           const processedTexts = texts.map(text => ({
             text: text.text,
             x_align: text.x,
             y_align: text.y,
             rotate: 0.0,
+            size: text.size,
             color_hex: text.color,
-            start_time: msToTime(0),
-            end_time: msToTime(text.duration || 10000)
+            background_hex: text.bg,
+            font_family: text.fontFamily,
+            end_time: msToTime(text.duration || 10000),
+            start_time: '00:00:00'
           }));
-          formData.append('data', JSON.stringify({ texts: processedTexts }));
+
+          const processedStickers = stickers.map(sticker => ({
+            sticker_url: sticker.url,
+            x_align: sticker.x,
+            y_align: sticker.y,
+            rotate: 0.0,
+            width: sticker.width,
+            height: sticker.height,
+            start_time: '00:00:00',
+            end_time: msToTime(sticker.duration || 10000)
+          }));
+
+          formData.append(
+            'data',
+            JSON.stringify({
+              texts: processedTexts ? processedTexts : [],
+              stickers: processedStickers ? processedStickers : []
+            })
+          );
         } else {
-          formData.append('data', JSON.stringify({ texts: [] }));
+          formData.append('data', JSON.stringify({ texts: [], stickers: [] }));
         }
 
         const response = await uploadContentReel(formData);
 
-        console.log('response: ' + JSON.stringify(response, null, 2));
+        if (response.data.success) {
+          uploadedImageIdsRef.current = [response.data.data.id];
+        }
+      };
+
+      const uploadCover = async (image: {
+        id: string;
+        uri: string;
+        height: number;
+        width: number;
+        fileName: string;
+        fileSize: number;
+        type: string;
+      }) => {
+        const wallpaperFile = {
+          uri: image.uri.startsWith('/') ? `file://${image.uri}` : image.uri,
+          fileName: image.fileName,
+          fileSize: image.fileSize,
+          type: image.type,
+          height: image.height,
+          width: image.width
+        };
+
+        const formData = new FormData();
+
+        const fileWithName = {
+          ...wallpaperFile,
+          name: wallpaperFile.fileName
+        };
+
+        formData.append('content', fileWithName);
+        formData.append('filters', null);
+        formData.append('data', JSON.stringify({ texts: [], stickers: [] }));
+
+        const response = await uploadContentReel(formData);
 
         if (response.data.success) {
-          uploadedImageIdsRef.current.push(response.data.data.id);
+          uploadedCoverIdRef.current = response.data.data.id;
         }
-
-        console.log(
-          'uploadedImageIdsRef: ' +
-            JSON.stringify(uploadedImageIdsRef.current, null, 2)
-        );
       };
 
       if (reel.content.content) {
-        await uploadImage(reel.content.content, reel.content.texts, {
-          filter: reel.content.filter ?? null,
-          intensity: (reel.content.intensity as number) ?? null
-        });
+        await uploadImage(
+          reel.content.content,
+          reel.content.texts,
+          reel.content.stickers,
+          {
+            filter: reel.content.filter ?? null,
+            intensity: (reel.content.intensity as number) ?? null
+          }
+        );
+      }
+
+      if (reel.cover) {
+        await uploadCover(reel.content.content);
       }
 
       if (uploadedImageIdsRef.current) {
+        const formData = new FormData();
         const reelData: AddReelSendData = {
           contents: uploadedImageIdsRef.current.map(String),
-          cover: null,
+          cover:
+            uploadedCoverIdRef.current !== null
+              ? String(uploadedCoverIdRef.current)
+              : null,
           location: reel.location
             ? {
                 name: reel.location.display_name || '',
@@ -374,19 +444,66 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
                 multiple_choice: reel.poll.multipleAnswers,
                 vote_change: reel.poll.disableVoteChange
               }
-            : null
+            : null,
+          status
         };
-
-        const formData = new FormData();
 
         formData.append('data', JSON.stringify(reelData));
 
-        console.log('reelData: ' + JSON.stringify(reelData, null, 2));
+        if (reel.music) {
+          const end_time = reel?.music?.endTime
+            ? reel?.music?.endTime
+            : duration;
+
+          const musicData = {
+            start_for_cut:
+              parseInt(reel?.music?.startTime?.toFixed(0) as string) ?? null,
+            end_for_cut: parseInt(end_time.toFixed(0)),
+            volume: reel?.music?.volume ?? 1,
+            start_time: null,
+            end_time: null
+          };
+
+          const musicFile = {
+            uri: reel?.music?.uri,
+            fileName: reel?.music?.fileName,
+            fileSize: reel?.music?.fileSize,
+            type: reel?.music?.type,
+            height: reel?.music?.height,
+            width: reel?.music?.width
+          };
+          const musicWithName = {
+            ...musicFile,
+            name: musicFile.fileName
+          };
+
+          formData.append('music_file', musicWithName);
+          formData.append('music_data', JSON.stringify(musicData));
+        } else {
+          const musicData = {
+            start_for_cut: null,
+            end_for_cut: null,
+            volume: null,
+            start_time: null,
+            end_time: null
+          };
+
+          formData.append('music_data', JSON.stringify(musicData));
+        }
 
         const response = await addReel(formData);
 
         if (response.data.success) {
-          navigation.goBack();
+          if (status === 'DRAFT') {
+            setIsVisibleNotice(true);
+
+            setTimeout(() => {
+              setIsVisibleNotice(false);
+              navigation.goBack();
+            }, 1000);
+          } else {
+            navigation.goBack();
+          }
         }
       }
 
@@ -407,11 +524,14 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
       const step = 1;
       const maxFrames = 50;
       const totalFrames = Math.min(Math.floor(duration / step), maxFrames);
+      const uri = reel.content.content.uri.startsWith('file://')
+        ? reel.content.content.uri
+        : `file://${reel.content.content.uri}`;
 
       for (let i = 0; i < totalFrames; i++) {
         try {
           const result = await createThumbnail({
-            url: reel.content.content.uri,
+            url: uri,
             timeStamp: i * step * 1000
           });
           if (!isMounted) return;
@@ -658,7 +778,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
                   Who can see this reel
                 </Text>
                 <Text className='font-inter font-normal text-[13px] text-gray-20 '>
-                  {reel.whoCanSee || 'Everyone'}
+                  {formatWhoCanSeeReel(reel.whoCanSee) || 'Everyone'}
                 </Text>
               </View>
             </View>
@@ -734,14 +854,16 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
           </View>
         </View>
         <View className='mt-[132px] flex-row items-center px-4'>
-          <TouchableOpacity className='w-1/2 flex-1 py-3 rounded-xl bg-gray-2'>
+          <TouchableOpacity
+            className='w-1/2 flex-1 py-3 rounded-xl bg-gray-2'
+            onPress={() => createReel('DRAFT')}>
             <Text className='text-center font-inter font-normal text-[15px] text-lm-primary'>
               Save to draft
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
             className='w-1/2 flex-1 py-3 rounded-xl bg-red-11 ml-3'
-            onPress={createReel}>
+            onPress={() => createReel('PUBLISHED')}>
             <Text className='text-center font-inter font-normal text-[15px] text-lm-primary'>
               Publish
             </Text>
@@ -766,6 +888,13 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
       <PollReel sheetRef={pollRef} reel={reel} setReel={setReel} />
       <AddPeopleReel sheetRef={addPeopleRef} reel={reel} setReel={setReel} />
       <WhoCanSeeReel sheetRef={whoCanSeeRef} reel={reel} setReel={setReel} />
+      {isVisibleNotice && (
+        <NoticeTimeHide
+          isOpen={isVisibleNotice}
+          setIsOpen={() => setIsVisibleNotice(false)}
+          text='Saved to draft'
+        />
+      )}
     </View>
   ) : (
     <ChangeCoverReel
@@ -780,6 +909,3 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
 }
 
 export default PublishingReel;
-function uploadImage(content: RecordReelData | UploadReelData, arg1: boolean) {
-  throw new Error('Function not implemented.');
-}

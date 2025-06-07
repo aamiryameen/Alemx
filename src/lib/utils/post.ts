@@ -11,3 +11,18 @@ export function extractLinkData(message: string) {
     return { id: null, icon: null };
   }
 }
+
+export function extractReelLinkData(message: string) {
+  try {
+    const jsonString = message.replace('reel-share-link', '');
+    const parsedData = JSON.parse(jsonString.trim());
+    return {
+      reelId: parsedData.reelId || null,
+      iconReel: parsedData.iconReel || null,
+      message: parsedData.message || null
+    };
+  } catch (error) {
+    console.error('Error parse JSON:', error);
+    return { reelId: null, iconReel: null, message: null };
+  }
+}

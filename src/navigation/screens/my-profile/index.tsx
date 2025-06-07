@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 
 import { View, StatusBar, TouchableOpacity, Text } from 'react-native';
 import {
@@ -109,9 +115,9 @@ function MyProfileScreen({
     isFetchingNextPage: isFetchingNextPageVideos,
     refetchVideosPosts
   } = useRefetchVideosPosts(selectedTabId, PROFILE_TAB_BTNS);
-  const posts = userPostData?.pages.flatMap(page => page.data.posts) || [];
-  const photosPosts = photosPostData?.pages.flatMap(page => page) || [];
-  const photosVideos = videosPostData?.pages.flatMap(page => page) || [];
+  const [posts, setPosts] = useState<any[]>([]);
+  const [photosPosts, setPhotosPosts] = useState<any[]>([]);
+  const [photosVideos, setPhotosVideos] = useState<any[]>([]);
   const sendMenuSheetRef = useRef<BottomSheetModal>(null);
   const controllersSheetRef = useRef<BottomSheetModal>(null);
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
@@ -304,6 +310,18 @@ function MyProfileScreen({
       toggleSuccessModalVisible();
     }
   }, [route.params]);
+
+  useEffect(() => {
+    setPosts(userPostData?.pages.flatMap(page => page.data.posts) || []);
+  }, [userPostData]);
+
+  useEffect(() => {
+    setPhotosPosts(photosPostData?.pages.flatMap(page => page) || []);
+  }, [photosPostData]);
+
+  useEffect(() => {
+    setPhotosVideos(videosPostData?.pages.flatMap(page => page) || []);
+  }, [videosPostData]);
 
   const formatNumber = (num: number | null): string => {
     if (num === null) {
@@ -510,16 +528,147 @@ function MyProfileScreen({
     }
   }
 
-  return (
-    <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
-      <StatusBar translucent backgroundColor='transparent' />
+  const handleLike = useCallback(
+    (postId: number) => {
+      if (selectedTabId === 0) {
+        const updatedPosts = posts.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                is_liked: !post.is_liked,
+                total_likes: post.is_liked
+                  ? post.total_likes - 1
+                  : post.total_likes + 1
+              }
+            : post
+        );
+        setPosts(updatedPosts);
+      }
+      if (selectedTabId === 2) {
+        const updatedPosts = photosPosts.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                is_liked: !post.is_liked,
+                total_likes: post.is_liked
+                  ? post.total_likes - 1
+                  : post.total_likes + 1
+              }
+            : post
+        );
+        setPhotosPosts(updatedPosts);
+      }
+      if (selectedTabId === 3) {
+        const updatedPosts = photosVideos.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                is_liked: !post.is_liked,
+                total_likes: post.is_liked
+                  ? post.total_likes - 1
+                  : post.total_likes + 1
+              }
+            : post
+        );
+        setPhotosVideos(updatedPosts);
+      }
+    },
+    [posts, photosPosts, photosVideos, selectedTabId]
+  );
+
+  const handleComents = useCallback(
+    (postId: number) => {
+      if (selectedTabId === 0) {
+        const updatedPosts = posts.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                total_comments: post.total_comments + 1
+              }
+            : post
+        );
+        setPosts(updatedPosts);
+      }
+      if (selectedTabId === 2) {
+        const updatedPosts = photosPosts.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                total_comments: post.total_comments + 1
+              }
+            : post
+        );
+        setPhotosPosts(updatedPosts);
+      }
+      if (selectedTabId === 3) {
+        const updatedPosts = photosVideos.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                total_comments: post.total_comments + 1
+              }
+            : post
+        );
+        setPhotosVideos(updatedPosts);
+      }
+    },
+    [posts, photosPosts, photosVideos, selectedTabId]
+  );
+
+  const handleRepost = useCallback(
+    (postId: number) => {
+      if (selectedTabId === 0) {
+        const updatedPosts = posts.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                total_reposts: post.total_reposts + 1
+              }
+            : post
+        );
+        setPosts(updatedPosts);
+      }
+      if (selectedTabId === 2) {
+        const updatedPosts = photosPosts.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                total_reposts: post.total_reposts + 1
+              }
+            : post
+        );
+        setPhotosPosts(updatedPosts);
+      }
+      if (selectedTabId === 3) {
+        const updatedPosts = photosVideos.map(post =>
+          post.id === postId
+            ? {
+                ...post,
+                total_reposts: post.total_reposts + 1
+              }
+            : post
+        );
+        setPhotosVideos(updatedPosts);
+      }
+    },
+    [posts, photosPosts, photosVideos, selectedTabId]
+  );
+
+  const memoizedFlashList = useMemo(
+    () => (
       <FlashList
         data={data}
         estimatedItemSize={200}
         keyExtractor={(_, index) => index.toString()}
         renderItem={({ item }) => (
           <View className='px-4'>
-            <ProfilePosts item={item} refetch={allRefetch} />
+            <ProfilePosts
+              item={item}
+              toggleFeedLike={handleLike}
+              toggleFeedComents={handleComents}
+              toggleFeedRepost={handleRepost}
+              refetch={allRefetch}
+            />
           </View>
         )}
         ListHeaderComponent={
@@ -534,13 +683,33 @@ function MyProfileScreen({
         }
         ListFooterComponent={<View />}
         onEndReached={loadMore}
-        onEndReachedThreshold={0.5}
+        onEndReachedThreshold={0.7}
         onRefresh={() => {
           refetch();
           handleRefetchUser();
         }}
         refreshing={isLoading}
       />
+    ),
+    [
+      data,
+      isLoading,
+      isFetchingNextPage,
+      handleLike,
+      handleComents,
+      handleRepost,
+      allRefetch,
+      loadMore,
+      refetch,
+      handleRefetchUser,
+      renderHeaderItem
+    ]
+  );
+
+  return (
+    <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
+      <StatusBar translucent backgroundColor='transparent' />
+      {memoizedFlashList}
       <SuccessModal
         isVisible={successModalVisible}
         onClose={toggleSuccessModalVisible}

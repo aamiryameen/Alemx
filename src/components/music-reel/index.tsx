@@ -1,24 +1,25 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  Dimensions,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-  Platform
-} from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
+
 import RNFS from 'react-native-fs';
-import SearchReels from 'components/search-reels';
-import ActionSheet from 'components/bottom-sheets/action-sheet';
-import FastImage from 'react-native-fast-image';
-import { fetchMusicData, JamendoTrack } from 'services/music/search-music';
 import { FlashList } from '@shopify/flash-list';
-import UserAvatar from 'components/avatar/user';
-import ScreenHeader from 'components/screen-header';
+import TrackPlayer, {
+  State,
+  usePlaybackState
+} from 'react-native-track-player';
+
+import SearchReels from 'components/search-reels';
 import IconButton from 'components/icon-button';
-import ArrowIcon from 'assets/svgs/arrow-left-sec.svg';
 import TextPrimary from 'components/typography/text-primary';
+
+import { fetchMusicData, JamendoTrack } from 'services/music/search-music';
+
+import ArrowIcon from 'assets/svgs/arrow-left-sec.svg';
 import CloseIcon from 'assets/svgs/close-reel.svg';
+import PlayIcon from 'assets/svgs/play.svg';
+import PauseIcon from 'assets/svgs/pause.svg';
+
+import FastImage from 'react-native-fast-image';
 
 interface PickSmileReelProps {
   setPreviewStep: (step: number) => void;
@@ -41,6 +42,79 @@ function MusicReel({ setPreviewStep, setReel }: PickSmileReelProps) {
     isDownloading: false
   });
   const [downloadJobId, setDownloadJobId] = useState<number | null>(null);
+  const [currentTrack, setCurrentTrack] = useState<JamendoTrack | null>(null);
+  const playbackState = usePlaybackState();
+  const [isTrackPlaying, setIsTrackPlaying] = useState(false);
+  const [isPlayerReady, setIsPlayerReady] = useState(false);
+
+  const playTrack = useCallback(
+    async (track: JamendoTrack) => {
+      if (!isPlayerReady) {
+        await TrackPlayer.setupPlayer();
+        setIsPlayerReady(true);
+      }
+      try {
+        if (currentTrack?.id === track.id) {
+          const currentState = await TrackPlayer.getState();
+          if (currentState === State.Playing) {
+            await TrackPlayer.pause();
+            setIsTrackPlaying(false);
+          } else {
+            await TrackPlayer.play();
+            setIsTrackPlaying(true);
+          }
+          return;
+        }
+
+        await TrackPlayer.reset();
+        await TrackPlayer.add({
+          id: track.id.toString(),
+          url: track.audio,
+          title: track.name,
+          artist: track.artist_name,
+          artwork: track.album_image,
+          duration: track.duration
+        });
+        setCurrentTrack(track);
+        await TrackPlayer.play();
+        setIsTrackPlaying(true);
+      } catch (error) {
+        console.error('Error in playTrack:', error);
+      }
+    },
+    [currentTrack, isPlayerReady]
+  );
+
+  useEffect(() => {
+    if (
+      playbackState === (State.Paused as any) ||
+      playbackState === (State.Stopped as any)
+    ) {
+      setIsTrackPlaying(false);
+      setCurrentTrack(null);
+    } else if (playbackState === (State.Playing as any)) {
+      setIsTrackPlaying(true);
+    }
+  }, [playbackState]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const setup = async () => {
+      await TrackPlayer.setupPlayer();
+      if (isMounted) {
+        setIsPlayerReady(true);
+      }
+    };
+
+    setup();
+
+    return () => {
+      isMounted = false;
+      TrackPlayer.reset();
+      setIsPlayerReady(false);
+    };
+  }, []);
 
   function handleSearch(value: string) {
     setSearchValue(value);
@@ -65,10 +139,12 @@ function MusicReel({ setPreviewStep, setReel }: PickSmileReelProps) {
           currentOffset
         );
 
+        const filteredResults = data.results.slice(1);
+
         if (isNewSearch) {
-          setMusic(data.results);
+          setMusic(filteredResults);
         } else {
-          setMusic(prev => [...prev, ...data.results]);
+          setMusic(prev => [...prev, ...filteredResults]);
         }
 
         setOffset(currentOffset + data.results.length);
@@ -89,12 +165,22 @@ function MusicReel({ setPreviewStep, setReel }: PickSmileReelProps) {
   }, [isLoading, hasMore, loadMoreMusic]);
 
   const cancelDownload = useCallback(async () => {
-    console.log('Cancel button pressed, jobId:', downloadJobId);
     if (downloadJobId !== null) {
       try {
-        console.log('Attempting to stop download...');
-        await RNFS.stopDownload(downloadJobId);
-        console.log('Download stopped successfully');
+        const result = await RNFS.stopDownload(downloadJobId);
+        console.log('Download cancellation result:', result);
+
+        if (downloadingMusic.track) {
+          const fileName = `${
+            downloadingMusic.track.id
+          }_${downloadingMusic.track.name.replace(/[^a-z0-9]/gi, '_')}.mp3`;
+          const filePath = `${RNFS.DocumentDirectoryPath}/${fileName}`;
+          try {
+            await RNFS.unlink(filePath);
+          } catch (unlinkError) {
+            console.error('Error deleting partial file:', unlinkError);
+          }
+        }
       } catch (error) {
         console.error('Error cancelling download:', error);
       } finally {
@@ -106,7 +192,7 @@ function MusicReel({ setPreviewStep, setReel }: PickSmileReelProps) {
         });
       }
     }
-  }, [downloadJobId]);
+  }, [downloadJobId, downloadingMusic.track]);
 
   async function handlePickMusic(music: JamendoTrack) {
     try {
@@ -127,14 +213,12 @@ function MusicReel({ setPreviewStep, setReel }: PickSmileReelProps) {
       const downloadResult = await RNFS.downloadFile({
         fromUrl: music.audiodownload,
         toFile: downloadDest,
-        background: true,
         begin: res => {
-          console.log('Download started:', res);
+          console.log('Download started with jobId:', res.jobId);
           setDownloadJobId(res.jobId);
         },
         progress: res => {
           const progress = res.bytesWritten / res.contentLength;
-          console.log('Download progress:', progress);
           setDownloadingMusic(prev => ({
             ...prev,
             progress
@@ -158,7 +242,10 @@ function MusicReel({ setPreviewStep, setReel }: PickSmileReelProps) {
               height: 0,
               width: 0,
               waveform: music.waveform,
-              duration: music.duration
+              duration: music.duration,
+              volume: 1,
+              startTime: null,
+              endTime: null
             }
           }));
 
@@ -213,7 +300,7 @@ function MusicReel({ setPreviewStep, setReel }: PickSmileReelProps) {
                   resizeMode={FastImage.resizeMode.cover}
                 />
                 <Text className='font-inter font-medium text-[15px] text-black-9 ml-2'>
-                  Add Song
+                  Add Song {Math.round(downloadingMusic.progress * 100)}%
                 </Text>
               </View>
               <TouchableOpacity
@@ -230,28 +317,54 @@ function MusicReel({ setPreviewStep, setReel }: PickSmileReelProps) {
           estimatedItemSize={200}
           keyExtractor={item => item.id.toString()}
           showsVerticalScrollIndicator={false}
-          extraData={[searchValue, isLoading]}
+          extraData={[searchValue, isLoading, currentTrack, isTrackPlaying]}
           renderItem={({ item }) => (
-            <TouchableOpacity
-              className='flex-row items-center my-[10px]'
-              onPress={() => handlePickMusic(item)}>
-              <FastImage
-                className='w-[50px] h-[50px] object-cover rounded mr-2'
-                source={{
-                  uri: item.album_image,
-                  priority: FastImage.priority.normal
-                }}
-                resizeMode={FastImage.resizeMode.cover}
-              />
-              <View>
-                <Text className='font-inter font-normal text-[16px] text-lm-primary'>
-                  {item.name}
-                </Text>
-                <Text className='font-inter font-normal text-[14px] text-gray-21'>
-                  {item.artist_name} • {formatDuration(item.duration)}
-                </Text>
-              </View>
-            </TouchableOpacity>
+            <View className='flex-row items-center my-[5px]'>
+              {/* <TouchableOpacity className='relative w-[50px] h-[50px] mr-2'>
+                <FastImage
+                  className='w-[50px] h-[50px] object-cover rounded'
+                  source={{
+                    uri: item.album_image,
+                    priority: FastImage.priority.normal
+                  }}
+                  resizeMode={FastImage.resizeMode.cover}
+                />
+                <View className='absolute top-0 left-0 w-full h-full bg-black-9 opacity-50 z-10' />
+                <View className='absolute top-0 left-0 w-full h-full z-20 justify-center items-center'>
+                  <PlayIcon />
+                </View>
+              </TouchableOpacity> */}
+              <TouchableOpacity
+                className='relative w-[50px] h-[50px] mr-2'
+                onPress={() => playTrack(item)}>
+                <FastImage
+                  className='w-[50px] h-[50px] object-cover rounded'
+                  source={{ uri: item.album_image }}
+                  resizeMode={FastImage.resizeMode.cover}
+                />
+                <View className='absolute top-0 left-0 w-full h-full bg-black-9 opacity-50 z-10' />
+                <View className='absolute top-0 left-0 w-full h-full z-20 justify-center items-center'>
+                  {currentTrack?.id === item.id && isTrackPlaying ? (
+                    <PauseIcon />
+                  ) : (
+                    <PlayIcon />
+                  )}
+                </View>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                className='flex-row items-center my-[10px] flex-1'
+                onPress={() => handlePickMusic(item)}>
+                <View>
+                  <Text className='font-inter font-normal text-[16px] text-lm-primary'>
+                    {item.name}
+                  </Text>
+                  <Text className='font-inter font-normal text-[14px] text-gray-21'>
+                    {item.artist_name} • {formatDuration(item.duration)}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            </View>
           )}
           onEndReached={handleEndReached}
           onEndReachedThreshold={0.5}

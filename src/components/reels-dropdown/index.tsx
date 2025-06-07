@@ -11,6 +11,7 @@ interface ReelsDropDownProps {
     title: string;
     svg?: React.JSX.Element;
     onPress: () => void;
+    customColor?: string;
   }[];
   activeTab?: string;
   blurType?: 'dark' | 'light' | 'xlight';
@@ -39,7 +40,10 @@ function ReelsDropDown({
           onPress={item.onPress}>
           <View className='flex-row items-center'>
             {item.svg && <View className='mr-4'>{item.svg}</View>}
-            <Text className='font-normal text-base text-lm-primary font-inter'>
+            <Text
+              className={`font-normal text-base font-inter ${
+                item.customColor ? item.customColor : 'text-lm-primary'
+              }`}>
               {formatSortReelsType(item.title)}
             </Text>
           </View>

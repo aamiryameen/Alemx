@@ -67,6 +67,7 @@ import OffEyeIcon from 'assets/svgs/off-eye.svg';
 import { unhideStory } from 'services/stories/unhide-story';
 import LoadingModal from 'components/modals/loading';
 import { LocationDataResponse } from 'types/form/adv-form';
+import useRefetchFeedStories from 'store/is-refetch-feed-stories';
 
 interface PreviewStoryProps {
   stories: StoriesData;
@@ -165,6 +166,9 @@ function PreviewStory({
     Dimensions.get('window').height
   );
   const [showComments, setShowComments] = useState(false);
+  const handleRefetch = useRefetchFeedStories(
+    state => state.toggleIsRefetchFeedStories
+  );
 
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
@@ -547,6 +551,7 @@ function PreviewStory({
         setTypeNotice(null);
         showSuccessToast('Story successfully deleted');
         handleClose();
+        handleRefetch();
       }
     } catch (e) {
       console.error('Error delete story: ' + JSON.stringify(e, null, 2));
@@ -557,6 +562,7 @@ function PreviewStory({
     try {
       if (activeStory?.content?.id) {
         await hideStory(activeStory?.content?.id);
+        handleRefetch();
         setIsVisibleNotice(false);
         showUndoToast({
           text2: 'Cancel hide story',

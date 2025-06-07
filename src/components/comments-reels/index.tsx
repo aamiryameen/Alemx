@@ -63,12 +63,16 @@ import ArrowDown from 'assets/svgs/arrow-down.svg';
 import ShowAllReplyComments from 'components/show-all-reply-comments';
 import SelectedComment from 'components/selected-comments';
 import ShareReels from 'components/share-reels';
+import LoadingModal from 'components/modals/loading';
 
 interface CommentsData {
   sheetRef: React.RefObject<BottomSheetModal> | null;
   reelsId: string;
   isSheetOpen: boolean;
   allowComments: boolean;
+  photoReel: string;
+  toggleShareReel: (value: string) => void;
+  toggleCommentsReel: (value: string) => void;
 }
 
 export interface CommentsItemData {
@@ -141,7 +145,10 @@ function CommentsReels({
   sheetRef,
   reelsId,
   isSheetOpen,
-  allowComments = true
+  allowComments = true,
+  photoReel,
+  toggleShareReel,
+  toggleCommentsReel
 }: CommentsData) {
   const [activeReplyUser, setActiveReplyUser] = useState<{
     id: number;
@@ -156,7 +163,6 @@ function CommentsReels({
   const [sort, setSort] = useState<
     'newest' | 'oldest' | 'popularity' | 'hybrid'
   >('hybrid');
-
   const {
     data,
     fetchNextPage,
@@ -165,7 +171,6 @@ function CommentsReels({
     isLoading,
     isFetchingNextPage
   } = useRefetchReelsComments(reelsId, sort, isSheetOpen);
-
   const [comments, setComments] = useState<{
     total_comments: number;
     comments: CommentsItemData[];
@@ -189,6 +194,7 @@ function CommentsReels({
     useState<CommentsItemData | null>(null);
   const shareSheetRef = useRef<BottomSheetModal>(null);
   const [isOpenShare, setIsOpenShare] = useState(false);
+  const [isLoadingSend, setIsLoadingSend] = useState(false);
 
   const handleOpenReportSheet = useCallback(() => {
     reportRef.current?.present();
@@ -277,6 +283,7 @@ function CommentsReels({
 
   async function handleCreateComment() {
     try {
+      setIsLoadingSend(true);
       const data: {
         reel_id: number;
         content: string;
@@ -288,13 +295,17 @@ function CommentsReels({
       await createReelsComment(data);
       refetchReelsComments();
       setValueComment('');
+      toggleCommentsReel && toggleCommentsReel(reelsId);
     } catch (e) {
       console.error('Error create comment: ' + e);
+    } finally {
+      setIsLoadingSend(false);
     }
   }
 
   async function handleCreateReplyComment() {
     try {
+      setIsLoadingSend(true);
       if (activeReplyUser) {
         const data: {
           reel_id: number;
@@ -310,9 +321,12 @@ function CommentsReels({
         refetchReelsComments();
         setValueComment('');
         setActiveReplyUser(null);
+        toggleCommentsReel && toggleCommentsReel(reelsId);
       }
     } catch (e) {
       console.error('Error create reply comment: ' + e);
+    } finally {
+      setIsLoadingSend(false);
     }
   }
 
@@ -759,6 +773,7 @@ function CommentsReels({
         activeReplyComment ? handleClose : handleSheetDismiss
       }
       bg='rgba(21, 22, 35, 1)'>
+      {isLoadingSend && <LoadingModal />}
       {activeReplyComment ? (
         <ShowAllReplyComments
           sheetRef={sheetRef}
@@ -769,6 +784,8 @@ function CommentsReels({
           handleOpenReportSheet={handleOpenReportSheet}
           handleCommentsClose={handleSheetDismiss}
           handleOpenShare={handleOpenShareSheet}
+          toggleCommentsReel={toggleCommentsReel}
+          setIsLoadingSend={setIsLoadingSend}
         />
       ) : (
         <Animated.View
@@ -949,7 +966,9 @@ function CommentsReels({
                     placeholder='Write a message...'
                     className={`font-inter text-sm font-normal text-lm-primary px-3 h-[42px] bg-[#181a2a] border-r border-b border-l ${
                       !activeReplyUser && 'border-t'
-                    } border-blue-2  rounded-2xl pb-[2px] flex-1 ${
+                    } border-blue-2 rounded-2xl ${
+                      IS_IOS ? 'pb-[2px]' : 'pb-[10px]'
+                    } flex-1 ${
                       activeReplyUser && 'rounded-t-none border-blue-15'
                     }`}
                     placeholderTextColor='rgba(255, 255, 255, 0.3)'
@@ -1003,7 +1022,13 @@ function CommentsReels({
         sheetRef={reportRef}
         handleSendReport={handleSendReport}
       />
-      <ShareReels sheetRef={shareSheetRef} isOpen={isOpenShare} />
+      <ShareReels
+        sheetRef={shareSheetRef}
+        isOpen={isOpenShare}
+        photoLink={photoReel}
+        reelId={reelsId}
+        toggleShareReel={toggleShareReel}
+      />
     </ActionSheet>
   );
 }

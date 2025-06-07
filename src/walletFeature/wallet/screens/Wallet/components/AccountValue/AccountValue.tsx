@@ -20,6 +20,7 @@ import { AccountValueButtonsId } from '@app/walletFeature/wallet/screens/Wallet/
 import { SelectMethodModalItem } from '@app/walletFeature/wallet/modals/SelectMethodModalContent/types';
 import { WalletRoute } from '@app/walletFeature/wallet/navigation/constants';
 import { AppActivityIndicator } from '@app/walletFeature/wallet/common/components/AppActivityIndicator/AppActivityIndicator';
+import Skeleton from 'components/skeleton';
 
 export function AccountValue() {
   const { colors } = useAppTheme();
@@ -135,7 +136,12 @@ export function AccountValue() {
             VOLUME
           </AppText>
           {isUnifiedBalanceLoading ? (
-            <AppActivityIndicator size='small' absoluteFill />
+            <Skeleton
+              width={42}
+              height={16}
+              borderRadius={4}
+              outputRange={['#2f314d', '#3a3c59']}
+            />
           ) : (
             <AppText
               textStyle='regular_12_18'
@@ -147,7 +153,13 @@ export function AccountValue() {
         <AppView justifyContent='center' flex={1}>
           <AppText textStyle='medium_26_32'>
             {isUnifiedBalanceLoading ? (
-              <AppActivityIndicator size='small' absoluteFill />
+              <Skeleton
+                width={72}
+                height={24}
+                borderRadius={4}
+                style={{ marginLeft: 8 }}
+                outputRange={['#2f314d', '#3a3c59']}
+              />
             ) : (
               formatNumber(
                 unifiedBalance?.totalBalanceUsd ?? 0,

@@ -217,3 +217,11 @@ export function formatReelPublishDate(date: Date) {
     return target.format('MMM D HH:mm'); // Apr 21 09:41
   }
 }
+
+export function formatDateForStatReel(dateStr: string): string {
+  const date = dayjs(dateStr);
+  if (!date.isValid()) {
+    throw new Error('Invalid date string');
+  }
+  return date.format('MMMM D, YYYY');
+}

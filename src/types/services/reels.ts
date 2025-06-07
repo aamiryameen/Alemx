@@ -37,6 +37,11 @@ export interface ReelsData {
   total_shares: number;
   is_liked: boolean;
   allow_comments: boolean;
+  show_likes: boolean;
+  show_shares: boolean;
+  allow_download: boolean;
+  privacy_status: 'CLOSE_FRIENDS' | 'EVERYONE' | 'FOLLOWERS';
+  blocked_people: Record<string, string>;
   cover: string | null;
   reel_images: {
     reel_id: number;
@@ -47,20 +52,25 @@ export interface ReelsData {
       filters: string;
       image_url: string;
     };
-    texts: {
-      id: number;
-      content: number;
-      text: string;
-      x_align: number;
-      y_align: number;
-      rotate: number;
-      color_hex: string;
-      start_time: string;
-      end_time: string;
-      status: string;
-    }[];
+    texts: ReelTextsData[];
+    stickers: ReelStickersData[];
   }[];
-  reel_music: any[];
+  reel_music:
+    | []
+    | {
+        id: number;
+        reel_id: number;
+        music_id: number;
+        volume: number;
+        start_time: null | string | number;
+        end_time: null | string | number;
+        music: {
+          id: number;
+          music_url: string;
+          created: Date;
+          status: string;
+        };
+      }[];
   poll: {
     id: number;
     question: string;
@@ -85,10 +95,51 @@ export interface ReelsData {
     username: string;
     nickname: string;
     profile_photo: string;
+    followed: boolean;
   };
+}
+
+export interface ReelTextsData {
+  id: number;
+  content: number;
+  text: 'TEST';
+  x_align: number;
+  y_align: number;
+  rotate: number;
+  size: number;
+  color_hex: string;
+  background_hex: string;
+  font_family: string;
+  start_time: string;
+  end_time: string;
+  status: string;
+}
+
+export interface ReelStickersData {
+  id: number;
+  content: number;
+  sticker_url: string;
+  x_align: number;
+  y_align: number;
+  rotate: number;
+  width: number;
+  height: number;
+  start_time: string;
+  end_time: string;
+  status: string;
 }
 
 export interface FeedReelsData {
   success: boolean;
   data: ReelsData[];
+}
+
+export interface SelectDraftData {
+  success: boolean;
+  data: ReelsData[];
+}
+
+export interface OneReelData {
+  success: boolean;
+  data: ReelsData;
 }

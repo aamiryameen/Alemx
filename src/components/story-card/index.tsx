@@ -52,7 +52,7 @@ const StoryCard = ({
 
   return (
     <TouchableOpacity
-      className='relative w-1/3 p-1 h-[200px]'
+      className='relative p-1 h-[200px]'
       onPress={() => handleClickStory(item)}>
       {contentUri && !isVideo(contentUri) ? (
         <Image

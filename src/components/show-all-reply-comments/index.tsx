@@ -74,6 +74,8 @@ interface ShowAllReplyCommentsProps {
   handleOpenReportSheet: () => void;
   handleCommentsClose: () => void;
   handleOpenShare: () => void;
+  toggleCommentsReel: (value: string) => void;
+  setIsLoadingSend: (value: boolean) => void;
 }
 
 export interface ReplyCommentItemData {
@@ -112,7 +114,9 @@ function ShowAllReplyComments({
   comment,
   handleOpenReportSheet,
   handleCommentsClose,
-  handleOpenShare
+  handleOpenShare,
+  toggleCommentsReel,
+  setIsLoadingSend
 }: ShowAllReplyCommentsProps) {
   const [valueComment, setValueComment] = useState('');
   const [activeCommentMenu, setActiveCommentMenu] =
@@ -161,6 +165,7 @@ function ShowAllReplyComments({
 
   async function handleCreateReplyComment() {
     try {
+      setIsLoadingSend(true);
       if (comment) {
         const data: {
           reel_id: number;
@@ -175,9 +180,12 @@ function ShowAllReplyComments({
         await createReplyReelsComment(data);
         refetchReelsReplyComments();
         setValueComment('');
+        toggleCommentsReel && toggleCommentsReel(reelsId);
       }
     } catch (e) {
       console.error('Error create reply comment: ' + e);
+    } finally {
+      setIsLoadingSend(false);
     }
   }
 

@@ -1,0 +1,1316 @@
+import React, {
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  useEffect
+} from 'react';
+import {
+  Dimensions,
+  FlatList,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  ScrollView,
+  Text,
+  View,
+  ActivityIndicator,
+  PanResponder,
+  Permission
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Video from 'react-native-video';
+import Slider from '@react-native-community/slider';
+import { TouchableOpacity } from 'react-native-gesture-handler';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import FastImage from 'react-native-fast-image';
+import { Camera } from 'react-native-vision-camera';
+import RNFS from 'react-native-fs';
+import { CameraRoll } from '@react-native-camera-roll/camera-roll';
+import Sound from 'react-native-sound';
+
+import { PermissionsAndroid, Platform } from 'react-native';
+
+import useUser from 'store/user';
+import {
+  formatSortReelsType,
+  formatWhoCanSeeReel
+} from 'lib/utils/format-types-reels';
+import { IS_ANDROID, IS_IOS } from 'lib/constants/platform';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
+
+import BlurButton from 'components/blur-button';
+import IconButton from 'components/icon-button';
+import ReelsDropDown from 'components/reels-dropdown';
+import ReelsTagText from 'components/reels-tag-text';
+import UserAvatar from 'components/avatar/user';
+import ShareReels from 'components/share-reels';
+import CommentsReels from 'components/comments-reels';
+import ReportActionSheet from 'components/report-action-sheet';
+import TaggedPeople from 'components/tagged-people';
+import NoticeTimeHide from 'components/notice-time-hide';
+import CancelPollReel from 'components/cancel-poll-reel';
+import ChangeWhoCanSeeReel from 'components/change-who-can-see';
+import FilteredImageWrapper from 'components/filtered-image-wrapper';
+
+import {
+  ReelsData,
+  ReelTextsData,
+  ReelStickersData
+} from 'types/services/reels';
+import useRefetchMyReels from 'services/reels/get-my-reels';
+import { likeReel } from 'services/reels/like-reel';
+import { unlikeReel } from 'services/reels/unlike-reel';
+import { reportReel } from 'services/reels/report-reel';
+import { deleteReel } from 'services/reels/delete-reel';
+import { addToArchiveReel } from 'services/reels/add-to-archive';
+import { addToBookmarksReel } from 'services/reels/add-to-bookmarks';
+
+import type { DropDownReelsType } from '../reels';
+
+import ArrowDownIcon from 'assets/svgs/arrow-down.svg';
+import BtcReelsIcon from 'assets/svgs/btc-reels.svg';
+import ChatReelsIcon from 'assets/svgs/chat-reels.svg';
+import DislikeReelsIcon from 'assets/svgs/dislike-reels.svg';
+import DollarReelsIcon from 'assets/svgs/dollar-reels.svg';
+import FriendsReelsIcon from 'assets/svgs/friends-reels.svg';
+import HeartFullReelsIcon from 'assets/svgs/heart-full-reels.svg';
+import HeartReelsIcon from 'assets/svgs/heart-reels.svg';
+import LikeReelsIcon from 'assets/svgs/like-reels.svg';
+import LineReelsIcon from 'assets/svgs/line-reels.svg';
+import MapReelsIcon from 'assets/svgs/map-reels.svg';
+import MyReelsIcon from 'assets/svgs/my-reels.svg';
+import PauseReelsIcon from 'assets/svgs/pause-reels.svg';
+import PlusIcon from 'assets/svgs/plus.svg';
+import PointsIcon from 'assets/svgs/points.svg';
+import TrashIcon from 'assets/svgs/trash.svg';
+import SaveReelsIcon from 'assets/svgs/save-reels.svg';
+import ShareReelsIcon from 'assets/svgs/share-reels.svg';
+import PersonReelsIcon from 'assets/svgs/person-reels.svg';
+import EyeReelsIcon from 'assets/svgs/eye-reels.svg';
+import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
+import DownloadReelsIcon from 'assets/svgs/download-reels.svg';
+import SettingsReelsIcon from 'assets/svgs/settings-reel.svg';
+import ArchiveReelsIcon from 'assets/svgs/archive-reels.svg';
+import ReelsIcon from 'assets/svgs/reels.svg';
+
+const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
+const videoHeight = 693.4545288085938;
+const viewabilityConfig = {
+  itemVisiblePercentThreshold: 50
+};
+
+function MyReelsScreen() {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [isManuallySeeking, setIsManuallySeeking] = useState(false);
+  const [storedReels, setStoredReels] = useState<ReelsData[]>([]);
+  const videoRefs = useRef(new Map());
+  const [isSliderVisible, setIsSliderVisible] = useState(true);
+  const [isPause, setIsPause] = useState<{ [key: number]: boolean }>({});
+  const [previewPosition, setPreviewPosition] = useState(0);
+  const [isPreviewVisible, setIsPreviewVisible] = useState(false);
+  const previewRef = useRef(null);
+  const user = useUser(state => state.user);
+  const navigation = useNavigation();
+  const [isVisibleSort, setIsVisibleSort] = useState(false);
+  const [isVisibleMenu, setIsVisibleMenu] = useState(false);
+  const [activeSort, setActiveSort] = useState({
+    title: 'MY_REELS',
+    svg: <MyReelsIcon />
+  });
+  const shareSheetRef = useRef<BottomSheetModal>(null);
+  const taggedSheetRef = useRef<BottomSheetModal>(null);
+  const commentsSheetRef = useRef<BottomSheetModal>(null);
+  const reportSheetRef = useRef<BottomSheetModal>(null);
+  const [isOpenShare, setIsOpenShare] = useState(false);
+  const [isOpenComments, setIsOpenComments] = useState(false);
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    refetch,
+    isLoading,
+    isError,
+    error
+  } = useRefetchMyReels();
+  const [activeItem, setActiveItem] = useState<ReelsData | null>(null);
+  const [height, setHeight] = useState(0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isVisibleDelete, setIsVisibleDelete] = useState(false);
+  const [isVisibleTimeHide, setIsVisibleTimeHide] = useState(false);
+  const whoCanSeeRef = useRef<BottomSheetModal>(null);
+  const [musicPlayer, setMusicPlayer] = useState<Sound | null>(null);
+  const [wasPlaying, setWasPlaying] = useState(false);
+  const [isScreenFocused, setIsScreenFocused] = useState(true);
+  const lastActiveItemRef = useRef<ReelsData | null>(null);
+
+  const reelsData = useMemo(() => {
+    return storedReels;
+  }, [storedReels]);
+
+  const onViewableItemsChanged = useRef(({ viewableItems }: any) => {
+    if (viewableItems.length > 0) {
+      setActiveItem(viewableItems[0].item);
+    }
+  }).current;
+
+  const loadMoreReels = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  const sortTypes: DropDownReelsType[] = [
+    {
+      title: 'RECOMMENDED',
+      svg: <LikeReelsIcon />,
+      onPress: () => {
+        navigation.navigate('Reels', {
+          initial: {
+            title: 'RECOMMENDED',
+            svg: <LikeReelsIcon />
+          }
+        });
+        handlePressOutside();
+      }
+    },
+    {
+      title: 'FRIENDS',
+      svg: <FriendsReelsIcon />,
+      onPress: () => {
+        navigation.navigate('Reels', {
+          initial: {
+            title: 'FRIENDS',
+            svg: <FriendsReelsIcon />
+          }
+        });
+        handlePressOutside();
+      }
+    }
+  ];
+
+  const menuTypes: DropDownReelsType[] = [
+    {
+      title: 'Add to bookmarks',
+      svg: <SaveReelsIcon />,
+      onPress: () => {
+        handleAddToBookmarksReel(activeItem?.reel_id as string);
+      }
+    },
+    {
+      title: 'Save to device',
+      svg: <DownloadReelsIcon />,
+      onPress: () => {
+        handlePressOutside();
+        saveMediaToGallery(
+          activeItem?.reel_images[0]?.images.image_url as string
+        );
+      }
+    },
+    {
+      title: 'Settings',
+      svg: <SettingsReelsIcon />,
+      onPress: () => {
+        handlePressOutside();
+        navigation.navigate('EditReel', {
+          reelId: activeItem?.reel_id as string,
+          refetch: refetch
+        });
+      }
+    },
+    {
+      title: 'Add to archive',
+      svg: <ArchiveReelsIcon />,
+      onPress: () => handleAddToArchiveReel(activeItem?.reel_id as string)
+    },
+    {
+      title: 'Delete reel',
+      svg: <TrashIcon color='#ff8000' />,
+      onPress: () => {
+        handlePressOutside();
+        setIsVisibleDelete(true);
+      },
+      customColor: 'text-[#ff8000]'
+    }
+  ];
+
+  async function hasAndroidPermission() {
+    const checkPermissions = async () => {
+      if ((Platform.Version as number) >= 33) {
+        const [hasImages, hasVideo] = await Promise.all([
+          PermissionsAndroid.check(
+            PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES as Permission
+          ),
+          PermissionsAndroid.check(
+            PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO as Permission
+          )
+        ]);
+        return hasImages && hasVideo;
+      } else {
+        return await PermissionsAndroid.check(
+          PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE as Permission
+        );
+      }
+    };
+
+    const hasPermission = await checkPermissions();
+    if (hasPermission) return true;
+
+    if ((Platform.Version as number) >= 33) {
+      const statuses = await PermissionsAndroid.requestMultiple([
+        PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES as Permission,
+        PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO as Permission
+      ]);
+      return (
+        statuses[
+          PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES as Permission
+        ] === PermissionsAndroid.RESULTS.GRANTED &&
+        statuses[
+          PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO as Permission
+        ] === PermissionsAndroid.RESULTS.GRANTED
+      );
+    } else {
+      const status = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE as Permission
+      );
+      return status === PermissionsAndroid.RESULTS.GRANTED;
+    }
+  }
+
+  async function saveMediaToGallery(url: string) {
+    try {
+      if (IS_ANDROID && !(await hasAndroidPermission())) {
+        return;
+      }
+
+      const fileName = url.split('/').pop() || 'tempfile';
+      const extension = fileName.split('.').pop()?.toLowerCase();
+
+      const videoExtensions = ['mov', 'mp4', 'avi', 'mkv', 'flv'];
+      const photoExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+
+      let mediaType: 'photo' | 'video' = 'photo';
+
+      if (extension && videoExtensions.includes(extension)) {
+        mediaType = 'video';
+      } else if (extension && photoExtensions.includes(extension)) {
+        mediaType = 'photo';
+      }
+
+      const localPath = `${RNFS.TemporaryDirectoryPath}/${fileName}`;
+
+      const downloadResult = await RNFS.downloadFile({
+        fromUrl: url,
+        toFile: localPath
+      }).promise;
+
+      if (downloadResult.statusCode !== 200) {
+        return;
+      }
+
+      const savedUri = await CameraRoll.save(localPath, {
+        type: mediaType,
+        album: 'Reels'
+      });
+
+      console.log('✅ Saved to gallery:', savedUri);
+      showSuccessToast('Reel saved to gallery');
+    } catch (error) {
+      console.error('Error saving to gallery:', error);
+    }
+  }
+
+  const handleOpenWhoCanSeeSheet = useCallback(() => {
+    whoCanSeeRef.current?.present();
+  }, []);
+
+  function handlePressOutside() {
+    if (isVisibleSort) {
+      setIsVisibleSort(false);
+    }
+
+    if (isVisibleMenu) {
+      setIsVisibleMenu(false);
+    }
+  }
+
+  function handleScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
+    const index = Math.round(event.nativeEvent.contentOffset.y / height);
+    setCurrentIndex(index);
+    setCurrentTime(0);
+    handlePressOutside();
+  }
+
+  function handleClickPause(id: number) {
+    setIsPause(prev => {
+      const newPauseState = {
+        ...prev,
+        [id]: !prev[id]
+      };
+
+      if (musicPlayer) {
+        if (newPauseState[id]) {
+          musicPlayer.pause();
+        } else {
+          musicPlayer.play(success => {
+            if (!success) {
+              console.error('Error resuming music');
+            }
+          });
+        }
+      }
+
+      return newPauseState;
+    });
+  }
+
+  function handleRedirectToProfileUser(user_id: string) {
+    if (user?.user_id === user_id) {
+      navigation.navigate('MyProfile', {
+        screen: 'Profile',
+        params: { sentContactEmail: false }
+      });
+    } else {
+      navigation.navigate('PublicProfile', {
+        screen: 'Profile',
+        params: {
+          id: user_id
+        }
+      });
+    }
+  }
+
+  function handleRedirectToLocation() {
+    if (activeItem?.location) {
+      navigation.navigate('LocationReels', { location: activeItem?.location });
+    }
+  }
+
+  function handleSeek(value: number) {
+    if (reelsData[currentIndex]) {
+      const currentId = reelsData[currentIndex].id;
+      const currentVideoRef = videoRefs.current.get(currentId);
+
+      if (currentVideoRef) {
+        setIsManuallySeeking(true);
+        currentVideoRef.seek(value);
+        setCurrentTime(value);
+
+        setIsPause(prev => ({
+          ...prev,
+          [currentId]: true
+        }));
+
+        setTimeout(() => {
+          setIsPause(prev => ({
+            ...prev,
+            [currentId]: false
+          }));
+          setIsManuallySeeking(false);
+        }, 100);
+      }
+    }
+  }
+
+  const handleOpenSheet = useCallback(() => {
+    shareSheetRef.current?.present();
+    setIsOpenShare(true);
+  }, []);
+
+  const handleOpenTaggedSheet = useCallback(() => {
+    taggedSheetRef.current?.present();
+  }, []);
+
+  const handleOpenSheetComments = useCallback(() => {
+    commentsSheetRef.current?.present();
+    setIsOpenComments(true);
+  }, []);
+
+  const handleOpenSheetReport = useCallback(() => {
+    reportSheetRef.current?.present();
+  }, []);
+
+  const handleCloseReportSheet = useCallback(() => {
+    if (reportSheetRef?.current) {
+      reportSheetRef.current.dismiss();
+    }
+  }, []);
+
+  async function handleNavigateToAddReel() {
+    const cameraPermission = await Camera.requestCameraPermission();
+    const microphonePermission = await Camera.requestMicrophonePermission();
+
+    if (cameraPermission === 'denied' || microphonePermission === 'denied') {
+      showErrorToast('Camera or Microphone permission not granted.');
+    } else {
+      navigation.navigate('AddReel');
+    }
+  }
+
+  async function handleSendReport(reason: string) {
+    if (reason && activeItem?.id) {
+      try {
+        const data = {
+          content_type: 'POST',
+          content_id: activeItem?.id,
+          report: reason
+        };
+
+        await reportReel(data);
+        showSuccessToast('Report successfully sent');
+        handleCloseReportSheet();
+      } catch (e) {
+        console.log('Error send report: ' + e);
+      }
+    }
+  }
+
+  const handleRefresh = useCallback(async () => {
+    try {
+      setIsRefreshing(true);
+      setStoredReels([]);
+      await refetch();
+    } catch (error) {
+      console.error('[ReelsScreen] Error refreshing:', error);
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [refetch]);
+
+  async function handleLikeReelToggle(id: string) {
+    try {
+      setStoredReels(prevReels =>
+        prevReels.map(reel => {
+          if (reel.reel_id === id) {
+            const isLiked = !reel.is_liked;
+            const likesCount = isLiked
+              ? reel.total_likes + 1
+              : reel.total_likes - 1;
+
+            return {
+              ...reel,
+              is_liked: isLiked,
+              total_likes: likesCount
+            };
+          }
+          return reel;
+        })
+      );
+
+      const reel = storedReels.find(reel => reel.reel_id === id);
+
+      if (reel) {
+        if (reel.is_liked) {
+          await unlikeReel(reel.reel_id);
+        } else {
+          await likeReel(reel.reel_id);
+        }
+      }
+    } catch (e) {
+      console.error('Error toggling like: ' + e);
+    }
+  }
+
+  async function handleCommentsReelToggle(id: string) {
+    console.log('handleCommentsReelToggle', id);
+    setStoredReels(prevReels =>
+      prevReels.map(reel => {
+        if (reel.reel_id === id) {
+          const commentsCount = reel.total_comments + 1;
+
+          return {
+            ...reel,
+            total_comments: commentsCount
+          };
+        }
+        return reel;
+      })
+    );
+  }
+
+  async function handleShareReelToggle(id: string) {
+    setStoredReels(prevReels =>
+      prevReels.map(reel => {
+        if (reel.reel_id === id) {
+          const shareCount = reel.total_shares + 1;
+
+          return {
+            ...reel,
+            total_shares: shareCount
+          };
+        }
+        return reel;
+      })
+    );
+  }
+
+  async function handleDeleteReel(reel_id: string) {
+    if (reel_id) {
+      try {
+        await deleteReel(reel_id);
+        setStoredReels(prevReels =>
+          prevReels.filter(reel => reel.reel_id !== reel_id)
+        );
+        setIsVisibleDelete(false);
+        showSuccessToast('Reel deleted successfully');
+      } catch (e) {
+        console.error('Error deleting reel: ' + e);
+      }
+    }
+  }
+
+  async function handleAddToArchiveReel(reel_id: string) {
+    if (reel_id) {
+      try {
+        await addToArchiveReel(reel_id);
+        handlePressOutside();
+        setIsVisibleTimeHide(true);
+      } catch (e) {
+        console.error('Error adding to archive: ' + e);
+      }
+    }
+  }
+
+  async function handleAddToBookmarksReel(reel_id: string) {
+    if (reel_id) {
+      try {
+        await addToBookmarksReel(reel_id);
+        handlePressOutside();
+      } catch (e) {
+        console.error('Error adding to archive: ' + e);
+      }
+    }
+  }
+
+  function renderTexts(texts: ReelTextsData[]) {
+    if (!texts) return null;
+
+    return texts.map((text, index) => {
+      const panResponder = PanResponder.create({
+        onStartShouldSetPanResponder: () => true
+      });
+
+      return (
+        <Text
+          key={index}
+          {...panResponder.panHandlers}
+          style={{
+            left: `${text.x_align}%`,
+            top: `${text.y_align}%`,
+            color: text.color_hex,
+            backgroundColor: text.background_hex,
+            borderRadius: 8,
+            overflow: 'hidden',
+            fontSize: text.size,
+            fontFamily: text.font_family
+          }}
+          className='font-inter font-medium text-lm-primary absolute z-10  p-2'>
+          {text.text}
+        </Text>
+      );
+    });
+  }
+
+  function renderStickers(stickers: ReelStickersData[]) {
+    if (!stickers) return null;
+
+    return stickers.map((sticker, index) => {
+      const panResponder = PanResponder.create({
+        onStartShouldSetPanResponder: () => true
+      });
+
+      return (
+        <View
+          key={index}
+          {...panResponder.panHandlers}
+          style={{
+            position: 'absolute',
+            left: `${sticker.x_align}%`,
+            top: `${sticker.y_align}%`,
+            width: sticker.width,
+            height: sticker.height,
+            zIndex: 1
+          }}>
+          <FastImage
+            style={{ width: '100%', height: '100%' }}
+            source={{ uri: sticker.sticker_url }}
+            resizeMode={FastImage.resizeMode.cover}
+          />
+        </View>
+      );
+    });
+  }
+
+  function renderItem({ item }: { item: ReelsData }) {
+    const isActive = reelsData[currentIndex]?.id === item.id;
+    const isVideo =
+      item.reel_images[0]?.images.image_url.endsWith('.mp4') ||
+      item.reel_images[0]?.images.image_url.endsWith('.mov') ||
+      item.reel_images[0]?.images.image_url.endsWith('.avi');
+
+    const uri = item.reel_images[0]?.images.image_url.startsWith('/')
+      ? `file://${item.reel_images[0]?.images.image_url}`
+      : item.reel_images[0]?.images.image_url;
+    const rawFilters = item.reel_images[0]?.images.filters;
+    const parsedFilters = (() => {
+      if (!rawFilters) return null;
+      if (typeof rawFilters === 'object') return rawFilters;
+      if (typeof rawFilters === 'string') {
+        try {
+          return JSON.parse(rawFilters.replace(/'/g, '"'));
+        } catch (e) {
+          console.warn('Failed to parse filters:', e);
+          return null;
+        }
+      }
+      return null;
+    })();
+
+    return (
+      <View style={{ height: height }} className='relative w-full'>
+        <TouchableOpacity
+          onPress={() => {
+            handleClickPause(item.id);
+            handlePressOutside();
+          }}
+          activeOpacity={1}>
+          {isVideo ? (
+            <Video
+              ref={ref => {
+                if (ref) videoRefs.current.set(item.id, ref);
+              }}
+              source={{ uri }}
+              resizeMode='cover'
+              repeat
+              paused={isPause[item.id] || !isActive}
+              style={{ height: '100%', width: '100%' }}
+              volume={0}
+              onLoad={meta => setDuration(meta.duration)}
+              onProgress={progress => {
+                if (!isManuallySeeking) {
+                  setCurrentTime(progress.currentTime);
+                }
+              }}
+            />
+          ) : (
+            <FilteredImageWrapper
+              uri={uri as string}
+              filter={parsedFilters?.filter}
+              intensity={parsedFilters?.intensity}
+              style={{ width: '100%', height: '100%' }}
+            />
+          )}
+        </TouchableOpacity>
+        {renderTexts(item?.reel_images[0]?.texts as ReelTextsData[])}
+        {renderStickers(item?.reel_images[0]?.stickers as ReelStickersData[])}
+        {isSliderVisible && isVideo && (
+          <View className='absolute bottom-[-18px] left-5 right-5 z-50 h-[35px] justify-end mx-[-24px]'>
+            <Slider
+              minimumValue={0}
+              maximumValue={duration}
+              value={currentTime}
+              onValueChange={value => {
+                handlePressOutside();
+                setIsPreviewVisible(true);
+                setPreviewPosition(
+                  Math.min((value / duration) * SCREEN_WIDTH, SCREEN_WIDTH - 25)
+                );
+                if (previewRef.current) {
+                  previewRef.current.seek(value);
+                }
+              }}
+              onSlidingComplete={value => {
+                handleSeek(value);
+                setTimeout(() => setIsPreviewVisible(false), 300);
+              }}
+              minimumTrackTintColor='white'
+              maximumTrackTintColor='#21222e'
+              thumbTintColor='transparent'
+            />
+          </View>
+        )}
+        {isPreviewVisible && isVideo && (
+          <View
+            style={{
+              left: previewPosition - 42.5
+            }}
+            className='absolute bottom-3 w-[78px] h-[150px] z-50 rounded-lg overflow-hidden border border-blue-2'>
+            <Video
+              ref={previewRef}
+              source={{
+                uri:
+                  reelsData[currentIndex] &&
+                  reelsData[currentIndex].reel_images[0]?.images.image_url
+              }}
+              resizeMode='cover'
+              muted
+              paused={!isPreviewVisible}
+              className='w-full h-full'
+            />
+          </View>
+        )}
+        {isPause[item.id] && (
+          <View
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: [{ translateX: -40 }, { translateY: -40 }],
+              zIndex: 50
+            }}>
+            <BlurButton
+              icon={<PauseReelsIcon />}
+              handleClick={() => {
+                handleClickPause(item.id);
+                handlePressOutside();
+              }}
+              width={80}
+              height={80}
+              borderRadius={40}
+            />
+          </View>
+        )}
+        {!isPreviewVisible && (
+          <View>
+            <View className='absolute bottom-[33px] left-[0px] bg-transparent w-full px-6 flex-col'>
+              <View>
+                <View className='flex-row items-center'>
+                  <TouchableOpacity
+                    className='flex-row items-center mr-[10px]'
+                    onPress={() => {
+                      handleRedirectToProfileUser(item.profile.user_id);
+                      handlePressOutside();
+                    }}>
+                    <UserAvatar
+                      category={'GRAY'}
+                      className='w-10 h-10'
+                      source={{ uri: item.profile.profile_photo }}
+                    />
+                    <Text className='font-normal text-[14px] text-center text-lm-primary ml-[10px]'>
+                      Your real
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+                {item.caption && (
+                  <ReelsTagText
+                    caption={item.caption}
+                    mentioned_users={item.mentioned_users as any}
+                    customHandle={handlePressOutside}
+                  />
+                )}
+                {(item.people || item.location) && (
+                  <ScrollView
+                    horizontal
+                    className='mt-[10px] mr-[75px]'
+                    showsHorizontalScrollIndicator={false}>
+                    {item.people && Object.keys(item.people).length > 0 && (
+                      <TouchableOpacity
+                        className='flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]'
+                        onPress={handleOpenTaggedSheet}>
+                        <PersonReelsIcon />
+                        <Text className='font-inter font-normal text-[12px] text-lm-primary ml-[6px]'>
+                          {Object.keys(item.people).length} people
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                    {item.location && (
+                      <TouchableOpacity
+                        className={`${
+                          item.people && Object.keys(item.people).length > 0
+                            ? 'ml-[10px]'
+                            : ''
+                        } flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]`}
+                        onPress={handleRedirectToLocation}>
+                        <MarkerReelsIcon />
+                        <Text className='font-inter font-normal text-[12px] text-lm-primary ml-[6px]'>
+                          {item.location.name}, {item.location.city}
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                  </ScrollView>
+                )}
+              </View>
+            </View>
+            <View className='absolute bottom-[33px] right-6'>
+              <TouchableOpacity
+                className='flex-col items-center'
+                onPress={() => {
+                  handlePressOutside();
+                  handleLikeReelToggle(item.reel_id);
+                }}>
+                {item.is_liked ? <HeartFullReelsIcon /> : <HeartReelsIcon />}
+                <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
+                  {item.total_likes}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                className='flex-col items-center my-[20px]'
+                onPress={() => {
+                  handlePressOutside();
+                  handleOpenSheetComments();
+                }}>
+                <ChatReelsIcon />
+                <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
+                  {item.total_comments}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                className='flex-col items-center'
+                onPress={() => {
+                  handlePressOutside();
+                  handleOpenSheet();
+                }}>
+                <ShareReelsIcon />
+                <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
+                  {item.total_shares}
+                </Text>
+              </TouchableOpacity>
+              <IconButton
+                className='mt-[40px]'
+                onPress={() => {
+                  setIsVisibleMenu(!isVisibleMenu);
+                  isVisibleSort && setIsVisibleSort(false);
+                }}>
+                <PointsIcon color='white' />
+              </IconButton>
+            </View>
+          </View>
+        )}
+      </View>
+    );
+  }
+
+  useEffect(() => {
+    if (data?.pages?.[0]?.data) {
+      setStoredReels(data.pages[0].data);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (data?.pages) {
+      const newReels = data.pages.flatMap(page => page.data || []);
+
+      if (newReels.length > 0) {
+        setStoredReels(prevReels => {
+          const uniqueNewReels = newReels.filter(
+            newReel => !prevReels.some(prevReel => prevReel.id === newReel.id)
+          );
+          const updatedReels = [...prevReels, ...uniqueNewReels];
+          return updatedReels;
+        });
+      }
+    }
+  }, [data]);
+
+  useEffect(() => {
+    if (reelsData.length === 0 && !isLoading && !isFetchingNextPage) {
+      refetch();
+    }
+  }, [reelsData.length, isLoading, isFetchingNextPage, refetch]);
+
+  useEffect(() => {
+    if (activeItem) {
+      lastActiveItemRef.current = activeItem;
+    }
+  }, [activeItem]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const onFocus = () => {
+        setIsScreenFocused(true);
+        if (
+          wasPlaying &&
+          lastActiveItemRef.current?.reel_music?.[0]?.music?.music_url
+        ) {
+          const music = lastActiveItemRef.current.reel_music[0];
+          const newMusic = new Sound(music.music.music_url, '', error => {
+            if (error) {
+              console.error('Error loading music:', error);
+              return;
+            }
+
+            if (music.volume) {
+              newMusic.setVolume(music.volume);
+            }
+
+            if (music.start_time) {
+              const startTime =
+                typeof music.start_time === 'string'
+                  ? parseFloat(music.start_time)
+                  : music.start_time;
+              newMusic.setCurrentTime(startTime);
+            }
+
+            newMusic.setNumberOfLoops(-1);
+            newMusic.play(success => {
+              if (!success) {
+                console.error('Error playing music');
+              }
+            });
+
+            const checkPlayback = () => {
+              newMusic.getCurrentTime(currentTime => {
+                const duration = newMusic.getDuration();
+
+                if (
+                  music.end_time &&
+                  currentTime >= parseFloat(music.end_time.toString())
+                ) {
+                  if (music.start_time) {
+                    const startTime =
+                      typeof music.start_time === 'string'
+                        ? parseFloat(music.start_time)
+                        : music.start_time;
+                    newMusic.setCurrentTime(startTime);
+                  } else {
+                    newMusic.setCurrentTime(0);
+                  }
+                } else if (currentTime >= duration - 0.1) {
+                  if (music.start_time) {
+                    const startTime =
+                      typeof music.start_time === 'string'
+                        ? parseFloat(music.start_time)
+                        : music.start_time;
+                    newMusic.setCurrentTime(startTime);
+                  } else {
+                    newMusic.setCurrentTime(0);
+                  }
+                }
+              });
+            };
+
+            const interval = setInterval(checkPlayback, 100);
+            setMusicPlayer(newMusic);
+
+            return () => {
+              clearInterval(interval);
+            };
+          });
+        }
+      };
+
+      const onBlur = () => {
+        setIsScreenFocused(false);
+        if (musicPlayer) {
+          setWasPlaying(!musicPlayer.isPlaying());
+          musicPlayer.stop();
+          musicPlayer.release();
+          setMusicPlayer(null);
+        }
+      };
+
+      const unsubscribe = navigation.addListener('focus', onFocus);
+      const unsubscribeBlur = navigation.addListener('blur', onBlur);
+
+      onFocus();
+
+      return () => {
+        unsubscribe();
+        unsubscribeBlur();
+        if (musicPlayer) {
+          musicPlayer.stop();
+          musicPlayer.release();
+          setMusicPlayer(null);
+        }
+      };
+    }, [wasPlaying, navigation])
+  );
+
+  useEffect(() => {
+    if (!isScreenFocused) return;
+
+    if (musicPlayer) {
+      musicPlayer.stop();
+      musicPlayer.release();
+      setMusicPlayer(null);
+    }
+
+    if (
+      !activeItem ||
+      !activeItem.reel_music ||
+      activeItem.reel_music.length === 0
+    ) {
+      return;
+    }
+
+    const music = activeItem.reel_music[0];
+    if (!music?.music?.music_url) {
+      return;
+    }
+
+    const newMusic = new Sound(music.music.music_url, '', error => {
+      if (error) {
+        console.error('Error loading music:', error);
+        return;
+      }
+
+      if (music.volume) {
+        newMusic.setVolume(music.volume);
+      }
+
+      if (music.start_time) {
+        const startTime =
+          typeof music.start_time === 'string'
+            ? parseFloat(music.start_time)
+            : music.start_time;
+        newMusic.setCurrentTime(startTime);
+      }
+
+      newMusic.setNumberOfLoops(-1);
+
+      newMusic.play(success => {
+        if (!success) {
+          console.error('Error playing music');
+        } else {
+          setWasPlaying(true);
+        }
+      });
+
+      const checkPlayback = () => {
+        newMusic.getCurrentTime(currentTime => {
+          const duration = newMusic.getDuration();
+
+          if (
+            music.end_time &&
+            currentTime >= parseFloat(music.end_time.toString())
+          ) {
+            if (music.start_time) {
+              const startTime =
+                typeof music.start_time === 'string'
+                  ? parseFloat(music.start_time)
+                  : music.start_time;
+              newMusic.setCurrentTime(startTime);
+            } else {
+              newMusic.setCurrentTime(0);
+            }
+          } else if (currentTime >= duration - 0.1) {
+            if (music.start_time) {
+              const startTime =
+                typeof music.start_time === 'string'
+                  ? parseFloat(music.start_time)
+                  : music.start_time;
+              newMusic.setCurrentTime(startTime);
+            } else {
+              newMusic.setCurrentTime(0);
+            }
+          }
+        });
+      };
+
+      const interval = setInterval(checkPlayback, 100);
+
+      return () => {
+        clearInterval(interval);
+      };
+    });
+
+    setMusicPlayer(newMusic);
+
+    return () => {
+      if (newMusic) {
+        newMusic.stop();
+        newMusic.release();
+      }
+    };
+  }, [activeItem, isScreenFocused]);
+
+  return (
+    <SafeAreaView className='flex-1 relative' edges={[]}>
+      <View className='flex-1'>
+        {reelsData.length > 0 ? (
+          <FlatList
+            data={reelsData}
+            renderItem={renderItem}
+            keyExtractor={item => item.id.toString()}
+            pagingEnabled
+            showsVerticalScrollIndicator={false}
+            onScroll={handleScroll}
+            onScrollBeginDrag={() => setIsSliderVisible(false)}
+            onMomentumScrollEnd={() => setIsSliderVisible(true)}
+            scrollEventThrottle={16}
+            onViewableItemsChanged={onViewableItemsChanged}
+            viewabilityConfig={viewabilityConfig}
+            onEndReached={loadMoreReels}
+            onEndReachedThreshold={0.5}
+            refreshing={isRefreshing}
+            // onRefresh={handleRefresh}
+          />
+        ) : (
+          <View className='w-full h-full items-center justify-center'>
+            <ReelsIcon
+              color='rgba(255, 255, 255, 0.2)'
+              width={60}
+              height={60}
+            />
+            <Text className='font-inter font-normal text-[18px] text-gray-20 mt-4'>
+              No reels yet
+            </Text>
+            <Text className='font-inter font-normal text-[15px] text-gray-20 mt-4 text-center mx-[45px]'>
+              Looks like you haven’t posted any reels. Ready to share something
+              fun?
+            </Text>
+            <TouchableOpacity
+              className='bg-gray-2 mt-4 py-[10px] px-[51px] rounded-xl'
+              onPress={() => {
+                handlePressOutside();
+                handleNavigateToAddReel();
+              }}>
+              <Text className='font-inter font-normal text-[13px] text-lm-primary'>
+                Add reel
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+      </View>
+      {reelsData.length > 0 && (
+        <View
+          className={` flex-row items-start pt-3 px-5 z-50 ${
+            IS_IOS ? 'min-h-[94px]' : 'min-h-[74px]'
+          }`}>
+          <View className='w-1/2 pr-1.5'>
+            <TouchableOpacity
+              className='flex-row items-center justify-center py-3 bg-transparent'
+              onPress={handleOpenWhoCanSeeSheet}
+              disabled={!activeItem}>
+              <EyeReelsIcon className='mr-2' />
+              <Text className='font-inter font-normal text-[15px] text-center text-lm-primary'>
+                {formatWhoCanSeeReel(activeItem?.privacy_status as string) ||
+                  'Everyone'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+          <View className='w-1/2 pl-1.5'>
+            <TouchableOpacity
+              className='flex-row items-center justify-center py-3 bg-gray-2 rounded-2xl'
+              onPress={() =>
+                navigation.navigate('StatsReel', {
+                  url: activeItem?.reel_images[0]?.images.image_url as string,
+                  reelId: activeItem?.reel_id as string,
+                  created: activeItem?.created as string
+                })
+              }
+              disabled={!activeItem}>
+              <Text className='font-inter font-normal text-[15px] text-center text-lm-primary'>
+                Statistic
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
+
+      {(isFetchingNextPage || isRefreshing) && (
+        <View className='absolute top-5 left-0 right-0 items-center justify-center z-50'>
+          <ActivityIndicator size='small' color='white' />
+        </View>
+      )}
+      {!isPreviewVisible && (
+        <View
+          className={`z-50 absolute ${
+            IS_IOS ? 'top-0' : 'top-1'
+          } left-0 w-full bg-transparent`}>
+          <SafeAreaView
+            edges={['left', 'right', 'top']}
+            className='flex-1 z-50 mx-[26px] mt-2'>
+            <View className='flex-row items-center justify-between'>
+              <TouchableOpacity
+                className='flex-row items-center'
+                onPress={() => {
+                  setIsVisibleSort(!isVisibleSort);
+                  isVisibleMenu && setIsVisibleMenu(false);
+                }}>
+                <Text className='font-semibold text-[20px] font-inter text-lm-primary mr-[10px]'>
+                  {formatSortReelsType(activeSort.title)}
+                </Text>
+                <ArrowDownIcon color='rgba(255, 255, 255, 0.6)' />
+              </TouchableOpacity>
+              <IconButton
+                onPress={() => {
+                  handlePressOutside();
+                  handleNavigateToAddReel();
+                }}>
+                <PlusIcon width={16} height={16} />
+              </IconButton>
+            </View>
+          </SafeAreaView>
+        </View>
+      )}
+      {isVisibleSort && (
+        <View className='absolute w-[264px] left-[26px] top-[44px]'>
+          <SafeAreaView
+            edges={['left', 'right', 'top']}
+            className='flex-1 z-50'>
+            <ReelsDropDown data={sortTypes} activeTab={activeSort.title} />
+          </SafeAreaView>
+        </View>
+      )}
+      {isVisibleMenu && (
+        <View className='absolute w-[264px] right-[69px] bottom-[133px]'>
+          <SafeAreaView
+            edges={['left', 'right', 'top']}
+            className='flex-1 z-50'>
+            <ReelsDropDown data={menuTypes} />
+          </SafeAreaView>
+        </View>
+      )}
+      <View
+        className='absolute top-0 left-0 w-full h-full justify-end -z-50'
+        onLayout={event => {
+          const { height } = event.nativeEvent.layout;
+          setHeight(IS_IOS ? height - 94 : height - 74);
+        }}
+      />
+      <ShareReels
+        sheetRef={shareSheetRef}
+        isOpen={isOpenShare}
+        photoLink={activeItem?.reel_images[0]?.images.image_url || ''}
+        reelId={activeItem?.reel_id as string}
+        toggleShareReel={handleShareReelToggle}
+      />
+      <TaggedPeople
+        sheetRef={taggedSheetRef}
+        data={(activeItem && activeItem.people) || {}}
+      />
+      <CommentsReels
+        sheetRef={commentsSheetRef}
+        isSheetOpen={isOpenComments}
+        reelsId={activeItem?.reel_id as string}
+        allowComments
+        photoReel={activeItem?.reel_images[0]?.images.image_url || ''}
+        toggleShareReel={handleShareReelToggle}
+        toggleCommentsReel={handleCommentsReelToggle}
+      />
+      <ReportActionSheet
+        sheetRef={reportSheetRef}
+        handleSendReport={handleSendReport}
+      />
+      <CancelPollReel
+        isOpen={isVisibleDelete}
+        setIsOpen={() => setIsVisibleDelete(false)}
+        handleDelete={() => handleDeleteReel(activeItem?.reel_id as string)}
+        title='Do you want to delete this reel?'
+        btnText='Delete'
+      />
+      <NoticeTimeHide
+        isOpen={isVisibleTimeHide}
+        setIsOpen={() => setIsVisibleTimeHide(false)}
+        text='Saved to archive'
+      />
+      <ChangeWhoCanSeeReel
+        sheetRef={whoCanSeeRef}
+        reelId={activeItem?.reel_id as string}
+        whoCanSee={
+          activeItem?.privacy_status as
+            | 'CLOSE_FRIENDS'
+            | 'EVERYONE'
+            | 'FOLLOWERS'
+        }
+        blocked_people={activeItem?.blocked_people}
+      />
+    </SafeAreaView>
+  );
+}
+
+export default MyReelsScreen;
