@@ -465,13 +465,18 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
           };
 
           const musicFile = {
-            uri: reel?.music?.uri,
+            uri: reel?.music?.uri.startsWith('/')
+              ? `file://${reel?.music?.uri}`
+              : reel?.music?.uri,
             fileName: reel?.music?.fileName,
             fileSize: reel?.music?.fileSize,
             type: reel?.music?.type,
             height: reel?.music?.height,
             width: reel?.music?.width
           };
+
+          console.log('musicFile: ' + JSON.stringify(musicFile, null, 2));
+
           const musicWithName = {
             ...musicFile,
             name: musicFile.fileName

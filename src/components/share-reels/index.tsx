@@ -365,6 +365,12 @@ function ShareReels({
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    if (isCopy) {
+      setIsCopy(false);
+    }
+  }, [reelId]);
+
   return (
     <ActionSheet
       height={sheetHeight}

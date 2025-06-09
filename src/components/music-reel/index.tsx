@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View, Platform } from 'react-native';
 
 import RNFS from 'react-native-fs';
 import { FlashList } from '@shopify/flash-list';
@@ -46,6 +46,8 @@ function MusicReel({ setPreviewStep, setReel }: PickSmileReelProps) {
   const playbackState = usePlaybackState();
   const [isTrackPlaying, setIsTrackPlaying] = useState(false);
   const [isPlayerReady, setIsPlayerReady] = useState(false);
+  const [downloadAbortController, setDownloadAbortController] =
+    useState<AbortController | null>(null);
 
   const playTrack = useCallback(
     async (track: JamendoTrack) => {
@@ -165,37 +167,57 @@ function MusicReel({ setPreviewStep, setReel }: PickSmileReelProps) {
   }, [isLoading, hasMore, loadMoreMusic]);
 
   const cancelDownload = useCallback(async () => {
-    if (downloadJobId !== null) {
-      try {
-        const result = await RNFS.stopDownload(downloadJobId);
-        console.log('Download cancellation result:', result);
-
-        if (downloadingMusic.track) {
-          const fileName = `${
-            downloadingMusic.track.id
-          }_${downloadingMusic.track.name.replace(/[^a-z0-9]/gi, '_')}.mp3`;
-          const filePath = `${RNFS.DocumentDirectoryPath}/${fileName}`;
-          try {
-            await RNFS.unlink(filePath);
-          } catch (unlinkError) {
-            console.error('Error deleting partial file:', unlinkError);
-          }
-        }
-      } catch (error) {
-        console.error('Error cancelling download:', error);
-      } finally {
-        setDownloadJobId(null);
-        setDownloadingMusic({
-          track: null,
-          progress: 0,
-          isDownloading: false
-        });
+    try {
+      if (downloadAbortController) {
+        downloadAbortController.abort();
+        setDownloadAbortController(null);
       }
+
+      if (downloadJobId !== null) {
+        if (Platform.OS === 'android') {
+          try {
+            await RNFS.stopDownload(downloadJobId);
+          } catch (e) {
+            console.log('Download stop attempt failed:', e);
+          }
+
+          if (downloadingMusic.track) {
+            const fileName = `${
+              downloadingMusic.track.id
+            }_${downloadingMusic.track.name.replace(/[^a-z0-9]/gi, '_')}.mp3`;
+            const filePath = `${RNFS.DocumentDirectoryPath}/${fileName}`;
+
+            try {
+              const exists = await RNFS.exists(filePath);
+              if (exists) {
+                await RNFS.unlink(filePath);
+              }
+            } catch (e) {
+              console.log('Error deleting file:', e);
+            }
+          }
+        } else {
+          const result = await RNFS.stopDownload(downloadJobId);
+        }
+      }
+    } catch (error) {
+      console.error('Main cancellation error:', error);
+    } finally {
+      setDownloadJobId(null);
+      setDownloadingMusic({
+        track: null,
+        progress: 0,
+        isDownloading: false
+      });
     }
-  }, [downloadJobId, downloadingMusic.track]);
+  }, [downloadJobId, downloadingMusic.track, downloadAbortController]);
 
   async function handlePickMusic(music: JamendoTrack) {
     try {
+      if (downloadJobId !== null || downloadAbortController) {
+        await cancelDownload();
+      }
+
       setDownloadingMusic({
         track: music,
         progress: 0,
@@ -210,52 +232,206 @@ function MusicReel({ setPreviewStep, setReel }: PickSmileReelProps) {
       const fileUri = `${RNFS.DocumentDirectoryPath}/${fileName}`;
       const downloadDest = `${RNFS.DocumentDirectoryPath}/${fileName}`;
 
-      const downloadResult = await RNFS.downloadFile({
-        fromUrl: music.audiodownload,
-        toFile: downloadDest,
-        begin: res => {
-          console.log('Download started with jobId:', res.jobId);
-          setDownloadJobId(res.jobId);
-        },
-        progress: res => {
-          const progress = res.bytesWritten / res.contentLength;
-          setDownloadingMusic(prev => ({
-            ...prev,
-            progress
-          }));
+      try {
+        const exists = await RNFS.exists(downloadDest);
+        if (exists) {
+          await RNFS.unlink(downloadDest);
         }
-      }).promise;
+      } catch (e) {
+        console.log('Error checking/deleting existing file:', e);
+      }
 
-      if (downloadResult.statusCode === 200) {
-        const fileInfo = await RNFS.stat(downloadDest);
+      const abortController = new AbortController();
+      setDownloadAbortController(abortController);
 
-        if (fileInfo.isFile()) {
-          setReel((prev: any) => ({
-            ...prev,
-            music: {
-              id: music.id,
-              fileAlbumImage: music.album_image,
-              fileSize: fileInfo.size,
-              fileName: fileName,
-              type: 'audio/mpeg',
-              uri: downloadDest,
-              height: 0,
-              width: 0,
-              waveform: music.waveform,
-              duration: music.duration,
-              volume: 1,
-              startTime: null,
-              endTime: null
+      if (Platform.OS === 'android') {
+        try {
+          const response = await fetch(music.audiodownload, {
+            signal: abortController.signal,
+            headers: {
+              Accept: '*/*',
+              'Accept-Encoding': 'gzip, deflate, br',
+              Connection: 'keep-alive'
             }
-          }));
+          });
 
-          setPreviewStep(1);
+          if (!response.ok) throw new Error('Network response was not ok');
+
+          const contentLength = response.headers.get('content-length');
+          const total = contentLength ? parseInt(contentLength, 10) : 0;
+
+          if (!response.body) {
+            const blob = await response.blob();
+
+            const base64Promise = new Promise<string>((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => {
+                const base64 = reader.result as string;
+                const base64Data = base64.split(',')[1];
+                resolve(base64Data);
+              };
+              reader.onerror = reject;
+              reader.readAsDataURL(blob);
+            });
+
+            setDownloadingMusic(prev => ({
+              ...prev,
+              progress: 0.5
+            }));
+
+            try {
+              const base64 = await base64Promise;
+
+              setDownloadingMusic(prev => ({
+                ...prev,
+                progress: 1
+              }));
+
+              await RNFS.writeFile(downloadDest, base64, 'base64');
+            } catch (error) {
+              throw error;
+            }
+          } else {
+            const tempFile = `${downloadDest}.temp`;
+            await RNFS.writeFile(tempFile, '', 'utf8');
+
+            let loaded = 0;
+            const chunks: Uint8Array[] = [];
+
+            const reader = response.body.getReader();
+
+            try {
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                chunks.push(value);
+                loaded += value.length;
+
+                const progress = total ? loaded / total : 0;
+
+                setDownloadingMusic(prev => ({
+                  ...prev,
+                  progress
+                }));
+              }
+
+              const totalLength = chunks.reduce(
+                (acc, chunk) => acc + chunk.length,
+                0
+              );
+              const combinedChunks = new Uint8Array(totalLength);
+              let offset = 0;
+              for (const chunk of chunks) {
+                combinedChunks.set(chunk, offset);
+                offset += chunk.length;
+              }
+
+              const base64 = btoa(
+                String.fromCharCode.apply(null, Array.from(combinedChunks))
+              );
+
+              await RNFS.writeFile(downloadDest, base64, 'base64');
+              try {
+                await RNFS.unlink(tempFile);
+              } catch (e) {
+                console.log('Error cleaning up temp file:', e);
+              }
+            } finally {
+              reader.releaseLock();
+            }
+          }
+
+          const fileInfo = await RNFS.stat(downloadDest);
+
+          if (fileInfo.isFile()) {
+            setReel((prev: any) => ({
+              ...prev,
+              music: {
+                id: music.id,
+                fileAlbumImage: music.album_image,
+                fileSize: fileInfo.size,
+                fileName: fileName,
+                type: 'audio/mpeg',
+                uri: downloadDest,
+                height: 0,
+                width: 0,
+                waveform: music.waveform,
+                duration: music.duration,
+                volume: 1,
+                startTime: null,
+                endTime: null
+              }
+            }));
+            setPreviewStep(1);
+          }
+        } catch (error: any) {
+          if (error.name === 'AbortError') {
+            try {
+              const tempFile = `${downloadDest}.temp`;
+              const exists = await RNFS.exists(tempFile);
+              if (exists) {
+                await RNFS.unlink(tempFile);
+              }
+            } catch (e) {
+              console.log('Error cleaning up temp file:', e);
+            }
+          }
+          try {
+            const exists = await RNFS.exists(downloadDest);
+            if (exists) {
+              await RNFS.unlink(downloadDest);
+            }
+          } catch (e) {
+            console.log('Error cleaning up after failed download:', e);
+          }
+        }
+      } else {
+        const downloadResult = await RNFS.downloadFile({
+          fromUrl: music.audiodownload,
+          toFile: downloadDest,
+          begin: res => {
+            setDownloadJobId(res.jobId);
+          },
+          progress: res => {
+            const progress = res.bytesWritten / res.contentLength;
+            setDownloadingMusic(prev => ({
+              ...prev,
+              progress
+            }));
+          }
+        }).promise;
+
+        if (downloadResult.statusCode === 200) {
+          const fileInfo = await RNFS.stat(downloadDest);
+          if (fileInfo.isFile()) {
+            setReel((prev: any) => ({
+              ...prev,
+              music: {
+                id: music.id,
+                fileAlbumImage: music.album_image,
+                fileSize: fileInfo.size,
+                fileName: fileName,
+                type: 'audio/mpeg',
+                uri: downloadDest,
+                height: 0,
+                width: 0,
+                waveform: music.waveform,
+                duration: music.duration,
+                volume: 1,
+                startTime: null,
+                endTime: null
+              }
+            }));
+            setPreviewStep(1);
+          }
         }
       }
     } catch (error) {
-      console.error('Error downloading music:', error);
+      console.error('Error in handlePickMusic:', error);
     } finally {
       setDownloadJobId(null);
+      setDownloadAbortController(null);
       setDownloadingMusic({
         track: null,
         progress: 0,
@@ -304,10 +480,25 @@ function MusicReel({ setPreviewStep, setReel }: PickSmileReelProps) {
                 </Text>
               </View>
               <TouchableOpacity
-                onPress={cancelDownload}
-                activeOpacity={0.7}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                <CloseIcon />
+                onPress={() => {
+                  if (Platform.OS === 'android') {
+                    setTimeout(() => {
+                      cancelDownload();
+                    }, 0);
+                  } else {
+                    cancelDownload();
+                  }
+                }}
+                activeOpacity={0.5}
+                hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+                style={{
+                  padding: 10,
+                  zIndex: 1000
+                }}>
+                <View
+                  style={{ opacity: downloadingMusic.isDownloading ? 1 : 0.5 }}>
+                  <CloseIcon />
+                </View>
               </TouchableOpacity>
             </View>
           </View>

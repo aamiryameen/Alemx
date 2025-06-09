@@ -347,7 +347,7 @@ function FiltersReel({ setStep, reel, setReel }: FiltersReelProps) {
   );
 
   function handleSaveFilter() {
-    if (selectedFilter && selectedFilter !== 'none') {
+    if (selectedFilter !== 'none') {
       setReel({
         ...reel,
         content: {
@@ -356,9 +356,29 @@ function FiltersReel({ setStep, reel, setReel }: FiltersReelProps) {
           intensity: intensity ? intensity : null
         }
       });
-      setStep(2);
+    } else {
+      setReel({
+        ...reel,
+        content: {
+          ...reel.content,
+          filter: null,
+          intensity: null
+        }
+      });
     }
+    setStep(2);
   }
+
+  useEffect(() => {
+    if (reel.content.filter) {
+      setSelectedFilter(reel.content.filter);
+    }
+    if (reel.content.intensity) {
+      setIntensity(reel.content.intensity);
+    }
+  }, [reel]);
+
+  console.log('selectedFilter: ' + selectedFilter);
 
   return (
     <View className='flex-1 flex-col justify-between'>
@@ -491,26 +511,28 @@ function FiltersReel({ setStep, reel, setReel }: FiltersReelProps) {
           {formatFilterName(selectedFilter)}
         </Text>
       </View>
-      <View className='flex-row w-full px-4 h-[45px]'>
-        <View className='flex-1 mr-3'>
-          <TouchableOpacity
-            className='w-full h-full py-3 rounded-xl bg-gray-2 items-center justify-center'
-            onPress={() => setIsVisibleCancelModal(true)}>
-            <Text className='text-center font-inter font-normal text-[15px] text-lm-primary'>
-              Cancel
-            </Text>
-          </TouchableOpacity>
+      {selectedFilter && (
+        <View className='flex-row w-full px-4 h-[45px]'>
+          <View className='flex-1 mr-3'>
+            <TouchableOpacity
+              className='w-full h-full py-3 rounded-xl bg-gray-2 items-center justify-center'
+              onPress={() => setIsVisibleCancelModal(true)}>
+              <Text className='text-center font-inter font-normal text-[15px] text-lm-primary'>
+                Cancel
+              </Text>
+            </TouchableOpacity>
+          </View>
+          <View className='flex-1'>
+            <TouchableOpacity
+              className='w-full h-full py-3 rounded-xl bg-red-11 items-center justify-center'
+              onPress={handleSaveFilter}>
+              <Text className='text-center font-inter font-normal text-[15px] text-lm-primary'>
+                Add
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
-        <View className='flex-1'>
-          <TouchableOpacity
-            className='w-full h-full py-3 rounded-xl bg-red-11 items-center justify-center'
-            onPress={handleSaveFilter}>
-            <Text className='text-center font-inter font-normal text-[15px] text-lm-primary'>
-              Add
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View>
+      )}
       <CancelPollReel
         isOpen={isVisibleCancelModal}
         setIsOpen={() => setIsVisibleCancelModal(false)}
