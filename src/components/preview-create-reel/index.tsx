@@ -328,6 +328,9 @@ function PreviewCreateReel({
     }
   }
 
+  console.log('tempInfoText: ' + JSON.stringify(tempInfoText, null, 2));
+  console.log('reel: ' + JSON.stringify(reel, null, 2));
+
   function handleAddText() {
     if (tempInfoText.text) {
       setReel((prev: any) => {
@@ -339,7 +342,7 @@ function PreviewCreateReel({
             text: tempInfoText.text,
             x: tempInfoText.x,
             y: tempInfoText.y,
-            size: tempInfoText.size,
+            size: fontSize,
             bg: tempInfoText.bg,
             color: tempInfoText.color,
             fontFamily: tempInfoText.fontFamily,
@@ -357,7 +360,7 @@ function PreviewCreateReel({
       });
       setIsAddText(false);
       setTempInfoText({
-        size: fontSize,
+        size: maxFontSize,
         bg: 'transparent',
         isNight: false,
         x: 20,
@@ -367,6 +370,8 @@ function PreviewCreateReel({
         fontFamily: 'Inter-Regular'
       });
       setIsTextLeft(true);
+      setIsNight(false);
+      setIsPalette(false);
     }
   }
 
