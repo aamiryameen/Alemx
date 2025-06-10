@@ -237,7 +237,7 @@ function PublicProfileScreen({
     },
     onSuccess: () => {
       refetch();
-      showSuccessToast('You have successfully removed a star from the user');
+      showSuccessToast('Star user successfully removed');
       handleSheetDismiss();
     },
     onError: (e: any) => {

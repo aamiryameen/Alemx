@@ -27,7 +27,7 @@ function StarredUsersScreen() {
     },
     onSuccess: () => {
       refetch();
-      showSuccessToast('You have successfully removed a star from the user');
+      showSuccessToast('Star user successfully removed');
     },
     onError: (e: any) => {
       console.log('Error delete stared user: ' + e);
