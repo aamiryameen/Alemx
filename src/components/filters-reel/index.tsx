@@ -384,10 +384,11 @@ function FiltersReel({ setStep, reel, setReel }: FiltersReelProps) {
     <View className='flex-1 flex-col justify-between'>
       <View className='relative'>
         <View className='bg-black-10'>
-          <View className='flex-row items-start pt-[16px] px-[17px] justify-between'>
+          {/* #580 added functionality that the side buttons are absolutely on the sides of the screen */}
+          <View className='flex-row items-start pt-[16px] px-[17px] justify-center relative'>
             <IconButton
               onPress={() => setIsVisibleCancelModal(true)}
-              className='mr-[30px] w-[40px] justify-center'>
+              className='mr-[30px] w-[40px] justify-center absolute left-[17px] top-4'>
               <ArrowIcon color='white' width={30} height={30} />
             </IconButton>
             <FilteredImage
@@ -404,7 +405,7 @@ function FiltersReel({ setStep, reel, setReel }: FiltersReelProps) {
               }}
             />
             <IconButton
-              className='w-[40px] h-[40px] bg-red-8 rounded-full ml-[30px]'
+              className='w-[40px] h-[40px] bg-red-8 rounded-full ml-[30px] absolute right-[17px] top-4'
               onPress={() => setStep(4)}>
               <ArrowLineIcon
                 color='white'

@@ -8,7 +8,8 @@ import {
   ScrollView,
   Platform,
   PermissionsAndroid,
-  Permission
+  Permission,
+  AppState
 } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -113,6 +114,11 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
   const [wasPlaying, setWasPlaying] = useState(false);
   const [isScreenFocused, setIsScreenFocused] = useState(true);
   const lastActiveItemRef = useRef<ReelsData | null>(null);
+  const appState = useRef(AppState.currentState);
+  const [isAppActive, setIsAppActive] = useState(true);
+  const [shouldPlayMusic, setShouldPlayMusic] = useState(false);
+  const [musicPosition, setMusicPosition] = useState(0);
+  const musicPositionRef = useRef(0);
 
   const menuTypes: DropDownReelsType[] =
     user?.user_id === reel?.profile?.user_id
@@ -264,7 +270,6 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
         album: 'Reels'
       });
 
-      console.log('✅ Saved to gallery:', savedUri);
       showSuccessToast('Reel saved to gallery');
     } catch (error) {
       console.error('Error saving to gallery:', error);
@@ -704,294 +709,188 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
     }
   }, [reelId]);
 
-  // useEffect(() => {
-  //   if (musicPlayer) {
-  //     musicPlayer.stop();
-  //     musicPlayer.release();
-  //     setMusicPlayer(null);
-  //   }
-
-  //   if (!reel || !reel.reel_music || reel.reel_music.length === 0) {
-  //     return;
-  //   }
-
-  //   const music = reel.reel_music[0];
-  //   if (!music?.music?.music_url) {
-  //     return;
-  //   }
-
-  //   const newMusic = new Sound(music.music.music_url, '', error => {
-  //     if (error) {
-  //       console.error('Error loading music:', error);
-  //       return;
-  //     }
-
-  //     if (music.volume) {
-  //       newMusic.setVolume(music.volume);
-  //     }
-
-  //     if (music.start_time) {
-  //       const startTime =
-  //         typeof music.start_time === 'string'
-  //           ? parseFloat(music.start_time)
-  //           : music.start_time;
-  //       newMusic.setCurrentTime(startTime);
-  //     }
-
-  //     newMusic.setNumberOfLoops(-1);
-
-  //     newMusic.play(success => {
-  //       if (!success) {
-  //         console.error('Error playing music');
-  //       }
-  //     });
-
-  //     const checkPlayback = () => {
-  //       newMusic.getCurrentTime(currentTime => {
-  //         const duration = newMusic.getDuration();
-
-  //         if (music.end_time && currentTime >= music.end_time) {
-  //           if (music.start_time) {
-  //             const startTime =
-  //               typeof music.start_time === 'string'
-  //                 ? parseFloat(music.start_time)
-  //                 : music.start_time;
-  //             newMusic.setCurrentTime(startTime);
-  //           } else {
-  //             newMusic.setCurrentTime(0);
-  //           }
-  //         } else if (currentTime >= duration - 0.1) {
-  //           if (music.start_time) {
-  //             const startTime =
-  //               typeof music.start_time === 'string'
-  //                 ? parseFloat(music.start_time)
-  //                 : music.start_time;
-  //             newMusic.setCurrentTime(startTime);
-  //           } else {
-  //             newMusic.setCurrentTime(0);
-  //           }
-  //         }
-  //       });
-  //     };
-
-  //     const interval = setInterval(checkPlayback, 100);
-
-  //     return () => {
-  //       clearInterval(interval);
-  //     };
-  //   });
-
-  //   setMusicPlayer(newMusic);
-
-  //   return () => {
-  //     if (newMusic) {
-  //       newMusic.stop();
-  //       newMusic.release();
-  //     }
-  //   };
-  // }, [reel]);
-
   useEffect(() => {
     if (reel) {
       lastActiveItemRef.current = reel;
     }
   }, [reel]);
 
+  // #556 Added stopping music when the application is minimized
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', nextAppState => {
+      if (
+        appState.current.match(/active/) &&
+        nextAppState.match(/inactive|background/)
+      ) {
+        setIsAppActive(false);
+        if (musicPlayer) {
+          try {
+            musicPlayer.getCurrentTime(currentTime => {
+              musicPositionRef.current = currentTime;
+              setMusicPosition(currentTime);
+
+              musicPlayer.stop();
+              musicPlayer.release();
+              setMusicPlayer(null);
+              setShouldPlayMusic(true);
+            });
+          } catch (error) {
+            console.error('Error during app state change:', error);
+            setMusicPlayer(null);
+            setShouldPlayMusic(true);
+          }
+        }
+      } else if (
+        appState.current.match(/inactive|background/) &&
+        nextAppState === 'active'
+      ) {
+        setIsAppActive(true);
+      }
+      appState.current = nextAppState;
+    });
+
+    return () => {
+      subscription.remove();
+      if (musicPlayer) {
+        try {
+          musicPlayer.stop();
+          musicPlayer.release();
+        } catch (error) {
+          console.error('Error during cleanup:', error);
+        }
+        setMusicPlayer(null);
+      }
+    };
+  }, [musicPlayer]);
+
   useFocusEffect(
     useCallback(() => {
-      const onFocus = () => {
-        setIsScreenFocused(true);
-        if (
-          wasPlaying &&
-          lastActiveItemRef.current?.reel_music?.[0]?.music?.music_url
-        ) {
-          const music = lastActiveItemRef.current.reel_music[0];
-          const newMusic = new Sound(music.music.music_url, '', error => {
-            if (error) {
-              console.error('Error loading music:', error);
-              return;
-            }
+      let currentMusic: Sound | null = null;
+      let playbackInterval: NodeJS.Timeout | null = null;
 
-            if (music.volume) {
-              newMusic.setVolume(music.volume);
-            }
+      const setupMusic = () => {
+        if (!reel?.reel_music?.[0]?.music?.music_url) return;
+        if (!isAppActive && !shouldPlayMusic) return;
 
-            if (music.start_time) {
-              const startTime =
-                typeof music.start_time === 'string'
-                  ? parseFloat(music.start_time)
-                  : music.start_time;
-              newMusic.setCurrentTime(startTime);
-            }
+        const music = reel.reel_music[0];
+        currentMusic = new Sound(music.music.music_url, '', error => {
+          if (error) {
+            console.error('Error loading music:', error);
+            return;
+          }
 
-            newMusic.setNumberOfLoops(-1);
-            newMusic.play(success => {
-              if (!success) {
-                console.error('Error playing music');
-              }
-            });
+          if (!currentMusic) return;
 
-            const checkPlayback = () => {
-              newMusic.getCurrentTime(currentTime => {
-                const duration = newMusic.getDuration();
+          if (music.volume) {
+            currentMusic.setVolume(music.volume);
+          }
 
-                if (
-                  music.end_time &&
-                  currentTime >= parseFloat(music.end_time.toString())
-                ) {
-                  if (music.start_time) {
-                    const startTime =
-                      typeof music.start_time === 'string'
-                        ? parseFloat(music.start_time)
-                        : music.start_time;
-                    newMusic.setCurrentTime(startTime);
-                  } else {
-                    newMusic.setCurrentTime(0);
-                  }
-                } else if (currentTime >= duration - 0.1) {
-                  if (music.start_time) {
-                    const startTime =
-                      typeof music.start_time === 'string'
-                        ? parseFloat(music.start_time)
-                        : music.start_time;
-                    newMusic.setCurrentTime(startTime);
-                  } else {
-                    newMusic.setCurrentTime(0);
-                  }
+          let startPosition = 0;
+
+          if (shouldPlayMusic && musicPositionRef.current > 0) {
+            startPosition = musicPositionRef.current;
+          } else if (music.start_time) {
+            startPosition =
+              typeof music.start_time === 'string'
+                ? parseFloat(music.start_time)
+                : music.start_time;
+          }
+
+          currentMusic.setCurrentTime(startPosition);
+          currentMusic.setNumberOfLoops(-1);
+
+          setTimeout(() => {
+            if (!currentMusic) return;
+
+            currentMusic.getCurrentTime(actualPosition => {
+              currentMusic.play(success => {
+                if (!success) {
+                  console.error('Error playing music');
+                } else {
+                  setWasPlaying(true);
+                  setShouldPlayMusic(false);
                 }
               });
-            };
+            });
+          }, 200);
 
-            const interval = setInterval(checkPlayback, 100);
-            setMusicPlayer(newMusic);
+          const checkPlayback = () => {
+            if (!currentMusic) return;
 
-            return () => {
-              clearInterval(interval);
-            };
-          });
-        }
-      };
+            currentMusic.getCurrentTime(currentTime => {
+              const duration = currentMusic.getDuration() || 0;
+              setMusicPosition(currentTime);
 
-      const onBlur = () => {
-        setIsScreenFocused(false);
-        if (musicPlayer) {
-          setWasPlaying(!musicPlayer.isPlaying());
-          musicPlayer.stop();
-          musicPlayer.release();
-          setMusicPlayer(null);
-        }
-      };
+              if (
+                music.end_time &&
+                currentTime >= parseFloat(music.end_time.toString())
+              ) {
+                const resetPosition = music.start_time
+                  ? typeof music.start_time === 'string'
+                    ? parseFloat(music.start_time)
+                    : music.start_time
+                  : 0;
+                currentMusic.setCurrentTime(resetPosition);
+                setMusicPosition(resetPosition);
+              } else if (currentTime >= duration - 0.1) {
+                const resetPosition = music.start_time
+                  ? typeof music.start_time === 'string'
+                    ? parseFloat(music.start_time)
+                    : music.start_time
+                  : 0;
+                currentMusic.setCurrentTime(resetPosition);
+                setMusicPosition(resetPosition);
+              }
+            });
+          };
 
-      const unsubscribe = navigation.addListener('focus', onFocus);
-      const unsubscribeBlur = navigation.addListener('blur', onBlur);
+          playbackInterval = setInterval(checkPlayback, 100);
+          setMusicPlayer(currentMusic);
 
-      onFocus();
-
-      return () => {
-        unsubscribe();
-        unsubscribeBlur();
-        if (musicPlayer) {
-          musicPlayer.stop();
-          musicPlayer.release();
-          setMusicPlayer(null);
-        }
-      };
-    }, [wasPlaying, navigation])
-  );
-
-  useEffect(() => {
-    if (!isScreenFocused) return;
-
-    if (musicPlayer) {
-      musicPlayer.stop();
-      musicPlayer.release();
-      setMusicPlayer(null);
-    }
-
-    if (!reel || !reel.reel_music || reel.reel_music.length === 0) {
-      return;
-    }
-
-    const music = reel.reel_music[0];
-    if (!music?.music?.music_url) {
-      return;
-    }
-
-    const newMusic = new Sound(music.music.music_url, '', error => {
-      if (error) {
-        console.error('Error loading music:', error);
-        return;
-      }
-
-      if (music.volume) {
-        newMusic.setVolume(music.volume);
-      }
-
-      if (music.start_time) {
-        const startTime =
-          typeof music.start_time === 'string'
-            ? parseFloat(music.start_time)
-            : music.start_time;
-        newMusic.setCurrentTime(startTime);
-      }
-
-      newMusic.setNumberOfLoops(-1);
-
-      newMusic.play(success => {
-        if (!success) {
-          console.error('Error playing music');
-        } else {
-          setWasPlaying(true);
-        }
-      });
-
-      const checkPlayback = () => {
-        newMusic.getCurrentTime(currentTime => {
-          const duration = newMusic.getDuration();
-
-          if (
-            music.end_time &&
-            currentTime >= parseFloat(music.end_time.toString())
-          ) {
-            if (music.start_time) {
-              const startTime =
-                typeof music.start_time === 'string'
-                  ? parseFloat(music.start_time)
-                  : music.start_time;
-              newMusic.setCurrentTime(startTime);
-            } else {
-              newMusic.setCurrentTime(0);
+          return () => {
+            if (playbackInterval) {
+              clearInterval(playbackInterval);
+              playbackInterval = null;
             }
-          } else if (currentTime >= duration - 0.1) {
-            if (music.start_time) {
-              const startTime =
-                typeof music.start_time === 'string'
-                  ? parseFloat(music.start_time)
-                  : music.start_time;
-              newMusic.setCurrentTime(startTime);
-            } else {
-              newMusic.setCurrentTime(0);
-            }
-          }
+          };
         });
       };
 
-      const interval = setInterval(checkPlayback, 100);
+      const cleanupMusic = () => {
+        if (currentMusic) {
+          try {
+            if (currentMusic.isPlaying()) {
+              currentMusic.getCurrentTime(currentTime => {
+                musicPositionRef.current = currentTime;
+                setMusicPosition(currentTime);
+                setWasPlaying(true);
+              });
+            } else {
+              setWasPlaying(false);
+            }
+
+            currentMusic.stop();
+            currentMusic.release();
+          } catch (error) {
+            console.error('Error during music cleanup:', error);
+          } finally {
+            currentMusic = null;
+            setMusicPlayer(null);
+          }
+        }
+      };
+
+      setupMusic();
 
       return () => {
-        clearInterval(interval);
+        if (playbackInterval) {
+          clearInterval(playbackInterval);
+          playbackInterval = null;
+        }
+        cleanupMusic();
       };
-    });
-
-    setMusicPlayer(newMusic);
-
-    return () => {
-      if (newMusic) {
-        newMusic.stop();
-        newMusic.release();
-      }
-    };
-  }, [reel, isScreenFocused]);
+    }, [reel, isAppActive, shouldPlayMusic])
+  );
 
   return (
     <SafeAreaView className='flex-1' edges={[]}>

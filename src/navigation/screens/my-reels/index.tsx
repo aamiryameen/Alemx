@@ -15,7 +15,8 @@ import {
   View,
   ActivityIndicator,
   PanResponder,
-  Permission
+  Permission,
+  AppState
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Video from 'react-native-video';
@@ -146,6 +147,11 @@ function MyReelsScreen() {
   const [wasPlaying, setWasPlaying] = useState(false);
   const [isScreenFocused, setIsScreenFocused] = useState(true);
   const lastActiveItemRef = useRef<ReelsData | null>(null);
+  const [isAppActive, setIsAppActive] = useState(true);
+  const [shouldPlayMusic, setShouldPlayMusic] = useState(false);
+  const appState = useRef(AppState.currentState);
+  const [musicPosition, setMusicPosition] = useState(0);
+  const musicPositionRef = useRef(0);
 
   const reelsData = useMemo(() => {
     return storedReels;
@@ -911,116 +917,60 @@ function MyReelsScreen() {
     }
   }, [reelsData.length, isLoading, isFetchingNextPage, refetch]);
 
+  // #556 Added stopping music when the application is minimized
   useEffect(() => {
     if (activeItem) {
       lastActiveItemRef.current = activeItem;
     }
   }, [activeItem]);
 
-  useFocusEffect(
-    useCallback(() => {
-      const onFocus = () => {
-        setIsScreenFocused(true);
-        if (
-          wasPlaying &&
-          lastActiveItemRef.current?.reel_music?.[0]?.music?.music_url
-        ) {
-          const music = lastActiveItemRef.current.reel_music[0];
-          const newMusic = new Sound(music.music.music_url, '', error => {
-            if (error) {
-              console.error('Error loading music:', error);
-              return;
-            }
-
-            if (music.volume) {
-              newMusic.setVolume(music.volume);
-            }
-
-            if (music.start_time) {
-              const startTime =
-                typeof music.start_time === 'string'
-                  ? parseFloat(music.start_time)
-                  : music.start_time;
-              newMusic.setCurrentTime(startTime);
-            }
-
-            newMusic.setNumberOfLoops(-1);
-            newMusic.play(success => {
-              if (!success) {
-                console.error('Error playing music');
-              }
-            });
-
-            const checkPlayback = () => {
-              newMusic.getCurrentTime(currentTime => {
-                const duration = newMusic.getDuration();
-
-                if (
-                  music.end_time &&
-                  currentTime >= parseFloat(music.end_time.toString())
-                ) {
-                  if (music.start_time) {
-                    const startTime =
-                      typeof music.start_time === 'string'
-                        ? parseFloat(music.start_time)
-                        : music.start_time;
-                    newMusic.setCurrentTime(startTime);
-                  } else {
-                    newMusic.setCurrentTime(0);
-                  }
-                } else if (currentTime >= duration - 0.1) {
-                  if (music.start_time) {
-                    const startTime =
-                      typeof music.start_time === 'string'
-                        ? parseFloat(music.start_time)
-                        : music.start_time;
-                    newMusic.setCurrentTime(startTime);
-                  } else {
-                    newMusic.setCurrentTime(0);
-                  }
-                }
-              });
-            };
-
-            const interval = setInterval(checkPlayback, 100);
-            setMusicPlayer(newMusic);
-
-            return () => {
-              clearInterval(interval);
-            };
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', nextAppState => {
+      if (
+        appState.current.match(/active/) &&
+        nextAppState.match(/inactive|background/)
+      ) {
+        setIsAppActive(false);
+        if (musicPlayer) {
+          musicPlayer.getCurrentTime(currentTime => {
+            console.log('Saving music position:', currentTime);
+            musicPositionRef.current = currentTime;
+            setMusicPosition(currentTime);
+            musicPlayer.stop();
+            musicPlayer.release();
+            setMusicPlayer(null);
+            setShouldPlayMusic(true);
           });
         }
-      };
+      } else if (
+        appState.current.match(/inactive|background/) &&
+        nextAppState === 'active'
+      ) {
+        console.log(
+          'App became active, saved position:',
+          musicPositionRef.current
+        );
+        setIsAppActive(true);
+      }
+      appState.current = nextAppState;
+    });
 
-      const onBlur = () => {
-        setIsScreenFocused(false);
-        if (musicPlayer) {
-          setWasPlaying(!musicPlayer.isPlaying());
+    return () => {
+      subscription.remove();
+      if (musicPlayer) {
+        try {
           musicPlayer.stop();
           musicPlayer.release();
-          setMusicPlayer(null);
+        } catch (error) {
+          console.error('Error during cleanup:', error);
         }
-      };
-
-      const unsubscribe = navigation.addListener('focus', onFocus);
-      const unsubscribeBlur = navigation.addListener('blur', onBlur);
-
-      onFocus();
-
-      return () => {
-        unsubscribe();
-        unsubscribeBlur();
-        if (musicPlayer) {
-          musicPlayer.stop();
-          musicPlayer.release();
-          setMusicPlayer(null);
-        }
-      };
-    }, [wasPlaying, navigation])
-  );
+        setMusicPlayer(null);
+      }
+    };
+  }, [musicPlayer]);
 
   useEffect(() => {
-    if (!isScreenFocused) return;
+    if (!isScreenFocused || !isAppActive) return;
 
     if (musicPlayer) {
       musicPlayer.stop();
@@ -1031,7 +981,8 @@ function MyReelsScreen() {
     if (
       !activeItem ||
       !activeItem.reel_music ||
-      activeItem.reel_music.length === 0
+      activeItem.reel_music.length === 0 ||
+      (!shouldPlayMusic && !isAppActive)
     ) {
       return;
     }
@@ -1051,71 +1002,135 @@ function MyReelsScreen() {
         newMusic.setVolume(music.volume);
       }
 
-      if (music.start_time) {
-        const startTime =
+      let startPosition = 0;
+
+      if (shouldPlayMusic && musicPositionRef.current > 0) {
+        console.log('Using saved position:', musicPositionRef.current);
+        startPosition = musicPositionRef.current;
+      } else if (music.start_time) {
+        startPosition =
           typeof music.start_time === 'string'
             ? parseFloat(music.start_time)
             : music.start_time;
-        newMusic.setCurrentTime(startTime);
+        console.log('Using start_time:', startPosition);
       }
 
+      console.log('Setting initial position to:', startPosition);
+      newMusic.setCurrentTime(startPosition);
       newMusic.setNumberOfLoops(-1);
 
-      newMusic.play(success => {
-        if (!success) {
-          console.error('Error playing music');
-        } else {
-          setWasPlaying(true);
-        }
-      });
+      setTimeout(() => {
+        newMusic.getCurrentTime(actualPosition => {
+          console.log('Actual position before play:', actualPosition);
+          newMusic.play(success => {
+            if (!success) {
+              console.error('Error playing music');
+            } else {
+              console.log(
+                'Music started playing from position:',
+                actualPosition
+              );
+              setWasPlaying(true);
+              setShouldPlayMusic(false);
+            }
+          });
+        });
+      }, 200);
 
       const checkPlayback = () => {
         newMusic.getCurrentTime(currentTime => {
           const duration = newMusic.getDuration();
+          setMusicPosition(currentTime);
 
           if (
             music.end_time &&
             currentTime >= parseFloat(music.end_time.toString())
           ) {
-            if (music.start_time) {
-              const startTime =
-                typeof music.start_time === 'string'
-                  ? parseFloat(music.start_time)
-                  : music.start_time;
-              newMusic.setCurrentTime(startTime);
-            } else {
-              newMusic.setCurrentTime(0);
-            }
+            const resetPosition = music.start_time
+              ? typeof music.start_time === 'string'
+                ? parseFloat(music.start_time)
+                : music.start_time
+              : 0;
+            newMusic.setCurrentTime(resetPosition);
+            setMusicPosition(resetPosition);
           } else if (currentTime >= duration - 0.1) {
-            if (music.start_time) {
-              const startTime =
-                typeof music.start_time === 'string'
-                  ? parseFloat(music.start_time)
-                  : music.start_time;
-              newMusic.setCurrentTime(startTime);
-            } else {
-              newMusic.setCurrentTime(0);
-            }
+            const resetPosition = music.start_time
+              ? typeof music.start_time === 'string'
+                ? parseFloat(music.start_time)
+                : music.start_time
+              : 0;
+            newMusic.setCurrentTime(resetPosition);
+            setMusicPosition(resetPosition);
           }
         });
       };
 
       const interval = setInterval(checkPlayback, 100);
+      setMusicPlayer(newMusic);
 
       return () => {
         clearInterval(interval);
       };
     });
 
-    setMusicPlayer(newMusic);
-
     return () => {
       if (newMusic) {
-        newMusic.stop();
-        newMusic.release();
+        try {
+          newMusic.stop();
+          newMusic.release();
+        } catch (error) {
+          console.error('Error cleaning up music:', error);
+        }
       }
     };
-  }, [activeItem, isScreenFocused]);
+  }, [activeItem, isScreenFocused, isAppActive, shouldPlayMusic]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const onFocus = () => {
+        setIsScreenFocused(true);
+      };
+
+      const onBlur = () => {
+        setIsScreenFocused(false);
+        if (musicPlayer) {
+          try {
+            musicPlayer.getCurrentTime(currentTime => {
+              console.log('Cleaning up music, current position:', currentTime);
+              musicPositionRef.current = currentTime;
+              setMusicPosition(currentTime);
+              setWasPlaying(musicPlayer.isPlaying());
+            });
+            musicPlayer.stop();
+            musicPlayer.release();
+          } catch (error) {
+            console.error('Error during blur cleanup:', error);
+          } finally {
+            setMusicPlayer(null);
+          }
+        }
+      };
+
+      const unsubscribe = navigation.addListener('focus', onFocus);
+      const unsubscribeBlur = navigation.addListener('blur', onBlur);
+
+      onFocus();
+
+      return () => {
+        unsubscribe();
+        unsubscribeBlur();
+        if (musicPlayer) {
+          try {
+            musicPlayer.stop();
+            musicPlayer.release();
+          } catch (error) {
+            console.error('Error during cleanup:', error);
+          }
+          setMusicPlayer(null);
+        }
+      };
+    }, [musicPlayer, navigation])
+  );
 
   return (
     <SafeAreaView className='flex-1 relative' edges={[]}>
@@ -1149,7 +1164,7 @@ function MyReelsScreen() {
               No reels yet
             </Text>
             <Text className='font-inter font-normal text-[15px] text-gray-20 mt-4 text-center mx-[45px]'>
-              Looks like you haven’t posted any reels. Ready to share something
+              Looks like you haven't posted any reels. Ready to share something
               fun?
             </Text>
             <TouchableOpacity
