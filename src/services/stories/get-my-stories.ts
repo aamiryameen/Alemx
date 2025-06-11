@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useInfiniteQuery } from '@tanstack/react-query';
 
 import client from 'lib/utils/client';
 import { QUERY_KEYS } from 'lib/constants/query-keys';
@@ -7,26 +7,52 @@ import type { StoryResponceData } from 'types/services/story';
 
 import { StoryConfig } from './config';
 
-async function getMyStories() {
-  const res = await client.get(`${StoryConfig.getStories}/`);
+interface StoryResponse {
+  success: boolean;
+  data: {
+    success: boolean;
+    profile: {
+      id: number;
+      user_id: string;
+      username: string;
+      nickname: string;
+      profile_photo: string;
+    };
+    stories: StoryResponceData[];
+  };
+}
+
+// #578 Corrects id transfer 
+async function getMyStories({ pageParam = 1 }) {
+  const res = await client.get<StoryResponse>(`${StoryConfig.getStories}/`, {
+    params: {
+      page: pageParam,
+      limit: 18
+    }
+  });
 
   if (res.data.success === false) {
     return {
       data: [],
-      success: false
+      success: false,
+      nextPage: undefined
     };
   }
 
-  return res.data as {
-    success: boolean;
-    data: StoryResponceData[];
+  return {
+    data: res.data.data.stories,
+    profile: res.data.data.profile,
+    success: true,
+    nextPage: res.data.data.stories.length === 18 ? pageParam + 1 : undefined
   };
 }
 
 function useMyStories() {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: [QUERY_KEYS.getStories],
-    queryFn: getMyStories
+    queryFn: getMyStories,
+    getNextPageParam: (lastPage) => lastPage.nextPage,
+    initialPageParam: 1
   });
 }
 

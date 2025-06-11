@@ -27,17 +27,20 @@ function HomeStoryCard({ item, profileIds }: HomeStoryCardProps) {
   const isTabletDevice = useMemo(() => isTablet(), []);
   const navigation = useNavigation();
 
-  const handleNavigateToStory = () => {
-    navigation.navigate('PreviewStory', {
-      userId: item?.profile?.user_id,
-      profileIds: profileIds
-    });
+  // #578 Corrects id transfer 
+  const handleNavigateToStory = (id: string) => {
+    if (id) {
+      navigation.navigate('PreviewStory', {
+        userId: id,
+        profileIds: profileIds
+      });
+    }
   };
 
   return (
     <TouchableOpacity
       className='w-full h-[224px] relative overflow-hidden rounded-xl border border-transparent'
-      onPress={() => handleNavigateToStory()}>
+      onPress={() => handleNavigateToStory(item?.profile?.user_id)}>
       <View className='flex-row items-center z-20 mt-3 mx-3'>
         <UserAvatar
           category={'GRAY'}

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState, useEffect } from 'react';
-import { Text, TouchableOpacity, View, Dimensions } from 'react-native';
+import { Text, TouchableOpacity, View, Dimensions, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
 
@@ -28,6 +28,7 @@ import type { StoryResponceImages } from 'types/services/story';
 import FilterIcon from 'assets/svgs/filter-type-2.svg';
 import CalendarIcon from 'assets/svgs/calendar.svg';
 import useFeedStories from 'services/stories/get-feed-stories';
+import LoadingModal from 'components/modals/loading';
 
 interface MyStoriesData {
   music: null;
@@ -48,19 +49,28 @@ interface MyStoriesData {
         type: string;
       };
       text:
-        | {
-            text: string;
-            x_align: number;
-            y_align: number;
-            id: number;
-            status: string;
-          }[]
-        | null;
+      | {
+        text: string;
+        x_align: number;
+        y_align: number;
+        id: number;
+        status: string;
+      }[]
+      | null;
       type: string;
     }[];
     file: null;
     date: Date;
   };
+}
+
+interface StoryMusicData {
+  id: string;
+  music_url: string;
+}
+
+interface StoryMusicItem {
+  musics: StoryMusicData;
 }
 
 function MyStoriesScreen() {
@@ -70,16 +80,22 @@ function MyStoriesScreen() {
   const [isPreview, setIsPreview] = useState(false);
   const [previewStory, setPreviewStory] = useState<StoriesData | null>(null);
   const [activeStoryMenu, setActiveStoryMenu] = useState('');
-  const { data } = useMyStories();
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading
+  } = useMyStories();
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
   const [selectedDeleteId, setSelectedDeleteId] = useState<string | null>(null);
+  const [isLoadingDelete, setIsLoadingDelete] = useState(false);
   const user = useUser(state => state.user);
   const [music, setMusic] = useState<StoryMusic | null>(null);
-  const [isLoadingDelete, setIsLoadingDelete] = useState(false);
   const [stories, setStories] = useState<MyStoriesData[]>([]);
   const { refetch } = useFeedStories();
 
-  const CARD_MARGIN = 8; // или ваш отступ
+  const CARD_MARGIN = 8;
   const NUM_COLUMNS = 3;
   const screenWidth = Dimensions.get('window').width;
   const cardWidth = (screenWidth - CARD_MARGIN * 2 * NUM_COLUMNS) / NUM_COLUMNS;
@@ -109,45 +125,49 @@ function MyStoriesScreen() {
     }
   }
 
+  // #578 Corrects id transfer 
   useEffect(() => {
-    if (data?.success && data?.data?.stories) {
+    if (data?.pages) {
       try {
-        const transformed = data.data.stories.map(story => {
-          const storyImages = story.story_images || [];
-          const storyMusics = story.story_music || [];
+        const allStories = data.pages.flatMap(page => {
+          if (!page.success || !page.data) return [];
 
-          const content = storyImages.map((image: StoryResponceImages) => ({
-            content: {
-              path: image.images.image_url || '',
-              isRawPhoto: false,
-              height: 1200,
-              orientation: 'portrait',
-              width: 1920,
-              uri: image.images.image_url || '',
-              id: image.images.id?.toString() || '0',
-              fileName: 'image.png',
-              fileSize: 0,
-              type: 'image'
-            },
-            text:
-              image.images.image_texts?.map(textItem => ({
-                text: textItem.texts?.text || '',
-                x: textItem.texts?.x_align || 0,
-                y: textItem.texts?.y_align || 0
-              })) || null,
-            type: 'upload'
-          }));
+          return page.data.map(story => {
+            const storyImages = story.story_images || [];
+            const storyMusics = (story.story_musics || []) as StoryMusicItem[];
 
-          const storyData = {
-            id: story.story_id,
-            content,
-            file: null,
-            date: story.created || new Date()
-          };
+            const content = storyImages.map((image: StoryResponceImages) => ({
+              content: {
+                path: image.images.image_url || '',
+                isRawPhoto: false,
+                height: 1200,
+                orientation: 'portrait',
+                width: 1920,
+                uri: image.images.image_url || '',
+                id: image.images.id?.toString() || '0',
+                fileName: 'image.png',
+                fileSize: 0,
+                type: 'image'
+              },
+              text:
+                image.images.image_texts?.map(textItem => ({
+                  text: textItem.texts?.text || '',
+                  x: textItem.texts?.x_align || 0,
+                  y: textItem.texts?.y_align || 0
+                })) || null,
+              type: 'upload'
+            }));
 
-          const musicData =
-            storyMusics.length > 0 && storyMusics[0].musics
-              ? {
+            const storyData = {
+              id: story.story_id,
+              content,
+              file: null,
+              date: story.created || new Date()
+            };
+
+            const musicData =
+              storyMusics.length > 0 && storyMusics[0].musics
+                ? {
                   id: storyMusics[0].musics.id?.toString() || '0',
                   fileCopyUri: null,
                   fileSize: 0,
@@ -157,17 +177,24 @@ function MyStoriesScreen() {
                   height: 0,
                   width: 0
                 }
-              : null;
+                : null;
 
-          return { music: musicData, story: storyData };
+            return { music: musicData, story: storyData };
+          });
         });
 
-        setStories(transformed as unknown as MyStoriesData[]);
+        setStories(allStories as unknown as MyStoriesData[]);
       } catch (error) {
         console.error('Error during data conversion:', error);
       }
     }
   }, [data]);
+
+  const handleLoadMore = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   function handleOpenStoryMenu(id: string) {
     if (activeStoryMenu === id) {
@@ -234,10 +261,23 @@ function MyStoriesScreen() {
 
   const keyExtractor = useCallback((item: MyStoriesData) => item.story.id, []);
 
+  const ListFooterComponent = useCallback(() => {
+    if (!isFetchingNextPage) return null;
+    return (
+      <View className="py-4">
+        <ActivityIndicator size="small" color="#FFFFFF" />
+      </View>
+    );
+  }, [isFetchingNextPage]);
+
   return !isPreview ? (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <ScreenHeader title='Stories' />
-      {stories.length > 0 ? (
+      {isLoading ? (
+        <View className="flex-1 justify-center items-center">
+          <LoadingModal />
+        </View>
+      ) : stories.length > 0 ? (
         <FlashList
           data={stories}
           renderItem={renderItem}
@@ -245,6 +285,9 @@ function MyStoriesScreen() {
           estimatedItemSize={200}
           numColumns={NUM_COLUMNS}
           contentContainerStyle={{ padding: 8 }}
+          onEndReached={handleLoadMore}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={ListFooterComponent}
           ListEmptyComponent={
             <TextSecondary className='text-center mt-5'>
               No results found
@@ -269,7 +312,7 @@ function MyStoriesScreen() {
             date={new Date()}
             selectedDate={new Date()}
             onCancel={toggleDateOpen}
-            onConfirm={() => {}}
+            onConfirm={() => { }}
             togglePicker={toggleDateOpen}
             error={false as any}
             endIcon={<CalendarIcon color='red' />}

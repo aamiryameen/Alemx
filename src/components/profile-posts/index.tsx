@@ -201,9 +201,8 @@ const ProfilePosts = ({
   const renderBlurItem = ({ item }: { item: PostData['post_images'][0] }) => {
     return (
       <View
-        className={`${
-          IS_ANDROID ? 'ml-[0px] mr-[53px]' : 'ml-[27px] mr-[32px]'
-        } min-h-[236px] rounded-full relative`}>
+        className={`${IS_ANDROID ? 'ml-[0px] mr-[53px]' : 'ml-[27px] mr-[32px]'
+          } min-h-[236px] rounded-full relative`}>
         {isVideo(item.images.image_url) ? (
           <Image
             source={require('assets/images/pause-video.webp')}
@@ -565,11 +564,13 @@ const ProfilePosts = ({
     handleMenuClose();
 
     try {
-      const response = await deletePost(item.id);
+      await deletePost(item.id);
       setTitleNotice('');
       setBtnNotice('');
       setIsVisibleNotice(false);
       refetch();
+      // #602 Added notification of successful post deletion
+      showSuccessToast('The post has been successfully deleted');
 
       if (user) {
         setUser({
@@ -591,6 +592,8 @@ const ProfilePosts = ({
       setBtnNotice('');
       setIsVisibleNotice(false);
       await refetch();
+      // #602 Added notification of successful post deletion
+      showSuccessToast('The post has been successfully deleted');
     } catch (error) {
       console.error('Error deleting post:', error);
     }
@@ -835,9 +838,8 @@ const ProfilePosts = ({
                 <DocumentIcon />
                 <View className='ml-3'>
                   <Text className='font-inter text-sm font-normal text-txt-dm-primary'>
-                    {`${
-                      image.images.image_url.split('/').pop()?.split('.')[0]
-                    }.${image.images.image_url.split('.').pop()}` ||
+                    {`${image.images.image_url.split('/').pop()?.split('.')[0]
+                      }.${image.images.image_url.split('.').pop()}` ||
                       'Unknown File'}
                   </Text>
                   <Text className='font-inter text-xs font-normal text-gray-6 mt-1'>
@@ -935,9 +937,8 @@ const ProfilePosts = ({
                   <DocumentIcon />
                   <View className='ml-3'>
                     <Text className='font-inter text-sm font-normal text-txt-dm-primary'>
-                      {`${
-                        image.images.image_url.split('/').pop()?.split('.')[0]
-                      }.${image.images.image_url.split('.').pop()}` ||
+                      {`${image.images.image_url.split('/').pop()?.split('.')[0]
+                        }.${image.images.image_url.split('.').pop()}` ||
                         'Unknown File'}
                     </Text>
                     <Text className='font-inter text-xs font-normal text-gray-6 mt-1'>
@@ -963,7 +964,7 @@ const ProfilePosts = ({
                 <TouchableOpacity
                   className='flex flex-row items-center mt-2 ml-2'
                   key={index}
-                  // onPress={() => (isBuy ? {} : setIsModalVisible(true))}
+                // onPress={() => (isBuy ? {} : setIsModalVisible(true))}
                 >
                   <Image
                     source={require('assets/images/paid-file.png')}
@@ -1015,9 +1016,8 @@ const ProfilePosts = ({
         )}
         {item.location && (
           <View
-            className={`flex-row items-center px-3 ${
-              freeImages.length > 0 ? 'mt-5' : 'mt-2'
-            }`}>
+            className={`flex-row items-center px-3 ${freeImages.length > 0 ? 'mt-5' : 'mt-2'
+              }`}>
             <View className='w-[30px] h-[30px] bg-gray-2 flex items-center justify-center rounded-lg'>
               <LocationIcon color='white' width={16} height={16} />
             </View>
@@ -1060,12 +1060,11 @@ const ProfilePosts = ({
           )?.map((item, index) => (
             <TouchableOpacity
               key={index}
-              className={`p-1 rounded-md ${
-                dataReactions?.my_reaction &&
+              className={`p-1 rounded-md ${dataReactions?.my_reaction &&
                 smileData.includes(dataReactions.my_reaction) &&
                 item.reaction === dataReactions.my_reaction &&
                 'bg-gray-3'
-              }`}
+                }`}
               onPress={() => handleClickReaction(item.reaction)}>
               <Text className='font-inter text-sm font-normal text-lm-primary'>
                 {item?.reaction} {item?.reaction_count}
@@ -1086,9 +1085,8 @@ const ProfilePosts = ({
                 +{' '}
                 {showMoreReactions
                   ? 'show less'
-                  : `${
-                      dataReactions && dataReactions?.reactions?.length - 5
-                    } more`}
+                  : `${dataReactions && dataReactions?.reactions?.length - 5
+                  } more`}
               </Text>
             </TouchableOpacity>
           )}
