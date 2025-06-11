@@ -112,20 +112,20 @@ export interface ReelCreateData {
     endTime: Date | null;
   };
   people:
-    | {
-        id: string;
-        nickname: string;
-        profile_photo: string;
-      }[]
-    | null;
+  | {
+    id: string;
+    nickname: string;
+    profile_photo: string;
+  }[]
+  | null;
   whoCanSee: 'EVERYONE' | 'FOLLOWERS' | 'CLOSE_FRIENDS';
   blockPeople:
-    | {
-        id: string;
-        nickname: string;
-        profile_photo: string;
-      }[]
-    | null;
+  | {
+    id: string;
+    nickname: string;
+    profile_photo: string;
+  }[]
+  | null;
   cover: {
     id: string;
     uri: string;
@@ -490,7 +490,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
 
   return (
     <SafeAreaView className='flex-1' edges={['top', 'left', 'right', 'bottom']}>
-      {/* {!device && <LoadingModal />} */}
+      {!device && <LoadingModal />}
       {step === 1 && (
         <View className='w-full h-full relative'>
           <View className='bg-gray-2 rounded-3xl relative overflow-hidden flex-1'>
@@ -542,9 +542,8 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
               </IconButton>
               {activeType === 'VIDEO' && (
                 <TouchableOpacity
-                  className={`w-[72px] h-[72px] rounded-full border-[4px] border-white overflow-hidden ${
-                    isRecording ? 'p-[18px]' : 'p-[6px]'
-                  }`}
+                  className={`w-[72px] h-[72px] rounded-full border-[4px] border-white overflow-hidden ${isRecording ? 'p-[18px]' : 'p-[6px]'
+                    }`}
                   onPress={handleRecordPress}>
                   {!isRecording ? (
                     <View
@@ -571,7 +570,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
                 <SwitchCameraIcon />
               </IconButton>
             </View>
-            {/* <Camera
+            <Camera
               ref={cameraRef}
               device={device as CameraDevice}
               isActive={true}
@@ -581,30 +580,26 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
               torch={flashOn ? 'on' : 'off'}
               className='flex-1 w-full'
               onInitialized={() => setIsCameraReady(true)}
-            /> */}
+            />
           </View>
           <View className='flex-row items-center justify-center mt-[14px]'>
             <TouchableOpacity
-              className={`${
-                activeType === 'VIDEO' && 'bg-blue-2'
-              } py-[6px] px-[10px] rounded-xl mx-[2px]`}
+              className={`${activeType === 'VIDEO' && 'bg-blue-2'
+                } py-[6px] px-[10px] rounded-xl mx-[2px]`}
               onPress={() => setActiveType('VIDEO')}>
               <Text
-                className={`font-inter font-semibold text-[13px] ${
-                  activeType === 'VIDEO' ? 'text-yellow-4' : 'text-lm-primary'
-                }`}>
+                className={`font-inter font-semibold text-[13px] ${activeType === 'VIDEO' ? 'text-yellow-4' : 'text-lm-primary'
+                  }`}>
                 VIDEO
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className={`${
-                activeType === 'PHOTO' && 'bg-blue-2'
-              } py-[6px] px-[10px] rounded-xl mx-[2px]`}
+              className={`${activeType === 'PHOTO' && 'bg-blue-2'
+                } py-[6px] px-[10px] rounded-xl mx-[2px]`}
               onPress={() => setActiveType('PHOTO')}>
               <Text
-                className={`font-inter font-semibold text-[13px] ${
-                  activeType === 'PHOTO' ? 'text-yellow-4' : 'text-lm-primary'
-                }`}>
+                className={`font-inter font-semibold text-[13px] ${activeType === 'PHOTO' ? 'text-yellow-4' : 'text-lm-primary'
+                  }`}>
                 PHOTO
               </Text>
             </TouchableOpacity>

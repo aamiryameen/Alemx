@@ -139,7 +139,7 @@ const FilteredImage = React.forwardRef<
 
     const image = (
       <FastImage
-        className='h-[422px] w-[226px] rounded-xl border border-gray-2 object-cover'
+        className='h-[375px] w-[226px] rounded-xl border border-gray-2 object-cover'
         source={{
           uri,
           priority: FastImage.priority.normal
@@ -250,9 +250,9 @@ function FiltersReel({ setStep, reel, setReel }: FiltersReelProps) {
         const finalX =
           Platform.OS === 'ios'
             ? Math.max(
-                0,
-                Math.min(SLIDER_WIDTH, lastGestureX.current + gesture.dx - 20)
-              )
+              0,
+              Math.min(SLIDER_WIDTH, lastGestureX.current + gesture.dx - 20)
+            )
             : Math.max(0, Math.min(SLIDER_WIDTH, gesture.moveX - 20));
         const finalIntensity = finalX / SLIDER_WIDTH;
 
@@ -378,142 +378,140 @@ function FiltersReel({ setStep, reel, setReel }: FiltersReelProps) {
     }
   }, [reel]);
 
-  console.log('selectedFilter: ' + selectedFilter);
-
   return (
-    <View className='flex-1 flex-col justify-between'>
-      <View className='relative'>
-        <View className='bg-black-10'>
-          {/* #580 added functionality that the side buttons are absolutely on the sides of the screen */}
-          <View className='flex-row items-start pt-[16px] px-[17px] justify-center relative'>
-            <IconButton
-              onPress={() => setIsVisibleCancelModal(true)}
-              className='mr-[30px] w-[40px] justify-center absolute left-[17px] top-4'>
-              <ArrowIcon color='white' width={30} height={30} />
-            </IconButton>
-            <FilteredImage
-              ref={FilteredImageRef}
-              uri={uri}
-              filter={selectedFilter}
-              intensity={intensity}
-              filterComponents={filterComponents}
-              isDragging={isDragging.current}
-              onIntensityChange={value => {
-                if (!isDragging.current) {
-                  updateFinalIntensity(value);
-                }
-              }}
-            />
-            <IconButton
-              className='w-[40px] h-[40px] bg-red-8 rounded-full ml-[30px] absolute right-[17px] top-4'
-              onPress={() => setStep(4)}>
-              <ArrowLineIcon
-                color='white'
-                width={18}
-                height={18}
-                className='rotate-90'
+    <View className='flex-1'>
+      {/* #580 added functionality that the side buttons are absolutely on the sides of the screen, made the picture a little smaller, and added the ability to scroll the page*/}
+      <ScrollView className='flex-1' showsVerticalScrollIndicator={false}>
+        <View className='relative pb-[80px]'>
+          <View className='bg-black-10'>
+            <View className='flex-row items-start pt-[16px] px-[17px] justify-center relative'>
+              <IconButton
+                onPress={() => setIsVisibleCancelModal(true)}
+                className='mr-[30px] w-[40px] justify-center absolute left-[17px] top-4'>
+                <ArrowIcon color='white' width={30} height={30} />
+              </IconButton>
+              <FilteredImage
+                ref={FilteredImageRef}
+                uri={uri}
+                filter={selectedFilter}
+                intensity={intensity}
+                filterComponents={filterComponents}
+                isDragging={isDragging.current}
+                onIntensityChange={value => {
+                  if (!isDragging.current) {
+                    updateFinalIntensity(value);
+                  }
+                }}
               />
-            </IconButton>
-          </View>
-          <View className='mt-[47px] flex-row items-center justify-center mb-[15px]'>
-            <View className='py-[6px] px-[10px] rounded-lg bg-blue-2'>
-              <Text className='text-lm-primary font-inter font-normal text-[13px]'>
-                Filters
-              </Text>
-            </View>
-            <View className='flex-row items-center ml-[14px]'>
-              <Text className='text-gray-20 font-inter font-normal text-[13px]'>
-                #
-              </Text>
-              <Text className='text-gray-20 font-inter font-normal text-[13px] ml-2'>
-                Correction
-              </Text>
-            </View>
-          </View>
-        </View>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          className='mt-[46px] mx-4'>
-          {FILTER_LIST.map((filter, index) => {
-            const isActive = selectedFilter === filter;
-            return (
-              <TouchableOpacity
-                key={filter}
-                className={`relative rounded-xl ${
-                  index !== 0 ? 'ml-[10px]' : ''
-                } ${isActive ? 'border border-lm-primary' : ''}`}
-                onPress={() => handleFilterSelect(filter)}>
-                <FilterPreview
-                  uri={uri}
-                  filter={filter}
-                  filterComponents={filterComponents}
+              <IconButton
+                className='w-[40px] h-[40px] bg-red-8 rounded-full ml-[30px] absolute right-[17px] top-4'
+                onPress={() => setStep(4)}>
+                <ArrowLineIcon
+                  color='white'
+                  width={18}
+                  height={18}
+                  className='rotate-90'
                 />
-                {isActive &&
-                  Platform.OS !== 'ios' &&
-                  INTENSITY_FILTERS.includes(filter) && (
-                    <View className='absolute w-full h-full items-center justify-center'>
-                      <Text className='font-inter font-medium text-[15px] text-lm-primary'>
-                        {(intensity * 100).toFixed(0)}
-                      </Text>
-                    </View>
-                  )}
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-        {showIntensitySlider && (
-          <View className='mt-[36px] items-center'>
-            <View
-              style={{
-                width: SLIDER_WIDTH
-              }}
-              className='flex-row justify-between h-[14px]'>
-              {Array.from({ length: STEP_COUNT }).map((_, i) => (
-                <View
-                  key={i}
-                  className={`w-[1px] h-[16px] ${
-                    i === 0 || (i + 1) % 10 === 0
+              </IconButton>
+            </View>
+            <View className='mt-[47px] flex-row items-center justify-center mb-[15px]'>
+              <View className='py-[6px] px-[10px] rounded-lg bg-blue-2'>
+                <Text className='text-lm-primary font-inter font-normal text-[13px]'>
+                  Filters
+                </Text>
+              </View>
+              <View className='flex-row items-center ml-[14px]'>
+                <Text className='text-gray-20 font-inter font-normal text-[13px]'>
+                  #
+                </Text>
+                <Text className='text-gray-20 font-inter font-normal text-[13px] ml-2'>
+                  Correction
+                </Text>
+              </View>
+            </View>
+          </View>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            className='mt-[46px] mx-4'>
+            {FILTER_LIST.map((filter, index) => {
+              const isActive = selectedFilter === filter;
+              return (
+                <TouchableOpacity
+                  key={filter}
+                  className={`relative rounded-xl ${index !== 0 ? 'ml-[10px]' : ''
+                    } ${isActive ? 'border border-lm-primary' : ''}`}
+                  onPress={() => handleFilterSelect(filter)}>
+                  <FilterPreview
+                    uri={uri}
+                    filter={filter}
+                    filterComponents={filterComponents}
+                  />
+                  {isActive &&
+                    Platform.OS !== 'ios' &&
+                    INTENSITY_FILTERS.includes(filter) && (
+                      <View className='absolute w-full h-full items-center justify-center'>
+                        <Text className='font-inter font-medium text-[15px] text-lm-primary'>
+                          {(intensity * 100).toFixed(0)}
+                        </Text>
+                      </View>
+                    )}
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+          {showIntensitySlider && (
+            <View className='mt-[36px] items-center'>
+              <View
+                style={{
+                  width: SLIDER_WIDTH
+                }}
+                className='flex-row justify-between h-[14px]'>
+                {Array.from({ length: STEP_COUNT }).map((_, i) => (
+                  <View
+                    key={i}
+                    className={`w-[1px] h-[16px] ${i === 0 || (i + 1) % 10 === 0
                       ? 'bg-lm-primary'
                       : 'bg-gray-5'
-                  }`}
-                />
-              ))}
-            </View>
-            <View
-              style={{
-                width: SLIDER_WIDTH
-              }}
-              className='top-[10px] left-[17px] h-[40px] absolute'>
-              <Animated.View
-                {...panResponder.panHandlers}
+                      }`}
+                  />
+                ))}
+              </View>
+              <View
                 style={{
-                  transform: [{ translateX: thumbX }],
-                  position: 'absolute',
-                  top: -22,
-                  width: 2,
-                  height: 40,
-                  backgroundColor: 'white',
-                  borderRadius: 16,
-                  zIndex: 10,
-                  ...(Platform.OS === 'ios' && {
-                    shadowOpacity: 0,
-                    shadowRadius: 0,
-                    shadowOffset: { width: 0, height: 0 },
-                    shadowColor: 'transparent'
-                  })
+                  width: SLIDER_WIDTH
                 }}
-                hitSlop={{ top: 10, bottom: 10, left: 20, right: 20 }}
-              />
+                className='top-[10px] left-[17px] h-[40px] absolute'>
+                <Animated.View
+                  {...panResponder.panHandlers}
+                  style={{
+                    transform: [{ translateX: thumbX }],
+                    position: 'absolute',
+                    top: -22,
+                    width: 2,
+                    height: 40,
+                    backgroundColor: 'white',
+                    borderRadius: 16,
+                    zIndex: 10,
+                    ...(Platform.OS === 'ios' && {
+                      shadowOpacity: 0,
+                      shadowRadius: 0,
+                      shadowOffset: { width: 0, height: 0 },
+                      shadowColor: 'transparent'
+                    })
+                  }}
+                  hitSlop={{ top: 10, bottom: 10, left: 20, right: 20 }}
+                />
+              </View>
             </View>
-          </View>
-        )}
-        <Text className='mt-6 text-center font-inter font-normal text-[11px] text-lm-primary'>
-          {formatFilterName(selectedFilter)}
-        </Text>
-      </View>
+          )}
+          <Text className='mt-6 text-center font-inter font-normal text-[11px] text-lm-primary'>
+            {formatFilterName(selectedFilter)}
+          </Text>
+        </View>
+      </ScrollView>
       {selectedFilter && (
-        <View className='flex-row w-full px-4 h-[45px]'>
+        <View className='absolute bottom-0 left-0 right-0 flex-row w-full px-4 h-[45px] bg-[#191b2c]'>
           <View className='flex-1 mr-3'>
             <TouchableOpacity
               className='w-full h-full py-3 rounded-xl bg-gray-2 items-center justify-center'
