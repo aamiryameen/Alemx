@@ -454,6 +454,17 @@ function EditProfileScreen({
   );
 
   async function handleSaveChanges(data: UserData) {
+    // #510 Added minimum and maximum value of username + name
+    if (data.name.length < 5) {
+      setError('name', { message: 'Name must be at least 3 characters long' });
+      return;
+    }
+
+    if (data.surname.length < 5) {
+      setError('surname', { message: 'Surname must be at least 3 characters long' });
+      return;
+    }
+
     if (data.birthdate) {
       const age = getBirthdateAge(data.birthdate);
 
@@ -666,6 +677,7 @@ function EditProfileScreen({
             </Text> */}
           </View>
           <View className='mx-3 mt-4'>
+            {/* #510 Added minimum and maximum value of username + name */}
             <TextInput
               name='name'
               control={control}
@@ -676,7 +688,9 @@ function EditProfileScreen({
               className='text-base'
               placeholder='Name'
               placeholderTextColor='#ffffff33'
+              maxLength={32}
             />
+            {/* #510 Added minimum and maximum value of username + name */}
             <TextInput
               name='surname'
               control={control}
@@ -687,6 +701,7 @@ function EditProfileScreen({
               className='text-base'
               placeholder='Surname'
               placeholderTextColor='#ffffff33'
+              maxLength={32}
             />
             <TextInput
               name='nickname'
@@ -752,9 +767,8 @@ function EditProfileScreen({
                   onPress={handlePresentPickerSheet}
                   className='flex-1 border border-gray-2 rounded-lg max-h-[48px] bg-primary-bg justify-center'>
                   <TextPrimary
-                    className={`capitalize ml-5 font-inter text-sm font-normal text-lm-primary ${
-                      !gender && 'text-gray-5'
-                    }`}>
+                    className={`capitalize ml-5 font-inter text-sm font-normal text-lm-primary ${!gender && 'text-gray-5'
+                      }`}>
                     {gender || 'Gender'}
                   </TextPrimary>
                 </TouchableOpacity>
@@ -964,9 +978,8 @@ function EditProfileScreen({
             <TouchableOpacity
               key={item.id}
               onPress={() => handleGenderSelectPress(item.value as Gender)}
-              className={`w-full h-12 justify-center rounded-md mt-4 ${
-                selected && 'bg-secondary-bg'
-              }`}>
+              className={`w-full h-12 justify-center rounded-md mt-4 ${selected && 'bg-secondary-bg'
+                }`}>
               <TextPrimary className='ml-5'>{item.name}</TextPrimary>
             </TouchableOpacity>
           );
