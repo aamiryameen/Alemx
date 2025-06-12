@@ -7,12 +7,16 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 import Toast from 'react-native-toast-message';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import messaging from '@react-native-firebase/messaging';
 
 import useUser from 'store/user';
 
 import useToggle from 'hooks/useToggle';
 
 import { fillProfile } from 'services/user';
+import { logout } from 'services/user';
+import { logoutClearVariables, mirrorflyLogout } from 'services/mirrorfly';
 
 import Button from 'components/button';
 import Title from 'components/typography/title';
@@ -30,9 +34,11 @@ import ActionSheet from 'components/bottom-sheets/action-sheet';
 import { showErrorToast } from 'lib/utils/toast';
 import { getBirthdateAge, getDateForBirthdate } from 'lib/utils/date';
 import { requestCameraPermission } from 'lib/utils/camera';
-
 import { GENDER_DATA } from 'lib/constants/gender';
 import { IS_ANDROID } from 'lib/constants/platform';
+import { clearGoogleCredentials } from 'lib/utils/google-auth';
+import { clearUserCredentials } from 'lib/utils/user';
+import { wait } from 'lib/utils/wait';
 
 import { fillProfileSchema } from 'lib/validations/fill-profile';
 
@@ -59,6 +65,7 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
   const [dateOpen, toggleDateOpen] = useToggle(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [profilePhotoError, setProfilePhotoError] = useState(false);
+  const [isPending, toggleIsPending] = useToggle(false);
 
   const pickerSheetRef = useRef<BottomSheetModal>(null);
 
@@ -221,9 +228,41 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
     }, [profileData, setValue])
   );
 
+  // #606 Added a back button
+  async function handleBack() {
+    toggleIsPending();
+
+    try {
+      await logout();
+
+      const isSignedWithGoogle = await GoogleSignin.isSignedIn();
+
+      if (isSignedWithGoogle) {
+        await clearGoogleCredentials();
+      }
+
+      clearUserCredentials();
+
+      await messaging().deleteToken();
+
+      const res = await mirrorflyLogout();
+      if (res === 200) {
+        wait(1000).then(() => {
+          logoutClearVariables();
+        });
+      }
+
+      toggleIsPending();
+      setUser(null);
+    } catch {
+      showErrorToast();
+      toggleIsPending();
+    }
+  }
+
   return (
     <SafeAreaView className='flex-1'>
-      {isSubmitting && <LoadingModal />}
+      {isSubmitting || isPending && <LoadingModal />}
       <KeyboardAvoid>
         <View className='items-center justify-center mt-10'>
           <StyledFastImage
@@ -260,9 +299,8 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
               onPress={handlePresentPickerSheet}
               className='flex-1 border border-brdr-primary-lm rounded-2xl justify-center h-14'>
               <TextPrimary
-                className={`capitalize ml-5 ${
-                  !gender && 'text-txt-dm-secondary'
-                }`}>
+                className={`capitalize ml-5 ${!gender && 'text-txt-dm-secondary'
+                  }`}>
                 {gender || 'Gender'}
               </TextPrimary>
             </TouchableOpacity>
@@ -291,6 +329,9 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
           <Button disabled={!isValid} onPress={handleSubmit(handleContinue)}>
             Continue
           </Button>
+          <Button variant='secondary' onPress={handleBack} className='mt-2'>
+            Back
+          </Button>
         </View>
       </KeyboardAvoid>
       <ActionSheet height={200} title='Gender' ref={pickerSheetRef}>
@@ -300,9 +341,8 @@ function FillProfileScreen({ route }: RootStackScreenProps<'FillProfile'>) {
             <TouchableOpacity
               key={item.id}
               onPress={() => handleGenderSelectPress(item.value as Gender)}
-              className={`w-full h-12 justify-center rounded-md mt-4 ${
-                selected && 'bg-secondary-bg'
-              }`}>
+              className={`w-full h-12 justify-center rounded-md mt-4 ${selected && 'bg-secondary-bg'
+                }`}>
               <TextPrimary className='ml-5'>{item.name}</TextPrimary>
             </TouchableOpacity>
           );
