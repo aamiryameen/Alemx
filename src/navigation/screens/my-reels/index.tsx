@@ -148,10 +148,10 @@ function MyReelsScreen() {
   const [isScreenFocused, setIsScreenFocused] = useState(true);
   const lastActiveItemRef = useRef<ReelsData | null>(null);
   const [isAppActive, setIsAppActive] = useState(true);
-  const [shouldPlayMusic, setShouldPlayMusic] = useState(false);
   const appState = useRef(AppState.currentState);
   const [musicPosition, setMusicPosition] = useState(0);
   const musicPositionRef = useRef(0);
+  const shouldResumeMusicRef = useRef(false);
 
   const reelsData = useMemo(() => {
     return storedReels;
@@ -272,10 +272,10 @@ function MyReelsScreen() {
       ]);
       return (
         statuses[
-          PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES as Permission
+        PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES as Permission
         ] === PermissionsAndroid.RESULTS.GRANTED &&
         statuses[
-          PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO as Permission
+        PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO as Permission
         ] === PermissionsAndroid.RESULTS.GRANTED
       );
     } else {
@@ -574,6 +574,8 @@ function MyReelsScreen() {
         await addToArchiveReel(reel_id);
         handlePressOutside();
         setIsVisibleTimeHide(true);
+        // Buttons in "..." context window are not clickable on the Reels Page #458
+        showSuccessToast('Reel added to archive');
       } catch (e) {
         console.error('Error adding to archive: ' + e);
       }
@@ -585,6 +587,8 @@ function MyReelsScreen() {
       try {
         await addToBookmarksReel(reel_id);
         handlePressOutside();
+        // Buttons in "..." context window are not clickable on the Reels Page #458
+        showSuccessToast('The reel has been added to your bookmarks');
       } catch (e) {
         console.error('Error adding to archive: ' + e);
       }
@@ -824,11 +828,10 @@ function MyReelsScreen() {
                     )}
                     {item.location && (
                       <TouchableOpacity
-                        className={`${
-                          item.people && Object.keys(item.people).length > 0
-                            ? 'ml-[10px]'
-                            : ''
-                        } flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]`}
+                        className={`${item.people && Object.keys(item.people).length > 0
+                          ? 'ml-[10px]'
+                          : ''
+                          } flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]`}
                         onPress={handleRedirectToLocation}>
                         <MarkerReelsIcon />
                         <Text className='font-inter font-normal text-[12px] text-lm-primary ml-[6px]'>
@@ -926,30 +929,22 @@ function MyReelsScreen() {
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', nextAppState => {
-      if (
-        appState.current.match(/active/) &&
-        nextAppState.match(/inactive|background/)
-      ) {
+      if (appState.current.match(/active/) && nextAppState.match(/inactive|background/)) {
         setIsAppActive(false);
         if (musicPlayer) {
-          musicPlayer.getCurrentTime(currentTime => {
-            console.log('Saving music position:', currentTime);
-            musicPositionRef.current = currentTime;
-            setMusicPosition(currentTime);
-            musicPlayer.stop();
-            musicPlayer.release();
-            setMusicPlayer(null);
-            setShouldPlayMusic(true);
-          });
+          try {
+            musicPlayer.getCurrentTime(currentTime => {
+              musicPositionRef.current = currentTime;
+              shouldResumeMusicRef.current = true;
+              musicPlayer.stop();
+              musicPlayer.release();
+              setMusicPlayer(null);
+            });
+          } catch (error) {
+            console.error('Error handling app state change:', error);
+          }
         }
-      } else if (
-        appState.current.match(/inactive|background/) &&
-        nextAppState === 'active'
-      ) {
-        console.log(
-          'App became active, saved position:',
-          musicPositionRef.current
-        );
+      } else if (appState.current.match(/inactive|background/) && nextAppState === 'active') {
         setIsAppActive(true);
       }
       appState.current = nextAppState;
@@ -970,110 +965,97 @@ function MyReelsScreen() {
   }, [musicPlayer]);
 
   useEffect(() => {
-    if (!isScreenFocused || !isAppActive) return;
+    if (!isScreenFocused || !isAppActive || !activeItem?.reel_music?.[0]?.music?.music_url) {
+      return;
+    }
+
+    let cleanup: (() => void) | undefined;
+    let newMusic: Sound | null = null;
 
     if (musicPlayer) {
-      musicPlayer.stop();
-      musicPlayer.release();
+      try {
+        musicPlayer.stop();
+        musicPlayer.release();
+      } catch (error) {
+        console.error('Error cleaning up existing music:', error);
+      }
       setMusicPlayer(null);
     }
 
-    if (
-      !activeItem ||
-      !activeItem.reel_music ||
-      activeItem.reel_music.length === 0 ||
-      (!shouldPlayMusic && !isAppActive)
-    ) {
-      return;
-    }
-
     const music = activeItem.reel_music[0];
-    if (!music?.music?.music_url) {
-      return;
-    }
-
-    const newMusic = new Sound(music.music.music_url, '', error => {
+    newMusic = new Sound(music.music.music_url, '', error => {
       if (error) {
         console.error('Error loading music:', error);
         return;
       }
 
-      if (music.volume) {
-        newMusic.setVolume(music.volume);
-      }
+      try {
+        if (music.volume) {
+          newMusic?.setVolume(music.volume);
+        }
 
-      let startPosition = 0;
-
-      if (shouldPlayMusic && musicPositionRef.current > 0) {
-        console.log('Using saved position:', musicPositionRef.current);
-        startPosition = musicPositionRef.current;
-      } else if (music.start_time) {
-        startPosition =
-          typeof music.start_time === 'string'
+        let startPosition = 0;
+        if (shouldResumeMusicRef.current && musicPositionRef.current > 0) {
+          startPosition = musicPositionRef.current;
+          shouldResumeMusicRef.current = false;
+        } else if (music.start_time) {
+          startPosition = typeof music.start_time === 'string'
             ? parseFloat(music.start_time)
             : music.start_time;
-        console.log('Using start_time:', startPosition);
-      }
+        }
 
-      console.log('Setting initial position to:', startPosition);
-      newMusic.setCurrentTime(startPosition);
-      newMusic.setNumberOfLoops(-1);
+        newMusic?.setCurrentTime(startPosition);
+        newMusic?.setNumberOfLoops(-1);
 
-      setTimeout(() => {
-        newMusic.getCurrentTime(actualPosition => {
-          console.log('Actual position before play:', actualPosition);
-          newMusic.play(success => {
-            if (!success) {
-              console.error('Error playing music');
-            } else {
-              console.log(
-                'Music started playing from position:',
-                actualPosition
-              );
-              setWasPlaying(true);
-              setShouldPlayMusic(false);
+        setTimeout(() => {
+          if (newMusic) {
+            newMusic.play(success => {
+              if (!success) {
+                console.error('Error playing music');
+              } else {
+                setWasPlaying(true);
+              }
+            });
+          }
+        }, 200);
+
+        const checkPlayback = () => {
+          if (!newMusic) return;
+
+          newMusic.getCurrentTime(currentTime => {
+            if (!newMusic) return;
+
+            const duration = newMusic.getDuration();
+
+            if (Math.abs(currentTime - musicPositionRef.current) > 0.1) {
+              musicPositionRef.current = currentTime;
+              setMusicPosition(currentTime);
+            }
+
+            if ((music.end_time && currentTime >= parseFloat(music.end_time.toString())) ||
+              currentTime >= duration - 0.1) {
+              const resetPosition = music.start_time
+                ? typeof music.start_time === 'string'
+                  ? parseFloat(music.start_time)
+                  : music.start_time
+                : 0;
+              newMusic.setCurrentTime(resetPosition);
+              musicPositionRef.current = resetPosition;
+              setMusicPosition(resetPosition);
             }
           });
-        });
-      }, 200);
+        };
 
-      const checkPlayback = () => {
-        newMusic.getCurrentTime(currentTime => {
-          const duration = newMusic.getDuration();
-          setMusicPosition(currentTime);
-
-          if (
-            music.end_time &&
-            currentTime >= parseFloat(music.end_time.toString())
-          ) {
-            const resetPosition = music.start_time
-              ? typeof music.start_time === 'string'
-                ? parseFloat(music.start_time)
-                : music.start_time
-              : 0;
-            newMusic.setCurrentTime(resetPosition);
-            setMusicPosition(resetPosition);
-          } else if (currentTime >= duration - 0.1) {
-            const resetPosition = music.start_time
-              ? typeof music.start_time === 'string'
-                ? parseFloat(music.start_time)
-                : music.start_time
-              : 0;
-            newMusic.setCurrentTime(resetPosition);
-            setMusicPosition(resetPosition);
-          }
-        });
-      };
-
-      const interval = setInterval(checkPlayback, 100);
-      setMusicPlayer(newMusic);
-
-      return () => {
-        clearInterval(interval);
-      };
+        const interval = setInterval(checkPlayback, 100);
+        cleanup = () => clearInterval(interval);
+        setMusicPlayer(newMusic);
+      } catch (error) {
+        console.error('Error setting up music playback:', error);
+      }
     });
 
     return () => {
+      cleanup?.();
       if (newMusic) {
         try {
           newMusic.stop();
@@ -1083,7 +1065,7 @@ function MyReelsScreen() {
         }
       }
     };
-  }, [activeItem, isScreenFocused, isAppActive, shouldPlayMusic]);
+  }, [activeItem?.reel_music, isScreenFocused, isAppActive]);
 
   useFocusEffect(
     useCallback(() => {
@@ -1096,13 +1078,11 @@ function MyReelsScreen() {
         if (musicPlayer) {
           try {
             musicPlayer.getCurrentTime(currentTime => {
-              console.log('Cleaning up music, current position:', currentTime);
               musicPositionRef.current = currentTime;
-              setMusicPosition(currentTime);
-              setWasPlaying(musicPlayer.isPlaying());
+              shouldResumeMusicRef.current = true;
+              musicPlayer.stop();
+              musicPlayer.release();
             });
-            musicPlayer.stop();
-            musicPlayer.release();
           } catch (error) {
             console.error('Error during blur cleanup:', error);
           } finally {
@@ -1151,7 +1131,7 @@ function MyReelsScreen() {
             onEndReached={loadMoreReels}
             onEndReachedThreshold={0.5}
             refreshing={isRefreshing}
-            // onRefresh={handleRefresh}
+          // onRefresh={handleRefresh}
           />
         ) : (
           <View className='w-full h-full items-center justify-center'>
@@ -1182,9 +1162,8 @@ function MyReelsScreen() {
       </View>
       {reelsData.length > 0 && (
         <View
-          className={` flex-row items-start pt-3 px-5 z-50 ${
-            IS_IOS ? 'min-h-[94px]' : 'min-h-[74px]'
-          }`}>
+          className={` flex-row items-start pt-3 px-5 z-50 ${IS_IOS ? 'min-h-[94px]' : 'min-h-[74px]'
+            }`}>
           <View className='w-1/2 pr-1.5'>
             <TouchableOpacity
               className='flex-row items-center justify-center py-3 bg-transparent'
@@ -1223,9 +1202,8 @@ function MyReelsScreen() {
       )}
       {!isPreviewVisible && (
         <View
-          className={`z-50 absolute ${
-            IS_IOS ? 'top-0' : 'top-1'
-          } left-0 w-full bg-transparent`}>
+          className={`z-50 absolute ${IS_IOS ? 'top-0' : 'top-1'
+            } left-0 w-full bg-transparent`}>
           <SafeAreaView
             edges={['left', 'right', 'top']}
             className='flex-1 z-50 mx-[26px] mt-2'>
@@ -1318,9 +1296,9 @@ function MyReelsScreen() {
         reelId={activeItem?.reel_id as string}
         whoCanSee={
           activeItem?.privacy_status as
-            | 'CLOSE_FRIENDS'
-            | 'EVERYONE'
-            | 'FOLLOWERS'
+          | 'CLOSE_FRIENDS'
+          | 'EVERYONE'
+          | 'FOLLOWERS'
         }
         blocked_people={activeItem?.blocked_people}
       />
