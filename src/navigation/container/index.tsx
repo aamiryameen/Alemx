@@ -50,6 +50,7 @@ import StatsReelScreen from 'navigation/screens/stats-reel';
 import EditReelScreen from 'navigation/screens/edit-reel';
 import ReelViewScreen from 'navigation/screens/reel-view';
 import SelectDraftScreen from 'navigation/screens/select-draft';
+import CaptionReelScreen from 'navigation/screens/caption-reel';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -197,6 +198,10 @@ function RootContainer() {
           <Stack.Screen
             name='EarningHistory'
             component={EarningHistoryScreen}
+          />
+          <Stack.Screen
+            name='CaptionReel'
+            component={CaptionReelScreen}
           />
         </>
       )}
