@@ -30,64 +30,72 @@ const PreviewStoryScreen = ({
   const [currentUserId, setCurrentUserId] = useState<string | undefined>(userId);
 
   const transformStoryData = useCallback((storyData: any) => {
-    if (!storyData?.success || !storyData?.data?.[0]) {
+    if (!storyData?.success || !storyData?.data?.stories?.length) {
       return;
     }
 
-    const story = storyData.data[0];
-    if (!story?.story_images?.length) {
-      return;
-    }
+    const allStories = storyData.data.stories.map((story: any) => {
+      if (!story?.story_images?.length) {
+        return null;
+      }
 
-    const allImages = story.story_images.map((image: any) => {
-      const imageTexts = image.images.image_texts?.map((imageText: any) => ({
-        text: imageText.texts.text,
-        x: imageText.texts.x_align || 0,
-        y: imageText.texts.y_align || 0
-      }));
+      const allImages = story.story_images.map((image: any) => {
+        const imageTexts = image.images.image_texts?.map((imageText: any) => ({
+          text: imageText.texts.text,
+          x: imageText.texts.x_align || 0,
+          y: imageText.texts.y_align || 0
+        }));
+
+        return {
+          content: {
+            path: image.images.image_url || '',
+            isRawPhoto: false,
+            height: 1200,
+            orientation: 'portrait',
+            width: 1920,
+            uri: image.images.image_url || '',
+            id: story.id || '0',
+            story_id: story.story_id,
+            fileName: 'image.png',
+            fileSize: 0,
+            type: 'image'
+          },
+          text: imageTexts && imageTexts.length > 0 ? imageTexts : null,
+          type: 'upload',
+          totalLikes: story.total_likes || 0,
+          totalComments: story.total_comments || 0,
+          isLiked: story.is_liked || false,
+          location: story.location,
+          allow_comments: story.allow_comments ?? true
+        };
+      });
 
       return {
-        content: {
-          path: image.images.image_url || '',
-          isRawPhoto: false,
-          height: 1200,
-          orientation: 'portrait',
-          width: 1920,
-          uri: image.images.image_url || '',
-          id: story.id || '0',
-          story_id: story.story_id,
-          fileName: 'image.png',
-          fileSize: 0,
-          type: 'image'
-        },
-        text: imageTexts && imageTexts.length > 0 ? imageTexts : null,
-        type: 'upload',
-        totalLikes: story.total_likes || 0,
-        totalComments: story.total_comments || 0,
-        isLiked: story.is_liked || false,
-        location: null,
-        allow_comments: story.allow_comments ?? true
+        id: story.id || '0',
+        content: allImages,
+        file: null,
+        date: new Date(story.created)
       };
-    });
+    }).filter(Boolean);
 
-    const transformed = {
-      id: story.id || '0',
-      content: allImages,
-      file: null,
-      date: new Date()
-    };
+    if (allStories.length > 0) {
+      setPreviewStory({
+        id: allStories[0].id,
+        content: allStories.reduce((acc: any[], story: any) => [...acc, ...story.content], []),
+        file: null,
+        date: new Date()
+      } as StoriesData);
 
-    setPreviewStory(transformed as StoriesData);
-
-    if (story.profile) {
-      const { id, user_id, username, nickname, profile_photo } = story.profile;
-      setUser({
-        id,
-        user_id,
-        username,
-        nickname,
-        profile_photo: profile_photo || ''
-      } as unknown as User);
+      if (storyData.data.profile) {
+        const { id, user_id, username, nickname, profile_photo } = storyData.data.profile;
+        setUser({
+          id,
+          user_id,
+          username,
+          nickname,
+          profile_photo: profile_photo || ''
+        } as unknown as User);
+      }
     }
   }, []);
 
@@ -140,20 +148,28 @@ const PreviewStoryScreen = ({
     setPreviewStory(null);
   }
 
+  const PreviewStoryComponent = React.useMemo(() => {
+    if (!previewStory || !user) return null;
+
+    return (
+      <PreviewStory
+        stories={previewStory}
+        setStories={setPreviewStory}
+        handleClose={handleClose}
+        release
+        user={user}
+        music={null}
+        customTapLeft={handleCustomTapLeft}
+        customTapRight={handleCustomTapRight}
+        preview
+      />
+    );
+  }, [previewStory, user, handleClose, handleCustomTapLeft, handleCustomTapRight]);
+
   return showLoading || isLoading || !currentUserId ? (
     <LoadingModal />
   ) : previewStory ? (
-    <PreviewStory
-      stories={previewStory}
-      setStories={setPreviewStory}
-      handleClose={handleClose}
-      release
-      user={user}
-      music={null}
-      customTapLeft={handleCustomTapLeft}
-      customTapRight={handleCustomTapRight}
-      preview
-    />
+    PreviewStoryComponent
   ) : (
     <LoadingModal />
   );
