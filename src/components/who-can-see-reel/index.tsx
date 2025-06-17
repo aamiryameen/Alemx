@@ -28,6 +28,7 @@ import useUser from 'store/user';
 import { changeCloseFriends } from 'services/user/chane-close-friends';
 
 import PlusIcon from 'assets/svgs/plus.svg';
+import { User } from 'types/base/User';
 
 interface PollReelProps {
   sheetRef: React.RefObject<BottomSheetModal> | null;
@@ -54,6 +55,7 @@ function WhoCanSeeReel({ sheetRef, reel, setReel }: PollReelProps) {
   const { data: searchedUsersData, isLoading: usersLoading } =
     useSearchUsers(searchValue);
   const user = useUser(state => state.user);
+  const setUser = useUser(state => state.setUser);
 
   const users = useMemo(() => {
     if (!!searchValue) {
@@ -130,6 +132,15 @@ function WhoCanSeeReel({ sheetRef, reel, setReel }: PollReelProps) {
         const res = await changeCloseFriends(data);
 
         if (res.success && res.data) {
+          setUser({
+            ...user,
+            close_friends: res.data
+          } as User);
+          setReel({
+            ...reel,
+            whoCanSee: 'CLOSE_FRIENDS'
+          });
+
           setStep(1);
         }
       } catch (error) {
@@ -153,6 +164,8 @@ function WhoCanSeeReel({ sheetRef, reel, setReel }: PollReelProps) {
       setTempBlockedUsers(reel.blockPeople);
     }
   }, [reel]);
+
+  console.log('user: ' + JSON.stringify(user, null, 2));
 
   return (
     <ActionSheet
@@ -181,11 +194,10 @@ function WhoCanSeeReel({ sheetRef, reel, setReel }: PollReelProps) {
               </Text>
             </View>
             <View
-              className={`w-[26px] h-[26px] rounded-full p-[6px] border ${
-                reel.whoCanSee === 'EVERYONE'
-                  ? 'border-red-8'
-                  : 'border-gray-21'
-              }`}>
+              className={`w-[26px] h-[26px] rounded-full p-[6px] border ${reel.whoCanSee === 'EVERYONE'
+                ? 'border-red-8'
+                : 'border-gray-21'
+                }`}>
               {reel.whoCanSee === 'EVERYONE' && (
                 <View className='w-full h-full bg-red-8 rounded-full' />
               )}
@@ -206,11 +218,10 @@ function WhoCanSeeReel({ sheetRef, reel, setReel }: PollReelProps) {
               </Text>
             </View>
             <View
-              className={`w-[26px] h-[26px] rounded-full p-[6px] border ${
-                reel.whoCanSee === 'FOLLOWERS'
-                  ? 'border-red-8'
-                  : 'border-gray-21'
-              }`}>
+              className={`w-[26px] h-[26px] rounded-full p-[6px] border ${reel.whoCanSee === 'FOLLOWERS'
+                ? 'border-red-8'
+                : 'border-gray-21'
+                }`}>
               {reel.whoCanSee === 'FOLLOWERS' && (
                 <View className='w-full h-full bg-red-8 rounded-full' />
               )}
@@ -242,11 +253,10 @@ function WhoCanSeeReel({ sheetRef, reel, setReel }: PollReelProps) {
               </View>
             </View>
             <View
-              className={`w-[26px] h-[26px] rounded-full p-[6px] border ${
-                reel.whoCanSee === 'CLOSE_FRIENDS'
-                  ? 'border-red-8'
-                  : 'border-gray-21'
-              }`}>
+              className={`w-[26px] h-[26px] rounded-full p-[6px] border ${reel.whoCanSee === 'CLOSE_FRIENDS'
+                ? 'border-red-8'
+                : 'border-gray-21'
+                }`}>
               {reel.whoCanSee === 'CLOSE_FRIENDS' && (
                 <View className='w-full h-full bg-red-8 rounded-full' />
               )}
@@ -309,11 +319,10 @@ function WhoCanSeeReel({ sheetRef, reel, setReel }: PollReelProps) {
                   </Text>
                 </View>
                 <View
-                  className={`w-[26px] h-[26px] rounded-full p-[6px] border ${
-                    tempCloseFriends.includes(item.id.toString())
-                      ? 'border-red-8'
-                      : 'border-gray-21'
-                  }`}>
+                  className={`w-[26px] h-[26px] rounded-full p-[6px] border ${tempCloseFriends.includes(item.id.toString())
+                    ? 'border-red-8'
+                    : 'border-gray-21'
+                    }`}>
                   {tempCloseFriends.includes(item.id.toString()) && (
                     <View className='w-full h-full bg-red-8 rounded-full' />
                   )}
@@ -325,11 +334,10 @@ function WhoCanSeeReel({ sheetRef, reel, setReel }: PollReelProps) {
           {tempCloseFriends.length !== 0 && (
             <TouchableOpacity className='absolute top-[-43px] right-0'>
               <Text
-                className={`font-inter font-normal text-[17px] ${
-                  tempCloseFriends.length !== 0
-                    ? 'text-lm-primary'
-                    : 'text-gray-21'
-                }`}
+                className={`font-inter font-normal text-[17px] ${tempCloseFriends.length !== 0
+                  ? 'text-lm-primary'
+                  : 'text-gray-21'
+                  }`}
                 onPress={() => {
                   setTempCloseFriends([]);
                 }}>
@@ -389,11 +397,10 @@ function WhoCanSeeReel({ sheetRef, reel, setReel }: PollReelProps) {
                   </Text>
                 </View>
                 <View
-                  className={`w-[26px] h-[26px] rounded-full p-[6px] border ${
-                    tempBlockedUsers.some(user => user.id === item.id)
-                      ? 'border-red-8'
-                      : 'border-gray-21'
-                  }`}>
+                  className={`w-[26px] h-[26px] rounded-full p-[6px] border ${tempBlockedUsers.some(user => user.id === item.id)
+                    ? 'border-red-8'
+                    : 'border-gray-21'
+                    }`}>
                   {tempBlockedUsers.some(user => user.id === item.id) && (
                     <View className='w-full h-full bg-red-8 rounded-full' />
                   )}
@@ -405,11 +412,10 @@ function WhoCanSeeReel({ sheetRef, reel, setReel }: PollReelProps) {
           {tempBlockedUsers.length !== 0 && (
             <TouchableOpacity className='absolute top-[-43px] right-0'>
               <Text
-                className={`font-inter font-normal text-[17px] ${
-                  tempBlockedUsers.length !== 0
-                    ? 'text-lm-primary'
-                    : 'text-gray-21'
-                }`}
+                className={`font-inter font-normal text-[17px] ${tempBlockedUsers.length !== 0
+                  ? 'text-lm-primary'
+                  : 'text-gray-21'
+                  }`}
                 onPress={() => {
                   setTempBlockedUsers([]);
                 }}>
