@@ -35,18 +35,14 @@ function ToastContent({ icon, text1, text2 }: ToastContentProps) {
             }}>
             <View className='flex-row items-center'>
               {icon}
-              <View className='flex-col'>
+              <View className='flex-col flex-1'>
                 <Text
                   className='font-inter font-normal text-sm text-lm-primary'
-                  numberOfLines={1}
-                  ellipsizeMode='tail'
                   style={{ flexShrink: 1 }}>
                   {text1}
                 </Text>
                 <Text
                   className='font-inter font-light text-xs text-lm-primary'
-                  numberOfLines={1}
-                  ellipsizeMode='tail'
                   style={{ flexShrink: 1 }}>
                   {text2}
                 </Text>
@@ -57,18 +53,14 @@ function ToastContent({ icon, text1, text2 }: ToastContentProps) {
           <View className='p-4 rounded-lg bg-[#6a6f7d]'>
             <View className='flex-row items-center'>
               {icon}
-              <View className='flex-col'>
+              <View className='flex-col flex-1'>
                 <Text
                   className='font-inter font-normal text-sm text-lm-primary'
-                  numberOfLines={1}
-                  ellipsizeMode='tail'
                   style={{ flexShrink: 1 }}>
                   {text1}
                 </Text>
                 <Text
                   className='font-inter font-light text-xs text-lm-primary'
-                  numberOfLines={1}
-                  ellipsizeMode='tail'
                   style={{ flexShrink: 1 }}>
                   {text2}
                 </Text>
@@ -102,18 +94,14 @@ function ToastUndoContent({
               borderRadius: 8
             }}>
             <View className='flex-row items-center justify-between'>
-              <View className='flex-col'>
+              <View className='flex-col flex-1 mr-2'>
                 <Text
                   className='font-inter font-normal text-sm text-lm-primary'
-                  numberOfLines={1}
-                  ellipsizeMode='tail'
                   style={{ flexShrink: 1 }}>
                   {text1}
                 </Text>
                 <Text
                   className='font-inter font-light text-xs text-lm-primary'
-                  numberOfLines={1}
-                  ellipsizeMode='tail'
                   style={{ flexShrink: 1 }}>
                   {text2}
                 </Text>
@@ -126,18 +114,14 @@ function ToastUndoContent({
         ) : (
           <View className='p-4 rounded-lg bg-[#6a6f7d]'>
             <View className='flex-row items-center justify-between'>
-              <View className='flex-col'>
+              <View className='flex-col flex-1 mr-2'>
                 <Text
                   className='font-inter font-normal text-sm text-lm-primary'
-                  numberOfLines={1}
-                  ellipsizeMode='tail'
                   style={{ flexShrink: 1 }}>
                   {text1}
                 </Text>
                 <Text
                   className='font-inter font-light text-xs text-lm-primary'
-                  numberOfLines={1}
-                  ellipsizeMode='tail'
                   style={{ flexShrink: 1 }}>
                   {text2}
                 </Text>
@@ -157,25 +141,25 @@ function ToastContainer() {
   const { top, bottom } = useSafeAreaInsets();
 
   const toastConfig = {
-    success: ({ text1, text2 }: { text1: string; text2: string }) => (
+    success: ({ text1, text2 }: { text1?: string; text2?: string }) => (
       <ToastContent
         icon={<SuccessIcon className='mr-2' />}
-        text1={text1}
-        text2={text2}
+        text1={text1 || ''}
+        text2={text2 || ''}
       />
     ),
-    error: ({ text1, text2 }: { text1: string; text2: string }) => (
+    error: ({ text1, text2 }: { text1?: string; text2?: string }) => (
       <ToastContent
         icon={<ErrorIcon className='mr-2' width={32} height={32} />}
-        text1={text1}
-        text2={text2}
+        text1={text1 || ''}
+        text2={text2 || ''}
       />
     ),
-    warning: ({ text1, text2 }: { text1: string; text2: string }) => (
+    warning: ({ text1, text2 }: { text1?: string; text2?: string }) => (
       <ToastContent
         icon={<WarningIcon className='mr-2' width={32} height={32} />}
-        text1={text1}
-        text2={text2}
+        text1={text1 || ''}
+        text2={text2 || ''}
       />
     ),
     undo: ({
@@ -184,11 +168,11 @@ function ToastContainer() {
       onPress,
       visibilityTime
     }: {
-      text1: string;
-      text2: string;
+      text1?: string;
+      text2?: string;
       onPress: () => void;
       visibilityTime: number;
-    }) => <ToastUndoContent text1={text1} text2={text2} onPress={onPress} />
+    }) => <ToastUndoContent text1={text1 || ''} text2={text2 || ''} onPress={onPress} />
   };
 
   return (
