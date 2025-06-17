@@ -21,17 +21,6 @@ import {
   RESULTS,
   requestMultiple
 } from 'react-native-permissions';
-import {
-  PESDK,
-  PhotoEditorModal,
-  Configuration as PhotoConfig,
-  ImageExportType
-} from 'react-native-photoeditorsdk';
-import {
-  VESDK,
-  VideoEditorModal,
-  Configuration as VideoConfig
-} from 'react-native-videoeditorsdk';
 
 import IconButton from 'components/icon-button';
 import PickSmileReel from 'components/pick-smile-reel';
@@ -615,55 +604,6 @@ function PreviewCreateReel({
       );
     });
   }
-
-  const handleEdit = async () => {
-    const content = reel.content;
-
-    if (!content || !('uri' in content.content)) return;
-
-    const uri = content.content.uri;
-
-    try {
-      if (
-        content.type === 'upload' &&
-        content.content.type.startsWith('video')
-      ) {
-        const result = await VESDK.openEditor(uri, videoConfig);
-        if (result?.video) {
-          setReel((prev: any) => ({
-            ...prev,
-            content: {
-              ...prev.content,
-              content: {
-                ...prev.content.content,
-                uri: result.video
-              }
-            }
-          }));
-        }
-      } else {
-        const result = await PESDK.openEditor(uri, photoConfig);
-        if (result?.image) {
-          setReel((prev: any) => ({
-            ...prev,
-            content: {
-              ...prev.content,
-              content: {
-                ...prev.content.content,
-                uri: result.image
-              }
-            }
-          }));
-        }
-      }
-    } catch (err) {
-      console.warn('Editing cancelled or failed:', err);
-    }
-  };
-
-  const photoConfig: PhotoConfig = {};
-
-  const videoConfig: VideoConfig = {};
 
   return (
     <View className='flex-1'>
