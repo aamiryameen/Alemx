@@ -21,6 +21,18 @@ import {
   RESULTS,
   requestMultiple
 } from 'react-native-permissions';
+import {
+  PESDK,
+  PhotoEditorModal,
+  Configuration as PhotoConfig,
+  ImageExportType
+} from 'react-native-photoeditorsdk';
+import {
+  VESDK,
+  VideoEditorModal,
+  Configuration as VideoConfig
+} from 'react-native-videoeditorsdk';
+
 
 import IconButton from 'components/icon-button';
 import PickSmileReel from 'components/pick-smile-reel';
@@ -116,6 +128,8 @@ function PreviewCreateReel({
     : false;
   const [isVisibleCancelModal, setIsVisibleCancelModal] = useState(false);
   const [previewStep, setPreviewStep] = useState(1);
+  const photoConfig: PhotoConfig = {};
+  const videoConfig: VideoConfig = {};
 
   function updateStickerPosition(index: number, dx: number, dy: number) {
     if (!reel) {
@@ -605,6 +619,51 @@ function PreviewCreateReel({
     });
   }
 
+  const handleEdit = async () => {
+    const content = reel.content;
+
+    if (!content || !('uri' in content.content)) return;
+
+    const uri = content.content.uri;
+
+    try {
+      if (
+        content.type === 'upload' &&
+        content.content.type.startsWith('video')
+      ) {
+        const result = await VESDK.openEditor(uri, videoConfig);
+        if (result?.video) {
+          setReel((prev: any) => ({
+            ...prev,
+            content: {
+              ...prev.content,
+              content: {
+                ...prev.content.content,
+                uri: result.video
+              }
+            }
+          }));
+        }
+      } else {
+        const result = await PESDK.openEditor(uri, photoConfig);
+        if (result?.image) {
+          setReel((prev: any) => ({
+            ...prev,
+            content: {
+              ...prev.content,
+              content: {
+                ...prev.content.content,
+                uri: result.image
+              }
+            }
+          }));
+        }
+      }
+    } catch (err) {
+      console.warn('Editing cancelled or failed:', err);
+    }
+  };
+
   return (
     <View className='flex-1'>
       {previewStep === 1 && (
@@ -813,8 +872,8 @@ function PreviewCreateReel({
           <View className='flex-row items-center justify-center mt-3 mb-2 px-4'>
             <TouchableOpacity
               className='py-3 rounded-xl bg-gray-2 flex-1 mr-3'
-              onPress={() => setPreviewStep(2)}>
-              {/* onPress={handleEdit}> */}
+              // onPress={() => setPreviewStep(2)}>
+              onPress={handleEdit}>
               <Text className='font-inter font-normal text-[15px] text-lm-primary text-center'>
                 Edit
               </Text>
