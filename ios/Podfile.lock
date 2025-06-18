@@ -205,6 +205,7 @@ PODS:
   - hermes-engine (0.74.6):
     - hermes-engine/Pre-built (= 0.74.6)
   - hermes-engine/Pre-built (0.74.6)
+  - imglyKit (11.10.2)
   - InputMask (6.1.0)
   - JitsiWebRTC (118.0.0)
   - libwebp (1.5.0):
@@ -228,6 +229,8 @@ PODS:
   - nanopb/decode (2.30910.0)
   - nanopb/encode (2.30910.0)
   - NextLevelSessionExporter (0.4.6)
+  - PhotoEditorSDK (11.10.2):
+    - imglyKit (= 11.10.2)
   - PromisesObjC (2.4.0)
   - PromisesSwift (2.4.0):
     - PromisesObjC (= 2.4.0)
@@ -1790,6 +1793,10 @@ PODS:
     - React-Core
   - RNPermissions (5.0.0):
     - React-Core
+  - RNPhotoEditorSDK (3.3.0):
+    - PhotoEditorSDK (~> 11.9)
+    - React
+    - React-RCTImage
   - RNReanimated (3.16.6):
     - DoubleConversion
     - glog
@@ -1927,6 +1934,10 @@ PODS:
     - React-Core
   - RNSVG (14.1.0):
     - React-Core
+  - RNVideoEditorSDK (3.3.0):
+    - React
+    - React-RCTImage
+    - VideoEditorSDK (~> 11.9)
   - SDWebImage (5.11.1):
     - SDWebImage/Core (= 5.11.1)
   - SDWebImage/Core (5.11.1)
@@ -1935,6 +1946,8 @@ PODS:
     - SDWebImage/Core (~> 5.10)
   - SocketRocket (0.7.0)
   - SwiftAudioEx (1.1.0)
+  - VideoEditorSDK (11.10.2):
+    - imglyKit (= 11.10.2)
   - VisionCamera (4.6.3):
     - VisionCamera/Core (= 4.6.3)
     - VisionCamera/React (= 4.6.3)
@@ -2057,11 +2070,13 @@ DEPENDENCIES:
   - "RNGoogleSignin (from `../node_modules/@react-native-google-signin/google-signin`)"
   - "RNNotifee (from `../node_modules/@notifee/react-native`)"
   - RNPermissions (from `../node_modules/react-native-permissions`)
+  - RNPhotoEditorSDK (from `../node_modules/react-native-photoeditorsdk`)
   - RNReanimated (from `../node_modules/react-native-reanimated`)
   - RNScreens (from `../node_modules/react-native-screens`)
   - RNShare (from `../node_modules/react-native-share`)
   - RNSound (from `../node_modules/react-native-sound`)
   - RNSVG (from `../node_modules/react-native-svg`)
+  - RNVideoEditorSDK (from `../node_modules/react-native-videoeditorsdk`)
   - VisionCamera (from `../node_modules/react-native-vision-camera`)
   - Yoga (from `../node_modules/react-native/ReactCommon/yoga`)
 
@@ -2091,6 +2106,7 @@ SPEC REPOS:
     - GoogleUtilities
     - GTMAppAuth
     - GTMSessionFetcher
+    - imglyKit
     - InputMask
     - JitsiWebRTC
     - libwebp
@@ -2098,12 +2114,14 @@ SPEC REPOS:
     - MMKVCore
     - nanopb
     - NextLevelSessionExporter
+    - PhotoEditorSDK
     - PromisesObjC
     - PromisesSwift
     - SDWebImage
     - SDWebImageWebPCoder
     - SocketRocket
     - SwiftAudioEx
+    - VideoEditorSDK
 
 EXTERNAL SOURCES:
   boost:
@@ -2329,6 +2347,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@notifee/react-native"
   RNPermissions:
     :path: "../node_modules/react-native-permissions"
+  RNPhotoEditorSDK:
+    :path: "../node_modules/react-native-photoeditorsdk"
   RNReanimated:
     :path: "../node_modules/react-native-reanimated"
   RNScreens:
@@ -2339,6 +2359,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-sound"
   RNSVG:
     :path: "../node_modules/react-native-svg"
+  RNVideoEditorSDK:
+    :path: "../node_modules/react-native-videoeditorsdk"
   VisionCamera:
     :path: "../node_modules/react-native-vision-camera"
   Yoga:
@@ -2385,6 +2407,7 @@ SPEC CHECKSUMS:
   GTMAppAuth: 99fb010047ba3973b7026e45393f51f27ab965ae
   GTMSessionFetcher: 5aea5ba6bd522a239e236100971f10cb71b96ab6
   hermes-engine: 2102c92e54a031a270fd1fe84169ec8a0901b7bd
+  imglyKit: 0e5afb6a03202228b17aa4e9a387d9c7f371a94c
   InputMask: 71d291dc54d2deaeac6512afb6ec2304228c0bb7
   JitsiWebRTC: 3a41671ef65a51d7204323814b055a2690b921c7
   libwebp: 02b23773aedb6ff1fd38cec7a77b81414c6842a8
@@ -2392,6 +2415,7 @@ SPEC CHECKSUMS:
   MMKVCore: 1eb661c6c498ab88e3df9ce5d8ff94d05fcc0567
   nanopb: 438bc412db1928dac798aa6fd75726007be04262
   NextLevelSessionExporter: 4d8aa5e617f1c709724f2453efe5d4628480f65a
+  PhotoEditorSDK: 8987e884655709757a7031f8407f505617a50fb8
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   PromisesSwift: 9d77319bbe72ebf6d872900551f7eeba9bce2851
   RCT-Folly: 5dc73daec3476616d19e8a53f0156176f7b55461
@@ -2489,15 +2513,18 @@ SPEC CHECKSUMS:
   RNGoogleSignin: c1a22e417bbb2629eb04d458c24e11c84a6cb433
   RNNotifee: 271cfeb505183d2cd1b858c14c3968b6ca30a642
   RNPermissions: 418ed8a22834f0fdbd92dd925f25a4124f3673f8
+  RNPhotoEditorSDK: 9d8a9483d9ebe023baeb13a7d10cbaecdb3c4348
   RNReanimated: 6482f6a0f729b2589a2a1b2edbff168d2406c84b
   RNScreens: 31d9c98ab93d68f6ffd2756f17f2b33ba5836310
   RNShare: 2533cedf520dec6412944f695ff3870f72714d41
   RNSound: 314cc5226453ef4a3314a196c65e8a65e5106a7b
   RNSVG: 6d5ed33b6635ed6d6ecb50744dcf127580c39ed5
+  RNVideoEditorSDK: 21de9439f45d92729f08eac4b86f50cd7d10905e
   SDWebImage: a7f831e1a65eb5e285e3fb046a23fcfbf08e696d
   SDWebImageWebPCoder: 908b83b6adda48effe7667cd2b7f78c897e5111d
   SocketRocket: abac6f5de4d4d62d24e11868d7a2f427e0ef940d
   SwiftAudioEx: f6aa653770f3a0d3851edaf8d834a30aee4a7646
+  VideoEditorSDK: 8b86a2e8652aa277221bfcf249b3498e6cc5e533
   VisionCamera: 030bcbf22791d698926e7c0e3b804126165e62e3
   Yoga: dbb1bd5faecc60d38ed0a2f2a75db536c759b334
 
