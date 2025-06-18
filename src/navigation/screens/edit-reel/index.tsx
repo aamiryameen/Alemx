@@ -28,7 +28,6 @@ import { formatWhoCanSeeReel } from 'lib/utils/format-types-reels';
 
 import ToggleSwitchReel from 'components/toggle-switch-reel';
 import CaptionWithHashtags from 'components/caption-hashtags';
-import CaptionReel from 'components/caption-reel';
 import LoadingModal from 'components/modals/loading';
 import PollReel from 'components/poll-reel';
 import IconButton from 'components/icon-button';
@@ -217,9 +216,9 @@ function EditReelScreen({
       blockPeople: null,
       cover: image
         ? {
-            id: coverId,
-            ...fileInfo!
-          }
+          id: coverId,
+          ...fileInfo!
+        }
         : null,
       music: null
     };
@@ -299,9 +298,12 @@ function EditReelScreen({
     }
   };
 
-  const handleOpenCaptionSheet = useCallback(() => {
-    sheetRef.current?.present();
-  }, []);
+  function handleOpenCaptionSheet() {
+    navigation.navigate('CaptionReel', {
+      reel: reel as ReelCreateData,
+      setReel: setReel
+    });
+  }
 
   async function addLocationToReel(latitude: number, longitude: number) {
     try {
@@ -364,7 +366,7 @@ function EditReelScreen({
     );
   }
 
-  async function handleEditReel() {
+  async function handleEditReel(status: 'PUBLISHED' | 'DRAFT') {
     try {
       setIsLoadingUpload(true);
 
@@ -378,7 +380,7 @@ function EditReelScreen({
         type: string;
       }) => {
         const wallpaperFile = {
-          uri: image.uri,
+          uri: image.uri.startsWith('/') ? `file://${image.uri}` : image.uri,
           fileName: image.fileName,
           fileSize: image.fileSize,
           type: image.type,
@@ -427,13 +429,13 @@ function EditReelScreen({
               : null,
           location: reel.location
             ? {
-                name: reel.location.display_name || '',
-                city: reel.location.address?.city || '',
-                state: reel.location.address?.state || '',
-                country: reel.location.address?.country || '',
-                latitude: parseFloat(reel.location.lat as string) || 0,
-                longitude: parseFloat(reel.location.lon as string) || 0
-              }
+              name: reel.location.display_name || '',
+              city: reel.location.address?.city || '',
+              state: reel.location.address?.state || '',
+              country: reel.location.address?.country || '',
+              latitude: parseFloat(reel.location.lat as string) || 0,
+              longitude: parseFloat(reel.location.lon as string) || 0
+            }
             : null,
           caption: reel.caption ? reel.caption : '',
           privacy: reel.whoCanSee || 'EVERYONE',
@@ -446,13 +448,14 @@ function EditReelScreen({
           schedule_publish: reel.publishDate ? reel.publishDate : null,
           poll: reel.poll
             ? {
-                question: reel.poll.question,
-                answers: reel.poll.variants,
-                anonymous: reel.poll.anonymousPoll,
-                multiple_choice: reel.poll.multipleAnswers,
-                vote_change: reel.poll.disableVoteChange
-              }
-            : null
+              question: reel.poll.question,
+              answers: reel.poll.variants,
+              anonymous: reel.poll.anonymousPoll,
+              multiple_choice: reel.poll.multipleAnswers,
+              vote_change: reel.poll.disableVoteChange
+            }
+            : null,
+          status
         };
 
         const formData = new FormData();
@@ -590,9 +593,8 @@ function EditReelScreen({
             </TouchableOpacity>
             {settingsBtns.map((item, index) => (
               <View
-                className={`border-b border-gray-2 py-[22px] px-4 flex-row items-center justify-between bg-dm-primary ${
-                  index === settingsBtns.length - 1 && 'border-b-0 rounded-b-xl'
-                }`}
+                className={`border-b border-gray-2 py-[22px] px-4 flex-row items-center justify-between bg-dm-primary ${index === settingsBtns.length - 1 && 'border-b-0 rounded-b-xl'
+                  }`}
                 key={index}>
                 <View className='flex-row items-center'>
                   {item.icon}
@@ -826,12 +828,10 @@ function EditReelScreen({
               {accessibilityBtns.map((item, index) => (
                 <View
                   key={index}
-                  className={`flex-row items-center justify-between bg-dm-primary py-[10px] px-4 border-b border-gray-2 ${
-                    index === 0 && 'rounded-t-xl'
-                  } ${
-                    index === accessibilityBtns.length - 1 &&
+                  className={`flex-row items-center justify-between bg-dm-primary py-[10px] px-4 border-b border-gray-2 ${index === 0 && 'rounded-t-xl'
+                    } ${index === accessibilityBtns.length - 1 &&
                     'rounded-b-xl border-transparent'
-                  }`}>
+                    }`}>
                   <View className='flex-row items-center flex-1 max-w-[75%]'>
                     {item.icon}
                     <View className='ml-3'>
@@ -853,24 +853,19 @@ function EditReelScreen({
             </View>
           </View>
           <View className='mt-[60px] flex-row items-center px-4'>
-            <TouchableOpacity className='w-1/2 flex-1 py-3 rounded-xl bg-gray-2'>
+            <TouchableOpacity className='w-1/2 flex-1 py-3 rounded-xl bg-gray-2' onPress={() => handleEditReel('DRAFT')}>
               <Text className='text-center font-inter font-normal text-[15px] text-lm-primary'>
                 Save to draft
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
               className='w-1/2 flex-1 py-3 rounded-xl bg-red-11 ml-3'
-              onPress={handleEditReel}>
+              onPress={() => handleEditReel('PUBLISHED')}>
               <Text className='text-center font-inter font-normal text-[15px] text-lm-primary'>
                 Publish
               </Text>
             </TouchableOpacity>
           </View>
-          <CaptionReel
-            sheetRef={sheetRef}
-            reel={reel as ReelCreateData}
-            setReel={setReel}
-          />
           <PollReel
             sheetRef={pollRef}
             reel={reel as ReelCreateData}

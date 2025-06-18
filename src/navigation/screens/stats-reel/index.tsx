@@ -129,9 +129,9 @@ function StatsReelScreen({
           prev.map(item =>
             item.user.user_id === user_id
               ? {
-                  ...item,
-                  is_follower: !item.is_follower
-                }
+                ...item,
+                is_follower: !item.is_follower
+              }
               : item
           )
         );
@@ -271,55 +271,55 @@ function StatsReelScreen({
         textStyles='text-center'
       />
       {step === 1 && (
-        <ScrollView className='flex-1 pt-[42px] px-[25px]'>
-          <View className='items-center relative'>{renderReelContent()}</View>
+        <ScrollView
+          className='pt-[42px] px-[25px]'
+          contentContainerStyle={{ paddingBottom: 40 }}
+          showsVerticalScrollIndicator={false}
+        >
+          <View className='items-center relative'>
+            {renderReelContent()}
+          </View>
           <View className='p-[6px] rounded-2xl border border-gray-2 bg-[#00000033] flex-row mt-[64px]'>
             <TouchableOpacity
-              className={`w-1/3 py-2 rounded-xl ${
-                filterType === 'THIS_YEAR' && 'bg-blue-18'
-              }`}
+              className={`w-1/3 py-2 rounded-xl ${filterType === 'THIS_YEAR' && 'bg-blue-18'
+                }`}
               onPress={() => setFilterType('THIS_YEAR')}>
               <Text
-                className={`text-center font-inter font-normal text-[14px] ${
-                  filterType === 'THIS_YEAR'
-                    ? 'text-lm-primary'
-                    : 'text-gray-20'
-                }`}>
+                className={`text-center font-inter font-normal text-[14px] ${filterType === 'THIS_YEAR'
+                  ? 'text-lm-primary'
+                  : 'text-gray-20'
+                  }`}>
                 This year
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className={`w-1/3 py-2 rounded-xl  ${
-                filterType === 'THIS_MONTH' && 'bg-blue-18'
-              }`}
+              className={`w-1/3 py-2 rounded-xl  ${filterType === 'THIS_MONTH' && 'bg-blue-18'
+                }`}
               onPress={() => setFilterType('THIS_MONTH')}>
               <Text
-                className={`text-center font-inter font-normal text-[14px] ${
-                  filterType === 'THIS_MONTH'
-                    ? 'text-lm-primary'
-                    : 'text-gray-20'
-                }`}>
+                className={`text-center font-inter font-normal text-[14px] ${filterType === 'THIS_MONTH'
+                  ? 'text-lm-primary'
+                  : 'text-gray-20'
+                  }`}>
                 This month
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className={`w-1/3 py-2 rounded-xl  ${
-                filterType === 'THIS_WEEK' && 'bg-blue-18'
-              }`}
+              className={`w-1/3 py-2 rounded-xl  ${filterType === 'THIS_WEEK' && 'bg-blue-18'
+                }`}
               onPress={() => setFilterType('THIS_WEEK')}>
               <Text
-                className={`text-center font-inter font-normal text-[14px] ${
-                  filterType === 'THIS_WEEK'
-                    ? 'text-lm-primary'
-                    : 'text-gray-20'
-                }`}>
+                className={`text-center font-inter font-normal text-[14px] ${filterType === 'THIS_WEEK'
+                  ? 'text-lm-primary'
+                  : 'text-gray-20'
+                  }`}>
                 This week
               </Text>
             </TouchableOpacity>
           </View>
           <View className='mt-6 flex-row items-center'>
             <View className='pr-2 flex-1'>
-              <View className='bg-dm-primary p-4 rounded-2xl pr-2'>
+              <View className='bg-dm-primary p-4 rounded-2xl pr-2 h-[140px]'>
                 <View className='w-[36px] h-[36px] rounded-full border border-gray-2 items-center justify-center'>
                   <EyeIcon />
                 </View>
@@ -332,7 +332,7 @@ function StatsReelScreen({
               </View>
             </View>
             <View className='flex-1 pl-2'>
-              <View className=' bg-dm-primary p-4 rounded-2xl'>
+              <View className=' bg-dm-primary p-4 rounded-2xl h-[140px]'>
                 <View className='w-[36px] h-[36px] rounded-full border border-gray-2 items-center justify-center'>
                   <HeartReelIcon width={18} height={18} />
                 </View>
@@ -345,9 +345,9 @@ function StatsReelScreen({
               </View>
             </View>
           </View>
-          <View className='mt-4 flex-row items-center'>
+          <View className='mt-4 flex-row items-center pb-3'>
             <View className='pr-2 flex-1'>
-              <View className='bg-dm-primary p-4 rounded-2xl pr-2'>
+              <View className='bg-dm-primary p-4 rounded-2xl pr-2 h-[140px]'>
                 <View className='w-[36px] h-[36px] rounded-full border border-gray-2 items-center justify-center'>
                   <CommentIcon width={18} height={18} />
                 </View>
@@ -360,7 +360,7 @@ function StatsReelScreen({
               </View>
             </View>
             <View className='flex-1 pl-2'>
-              <View className=' bg-dm-primary p-4 rounded-2xl'>
+              <View className=' bg-dm-primary p-4 rounded-2xl h-[140px]'>
                 <View className='w-[36px] h-[36px] rounded-full border border-gray-2 items-center justify-center'>
                   <ShareIcon width={18} height={18} />
                 </View>
@@ -379,9 +379,8 @@ function StatsReelScreen({
         <View className='flex-1 pt-2 px-4'>
           <View className='flex-row items-center'>
             <TouchableOpacity
-              className={`flex-row items-center py-[6px] px-3 rounded-xl ${
-                activeTab === 'views' && 'bg-blue-2'
-              }`}
+              className={`flex-row items-center py-[6px] px-3 rounded-xl ${activeTab === 'views' && 'bg-blue-2'
+                }`}
               onPress={() => setActiveTab('views')}>
               <PostReelIcon width={18} height={18} />
               <Text className='font-inter font-normal text-[15px] text-lm-primary ml-2'>
@@ -389,9 +388,8 @@ function StatsReelScreen({
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className={`flex-row items-center py-[6px] px-3 rounded-xl ${
-                activeTab === 'likes' && 'bg-blue-2'
-              }`}
+              className={`flex-row items-center py-[6px] px-3 rounded-xl ${activeTab === 'likes' && 'bg-blue-2'
+                }`}
               onPress={() => setActiveTab('likes')}>
               <HeartReelIcon width={18} height={18} />
               <Text className='font-inter font-normal text-[15px] text-lm-primary ml-2'>
@@ -399,9 +397,8 @@ function StatsReelScreen({
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className={`flex-row items-center py-[6px] px-3 rounded-xl ${
-                activeTab === 'reposts' && 'bg-blue-2'
-              }`}
+              className={`flex-row items-center py-[6px] px-3 rounded-xl ${activeTab === 'reposts' && 'bg-blue-2'
+                }`}
               onPress={() => setActiveTab('reposts')}>
               <RepostIcon width={18} height={18} />
               <Text className='font-inter font-normal text-[15px] text-lm-primary ml-2'>

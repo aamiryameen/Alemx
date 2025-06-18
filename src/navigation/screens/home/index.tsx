@@ -36,22 +36,29 @@ function HomeScreen() {
     isLoading
   } = useFeedPosts();
   const ref = useRef<FlashList<''> | null>(null);
-  const [posts, setPosts] = useState<any[]>([]);
+  const [posts, setPosts] = useState<Record<string, any>>({});
   const [isOpenStartNotice, setIsOpenStarsNotice] = useState(false);
   const [activeIdAdv, setActiveIdAdv] = useState<number | null>(null);
   const viewedAdsRef = useRef(new Set<number>());
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const { data: storiesData, refetch: refetchStories } = useFeedStories();
 
+  // Like, comment etc. actions are extremely slow updating and shown to the user #554 
   const postsData = useMemo(() => {
     if (data) {
-      return data.pages.flatMap(page => page.posts.data);
+      const postsMap: Record<string, any> = {};
+      data.pages.forEach(page => {
+        page.posts.data.forEach((post: any) => {
+          postsMap[post.id] = post;
+        });
+      });
+      return postsMap;
     }
-    return [];
+    return {};
   }, [data]);
 
   useEffect(() => {
-    if (postsData.length > 0) {
+    if (Object.keys(postsData).length > 0) {
       setPosts(postsData);
     }
   }, [postsData]);
@@ -71,83 +78,73 @@ function HomeScreen() {
 
   const toggleFeedLike = useCallback(
     (postId: number) => {
-      const updatedPosts = posts.map(post =>
-        post.id === postId
-          ? {
-              ...post,
-              is_liked: !post.is_liked,
-              total_likes: post.is_liked
-                ? post.total_likes - 1
-                : post.total_likes + 1
-            }
-          : post
-      );
-      setPosts(updatedPosts);
+      setPosts(prevPosts => ({
+        ...prevPosts,
+        [postId]: {
+          ...prevPosts[postId],
+          is_liked: !prevPosts[postId].is_liked,
+          total_likes: prevPosts[postId].is_liked
+            ? prevPosts[postId].total_likes - 1
+            : prevPosts[postId].total_likes + 1
+        }
+      }));
     },
-    [posts]
+    []
   );
 
   const toggleFeedRepost = useCallback(
     (postId: number) => {
-      const updatedPosts = posts.map(post =>
-        post.id === postId
-          ? {
-              ...post,
-              total_reposts: post.total_reposts + 1
-            }
-          : post
-      );
-      setPosts(updatedPosts);
+      setPosts(prevPosts => ({
+        ...prevPosts,
+        [postId]: {
+          ...prevPosts[postId],
+          total_reposts: prevPosts[postId].total_reposts + 1
+        }
+      }));
     },
-    [posts]
+    []
   );
 
   const toggleFeedComents = useCallback(
     (postId: number) => {
-      const updatedPosts = posts.map(post =>
-        post.id === postId
-          ? {
-              ...post,
-              total_comments: post.total_comments + 1
-            }
-          : post
-      );
-      setPosts(updatedPosts);
+      setPosts(prevPosts => ({
+        ...prevPosts,
+        [postId]: {
+          ...prevPosts[postId],
+          total_comments: prevPosts[postId].total_comments + 1
+        }
+      }));
     },
-    [posts]
+    []
   );
 
   const toggleFeedSavePost = useCallback(
     (postId: number) => {
-      const updatedPosts = posts.map(post =>
-        post.id === postId
-          ? {
-              ...post,
-              is_saved: !post.is_saved
-            }
-          : post
-      );
-      setPosts(updatedPosts);
+      setPosts(prevPosts => ({
+        ...prevPosts,
+        [postId]: {
+          ...prevPosts[postId],
+          is_saved: !prevPosts[postId].is_saved
+        }
+      }));
     },
-    [posts]
+    []
   );
 
   const toggleFeedFollow = useCallback(
     (postId: number) => {
-      const updatedPosts = posts.map(post =>
-        post.id === postId
-          ? {
-              ...post,
-              profile_data: {
-                ...post.profile_data,
-                is_followed: !post.profile_data.is_followed
-              }
-            }
-          : post
-      );
-      setPosts(updatedPosts);
+      setPosts(prevPosts => ({
+        ...prevPosts,
+        [postId]: {
+          ...prevPosts[postId],
+          profile_data: {
+            ...prevPosts[postId].profile_data,
+            is_followed: !prevPosts[postId].profile_data.is_followed
+          }
+        }
+      }));
     },
-    [posts]
+    []
   );
 
   const viewabilityConfig = useRef({
@@ -215,7 +212,7 @@ function HomeScreen() {
   return (
     <SafeAreaView className='flex-1' edges={['left', 'right']}>
       <FlashList
-        data={posts}
+        data={Object.values(posts)}
         estimatedItemSize={200}
         ref={ref}
         keyExtractor={item => item.id.toString()}
@@ -230,7 +227,7 @@ function HomeScreen() {
             ) : (
               <ProfilePosts
                 item={item}
-                refetch={() => {}}
+                refetch={() => { }}
                 isFeed
                 handleScrollToIndex={() => handleScrollToIndex(index)}
                 toggleFeedLike={toggleFeedLike}

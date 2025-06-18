@@ -19,7 +19,6 @@ import { createThumbnail } from 'react-native-create-thumbnail';
 import IconButton from 'components/icon-button';
 import TextPrimary from 'components/typography/text-primary';
 import ToggleSwitchReel from 'components/toggle-switch-reel';
-import CaptionReel from 'components/caption-reel';
 import CaptionWithHashtags from 'components/caption-hashtags';
 import PollReel from 'components/poll-reel';
 import AddPeopleReel from 'components/add-people-reel';
@@ -155,9 +154,12 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
   const uploadedCoverIdRef = useRef<number | null>(null);
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
 
-  const handleOpenCaptionSheet = useCallback(() => {
-    sheetRef.current?.present();
-  }, []);
+  function handleOpenCaptionSheet() {
+    navigation.navigate('CaptionReel', {
+      reel: reel,
+      setReel: setReel
+    });
+  }
 
   const handleOpenPollSheet = useCallback(() => {
     pollRef.current?.present();
@@ -419,13 +421,13 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
               : null,
           location: reel.location
             ? {
-                name: reel.location.display_name || '',
-                city: reel.location.address?.city || '',
-                state: reel.location.address?.state || '',
-                country: reel.location.address?.country || '',
-                latitude: parseFloat(reel.location.lat as string) || 0,
-                longitude: parseFloat(reel.location.lon as string) || 0
-              }
+              name: reel.location.display_name || '',
+              city: reel.location.address?.city || '',
+              state: reel.location.address?.state || '',
+              country: reel.location.address?.country || '',
+              latitude: parseFloat(reel.location.lat as string) || 0,
+              longitude: parseFloat(reel.location.lon as string) || 0
+            }
             : null,
           caption: reel.caption ? reel.caption : '',
           privacy: reel.whoCanSee || 'EVERYONE',
@@ -438,12 +440,12 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
           schedule_publish: reel.publishDate ? reel.publishDate : null,
           poll: reel.poll
             ? {
-                question: reel.poll.question,
-                answers: reel.poll.variants,
-                anonymous: reel.poll.anonymousPoll,
-                multiple_choice: reel.poll.multipleAnswers,
-                vote_change: reel.poll.disableVoteChange
-              }
+              question: reel.poll.question,
+              answers: reel.poll.variants,
+              anonymous: reel.poll.anonymousPoll,
+              multiple_choice: reel.poll.multipleAnswers,
+              vote_change: reel.poll.disableVoteChange
+            }
             : null,
           status
         };
@@ -798,12 +800,10 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
             {publishingSettingsBtns.map((item, index) => (
               <View
                 key={index}
-                className={`flex-row items-center justify-between bg-dm-primary py-[10px] px-4 border-b border-gray-2 ${
-                  index === 0 && 'rounded-t-xl'
-                } ${
-                  index === publishingSettingsBtns.length - 1 &&
+                className={`flex-row items-center justify-between bg-dm-primary py-[10px] px-4 border-b border-gray-2 ${index === 0 && 'rounded-t-xl'
+                  } ${index === publishingSettingsBtns.length - 1 &&
                   'rounded-b-xl border-transparent'
-                }`}>
+                  }`}>
                 <View className='flex-row items-center flex-1 max-w-[75%]'>
                   {item.icon}
                   <View className='ml-3'>
@@ -832,12 +832,10 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
             {accessibilityBtns.map((item, index) => (
               <View
                 key={index}
-                className={`flex-row items-center justify-between bg-dm-primary py-[10px] px-4 border-b border-gray-2 ${
-                  index === 0 && 'rounded-t-xl'
-                } ${
-                  index === accessibilityBtns.length - 1 &&
+                className={`flex-row items-center justify-between bg-dm-primary py-[10px] px-4 border-b border-gray-2 ${index === 0 && 'rounded-t-xl'
+                  } ${index === accessibilityBtns.length - 1 &&
                   'rounded-b-xl border-transparent'
-                }`}>
+                  }`}>
                 <View className='flex-row items-center flex-1 max-w-[75%]'>
                   {item.icon}
                   <View className='ml-3'>
@@ -889,7 +887,6 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
         }}
         onCancel={() => setIsOpenDatePicker(false)}
       />
-      <CaptionReel sheetRef={sheetRef} reel={reel} setReel={setReel} />
       <PollReel sheetRef={pollRef} reel={reel} setReel={setReel} />
       <AddPeopleReel sheetRef={addPeopleRef} reel={reel} setReel={setReel} />
       <WhoCanSeeReel sheetRef={whoCanSeeRef} reel={reel} setReel={setReel} />

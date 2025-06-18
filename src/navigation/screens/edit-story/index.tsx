@@ -187,9 +187,18 @@ const EditStory = ({
     }
 
     try {
+      // const result = await DocumentPicker.pickSingle({
+      //   type: DocumentPicker.types.audio
+      // });
+      // # Voice/Audio .ogg, .mp3, .m4a #510
       const result = await DocumentPicker.pickSingle({
-        type: DocumentPicker.types.audio
-      });
+        type: [
+          'audio/mpeg',
+          'audio/ogg',
+          'audio/x-m4a',
+          'audio/mp4',
+        ],
+      })
 
       const newMusic: StoryMusic = {
         id: generateUniqueId(),

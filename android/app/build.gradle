@@ -195,5 +195,3 @@ IMGLY.configure {
         include 'backend:background-removal'
     }
 }
-
-
