@@ -38,14 +38,14 @@ function BottomBtns({ menuSheetRef }: BottomBtnsProps) {
   };
 
   async function handleNavigateToAddReel() {
-    // const cameraPermission = await Camera.requestCameraPermission();
-    // const microphonePermission = await Camera.requestMicrophonePermission();
+    const cameraPermission = await Camera.requestCameraPermission();
+    const microphonePermission = await Camera.requestMicrophonePermission();
 
-    // if (cameraPermission === 'denied' || microphonePermission === 'denied') {
-    //   showErrorToast('Camera or Microphone permission not granted.');
-    // } else {
-    //   navigation.navigate('AddReel');
-    // }
+    if (cameraPermission === 'denied' || microphonePermission === 'denied') {
+      showErrorToast('Camera or Microphone permission not granted.');
+    } else {
+      navigation.navigate('AddReel');
+    }
     navigation.navigate('AddReel');
   }
 
