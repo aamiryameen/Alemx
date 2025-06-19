@@ -286,11 +286,13 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
           intensity: number | null;
         } = { filter: null, intensity: null }
       ) => {
+        const isVideo = image.type?.toLowerCase().startsWith('video/');
+
         const wallpaperFile = {
           uri: image.uri.startsWith('/') ? `file://${image.uri}` : image.uri,
           fileName: image.fileName,
           fileSize: image.fileSize,
-          type: image.type,
+          type: isVideo ? 'video/mp4' : image.type,
           height: image.height,
           width: image.width
         };
@@ -372,9 +374,9 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
           uri: image.uri.startsWith('/') ? `file://${image.uri}` : image.uri,
           fileName: image.fileName,
           fileSize: image.fileSize,
-          type: image.type,
+          type: "image/jpeg",
           height: image.height,
-          width: image.width
+          width: image.width,
         };
 
         const formData = new FormData();
