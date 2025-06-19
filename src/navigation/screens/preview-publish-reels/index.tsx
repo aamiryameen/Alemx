@@ -41,6 +41,7 @@ import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
 import TaggedPeople from 'components/tagged-people';
 import Sound from 'react-native-sound';
 import { ReelCreateData } from '../add-reel';
+import FilteredImageWrapper from 'components/filtered-image-wrapper';
 
 export interface DropDownReelsType {
   title: string;
@@ -144,7 +145,6 @@ function PreviewPublishReelsScreen({
       reel.content.content.uri.endsWith('.mp4') ||
       reel.content.content.uri.endsWith('.mov') ||
       reel.content.content.uri.endsWith('.avi');
-
     const uri = reel.content.content.uri.startsWith('/')
       ? `file://${reel.content.content.uri}`
       : reel.content.content.uri;
@@ -167,13 +167,11 @@ function PreviewPublishReelsScreen({
               volume={0}
             />
           ) : (
-            <FastImage
-              className='w-full h-full object-cover'
-              source={{
-                uri: uri,
-                priority: FastImage.priority.normal
-              }}
-              resizeMode={FastImage.resizeMode.cover}
+            <FilteredImageWrapper
+              uri={uri as string}
+              filter={reel.content.filter ?? undefined}
+              intensity={reel.content.intensity ?? undefined}
+              style={{ width: '100%', height: '100%' }}
             />
           )}
         </TouchableOpacity>
@@ -209,15 +207,7 @@ function PreviewPublishReelsScreen({
                   {user?.nickname}
                 </Text>
               </TouchableOpacity>
-              <TouchableOpacity
-                className='px-2 py-[5px] border border-gray-10 rounded-lg'
-                onPress={() => {
-                  handlePressOutside();
-                }}>
-                <Text className='font-normal text-[14px] text-center text-lm-primary'>
-                  Follow
-                </Text>
-              </TouchableOpacity>
+
             </View>
             <ReelsTagText
               caption={reel.caption}
@@ -240,9 +230,8 @@ function PreviewPublishReelsScreen({
                 )}
                 {reel.location && (
                   <TouchableOpacity
-                    className={`${
-                      reel.people && reel.people.length !== 0 && 'ml-[10px]'
-                    } flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]`}
+                    className={`${reel.people && reel.people.length !== 0 && 'ml-[10px]'
+                      } flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]`}
                     onPress={handleRedirectToLocation}>
                     <MarkerReelsIcon />
                     <Text className='font-inter font-normal text-[12px] text-lm-primary ml-[6px]'>
@@ -287,10 +276,7 @@ function PreviewPublishReelsScreen({
           </TouchableOpacity>
           <IconButton
             className='mt-[40px]'
-            onPress={() => {
-              setIsVisibleMenu(!isVisibleMenu);
-              isVisibleSort && setIsVisibleSort(false);
-            }}>
+          >
             <PointsIcon color='white' />
           </IconButton>
         </View>
@@ -516,9 +502,8 @@ function PreviewPublishReelsScreen({
     <SafeAreaView className='flex-1' edges={[]}>
       {renderItem()}
       <View
-        className={`z-50 absolute ${
-          IS_IOS ? 'top-0' : 'top-1'
-        } left-0 w-full bg-transparent`}>
+        className={`z-50 absolute ${IS_IOS ? 'top-0' : 'top-1'
+          } left-0 w-full bg-transparent`}>
         <SafeAreaView
           edges={['left', 'right', 'top']}
           className='flex-1 z-50 mx-[26px] mt-2'>

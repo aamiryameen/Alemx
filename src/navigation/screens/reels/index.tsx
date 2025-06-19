@@ -581,7 +581,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
                         onPress={handleRedirectToLocation}>
                         <MarkerReelsIcon />
                         <Text className='font-inter font-normal text-[12px] text-lm-primary ml-[6px]'>
-                          {item.location.name}, {item.location.city}
+                          {item.location.country}, {item.location.city}
                         </Text>
                       </TouchableOpacity>
                     )}
