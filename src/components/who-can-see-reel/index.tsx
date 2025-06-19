@@ -165,8 +165,6 @@ function WhoCanSeeReel({ sheetRef, reel, setReel }: PollReelProps) {
     }
   }, [reel]);
 
-  console.log('user: ' + JSON.stringify(user, null, 2));
-
   return (
     <ActionSheet
       ref={sheetRef}
