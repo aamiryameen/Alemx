@@ -14,7 +14,7 @@ import useMyFollowings from 'services/user/use-my-followings';
 
 import LoadingModal from 'components/modals/loading';
 
-import { showErrorToast } from 'lib/utils/toast';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 
 interface Props {
   userId: string;
@@ -48,12 +48,11 @@ function PublicProfileFollowButton({ userId, isFollowing, username }: Props) {
         refetchPublicProfile();
         refetchFollowings();
 
-        Toast.show({
-          type: 'success',
-          text1: isFollowing
+        showSuccessToast(
+          isFollowing
             ? `${username} unfollowed`
             : `Now you are following ${username}`
-        });
+        );
 
         const res = await getProfile();
 
