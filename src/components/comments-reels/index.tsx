@@ -293,9 +293,14 @@ function CommentsReels({
       };
 
       await createReelsComment(data);
-      refetchReelsComments();
-      setValueComment('');
+
+      // Optimistically update the comments count first
       toggleCommentsReel && toggleCommentsReel(reelsId);
+
+      // Then refetch comments
+      await refetchReelsComments();
+
+      setValueComment('');
     } catch (e) {
       console.error('Error create comment: ' + e);
     } finally {
@@ -318,10 +323,15 @@ function CommentsReels({
         };
 
         await createReplyReelsComment(data);
-        refetchReelsComments();
+
+        // Optimistically update the comments count first
+        toggleCommentsReel && toggleCommentsReel(reelsId);
+
+        // Then refetch comments
+        await refetchReelsComments();
+
         setValueComment('');
         setActiveReplyUser(null);
-        toggleCommentsReel && toggleCommentsReel(reelsId);
       }
     } catch (e) {
       console.error('Error create reply comment: ' + e);
@@ -565,9 +575,8 @@ function CommentsReels({
     return (
       <View
         key={item.id}
-        className={`flex-row items-start rounded-2xl px-4 py-2 ${
-          activeCommentMenu?.id === item.id && 'bg-gray-2'
-        }`}>
+        className={`flex-row items-start rounded-2xl px-4 py-2 ${activeCommentMenu?.id === item.id && 'bg-gray-2'
+          }`}>
         <TouchableOpacity
           onPress={() => handleRedirectToProfileUser(item.user_id)}>
           <UserAvatar
@@ -578,9 +587,8 @@ function CommentsReels({
         </TouchableOpacity>
         <View className='flex-row items-start relative mr-[40px] '>
           <View
-            className={`${
-              foundReply && item.reply_count > repliesLength && 'pb-4'
-            } flex-1`}>
+            className={`${foundReply && item.reply_count > repliesLength && 'pb-4'
+              } flex-1`}>
             <TouchableOpacity
               activeOpacity={1}
               onLongPress={() => {
@@ -792,9 +800,8 @@ function CommentsReels({
           style={{ paddingBottom: keyboardHeight }}
           className='flex-1'>
           <TouchableOpacity
-            className={`flex-1 ${
-              isEmojiPickerShowing && (IS_IOS ? 'mb-[30px]' : 'mb-[15px]')
-            } mx-[-16px]`}
+            className={`flex-1 ${isEmojiPickerShowing && (IS_IOS ? 'mb-[30px]' : 'mb-[15px]')
+              } mx-[-16px]`}
             onPress={handleOnPress}
             activeOpacity={1}>
             <View className='relative z-50'>
@@ -939,15 +946,13 @@ function CommentsReels({
             </View>
             <View
               style={[!allowComments && { pointerEvents: 'none' }]}
-              className={`relative flex-row items-end justify-between ${
-                activeReplyUser ? 'h-[84px]' : 'h-[58px]'
-              } border-t border-blue-2 px-3 mx-[-4px] ${
-                !isEmojiPickerShowing
+              className={`relative flex-row items-end justify-between ${activeReplyUser ? 'h-[84px]' : 'h-[58px]'
+                } border-t border-blue-2 px-3 mx-[-4px] ${!isEmojiPickerShowing
                   ? IS_IOS
                     ? 'mb-[35px]'
                     : 'mb-[15px]'
                   : 'mb-[5px]'
-              }`}>
+                }`}>
               <View className='flex-1'>
                 {activeReplyUser && (
                   <View className='py-[7px] px-3 border-t border-r border-l border-blue-15 rounded-2xl rounded-b-none flex-row items-center justify-between bg-blue-17 mb-[-3px]'>
@@ -964,13 +969,10 @@ function CommentsReels({
                     value={valueComment}
                     onChangeText={handleTextChange}
                     placeholder='Write a message...'
-                    className={`font-inter text-sm font-normal text-lm-primary px-3 h-[42px] bg-[#181a2a] border-r border-b border-l ${
-                      !activeReplyUser && 'border-t'
-                    } border-blue-2 rounded-2xl ${
-                      IS_IOS ? 'pb-[2px]' : 'pb-[10px]'
-                    } flex-1 ${
-                      activeReplyUser && 'rounded-t-none border-blue-15'
-                    }`}
+                    className={`font-inter text-sm font-normal text-lm-primary px-3 h-[42px] bg-[#181a2a] border-r border-b border-l ${!activeReplyUser && 'border-t'
+                      } border-blue-2 rounded-2xl ${IS_IOS ? 'pb-[2px]' : 'pb-[10px]'
+                      } flex-1 ${activeReplyUser && 'rounded-t-none border-blue-15'
+                      }`}
                     placeholderTextColor='rgba(255, 255, 255, 0.3)'
                     onFocus={handleCloseEmojiWindow}
                   />
@@ -981,13 +983,12 @@ function CommentsReels({
                   activeEditComment
                     ? handleEditComment
                     : activeReplyUser
-                    ? handleCreateReplyComment
-                    : handleCreateComment
+                      ? handleCreateReplyComment
+                      : handleCreateComment
                 }
                 disabled={!valueComment.trim()}
-                className={`ml-[8px] p-[9px] rounded-full ${
-                  !!valueComment.trim() ? 'bg-red-9' : 'bg-primary-bg'
-                }`}>
+                className={`ml-[8px] p-[9px] rounded-full ${!!valueComment.trim() ? 'bg-red-9' : 'bg-primary-bg'
+                  }`}>
                 <PlainReelsIcon
                   color={!!valueComment.trim() ? 'white' : '#ffffff33'}
                 />
