@@ -15,7 +15,8 @@ import {
   View,
   ActivityIndicator,
   PanResponder,
-  AppState
+  AppState,
+  Keyboard
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Video from 'react-native-video';
@@ -112,15 +113,34 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   const [isPause, setIsPause] = useState<{ [key: number]: boolean }>({});
   const [previewPosition, setPreviewPosition] = useState(0);
   const [isPreviewVisible, setIsPreviewVisible] = useState(false);
-  const previewRef = useRef(null);
+  const previewRef = useRef<any>(null);
   const user = useUser(state => state.user);
   const navigation = useNavigation();
   const [isVisibleSort, setIsVisibleSort] = useState(false);
   const [isVisibleMenu, setIsVisibleMenu] = useState(false);
-  const [activeSort, setActiveSort] = useState({
-    title: 'RECOMMENDED',
-    svg: <LikeReelsIcon />
+  const [activeSort, setActiveSort] = useState(() => {
+    if (route.params?.initial) {
+      return {
+        title: route.params.initial.title,
+        svg: route.params.initial.svg
+      };
+    }
+    return {
+      title: 'RECOMMENDED',
+      svg: <LikeReelsIcon />
+    };
   });
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    if (route.params?.initial) {
+      setActiveSort({
+        title: route.params.initial.title,
+        svg: route.params.initial.svg
+      });
+    }
+  }, [route.params]);
+
   const shareSheetRef = useRef<BottomSheetModal>(null);
   const taggedSheetRef = useRef<BottomSheetModal>(null);
   const commentsSheetRef = useRef<BottomSheetModal>(null);
@@ -455,7 +475,6 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         try {
           return JSON.parse(rawFilters.replace(/'/g, '"'));
         } catch (e) {
-          console.warn('Failed to parse filters:', e);
           return null;
         }
       }
@@ -992,6 +1011,27 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     }, [musicPlayer, navigation])
   );
 
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      () => {
+        setIsKeyboardVisible(true);
+      }
+    );
+
+    const keyboardDidHideListener = Keyboard.addListener(
+      'keyboardDidHide',
+      () => {
+        setIsKeyboardVisible(false);
+      }
+    );
+
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
+    };
+  }, []);
+
   return (
     <SafeAreaView className='flex-1' edges={[]}>
       <FlatList
@@ -1079,7 +1119,10 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
                   isVisibleMenu && setIsVisibleMenu(false);
                 }}>
                 <Text className='font-semibold text-[20px] font-inter text-lm-primary mr-[10px]'>
-                  {formatSortReelsType(activeSort.title)}
+                  {(() => {
+                    const formattedTitle = formatSortReelsType(activeSort.title);
+                    return formattedTitle;
+                  })()}
                 </Text>
                 <ArrowDownIcon color='rgba(255, 255, 255, 0.6)' />
               </TouchableOpacity>
@@ -1116,6 +1159,9 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         className='absolute top-0 left-0 w-full h-full justify-end -z-50'
         onLayout={event => {
           const { height } = event.nativeEvent.layout;
+          if (!IS_IOS && isKeyboardVisible) {
+            return;
+          }
           setHeight(height);
         }}
       />

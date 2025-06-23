@@ -1,4 +1,4 @@
-import { createRef, useCallback, useEffect, useRef, useState } from 'react';
+import React, { createRef, useCallback, useEffect, useRef, useState } from 'react';
 
 import {
   View,
@@ -125,7 +125,6 @@ function ShowAllReplyComments({
     data,
     fetchNextPage,
     hasNextPage,
-    refetchReelsReplyComments,
     isLoading,
     isFetchingNextPage
   } = useRefetchReelsReplyComments(comment.comment_id, isSheetOpen);
@@ -177,8 +176,28 @@ function ShowAllReplyComments({
           comment_id: comment?.id
         };
 
-        await createReplyReelsComment(data);
-        refetchReelsReplyComments();
+        const newReply = await createReplyReelsComment(data);
+
+        setComments(prevComments => {
+          const newReplyData: ReplyCommentItemData = {
+            user_id: user?.user_id || '',
+            user_photo: user?.profile_photo || '',
+            reply_text: valueComment,
+            created_at: new Date().toISOString(),
+            likes_count: 0,
+            user_name: user?.username || '',
+            nickname: user?.nickname || '',
+            is_liked: false,
+            comment_id: newReply.id || Date.now(),
+            username: user?.username || '',
+            reply_media: '',
+            is_my_comment: true,
+            mentions: {}
+          };
+
+          return [newReplyData, ...prevComments];
+        });
+
         setValueComment('');
         toggleCommentsReel && toggleCommentsReel(reelsId);
       }
@@ -310,27 +329,6 @@ function ShowAllReplyComments({
     }
   }
 
-  async function handleEditComment() {
-    try {
-      if (activeEditComment) {
-        const data: {
-          comment_id: number;
-          content: string;
-        } = {
-          comment_id: activeEditComment?.comment_id,
-          content: valueComment
-        };
-
-        // const res = await editPosComment(data);
-        refetchReelsReplyComments();
-        setValueComment('');
-        setActiveEditComment(null);
-      }
-    } catch (e) {
-      console.error('Error create comment: ' + e);
-    }
-  }
-
   function handleCloseEditComment() {
     setActiveEditComment(null);
     setValueComment('');
@@ -350,9 +348,8 @@ function ShowAllReplyComments({
         {index === 0 && (
           <View
             key={item.comment_id}
-            className={`flex-row items-start rounded-2xl px-4 py-3 border-b border-blue-16 pb-8 ${
-              activeCommentMenu?.comment_id === item.comment_id && 'bg-gray-2'
-            }`}>
+            className={`flex-row items-start rounded-2xl px-4 py-3 border-b border-blue-16 pb-8 ${activeCommentMenu?.comment_id === item.comment_id && 'bg-gray-2'
+              }`}>
             <TouchableOpacity
               onPress={() => handleRedirectToProfileUser(comment.user_id)}>
               <UserAvatar
@@ -442,9 +439,8 @@ function ShowAllReplyComments({
         )}
         <View
           key={item.comment_id}
-          className={`flex-row items-start rounded-2xl px-4 py-3 ${
-            activeCommentMenu?.comment_id === item.comment_id && 'bg-gray-2'
-          } ${index === 0 && 'mt-[14px]'}`}>
+          className={`flex-row items-start rounded-2xl px-4 py-3 ${activeCommentMenu?.comment_id === item.comment_id && 'bg-gray-2'
+            } ${index === 0 && 'mt-[14px]'}`}>
           <TouchableOpacity
             onPress={() => handleRedirectToProfileUser(item.user_id)}>
             <UserAvatar
@@ -576,9 +572,8 @@ function ShowAllReplyComments({
   return (
     <Animated.View style={{ paddingBottom: keyboardHeight }} className='flex-1'>
       <TouchableOpacity
-        className={`flex-1 ${
-          isEmojiPickerShowing && (IS_IOS ? 'mb-[30px]' : 'mb-[15px]')
-        } mx-[-16px]`}
+        className={`flex-1 ${isEmojiPickerShowing && (IS_IOS ? 'mb-[30px]' : 'mb-[15px]')
+          } mx-[-16px]`}
         onPress={handleOnPress}
         activeOpacity={1}>
         {isLoading && data ? (
@@ -683,13 +678,12 @@ function ShowAllReplyComments({
         </View>
         <View
           style={[!allowComments && { pointerEvents: 'none' }]}
-          className={`relative flex-row items-end justify-between h-[58px] border-t border-blue-2 px-3 mx-[-4px] ${
-            !isEmojiPickerShowing
-              ? IS_IOS
-                ? 'mb-[35px]'
-                : 'mb-[15px]'
-              : 'mb-[5px]'
-          }`}>
+          className={`relative flex-row items-end justify-between h-[58px] border-t border-blue-2 px-3 mx-[-4px] ${!isEmojiPickerShowing
+            ? IS_IOS
+              ? 'mb-[35px]'
+              : 'mb-[15px]'
+            : 'mb-[5px]'
+            }`}>
           <View className='flex-1'>
             <View className='flex-row items-center'>
               <TextInput
@@ -704,13 +698,12 @@ function ShowAllReplyComments({
           </View>
           <IconButton
             onPress={
-              activeEditComment ? handleEditComment : handleCreateReplyComment
+              handleCreateReplyComment
             }
             disabled={!valueComment.trim()}
             // className=''>
-            className={`ml-[8px] p-[9px] rounded-full ${
-              !!valueComment.trim() ? 'bg-red-9' : 'bg-primary-bg'
-            }`}>
+            className={`ml-[8px] p-[9px] rounded-full ${!!valueComment.trim() ? 'bg-red-9' : 'bg-primary-bg'
+              }`}>
             <PlainReelsIcon
               color={!!valueComment.trim() ? 'white' : '#ffffff33'}
             />

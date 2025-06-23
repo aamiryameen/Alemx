@@ -16,7 +16,8 @@ import {
   ActivityIndicator,
   PanResponder,
   Permission,
-  AppState
+  AppState,
+  Keyboard
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Video from 'react-native-video';
@@ -112,7 +113,7 @@ function MyReelsScreen() {
   const [isPause, setIsPause] = useState<{ [key: number]: boolean }>({});
   const [previewPosition, setPreviewPosition] = useState(0);
   const [isPreviewVisible, setIsPreviewVisible] = useState(false);
-  const previewRef = useRef(null);
+  const previewRef = useRef<any>(null);
   const user = useUser(state => state.user);
   const navigation = useNavigation();
   const [isVisibleSort, setIsVisibleSort] = useState(false);
@@ -152,6 +153,7 @@ function MyReelsScreen() {
   const [musicPosition, setMusicPosition] = useState(0);
   const musicPositionRef = useRef(0);
   const shouldResumeMusicRef = useRef(false);
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
 
   const reelsData = useMemo(() => {
     return storedReels;
@@ -174,10 +176,16 @@ function MyReelsScreen() {
       title: 'RECOMMENDED',
       svg: <LikeReelsIcon />,
       onPress: () => {
-        navigation.navigate('Reels', {
-          initial: {
-            title: 'RECOMMENDED',
-            svg: <LikeReelsIcon />
+        navigation.navigate('BottomTabs', {
+          screen: 'ReelsStack',
+          params: {
+            screen: 'Reels',
+            params: {
+              initial: {
+                title: 'RECOMMENDED',
+                svg: <LikeReelsIcon />
+              }
+            }
           }
         });
         handlePressOutside();
@@ -187,10 +195,16 @@ function MyReelsScreen() {
       title: 'FRIENDS',
       svg: <FriendsReelsIcon />,
       onPress: () => {
-        navigation.navigate('Reels', {
-          initial: {
-            title: 'FRIENDS',
-            svg: <FriendsReelsIcon />
+        navigation.navigate('BottomTabs', {
+          screen: 'ReelsStack',
+          params: {
+            screen: 'Reels',
+            params: {
+              initial: {
+                title: 'FRIENDS',
+                svg: <FriendsReelsIcon />
+              }
+            }
           }
         });
         handlePressOutside();
@@ -672,7 +686,6 @@ function MyReelsScreen() {
         try {
           return JSON.parse(rawFilters.replace(/'/g, '"'));
         } catch (e) {
-          console.warn('Failed to parse filters:', e);
           return null;
         }
       }
@@ -1112,6 +1125,27 @@ function MyReelsScreen() {
     }, [musicPlayer, navigation])
   );
 
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      () => {
+        setIsKeyboardVisible(true);
+      }
+    );
+
+    const keyboardDidHideListener = Keyboard.addListener(
+      'keyboardDidHide',
+      () => {
+        setIsKeyboardVisible(false);
+      }
+    );
+
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
+    };
+  }, []);
+
   return (
     <SafeAreaView className='flex-1 relative' edges={[]}>
       <View className='flex-1'>
@@ -1252,6 +1286,9 @@ function MyReelsScreen() {
         className='absolute top-0 left-0 w-full h-full justify-end -z-50'
         onLayout={event => {
           const { height } = event.nativeEvent.layout;
+          if (!IS_IOS && isKeyboardVisible) {
+            return;
+          }
           setHeight(IS_IOS ? height - 94 : height - 74);
         }}
       />

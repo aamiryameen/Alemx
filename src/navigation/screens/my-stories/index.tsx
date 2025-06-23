@@ -85,7 +85,8 @@ function MyStoriesScreen() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-    isLoading
+    isLoading,
+    error
   } = useMyStories();
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
   const [selectedDeleteId, setSelectedDeleteId] = useState<string | null>(null);
@@ -99,6 +100,9 @@ function MyStoriesScreen() {
   const NUM_COLUMNS = 3;
   const screenWidth = Dimensions.get('window').width;
   const cardWidth = (screenWidth - CARD_MARGIN * 2 * NUM_COLUMNS) / NUM_COLUMNS;
+
+  useEffect(() => {
+  }, [activeStoryMenu]);
 
   const handleCloseSheet = useCallback(() => {
     sheetRef.current?.dismiss();
@@ -127,12 +131,23 @@ function MyStoriesScreen() {
 
   // #578 Corrects id transfer 
   useEffect(() => {
+    if (error) {
+      console.error('Error in useMyStories:', error);
+      return;
+    }
+
     if (data?.pages) {
       try {
         const allStories = data.pages.flatMap(page => {
-          if (!page.success || !page.data) return [];
+          if (!page || !page.success || !page.data) {
+            return [];
+          }
 
           return page.data.map(story => {
+            if (!story || !story.story_id) {
+              return null;
+            }
+
             const storyImages = story.story_images || [];
             const storyMusics = (story.story_musics || []) as StoryMusicItem[];
 
@@ -166,29 +181,31 @@ function MyStoriesScreen() {
             };
 
             const musicData =
-              storyMusics.length > 0 && storyMusics[0].musics
+              storyMusics.length > 0 && storyMusics[0]?.musics
                 ? {
-                  id: storyMusics[0].musics.id?.toString() || '0',
+                  id: storyMusics[0].musics?.id?.toString() || '0',
                   fileCopyUri: null,
                   fileSize: 0,
                   fileName: 'music.mp3',
                   type: 'audio',
-                  uri: storyMusics[0].musics.music_url || '',
+                  uri: storyMusics[0].musics?.music_url || '',
                   height: 0,
                   width: 0
                 }
                 : null;
 
             return { music: musicData, story: storyData };
-          });
+          }).filter(Boolean);
         });
 
         setStories(allStories as unknown as MyStoriesData[]);
       } catch (error) {
-        console.error('Error during data conversion:', error);
+        console.log('Error during data conversion:', error);
       }
+    } else {
+      setStories([]);
     }
-  }, [data]);
+  }, [data, error]);
 
   const handleLoadMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -197,6 +214,10 @@ function MyStoriesScreen() {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   function handleOpenStoryMenu(id: string) {
+    if (!id) {
+      return;
+    }
+
     if (activeStoryMenu === id) {
       setActiveStoryMenu('');
     } else {
@@ -238,18 +259,20 @@ function MyStoriesScreen() {
   }
 
   const renderItem = useCallback(
-    ({ item }: { item: MyStoriesData }) => (
-      <View style={{ width: cardWidth }}>
-        <StoryCard
-          item={item as { music: StoryMusic | null; story: StoriesData }}
-          key={item.story.id}
-          handleClickStory={handleClickStory}
-          handleOpenMenu={handleOpenStoryMenu}
-          handleClickDelete={handleClickDelete}
-          activeStoryMenu={activeStoryMenu}
-        />
-      </View>
-    ),
+    ({ item }: { item: MyStoriesData }) => {
+      return (
+        <View style={{ width: cardWidth }}>
+          <StoryCard
+            item={item as { music: StoryMusic | null; story: StoriesData }}
+            key={item.story.id}
+            handleClickStory={handleClickStory}
+            handleOpenMenu={handleOpenStoryMenu}
+            handleClickDelete={handleClickDelete}
+            activeStoryMenu={activeStoryMenu}
+          />
+        </View>
+      );
+    },
     [
       handleClickStory,
       handleOpenStoryMenu,
@@ -277,6 +300,12 @@ function MyStoriesScreen() {
         <View className="flex-1 justify-center items-center">
           <LoadingModal />
         </View>
+      ) : error ? (
+        <View className="flex-1 justify-center items-center">
+          <TextSecondary className='text-center mt-5'>
+            Error loading stories. Please try again.
+          </TextSecondary>
+        </View>
       ) : stories.length > 0 ? (
         <FlashList
           data={stories}
@@ -293,6 +322,7 @@ function MyStoriesScreen() {
               No results found
             </TextSecondary>
           }
+          extraData={activeStoryMenu}
         />
       ) : (
         <TextSecondary className='text-center mt-5'>
