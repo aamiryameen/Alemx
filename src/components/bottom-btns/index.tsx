@@ -46,7 +46,7 @@ function BottomBtns({ menuSheetRef }: BottomBtnsProps) {
     } else {
       navigation.navigate('AddReel');
     }
-    navigation.navigate('AddReel');
+    // navigation.navigate('AddReel');
   }
 
   const bottomBtns: MenuSheetButtonProps[] = [

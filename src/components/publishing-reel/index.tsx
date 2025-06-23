@@ -89,6 +89,7 @@ export interface AddReelSendData {
     anonymous: boolean;
     multiple_choice: boolean;
     vote_change: boolean;
+    end_time: Date | null;
   } | null;
   status: 'PUBLISHED' | 'DRAFT';
 }
@@ -446,11 +447,14 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
               answers: reel.poll.variants,
               anonymous: reel.poll.anonymousPoll,
               multiple_choice: reel.poll.multipleAnswers,
-              vote_change: reel.poll.disableVoteChange
+              vote_change: reel.poll.disableVoteChange,
+              end_time: reel.poll.endTime ? reel.poll.endTime : null
             }
             : null,
           status
         };
+
+        console.log('reelData: ' + JSON.stringify(reelData, null, 2));
 
         formData.append('data', JSON.stringify(reelData));
 

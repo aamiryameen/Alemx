@@ -5274,6 +5274,7 @@ __metadata:
     react-native-color-matrix-image-filters: ^7.0.2
     react-native-compressor: 1.6.1
     react-native-convert-ph-asset: 1.0.3
+    react-native-country-flag: ^2.0.2
     react-native-create-thumbnail: ^2.1.1
     react-native-date-picker: ^5.0.0
     react-native-device-info: ^11.1.0
@@ -13554,6 +13555,13 @@ __metadata:
   peerDependencies:
     react-native: ^0.41.2
   checksum: 2dadef6fbc899f8240491eea1e4ce2eb1921951e7b71c56bb5817c2dcd2828a6776f741c1125b3e202349ea43cdd75d27d47fd91d8d0c9e51bb3660d330958bf
+  languageName: node
+  linkType: hard
+
+"react-native-country-flag@npm:^2.0.2":
+  version: 2.0.2
+  resolution: "react-native-country-flag@npm:2.0.2"
+  checksum: 1724ee57058217bc7d20a9a1ec4ca61718171ac6f82629f78eec8cfcbbcb7e94dce66816f50c5bbb5f891a41d77dc47cae3ba99504414b75febd0a5d76963142
   languageName: node
   linkType: hard
 

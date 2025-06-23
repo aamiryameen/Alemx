@@ -1024,7 +1024,7 @@ function MyReelsScreen() {
           if (newMusic) {
             newMusic.play(success => {
               if (!success) {
-                console.error('Error playing music');
+                console.log('Error playing music');
               } else {
                 setWasPlaying(true);
               }
