@@ -292,13 +292,36 @@ function CommentsReels({
         content: valueComment
       };
 
-      await createReelsComment(data);
+      const newComment = await createReelsComment(data);
 
-      // Optimistically update the comments count first
       toggleCommentsReel && toggleCommentsReel(reelsId);
 
-      // Then refetch comments
-      await refetchReelsComments();
+      setComments(prevComments => {
+        if (!prevComments) return null;
+
+        const newCommentData: CommentsItemData = {
+          id: newComment.id || Date.now(),
+          created_at: new Date().toISOString(),
+          comment_text: valueComment,
+          reply_count: 0,
+          user_id: user?.user_id || '',
+          likes_count: 0,
+          user_photo: user?.profile_photo || null,
+          user_name: user?.username || '',
+          nickname: user?.nickname || '',
+          is_liked: false,
+          comment_id: newComment.id || Date.now(),
+          username: user?.username || '',
+          comment_media: null,
+          is_my_comment: true,
+          mentions: {}
+        };
+
+        return {
+          total_comments: prevComments.total_comments + 1,
+          comments: [newCommentData, ...prevComments.comments]
+        };
+      });
 
       setValueComment('');
     } catch (e) {
@@ -322,13 +345,26 @@ function CommentsReels({
           comment_id: activeReplyUser?.id
         };
 
-        await createReplyReelsComment(data);
+        const newReply = await createReplyReelsComment(data);
 
-        // Optimistically update the comments count first
         toggleCommentsReel && toggleCommentsReel(reelsId);
 
-        // Then refetch comments
-        await refetchReelsComments();
+        setComments(prevComments => {
+          if (!prevComments) return null;
+
+          return {
+            ...prevComments,
+            comments: prevComments.comments.map(comment => {
+              if (comment.id === activeReplyUser.id) {
+                return {
+                  ...comment,
+                  reply_count: comment.reply_count + 1
+                };
+              }
+              return comment;
+            })
+          };
+        });
 
         setValueComment('');
         setActiveReplyUser(null);
@@ -370,7 +406,6 @@ function CommentsReels({
         } else {
           await likeReelsComment(id);
         }
-        // refetchReelsComments();
       }
     } catch (e) {
       console.error('Error toggling like: ' + e);
@@ -455,7 +490,16 @@ function CommentsReels({
     try {
       if (activeCommentMenu) {
         await deletePostComment(activeCommentMenu?.id);
-        await refetchReelsComments();
+
+        setComments(prevComments => {
+          if (!prevComments) return null;
+
+          return {
+            total_comments: prevComments.total_comments - 1,
+            comments: prevComments.comments.filter(comment => comment.id !== activeCommentMenu.id)
+          };
+        });
+
         setActiveCommentMenu(null);
         setIsVisibleNotice(false);
 
@@ -491,30 +535,6 @@ function CommentsReels({
           id: user_id
         }
       });
-    }
-  }
-
-  async function handleEditComment() {
-    try {
-      if (activeEditComment) {
-        const data: {
-          comment_id: number;
-          content: string;
-        } = {
-          comment_id: activeEditComment?.comment_id,
-          content: valueComment
-        };
-
-        // const res = await editPosComment(data);
-        refetchReelsComments();
-        setValueComment('');
-        setActiveEditComment(null);
-        if (wrapperCommentId) {
-          handleCloseReplyComments(wrapperCommentId);
-        }
-      }
-    } catch (e) {
-      console.error('Error create comment: ' + e);
     }
   }
 
@@ -980,11 +1000,9 @@ function CommentsReels({
               </View>
               <IconButton
                 onPress={
-                  activeEditComment
-                    ? handleEditComment
-                    : activeReplyUser
-                      ? handleCreateReplyComment
-                      : handleCreateComment
+                  activeReplyUser
+                    ? handleCreateReplyComment
+                    : handleCreateComment
                 }
                 disabled={!valueComment.trim()}
                 className={`ml-[8px] p-[9px] rounded-full ${!!valueComment.trim() ? 'bg-red-9' : 'bg-primary-bg'

@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-
 import {
   View,
   Text,
@@ -9,9 +8,9 @@ import {
   Platform,
   PermissionsAndroid,
   Permission,
-  AppState
+  AppState,
+  Keyboard
 } from 'react-native';
-
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Video from 'react-native-video';
 import FastImage from 'react-native-fast-image';
@@ -90,7 +89,7 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
   const [isSliderVisible, setIsSliderVisible] = useState(true);
   const [previewPosition, setPreviewPosition] = useState(0);
   const [isPreviewVisible, setIsPreviewVisible] = useState(false);
-  const previewRef = useRef(null);
+  const previewRef = useRef<any>(null);
   const user = useUser(state => state.user);
   const navigation = useNavigation();
   const [isVisibleSort, setIsVisibleSort] = useState(false);
@@ -119,77 +118,78 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
   const [shouldPlayMusic, setShouldPlayMusic] = useState(false);
   const [musicPosition, setMusicPosition] = useState(0);
   const musicPositionRef = useRef(0);
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
 
   const menuTypes: DropDownReelsType[] =
     user?.user_id === reel?.profile?.user_id
       ? [
-          {
-            title: 'Add to bookmarks',
-            svg: <SaveReelsIcon />,
-            onPress: () => {
-              handleAddToBookmarksReel(reel?.reel_id as string);
-            }
-          },
-          {
-            title: 'Save to device',
-            svg: <DownloadReelsIcon />,
-            onPress: () => {
-              handlePressOutside();
-              saveMediaToGallery(
-                reel?.reel_images[0]?.images.image_url as string
-              );
-            }
-          },
-          {
-            title: 'Settings',
-            svg: <SettingsReelsIcon />,
-            onPress: () => {
-              handlePressOutside();
-              navigation.navigate('EditReel', {
-                reelId: reel?.reel_id as string,
-                refetch: () => {}
-              });
-            }
-          },
-          {
-            title: 'Add to archive',
-            svg: <ArchiveReelsIcon />,
-            onPress: () => handleAddToArchiveReel(reel?.reel_id as string)
-          },
-          {
-            title: 'Delete reel',
-            svg: <TrashIcon color='#ff8000' />,
-            onPress: () => {
-              handlePressOutside();
-              setIsVisibleDelete(true);
-            },
-            customColor: 'text-[#ff8000]'
+        {
+          title: 'Add to bookmarks',
+          svg: <SaveReelsIcon />,
+          onPress: () => {
+            handleAddToBookmarksReel(reel?.reel_id as string);
           }
-        ]
+        },
+        {
+          title: 'Save to device',
+          svg: <DownloadReelsIcon />,
+          onPress: () => {
+            handlePressOutside();
+            saveMediaToGallery(
+              reel?.reel_images[0]?.images.image_url as string
+            );
+          }
+        },
+        {
+          title: 'Settings',
+          svg: <SettingsReelsIcon />,
+          onPress: () => {
+            handlePressOutside();
+            navigation.navigate('EditReel', {
+              reelId: reel?.reel_id as string,
+              refetch: () => { }
+            });
+          }
+        },
+        {
+          title: 'Add to archive',
+          svg: <ArchiveReelsIcon />,
+          onPress: () => handleAddToArchiveReel(reel?.reel_id as string)
+        },
+        {
+          title: 'Delete reel',
+          svg: <TrashIcon color='#ff8000' />,
+          onPress: () => {
+            handlePressOutside();
+            setIsVisibleDelete(true);
+          },
+          customColor: 'text-[#ff8000]'
+        }
+      ]
       : [
-          {
-            title: 'SAVE',
-            svg: <SaveReelsIcon />,
-            onPress: () => {
-              handlePressOutside();
-            }
-          },
-          {
-            title: 'NOT_INTERESTED',
-            svg: <DislikeReelsIcon />,
-            onPress: () => {
-              handlePressOutside();
-            }
-          },
-          {
-            title: 'REPORT',
-            svg: <RepostReelsIcon color='white' />,
-            onPress: () => {
-              handlePressOutside();
-              handleOpenSheetReport();
-            }
+        {
+          title: 'SAVE',
+          svg: <SaveReelsIcon />,
+          onPress: () => {
+            handlePressOutside();
           }
-        ];
+        },
+        {
+          title: 'NOT_INTERESTED',
+          svg: <DislikeReelsIcon />,
+          onPress: () => {
+            handlePressOutside();
+          }
+        },
+        {
+          title: 'REPORT',
+          svg: <RepostReelsIcon color='white' />,
+          onPress: () => {
+            handlePressOutside();
+            handleOpenSheetReport();
+          }
+        }
+      ];
 
   async function hasAndroidPermission() {
     const checkPermissions = async () => {
@@ -220,10 +220,10 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
       ]);
       return (
         statuses[
-          PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES as Permission
+        PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES as Permission
         ] === PermissionsAndroid.RESULTS.GRANTED &&
         statuses[
-          PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO as Permission
+        PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO as Permission
         ] === PermissionsAndroid.RESULTS.GRANTED
       );
     } else {
@@ -349,10 +349,10 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
       setReel(prev =>
         prev
           ? {
-              ...prev,
-              is_liked: isLiked,
-              total_likes: likesCount
-            }
+            ...prev,
+            is_liked: isLiked,
+            total_likes: likesCount
+          }
           : null
       );
 
@@ -428,9 +428,9 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
     setReel(prev =>
       prev
         ? {
-            ...prev,
-            total_shares: shareCount
-          }
+          ...prev,
+          total_shares: shareCount
+        }
         : null
     );
   }
@@ -443,9 +443,9 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
     setReel(prev =>
       prev
         ? {
-            ...prev,
-            total_comments: commentsCount
-          }
+          ...prev,
+          total_comments: commentsCount
+        }
         : null
     );
   }
@@ -623,11 +623,10 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
                     )}
                     {reel.location && (
                       <TouchableOpacity
-                        className={`${
-                          reel.people && Object.keys(reel.people).length > 0
-                            ? 'ml-[10px]'
-                            : ''
-                        } flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]`}
+                        className={`${reel.people && Object.keys(reel.people).length > 0
+                          ? 'ml-[10px]'
+                          : ''
+                          } flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]`}
                         onPress={handleRedirectToLocation}>
                         <MarkerReelsIcon />
                         <Text className='font-inter font-normal text-[12px] text-lm-primary ml-[6px]'>
@@ -892,6 +891,27 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
     }, [reel, isAppActive, shouldPlayMusic])
   );
 
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      () => {
+        setIsKeyboardVisible(true);
+      }
+    );
+
+    const keyboardDidHideListener = Keyboard.addListener(
+      'keyboardDidHide',
+      () => {
+        setIsKeyboardVisible(false);
+      }
+    );
+
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
+    };
+  }, []);
+
   return (
     <SafeAreaView className='flex-1' edges={[]}>
       {isLoading && <LoadingModal />}
@@ -942,9 +962,8 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
       )}
       {!isPreviewVisible && (
         <View
-          className={`z-50 absolute ${
-            IS_IOS ? 'top-0' : 'top-1'
-          } left-0 w-full bg-transparent`}>
+          className={`z-50 absolute ${IS_IOS ? 'top-0' : 'top-1'
+            } left-0 w-full bg-transparent`}>
           <SafeAreaView
             edges={['left', 'right', 'top']}
             className='flex-1 z-50 mx-[26px] mt-2'>
@@ -974,6 +993,9 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
         className='absolute top-0 left-0 w-full h-full justify-end -z-50'
         onLayout={event => {
           const { height } = event.nativeEvent.layout;
+          if (!IS_IOS && isKeyboardVisible) {
+            return;
+          }
           setHeight(height);
         }}
       />
