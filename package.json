@@ -65,6 +65,7 @@
     "react-native-color-matrix-image-filters": "^7.0.2",
     "react-native-compressor": "1.6.1",
     "react-native-convert-ph-asset": "1.0.3",
+    "react-native-country-flag": "^2.0.2",
     "react-native-create-thumbnail": "^2.1.1",
     "react-native-date-picker": "^5.0.0",
     "react-native-device-info": "^11.1.0",
