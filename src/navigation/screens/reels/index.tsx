@@ -235,7 +235,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         //   title: 'MY_REELS',
         //   svg: <MyReelsIcon />
         // }),
-        navigation.navigate('MyReels');
+        navigation.navigate('MyReels', { isRefetch: true });
         handlePressOutside();
       }
     }

@@ -95,6 +95,7 @@ import DownloadReelsIcon from 'assets/svgs/download-reels.svg';
 import SettingsReelsIcon from 'assets/svgs/settings-reel.svg';
 import ArchiveReelsIcon from 'assets/svgs/archive-reels.svg';
 import ReelsIcon from 'assets/svgs/reels.svg';
+import { RootStackScreenProps } from 'types/navigation';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 const videoHeight = 693.4545288085938;
@@ -102,7 +103,8 @@ const viewabilityConfig = {
   itemVisiblePercentThreshold: 50
 };
 
-function MyReelsScreen() {
+function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
+  const isRefetch = route.params?.isRefetch;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
@@ -813,7 +815,8 @@ function MyReelsScreen() {
                       source={{ uri: item.profile.profile_photo }}
                     />
                     <Text className='font-normal text-[14px] text-center text-lm-primary ml-[10px]'>
-                      Your real
+                      {/* Your real */}
+                      {item.reel_music && 'music'}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -916,13 +919,17 @@ function MyReelsScreen() {
       const newReels = data.pages.flatMap(page => page.data || []);
 
       if (newReels.length > 0) {
-        setStoredReels(prevReels => {
-          const uniqueNewReels = newReels.filter(
-            newReel => !prevReels.some(prevReel => prevReel.id === newReel.id)
-          );
-          const updatedReels = [...prevReels, ...uniqueNewReels];
-          return updatedReels;
-        });
+        if (data.pages.length === 1) {
+          setStoredReels(newReels);
+        } else {
+          setStoredReels(prevReels => {
+            const uniqueNewReels = newReels.filter(
+              newReel => !prevReels.some(prevReel => prevReel.id === newReel.id)
+            );
+            const updatedReels = [...prevReels, ...uniqueNewReels];
+            return updatedReels;
+          });
+        }
       }
     }
   }, [data]);
@@ -933,12 +940,17 @@ function MyReelsScreen() {
     }
   }, [reelsData.length, isLoading, isFetchingNextPage, refetch]);
 
-  // #556 Added stopping music when the application is minimized
   useEffect(() => {
     if (activeItem) {
       lastActiveItemRef.current = activeItem;
     }
   }, [activeItem]);
+
+  useEffect(() => {
+    if (isRefetch) {
+      refetch();
+    }
+  }, [isRefetch, refetch]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', nextAppState => {
@@ -1151,7 +1163,7 @@ function MyReelsScreen() {
       <View className='flex-1'>
         {reelsData.length > 0 ? (
           <FlatList
-            data={reelsData}
+            data={reelsData.filter(item => item.reel_music)}
             renderItem={renderItem}
             keyExtractor={item => item.id.toString()}
             pagingEnabled
@@ -1165,7 +1177,7 @@ function MyReelsScreen() {
             onEndReached={loadMoreReels}
             onEndReachedThreshold={0.5}
             refreshing={isRefreshing}
-          // onRefresh={handleRefresh}
+            onRefresh={handleRefresh}
           />
         ) : (
           <View className='w-full h-full items-center justify-center'>

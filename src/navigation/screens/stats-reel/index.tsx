@@ -154,43 +154,41 @@ function StatsReelScreen({
     if (!url) return null;
 
     return (
-      <Shadow distance={80} startColor='rgba(255,255,255,0.05)' offset={[0, 0]}>
-        <View className='rounded-3xl border border-gray-2 relative overflow-hidden'>
-          {isVideo ? (
-            <Video
-              ref={videoPlayerRef}
-              source={{ uri: url }}
-              resizeMode='cover'
-              repeat={false}
-              style={{
-                width: 134,
-                height: 239
-              }}
-              volume={0}
-            />
-          ) : (
-            <FastImage
-              className='object-cover'
-              style={{
-                width: 134,
-                height: 239
-              }}
-              source={{
-                uri: url,
-                priority: FastImage.priority.normal
-              }}
-              resizeMode={FastImage.resizeMode.cover}
-            />
-          )}
-          {created && (
-            <View className='absolute bottom-[11px] left-0 right-0 flex-1'>
-              <Text className='text-center font-inter font-normal text-[13px] text-lm-primary'>
-                {formatDateForStatReel(created)}
-              </Text>
-            </View>
-          )}
-        </View>
-      </Shadow>
+      <View className='rounded-3xl border border-gray-2 relative overflow-hidden'>
+        {isVideo ? (
+          <Video
+            ref={videoPlayerRef}
+            source={{ uri: url }}
+            resizeMode='cover'
+            repeat={false}
+            style={{
+              width: 134,
+              height: 239
+            }}
+            volume={0}
+          />
+        ) : (
+          <FastImage
+            className='object-cover'
+            style={{
+              width: 134,
+              height: 239
+            }}
+            source={{
+              uri: url,
+              priority: FastImage.priority.normal
+            }}
+            resizeMode={FastImage.resizeMode.cover}
+          />
+        )}
+        {created && (
+          <View className='absolute bottom-[11px] left-0 right-0 flex-1'>
+            <Text className='text-center font-inter font-normal text-[13px] text-lm-primary'>
+              {formatDateForStatReel(created)}
+            </Text>
+          </View>
+        )}
+      </View>
     );
   }
 

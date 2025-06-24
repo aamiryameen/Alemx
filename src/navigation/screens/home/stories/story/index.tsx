@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import {
   Image,
   Text,
@@ -17,6 +17,7 @@ import { StoryItemData } from 'services/stories/get-feed-stories';
 import UserAvatar from 'components/avatar/user';
 
 import Video from 'react-native-video';
+import useRefetchStory from 'store/is-refetch-story';
 
 interface HomeStoryCardProps extends TouchableOpacityProps {
   item: StoryItemData;
@@ -26,6 +27,7 @@ interface HomeStoryCardProps extends TouchableOpacityProps {
 function HomeStoryCard({ item, profileIds }: HomeStoryCardProps) {
   const isTabletDevice = useMemo(() => isTablet(), []);
   const navigation = useNavigation();
+  const { toggleIsRefetchStory } = useRefetchStory();
 
   // #578 Corrects id transfer 
   const handleNavigateToStory = (id: string) => {
@@ -35,6 +37,9 @@ function HomeStoryCard({ item, profileIds }: HomeStoryCardProps) {
         profileIds: profileIds
       });
     }
+    setTimeout(() => {
+      toggleIsRefetchStory();
+    }, 1000);
   };
 
   return (

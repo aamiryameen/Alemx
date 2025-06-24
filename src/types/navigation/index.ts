@@ -189,13 +189,16 @@ export type RootStackParamList = {
   };
   AddReel: undefined;
   PreviewPublishReels: { reel: ReelCreateData };
-  MyReels: undefined;
+  MyReels: { isRefetch?: boolean };
   BalanceDetail: undefined;
   EarningHistory: undefined;
   StatsReel: { url: string; reelId: string; created: string };
   EditReel: { reelId: string; refetch: () => void };
   SelectDraft: undefined;
-  CaptionReel: { reel: ReelCreateData; setReel: (reel: ReelCreateData) => void };
+  CaptionReel: {
+    reel: ReelCreateData;
+    setReel: (reel: ReelCreateData) => void;
+  };
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =
