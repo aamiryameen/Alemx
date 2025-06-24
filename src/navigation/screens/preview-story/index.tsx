@@ -14,27 +14,41 @@ import type { User } from 'types/base/User';
 import type { StoryData, StoryDataItem } from 'types/services/story';
 
 import LoadingModal from 'components/modals/loading';
+import useRefetchStory from 'store/is-refetch-story';
 
 const PreviewStoryScreen = ({
   route
 }: RootStackScreenProps<'PreviewStory'>) => {
   const navigation =
     useNavigation<RootStackScreenProps<'BottomTabs'>['navigation']>();
-  // #355 Modified to correctly remake the date in preview
   const userId = route?.params?.userId;
   const profileIds = route?.params?.profileIds || [];
   const { data, isLoading, refetch } = useCurrentStories(userId || '');
-  const [previewStory, setPreviewStory] = useState<StoriesData | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [showLoading, setShowLoading] = useState(true);
   const [currentUserId, setCurrentUserId] = useState<string | undefined>(userId);
+  const [formattedStories, setFormattedStories] = useState<StoriesData | null>(null);
+  const { isRefetchStory } = useRefetchStory();
 
-  const transformStoryData = useCallback((storyData: any) => {
-    if (!storyData?.success || !storyData?.data?.stories?.length) {
-      return;
+  const formatStoriesData = useCallback((storyData: any): StoriesData | null => {
+    if (!storyData?.success) {
+      return null;
     }
 
-    const allStories = storyData.data.stories.map((story: any) => {
+    let storiesArray: any[] = [];
+
+    if (Array.isArray((storyData as any)?.data)) {
+      storiesArray = (storyData as any).data;
+    }
+    else if (Array.isArray((storyData as any)?.data?.stories)) {
+      storiesArray = (storyData as any).data.stories;
+    }
+
+    if (!storiesArray.length) {
+      return null;
+    }
+
+    const allStories = storiesArray.map((story: any) => {
       if (!story?.story_images?.length) {
         return null;
       }
@@ -79,23 +93,22 @@ const PreviewStoryScreen = ({
     }).filter(Boolean);
 
     if (allStories.length > 0) {
-      setPreviewStory({
+      return {
         id: allStories[0].id,
         content: allStories.reduce((acc: any[], story: any) => [...acc, ...story.content], []),
         file: null,
         date: new Date()
-      } as StoriesData);
+      } as StoriesData;
+    }
 
-      if (storyData.data.profile) {
-        const { id, user_id, username, nickname, profile_photo } = storyData.data.profile;
-        setUser({
-          id,
-          user_id,
-          username,
-          nickname,
-          profile_photo: profile_photo || ''
-        } as unknown as User);
-      }
+    return null;
+  }, []);
+
+  const handleFetchStories = useCallback(async (newUserId: number) => {
+    try {
+      console.log('Fetching stories for user:', newUserId);
+    } catch (error) {
+      console.error('Error fetching stories:', error);
     }
   }, []);
 
@@ -107,9 +120,27 @@ const PreviewStoryScreen = ({
 
   useEffect(() => {
     if (currentUserId && data?.success) {
-      transformStoryData(data);
+      let profileData: any = null;
+
+      if (Array.isArray((data as any)?.data) && (data as any)?.data?.length > 0) {
+        profileData = (data as any).data[0]?.profile;
+      }
+      else if ((data as any)?.data?.profile) {
+        profileData = (data as any).data.profile;
+      }
+
+      if (profileData) {
+        const { id, user_id, username, nickname, profile_photo } = profileData;
+        setUser({
+          id,
+          user_id,
+          username,
+          nickname,
+          profile_photo: profile_photo || ''
+        } as unknown as User);
+      }
     }
-  }, [currentUserId, data, transformStoryData]);
+  }, [currentUserId, data]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -119,13 +150,22 @@ const PreviewStoryScreen = ({
     return () => clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    if (data) {
+      const stories = formatStoriesData(data);
+      setFormattedStories(stories);
+    }
+  }, [data, formatStoriesData, isLoading, isRefetchStory]);
+
   async function handleCustomTapLeft(userId: string) {
     const currentIndex = profileIds.indexOf(Number(userId));
 
     if (currentIndex > 0 && profileIds[currentIndex - 1] !== undefined) {
-      const prevUserId = profileIds[currentIndex - 1].toString();
-      setCurrentUserId(prevUserId);
-      await handleFetchStories(Number(prevUserId));
+      const prevUserId = profileIds[currentIndex - 1]?.toString();
+      if (prevUserId) {
+        setCurrentUserId(prevUserId);
+        await handleFetchStories(Number(prevUserId));
+      }
     } else {
       handleClose();
     }
@@ -135,9 +175,11 @@ const PreviewStoryScreen = ({
     const currentIndex = profileIds.indexOf(Number(userId));
 
     if (currentIndex < profileIds.length - 1 && profileIds[currentIndex + 1] !== undefined) {
-      const nextUserId = profileIds[currentIndex + 1].toString();
-      setCurrentUserId(nextUserId);
-      await handleFetchStories(Number(nextUserId));
+      const nextUserId = profileIds[currentIndex + 1]?.toString();
+      if (nextUserId) {
+        setCurrentUserId(nextUserId);
+        await handleFetchStories(Number(nextUserId));
+      }
     } else {
       handleClose();
     }
@@ -145,33 +187,22 @@ const PreviewStoryScreen = ({
 
   function handleClose() {
     navigation.goBack();
-    setPreviewStory(null);
   }
 
-  const PreviewStoryComponent = React.useMemo(() => {
-    if (!previewStory || !user) return null;
-
-    return (
-      <PreviewStory
-        stories={previewStory}
-        setStories={setPreviewStory}
-        handleClose={handleClose}
-        release
-        user={user}
-        music={null}
-        customTapLeft={handleCustomTapLeft}
-        customTapRight={handleCustomTapRight}
-        preview
-      />
-    );
-  }, [previewStory, user, handleClose, handleCustomTapLeft, handleCustomTapRight]);
-
-  return showLoading || isLoading || !currentUserId ? (
+  return isLoading || !formattedStories ? (
     <LoadingModal />
-  ) : previewStory ? (
-    PreviewStoryComponent
   ) : (
-    <LoadingModal />
+    <PreviewStory
+      stories={formattedStories}
+      setStories={() => { }}
+      handleClose={handleClose}
+      release
+      user={user}
+      music={null}
+      customTapLeft={handleCustomTapLeft}
+      customTapRight={handleCustomTapRight}
+      preview
+    />
   );
 };
 

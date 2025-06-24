@@ -82,7 +82,7 @@ export interface AddReelSendData {
   privacy: 'EVERYONE' | 'FOLLOWERS' | 'CLOSE_FRIENDS';
   block_people: string[] | null;
   people: string[] | null;
-  schedule_publish: Date | null;
+  schedule_publish: string | null;
   poll: {
     question: string;
     answers: string[];
@@ -440,7 +440,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
           people: reel.people
             ? reel.people.map(person => String(person.id))
             : null,
-          schedule_publish: reel.publishDate ? reel.publishDate : null,
+          schedule_publish: reel.publishDate ? reel.publishDate.toISOString().replace('Z', '') : null,
           poll: reel.poll
             ? {
               question: reel.poll.question,

@@ -32,6 +32,28 @@
 		<dict>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>com.alemxapp.main</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>alemx</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>com.alemxapp.reels</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>alemx</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>com.alemxapp.posts</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>alemx</string>
@@ -50,6 +72,7 @@
 	<array>
 		<string>fbapi</string>
 		<string>fb-messenger-share-api</string>
+		<string>alemx</string>
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
