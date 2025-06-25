@@ -214,12 +214,12 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
     }
   ];
 
-  const menuTypes: DropDownReelsType[] = [
+  const menuTypes: DropDownReelsType[] = activeItem?.allow_download ? [
     {
       title: 'Add to bookmarks',
       svg: <SaveReelsIcon />,
       onPress: () => {
-        handleAddToBookmarksReel(activeItem?.reel_id as string);
+        handleAddToBookmarksReel(activeItem?.reel_id as string, true);
       }
     },
     {
@@ -230,6 +230,39 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
         saveMediaToGallery(
           activeItem?.reel_images[0]?.images.image_url as string
         );
+      }
+    },
+    {
+      title: 'Settings',
+      svg: <SettingsReelsIcon />,
+      onPress: () => {
+        handlePressOutside();
+        navigation.navigate('EditReel', {
+          reelId: activeItem?.reel_id as string,
+          refetch: refetch
+        });
+      }
+    },
+    {
+      title: 'Add to archive',
+      svg: <ArchiveReelsIcon />,
+      onPress: () => handleAddToArchiveReel(activeItem?.reel_id as string)
+    },
+    {
+      title: 'Delete reel',
+      svg: <TrashIcon color='#ff8000' />,
+      onPress: () => {
+        handlePressOutside();
+        setIsVisibleDelete(true);
+      },
+      customColor: 'text-[#ff8000]'
+    }
+  ] : [
+    {
+      title: 'Add to bookmarks',
+      svg: <SaveReelsIcon />,
+      onPress: () => {
+        handleAddToBookmarksReel(activeItem?.reel_id as string, true);
       }
     },
     {
@@ -587,27 +620,37 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
   async function handleAddToArchiveReel(reel_id: string) {
     if (reel_id) {
       try {
-        await addToArchiveReel(reel_id);
+        const response = await addToArchiveReel(reel_id);
+
+        if (response?.success === false && response?.error === 'ReelArchived') {
+          showErrorToast('This reel is already in your archive');
+        } else {
+          showSuccessToast('Reel added to archive');
+        }
+
         handlePressOutside();
         setIsVisibleTimeHide(true);
-        // Buttons in "..." context window are not clickable on the Reels Page #458
-        showSuccessToast('Reel added to archive');
       } catch (e) {
         console.error('Error adding to archive: ' + e);
+        showErrorToast('Failed to archive the reel');
       }
     }
   }
 
-  async function handleAddToBookmarksReel(reel_id: string) {
-    if (reel_id) {
-      try {
-        await addToBookmarksReel(reel_id);
-        handlePressOutside();
-        // Buttons in "..." context window are not clickable on the Reels Page #458
-        showSuccessToast('The reel has been added to your bookmarks');
-      } catch (e) {
-        console.error('Error adding to archive: ' + e);
+  async function handleAddToBookmarksReel(reel_id: string, isBookmarks: boolean) {
+    try {
+      const response = await addToBookmarksReel(reel_id);
+
+      if (response?.is_saved) {
+        showSuccessToast('The reel is already in your bookmarks');
+      } else {
+        showErrorToast('The reel is already in your bookmarks');
       }
+
+      handlePressOutside();
+    } catch (e) {
+      console.log('Error save reel: ' + e);
+      showErrorToast('Failed to save the reel');
     }
   }
 
@@ -815,8 +858,7 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
                       source={{ uri: item.profile.profile_photo }}
                     />
                     <Text className='font-normal text-[14px] text-center text-lm-primary ml-[10px]'>
-                      {/* Your real */}
-                      {item.reel_music && 'music'}
+                      Your real
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -867,9 +909,9 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
                   handleLikeReelToggle(item.reel_id);
                 }}>
                 {item.is_liked ? <HeartFullReelsIcon /> : <HeartReelsIcon />}
-                <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
+                {item.show_likes && <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
                   {item.total_likes}
-                </Text>
+                </Text>}
               </TouchableOpacity>
               <TouchableOpacity
                 className='flex-col items-center my-[20px]'
@@ -878,9 +920,9 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
                   handleOpenSheetComments();
                 }}>
                 <ChatReelsIcon />
-                <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
+                {item.allow_comments && <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
                   {item.total_comments}
-                </Text>
+                </Text>}
               </TouchableOpacity>
               <TouchableOpacity
                 className='flex-col items-center'
@@ -889,9 +931,9 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
                   handleOpenSheet();
                 }}>
                 <ShareReelsIcon />
-                <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
+                {item.show_shares && <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
                   {item.total_shares}
-                </Text>
+                </Text>}
               </TouchableOpacity>
               <IconButton
                 className='mt-[40px]'
@@ -1319,7 +1361,7 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
         sheetRef={commentsSheetRef}
         isSheetOpen={isOpenComments}
         reelsId={activeItem?.reel_id as string}
-        allowComments
+        allowComments={!!activeItem?.allow_comments}
         photoReel={activeItem?.reel_images[0]?.images.image_url || ''}
         toggleShareReel={handleShareReelToggle}
         toggleCommentsReel={handleCommentsReelToggle}

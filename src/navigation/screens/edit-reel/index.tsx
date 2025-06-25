@@ -252,6 +252,7 @@ function EditReelScreen({
           default:
             throw new Error('Unknown setting title');
         }
+        await refetch();
       } catch (error) {
         console.error(`Failed to update "${setting.title}":`, error);
 
