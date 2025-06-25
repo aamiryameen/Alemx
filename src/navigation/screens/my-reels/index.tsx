@@ -527,7 +527,16 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
     try {
       setIsRefreshing(true);
       setStoredReels([]);
-      await refetch();
+      const result = await refetch();
+
+      console.log('[ReelsScreen] Refresh result:', result);
+
+      if (result.data?.pages?.[0]?.data) {
+        console.log('[ReelsScreen] Setting new data:', result.data.pages[0].data.length, 'items');
+        setStoredReels(result.data.pages[0].data);
+      } else {
+        console.log('[ReelsScreen] No data in refresh result');
+      }
     } catch (error) {
       console.error('[ReelsScreen] Error refreshing:', error);
     } finally {
@@ -951,17 +960,11 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
   }
 
   useEffect(() => {
-    if (data?.pages?.[0]?.data) {
-      setStoredReels(data.pages[0].data);
-    }
-  }, []);
-
-  useEffect(() => {
     if (data?.pages) {
       const newReels = data.pages.flatMap(page => page.data || []);
 
       if (newReels.length > 0) {
-        if (data.pages.length === 1) {
+        if (data.pages.length === 1 || isRefreshing) {
           setStoredReels(newReels);
         } else {
           setStoredReels(prevReels => {
@@ -974,13 +977,13 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
         }
       }
     }
-  }, [data]);
+  }, [data, isRefreshing]);
 
   useEffect(() => {
-    if (reelsData.length === 0 && !isLoading && !isFetchingNextPage) {
+    if (reelsData.length === 0 && !isLoading && !isFetchingNextPage && !isRefreshing) {
       refetch();
     }
-  }, [reelsData.length, isLoading, isFetchingNextPage, refetch]);
+  }, [reelsData.length, isLoading, isFetchingNextPage, isRefreshing, refetch]);
 
   useEffect(() => {
     if (activeItem) {
