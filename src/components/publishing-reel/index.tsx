@@ -89,7 +89,7 @@ export interface AddReelSendData {
     anonymous: boolean;
     multiple_choice: boolean;
     vote_change: boolean;
-    end_time: Date | null;
+    end_time: string | null;
   } | null;
   status: 'PUBLISHED' | 'DRAFT';
 }
@@ -448,7 +448,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
               anonymous: reel.poll.anonymousPoll,
               multiple_choice: reel.poll.multipleAnswers,
               vote_change: reel.poll.disableVoteChange,
-              end_time: reel.poll.endTime ? reel.poll.endTime : null
+              end_time: reel.poll.endTime ? reel.poll.endTime.toISOString().replace('Z', '') : null
             }
             : null,
           status
