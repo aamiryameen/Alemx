@@ -93,23 +93,18 @@ const PreviewStoryScreen = ({
     }).filter(Boolean);
 
     if (allStories.length > 0) {
-      return {
-        id: allStories[0].id,
-        content: allStories.reduce((acc: any[], story: any) => [...acc, ...story.content], []),
-        file: null,
-        date: new Date()
-      } as StoriesData;
+      const firstStory = allStories[0];
+      if (firstStory) {
+        return {
+          id: firstStory.id,
+          content: allStories.reduce((acc: any[], story: any) => [...acc, ...story.content], []),
+          file: null,
+          date: new Date()
+        } as StoriesData;
+      }
     }
 
     return null;
-  }, []);
-
-  const handleFetchStories = useCallback(async (newUserId: number) => {
-    try {
-      console.log('Fetching stories for user:', newUserId);
-    } catch (error) {
-      console.error('Error fetching stories:', error);
-    }
   }, []);
 
   useEffect(() => {
@@ -164,7 +159,36 @@ const PreviewStoryScreen = ({
       const prevUserId = profileIds[currentIndex - 1]?.toString();
       if (prevUserId) {
         setCurrentUserId(prevUserId);
-        await handleFetchStories(Number(prevUserId));
+        try {
+          const newData = await getNextPrevStory(Number(prevUserId));
+          if (newData?.success) {
+            const stories = formatStoriesData(newData);
+            setFormattedStories(stories);
+
+            let profileData: any = null;
+            if (Array.isArray((newData as any)?.data) && (newData as any)?.data?.length > 0) {
+              profileData = (newData as any).data[0]?.profile;
+            }
+            else if ((newData as any)?.data?.profile) {
+              profileData = (newData as any).data.profile;
+            }
+
+            if (profileData) {
+              const { id, user_id, username, nickname, profile_photo } = profileData;
+              setUser({
+                id,
+                user_id,
+                username,
+                nickname,
+                profile_photo: profile_photo || ''
+              } as unknown as User);
+            }
+          } else {
+            handleClose();
+          }
+        } catch (error) {
+          handleClose();
+        }
       }
     } else {
       handleClose();
@@ -178,7 +202,37 @@ const PreviewStoryScreen = ({
       const nextUserId = profileIds[currentIndex + 1]?.toString();
       if (nextUserId) {
         setCurrentUserId(nextUserId);
-        await handleFetchStories(Number(nextUserId));
+        try {
+          const newData = await getNextPrevStory(Number(nextUserId));
+          if (newData?.success) {
+            const stories = formatStoriesData(newData);
+            setFormattedStories(stories);
+
+            let profileData: any = null;
+            if (Array.isArray((newData as any)?.data) && (newData as any)?.data?.length > 0) {
+              profileData = (newData as any).data[0]?.profile;
+            }
+            else if ((newData as any)?.data?.profile) {
+              profileData = (newData as any).data.profile;
+            }
+
+            if (profileData) {
+              const { id, user_id, username, nickname, profile_photo } = profileData;
+              setUser({
+                id,
+                user_id,
+                username,
+                nickname,
+                profile_photo: profile_photo || ''
+              } as unknown as User);
+            }
+          } else {
+            handleClose();
+          }
+        } catch (error) {
+          console.error('handleCustomTapRight - error loading stories:', error);
+          handleClose();
+        }
       }
     } else {
       handleClose();

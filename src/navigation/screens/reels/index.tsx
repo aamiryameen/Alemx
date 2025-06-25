@@ -327,12 +327,18 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
 
   async function handleSaveReel() {
     try {
-      await addToBookmarksReel(activeItem?.reel_id as string);
+      const response = await addToBookmarksReel(activeItem?.reel_id as string);
+
+      if (response?.is_saved) {
+        showErrorToast('This reel is already saved');
+      } else {
+        showSuccessToast('The reel has been successfully saved');
+      }
+
       handlePressOutside();
-      // Buttons in "..." context window are not clickable on the Reels Page #458
-      showSuccessToast('The reel has been successfully saved');
     } catch (e) {
       console.log('Error save reel: ' + e);
+      showErrorToast('Failed to save the reel');
     }
   }
 
