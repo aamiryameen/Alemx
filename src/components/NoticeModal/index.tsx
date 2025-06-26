@@ -36,33 +36,14 @@ const NoticeModal = ({
       isVisible={isOpen}
       onBackdropPress={() => setIsOpen(false)}
       onBackButtonPress={() => setIsOpen(false)}
-      backdropOpacity={0.7}
-      animationIn='fadeIn'
-      animationOut='fadeOut'
-      customBackdrop={
-        <Pressable
-          style={{
-            flex: 1,
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0
-          }}
-          onPress={() => setIsOpen(false)}>
-          <BlurView
-            style={{
-              flex: 1
-            }}
-            blurType='dark'
-            blurAmount={24}
-            reducedTransparencyFallbackColor='black'
-          />
-        </Pressable>
-      }>
-      <TouchableOpacity
-        className='flex-1 justify-center items-center'
-        onPress={() => setIsOpen(false)}>
+      style={{ margin: 0 }}
+      animationIn="fadeIn"
+      animationOut="fadeOut"
+      backdropOpacity={0.5}
+      statusBarTranslucent={true}
+      coverScreen={true}
+    >
+      <View className='flex-1 justify-center items-center bg-transparent'>
         {type === 'bad' && (
           <TouchableWithoutFeedback>
             <View className='bg-blue-1 rounded-lg w-[358px] h-auto border border-blue-2 px-4 py-[25px] items-center'>
@@ -108,7 +89,7 @@ const NoticeModal = ({
             </View>
           </TouchableWithoutFeedback>
         )}
-      </TouchableOpacity>
+      </View>
     </Modal>
   );
 };

@@ -162,7 +162,7 @@ function LocationReelsScreen({
           }}>
           {location && <Marker coordinate={location as unknown as LatLng} />}
         </MapView>
-        {!isFullMap && (
+        {/* {!isFullMap && (
           <BottomSheet
             ref={sheetRef}
             index={0}
@@ -219,7 +219,7 @@ function LocationReelsScreen({
               </View>
             </ScrollView>
           </BottomSheet>
-        )}
+        )} */}
       </View>
     </SafeAreaView>
   );

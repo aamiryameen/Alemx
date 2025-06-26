@@ -21,36 +21,60 @@ function BlurButton({
   height,
   borderRadius
 }: BlurButtonProps) {
-  return IS_IOS ? (
-    <BlurView
-      blurType='light'
-      blurAmount={10}
-      style={{
-        borderRadius: borderRadius,
-        justifyContent: 'center',
-        alignItems: 'center',
-        borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.05)'
-      }}>
-      <IconButton
-        onPress={handleClick}
+  //   return !IS_IOS ? (
+  //     <BlurView
+  //       blurType='light'
+  //       blurAmount={10}
+  //       style={{
+  //         borderRadius: borderRadius,
+  //         justifyContent: 'center',
+  //         alignItems: 'center',
+  //         borderWidth: 1,
+  //         borderColor: 'rgba(255, 255, 255, 0.05)'
+  //       }}>
+  //       <IconButton
+  //         onPress={handleClick}
+  //         style={{
+  //           width: width,
+  //           height: height
+  //         }}>
+  //         {icon}
+  //       </IconButton>
+  //     </BlurView>
+  //   ) : (
+  //     <View className='bg-[#6a6f7d] rounded-full border border-gray-10'>
+  //       <IconButton
+  //         onPress={handleClick}
+  //         style={{
+  //           width: width,
+  //           height: height
+  //         }}>
+  //         {icon}
+  //       </IconButton>
+  //     </View>
+  //   );
+
+  return (
+    <View className='overflow-hidden rounded-full'>
+      <BlurView
+        blurType='light'
+        blurAmount={10}
         style={{
-          width: width,
-          height: height
+          borderRadius: borderRadius,
+          justifyContent: 'center',
+          alignItems: 'center',
+          borderWidth: 1,
+          borderColor: 'rgba(255, 255, 255, 0.05)'
         }}>
-        {icon}
-      </IconButton>
-    </BlurView>
-  ) : (
-    <View className='bg-[#6a6f7d] rounded-full border border-gray-10'>
-      <IconButton
-        onPress={handleClick}
-        style={{
-          width: width,
-          height: height
-        }}>
-        {icon}
-      </IconButton>
+        <IconButton
+          onPress={handleClick}
+          style={{
+            width: width,
+            height: height
+          }}>
+          {icon}
+        </IconButton>
+      </BlurView>
     </View>
   );
 }

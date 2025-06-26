@@ -47,11 +47,57 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
     latitude: number;
     longitude: number;
   } | null>(null);
+  const [isLoadingLocation, setIsLoadingLocation] = useState(false);
   const [keyboardHeight] = useState(new Animated.Value(0));
 
   const parseCoordinate = (value: any): number => {
     const parsed = parseFloat(value);
     return isNaN(parsed) ? 0 : parsed;
+  };
+
+  const checkLocationPermission = async (): Promise<boolean> => {
+    if (IS_ANDROID) {
+      try {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION as Permission
+        );
+        return granted === PermissionsAndroid.RESULTS.GRANTED;
+      } catch (err) {
+        console.warn('Error requesting location permission:', err);
+        return false;
+      }
+    }
+    return true;
+  };
+
+  const requestUserLocation = async () => {
+    const hasPermission = await checkLocationPermission();
+    if (!hasPermission) {
+      console.warn('Location permission not granted');
+      return;
+    }
+
+    setIsLoadingLocation(true);
+
+    Geolocation.getCurrentPosition(
+      position => {
+        const { latitude, longitude } = position.coords;
+        console.log('User location obtained:', { latitude, longitude });
+        setUserLocation({ latitude, longitude });
+        setIsLoadingLocation(false);
+      },
+      error => {
+        console.warn('Error getting location:', error.code, error.message);
+        setIsLoadingLocation(false);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 10000,
+        forceRequestLocation: true,
+        showLocationDialog: true
+      }
+    );
   };
 
   function handleSearch(value: string) {
@@ -81,46 +127,59 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
   const memoizedMapView = useMemo(() => {
     const initialRegion = location || userLocation;
 
-    const defaultRegion = {
-      latitude: 0,
-      longitude: 0,
-      latitudeDelta: 0.01,
-      longitudeDelta: 0.01
-    };
-
-    if (
-      !initialRegion ||
-      isNaN(initialRegion.latitude) ||
-      isNaN(initialRegion.longitude) ||
-      (initialRegion.latitude === 0 && initialRegion.longitude === 0)
-    ) {
+    if (location) {
       return (
         <MapView
-          key='default'
+          key='active-location'
           style={{ flex: 1 }}
-          initialRegion={defaultRegion}
           onPress={e => {
             const { latitude, longitude } = e.nativeEvent.coordinate;
             setLocation({ latitude, longitude });
+          }}
+          initialRegion={{
+            latitude: location.latitude,
+            longitude: location.longitude,
+            latitudeDelta: 0.01,
+            longitudeDelta: 0.01
           }}>
-          {location && <Marker coordinate={location} />}
+          <Marker coordinate={location} />
+        </MapView>
+      );
+    }
+
+    if (userLocation) {
+      return (
+        <MapView
+          key='user-location'
+          style={{ flex: 1 }}
+          onPress={e => {
+            const { latitude, longitude } = e.nativeEvent.coordinate;
+            setLocation({ latitude, longitude });
+          }}
+          initialRegion={{
+            latitude: userLocation.latitude,
+            longitude: userLocation.longitude,
+            latitudeDelta: 0.01,
+            longitudeDelta: 0.01
+          }}>
+          <Marker coordinate={userLocation} />
         </MapView>
       );
     }
 
     return (
       <MapView
-        key='default'
+        key='world'
         style={{ flex: 1 }}
+        initialRegion={{
+          latitude: 20,
+          longitude: 0,
+          latitudeDelta: 60,
+          longitudeDelta: 60
+        }}
         onPress={e => {
           const { latitude, longitude } = e.nativeEvent.coordinate;
           setLocation({ latitude, longitude });
-        }}
-        initialRegion={{
-          latitude: initialRegion.latitude,
-          longitude: initialRegion.longitude,
-          latitudeDelta: 0.01,
-          longitudeDelta: 0.01
         }}>
         {location && <Marker coordinate={location} />}
       </MapView>
@@ -138,27 +197,7 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
   }, [activeLocation]);
 
   useEffect(() => {
-    const requestLocation = async () => {
-      Geolocation.getCurrentPosition(
-        position => {
-          const { latitude, longitude } = position.coords;
-          setUserLocation({ latitude, longitude });
-        },
-        error => {
-          console.warn(error.code, error.message);
-          setUserLocation({ latitude: 0, longitude: 0 });
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 15000,
-          maximumAge: 10000,
-          forceRequestLocation: true,
-          showLocationDialog: true
-        }
-      );
-    };
-
-    requestLocation();
+    requestUserLocation();
   }, []);
 
   useEffect(() => {
@@ -184,6 +223,10 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
 
   function handleSwitchTab(tab: 'search' | 'map') {
     setActiveTab(tab);
+
+    if (tab === 'map' && !userLocation && !isLoadingLocation) {
+      requestUserLocation();
+    }
   }
 
   return (
@@ -197,26 +240,22 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
       />
       <View className='flex flex-row w-full px-4 mt-1 mb-3'>
         <TouchableOpacity
-          className={`flex-1 justify-center items-center border-b h-8 ${
-            activeTab === 'search' ? 'border-red-1' : 'border-transparent'
-          }`}
+          className={`flex-1 justify-center items-center border-b h-8 ${activeTab === 'search' ? 'border-red-1' : 'border-transparent'
+            }`}
           onPress={() => handleSwitchTab('search')}>
           <Text
-            className={`font-inter text-xs font-normal  ${
-              activeTab === 'search' ? 'opacity-100' : 'opacity-30'
-            } text-white`}>
+            className={`font-inter text-xs font-normal  ${activeTab === 'search' ? 'opacity-100' : 'opacity-30'
+              } text-white`}>
             Search
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          className={`flex-1 justify-center items-center border-b h-8 ${
-            activeTab === 'map' ? 'border-red-1' : 'border-transparent'
-          }`}
+          className={`flex-1 justify-center items-center border-b h-8 ${activeTab === 'map' ? 'border-red-1' : 'border-transparent'
+            }`}
           onPress={() => handleSwitchTab('map')}>
           <Text
-            className={`font-inter text-xs font-normal ${
-              activeTab === 'map' ? 'opacity-100' : 'opacity-30'
-            } text-white`}>
+            className={`font-inter text-xs font-normal ${activeTab === 'map' ? 'opacity-100' : 'opacity-30'
+              } text-white`}>
             Map
           </Text>
         </TouchableOpacity>
@@ -256,7 +295,7 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
                         {(!activeLocation &&
                           !searchQuery &&
                           (!locations || locations.length === 0)) ||
-                        (searchQuery && locations && locations.length === 0) ? (
+                          (searchQuery && locations && locations.length === 0) ? (
                           <View className='mt-[22px] flex-col justify-center items-center px-[40px]'>
                             <LocationNotFoundIcon
                               width={60}
@@ -335,11 +374,31 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
       {activeTab === 'map' && (
         <View className='relative flex-1'>
           {memoizedMapView}
+          {isLoadingLocation && (
+            <View className='absolute top-4 left-4 right-4 bg-black bg-opacity-50 rounded-lg p-3'>
+              <Text className='font-inter text-sm text-white text-center'>
+                Getting your location...
+              </Text>
+            </View>
+          )}
+          {!isLoadingLocation && !userLocation && !location && (
+            <View className='absolute top-4 left-4 right-4 bg-black bg-opacity-50 rounded-lg p-3'>
+              <Text className='font-inter text-sm text-white text-center mb-2'>
+                Location not available
+              </Text>
+              <TouchableOpacity
+                className='bg-red-1 rounded-lg p-2'
+                onPress={requestUserLocation}>
+                <Text className='font-inter text-sm font-semibold text-lm-primary text-center'>
+                  Get My Location
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
           <View className='absolute left-0 bottom-7 w-full px-4'>
             <TouchableOpacity
-              className={`flex-1 justify-center items-center bg-red-1 h-[49px] rounded-lg ${
-                !location && 'opacity-50'
-              }`}
+              className={`flex-1 justify-center items-center bg-red-1 h-[49px] rounded-lg ${!location && 'opacity-50'
+                }`}
               onPress={() => {
                 if (handleSaveLocation && location) {
                   handleSaveLocation(location?.latitude, location?.longitude);

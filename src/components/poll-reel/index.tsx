@@ -70,6 +70,8 @@ function PollReel({ sheetRef, reel, setReel }: PollReelProps) {
   };
 
   function handleAddPoll() {
+    console.log('tempSettings: ' + JSON.stringify(tempSettings, null, 2));
+
     if (tempQuestion && tempVariants.length >= 2) {
       setReel({
         ...reel,
@@ -79,7 +81,7 @@ function PollReel({ sheetRef, reel, setReel }: PollReelProps) {
           anonymousPoll: tempSettings.anonymousPoll,
           multipleAnswers: tempSettings.multipleAnswers,
           disableVoteChange: tempSettings.disableVoteChange,
-          endTime: tempSettings.endTime
+          endTime: tempSettings.endTime ? new Date(tempSettings.endTime) : null
         }
       });
       handleSheetDismiss();
@@ -139,11 +141,10 @@ function PollReel({ sheetRef, reel, setReel }: PollReelProps) {
       <View className='flex-1 relative'>
         <TouchableOpacity className='absolute top-[-27px] right-0 z-10'>
           <Text
-            className={`font-inter font-normal text-[17px] ${
-              tempQuestion && tempVariants.length >= 2
-                ? 'text-lm-primary'
-                : 'text-gray-21'
-            }`}
+            className={`font-inter font-normal text-[17px] ${tempQuestion && tempVariants.length >= 2
+              ? 'text-lm-primary'
+              : 'text-gray-21'
+              }`}
             onPress={handleAddPoll}>
             Done
           </Text>
@@ -155,9 +156,8 @@ function PollReel({ sheetRef, reel, setReel }: PollReelProps) {
                 QUESTION
               </Text>
               <Text
-                className={`font-inter font-normal text-[13px] ${
-                  tempQuestion.length >= 70 ? 'text-[#ffa352]' : 'text-gray-22'
-                }`}>
+                className={`font-inter font-normal text-[13px] ${tempQuestion.length >= 70 ? 'text-[#ffa352]' : 'text-gray-22'
+                  }`}>
                 {tempQuestion.length}/80
               </Text>
             </View>
@@ -226,10 +226,9 @@ function PollReel({ sheetRef, reel, setReel }: PollReelProps) {
                   });
                 }}>
                 <View
-                  className={`w-[22px] h-[22px] rounded-md border border-lm-primary ${
-                    tempSettings.anonymousPoll &&
+                  className={`w-[22px] h-[22px] rounded-md border border-lm-primary ${tempSettings.anonymousPoll &&
                     'border-red-8 bg-red-8 items-center justify-center'
-                  }`}>
+                    }`}>
                   {tempSettings.anonymousPoll && (
                     <SuccessIcon width={15} height={15} />
                   )}
@@ -247,10 +246,9 @@ function PollReel({ sheetRef, reel, setReel }: PollReelProps) {
                   });
                 }}>
                 <View
-                  className={`w-[22px] h-[22px] rounded-md border border-lm-primary ${
-                    tempSettings.multipleAnswers &&
+                  className={`w-[22px] h-[22px] rounded-md border border-lm-primary ${tempSettings.multipleAnswers &&
                     'border-red-8 bg-red-8 items-center justify-center'
-                  }`}>
+                    }`}>
                   {tempSettings.multipleAnswers && (
                     <SuccessIcon width={15} height={15} />
                   )}
@@ -268,10 +266,9 @@ function PollReel({ sheetRef, reel, setReel }: PollReelProps) {
                   });
                 }}>
                 <View
-                  className={`w-[22px] h-[22px] rounded-md border border-lm-primary ${
-                    tempSettings.disableVoteChange &&
+                  className={`w-[22px] h-[22px] rounded-md border border-lm-primary ${tempSettings.disableVoteChange &&
                     'border-red-8 bg-red-8 items-center justify-center'
-                  }`}>
+                    }`}>
                   {tempSettings.disableVoteChange && (
                     <SuccessIcon width={15} height={15} />
                   )}

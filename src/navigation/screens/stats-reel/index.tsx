@@ -5,6 +5,7 @@ import FastImage from 'react-native-fast-image';
 import { Shadow } from 'react-native-shadow-2';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
+import CountryFlag from 'react-native-country-flag';
 
 import ScreenHeader from 'components/screen-header';
 import IconButton from 'components/icon-button';
@@ -37,6 +38,7 @@ import FollowReelIcon from 'assets/svgs/follow-reel.svg';
 import ChatIcon from 'assets/svgs/chat-reels.svg';
 import RepostFullIcon from 'assets/svgs/repost-full.svg';
 import { getCountriesReel } from 'services/reels/get-countries-reel';
+import { countryCodes } from './country-codes';
 
 function StatsReelScreen({
   navigation,
@@ -152,43 +154,41 @@ function StatsReelScreen({
     if (!url) return null;
 
     return (
-      <Shadow distance={80} startColor='rgba(255,255,255,0.05)' offset={[0, 0]}>
-        <View className='rounded-3xl border border-gray-2 relative overflow-hidden'>
-          {isVideo ? (
-            <Video
-              ref={videoPlayerRef}
-              source={{ uri: url }}
-              resizeMode='cover'
-              repeat={false}
-              style={{
-                width: 134,
-                height: 239
-              }}
-              volume={0}
-            />
-          ) : (
-            <FastImage
-              className='object-cover'
-              style={{
-                width: 134,
-                height: 239
-              }}
-              source={{
-                uri: url,
-                priority: FastImage.priority.normal
-              }}
-              resizeMode={FastImage.resizeMode.cover}
-            />
-          )}
-          {created && (
-            <View className='absolute bottom-[11px] left-0 right-0 flex-1'>
-              <Text className='text-center font-inter font-normal text-[13px] text-lm-primary'>
-                {formatDateForStatReel(created)}
-              </Text>
-            </View>
-          )}
-        </View>
-      </Shadow>
+      <View className='rounded-3xl border border-gray-2 relative overflow-hidden'>
+        {isVideo ? (
+          <Video
+            ref={videoPlayerRef}
+            source={{ uri: url }}
+            resizeMode='cover'
+            repeat={false}
+            style={{
+              width: 134,
+              height: 239
+            }}
+            volume={0}
+          />
+        ) : (
+          <FastImage
+            className='object-cover'
+            style={{
+              width: 134,
+              height: 239
+            }}
+            source={{
+              uri: url,
+              priority: FastImage.priority.normal
+            }}
+            resizeMode={FastImage.resizeMode.cover}
+          />
+        )}
+        {created && (
+          <View className='absolute bottom-[11px] left-0 right-0 flex-1'>
+            <Text className='text-center font-inter font-normal text-[13px] text-lm-primary'>
+              {formatDateForStatReel(created)}
+            </Text>
+          </View>
+        )}
+      </View>
     );
   }
 
@@ -241,6 +241,13 @@ function StatsReelScreen({
     } catch (e) {
       console.log('Error fetch post: ' + e);
     }
+  };
+
+  const getCountryCode = (countryName: string): string | undefined => {
+    const entry = Object.entries(countryCodes).find(
+      ([, name]) => name.toLowerCase() === countryName.toLowerCase()
+    );
+    return entry?.[0];
   };
 
   useEffect(() => {
@@ -417,16 +424,26 @@ function StatsReelScreen({
                 keyExtractor={(_, index) => index.toString()}
                 showsVerticalScrollIndicator={false}
                 extraData={searchValue}
-                renderItem={({ item }) => (
-                  <TouchableOpacity className='flex-row items-center justify-between my-[16px]'>
-                    <Text className='font-inter font-normal text-[14px] text-lm-primary'>
-                      {item.country}
-                    </Text>
-                    <Text className='font-inter font-normal text-[14px] text-gray-22'>
-                      {item.views}
-                    </Text>
-                  </TouchableOpacity>
-                )}
+                renderItem={({ item }) => {
+                  const countryCode = getCountryCode(item.country);
+
+                  return (
+                    <View className='flex-row items-center justify-between my-[16px]'>
+                      <View className="flex-row items-center space-x-2">
+                        <View className='w-5 h-5 overflow-hidden rounded-full'>
+                          {countryCode && <CountryFlag isoCode={countryCode} size={20} style={{ width: 20, height: 20 }} />}
+                        </View>
+                        <Text className='font-inter font-normal text-[14px] text-lm-primary'>
+                          {item.country}
+                        </Text>
+                      </View>
+                      <Text className='font-inter font-normal text-[14px] text-gray-22'>
+                        {item.views}
+                      </Text>
+                    </View>
+                  );
+                }}
+
                 onEndReachedThreshold={0.5}
               />
             </View>

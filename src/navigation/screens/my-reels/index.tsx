@@ -16,7 +16,8 @@ import {
   ActivityIndicator,
   PanResponder,
   Permission,
-  AppState
+  AppState,
+  Keyboard
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Video from 'react-native-video';
@@ -94,6 +95,7 @@ import DownloadReelsIcon from 'assets/svgs/download-reels.svg';
 import SettingsReelsIcon from 'assets/svgs/settings-reel.svg';
 import ArchiveReelsIcon from 'assets/svgs/archive-reels.svg';
 import ReelsIcon from 'assets/svgs/reels.svg';
+import { RootStackScreenProps } from 'types/navigation';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 const videoHeight = 693.4545288085938;
@@ -101,7 +103,8 @@ const viewabilityConfig = {
   itemVisiblePercentThreshold: 50
 };
 
-function MyReelsScreen() {
+function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
+  const isRefetch = route.params?.isRefetch;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
@@ -112,7 +115,7 @@ function MyReelsScreen() {
   const [isPause, setIsPause] = useState<{ [key: number]: boolean }>({});
   const [previewPosition, setPreviewPosition] = useState(0);
   const [isPreviewVisible, setIsPreviewVisible] = useState(false);
-  const previewRef = useRef(null);
+  const previewRef = useRef<any>(null);
   const user = useUser(state => state.user);
   const navigation = useNavigation();
   const [isVisibleSort, setIsVisibleSort] = useState(false);
@@ -152,6 +155,7 @@ function MyReelsScreen() {
   const [musicPosition, setMusicPosition] = useState(0);
   const musicPositionRef = useRef(0);
   const shouldResumeMusicRef = useRef(false);
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
 
   const reelsData = useMemo(() => {
     return storedReels;
@@ -174,10 +178,16 @@ function MyReelsScreen() {
       title: 'RECOMMENDED',
       svg: <LikeReelsIcon />,
       onPress: () => {
-        navigation.navigate('Reels', {
-          initial: {
-            title: 'RECOMMENDED',
-            svg: <LikeReelsIcon />
+        navigation.navigate('BottomTabs', {
+          screen: 'ReelsStack',
+          params: {
+            screen: 'Reels',
+            params: {
+              initial: {
+                title: 'RECOMMENDED',
+                svg: <LikeReelsIcon />
+              }
+            }
           }
         });
         handlePressOutside();
@@ -187,10 +197,16 @@ function MyReelsScreen() {
       title: 'FRIENDS',
       svg: <FriendsReelsIcon />,
       onPress: () => {
-        navigation.navigate('Reels', {
-          initial: {
-            title: 'FRIENDS',
-            svg: <FriendsReelsIcon />
+        navigation.navigate('BottomTabs', {
+          screen: 'ReelsStack',
+          params: {
+            screen: 'Reels',
+            params: {
+              initial: {
+                title: 'FRIENDS',
+                svg: <FriendsReelsIcon />
+              }
+            }
           }
         });
         handlePressOutside();
@@ -198,12 +214,12 @@ function MyReelsScreen() {
     }
   ];
 
-  const menuTypes: DropDownReelsType[] = [
+  const menuTypes: DropDownReelsType[] = activeItem?.allow_download ? [
     {
       title: 'Add to bookmarks',
       svg: <SaveReelsIcon />,
       onPress: () => {
-        handleAddToBookmarksReel(activeItem?.reel_id as string);
+        handleAddToBookmarksReel(activeItem?.reel_id as string, true);
       }
     },
     {
@@ -214,6 +230,39 @@ function MyReelsScreen() {
         saveMediaToGallery(
           activeItem?.reel_images[0]?.images.image_url as string
         );
+      }
+    },
+    {
+      title: 'Settings',
+      svg: <SettingsReelsIcon />,
+      onPress: () => {
+        handlePressOutside();
+        navigation.navigate('EditReel', {
+          reelId: activeItem?.reel_id as string,
+          refetch: refetch
+        });
+      }
+    },
+    {
+      title: 'Add to archive',
+      svg: <ArchiveReelsIcon />,
+      onPress: () => handleAddToArchiveReel(activeItem?.reel_id as string)
+    },
+    {
+      title: 'Delete reel',
+      svg: <TrashIcon color='#ff8000' />,
+      onPress: () => {
+        handlePressOutside();
+        setIsVisibleDelete(true);
+      },
+      customColor: 'text-[#ff8000]'
+    }
+  ] : [
+    {
+      title: 'Add to bookmarks',
+      svg: <SaveReelsIcon />,
+      onPress: () => {
+        handleAddToBookmarksReel(activeItem?.reel_id as string, true);
       }
     },
     {
@@ -478,7 +527,16 @@ function MyReelsScreen() {
     try {
       setIsRefreshing(true);
       setStoredReels([]);
-      await refetch();
+      const result = await refetch();
+
+      console.log('[ReelsScreen] Refresh result:', result);
+
+      if (result.data?.pages?.[0]?.data) {
+        console.log('[ReelsScreen] Setting new data:', result.data.pages[0].data.length, 'items');
+        setStoredReels(result.data.pages[0].data);
+      } else {
+        console.log('[ReelsScreen] No data in refresh result');
+      }
     } catch (error) {
       console.error('[ReelsScreen] Error refreshing:', error);
     } finally {
@@ -571,27 +629,37 @@ function MyReelsScreen() {
   async function handleAddToArchiveReel(reel_id: string) {
     if (reel_id) {
       try {
-        await addToArchiveReel(reel_id);
+        const response = await addToArchiveReel(reel_id);
+
+        if (response?.success === false && response?.error === 'ReelArchived') {
+          showErrorToast('This reel is already in your archive');
+        } else {
+          showSuccessToast('Reel added to archive');
+        }
+
         handlePressOutside();
         setIsVisibleTimeHide(true);
-        // Buttons in "..." context window are not clickable on the Reels Page #458
-        showSuccessToast('Reel added to archive');
       } catch (e) {
         console.error('Error adding to archive: ' + e);
+        showErrorToast('Failed to archive the reel');
       }
     }
   }
 
-  async function handleAddToBookmarksReel(reel_id: string) {
-    if (reel_id) {
-      try {
-        await addToBookmarksReel(reel_id);
-        handlePressOutside();
-        // Buttons in "..." context window are not clickable on the Reels Page #458
-        showSuccessToast('The reel has been added to your bookmarks');
-      } catch (e) {
-        console.error('Error adding to archive: ' + e);
+  async function handleAddToBookmarksReel(reel_id: string, isBookmarks: boolean) {
+    try {
+      const response = await addToBookmarksReel(reel_id);
+
+      if (response?.is_saved) {
+        showSuccessToast('The reel is already in your bookmarks');
+      } else {
+        showErrorToast('The reel is already in your bookmarks');
       }
+
+      handlePressOutside();
+    } catch (e) {
+      console.log('Error save reel: ' + e);
+      showErrorToast('Failed to save the reel');
     }
   }
 
@@ -672,7 +740,6 @@ function MyReelsScreen() {
         try {
           return JSON.parse(rawFilters.replace(/'/g, '"'));
         } catch (e) {
-          console.warn('Failed to parse filters:', e);
           return null;
         }
       }
@@ -835,7 +902,7 @@ function MyReelsScreen() {
                         onPress={handleRedirectToLocation}>
                         <MarkerReelsIcon />
                         <Text className='font-inter font-normal text-[12px] text-lm-primary ml-[6px]'>
-                          {item.location.name}, {item.location.city}
+                          {item.location.country}, {item.location.city}
                         </Text>
                       </TouchableOpacity>
                     )}
@@ -851,9 +918,9 @@ function MyReelsScreen() {
                   handleLikeReelToggle(item.reel_id);
                 }}>
                 {item.is_liked ? <HeartFullReelsIcon /> : <HeartReelsIcon />}
-                <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
+                {item.show_likes && <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
                   {item.total_likes}
-                </Text>
+                </Text>}
               </TouchableOpacity>
               <TouchableOpacity
                 className='flex-col items-center my-[20px]'
@@ -862,9 +929,9 @@ function MyReelsScreen() {
                   handleOpenSheetComments();
                 }}>
                 <ChatReelsIcon />
-                <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
+                {item.allow_comments && <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
                   {item.total_comments}
-                </Text>
+                </Text>}
               </TouchableOpacity>
               <TouchableOpacity
                 className='flex-col items-center'
@@ -873,9 +940,9 @@ function MyReelsScreen() {
                   handleOpenSheet();
                 }}>
                 <ShareReelsIcon />
-                <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
+                {item.show_shares && <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
                   {item.total_shares}
-                </Text>
+                </Text>}
               </TouchableOpacity>
               <IconButton
                 className='mt-[40px]'
@@ -893,39 +960,42 @@ function MyReelsScreen() {
   }
 
   useEffect(() => {
-    if (data?.pages?.[0]?.data) {
-      setStoredReels(data.pages[0].data);
-    }
-  }, []);
-
-  useEffect(() => {
     if (data?.pages) {
       const newReels = data.pages.flatMap(page => page.data || []);
 
       if (newReels.length > 0) {
-        setStoredReels(prevReels => {
-          const uniqueNewReels = newReels.filter(
-            newReel => !prevReels.some(prevReel => prevReel.id === newReel.id)
-          );
-          const updatedReels = [...prevReels, ...uniqueNewReels];
-          return updatedReels;
-        });
+        if (data.pages.length === 1 || isRefreshing) {
+          setStoredReels(newReels);
+        } else {
+          setStoredReels(prevReels => {
+            const uniqueNewReels = newReels.filter(
+              newReel => !prevReels.some(prevReel => prevReel.id === newReel.id)
+            );
+            const updatedReels = [...prevReels, ...uniqueNewReels];
+            return updatedReels;
+          });
+        }
       }
     }
-  }, [data]);
+  }, [data, isRefreshing]);
 
   useEffect(() => {
-    if (reelsData.length === 0 && !isLoading && !isFetchingNextPage) {
+    if (reelsData.length === 0 && !isLoading && !isFetchingNextPage && !isRefreshing) {
       refetch();
     }
-  }, [reelsData.length, isLoading, isFetchingNextPage, refetch]);
+  }, [reelsData.length, isLoading, isFetchingNextPage, isRefreshing, refetch]);
 
-  // #556 Added stopping music when the application is minimized
   useEffect(() => {
     if (activeItem) {
       lastActiveItemRef.current = activeItem;
     }
   }, [activeItem]);
+
+  useEffect(() => {
+    if (isRefetch) {
+      refetch();
+    }
+  }, [isRefetch, refetch]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', nextAppState => {
@@ -1011,7 +1081,7 @@ function MyReelsScreen() {
           if (newMusic) {
             newMusic.play(success => {
               if (!success) {
-                console.error('Error playing music');
+                console.log('Error playing music');
               } else {
                 setWasPlaying(true);
               }
@@ -1112,12 +1182,33 @@ function MyReelsScreen() {
     }, [musicPlayer, navigation])
   );
 
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      () => {
+        setIsKeyboardVisible(true);
+      }
+    );
+
+    const keyboardDidHideListener = Keyboard.addListener(
+      'keyboardDidHide',
+      () => {
+        setIsKeyboardVisible(false);
+      }
+    );
+
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
+    };
+  }, []);
+
   return (
     <SafeAreaView className='flex-1 relative' edges={[]}>
       <View className='flex-1'>
         {reelsData.length > 0 ? (
           <FlatList
-            data={reelsData}
+            data={reelsData.filter(item => item.reel_music)}
             renderItem={renderItem}
             keyExtractor={item => item.id.toString()}
             pagingEnabled
@@ -1131,7 +1222,7 @@ function MyReelsScreen() {
             onEndReached={loadMoreReels}
             onEndReachedThreshold={0.5}
             refreshing={isRefreshing}
-          // onRefresh={handleRefresh}
+            onRefresh={handleRefresh}
           />
         ) : (
           <View className='w-full h-full items-center justify-center'>
@@ -1252,6 +1343,9 @@ function MyReelsScreen() {
         className='absolute top-0 left-0 w-full h-full justify-end -z-50'
         onLayout={event => {
           const { height } = event.nativeEvent.layout;
+          if (!IS_IOS && isKeyboardVisible) {
+            return;
+          }
           setHeight(IS_IOS ? height - 94 : height - 74);
         }}
       />
@@ -1270,7 +1364,7 @@ function MyReelsScreen() {
         sheetRef={commentsSheetRef}
         isSheetOpen={isOpenComments}
         reelsId={activeItem?.reel_id as string}
-        allowComments
+        allowComments={!!activeItem?.allow_comments}
         photoReel={activeItem?.reel_images[0]?.images.image_url || ''}
         toggleShareReel={handleShareReelToggle}
         toggleCommentsReel={handleCommentsReelToggle}

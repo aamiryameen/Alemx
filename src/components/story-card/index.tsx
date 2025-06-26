@@ -44,11 +44,14 @@ const StoryCard = ({
   const { day, month } = getDateInfoToStory(item.story.date);
 
   const handleNavigateToBlockAccessStory = (storyId: string) => {
-    navigation.navigate('BlockAccessStory', { storyId });
+    if (storyId) {
+      navigation.navigate('BlockAccessStory', { storyId });
+    }
   };
 
   const firstContent = item.story?.content?.[0];
   const contentUri = firstContent?.content.uri || '';
+  const storyId = item.story?.id || '';
 
   return (
     <TouchableOpacity
@@ -73,33 +76,35 @@ const StoryCard = ({
       )}
       {!isSaved ? (
         <>
-          {activeStoryMenu === item.story?.id ? (
+          {activeStoryMenu === storyId ? (
             <View
               className='absolute right-2 top-[14px] flex-col'
               style={{ rowGap: 4 }}>
               <IconButton
                 className='rounded-full bg-red-4 w-6 h-6 items-center justify-center'
                 onPress={() =>
-                  handleNavigateToBlockAccessStory(item.story?.id)
+                  handleNavigateToBlockAccessStory(storyId)
                 }>
                 <LockIcon color='white' width={12} height={12} />
               </IconButton>
               <IconButton
                 className='rounded-full bg-gray-10 w-6 h-6 items-center justify-center'
-                onPress={() => handleClickDelete(item.story?.id)}>
+                onPress={() => handleClickDelete(storyId)}>
                 <TrashIcon color='white' width={16} height={16} />
               </IconButton>
             </View>
           ) : (
             <IconButton
               className='absolute right-2 top-[14px]'
-              onPress={() => handleOpenMenu(item.story?.id)}>
+              onPress={() => handleOpenMenu(storyId)}>
               <PointsIcon />
             </IconButton>
           )}
         </>
       ) : (
-        <IconButton className='absolute right-2 top-[14px] rounded-full bg-gray-10 w-6 h-6 items-center justify-center'>
+        <IconButton
+          className='absolute right-2 top-[14px] rounded-full bg-gray-10 w-6 h-6 items-center justify-center'
+          onPress={() => handleClickDelete(storyId)}>
           <TrashIcon color='white' width={16} height={16} />
         </IconButton>
       )}

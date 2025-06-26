@@ -82,13 +82,14 @@ export interface AddReelSendData {
   privacy: 'EVERYONE' | 'FOLLOWERS' | 'CLOSE_FRIENDS';
   block_people: string[] | null;
   people: string[] | null;
-  schedule_publish: Date | null;
+  schedule_publish: string | null;
   poll: {
     question: string;
     answers: string[];
     anonymous: boolean;
     multiple_choice: boolean;
     vote_change: boolean;
+    end_time: string | null;
   } | null;
   status: 'PUBLISHED' | 'DRAFT';
 }
@@ -286,11 +287,13 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
           intensity: number | null;
         } = { filter: null, intensity: null }
       ) => {
+        const isVideo = image.type?.toLowerCase().startsWith('video/');
+
         const wallpaperFile = {
           uri: image.uri.startsWith('/') ? `file://${image.uri}` : image.uri,
           fileName: image.fileName,
           fileSize: image.fileSize,
-          type: image.type,
+          type: isVideo ? 'video/mp4' : image.type,
           height: image.height,
           width: image.width
         };
@@ -372,9 +375,9 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
           uri: image.uri.startsWith('/') ? `file://${image.uri}` : image.uri,
           fileName: image.fileName,
           fileSize: image.fileSize,
-          type: image.type,
+          type: "image/jpeg",
           height: image.height,
-          width: image.width
+          width: image.width,
         };
 
         const formData = new FormData();
@@ -437,18 +440,21 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
           people: reel.people
             ? reel.people.map(person => String(person.id))
             : null,
-          schedule_publish: reel.publishDate ? reel.publishDate : null,
+          schedule_publish: reel.publishDate ? reel.publishDate.toISOString().replace('Z', '') : null,
           poll: reel.poll
             ? {
               question: reel.poll.question,
               answers: reel.poll.variants,
               anonymous: reel.poll.anonymousPoll,
               multiple_choice: reel.poll.multipleAnswers,
-              vote_change: reel.poll.disableVoteChange
+              vote_change: reel.poll.disableVoteChange,
+              end_time: reel.poll.endTime ? reel.poll.endTime.toISOString().replace('Z', '') : null
             }
             : null,
           status
         };
+
+        console.log('reelData: ' + JSON.stringify(reelData, null, 2));
 
         formData.append('data', JSON.stringify(reelData));
 

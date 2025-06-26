@@ -13,6 +13,11 @@
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
 {
+  NSLog(@"AppDelegate: didFinishLaunchingWithOptions called");
+  if (launchOptions[UIApplicationLaunchOptionsURLKey]) {
+    NSLog(@"AppDelegate: Launched with URL: %@", launchOptions[UIApplicationLaunchOptionsURLKey]);
+  }
+  
   // Initialize Firebase
   [FIRApp configure];
 
@@ -57,6 +62,7 @@
 // Add Branch openURL method
 - (BOOL)application:(UIApplication *)app openURL:(NSURL *)url options:(NSDictionary<UIApplicationOpenURLOptionsKey,id> *)options
 {
+  NSLog(@"AppDelegate: openURL called with URL: %@", url.absoluteString);
   [RNBranch application:app openURL:url options:options];
   return [RCTLinkingManager application:app openURL:url options:options];
 }
@@ -65,10 +71,19 @@
 - (BOOL)application:(UIApplication *)application continueUserActivity:(NSUserActivity *)userActivity
  restorationHandler:(void (^)(NSArray<id<UIUserActivityRestoring>> * _Nullable))restorationHandler
 {
+  NSLog(@"AppDelegate: continueUserActivity called with URL: %@", userActivity.webpageURL.absoluteString);
   [RNBranch continueUserActivity:userActivity];
   return [RCTLinkingManager application:application
                   continueUserActivity:userActivity
                     restorationHandler:restorationHandler];
+}
+
+// Add method for older iOS versions
+- (BOOL)application:(UIApplication *)application openURL:(NSURL *)url sourceApplication:(NSString *)sourceApplication annotation:(id)annotation
+{
+  NSLog(@"AppDelegate: openURL (old method) called with URL: %@", url.absoluteString);
+  [RNBranch application:application openURL:url sourceApplication:sourceApplication annotation:annotation];
+  return [RCTLinkingManager application:application openURL:url sourceApplication:sourceApplication annotation:annotation];
 }
 
 @end

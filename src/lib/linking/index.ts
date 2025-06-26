@@ -7,7 +7,7 @@ import { BASE_APP_URL_SCHEME, BASE_URL } from '@env';
 import type { RootStackParamList } from 'types/navigation';
 import type { LinkingOptions } from '@react-navigation/native';
 import useFieldLinkAuth from 'store/link';
-import { navigationBottomTabsRef, navigationRef } from 'lib/utils/navigation';
+import { navigationRef } from 'lib/utils/navigation';
 
 function handleReferralCode(url: string) {
   if (url && url.includes('user')) {
@@ -27,7 +27,8 @@ export const APP_LINKS = {
   messages: 'messages/',
   login: 'login/',
   register: 'register/',
-  post: 'post/'
+  post: 'post/',
+  reels: 'reels/'
 } as const;
 
 const APP_LINKING_CONFIG: LinkingOptions<RootStackParamList>['config'] = {
@@ -48,6 +49,16 @@ const APP_LINKING_CONFIG: LinkingOptions<RootStackParamList>['config'] = {
           screens: {
             Messages: {
               path: `${APP_LINKS.messages}:userId/:chatUser`
+            }
+          }
+        },
+        ReelsStack: {
+          screens: {
+            Reels: {
+              path: APP_LINKS.reels
+            },
+            ReelView: {
+              path: `${APP_LINKS.reels}:reelId`
             }
           }
         }
@@ -120,37 +131,91 @@ export const APP_LINKING = {
   config: APP_LINKING_CONFIG,
   async getInitialURL() {
     const url = await Linking.getInitialURL();
+    console.log('getInitialURL called, result:', url);
 
     if (url) {
+      console.log('Initial URL:', url);
+      console.log('Initial URL type:', typeof url);
+      console.log(
+        'Initial URL starts with alemx://:',
+        url?.startsWith('alemx://')
+      );
+
+      // Обрабатываем reels ссылки при запуске
+      if (url.startsWith('alemx://reels/')) {
+        console.log('Processing initial reels URL');
+        const splittedUrl = url.split('/');
+        const reelId = splittedUrl[splittedUrl.length - 1];
+        console.log('Initial reel ID:', reelId);
+
+        if (reelId === 'reels' || !reelId) {
+          console.log('Will navigate to Reels list on app start');
+        } else {
+          console.log('Will navigate to specific reel on app start:', reelId);
+        }
+      }
+
       return url;
     }
 
     const message = await messaging().getInitialNotification();
+    console.log('Initial notification message:', message);
     if (message?.data?.url) {
+      console.log('Initial URL from notification:', message.data.url);
       return message.data.url;
     }
 
+    console.log('No initial URL found');
     return null;
   },
   subscribe(listener: any) {
     const onReceiveURL = ({ url }: { url: string }) => {
+      console.log('Received URL:', url);
+      console.log('URL type:', typeof url);
+      console.log('URL starts with alemx://:', url?.startsWith('alemx://'));
+
       if (url && typeof url === 'string') {
+        console.log('Processing URL:', url);
+
         if (url.startsWith('alemx://posts/')) {
+          console.log('Processing posts URL');
           const splittedUrl = url.split('/');
           const postId = splittedUrl[splittedUrl.length - 1];
+          console.log('Post ID:', postId);
 
           navigationRef.navigate('Post', { postId: postId as string });
         }
 
         if (url.startsWith('alemx://reels/')) {
+          console.log('Processing reels URL');
           const splittedUrl = url.split('/');
           const reelId = splittedUrl[splittedUrl.length - 1];
+          console.log('Reel ID:', reelId);
 
-          navigationRef.navigate('ReelsStack', {
-            screen: 'ReelView',
-            params: { reelId }
-          });
+          // Если это просто /reels без ID, открываем список reels
+          if (reelId === 'reels' || !reelId) {
+            console.log('Navigating to Reels list');
+            navigationRef.navigate('BottomTabs', {
+              screen: 'ReelsStack',
+              params: {
+                screen: 'Reels',
+                params: {}
+              }
+            });
+          } else {
+            // Если есть ID, открываем конкретный reel
+            console.log('Navigating to specific reel:', reelId);
+            navigationRef.navigate('BottomTabs', {
+              screen: 'ReelsStack',
+              params: {
+                screen: 'ReelView',
+                params: { reelId }
+              }
+            });
+          }
         }
+      } else {
+        console.log('URL is not valid string:', url);
       }
       listener(url);
     };

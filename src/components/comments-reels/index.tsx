@@ -292,10 +292,38 @@ function CommentsReels({
         content: valueComment
       };
 
-      await createReelsComment(data);
-      refetchReelsComments();
-      setValueComment('');
+      const newComment = await createReelsComment(data);
+
       toggleCommentsReel && toggleCommentsReel(reelsId);
+
+      setComments(prevComments => {
+        if (!prevComments) return null;
+
+        const newCommentData: CommentsItemData = {
+          id: newComment.id || Date.now(),
+          created_at: new Date().toISOString(),
+          comment_text: valueComment,
+          reply_count: 0,
+          user_id: user?.user_id || '',
+          likes_count: 0,
+          user_photo: user?.profile_photo || null,
+          user_name: user?.username || '',
+          nickname: user?.nickname || '',
+          is_liked: false,
+          comment_id: newComment.id || Date.now(),
+          username: user?.username || '',
+          comment_media: null,
+          is_my_comment: true,
+          mentions: {}
+        };
+
+        return {
+          total_comments: prevComments.total_comments + 1,
+          comments: [newCommentData, ...prevComments.comments]
+        };
+      });
+
+      setValueComment('');
     } catch (e) {
       console.error('Error create comment: ' + e);
     } finally {
@@ -317,11 +345,29 @@ function CommentsReels({
           comment_id: activeReplyUser?.id
         };
 
-        await createReplyReelsComment(data);
-        refetchReelsComments();
+        const newReply = await createReplyReelsComment(data);
+
+        toggleCommentsReel && toggleCommentsReel(reelsId);
+
+        setComments(prevComments => {
+          if (!prevComments) return null;
+
+          return {
+            ...prevComments,
+            comments: prevComments.comments.map(comment => {
+              if (comment.id === activeReplyUser.id) {
+                return {
+                  ...comment,
+                  reply_count: comment.reply_count + 1
+                };
+              }
+              return comment;
+            })
+          };
+        });
+
         setValueComment('');
         setActiveReplyUser(null);
-        toggleCommentsReel && toggleCommentsReel(reelsId);
       }
     } catch (e) {
       console.error('Error create reply comment: ' + e);
@@ -360,7 +406,6 @@ function CommentsReels({
         } else {
           await likeReelsComment(id);
         }
-        // refetchReelsComments();
       }
     } catch (e) {
       console.error('Error toggling like: ' + e);
@@ -445,7 +490,16 @@ function CommentsReels({
     try {
       if (activeCommentMenu) {
         await deletePostComment(activeCommentMenu?.id);
-        await refetchReelsComments();
+
+        setComments(prevComments => {
+          if (!prevComments) return null;
+
+          return {
+            total_comments: prevComments.total_comments - 1,
+            comments: prevComments.comments.filter(comment => comment.id !== activeCommentMenu.id)
+          };
+        });
+
         setActiveCommentMenu(null);
         setIsVisibleNotice(false);
 
@@ -481,30 +535,6 @@ function CommentsReels({
           id: user_id
         }
       });
-    }
-  }
-
-  async function handleEditComment() {
-    try {
-      if (activeEditComment) {
-        const data: {
-          comment_id: number;
-          content: string;
-        } = {
-          comment_id: activeEditComment?.comment_id,
-          content: valueComment
-        };
-
-        // const res = await editPosComment(data);
-        refetchReelsComments();
-        setValueComment('');
-        setActiveEditComment(null);
-        if (wrapperCommentId) {
-          handleCloseReplyComments(wrapperCommentId);
-        }
-      }
-    } catch (e) {
-      console.error('Error create comment: ' + e);
     }
   }
 
@@ -565,9 +595,8 @@ function CommentsReels({
     return (
       <View
         key={item.id}
-        className={`flex-row items-start rounded-2xl px-4 py-2 ${
-          activeCommentMenu?.id === item.id && 'bg-gray-2'
-        }`}>
+        className={`flex-row items-start rounded-2xl px-4 py-2 ${activeCommentMenu?.id === item.id && 'bg-gray-2'
+          }`}>
         <TouchableOpacity
           onPress={() => handleRedirectToProfileUser(item.user_id)}>
           <UserAvatar
@@ -578,9 +607,8 @@ function CommentsReels({
         </TouchableOpacity>
         <View className='flex-row items-start relative mr-[40px] '>
           <View
-            className={`${
-              foundReply && item.reply_count > repliesLength && 'pb-4'
-            } flex-1`}>
+            className={`${foundReply && item.reply_count > repliesLength && 'pb-4'
+              } flex-1`}>
             <TouchableOpacity
               activeOpacity={1}
               onLongPress={() => {
@@ -792,9 +820,8 @@ function CommentsReels({
           style={{ paddingBottom: keyboardHeight }}
           className='flex-1'>
           <TouchableOpacity
-            className={`flex-1 ${
-              isEmojiPickerShowing && (IS_IOS ? 'mb-[30px]' : 'mb-[15px]')
-            } mx-[-16px]`}
+            className={`flex-1 ${isEmojiPickerShowing && (IS_IOS ? 'mb-[30px]' : 'mb-[15px]')
+              } mx-[-16px]`}
             onPress={handleOnPress}
             activeOpacity={1}>
             <View className='relative z-50'>
@@ -939,15 +966,13 @@ function CommentsReels({
             </View>
             <View
               style={[!allowComments && { pointerEvents: 'none' }]}
-              className={`relative flex-row items-end justify-between ${
-                activeReplyUser ? 'h-[84px]' : 'h-[58px]'
-              } border-t border-blue-2 px-3 mx-[-4px] ${
-                !isEmojiPickerShowing
+              className={`relative flex-row items-end justify-between ${activeReplyUser ? 'h-[84px]' : 'h-[58px]'
+                } border-t border-blue-2 px-3 mx-[-4px] ${!isEmojiPickerShowing
                   ? IS_IOS
                     ? 'mb-[35px]'
                     : 'mb-[15px]'
                   : 'mb-[5px]'
-              }`}>
+                }`}>
               <View className='flex-1'>
                 {activeReplyUser && (
                   <View className='py-[7px] px-3 border-t border-r border-l border-blue-15 rounded-2xl rounded-b-none flex-row items-center justify-between bg-blue-17 mb-[-3px]'>
@@ -964,13 +989,10 @@ function CommentsReels({
                     value={valueComment}
                     onChangeText={handleTextChange}
                     placeholder='Write a message...'
-                    className={`font-inter text-sm font-normal text-lm-primary px-3 h-[42px] bg-[#181a2a] border-r border-b border-l ${
-                      !activeReplyUser && 'border-t'
-                    } border-blue-2 rounded-2xl ${
-                      IS_IOS ? 'pb-[2px]' : 'pb-[10px]'
-                    } flex-1 ${
-                      activeReplyUser && 'rounded-t-none border-blue-15'
-                    }`}
+                    className={`font-inter text-sm font-normal text-lm-primary px-3 h-[42px] bg-[#181a2a] border-r border-b border-l ${!activeReplyUser && 'border-t'
+                      } border-blue-2 rounded-2xl ${IS_IOS ? 'pb-[2px]' : 'pb-[10px]'
+                      } flex-1 ${activeReplyUser && 'rounded-t-none border-blue-15'
+                      }`}
                     placeholderTextColor='rgba(255, 255, 255, 0.3)'
                     onFocus={handleCloseEmojiWindow}
                   />
@@ -978,16 +1000,13 @@ function CommentsReels({
               </View>
               <IconButton
                 onPress={
-                  activeEditComment
-                    ? handleEditComment
-                    : activeReplyUser
+                  activeReplyUser
                     ? handleCreateReplyComment
                     : handleCreateComment
                 }
                 disabled={!valueComment.trim()}
-                className={`ml-[8px] p-[9px] rounded-full ${
-                  !!valueComment.trim() ? 'bg-red-9' : 'bg-primary-bg'
-                }`}>
+                className={`ml-[8px] p-[9px] rounded-full ${!!valueComment.trim() ? 'bg-red-9' : 'bg-primary-bg'
+                  }`}>
                 <PlainReelsIcon
                   color={!!valueComment.trim() ? 'white' : '#ffffff33'}
                 />
