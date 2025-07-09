@@ -1,18 +1,42 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Text, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 import SDK from 'lib/mirrorfly-sdk';
 import type { RootStackScreenProps } from 'types/navigation';
-
+import { getSettigsMessage, getSettingsMessageByUserId } from 'services/user';
 
 interface Props {
   userId: string;
 }
 
 function PublicProfileChatButton({ userId }: Props) {
-  const navigation = useNavigation<RootStackScreenProps<'PublicProfile'>['navigation']>();
-
+  const navigation =
+    useNavigation<RootStackScreenProps<'PublicProfile'>['navigation']>();
+  const [settingsMessage, setSettingsMessage] = useState({
+    message_price: 0,
+    reply_price: 0
+  });
+  const fetchSettingsMessage = async () => {
+    try {
+      const { data } = await getSettingsMessageByUserId(userId);
+      setSettingsMessage(prev => ({
+        ...prev,
+        message_price: Math.floor(data.message_price) || 0,
+        reply_price: Math.floor(data.reply_price) || 0
+      }));
+    } catch (error) {
+      setSettingsMessage(prev => ({
+        ...prev,
+        message_price: 0,
+        reply_price: 0
+      }));
+      console.log('Error', error);
+    }
+  };
+  useEffect(() => {
+    fetchSettingsMessage();
+  }, []);
   function handlePress() {
     const userJidData = SDK.getJid(userId);
 
@@ -24,9 +48,9 @@ function PublicProfileChatButton({ userId }: Props) {
         screen: 'Messages',
         params: {
           userId,
-          chatUser: userJid,
-        },
-      },
+          chatUser: userJid
+        }
+      }
     });
   }
 
@@ -34,10 +58,9 @@ function PublicProfileChatButton({ userId }: Props) {
     <>
       <TouchableOpacity
         onPress={handlePress}
-        className='rounded-lg justify-center items-center h-12 border border-red-2 flex-1 ml-4'
-      >
+        className='rounded-lg justify-center items-center h-12 border border-red-2 flex-1 ml-4'>
         <Text className='font-inter text-sm font-semibold text-lm-primary'>
-          MESSAGE
+          {settingsMessage?.message_price > 0 ? 'PRIVATE MESSAGE' : 'MESSAGE'}
         </Text>
       </TouchableOpacity>
     </>

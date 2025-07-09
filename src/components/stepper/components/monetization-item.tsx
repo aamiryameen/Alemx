@@ -1,0 +1,129 @@
+import React, { useState } from 'react';
+import { View, Text, TextInput, Switch } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  withTiming
+} from 'react-native-reanimated';
+import TextPrimary from 'components/typography/text-primary';
+
+interface MonetizationItemProps {
+  option: {
+    id: string;
+    label: string;
+    description: string;
+    Icon: React.ComponentType<{
+      width?: number;
+      height?: number;
+      color?: string;
+    }>;
+  };
+  state: Record<string, { enabled: boolean; price: string }>;
+  setState: React.Dispatch<
+    React.SetStateAction<Record<string, { enabled: boolean; price: string }>>
+  >;
+  toggle?: (id: keyof typeof state) => Promise<void>;
+}
+
+const MonetizationItem = ({
+  option,
+  state,
+  setState,
+  toggle
+}: MonetizationItemProps) => {
+  const isEnabled = state[option.id]?.enabled ?? false;
+  const [showInput, setShowInput] = useState(false);
+
+  const handleToggle = (id: keyof typeof state) => {
+    if (toggle && isEnabled) {
+      toggle(id, !isEnabled);
+      return;
+    }
+
+    setState(prev => ({
+      ...prev,
+      [option.id]: {
+        ...prev[option.id],
+        enabled: !isEnabled,
+        price: isEnabled ? '' : prev[option.id]?.price ?? ''
+      }
+    }));
+    if (!isEnabled) {
+      setShowInput(true);
+    } else {
+      setShowInput(false);
+    }
+  };
+
+  const handlePriceChange = (price: string) => {
+    setState(prev => ({
+      ...prev,
+      [option.id]: {
+        ...prev[option.id],
+        price,
+        enabled: prev[option.id]?.enabled ?? false
+      }
+    }));
+  };
+
+  const animationStyle = useAnimatedStyle(() => ({
+    height: withTiming(isEnabled && showInput ? 140 : 90, { duration: 300 }),
+    overflow: 'hidden'
+  }));
+
+  return (
+    <Animated.View
+      className='bg-[#181A2A] rounded-2xl p-4 mb-4'
+      style={animationStyle}>
+      <View className='items-start'>
+        <View className='flex-row items-center justify-between w-full'>
+          <option.Icon width={24} height={24} color='#FFFFFF' />
+          <View className='ml-4 flex-1'>
+            <TextPrimary className='text-lg font-[500]'>
+              {option.label}
+            </TextPrimary>
+          </View>
+          <View className='flex-row items-center'>
+            <TextPrimary
+              className={`text-lg font-[500] mr-3 ${
+                state[option.id]?.price
+                  ? 'text-txt-dm-primary'
+                  : 'text-txt-dm-secondary'
+              }`}>
+              {state[option.id]?.price ? `$${state[option.id]?.price}` : 'Free'}
+            </TextPrimary>
+            <Switch
+              trackColor={{ false: '#767577', true: '#E94057' }}
+              thumbColor={isEnabled ? '#f4f3f4' : '#f4f3f4'}
+              onValueChange={() => {
+                handleToggle(option.id as keyof typeof state);
+              }}
+              value={isEnabled}
+              disabled={option.id === 'audioCall' || option.id === 'videoCall'}
+            />
+          </View>
+        </View>
+        <Text className='text-[15px] text-gray-400 mt-1'>
+          {option.description}
+        </Text>
+      </View>
+      {isEnabled && showInput && (
+        <View style={{ width: '100%', paddingTop: 12 }}>
+          <TextInput
+            placeholder='Enter price'
+            placeholderTextColor='#6E7191'
+            className='text-white text-2xl h-12 bg-transparent rounded-lg'
+            keyboardType='numeric'
+            value={state[option.id]?.price ?? ''}
+            onChangeText={handlePriceChange}
+            onSubmitEditing={() => setShowInput(false)}
+            blurOnSubmit={true}
+            returnKeyType='done'
+            selectionColor='red'
+          />
+        </View>
+      )}
+    </Animated.View>
+  );
+};
+
+export default MonetizationItem;

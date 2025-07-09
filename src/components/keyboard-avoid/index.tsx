@@ -3,7 +3,6 @@ import { ScrollView, ScrollViewProps, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { AvoidSoftInput } from 'react-native-avoid-softinput';
 
-
 function KeyboardAvoid({ children, ...rest }: ScrollViewProps) {
   const onFocusEffect = useCallback(() => {
     // AvoidSoftInput.setShouldMimicIOSBehavior(true);
@@ -20,18 +19,15 @@ function KeyboardAvoid({ children, ...rest }: ScrollViewProps) {
   useFocusEffect(onFocusEffect);
 
   return (
-    <View
-      className='relative flex-1 items-center justify-center self-stretch'
-    >
+    <View className='relative flex-1 items-center justify-center self-stretch'>
       <ScrollView
         bounces={false}
         overScrollMode='always'
         className='self-stretch'
         showsVerticalScrollIndicator={false}
-        contentInsetAdjustmentBehavior='automatic'
+        // contentInsetAdjustmentBehavior='automatic'
         contentContainerStyle={{ alignSelf: 'stretch', flexGrow: 1 }}
-        {...rest}
-      >
+        {...rest}>
         {children}
       </ScrollView>
     </View>

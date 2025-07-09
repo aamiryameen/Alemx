@@ -3,7 +3,7 @@ import {
   View,
   Pressable,
   TextInputProps,
-  TextInput as Input,
+  TextInput as Input
 } from 'react-native';
 import { Control, FieldError, useController } from 'react-hook-form';
 
@@ -15,7 +15,7 @@ import TextPrimary from 'components/typography/text-primary';
 interface Props extends TextInputProps {
   name: string;
   control: Control<any>;
-  error: FieldError | undefined;
+  error?: FieldError | undefined;
   startIcon?: React.ReactNode;
   endIcon?: React.ReactNode;
   label?: string;
@@ -40,11 +40,11 @@ function TextInput({
 
   const { field } = useController({
     name,
-    control,
+    control
   });
 
   return (
-    <>
+    <View>
       {!!label && (
         <TextPrimary className={`mb-2 ${labelClassName}`}>{label}</TextPrimary>
       )}
@@ -57,7 +57,7 @@ function TextInput({
           ${wrapperClassName}
         `}>
         {startIcon && (
-          <View className="w-10 h-full justify-center pl-4">{startIcon}</View>
+          <View className='w-10 h-full justify-center pl-4'>{startIcon}</View>
         )}
         <Input
           ref={ref}
@@ -76,8 +76,8 @@ function TextInput({
         />
         {endIcon}
       </Pressable>
-      {error && <Caption className="mb-2">{error.message}</Caption>}
-    </>
+      {error && <Caption className='mb-2'>{error.message}</Caption>}
+    </View>
   );
 }
 
