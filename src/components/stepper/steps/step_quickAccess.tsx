@@ -11,6 +11,7 @@ import FaceIdIcon from 'assets/svgs/stepper/face_id.svg';
 import TouchIdIcon from 'assets/svgs/stepper/touch_id.svg';
 import { getBiometricToken } from 'services/user';
 import BtnSubmit from '../components/btn-submit';
+import LoadingModal from 'components/modals/loading';
 
 interface Step4QuickAccessProps {
   setCurrentStep: (step: number) => void;
@@ -106,11 +107,7 @@ const Step4_QuickAccess = ({ setCurrentStep }: Step4QuickAccessProps) => {
   };
 
   if (isLoading) {
-    return (
-      <View className='flex-1 justify-center items-center'>
-        <TextPrimary>Loading...</TextPrimary>
-      </View>
-    );
+    return <LoadingModal />;
   }
 
   if (!biometryType) {

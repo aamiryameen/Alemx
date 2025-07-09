@@ -49,6 +49,7 @@ import { fillProfile } from 'services/user';
 import { showErrorToast } from 'lib/utils/toast';
 import Button from 'components/button';
 import BtnSubmit from '../components/btn-submit';
+import LoadingModal from 'components/modals/loading';
 
 const maxDate = new Date();
 
@@ -82,6 +83,7 @@ const Step1_ProfileInfo = ({
     pageX: 0,
     pageY: 0
   });
+  const [isLoading, setIsLoading] = useState(false);
   const arrowRotation = useSharedValue(0);
   const dropdownHeight = useSharedValue(0);
   const dropdownOpacity = useSharedValue(0);
@@ -401,6 +403,7 @@ const Step1_ProfileInfo = ({
 
   const handleContinue = handleSubmit(
     async (data: FillProfileFormData) => {
+      setIsLoading(true);
       if (user.user) {
         setCurrentStep(prev => prev + 1);
         return;
@@ -481,6 +484,8 @@ const Step1_ProfileInfo = ({
       } catch (error) {
         setIsSubmitting(false);
         console.log('error', error);
+      } finally {
+        setIsLoading(false);
       }
     },
     errors => {
@@ -493,290 +498,293 @@ const Step1_ProfileInfo = ({
   );
 
   return (
-    <View className='flex-1 justify-between'>
-      <View className='flex-1 items-center'>
-        <View className='w-full relative'>
-          <Controller
-            control={control}
-            name='profile_photo'
-            render={({ field: { onChange, value } }) => (
-              <ImagePickerContainer
-                file={value}
-                className={`self-center ${
-                  profilePhotoError ? 'mb-2' : 'mb-8'
-                } mt-6`}
-                handleChooseCameraOrGallery={handleChooseCameraOrGallery}
-              />
-            )}
-          />
-
-          {(profilePhotoError || errors.profile_photo) && (
-            <TextSmall className='text-red text-center mb-4 absolute bottom-[-25px] left-[28%]'>
-              {errors.profile_photo?.message || 'Profile photo is required'}
-            </TextSmall>
-          )}
-        </View>
-        <View className='w-full relative'>
-          <Controller
-            control={control}
-            name='nickname'
-            render={({ field: { onChange, value } }) => (
-              <TextInput
-                name='nickname'
-                control={control}
-                value={value}
-                placeholder='Enter nickname'
-                label='Nickname'
-                className='pl-10'
-                labelClassName='text-left text-txt-dm-secondary'
-                wrapperClassName='bg-[#181A2A]'
-                selectionColor='red'
-                onChangeText={text => {
-                  onChange(text);
-                  setProfileData((prev: any) => ({
-                    user: { ...prev.user, nickname: text }
-                  }));
-                }}
-                onFocus={() => {
-                  trigger('nickname');
-                }}
-              />
-            )}
-          />
-
-          <View
-            className='absolute left-4 bottom-[32px] flex-row items-center gap-2'
-            pointerEvents='box-none'>
-            <StepIcon
-              pointerEvents='none'
-              stroke={watch('nickname') ? 'white' : ''}
-            />
-          </View>
-
-          {errors.nickname && (
-            <TextSmall className='text-red text-left mt-1 absolute bottom-[-6px]'>
-              {errors.nickname?.message}
-            </TextSmall>
-          )}
-        </View>
-        <View className='w-full relative'>
-          <Controller
-            control={control}
-            name='firstname'
-            render={({ field: { onChange, value } }) => (
-              <TextInput
-                name='firstname'
-                control={control}
-                value={value}
-                placeholder='Enter first name'
-                label='First name'
-                labelClassName='text-left text-txt-dm-secondary'
-                wrapperClassName='bg-[#181A2A]'
-                selectionColor='red'
-                onChangeText={text => {
-                  onChange(text);
-                  setProfileData((prev: any) => ({
-                    user: { ...prev.user, firstname: text }
-                  }));
-                }}
-                onFocus={() => {
-                  // Тригеримо валідацію при фокусі
-                  trigger('firstname');
-                }}
-              />
-            )}
-          />
-
-          {errors.firstname && (
-            <TextSmall className='text-red text-left mt-1 absolute bottom-[-6px]'>
-              {errors.firstname?.message}
-            </TextSmall>
-          )}
-        </View>
-        <View className='w-full relative'>
-          <Controller
-            control={control}
-            name='lastname'
-            render={({ field: { onChange, value } }) => (
-              <TextInput
-                name='lastname'
-                control={control}
-                value={value}
-                placeholder='Enter last name'
-                label='Last name'
-                labelClassName='text-left text-txt-dm-secondary'
-                wrapperClassName='bg-[#181A2A]'
-                selectionColor='red'
-                onChangeText={text => {
-                  onChange(text);
-                  setProfileData((prev: any) => ({
-                    user: { ...prev.user, lastname: text }
-                  }));
-                }}
-                onFocus={() => {
-                  // Тригеримо валідацію при фокусі
-                  trigger('lastname');
-                }}
-              />
-            )}
-          />
-
-          {errors.lastname && (
-            <TextSmall className='text-red text-left mt-1 absolute bottom-[-6px]'>
-              {errors.lastname?.message}
-            </TextSmall>
-          )}
-        </View>
-        <View className='flex-row space-x-2 items-start mb-3'>
-          <View className='flex-1'>
-            <TextPrimary className='text-left text-txt-dm-secondary'>
-              Gender
-            </TextPrimary>
-            <View
-              ref={genderSelectRef}
-              onLayout={event => {
-                const { x, y, width, height } = event.nativeEvent.layout;
-                setGenderSelectPosition({
-                  x,
-                  y,
-                  width,
-                  height,
-                  pageX: x,
-                  pageY: y
-                });
-              }}>
-              <Controller
-                control={control}
-                name='gender'
-                render={({ field: { onChange, value } }) => (
-                  <TouchableOpacity
-                    onPress={() => {
-                      handleGenderDropdownPress();
-                      onChange(value);
-                      // Тригеримо валідацію при натисканні
-                      trigger('gender');
-                    }}
-                    className={`flex-1 flex-col items-center border rounded-2xl justify-center h-14 p-4 bg-[#181A2A] ${
-                      errors.gender
-                        ? 'border-red-500'
-                        : 'border-brdr-primary-lm'
-                    }`}>
-                    <View className='flex-row items-center justify-between w-full'>
-                      <TextPrimary
-                        className={`capitalize text-txt-dm-secondary`}>
-                        {watch('gender') ||
-                          profileData.user?.gender ||
-                          'Select'}
-                      </TextPrimary>
-                      <Animated.View
-                        style={arrowAnimatedStyle}
-                        className='items-center justify-cente'>
-                        <ArrowDownIcon />
-                      </Animated.View>
-                    </View>
-                  </TouchableOpacity>
-                )}
-              />
-            </View>
-            {errors.gender && (
-              <TextSmall className='text-red text-left mt-1'>
-                {errors.gender.message}
-              </TextSmall>
-            )}
-            <Modal
-              visible={showGenderDropdown}
-              transparent={true}
-              animationType='fade'
-              onRequestClose={closeGenderDropdown}
-              statusBarTranslucent={IS_ANDROID}>
-              <Pressable className='flex-1' onPress={closeGenderDropdown}>
-                <Pressable>
-                  <Animated.View
-                    style={[
-                      {
-                        position: 'absolute',
-                        bottom:
-                          genderSelectPosition.pageY && IS_ANDROID
-                            ? -genderSelectPosition.pageY - 20
-                            : -genderSelectPosition.pageY + 4,
-                        left: genderSelectPosition.pageX || 0,
-                        width: genderSelectPosition.width || 200,
-                        backgroundColor: '#2F3142',
-                        borderRadius: 16,
-                        overflow: 'hidden'
-                      },
-                      dropdownAnimatedStyle
-                    ]}>
-                    <TouchableOpacity
-                      onPress={() => handleGenderSelectPress('male')}
-                      className='bg-[#2F3142] p-4 max-h-[54px]'>
-                      <TextPrimary className='text-white'>Male</TextPrimary>
-                    </TouchableOpacity>
-                    <View className='h-[0.5px] bg-gray-600' />
-                    <TouchableOpacity
-                      onPress={() => handleGenderSelectPress('female')}
-                      className='bg-[#2F3142] p-4 max-h-[54px]'>
-                      <TextPrimary className='text-white'>Female</TextPrimary>
-                    </TouchableOpacity>
-                  </Animated.View>
-                </Pressable>
-              </Pressable>
-            </Modal>
-          </View>
-
-          <View className='flex-1 relative'>
-            <TextPrimary className='text-left text-txt-dm-secondary'>
-              Date of Birth
-            </TextPrimary>
+    <>
+      {isLoading && <LoadingModal />}
+      <View className='flex-1 justify-between'>
+        <View className='flex-1 items-center'>
+          <View className='w-full relative'>
             <Controller
               control={control}
-              name='birthdate'
+              name='profile_photo'
               render={({ field: { onChange, value } }) => (
-                <DateInput
-                  open={dateOpen}
-                  date={
-                    formData?.birthdate ??
-                    profileData.user?.birthdate ??
-                    maxDate
-                  }
-                  selectedDate={
-                    formData?.birthdate ??
-                    profileData.user?.birthdate ??
-                    maxDate
-                  }
-                  maximumDate={maxDate}
-                  onCancel={toggleDateOpen}
-                  onConfirm={handleDateConfirm}
-                  togglePicker={toggleDateOpen}
-                  endIcon={
-                    formData?.birthdate ? (
-                      <IconButton
-                        onPress={handleRemoveBirhtdate}
-                        className='mr-2'>
-                        <CloseIcon />
-                      </IconButton>
-                    ) : undefined
-                  }
-                  wrapperClassname='bg-[#181A2A]'
+                <ImagePickerContainer
+                  file={value}
+                  className={`self-center ${
+                    profilePhotoError ? 'mb-2' : 'mb-8'
+                  } mt-6`}
+                  handleChooseCameraOrGallery={handleChooseCameraOrGallery}
                 />
               )}
             />
 
-            {errors.birthdate && (
-              <TextSmall className='text-red text-left mt-1 absolute bottom-[-18px]'>
-                {errors.birthdate?.message}
+            {(profilePhotoError || errors.profile_photo) && (
+              <TextSmall className='text-red text-center mb-4 absolute bottom-[-25px] left-[28%]'>
+                {errors.profile_photo?.message || 'Profile photo is required'}
               </TextSmall>
             )}
           </View>
+          <View className='w-full relative'>
+            <Controller
+              control={control}
+              name='nickname'
+              render={({ field: { onChange, value } }) => (
+                <TextInput
+                  name='nickname'
+                  control={control}
+                  value={value}
+                  placeholder='Enter nickname'
+                  label='Nickname'
+                  className='pl-10'
+                  labelClassName='text-left text-txt-dm-secondary'
+                  wrapperClassName='bg-[#181A2A]'
+                  selectionColor='red'
+                  onChangeText={text => {
+                    onChange(text);
+                    setProfileData((prev: any) => ({
+                      user: { ...prev.user, nickname: text }
+                    }));
+                  }}
+                  onFocus={() => {
+                    trigger('nickname');
+                  }}
+                />
+              )}
+            />
+
+            <View
+              className='absolute left-4 bottom-[32px] flex-row items-center gap-2'
+              pointerEvents='box-none'>
+              <StepIcon
+                pointerEvents='none'
+                stroke={watch('nickname') ? 'white' : ''}
+              />
+            </View>
+
+            {errors.nickname && (
+              <TextSmall className='text-red text-left mt-1 absolute bottom-[-6px]'>
+                {errors.nickname?.message}
+              </TextSmall>
+            )}
+          </View>
+          <View className='w-full relative'>
+            <Controller
+              control={control}
+              name='firstname'
+              render={({ field: { onChange, value } }) => (
+                <TextInput
+                  name='firstname'
+                  control={control}
+                  value={value}
+                  placeholder='Enter first name'
+                  label='First name'
+                  labelClassName='text-left text-txt-dm-secondary'
+                  wrapperClassName='bg-[#181A2A]'
+                  selectionColor='red'
+                  onChangeText={text => {
+                    onChange(text);
+                    setProfileData((prev: any) => ({
+                      user: { ...prev.user, firstname: text }
+                    }));
+                  }}
+                  onFocus={() => {
+                    // Тригеримо валідацію при фокусі
+                    trigger('firstname');
+                  }}
+                />
+              )}
+            />
+
+            {errors.firstname && (
+              <TextSmall className='text-red text-left mt-1 absolute bottom-[-6px]'>
+                {errors.firstname?.message}
+              </TextSmall>
+            )}
+          </View>
+          <View className='w-full relative'>
+            <Controller
+              control={control}
+              name='lastname'
+              render={({ field: { onChange, value } }) => (
+                <TextInput
+                  name='lastname'
+                  control={control}
+                  value={value}
+                  placeholder='Enter last name'
+                  label='Last name'
+                  labelClassName='text-left text-txt-dm-secondary'
+                  wrapperClassName='bg-[#181A2A]'
+                  selectionColor='red'
+                  onChangeText={text => {
+                    onChange(text);
+                    setProfileData((prev: any) => ({
+                      user: { ...prev.user, lastname: text }
+                    }));
+                  }}
+                  onFocus={() => {
+                    // Тригеримо валідацію при фокусі
+                    trigger('lastname');
+                  }}
+                />
+              )}
+            />
+
+            {errors.lastname && (
+              <TextSmall className='text-red text-left mt-1 absolute bottom-[-6px]'>
+                {errors.lastname?.message}
+              </TextSmall>
+            )}
+          </View>
+          <View className='flex-row space-x-2 items-start mb-3'>
+            <View className='flex-1'>
+              <TextPrimary className='text-left text-txt-dm-secondary'>
+                Gender
+              </TextPrimary>
+              <View
+                ref={genderSelectRef}
+                onLayout={event => {
+                  const { x, y, width, height } = event.nativeEvent.layout;
+                  setGenderSelectPosition({
+                    x,
+                    y,
+                    width,
+                    height,
+                    pageX: x,
+                    pageY: y
+                  });
+                }}>
+                <Controller
+                  control={control}
+                  name='gender'
+                  render={({ field: { onChange, value } }) => (
+                    <TouchableOpacity
+                      onPress={() => {
+                        handleGenderDropdownPress();
+                        onChange(value);
+                        // Тригеримо валідацію при натисканні
+                        trigger('gender');
+                      }}
+                      className={`flex-1 flex-col items-center border rounded-2xl justify-center h-14 p-4 bg-[#181A2A] ${
+                        errors.gender
+                          ? 'border-red-500'
+                          : 'border-brdr-primary-lm'
+                      }`}>
+                      <View className='flex-row items-center justify-between w-full'>
+                        <TextPrimary
+                          className={`capitalize text-txt-dm-secondary`}>
+                          {watch('gender') ||
+                            profileData.user?.gender ||
+                            'Select'}
+                        </TextPrimary>
+                        <Animated.View
+                          style={arrowAnimatedStyle}
+                          className='items-center justify-cente'>
+                          <ArrowDownIcon />
+                        </Animated.View>
+                      </View>
+                    </TouchableOpacity>
+                  )}
+                />
+              </View>
+              {errors.gender && (
+                <TextSmall className='text-red text-left mt-1'>
+                  {errors.gender.message}
+                </TextSmall>
+              )}
+              <Modal
+                visible={showGenderDropdown}
+                transparent={true}
+                animationType='fade'
+                onRequestClose={closeGenderDropdown}
+                statusBarTranslucent={IS_ANDROID}>
+                <Pressable className='flex-1' onPress={closeGenderDropdown}>
+                  <Pressable>
+                    <Animated.View
+                      style={[
+                        {
+                          position: 'absolute',
+                          bottom:
+                            genderSelectPosition.pageY && IS_ANDROID
+                              ? -genderSelectPosition.pageY - 20
+                              : -genderSelectPosition.pageY + 4,
+                          left: genderSelectPosition.pageX || 0,
+                          width: genderSelectPosition.width || 200,
+                          backgroundColor: '#2F3142',
+                          borderRadius: 16,
+                          overflow: 'hidden'
+                        },
+                        dropdownAnimatedStyle
+                      ]}>
+                      <TouchableOpacity
+                        onPress={() => handleGenderSelectPress('male')}
+                        className='bg-[#2F3142] p-4 max-h-[54px]'>
+                        <TextPrimary className='text-white'>Male</TextPrimary>
+                      </TouchableOpacity>
+                      <View className='h-[0.5px] bg-gray-600' />
+                      <TouchableOpacity
+                        onPress={() => handleGenderSelectPress('female')}
+                        className='bg-[#2F3142] p-4 max-h-[54px]'>
+                        <TextPrimary className='text-white'>Female</TextPrimary>
+                      </TouchableOpacity>
+                    </Animated.View>
+                  </Pressable>
+                </Pressable>
+              </Modal>
+            </View>
+
+            <View className='flex-1 relative'>
+              <TextPrimary className='text-left text-txt-dm-secondary'>
+                Date of Birth
+              </TextPrimary>
+              <Controller
+                control={control}
+                name='birthdate'
+                render={({ field: { onChange, value } }) => (
+                  <DateInput
+                    open={dateOpen}
+                    date={
+                      formData?.birthdate ??
+                      profileData.user?.birthdate ??
+                      maxDate
+                    }
+                    selectedDate={
+                      formData?.birthdate ??
+                      profileData.user?.birthdate ??
+                      maxDate
+                    }
+                    maximumDate={maxDate}
+                    onCancel={toggleDateOpen}
+                    onConfirm={handleDateConfirm}
+                    togglePicker={toggleDateOpen}
+                    endIcon={
+                      formData?.birthdate ? (
+                        <IconButton
+                          onPress={handleRemoveBirhtdate}
+                          className='mr-2'>
+                          <CloseIcon />
+                        </IconButton>
+                      ) : undefined
+                    }
+                    wrapperClassname='bg-[#181A2A]'
+                  />
+                )}
+              />
+
+              {errors.birthdate && (
+                <TextSmall className='text-red text-left mt-1 absolute bottom-[-18px]'>
+                  {errors.birthdate?.message}
+                </TextSmall>
+              )}
+            </View>
+          </View>
         </View>
+        <BtnSubmit
+          handleContinue={() => handleContinue()}
+          disabled={!isFormValid}
+          title='Continue'
+          className='bg-[#d 6334e]'
+        />
       </View>
-      <BtnSubmit
-        handleContinue={() => handleContinue()}
-        disabled={!isFormValid}
-        title='Continue'
-        className='bg-[#d 6334e]'
-      />
-    </View>
+    </>
   );
 };
 

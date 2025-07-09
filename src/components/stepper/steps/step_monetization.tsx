@@ -11,6 +11,8 @@ import EyesEmoji from 'assets/images/eyes-emoji.png';
 import { updateSettingsMessage } from 'services/user';
 import MonetizationItem from '../components/monetization-item';
 import BtnSubmit from '../components/btn-submit';
+import LoadingIndicator from 'components/loading-indicator';
+import LoadingModal from 'components/modals/loading';
 
 const MONETIZATION_OPTIONS = [
   {
@@ -60,7 +62,7 @@ const Step3_Monetization = ({
     videoCall: { enabled: false, price: '' }
   });
   const [isStepValid, setIsStepValid] = useState(false);
-
+  const [isLoading, setIsLoding] = useState(false);
   useEffect(() => {
     if (profileData.user?.settings) {
       setMonetizationState(profileData.user.settings);
@@ -75,6 +77,7 @@ const Step3_Monetization = ({
 
   const handleContinue = async () => {
     if (monetizationState.messages.enabled || monetizationState.reply.enabled) {
+      setIsLoding(true);
       const data = {
         message_price: Number(monetizationState.messages.price) || null,
         reply_price: Number(monetizationState.reply.price) || null
@@ -87,10 +90,11 @@ const Step3_Monetization = ({
       setProfileData({
         user: { ...profileData.user, settings: monetizationState }
       });
-      await updateSettingsMessage(data).then(res => {
+      const res = await updateSettingsMessage(data);
+      if (res) {
+        setIsLoding(false);
         setCurrentStep(4);
-        return res;
-      });
+      }
     }
   };
   if (view === 'intro') {
@@ -124,6 +128,7 @@ const Step3_Monetization = ({
 
   return (
     <KeyboardAvoid className='flex-1'>
+      {isLoading && <LoadingModal />}
       <View className='flex-1 justify-between'>
         <View className=''>
           <TextPrimary className='text-center text-txt-dm-secondary mb-8 max-w-[290px] mx-auto'>
