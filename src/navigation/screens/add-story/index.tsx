@@ -76,12 +76,12 @@ export interface UploadStoryData {
 export interface StoriesContentData {
   content: RecordStoryData | UploadStoryData;
   text:
-  | {
-    text: string;
-    x: number;
-    y: number;
-  }[]
-  | null;
+    | {
+        text: string;
+        x: number;
+        y: number;
+      }[]
+    | null;
   type: 'upload' | 'record';
   totalLikes?: number;
   totalComments?: number;
@@ -437,7 +437,7 @@ function AddStoryScreen() {
         },
         texts: { text: string; x: number; y: number }[] | null
       ) => {
-        const isVideo = image.type?.toLowerCase().startsWith('video/')
+        const isVideo = image.type?.toLowerCase().startsWith('video/');
 
         const contentFile = {
           uri: image.uri.startsWith('/') ? `file://${image.uri}` : image.uri,
@@ -489,13 +489,13 @@ function AddStoryScreen() {
           contents: uploadedImageIdsRef.current.map(id => id.toString()),
           location: location
             ? {
-              name: location.name,
-              city: location.address.city,
-              state: location.address.state,
-              country: location.address.country,
-              latitude: parseFloat(location.lat as string),
-              longitude: parseFloat(location.lon as string)
-            }
+                name: location.name,
+                city: location.address.city,
+                state: location.address.state,
+                country: location.address.country,
+                latitude: parseFloat(location.lat as string),
+                longitude: parseFloat(location.lon as string)
+              }
             : null,
           allow_comments: allowComments
         };
@@ -666,13 +666,15 @@ function AddStoryScreen() {
                 <TouchableOpacity
                   key={index}
                   onPress={() => setZoom(level)}
-                  className={`${zoom === level ? 'bg-black-2 w-8 h-8' : 'bg-black-5 w-6 h-6'
-                    } rounded-full items-center justify-center`}>
+                  className={`${
+                    zoom === level ? 'bg-black-2 w-8 h-8' : 'bg-black-5 w-6 h-6'
+                  } rounded-full items-center justify-center`}>
                   <Text
-                    className={`font-sfcamera font-medium ${zoom === level
-                      ? 'text-yellow-1 text-[13px] pb-[1px] pr-[1px]'
-                      : 'text-black-4 text-[11px]'
-                      }`}>
+                    className={`font-sfcamera font-medium ${
+                      zoom === level
+                        ? 'text-yellow-1 text-[13px] pb-[1px] pr-[1px]'
+                        : 'text-black-4 text-[11px]'
+                    }`}>
                     {level}
                     {zoom === level && 'x'}
                   </Text>

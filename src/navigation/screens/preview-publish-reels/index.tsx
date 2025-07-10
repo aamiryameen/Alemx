@@ -5,7 +5,14 @@ import React, {
   useRef,
   useState
 } from 'react';
-import { AppState, Dimensions, ScrollView, Text, View } from 'react-native';
+import {
+  AppState,
+  Dimensions,
+  PanResponder,
+  ScrollView,
+  Text,
+  View
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Video from 'react-native-video';
 import { TouchableOpacity } from 'react-native-gesture-handler';
@@ -42,6 +49,7 @@ import TaggedPeople from 'components/tagged-people';
 import Sound from 'react-native-sound';
 import { ReelCreateData } from '../add-reel';
 import FilteredImageWrapper from 'components/filtered-image-wrapper';
+import { ReelTextsData } from 'types/services/reels';
 
 export interface DropDownReelsType {
   title: string;
@@ -207,7 +215,6 @@ function PreviewPublishReelsScreen({
                   {user?.nickname}
                 </Text>
               </TouchableOpacity>
-
             </View>
             <ReelsTagText
               caption={reel.caption}
@@ -230,8 +237,9 @@ function PreviewPublishReelsScreen({
                 )}
                 {reel.location && (
                   <TouchableOpacity
-                    className={`${reel.people && reel.people.length !== 0 && 'ml-[10px]'
-                      } flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]`}
+                    className={`${
+                      reel.people && reel.people.length !== 0 && 'ml-[10px]'
+                    } flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]`}
                     onPress={handleRedirectToLocation}>
                     <MarkerReelsIcon />
                     <Text className='font-inter font-normal text-[12px] text-lm-primary ml-[6px]'>
@@ -274,14 +282,42 @@ function PreviewPublishReelsScreen({
               0
             </Text>
           </TouchableOpacity>
-          <IconButton
-            className='mt-[40px]'
-          >
+          <IconButton className='mt-[40px]'>
             <PointsIcon color='white' />
           </IconButton>
         </View>
       </View>
     );
+  }
+
+  function renderStickers() {
+    if (!reel?.content.stickers) return null;
+
+    return reel?.content.stickers.map((sticker, index) => {
+      const panResponder = PanResponder.create({
+        onStartShouldSetPanResponder: () => true
+      });
+
+      return (
+        <View
+          key={index}
+          {...panResponder.panHandlers}
+          style={{
+            position: 'absolute',
+            left: `${sticker.x}%`,
+            top: `${sticker.y}%`,
+            width: sticker.width,
+            height: sticker.height,
+            zIndex: 1
+          }}>
+          <FastImage
+            style={{ width: '100%', height: '100%' }}
+            source={{ uri: sticker.url }}
+            resizeMode={FastImage.resizeMode.cover}
+          />
+        </View>
+      );
+    });
   }
 
   const handleOpenTaggedSheet = useCallback(() => {
@@ -498,12 +534,44 @@ function PreviewPublishReelsScreen({
     }, [musicPlayer, navigation])
   );
 
+  function renderTexts() {
+    if (!reel?.content.texts) return null;
+    console.log('texts: ' + JSON.stringify(reel?.content.texts, null, 2));
+    return reel?.content.texts.map((text, index) => {
+      const panResponder = PanResponder.create({
+        onStartShouldSetPanResponder: () => true
+      });
+
+      return (
+        <Text
+          key={index}
+          {...panResponder.panHandlers}
+          style={{
+            left: `${text.x}%`,
+            top: `${text.y}%`,
+            color: text.color,
+            backgroundColor: text.bg,
+            borderRadius: 8,
+            overflow: 'hidden',
+            fontSize: text.size,
+            fontFamily: text.font_family
+          }}
+          className='font-inter font-medium text-lm-primary absolute z-10  p-2'>
+          {text.text}
+        </Text>
+      );
+    });
+  }
+
   return (
     <SafeAreaView className='flex-1' edges={[]}>
       {renderItem()}
+      {renderStickers()}
+      {renderTexts()}
       <View
-        className={`z-50 absolute ${IS_IOS ? 'top-0' : 'top-1'
-          } left-0 w-full bg-transparent`}>
+        className={`z-50 absolute ${
+          IS_IOS ? 'top-0' : 'top-1'
+        } left-0 w-full bg-transparent`}>
         <SafeAreaView
           edges={['left', 'right', 'top']}
           className='flex-1 z-50 mx-[26px] mt-2'>

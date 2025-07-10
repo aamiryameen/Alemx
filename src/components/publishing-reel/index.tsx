@@ -375,9 +375,9 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
           uri: image.uri.startsWith('/') ? `file://${image.uri}` : image.uri,
           fileName: image.fileName,
           fileSize: image.fileSize,
-          type: "image/jpeg",
+          type: 'image/jpeg',
           height: image.height,
-          width: image.width,
+          width: image.width
         };
 
         const formData = new FormData();
@@ -424,13 +424,13 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
               : null,
           location: reel.location
             ? {
-              name: reel.location.display_name || '',
-              city: reel.location.address?.city || '',
-              state: reel.location.address?.state || '',
-              country: reel.location.address?.country || '',
-              latitude: parseFloat(reel.location.lat as string) || 0,
-              longitude: parseFloat(reel.location.lon as string) || 0
-            }
+                name: reel.location.display_name || '',
+                city: reel.location.address?.city || '',
+                state: reel.location.address?.state || '',
+                country: reel.location.address?.country || '',
+                latitude: parseFloat(reel.location.lat as string) || 0,
+                longitude: parseFloat(reel.location.lon as string) || 0
+              }
             : null,
           caption: reel.caption ? reel.caption : '',
           privacy: reel.whoCanSee || 'EVERYONE',
@@ -440,16 +440,20 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
           people: reel.people
             ? reel.people.map(person => String(person.id))
             : null,
-          schedule_publish: reel.publishDate ? reel.publishDate.toISOString().replace('Z', '') : null,
+          schedule_publish: reel.publishDate
+            ? reel.publishDate.toISOString().replace('Z', '')
+            : null,
           poll: reel.poll
             ? {
-              question: reel.poll.question,
-              answers: reel.poll.variants,
-              anonymous: reel.poll.anonymousPoll,
-              multiple_choice: reel.poll.multipleAnswers,
-              vote_change: reel.poll.disableVoteChange,
-              end_time: reel.poll.endTime ? reel.poll.endTime.toISOString().replace('Z', '') : null
-            }
+                question: reel.poll.question,
+                answers: reel.poll.variants,
+                anonymous: reel.poll.anonymousPoll,
+                multiple_choice: reel.poll.multipleAnswers,
+                vote_change: reel.poll.disableVoteChange,
+                end_time: reel.poll.endTime
+                  ? reel.poll.endTime.toISOString().replace('Z', '')
+                  : null
+              }
             : null,
           status
         };
@@ -806,10 +810,12 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
             {publishingSettingsBtns.map((item, index) => (
               <View
                 key={index}
-                className={`flex-row items-center justify-between bg-dm-primary py-[10px] px-4 border-b border-gray-2 ${index === 0 && 'rounded-t-xl'
-                  } ${index === publishingSettingsBtns.length - 1 &&
+                className={`flex-row items-center justify-between bg-dm-primary py-[10px] px-4 border-b border-gray-2 ${
+                  index === 0 && 'rounded-t-xl'
+                } ${
+                  index === publishingSettingsBtns.length - 1 &&
                   'rounded-b-xl border-transparent'
-                  }`}>
+                }`}>
                 <View className='flex-row items-center flex-1 max-w-[75%]'>
                   {item.icon}
                   <View className='ml-3'>
@@ -838,10 +844,12 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
             {accessibilityBtns.map((item, index) => (
               <View
                 key={index}
-                className={`flex-row items-center justify-between bg-dm-primary py-[10px] px-4 border-b border-gray-2 ${index === 0 && 'rounded-t-xl'
-                  } ${index === accessibilityBtns.length - 1 &&
+                className={`flex-row items-center justify-between bg-dm-primary py-[10px] px-4 border-b border-gray-2 ${
+                  index === 0 && 'rounded-t-xl'
+                } ${
+                  index === accessibilityBtns.length - 1 &&
                   'rounded-b-xl border-transparent'
-                  }`}>
+                }`}>
                 <View className='flex-row items-center flex-1 max-w-[75%]'>
                   {item.icon}
                   <View className='ml-3'>

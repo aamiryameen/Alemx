@@ -599,10 +599,11 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
                     )}
                     {item.location && (
                       <TouchableOpacity
-                        className={`${item.people && Object.keys(item.people).length > 0
-                          ? 'ml-[10px]'
-                          : ''
-                          } flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]`}
+                        className={`${
+                          item.people && Object.keys(item.people).length > 0
+                            ? 'ml-[10px]'
+                            : ''
+                        } flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]`}
                         onPress={handleRedirectToLocation}>
                         <MarkerReelsIcon />
                         <Text className='font-inter font-normal text-[12px] text-lm-primary ml-[6px]'>
@@ -834,7 +835,10 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', nextAppState => {
-      if (appState.current.match(/active/) && nextAppState.match(/inactive|background/)) {
+      if (
+        appState.current.match(/active/) &&
+        nextAppState.match(/inactive|background/)
+      ) {
         setIsAppActive(false);
         if (musicPlayer) {
           try {
@@ -849,7 +853,10 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
             console.error('Error handling app state change:', error);
           }
         }
-      } else if (appState.current.match(/inactive|background/) && nextAppState === 'active') {
+      } else if (
+        appState.current.match(/inactive|background/) &&
+        nextAppState === 'active'
+      ) {
         setIsAppActive(true);
       }
       appState.current = nextAppState;
@@ -870,7 +877,11 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   }, [musicPlayer]);
 
   useEffect(() => {
-    if (!isScreenFocused || !isAppActive || !activeItem?.reel_music?.[0]?.music?.music_url) {
+    if (
+      !isScreenFocused ||
+      !isAppActive ||
+      !activeItem?.reel_music?.[0]?.music?.music_url
+    ) {
       return;
     }
 
@@ -904,9 +915,10 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
           startPosition = musicPositionRef.current;
           shouldResumeMusicRef.current = false;
         } else if (music.start_time) {
-          startPosition = typeof music.start_time === 'string'
-            ? parseFloat(music.start_time)
-            : music.start_time;
+          startPosition =
+            typeof music.start_time === 'string'
+              ? parseFloat(music.start_time)
+              : music.start_time;
         }
 
         newMusic?.setCurrentTime(startPosition);
@@ -937,8 +949,11 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
               setMusicPosition(currentTime);
             }
 
-            if ((music.end_time && currentTime >= parseFloat(music.end_time.toString())) ||
-              currentTime >= duration - 0.1) {
+            if (
+              (music.end_time &&
+                currentTime >= parseFloat(music.end_time.toString())) ||
+              currentTime >= duration - 0.1
+            ) {
               const resetPosition = music.start_time
                 ? typeof music.start_time === 'string'
                   ? parseFloat(music.start_time)
@@ -1112,8 +1127,9 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
       )}
       {!isPreviewVisible && (
         <View
-          className={`z-50 absolute ${IS_IOS ? 'top-0' : 'top-1'
-            } left-0 w-full bg-transparent`}>
+          className={`z-50 absolute ${
+            IS_IOS ? 'top-0' : 'top-1'
+          } left-0 w-full bg-transparent`}>
           <SafeAreaView
             edges={['left', 'right', 'top']}
             className='flex-1 z-50 mx-[26px] mt-2'>
@@ -1126,7 +1142,9 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
                 }}>
                 <Text className='font-semibold text-[20px] font-inter text-lm-primary mr-[10px]'>
                   {(() => {
-                    const formattedTitle = formatSortReelsType(activeSort.title);
+                    const formattedTitle = formatSortReelsType(
+                      activeSort.title
+                    );
                     return formattedTitle;
                   })()}
                 </Text>

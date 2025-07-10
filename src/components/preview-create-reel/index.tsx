@@ -33,7 +33,6 @@ import {
   Configuration as VideoConfig
 } from 'react-native-videoeditorsdk';
 
-
 import IconButton from 'components/icon-button';
 import PickSmileReel from 'components/pick-smile-reel';
 import FilteredImageWrapper from 'components/filtered-image-wrapper';
@@ -123,8 +122,8 @@ function PreviewCreateReel({
   const navigation = useNavigation();
   const isVideo = activeReel?.content?.uri
     ? activeReel.content.uri.endsWith('.mp4') ||
-    activeReel.content.uri.endsWith('.mov') ||
-    activeReel.content.uri.endsWith('.avi')
+      activeReel.content.uri.endsWith('.mov') ||
+      activeReel.content.uri.endsWith('.avi')
     : false;
   const [isVisibleCancelModal, setIsVisibleCancelModal] = useState(false);
   const [previewStep, setPreviewStep] = useState(1);
@@ -174,7 +173,7 @@ function PreviewCreateReel({
     }
 
     const texts = reel.content.texts ?? [];
-
+    console.log('texts: ' + JSON.stringify(texts, null, 2));
     if (!texts[index]) {
       console.error('Invalid sticker index');
       return;
@@ -424,18 +423,18 @@ function PreviewCreateReel({
         const permissions = isAndroid13
           ? [PERMISSIONS.ANDROID.READ_MEDIA_AUDIO]
           : [
-            PERMISSIONS.ANDROID.WRITE_EXTERNAL_STORAGE,
-            PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE
-          ];
+              PERMISSIONS.ANDROID.WRITE_EXTERNAL_STORAGE,
+              PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE
+            ];
 
         const grants = await requestMultiple(permissions);
 
         const hasPermission = isAndroid13
           ? grants[PERMISSIONS.ANDROID.READ_MEDIA_AUDIO] === RESULTS.GRANTED
           : grants[PERMISSIONS.ANDROID.WRITE_EXTERNAL_STORAGE] ===
-          RESULTS.GRANTED &&
-          grants[PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE] ===
-          RESULTS.GRANTED;
+              RESULTS.GRANTED &&
+            grants[PERMISSIONS.ANDROID.READ_EXTERNAL_STORAGE] ===
+              RESULTS.GRANTED;
 
         if (hasPermission) {
           setPreviewStep(3);
@@ -760,43 +759,44 @@ function PreviewCreateReel({
                 showsHorizontalScrollIndicator={false}>
                 {isPalette
                   ? colorsForCreateReel.map((item, index) => (
-                    <TouchableOpacity
-                      key={index}
-                      onPress={() =>
-                        setTempInfoText(prev => ({ ...prev, bg: item }))
-                      }>
-                      <View
-                        className='border-2 border-lm-primary w-[36px] h-[36px] mx-2 rounded-[15px] justify-center items-center'
-                        style={{
-                          backgroundColor: item
-                        }}>
-                        {item === tempInfoText.bg && (
-                          <View className='w-[14px] h-[14px] bg-lm-primary rounded-full' />
-                        )}
-                      </View>
-                    </TouchableOpacity>
-                  ))
+                      <TouchableOpacity
+                        key={index}
+                        onPress={() =>
+                          setTempInfoText(prev => ({ ...prev, bg: item }))
+                        }>
+                        <View
+                          className='border-2 border-lm-primary w-[36px] h-[36px] mx-2 rounded-[15px] justify-center items-center'
+                          style={{
+                            backgroundColor: item
+                          }}>
+                          {item === tempInfoText.bg && (
+                            <View className='w-[14px] h-[14px] bg-lm-primary rounded-full' />
+                          )}
+                        </View>
+                      </TouchableOpacity>
+                    ))
                   : fonts.map((item, index) => (
-                    <TouchableOpacity
-                      key={index}
-                      className={`px-[11px] py-[9px] mx-2 rounded-2xl border border-transparent ${item === tempInfoText.fontFamily &&
-                        'bg-gray-10 border-gray-12'
+                      <TouchableOpacity
+                        key={index}
+                        className={`px-[11px] py-[9px] mx-2 rounded-2xl border border-transparent ${
+                          item === tempInfoText.fontFamily &&
+                          'bg-gray-10 border-gray-12'
                         }`}
-                      onPress={() =>
-                        setTempInfoText(prev => ({
-                          ...prev,
-                          fontFamily: item
-                        }))
-                      }>
-                      <Text
-                        style={{
-                          fontFamily: item
-                        }}
-                        className='text-lm-primary text-[20px]'>
-                        Aa
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
+                        onPress={() =>
+                          setTempInfoText(prev => ({
+                            ...prev,
+                            fontFamily: item
+                          }))
+                        }>
+                        <Text
+                          style={{
+                            fontFamily: item
+                          }}
+                          className='text-lm-primary text-[20px]'>
+                          Aa
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
               </ScrollView>
             )}
             {isAddText && (

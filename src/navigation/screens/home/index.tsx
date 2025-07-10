@@ -43,7 +43,7 @@ function HomeScreen() {
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const { data: storiesData, refetch: refetchStories } = useFeedStories();
 
-  // Like, comment etc. actions are extremely slow updating and shown to the user #554 
+  // Like, comment etc. actions are extremely slow updating and shown to the user #554
   const postsData = useMemo(() => {
     if (data) {
       const postsMap: Record<string, any> = {};
@@ -76,76 +76,61 @@ function HomeScreen() {
     });
   }
 
-  const toggleFeedLike = useCallback(
-    (postId: number) => {
-      setPosts(prevPosts => ({
-        ...prevPosts,
-        [postId]: {
-          ...prevPosts[postId],
-          is_liked: !prevPosts[postId].is_liked,
-          total_likes: prevPosts[postId].is_liked
-            ? prevPosts[postId].total_likes - 1
-            : prevPosts[postId].total_likes + 1
-        }
-      }));
-    },
-    []
-  );
+  const toggleFeedLike = useCallback((postId: number) => {
+    setPosts(prevPosts => ({
+      ...prevPosts,
+      [postId]: {
+        ...prevPosts[postId],
+        is_liked: !prevPosts[postId].is_liked,
+        total_likes: prevPosts[postId].is_liked
+          ? prevPosts[postId].total_likes - 1
+          : prevPosts[postId].total_likes + 1
+      }
+    }));
+  }, []);
 
-  const toggleFeedRepost = useCallback(
-    (postId: number) => {
-      setPosts(prevPosts => ({
-        ...prevPosts,
-        [postId]: {
-          ...prevPosts[postId],
-          total_reposts: prevPosts[postId].total_reposts + 1
-        }
-      }));
-    },
-    []
-  );
+  const toggleFeedRepost = useCallback((postId: number) => {
+    setPosts(prevPosts => ({
+      ...prevPosts,
+      [postId]: {
+        ...prevPosts[postId],
+        total_reposts: prevPosts[postId].total_reposts + 1
+      }
+    }));
+  }, []);
 
-  const toggleFeedComents = useCallback(
-    (postId: number) => {
-      setPosts(prevPosts => ({
-        ...prevPosts,
-        [postId]: {
-          ...prevPosts[postId],
-          total_comments: prevPosts[postId].total_comments + 1
-        }
-      }));
-    },
-    []
-  );
+  const toggleFeedComents = useCallback((postId: number) => {
+    setPosts(prevPosts => ({
+      ...prevPosts,
+      [postId]: {
+        ...prevPosts[postId],
+        total_comments: prevPosts[postId].total_comments + 1
+      }
+    }));
+  }, []);
 
-  const toggleFeedSavePost = useCallback(
-    (postId: number) => {
-      setPosts(prevPosts => ({
-        ...prevPosts,
-        [postId]: {
-          ...prevPosts[postId],
-          is_saved: !prevPosts[postId].is_saved
-        }
-      }));
-    },
-    []
-  );
+  const toggleFeedSavePost = useCallback((postId: number) => {
+    setPosts(prevPosts => ({
+      ...prevPosts,
+      [postId]: {
+        ...prevPosts[postId],
+        is_saved: !prevPosts[postId].is_saved
+      }
+    }));
+  }, []);
 
-  const toggleFeedFollow = useCallback(
-    (postId: number) => {
-      setPosts(prevPosts => ({
-        ...prevPosts,
-        [postId]: {
-          ...prevPosts[postId],
-          profile_data: {
-            ...prevPosts[postId].profile_data,
-            is_followed: !prevPosts[postId].profile_data.is_followed
-          }
+  const toggleFeedFollow = useCallback((postId: number) => {
+    setPosts(prevPosts => ({
+      ...prevPosts,
+      [postId]: {
+        ...prevPosts[postId],
+        profile_data: {
+          ...prevPosts[postId].profile_data,
+          is_followed: !prevPosts[postId].profile_data.is_followed
         }
-      }));
-    },
-    []
-  );
+      }
+    }));
+  }, []);
 
   const viewabilityConfig = useRef({
     minimumViewTime: 0,
@@ -227,7 +212,7 @@ function HomeScreen() {
             ) : (
               <ProfilePosts
                 item={item}
-                refetch={() => { }}
+                refetch={() => {}}
                 isFeed
                 handleScrollToIndex={() => handleScrollToIndex(index)}
                 toggleFeedLike={toggleFeedLike}

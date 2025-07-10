@@ -112,20 +112,20 @@ export interface ReelCreateData {
     endTime: Date | null;
   };
   people:
-  | {
-    id: string;
-    nickname: string;
-    profile_photo: string;
-  }[]
-  | null;
+    | {
+        id: string;
+        nickname: string;
+        profile_photo: string;
+      }[]
+    | null;
   whoCanSee: 'EVERYONE' | 'FOLLOWERS' | 'CLOSE_FRIENDS';
   blockPeople:
-  | {
-    id: string;
-    nickname: string;
-    profile_photo: string;
-  }[]
-  | null;
+    | {
+        id: string;
+        nickname: string;
+        profile_photo: string;
+      }[]
+    | null;
   cover: {
     id: string;
     uri: string;
@@ -542,8 +542,9 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
               </IconButton>
               {activeType === 'VIDEO' && (
                 <TouchableOpacity
-                  className={`w-[72px] h-[72px] rounded-full border-[4px] border-white overflow-hidden ${isRecording ? 'p-[18px]' : 'p-[6px]'
-                    }`}
+                  className={`w-[72px] h-[72px] rounded-full border-[4px] border-white overflow-hidden ${
+                    isRecording ? 'p-[18px]' : 'p-[6px]'
+                  }`}
                   onPress={handleRecordPress}>
                   {!isRecording ? (
                     <View
@@ -584,22 +585,26 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
           </View>
           <View className='flex-row items-center justify-center mt-[14px]'>
             <TouchableOpacity
-              className={`${activeType === 'VIDEO' && 'bg-blue-2'
-                } py-[6px] px-[10px] rounded-xl mx-[2px]`}
+              className={`${
+                activeType === 'VIDEO' && 'bg-blue-2'
+              } py-[6px] px-[10px] rounded-xl mx-[2px]`}
               onPress={() => setActiveType('VIDEO')}>
               <Text
-                className={`font-inter font-semibold text-[13px] ${activeType === 'VIDEO' ? 'text-yellow-4' : 'text-lm-primary'
-                  }`}>
+                className={`font-inter font-semibold text-[13px] ${
+                  activeType === 'VIDEO' ? 'text-yellow-4' : 'text-lm-primary'
+                }`}>
                 VIDEO
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className={`${activeType === 'PHOTO' && 'bg-blue-2'
-                } py-[6px] px-[10px] rounded-xl mx-[2px]`}
+              className={`${
+                activeType === 'PHOTO' && 'bg-blue-2'
+              } py-[6px] px-[10px] rounded-xl mx-[2px]`}
               onPress={() => setActiveType('PHOTO')}>
               <Text
-                className={`font-inter font-semibold text-[13px] ${activeType === 'PHOTO' ? 'text-yellow-4' : 'text-lm-primary'
-                  }`}>
+                className={`font-inter font-semibold text-[13px] ${
+                  activeType === 'PHOTO' ? 'text-yellow-4' : 'text-lm-primary'
+                }`}>
                 PHOTO
               </Text>
             </TouchableOpacity>
