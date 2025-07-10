@@ -97,7 +97,9 @@ export async function oauthLogin({
 }
 
 export async function login(data: RegisterRequestParams) {
+  console.log('data_______________________________________', data);
   const res = await axios.post(`${BASE_URL}${UserConfig.login}`, data);
+  console.log('res_______________________________________', res);
   const access_token = res.headers?.['x-token'];
 
   if (access_token) {
@@ -132,11 +134,17 @@ export async function fillProfile(data: FormData) {
 }
 
 export async function editProfile(data: FormData) {
-  const res = await client.post(UserConfig.editProfile, data, {
+  const res = await client.post(UserConfig.addInterests, data, {
     headers: {
-      'Content-Type': 'multipart/form-data'
+      'Content-Type': 'application/json'
     }
   });
+
+  return res.data as EditProfileReqResponse;
+}
+
+export async function addInterests(data: { interests: string[] }) {
+  const res = await client.patch(UserConfig.addInterests, data);
 
   return res.data as EditProfileReqResponse;
 }
@@ -207,4 +215,38 @@ export async function changeIdentity(data: ChangeIdentityReqParams) {
   const res = await client.post(UserConfig.changeIdentity, data);
 
   return res.data as ChangeIdentityRes;
+}
+export async function getBiometricToken() {
+  const res = await client.post(UserConfig.biometricToken, {});
+  return res.data as BiometricTokenRes;
+}
+
+export async function biometricLogin(data: BiometricLoginReqData) {
+  const res = await client.post(UserConfig.biometricLogin, data);
+  const access_token = res.headers?.['x-token'];
+
+  if (access_token) {
+    setUserCredentials({
+      access_token
+    });
+  }
+  return res.data as BiometricLoginRes;
+}
+
+export async function getSettigsMessage() {
+  const res = await client.get('messenger/settings');
+
+  return res.data as SettingsMessageRes;
+}
+
+export async function getSettingsMessageByUserId(userId: string) {
+  const res = await client.get(`messenger/settings/${userId}`);
+  return res.data as SettingsMessageRes;
+}
+
+export async function updateSettingsMessage(data) {
+  console.log('data_______________________________________', data);
+  const res = await client.put('messenger/settings', data);
+
+  return res.data as SettingsMessageRes;
 }

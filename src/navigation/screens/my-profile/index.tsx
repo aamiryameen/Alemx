@@ -54,6 +54,7 @@ import LinkIcon from 'assets/svgs/linkLight.svg';
 import SendIcon from 'assets/svgs/send.svg';
 import ProfileIcon from 'assets/svgs/profileLight.svg';
 import BackIcon from 'assets/svgs/arrow-left-sec.svg';
+import AttentionSettingsIcon from 'assets/svgs/attention-settings.svg';
 // import PurchasedIcon from 'assets/svgs/purchased.svg';
 import SavedIcon from 'assets/svgs/saved.svg';
 import EmailIcon from 'assets/svgs/email-sec.svg';
@@ -190,6 +191,14 @@ function MyProfileScreen({
       text: 'Edit Profile',
       onPress: () => {
         handleNavigatePress('EditProfile');
+        handleControllersDismiss();
+      }
+    },
+    {
+      icon: <AttentionSettingsIcon />,
+      text: 'Paid attention',
+      onPress: () => {
+        navigation.navigate('AttentionPriceMessage');
         handleControllersDismiss();
       }
     },

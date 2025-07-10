@@ -24,6 +24,7 @@ import AdsIntensityScreen from 'navigation/screens/ads-intensity/idex';
 import AttentionScreen from 'navigation/screens/attention';
 import AttentionPriceScreen from 'navigation/screens/attention-price';
 import TransactionHistoryScreen from 'navigation/screens/transaction-history';
+import AttentionPriceMessageScreen from 'navigation/screens/attention-price-message';
 
 const Stack = createNativeStackNavigator<MyProfileStackParamList>();
 
@@ -64,6 +65,10 @@ function MyProfileStack() {
         <Stack.Screen name='MyStoriesScreen' component={MyStoriesScreen} />
         <Stack.Screen name='Attention' component={AttentionScreen} />
         <Stack.Screen name='AttentionPrice' component={AttentionPriceScreen} />
+        <Stack.Screen
+          name='AttentionPriceMessage'
+          component={AttentionPriceMessageScreen}
+        />
         <Stack.Screen
           name='TransactionHistory'
           component={TransactionHistoryScreen}

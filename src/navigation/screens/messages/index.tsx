@@ -1,20 +1,8 @@
-import React, {
-  useMemo,
-  useState,
-  useEffect,
-  useCallback,
-} from 'react';
-import {
-  View,
-  Platform,
-  FlatList,
-  KeyboardAvoidingView,
-} from 'react-native';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import { View, Platform, FlatList, KeyboardAvoidingView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import {
-  fetchMessagesFromSDK,
-} from 'lib/mirrorfly-utils';
+import { fetchMessagesFromSDK } from 'lib/mirrorfly-utils';
 import CHAT_CONFIG from 'lib/chat/config';
 import { getUserIdFromJid } from 'lib/utils/chat';
 import MessagesScreenHeader from './screen-header';
@@ -29,16 +17,16 @@ import useProfileById from 'services/user/use-profile-by-id';
 import TextPrimary from 'components/typography/text-primary';
 import type { MFChatMessage } from 'types/mf-sdk';
 
-
 export let currentChatUser = '';
 
 function MessagesScreen({ route }: ChatsStackScreenProps<'Messages'>) {
   const { userId } = route.params;
-  const chatUser = `${userId}@alemxlimited-xmpp.mirrorfly.com`
+  const { settingsMessage } = route.params;
+  const chatUser = `${userId}@alemxlimited-xmpp.mirrorfly.com`;
   currentChatUser = chatUser;
-
+  console.log('settingsMessage', settingsMessage);
   const { isLoading, error, data } = useProfileById({
-    id: userId,
+    id: userId
   });
 
   // @ts-ignore
@@ -59,13 +47,16 @@ function MessagesScreen({ route }: ChatsStackScreenProps<'Messages'>) {
     return modifiedMessages;
   }, [chatMessages]);
 
-  const renderItem = useCallback(({ item }: { item: string | MFChatMessage }) => {
-    if (typeof item === 'string') {
-      return <MessageDateDivider date={item} />;
-    } else {
-      return <ChatMessage chatUser={chatUser} item={item} />;
-    }
-  }, [messages, chatUser]);
+  const renderItem = useCallback(
+    ({ item }: { item: string | MFChatMessage }) => {
+      if (typeof item === 'string') {
+        return <MessageDateDivider date={item} />;
+      } else {
+        return <ChatMessage chatUser={chatUser} item={item} />;
+      }
+    },
+    [messages, chatUser]
+  );
 
   async function initFunc() {
     try {
@@ -77,11 +68,11 @@ function MessagesScreen({ route }: ChatsStackScreenProps<'Messages'>) {
         setHasNextPage(false);
       }
     } catch (error) {
-      console.log(error)
+      console.log(error);
     } finally {
       setChatLoading(false);
     }
-  };
+  }
 
   async function handleLoadMore() {
     if (chatLoading || fetchingNextPage || !hasNextPage) return;
@@ -97,7 +88,7 @@ function MessagesScreen({ route }: ChatsStackScreenProps<'Messages'>) {
         setHasNextPage(false);
       }
     } catch (error) {
-      console.log(error)
+      console.log(error);
     } finally {
       setFetchingNextPage(false);
     }
@@ -112,11 +103,8 @@ function MessagesScreen({ route }: ChatsStackScreenProps<'Messages'>) {
       <KeyboardAvoidingView
         keyboardVerticalOffset={Platform.OS === 'ios' ? 10 : undefined}
         className='flex-1'
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
-        <MessagesScreenHeader
-          userId={userId}
-        />
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <MessagesScreenHeader userId={userId} />
         {(chatLoading || isLoading || fetchingNextPage) && <LoadingIndicator />}
         <View className='flex-1'>
           {!chatLoading && !isLoading && messages && (

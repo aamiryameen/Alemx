@@ -9,7 +9,7 @@ import Caption from 'components/typography/caption';
 interface Props extends DatePickerProps {
   togglePicker: () => void;
   selectedDate?: Date | null;
-  error: FieldError | undefined;
+  error?: FieldError | undefined;
   endIcon?: React.JSX.Element;
   wrapperClassname?: string;
 }

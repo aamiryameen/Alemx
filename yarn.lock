@@ -5267,6 +5267,7 @@ __metadata:
     react-native-avoid-softinput: 7.0.0
     react-native-awesome-gallery: ^0.4.2
     react-native-background-timer: 2.4.1
+    react-native-biometrics: ^3.0.1
     react-native-bootsplash: ^5.5.1
     react-native-branch: ^6.4.0
     react-native-calendars: ^1.1308.1
@@ -5280,6 +5281,7 @@ __metadata:
     react-native-device-info: ^11.1.0
     react-native-document-picker: ^9.3.1
     react-native-dotenv: ^3.4.11
+    react-native-dropdown-picker: ^5.4.6
     react-native-fast-image: ^8.6.3
     react-native-fbsdk-next: ^13.3.0
     react-native-fs: 2.18.0
@@ -5289,6 +5291,7 @@ __metadata:
     react-native-gifted-charts: ^1.4.57
     react-native-image-picker: ^7.1.2
     react-native-keyboard-aware-scroll-view: ^0.9.5
+    react-native-keychain: ^10.0.0
     react-native-linear-gradient: ^2.8.3
     react-native-linking: ^0.0.0
     react-native-maps: ^1.20.1
@@ -13462,6 +13465,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-native-biometrics@npm:^3.0.1":
+  version: 3.0.1
+  resolution: "react-native-biometrics@npm:3.0.1"
+  peerDependencies:
+    react-native: ">=0.60.0"
+  checksum: 3864fea4bbf3dee1d360daf048e4f9980083c4e919e95082a5e4646e3b22475bb2b592cae18cccd7fb55b50498dca29e5346cf98d958646cbfc26fed5654bc53
+  languageName: node
+  linkType: hard
+
 "react-native-bootsplash@npm:^5.5.1":
   version: 5.5.3
   resolution: "react-native-bootsplash@npm:5.5.3"
@@ -13620,6 +13632,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-native-dropdown-picker@npm:^5.4.6":
+  version: 5.4.6
+  resolution: "react-native-dropdown-picker@npm:5.4.6"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+  checksum: d81ee3d68c17107a4d21dbdf9c2fe2ffe4bf4398973d10113139aadc0674221ce5038b945299fba2abc796930ec5e6d5f84291945bf903344493a15b8e2fca43
+  languageName: node
+  linkType: hard
+
 "react-native-fast-image@npm:^8.6.3":
   version: 8.6.3
   resolution: "react-native-fast-image@npm:8.6.3"
@@ -13755,6 +13777,13 @@ __metadata:
   peerDependencies:
     react-native: ">=0.48.4"
   checksum: 5eec2aedb886213dfed4c8428a443b565dce80ba9fcf5897171e4c8829d4dd64c5011ac004d93f29adfc83ad6f88c2838d1a5b45255dc4a49bd1c0a169245800
+  languageName: node
+  linkType: hard
+
+"react-native-keychain@npm:^10.0.0":
+  version: 10.0.0
+  resolution: "react-native-keychain@npm:10.0.0"
+  checksum: 1055cc192df58cb110bd49df1264a401007a354ad28b93adefd740aeac0f746cdab86d7428887694a1b0949ef8d0dc85db8984e77db684d7b967180167b64d42
   languageName: node
   linkType: hard
 

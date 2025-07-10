@@ -28,11 +28,12 @@ import SocialLoginContainer from 'components/social-login-container';
 import type { LoginFormData } from 'types/form/login';
 import type {
   AuthStackScreenProps,
-  RootStackScreenProps,
+  RootStackScreenProps
 } from 'types/navigation';
 import EyeIcon from 'assets/svgs/eye.svg';
 import LockIcon from 'assets/svgs/lock.svg';
 import EmailIcon from 'assets/svgs/email.svg';
+import BiometricLoginButton from './btn/biometrigs-btn';
 
 type ScreenProps = CompositeScreenProps<
   AuthStackScreenProps<'Login'>,
@@ -48,9 +49,9 @@ function LoginScreen({ navigation }: ScreenProps) {
   const {
     control,
     handleSubmit,
-    formState: { errors, isValid },
+    formState: { errors, isValid }
   } = useForm<LoginFormData>({
-    resolver: zodResolver(loginSchema),
+    resolver: zodResolver(loginSchema)
   });
 
   function handleCreatePress() {
@@ -64,7 +65,7 @@ function LoginScreen({ navigation }: ScreenProps) {
     try {
       const res = await login({
         password,
-        identity: email,
+        identity: email
       });
 
       toggleIsSubmitting();
@@ -75,8 +76,8 @@ function LoginScreen({ navigation }: ScreenProps) {
         navigation.navigate('BottomTabs', {
           screen: 'HomeStack',
           params: {
-            screen: 'Home',
-          },
+            screen: 'Home'
+          }
         });
 
         // if (faceEnrolled) {
@@ -134,69 +135,74 @@ function LoginScreen({ navigation }: ScreenProps) {
   function handleForgotPasswordPress() {
     navigation.navigate('CheckResetPassword');
   }
+  const handleBiometricLoginSuccess = (token: string) => {
+    clearUserCredentials();
+    toggleIsSubmitting();
+  };
 
   return (
-    <SafeAreaView className="flex-1">
+    <SafeAreaView className='flex-1'>
       {isSubmitting && <LoadingModal />}
       <KeyboardAvoid>
-        <View className="items-center justify-center mt-10">
+        <View className='items-center justify-center mt-10'>
           <StyledFastImage
-            className="h-[26px] w-[95px]"
+            className='h-[26px] w-[95px]'
             source={require('assets/images/logo-primary.webp')}
           />
         </View>
-        <Title className="text-center mt-10 mb-3">Welcome Back</Title>
-        <TextSecondary className="text-center mx-16 mb-10">
+        <Title className='text-center mt-10 mb-3'>Welcome Back</Title>
+        <TextSecondary className='text-center mx-16 mb-10'>
           We are excited to have you back, can't wait to see what you've been up
           to
         </TextSecondary>
-        <SocialLoginContainer authType="login" />
-        <View className="flex-row items-center mt-8 mx-10">
-          <View className="flex-1 w-full h-[1px] bg-black" />
-          <TextTertiary className="font-int-medium text-center mx-3 bottom-0.5">
+        <SocialLoginContainer authType='login' />
+        <View className='flex-row items-center mt-8 mx-10'>
+          <View className='flex-1 w-full h-[1px] bg-black' />
+          <TextTertiary className='font-int-medium text-center mx-3 bottom-0.5'>
             or login with email
           </TextTertiary>
-          <View className="flex-1 w-full h-[1px] bg-black" />
+          <View className='flex-1 w-full h-[1px] bg-black' />
         </View>
-        <View className="mx-5 mt-10">
+        <View className='mx-5 mt-10'>
           <TextInput
             control={control}
-            name="email"
+            name='email'
             startIcon={<EmailIcon />}
             error={errors.email}
-            placeholder="Enter your email"
-            autoCapitalize="none"
-            keyboardType="email-address"
+            placeholder='Enter your email'
+            autoCapitalize='none'
+            keyboardType='email-address'
           />
           <TextInput
             control={control}
-            name="password"
-            startIcon={<LockIcon color="#cdd0db33" />}
+            name='password'
+            startIcon={<LockIcon color='#cdd0db33' />}
             endIcon={
-              <IconButton className="w-10 pr-2" onPress={toggleSecureText}>
+              <IconButton className='w-10 pr-2' onPress={toggleSecureText}>
                 <EyeIcon />
               </IconButton>
             }
             error={errors.password}
-            placeholder="Enter your password"
+            placeholder='Enter your password'
             secureTextEntry={secureText}
-            autoCapitalize="none"
+            autoCapitalize='none'
           />
           <TextButton
-            className="items-end mb-5"
+            className='items-end mb-5'
             onPress={handleForgotPasswordPress}>
             Forgot password?
           </TextButton>
           <Button onPress={handleSubmit(handleLogin)} disabled={!isValid}>
             Login
           </Button>
+          {/* <BiometricLoginButton onLoginSuccess={() => {}} /> */}
           <TouchableOpacity
             onPress={handleCreatePress}
-            className="flex-row items-center justify-center mt-10">
-            <TextSecondary className="text-base font-int-medium mr-1">
+            className='flex-row items-center justify-center mt-10'>
+            <TextSecondary className='text-base font-int-medium mr-1'>
               Don't have an account?
             </TextSecondary>
-            <TextSecondary className="text-base font-int-medium text-primary">
+            <TextSecondary className='text-base font-int-medium text-primary'>
               Create one
             </TextSecondary>
           </TouchableOpacity>
@@ -208,3 +214,168 @@ function LoginScreen({ navigation }: ScreenProps) {
 }
 
 export default LoginScreen;
+// import React from 'react';
+// import { TouchableOpacity, View } from 'react-native';
+// import { useForm } from 'react-hook-form';
+// import { zodResolver } from '@hookform/resolvers/zod';
+// import { SafeAreaView } from 'react-native-safe-area-context';
+// import { CompositeScreenProps } from '@react-navigation/native';
+
+// import useUser from 'store/user';
+// import { login } from 'services/user'; // BIOMETRIC_INTEGRATION: Додаємо новий сервіс
+// import Button from 'components/button';
+// import useToggle from 'hooks/useToggle';
+// import IconButton from 'components/icon-button';
+// import TextButton from 'components/text-button';
+// import AuthFooter from 'components/auth-footer';
+// import Title from 'components/typography/title';
+// import { showErrorToast } from 'lib/utils/toast';
+// import TextInput from 'components/form/text-input';
+// import { loginSchema } from 'lib/validations/login';
+// import LoadingModal from 'components/modals/loading';
+// import { clearUserCredentials } from 'lib/utils/user';
+// import KeyboardAvoid from 'components/keyboard-avoid';
+// import StyledFastImage from 'components/styled/fast-image';
+// import TextTertiary from 'components/typography/text-tertiary';
+// import TextSecondary from 'components/typography/text-secondary';
+// import SocialLoginContainer from 'components/social-login-container';
+// import type { LoginFormData } from 'types/form/login';
+// import type {
+//   AuthStackScreenProps,
+//   RootStackScreenProps
+// } from 'types/navigation';
+// import EyeIcon from 'assets/svgs/eye.svg';
+// import LockIcon from 'assets/svgs/lock.svg';
+// import EmailIcon from 'assets/svgs/email.svg';
+
+// // BIOMETRIC_INTEGRATION: Імпортуємо наш новий компонент
+// import BiometricLoginButton from './btn/biometrigs-btn';
+
+// type ScreenProps = CompositeScreenProps<
+//   AuthStackScreenProps<'Login'>,
+//   RootStackScreenProps<'AuthStack'>
+// >;
+
+// function LoginScreen({ navigation }: ScreenProps) {
+//   const setUser = useUser(state => state.setUser);
+//   const [secureText, toggleSecureText] = useToggle(true);
+//   const [isSubmitting, toggleIsSubmitting] = useToggle(false);
+
+//   const {
+//     control,
+//     handleSubmit,
+//     formState: { errors, isValid }
+//   } = useForm<LoginFormData>({
+//     resolver: zodResolver(loginSchema)
+//   });
+
+//   function handleCreatePress() {
+//     navigation.navigate('SignUp');
+//   }
+
+//   // BIOMETRIC_INTEGRATION: Створюємо нову функцію для входу за токеном
+//   async function handleBiometricLoginSuccess(token: string) {
+//     toggleIsSubmitting();
+//     try {
+//       // Припускаємо, що у вас є endpoint для входу за збереженим токеном
+//       // Якщо такого немає, вам потрібно буде зберегти email користувача
+//       // і відправляти його разом з токеном, або реалізувати логіку на бекенді.
+//       // Я додам уявну функцію `loginWithToken`.
+//       const res = await loginWithToken(token);
+
+//       if (res && res.data && res.success) {
+//         setUser(res.data);
+//         // навігація на головний екран (можна винести в окрему функцію)
+//         navigation.navigate('BottomTabs', {
+//           screen: 'HomeStack',
+//           params: { screen: 'Home' }
+//         });
+//       }
+//     } catch (error) {
+//       // @ts-ignore
+//       const errorMessage =
+//         error?.response?.data?.error ?? error?.response?.message;
+//       showErrorToast(errorMessage);
+//       // Якщо токен недійсний, можливо, його варто видалити з Keychain
+//       await clearUserCredentials();
+//     } finally {
+//       toggleIsSubmitting();
+//     }
+//   }
+
+//   async function handleLogin({ email, password }: LoginFormData) {
+//     clearUserCredentials();
+//     toggleIsSubmitting();
+
+//     try {
+//       const res = await login({
+//         password,
+//         identity: email
+//       });
+
+//       if (res && res.data && res.success) {
+//         setUser(res.data);
+
+//         // Тут ваша логіка навігації після звичайного входу
+//         // Я залишу її як є, але її можна об'єднати з логікою вище.
+//         navigation.navigate('BottomTabs', {
+//           screen: 'HomeStack',
+//           params: {
+//             screen: 'Home'
+//           }
+//         });
+//       }
+//     } catch (error) {
+//       // @ts-ignore
+//       const errorMessage =
+//         error?.response?.data?.error ?? error?.response?.message;
+//       showErrorToast(errorMessage);
+//     } finally {
+//       toggleIsSubmitting();
+//     }
+//   }
+
+//   function handleForgotPasswordPress() {
+//     navigation.navigate('CheckResetPassword');
+//   }
+
+//   return (
+//     <SafeAreaView className='flex-1'>
+//       {isSubmitting && <LoadingModal />}
+//       <KeyboardAvoid>
+//         {/* ... ваш існуючий JSX до кнопки Login ... */}
+
+//         <View className='mx-5 mt-10'>
+//           {/* ... ваші TextInput та кнопка Forgot password ... */}
+
+//           <Button onPress={handleSubmit(handleLogin)} disabled={!isValid}>
+//             Login
+//           </Button>
+
+//           {/* BIOMETRIC_INTEGRATION: Додаємо кнопку для біометрії */}
+//           <View className='my-4'>
+//             <BiometricLoginButton
+//               onLoginSuccess={handleBiometricLoginSuccess}
+//             />
+//           </View>
+
+//           <TouchableOpacity
+//             onPress={handleCreatePress}
+//             className='flex-row items-center justify-center mt-5'>
+//             {' '}
+//             {/* Зменшив відступ */}
+//             <TextSecondary className='text-base font-int-medium mr-1'>
+//               Don't have an account?
+//             </TextSecondary>
+//             <TextSecondary className='text-base font-int-medium text-primary'>
+//               Create one
+//             </TextSecondary>
+//           </TouchableOpacity>
+//           <AuthFooter />
+//         </View>
+//       </KeyboardAvoid>
+//     </SafeAreaView>
+//   );
+// }
+
+// export default LoginScreen;

@@ -56,6 +56,7 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 
 function RootContainer() {
   const user = useUser(state => state.user);
+
   const loggedIn = useUser(state => state.loggedIn);
   const [hasNotificationPermission, setHasNotificationPermission] =
     useState(false);
@@ -140,7 +141,9 @@ function RootContainer() {
         </>
       )}
       {user && !userStatusActive && (
-        <Stack.Screen name='FillProfile' component={FillProfileScreen} />
+        <>
+          <Stack.Screen name='FillProfile' component={FillProfileScreen} />
+        </>
       )}
       {user && userStatusActive && (
         <>
@@ -199,10 +202,7 @@ function RootContainer() {
             name='EarningHistory'
             component={EarningHistoryScreen}
           />
-          <Stack.Screen
-            name='CaptionReel'
-            component={CaptionReelScreen}
-          />
+          <Stack.Screen name='CaptionReel' component={CaptionReelScreen} />
         </>
       )}
     </Stack.Navigator>
