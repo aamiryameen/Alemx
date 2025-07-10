@@ -21,9 +21,10 @@ export let currentChatUser = '';
 
 function MessagesScreen({ route }: ChatsStackScreenProps<'Messages'>) {
   const { userId } = route.params;
+  const { settingsMessage } = route.params;
   const chatUser = `${userId}@alemxlimited-xmpp.mirrorfly.com`;
   currentChatUser = chatUser;
-
+  console.log('settingsMessage', settingsMessage);
   const { isLoading, error, data } = useProfileById({
     id: userId
   });

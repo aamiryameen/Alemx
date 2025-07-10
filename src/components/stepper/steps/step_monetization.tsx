@@ -91,6 +91,7 @@ const Step3_Monetization = ({
         user: { ...profileData.user, settings: monetizationState }
       });
       const res = await updateSettingsMessage(data);
+
       if (res) {
         setIsLoding(false);
         setCurrentStep(4);

@@ -4,7 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 
 import SDK from 'lib/mirrorfly-sdk';
 import type { RootStackScreenProps } from 'types/navigation';
-import { getSettigsMessage, getSettingsMessageByUserId } from 'services/user';
+import { getSettingsMessageByUserId } from 'services/user';
 
 interface Props {
   userId: string;
@@ -13,23 +13,26 @@ interface Props {
 function PublicProfileChatButton({ userId }: Props) {
   const navigation =
     useNavigation<RootStackScreenProps<'PublicProfile'>['navigation']>();
-  const [settingsMessage, setSettingsMessage] = useState({
-    message_price: 0,
-    reply_price: 0
+  const [settingsMessage, setSettingsMessage] = useState<{
+    message_price: number | null;
+    reply_price: number | null;
+  }>({
+    message_price: null,
+    reply_price: null
   });
   const fetchSettingsMessage = async () => {
     try {
       const { data } = await getSettingsMessageByUserId(userId);
       setSettingsMessage(prev => ({
         ...prev,
-        message_price: Math.floor(data.message_price) || 0,
-        reply_price: Math.floor(data.reply_price) || 0
+        message_price: Math.floor(data.message_price) || null,
+        reply_price: Math.floor(data.reply_price) || null
       }));
     } catch (error) {
       setSettingsMessage(prev => ({
         ...prev,
-        message_price: 0,
-        reply_price: 0
+        message_price: null,
+        reply_price: null
       }));
       console.log('Error', error);
     }
@@ -48,7 +51,8 @@ function PublicProfileChatButton({ userId }: Props) {
         screen: 'Messages',
         params: {
           userId,
-          chatUser: userJid
+          chatUser: userJid,
+          settingsMessage: settingsMessage
         }
       }
     });

@@ -17,11 +17,13 @@ interface MonetizationItemProps {
       color?: string;
     }>;
   };
-  state: Record<string, { enabled: boolean; price: string }>;
+  state: Record<string, { enabled: boolean; price: string | null }>;
   setState: React.Dispatch<
-    React.SetStateAction<Record<string, { enabled: boolean; price: string }>>
+    React.SetStateAction<
+      Record<string, { enabled: boolean; price: string | null }>
+    >
   >;
-  toggle?: (id: keyof typeof state) => Promise<void>;
+  toggle?: (id: keyof typeof state, isEnabled: boolean) => Promise<void> | void;
 }
 
 const MonetizationItem = ({
@@ -33,36 +35,55 @@ const MonetizationItem = ({
   const isEnabled = state[option.id]?.enabled ?? false;
   const [showInput, setShowInput] = useState(false);
 
-  const handleToggle = (id: keyof typeof state) => {
-    if (toggle && isEnabled) {
-      toggle(id, !isEnabled);
+  const handleToggle = () => {
+    const newEnabledState = !isEnabled;
+
+    if (!newEnabledState) {
+      setState(prev => ({
+        ...prev,
+        [option.id]: {
+          ...prev[option.id],
+          enabled: false,
+          price: null
+        }
+      }));
+
+      setShowInput(false);
+
+      if (toggle) {
+        toggle(option.id as keyof typeof state, false);
+      }
+
       return;
     }
-
     setState(prev => ({
       ...prev,
       [option.id]: {
         ...prev[option.id],
-        enabled: !isEnabled,
-        price: isEnabled ? '' : prev[option.id]?.price ?? ''
+        enabled: true,
+        price: prev[option.id]?.price ?? ''
       }
     }));
-    if (!isEnabled) {
-      setShowInput(true);
-    } else {
-      setShowInput(false);
-    }
+    setShowInput(true);
   };
 
   const handlePriceChange = (price: string) => {
+    console.log('handlePriceChange', price);
     setState(prev => ({
       ...prev,
       [option.id]: {
         ...prev[option.id],
-        price,
+        price: price || null,
         enabled: prev[option.id]?.enabled ?? false
       }
     }));
+  };
+
+  const handleSubmitEditing = () => {
+    setShowInput(false);
+    if (toggle && isEnabled && state[option.id]?.price) {
+      toggle(option.id as keyof typeof state, true);
+    }
   };
 
   const animationStyle = useAnimatedStyle(() => ({
@@ -94,9 +115,7 @@ const MonetizationItem = ({
             <Switch
               trackColor={{ false: '#767577', true: '#E94057' }}
               thumbColor={isEnabled ? '#f4f3f4' : '#f4f3f4'}
-              onValueChange={() => {
-                handleToggle(option.id as keyof typeof state);
-              }}
+              onValueChange={handleToggle}
               value={isEnabled}
               disabled={option.id === 'audioCall' || option.id === 'videoCall'}
             />
@@ -115,10 +134,14 @@ const MonetizationItem = ({
             keyboardType='numeric'
             value={state[option.id]?.price ?? ''}
             onChangeText={handlePriceChange}
-            onSubmitEditing={() => setShowInput(false)}
-            blurOnSubmit={true}
+            onSubmitEditing={handleSubmitEditing}
+            onBlur={() => {
+              setShowInput(false);
+            }}
+            blurOnSubmit={false}
             returnKeyType='done'
             selectionColor='red'
+            autoFocus={true}
           />
         </View>
       )}

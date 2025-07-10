@@ -57,6 +57,10 @@ export type ChatsStackParamList = {
     userId: string;
     chatUser: string;
     timestamp?: number;
+    settingsMessage: {
+      message_price: number | null;
+      reply_price: number | null;
+    };
   };
 };
 

@@ -96,7 +96,6 @@ import VideoCallIcon from 'assets/svgs/stepper/video-call.svg';
 import { View } from 'react-native';
 import MonetizationItem from 'components/stepper/components/monetization-item';
 import { getSettigsMessage, updateSettingsMessage } from 'services/user';
-import { useFocusEffect } from '@react-navigation/native';
 
 const MONETIZATION_OPTIONS = [
   {
@@ -127,11 +126,12 @@ const MONETIZATION_OPTIONS = [
 
 const AttentionPriceScreen = () => {
   const [monetizationState, setMonetizationState] = useState({
-    messages: { enabled: false, price: '' },
-    reply: { enabled: false, price: '' },
-    audioCall: { enabled: false, price: '' },
-    videoCall: { enabled: false, price: '' }
+    messages: { enabled: false, price: '' as string | null },
+    reply: { enabled: false, price: '' as string | null },
+    audioCall: { enabled: false, price: '' as string | null },
+    videoCall: { enabled: false, price: '' as string | null }
   });
+
   const fetchSettings = async () => {
     const { data } = await getSettigsMessage();
     setMonetizationState(prev => ({
@@ -162,37 +162,33 @@ const AttentionPriceScreen = () => {
       fetchSettings();
     };
   }, []);
-  // useEffect(() => {
-  //   if (
-  //     monetizationState.messages.price !== '' &&
-  //     monetizationState.messages.enabled
-  //   ) {
-  //     handleToggle('messages', monetizationState.messages.enabled);
-  //   } else if (
-  //     monetizationState.reply.price !== '' &&
-  //     monetizationState.reply.enabled
-  //   ) {
-  //     handleToggle('reply', monetizationState.reply.enabled);
-  //   }
-  // }, [
-  //   monetizationState.messages.price,
-  //   monetizationState.reply.price,
-  //   handleToggle,
-  //   monetizationState.messages.enabled,
-  //   monetizationState.reply.enabled
-  // ]);
 
   const handleToggle = async (
     id: keyof typeof monetizationState,
     isEnabled: boolean
   ) => {
-    if (!isEnabled) {
-      monetizationState[id].price = '';
-    }
+    const currentMessagesPrice = monetizationState.messages?.price;
+    const currentReplyPrice = monetizationState.reply?.price;
+
     const data = {
-      message_price: Number(monetizationState.messages.price) || null,
-      reply_price: Number(monetizationState.reply.price) || null
+      message_price:
+        id === 'messages'
+          ? isEnabled
+            ? Number(currentMessagesPrice)
+            : null
+          : currentMessagesPrice
+          ? Number(currentMessagesPrice)
+          : null,
+      reply_price:
+        id === 'reply'
+          ? isEnabled
+            ? Number(currentReplyPrice)
+            : null
+          : currentReplyPrice
+          ? Number(currentReplyPrice)
+          : null
     };
+
     try {
       const { data: res } = await updateSettingsMessage(data);
       setMonetizationState(prev => ({
@@ -208,12 +204,8 @@ const AttentionPriceScreen = () => {
           price: res.reply_price ? Math.floor(res.reply_price).toString() : ''
         }
       }));
-      console.log('res_______________________________________', res);
     } catch (error) {
-      console.log(
-        'error_______________________________________',
-        error.message
-      );
+      console.log('error', error);
     }
   };
   return (
@@ -226,7 +218,9 @@ const AttentionPriceScreen = () => {
             option={option}
             state={monetizationState}
             setState={setMonetizationState}
-            toggle={handleToggle}
+            toggle={(id, isEnabled) =>
+              handleToggle(id as keyof typeof monetizationState, isEnabled)
+            }
           />
         ))}
       </View>
