@@ -13,7 +13,7 @@ import Video from 'react-native-video';
 
 import { useNavigation } from '@react-navigation/native';
 import DatePicker from 'react-native-date-picker';
-import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { createThumbnail } from 'react-native-create-thumbnail';
 
 import IconButton from 'components/icon-button';
@@ -458,8 +458,6 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
           status
         };
 
-        console.log('reelData: ' + JSON.stringify(reelData, null, 2));
-
         formData.append('data', JSON.stringify(reelData));
 
         if (reel.music) {
@@ -486,8 +484,6 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
             height: reel?.music?.height,
             width: reel?.music?.width
           };
-
-          console.log('musicFile: ' + JSON.stringify(musicFile, null, 2));
 
           const musicWithName = {
             ...musicFile,

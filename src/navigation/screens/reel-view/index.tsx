@@ -78,9 +78,9 @@ const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 
 function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
   const { reelId } = route.params;
+  // const reelId = 'b476efc8b36f4ba3b0e2888c5139acfa';
   const [isLoading, setIsLoading] = useState(true);
   const [reel, setReel] = useState<ReelsData | null>(null);
-
   const [currentIndex, setCurrentIndex] = useState(0);
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
@@ -123,73 +123,73 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
   const menuTypes: DropDownReelsType[] =
     user?.user_id === reel?.profile?.user_id
       ? [
-        {
-          title: 'Add to bookmarks',
-          svg: <SaveReelsIcon />,
-          onPress: () => {
-            handleAddToBookmarksReel(reel?.reel_id as string);
-          }
-        },
-        {
-          title: 'Save to device',
-          svg: <DownloadReelsIcon />,
-          onPress: () => {
-            handlePressOutside();
-            saveMediaToGallery(
-              reel?.reel_images[0]?.images.image_url as string
-            );
-          }
-        },
-        {
-          title: 'Settings',
-          svg: <SettingsReelsIcon />,
-          onPress: () => {
-            handlePressOutside();
-            navigation.navigate('EditReel', {
-              reelId: reel?.reel_id as string,
-              refetch: () => { }
-            });
-          }
-        },
-        {
-          title: 'Add to archive',
-          svg: <ArchiveReelsIcon />,
-          onPress: () => handleAddToArchiveReel(reel?.reel_id as string)
-        },
-        {
-          title: 'Delete reel',
-          svg: <TrashIcon color='#ff8000' />,
-          onPress: () => {
-            handlePressOutside();
-            setIsVisibleDelete(true);
+          {
+            title: 'Add to bookmarks',
+            svg: <SaveReelsIcon />,
+            onPress: () => {
+              handleAddToBookmarksReel(reel?.reel_id as string);
+            }
           },
-          customColor: 'text-[#ff8000]'
-        }
-      ]
+          {
+            title: 'Save to device',
+            svg: <DownloadReelsIcon />,
+            onPress: () => {
+              handlePressOutside();
+              saveMediaToGallery(
+                reel?.reel_images[0]?.images.image_url as string
+              );
+            }
+          },
+          {
+            title: 'Settings',
+            svg: <SettingsReelsIcon />,
+            onPress: () => {
+              handlePressOutside();
+              navigation.navigate('EditReel', {
+                reelId: reel?.reel_id as string,
+                refetch: () => {}
+              });
+            }
+          },
+          {
+            title: 'Add to archive',
+            svg: <ArchiveReelsIcon />,
+            onPress: () => handleAddToArchiveReel(reel?.reel_id as string)
+          },
+          {
+            title: 'Delete reel',
+            svg: <TrashIcon color='#ff8000' />,
+            onPress: () => {
+              handlePressOutside();
+              setIsVisibleDelete(true);
+            },
+            customColor: 'text-[#ff8000]'
+          }
+        ]
       : [
-        {
-          title: 'SAVE',
-          svg: <SaveReelsIcon />,
-          onPress: () => {
-            handlePressOutside();
+          {
+            title: 'SAVE',
+            svg: <SaveReelsIcon />,
+            onPress: () => {
+              handlePressOutside();
+            }
+          },
+          {
+            title: 'NOT_INTERESTED',
+            svg: <DislikeReelsIcon />,
+            onPress: () => {
+              handlePressOutside();
+            }
+          },
+          {
+            title: 'REPORT',
+            svg: <RepostReelsIcon color='white' />,
+            onPress: () => {
+              handlePressOutside();
+              handleOpenSheetReport();
+            }
           }
-        },
-        {
-          title: 'NOT_INTERESTED',
-          svg: <DislikeReelsIcon />,
-          onPress: () => {
-            handlePressOutside();
-          }
-        },
-        {
-          title: 'REPORT',
-          svg: <RepostReelsIcon color='white' />,
-          onPress: () => {
-            handlePressOutside();
-            handleOpenSheetReport();
-          }
-        }
-      ];
+        ];
 
   async function hasAndroidPermission() {
     const checkPermissions = async () => {
@@ -220,10 +220,10 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
       ]);
       return (
         statuses[
-        PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES as Permission
+          PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES as Permission
         ] === PermissionsAndroid.RESULTS.GRANTED &&
         statuses[
-        PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO as Permission
+          PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO as Permission
         ] === PermissionsAndroid.RESULTS.GRANTED
       );
     } else {
@@ -349,10 +349,10 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
       setReel(prev =>
         prev
           ? {
-            ...prev,
-            is_liked: isLiked,
-            total_likes: likesCount
-          }
+              ...prev,
+              is_liked: isLiked,
+              total_likes: likesCount
+            }
           : null
       );
 
@@ -428,9 +428,9 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
     setReel(prev =>
       prev
         ? {
-          ...prev,
-          total_shares: shareCount
-        }
+            ...prev,
+            total_shares: shareCount
+          }
         : null
     );
   }
@@ -443,9 +443,9 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
     setReel(prev =>
       prev
         ? {
-          ...prev,
-          total_comments: commentsCount
-        }
+            ...prev,
+            total_comments: commentsCount
+          }
         : null
     );
   }
@@ -623,10 +623,11 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
                     )}
                     {reel.location && (
                       <TouchableOpacity
-                        className={`${reel.people && Object.keys(reel.people).length > 0
-                          ? 'ml-[10px]'
-                          : ''
-                          } flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]`}
+                        className={`${
+                          reel.people && Object.keys(reel.people).length > 0
+                            ? 'ml-[10px]'
+                            : ''
+                        } flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]`}
                         onPress={handleRedirectToLocation}>
                         <MarkerReelsIcon />
                         <Text className='font-inter font-normal text-[12px] text-lm-primary ml-[6px]'>
@@ -962,8 +963,9 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
       )}
       {!isPreviewVisible && (
         <View
-          className={`z-50 absolute ${IS_IOS ? 'top-0' : 'top-1'
-            } left-0 w-full bg-transparent`}>
+          className={`z-50 absolute ${
+            IS_IOS ? 'top-0' : 'top-1'
+          } left-0 w-full bg-transparent`}>
           <SafeAreaView
             edges={['left', 'right', 'top']}
             className='flex-1 z-50 mx-[26px] mt-2'>

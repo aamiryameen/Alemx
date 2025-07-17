@@ -98,12 +98,9 @@ function App() {
   // }, []);
 
   useEffect(() => {
-    // if (IS_ANDROID) return;
-
     const unsubscribe = branch.subscribe(async ({ error, params }) => {
       if (error) {
         console.log('Error from Branch: ' + error);
-
         return;
       }
 
@@ -113,7 +110,6 @@ function App() {
         const splittedLink = nonBranchLink?.split('/');
         const referralCode = splittedLink[splittedLink.length - 1];
         secureStorage.set(StorageConfig.installReferrer, referralCode!);
-
         return;
       }
 
@@ -129,6 +125,20 @@ function App() {
         } else {
           secureStorage.set(StorageConfig.installReferrer, referralCode!);
         }
+      }
+
+      const reelId = params?.reel_id as string;
+
+      if (reelId) {
+        console.log('Branch: Navigating to reel with ID:', reelId);
+        navigationRef.navigate('BottomTabs', {
+          screen: 'ReelsStack',
+          params: {
+            screen: 'ReelView',
+            params: { reelId }
+          }
+        });
+        return;
       }
     });
 

@@ -53,6 +53,7 @@ import SendMoneyIcon from 'assets/svgs/send-money.svg';
 import ReceiveMoneyIcon from 'assets/svgs/receive-money.svg';
 import StarIcon from 'assets/svgs/empty-star.svg';
 import StarFullIcon from 'assets/svgs/star.svg';
+import { getSettingsMessageByUserId } from 'services/user';
 
 function PublicProfileScreen({
   route,
@@ -71,6 +72,7 @@ function PublicProfileScreen({
   const isOwner = user?.user_id == id;
 
   const { data: publicUser, isLoading, refetch } = useProfileById({ id, save });
+
   const [isVisibleNotice, setIsVisibleNotice] = useState<boolean>(false);
   const { data: referralData } = useReferralLink({
     user_id: publicUser?.user_id
@@ -149,6 +151,39 @@ function PublicProfileScreen({
     publicUser?.user_id,
     true
   );
+
+  const [settingsMessage, setSettingsMessage] = useState<{
+    message_price: number | null;
+    reply_price: number | null;
+  }>({
+    message_price: null,
+    reply_price: null
+  });
+  const [isLoadingUserSettings, setIsLoadingUserSettings] = useState(false);
+  const fetchSettingsMessage = async () => {
+    try {
+      setIsLoadingUserSettings(true);
+      const { data } = await getSettingsMessageByUserId(id);
+      setSettingsMessage(prev => ({
+        ...prev,
+        message_price: Math.floor(data.message_price) || null,
+        reply_price: Math.floor(data.reply_price) || null
+      }));
+    } catch (error) {
+      setSettingsMessage(prev => ({
+        ...prev,
+        message_price: null,
+        reply_price: null
+      }));
+      console.log('Error', error);
+    } finally {
+      setIsLoadingUserSettings(false);
+    }
+  };
+  useEffect(() => {
+    fetchSettingsMessage();
+  }, [id]);
+
   // const posts = userPostData?.pages.flatMap(page => page.data.posts) || [];
   // const photosPosts = photosPostData?.pages.flatMap(page => page) || [];
   // const photosVideos = videosPostData?.pages.flatMap(page => page) || [];
@@ -317,10 +352,6 @@ function PublicProfileScreen({
     await refetchVideosPosts();
   }
 
-  function renderMainHeaderItem() {
-    return <View></View>;
-  }
-
   function renderHeaderItem() {
     return (
       !isLoading &&
@@ -444,7 +475,10 @@ function PublicProfileScreen({
                   username={publicUser?.username}
                   isFollowing={publicUser?.is_following}
                 />
-                <PublicProfileChatButton userId={id} />
+                <PublicProfileChatButton
+                  userId={id}
+                  settingsMessage={settingsMessage}
+                />
                 <IconButton
                   className='relative border border-red-3 h-12 w-12 rounded-lg ml-4'
                   onPress={handleMenuPress}>
@@ -672,7 +706,7 @@ function PublicProfileScreen({
     setPhotosVideos(videosPostData?.pages.flatMap(page => page) || []);
   }, [videosPostData]);
 
-  return isLoading ? (
+  return isLoading || isLoadingUserSettings ? (
     <LoadingModal />
   ) : (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>

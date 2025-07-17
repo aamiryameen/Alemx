@@ -29,7 +29,6 @@ function HomeStoryCard({ item, profileIds }: HomeStoryCardProps) {
   const navigation = useNavigation();
   const { toggleIsRefetchStory } = useRefetchStory();
 
-  // #578 Corrects id transfer 
   const handleNavigateToStory = (id: string) => {
     if (id) {
       navigation.navigate('PreviewStory', {
@@ -63,7 +62,11 @@ function HomeStoryCard({ item, profileIds }: HomeStoryCardProps) {
       <View className='absolute w-full h-full'>
         {isVideo(item?.story_images[0]?.images?.image_url as string) ? (
           <Video
-            source={{ uri: item?.story_images[0]?.images?.image_url }}
+            source={{
+              uri: item?.story_images[0]?.images?.image_url
+                ? item?.story_images[0]?.images?.image_url
+                : item?.shared_reel?.content_url
+            }}
             style={{
               width: '100%',
               height: '100%'
@@ -77,7 +80,11 @@ function HomeStoryCard({ item, profileIds }: HomeStoryCardProps) {
           />
         ) : (
           <Image
-            source={{ uri: item?.story_images[0]?.images?.image_url }}
+            source={{
+              uri: item?.story_images[0]?.images?.image_url
+                ? item?.story_images[0]?.images?.image_url
+                : item?.shared_reel?.cover_url
+            }}
             className='w-full h-full object-cover rounded'
           />
         )}

@@ -493,6 +493,9 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
           onPress={() => {
             handleClickPause(item.id);
             handlePressOutside();
+            console.log(
+              'item:+++++++++++++++++++++ ' + JSON.stringify(item, null, 2)
+            );
           }}
           activeOpacity={1}>
           {isVideo ? (

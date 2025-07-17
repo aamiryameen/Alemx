@@ -44,7 +44,6 @@ function HomePageStories({ data }: HomePageStoriesProps) {
         ? data.data.filter(item => item.profile.user_id !== user?.user_id)
         : data.data
     };
-    // #355 Added data variable to dependencies
   }, [data, user?.user_id]);
 
   const handleNavigateToAddStory = async () => {
@@ -70,7 +69,7 @@ function HomePageStories({ data }: HomePageStoriesProps) {
       className='flex-row w-full'
       horizontal
       showsHorizontalScrollIndicator={false}>
-      {!myStories && (
+      {myStories && (
         <View className='pr-1 w-[134px]'>
           <TouchableOpacity
             className='w-full h-[224px] border border-blue-9 border-dashed rounded-2xl relative pt-3 px-3 pb-6'
@@ -101,7 +100,7 @@ function HomePageStories({ data }: HomePageStoriesProps) {
           </TouchableOpacity>
         </View>
       )}
-      {myStories && (
+      {!myStories && (
         <View className=' w-[134px] px-1'>
           <HomeStoryCard item={myStories} profileIds={profileIds} />
         </View>

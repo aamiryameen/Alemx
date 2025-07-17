@@ -34,9 +34,6 @@ const HeaderStepper = ({
             : title}
         </Title>
         {currentStep !== 1 && <View className='w-5 h-5' />}
-        <TouchableOpacity onPress={() => setCurrentStep(currentStep + 1)}>
-          <TextPrimary>+</TextPrimary>
-        </TouchableOpacity>
       </View>
       {currentStep < 3 && (
         <TextPrimary className='text-center text-txt-dm-secondary max-w-[305px]'>

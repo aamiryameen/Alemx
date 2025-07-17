@@ -185,7 +185,6 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
   const isRecordingRef = useRef(false);
 
   async function forceStopRecording() {
-    console.log('Force stopping recording, attempt:', stopAttempts.current);
     stopAttempts.current += 1;
 
     if (stopAttempts.current > 3) {

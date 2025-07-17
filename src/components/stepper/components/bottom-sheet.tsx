@@ -12,7 +12,7 @@ import TextPrimary from 'components/typography/text-primary';
 interface Props {
   height?: number;
   onSheetClose?: () => void;
-  handleSelect?: (type: 'camera' | 'gallery') => void;
+  handleSelect?: (type: 'camera' | 'gallery' | 'delete') => void;
 }
 
 const BottomSheet = forwardRef<BottomSheetModal, Props>(

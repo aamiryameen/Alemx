@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 
 import { BottomSheetModal, BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list';
@@ -47,7 +48,10 @@ import Facebook from 'assets/svgs/facebook.svg';
 import Instagram from 'assets/svgs/instagram.svg';
 import Discord from 'assets/svgs/discord.svg';
 import Viber from 'assets/svgs/viber.svg';
-import { fetchShareReelLink } from 'services/reels/fetch-share-link';
+import {
+  fetchShareReelLink,
+  fetchShareReelLinkToStory
+} from 'services/reels/fetch-share-link';
 
 const screenHeight = Dimensions.get('window').height;
 const sheetHeight = screenHeight * 0.85;
@@ -67,6 +71,7 @@ function ShareReels({
   reelId,
   toggleShareReel
 }: ShareReelsProps) {
+  const navigation = useNavigation();
   const [searchValue, setSearchValue] = useState('');
   const { data: searchedUsersData, isLoading: usersLoading } =
     useSearchUsers(searchValue);
@@ -78,7 +83,7 @@ function ShareReels({
     {
       icon: <AddCircleIcon />,
       title: 'Add to story',
-      onPress: () => {},
+      onPress: () => handleFetchShareLinkToStory(),
       bg: true
     },
     {
@@ -164,7 +169,7 @@ function ShareReels({
   const [activeUser, setActiveUser] = useState<SearchedUserType | null>(null);
   const [message, setMessage] = useState('');
   const [shareLink, setShareLink] = useState<string | null>(null);
-
+  const [idStory, setIdStory] = useState<string | null>(null);
   async function hasAndroidPermission() {
     const checkPermissions = async () => {
       if ((Platform.Version as number) >= 33) {
@@ -301,7 +306,6 @@ function ShareReels({
         title: 'Share profile',
         url: shareLink || ''
       };
-
       await Share.open(shareOptions);
     } catch (error) {
       console.log('Error sharing:', error);
@@ -356,6 +360,27 @@ function ShareReels({
       }
     } catch (e) {
       console.log('Error fetch share link: ' + e);
+    }
+  }
+
+  async function handleFetchShareLinkToStory() {
+    try {
+      const res = await fetchShareReelLinkToStory(reelId);
+
+      if (res && res.data) {
+        const storyId = (res.data as any).story_id;
+        setIdStory(storyId);
+        handleCloseMenuSheet();
+        navigation.goBack();
+        setTimeout(() => {
+          navigation.navigate('BottomTabs' as any, {
+            screen: 'Home'
+          });
+        }, 100);
+      }
+    } catch (error) {
+      console.log('Error fetch share link to story: ' + error);
+      showErrorToast('Failed to create story link');
     }
   }
 

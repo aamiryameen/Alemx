@@ -31,5 +31,7 @@ export const ReelsConfig = {
   countShareReel: '/reels/view/?reel_id=',
   shareLink: '/reels/share/link?reel_id=',
   selectDraft: '/reels/draft/',
-  publishDraftReel: '/reels/draft/publish?reel_id='
+  publishDraftReel: '/reels/draft/publish?reel_id=',
+  shareLinkToStory: '/stories/share-reel',
+  getStoryById: '/stories/'
 } as const;

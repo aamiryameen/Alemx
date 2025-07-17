@@ -11,7 +11,9 @@ async function getCurrentStories(user_id: string) {
   const res = await client.get(
     `${StoryConfig.currentStory}?user_id=${user_id}`
   );
-
+  console.log(
+    'res: =======================' + JSON.stringify(res.data, null, 2)
+  );
   if (res.data.success === false) {
     return null;
   }

@@ -130,9 +130,9 @@ export const APP_LINKING = {
   prefixes: ['alemx://', BASE_APP_URL_SCHEME, BASE_URL],
   config: APP_LINKING_CONFIG,
   async getInitialURL() {
+    console.log('getInitialURL called');
     const url = await Linking.getInitialURL();
     console.log('getInitialURL called, result:', url);
-
     if (url) {
       console.log('Initial URL:', url);
       console.log('Initial URL type:', typeof url);

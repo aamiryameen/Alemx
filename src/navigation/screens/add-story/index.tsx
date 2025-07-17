@@ -40,6 +40,7 @@ import { IS_IOS } from 'lib/constants/platform';
 import { getFileNameWithType, getImageFormat } from 'lib/utils/split-link';
 
 import type { LocationDataResponse } from 'types/form/adv-form';
+import { fetchStoryById } from 'services/reels/fetch-share-link';
 
 import RecordIcon from 'assets/svgs/record.svg';
 import FlashIcon from 'assets/svgs/flash.svg';
@@ -138,7 +139,13 @@ export interface StoryMusic {
 const MAX_RECORDING_TIME = 60000;
 const zoomLevels = [1, 2, 3];
 
-function AddStoryScreen() {
+function AddStoryScreen({
+  route
+}: {
+  route: { params?: { storyId?: string } };
+}) {
+  const { storyId } = route.params || { storyId: undefined };
+  console.log('storyId: ', storyId);
   const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
   const cameraRef = useRef<Camera>(null);
@@ -162,6 +169,18 @@ function AddStoryScreen() {
   const [music, setMusic] = useState<StoryMusic | null>(null);
   const { refetch } = useFeedStories();
   const [allowComments, setAllowComments] = useState(true);
+
+  useEffect(() => {
+    async function fetchStory() {
+      if (storyId) {
+        const story = await fetchStoryById(storyId);
+        console.log('story: ' + JSON.stringify(story, null, 2));
+      }
+    }
+    if (storyId) {
+      fetchStory();
+    }
+  }, [storyId]);
 
   const animatedProps = useAnimatedProps(() => {
     const strokeDashoffset = 2 * Math.PI * 75 * (1 - progress.value);
@@ -630,7 +649,7 @@ function AddStoryScreen() {
     }
   }, [isRecording]);
 
-  return !device || isLoading ? (
+  return device || isLoading ? (
     <LoadingModal />
   ) : (
     <>

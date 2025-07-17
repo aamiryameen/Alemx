@@ -5,8 +5,8 @@ import { getAccessToken } from 'lib/utils/user';
 const client = axios.create({
   baseURL: BASE_URL,
   headers: {
-    'Content-Type': 'application/json',
-  },
+    'Content-Type': 'application/json'
+  }
 });
 
 client.interceptors.request.use(
@@ -15,14 +15,14 @@ client.interceptors.request.use(
 
     if (accessToken) {
       config.headers['x-token'] = accessToken;
-      console.log(accessToken)
+      console.log(accessToken);
     }
 
     return config;
   },
   async error => {
     return error;
-  },
+  }
 );
 
 client.interceptors.response.use(
@@ -31,7 +31,7 @@ client.interceptors.response.use(
   },
   error => {
     return Promise.reject(error);
-  },
+  }
 );
 
 export default client;
