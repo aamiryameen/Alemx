@@ -64,6 +64,7 @@ import TextReelRightIcon from 'assets/svgs/text-reel-right.svg';
 import TextReelLeftIcon from 'assets/svgs/text-left-reel.svg';
 import PaletteIcon from 'assets/svgs/palette.svg';
 import StyleTextIcon from 'assets/svgs/style-text.svg';
+import { showErrorToast } from 'lib/utils/toast';
 
 const MIN_Y = 10;
 const MAX_Y = 70;
@@ -442,6 +443,7 @@ function PreviewCreateReel({
           console.log('Required permissions not granted');
         }
       } catch (err) {
+        showErrorToast('Error requesting permissions');
         console.error('Error requesting permissions:', err);
       }
     } else {

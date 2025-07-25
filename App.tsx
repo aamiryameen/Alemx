@@ -2,7 +2,7 @@ import 'react-native-reanimated';
 import 'react-native-gesture-handler';
 
 import React, { useEffect, useState } from 'react';
-import { StatusBar } from 'react-native';
+import { StatusBar, ActivityIndicator, View, AppState } from 'react-native';
 import { Provider } from 'react-redux';
 import branch from 'react-native-branch';
 import BootSplash from 'react-native-bootsplash';
@@ -37,6 +37,7 @@ import {
 
 import { AppToastProvider } from '@app/walletFeature/wallet/common/components/AppToast/AppToast';
 import { AppModalProvider } from '@app/walletFeature/wallet/common/components';
+import useDeeplinkStore from 'store/deeplink';
 
 configureReanimatedLogger({
   level: ReanimatedLogLevel.warn,
@@ -50,7 +51,10 @@ function App() {
   const [initializing, setInitializing] = useState(true);
   const [hasNetConnection, setHasNetConnection] = useState(true);
   const [navigationReady, toggleNavigationReady] = useToggle(false);
-
+  const { pendingDeeplink, setPendingDeeplink, consumeDeeplink } =
+    useDeeplinkStore();
+  const [deeplinkLoading, setDeeplinkLoading] = useState(false);
+  const lastHandledReelId = React.useRef<string | null>(null);
   useEffect(() => {
     const init = async () => {
       const accessToken = getAccessToken();
@@ -74,76 +78,136 @@ function App() {
   useEffect(() => {
     (async () => {
       if (navigationReady && !initializing) {
+        console.log('BootSplash hide');
         await BootSplash.hide({ fade: true });
       }
     })();
   }, [navigationReady, initializing]);
 
-  // useEffect(() => {
-  //   if (IS_IOS) return;
-
-  //   async function fetchInstallReferrer() {
-  //     try {
-  //       const referrer = await DeviceInfo.getInstallReferrer();
-
-  //       if (!!referrer && referrer.length < 10) {
-  //         secureStorage.set(StorageConfig.installReferrer, referrer);
-  //       }
-  //     } catch (error) {
-  //       console.error('Error fetching install referrer:', error);
-  //     }
-  //   };
-
-  //   fetchInstallReferrer();
-  // }, []);
-
   useEffect(() => {
+    // branch.initSession is not needed; initialization is automatic in the SDK
     const unsubscribe = branch.subscribe(async ({ error, params }) => {
-      if (error) {
-        console.log('Error from Branch: ' + error);
-        return;
-      }
-
-      const nonBranchLink = params?.['+non_branch_link'] as string;
-
-      if (nonBranchLink) {
-        const splittedLink = nonBranchLink?.split('/');
-        const referralCode = splittedLink[splittedLink.length - 1];
-        secureStorage.set(StorageConfig.installReferrer, referralCode!);
-        return;
-      }
-
-      const referralCode = params?.referral_code as string;
-
-      if (referralCode) {
-        if (referralCode?.includes('?')) {
-          const splittedReferralCode = referralCode?.split('?');
-          secureStorage.set(
-            StorageConfig.installReferrer,
-            splittedReferralCode?.[0]!
-          );
-        } else {
-          secureStorage.set(StorageConfig.installReferrer, referralCode!);
+      setTimeout(() => {
+        if (error) {
+          console.log('Error from Branch: ' + error);
+          return;
         }
+
+        console.log('Branch params received:', JSON.stringify(params, null, 2));
+
+        let reelId = params?.reel_id;
+        if (
+          !reelId &&
+          params?.data &&
+          typeof params.data === 'object' &&
+          'reel_id' in params.data
+        ) {
+          reelId = params.data.reel_id;
+          console.log('Extracted reelId from params.data.reel_id:', reelId);
+        }
+
+        if (reelId && lastHandledReelId.current !== String(reelId)) {
+          lastHandledReelId.current = String(reelId);
+          console.log(
+            'Branch: Found reelId, setting it as a pending deeplink:',
+            reelId
+          );
+          setPendingDeeplink({ reelId: String(reelId) });
+        }
+      }, 400);
+    });
+    console.log(unsubscribe);
+
+    branch.getLatestReferringParams().then(params => {
+      console.log('Branch getLatestReferringParams:', params);
+      let reelId = params?.reel_id;
+      if (
+        !reelId &&
+        params?.data &&
+        typeof params.data === 'object' &&
+        'reel_id' in params.data
+      ) {
+        reelId = params.data.reel_id;
+        console.log(
+          'Extracted reelId from params.data.reel_id (initial):',
+          reelId
+        );
       }
-
-      const reelId = params?.reel_id as string;
-
-      if (reelId) {
-        console.log('Branch: Navigating to reel with ID:', reelId);
-        navigationRef.navigate('BottomTabs', {
-          screen: 'ReelsStack',
-          params: {
-            screen: 'ReelView',
-            params: { reelId }
-          }
-        });
-        return;
+      if (reelId && lastHandledReelId.current !== String(reelId)) {
+        lastHandledReelId.current = String(reelId);
+        console.log(
+          'Branch (initial): Found reelId, setting it as a pending deeplink:',
+          reelId
+        );
+        setPendingDeeplink({ reelId: String(reelId) });
       }
     });
 
-    return () => unsubscribe?.();
-  }, []);
+    const handleAppStateChange = (nextAppState: string) => {
+      if (nextAppState === 'active') {
+        setTimeout(() => {
+          branch.getLatestReferringParams().then(params => {
+            console.log('Branch getLatestReferringParams (AppState):', params);
+            let reelId = params?.reel_id;
+            if (
+              !reelId &&
+              params?.data &&
+              typeof params.data === 'object' &&
+              'reel_id' in params.data
+            ) {
+              reelId = params.data.reel_id;
+              console.log(
+                'Extracted reelId from params.data.reel_id (AppState):',
+                reelId
+              );
+            }
+            if (reelId && lastHandledReelId.current !== String(reelId)) {
+              lastHandledReelId.current = String(reelId);
+              console.log(
+                'Branch (AppState): Found reelId, setting it as a pending deeplink:',
+                reelId
+              );
+              setPendingDeeplink({ reelId: String(reelId) });
+            }
+          });
+        }, 400);
+      }
+    };
+    const appStateSub = AppState.addEventListener(
+      'change',
+      handleAppStateChange
+    );
+
+    return () => {
+      unsubscribe?.();
+      appStateSub.remove();
+    };
+  }, [setPendingDeeplink, lastHandledReelId]);
+
+  useEffect(() => {
+    if (pendingDeeplink && navigationReady) {
+      console.log(
+        'Navigation ready, processing pending deeplink for reel ID:',
+        pendingDeeplink.reelId
+      );
+      setDeeplinkLoading(true);
+      setTimeout(() => {
+        if (navigationRef.isReady && navigationRef.isReady()) {
+          navigationRef.navigate('BottomTabs', {
+            screen: 'ReelsStack',
+            params: {
+              screen: 'ReelView',
+              params: { reelId: pendingDeeplink.reelId }
+            }
+          });
+          consumeDeeplink();
+        } else {
+          console.warn('Navigation is not ready yet, skipping navigate');
+        }
+        setDeeplinkLoading(false);
+      }, 1000);
+    }
+  }, [pendingDeeplink, navigationReady, consumeDeeplink]);
 
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener(state => {
@@ -170,6 +234,28 @@ function App() {
                       backgroundColor={COLORS.primaryBg}
                       barStyle='light-content'
                     />
+                    {deeplinkLoading && (
+                      <>
+                        <StatusBar
+                          backgroundColor='black'
+                          barStyle='light-content'
+                        />
+                        <View
+                          style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            zIndex: 9999,
+                            backgroundColor: 'rgba(0,0,0,0.7)',
+                            alignItems: 'center',
+                            justifyContent: 'center'
+                          }}>
+                          <ActivityIndicator size='large' color='white' />
+                        </View>
+                      </>
+                    )}
                     {!initializing && (
                       <>
                         {hasNetConnection && <RootContainer />}

@@ -71,7 +71,18 @@ function PublicProfileScreen({
   const user = useUser(state => state.user);
   const isOwner = user?.user_id == id;
 
-  const { data: publicUser, isLoading, refetch } = useProfileById({ id, save });
+  const {
+    data: publicUser,
+    isLoading,
+    refetch,
+    error
+  } = useProfileById({ id, save });
+
+  useEffect(() => {
+    if (error) {
+      navigation.replace('NotFound');
+    }
+  }, [error, navigation]);
 
   const [isVisibleNotice, setIsVisibleNotice] = useState<boolean>(false);
   const { data: referralData } = useReferralLink({

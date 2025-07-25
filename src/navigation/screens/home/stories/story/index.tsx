@@ -28,7 +28,6 @@ function HomeStoryCard({ item, profileIds }: HomeStoryCardProps) {
   const isTabletDevice = useMemo(() => isTablet(), []);
   const navigation = useNavigation();
   const { toggleIsRefetchStory } = useRefetchStory();
-
   const handleNavigateToStory = (id: string) => {
     if (id) {
       navigation.navigate('PreviewStory', {

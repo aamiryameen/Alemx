@@ -483,7 +483,7 @@ const Step1_ProfileInfo = ({
         }
       } catch (error) {
         setIsSubmitting(false);
-        console.log('error', error);
+        console.log('error', error.response.data);
       } finally {
         setIsLoading(false);
       }

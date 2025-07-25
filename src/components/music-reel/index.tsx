@@ -49,12 +49,29 @@ function MusicReel({ setPreviewStep, setReel }: PickSmileReelProps) {
   const [downloadAbortController, setDownloadAbortController] =
     useState<AbortController | null>(null);
 
-  const playTrack = useCallback(
-    async (track: JamendoTrack) => {
-      if (!isPlayerReady) {
+  useEffect(() => {
+    let isMounted = true;
+    let isSetup = false;
+    const setup = async () => {
+      if (!isSetup) {
         await TrackPlayer.setupPlayer();
+        isSetup = true;
+      }
+      if (isMounted) {
         setIsPlayerReady(true);
       }
+    };
+    setup();
+    return () => {
+      isMounted = false;
+      TrackPlayer.reset();
+      setIsPlayerReady(false);
+    };
+  }, []);
+
+  const playTrack = useCallback(
+    async (track: JamendoTrack) => {
+      if (!isPlayerReady) return;
       try {
         if (currentTrack?.id === track.id) {
           const currentState = await TrackPlayer.getState();
@@ -98,25 +115,6 @@ function MusicReel({ setPreviewStep, setReel }: PickSmileReelProps) {
       setIsTrackPlaying(true);
     }
   }, [playbackState]);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    const setup = async () => {
-      await TrackPlayer.setupPlayer();
-      if (isMounted) {
-        setIsPlayerReady(true);
-      }
-    };
-
-    setup();
-
-    return () => {
-      isMounted = false;
-      TrackPlayer.reset();
-      setIsPlayerReady(false);
-    };
-  }, []);
 
   function handleSearch(value: string) {
     setSearchValue(value);

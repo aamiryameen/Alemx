@@ -1,5 +1,6 @@
 package com.alemxapp
 
+import android.content.Intent
 import android.os.Bundle
 import com.facebook.FacebookSdk
 import com.facebook.appevents.AppEventsLogger
@@ -12,6 +13,7 @@ import expo.modules.ReactActivityDelegateWrapper
 
 class MainActivity : ReactActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        android.util.Log.d("DEEPLINK", "Intent: " + intent?.dataString)
         FacebookSdk.setApplicationId("1177885057033674") 
         FacebookSdk.sdkInitialize(this)
         AppEventsLogger.activateApp(application)

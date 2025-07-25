@@ -57,20 +57,26 @@ const StoryCard = ({
     <TouchableOpacity
       className='relative p-1 h-[200px]'
       onPress={() => handleClickStory(item)}>
-      {contentUri && !isVideo(contentUri) ? (
+      {contentUri && !isVideo(contentUri) && (
         <Image
           source={{ uri: contentUri }}
           className='w-full h-full object-cover rounded'
         />
-      ) : (
+      )}
+
+      {isVideo(contentUri) && (
         <View className='h-full w-full rounded overflow-hidden'>
           <Video
-            source={{ uri: contentUri }}
+            source={{
+              uri: contentUri
+            }}
             resizeMode='cover'
             repeat
             controls={false}
             className='w-full h-full'
             volume={0}
+            onError={e => console.log('VIDEO ERROR', e)}
+            onLoad={meta => console.log('VIDEO LOADED', meta)}
           />
         </View>
       )}
@@ -82,9 +88,7 @@ const StoryCard = ({
               style={{ rowGap: 4 }}>
               <IconButton
                 className='rounded-full bg-red-4 w-6 h-6 items-center justify-center'
-                onPress={() =>
-                  handleNavigateToBlockAccessStory(storyId)
-                }>
+                onPress={() => handleNavigateToBlockAccessStory(storyId)}>
                 <LockIcon color='white' width={12} height={12} />
               </IconButton>
               <IconButton

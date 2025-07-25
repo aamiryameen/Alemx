@@ -36,3 +36,10 @@
 # Google Maps specific rules
 -keep class com.google.android.gms.maps.** { *; }
 -keep interface com.google.android.gms.maps.** { *; }
+
+# TrackPlayer & ExoPlayer
+-keep class com.doublesymmetry.trackplayer.** { *; }
+-keep class com.google.android.exoplayer2.** { *; }
+-keep class com.yourpackagename.** { *; } # замініть на ваш packageName, якщо є кастомний service
+-dontwarn com.doublesymmetry.trackplayer.**
+-dontwarn com.google.android.exoplayer2.**

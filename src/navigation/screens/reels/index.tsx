@@ -27,6 +27,10 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import Sound from 'react-native-sound';
 import { Camera } from 'react-native-vision-camera';
 import FastImage from 'react-native-fast-image';
+import TrackPlayer, {
+  Event,
+  useTrackPlayerEvents
+} from 'react-native-track-player';
 
 import useUser from 'store/user';
 import { formatSortReelsType } from 'lib/utils/format-types-reels';
@@ -161,20 +165,53 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   const isVideo =
     activeItem?.reel_images[0]?.images.image_url.endsWith('.mp4') ||
     activeItem?.reel_images[0]?.images.image_url.endsWith('.mov') ||
-    activeItem?.reel_images[0]?.images.image_url.endsWith('.avi');
-  const [musicPlayer, setMusicPlayer] = useState<Sound | null>(null);
-  const { mutate: follow } = useFollow();
-  const { mutate: unfollow } = useUnfollow();
-  const setUser = useUser(state => state.setUser);
-  const [wasPlaying, setWasPlaying] = useState(false);
+    activeItem?.reel_images[0]?.images.image_url.endsWith('.avi') ||
+    activeItem?.reel_images[0]?.images.image_url.endsWith('.MP4');
   const [isScreenFocused, setIsScreenFocused] = useState(true);
   const lastActiveItemRef = useRef<ReelsData | null>(null);
   const [isAppActive, setIsAppActive] = useState(true);
   const [shouldPlayMusic, setShouldPlayMusic] = useState(true);
   const appState = useRef(AppState.currentState);
   const [musicPosition, setMusicPosition] = useState(0);
-  const musicPositionRef = useRef(0);
-  const shouldResumeMusicRef = useRef(false);
+
+  useEffect(() => {
+
+    TrackPlayer.setupPlayer();
+    return () => {
+      TrackPlayer.reset();
+    };
+  }, []);
+
+  useEffect(() => {
+    // Коли змінюється activeItem, додаємо новий трек
+    async function playMusic() {
+      await TrackPlayer.reset();
+      if (activeItem?.reel_music?.[0]?.music?.music_url) {
+        await TrackPlayer.add({
+          id: activeItem.id.toString(),
+          url: activeItem.reel_music[0].music.music_url,
+          title: 'Reel Music',
+          artist: ''
+        });
+        await TrackPlayer.play();
+      }
+    }
+    playMusic();
+    return () => {
+      TrackPlayer.stop();
+    };
+  }, [activeItem]);
+
+  // Лупінг музики для активного item
+  useTrackPlayerEvents([Event.PlaybackQueueEnded], async event => {
+    if (
+      event.type === Event.PlaybackQueueEnded &&
+      activeItem?.reel_music?.[0]?.music?.music_url
+    ) {
+      await TrackPlayer.seekTo(0);
+      await TrackPlayer.play();
+    }
+  });
 
   const onViewableItemsChanged = useRef(({ viewableItems }: any) => {
     if (viewableItems.length > 0) {
@@ -365,19 +402,11 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         ...prev,
         [id]: !prev[id]
       };
-
-      if (musicPlayer) {
-        if (newPauseState[id]) {
-          musicPlayer.pause();
-        } else {
-          musicPlayer.play(success => {
-            if (!success) {
-              console.error('Error resuming music');
-            }
-          });
-        }
+      if (newPauseState[id]) {
+        TrackPlayer.pause();
+      } else {
+        TrackPlayer.play();
       }
-
       return newPauseState;
     });
   }
@@ -468,7 +497,8 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     const isVideo =
       item.reel_images[0]?.images.image_url.endsWith('.mp4') ||
       item.reel_images[0]?.images.image_url.endsWith('.mov') ||
-      item.reel_images[0]?.images.image_url.endsWith('.avi');
+      item.reel_images[0]?.images.image_url.endsWith('.avi') ||
+      item.reel_images[0]?.images.image_url.endsWith('.MP4');
 
     const uri = item.reel_images[0]?.images.image_url.startsWith('/')
       ? `file://${item.reel_images[0]?.images.image_url}`
@@ -493,9 +523,6 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
           onPress={() => {
             handleClickPause(item.id);
             handlePressOutside();
-            console.log(
-              'item:+++++++++++++++++++++ ' + JSON.stringify(item, null, 2)
-            );
           }}
           activeOpacity={1}>
           {isVideo ? (
@@ -693,7 +720,8 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     }
   }
 
-  const handleOpenSheet = useCallback(() => {
+  const handleOpenSheet = useCallback(async () => {
+    await TrackPlayer.pause();
     shareSheetRef.current?.present();
     setIsOpenShare(true);
   }, []);
@@ -702,12 +730,14 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     taggedSheetRef.current?.present();
   }, []);
 
-  const handleOpenSheetComments = useCallback(() => {
+  const handleOpenSheetComments = useCallback(async () => {
+    await TrackPlayer.pause();
     commentsSheetRef.current?.present();
     setIsOpenComments(true);
   }, []);
 
-  const handleOpenSheetReport = useCallback(() => {
+  const handleOpenSheetReport = useCallback(async () => {
+    await TrackPlayer.pause();
     reportSheetRef.current?.present();
   }, []);
 
@@ -837,47 +867,18 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   }, [activeItem]);
 
   useEffect(() => {
-    const subscription = AppState.addEventListener('change', nextAppState => {
-      if (
-        appState.current.match(/active/) &&
-        nextAppState.match(/inactive|background/)
-      ) {
-        setIsAppActive(false);
-        if (musicPlayer) {
-          try {
-            musicPlayer.getCurrentTime(currentTime => {
-              musicPositionRef.current = currentTime;
-              shouldResumeMusicRef.current = true;
-              musicPlayer.stop();
-              musicPlayer.release();
-              setMusicPlayer(null);
-            });
-          } catch (error) {
-            console.error('Error handling app state change:', error);
-          }
+    const subscription = AppState.addEventListener(
+      'change',
+      async nextAppState => {
+        if (nextAppState === 'background' || nextAppState === 'inactive') {
+          await TrackPlayer.pause();
         }
-      } else if (
-        appState.current.match(/inactive|background/) &&
-        nextAppState === 'active'
-      ) {
-        setIsAppActive(true);
       }
-      appState.current = nextAppState;
-    });
-
+    );
     return () => {
       subscription.remove();
-      if (musicPlayer) {
-        try {
-          musicPlayer.stop();
-          musicPlayer.release();
-        } catch (error) {
-          console.error('Error during cleanup:', error);
-        }
-        setMusicPlayer(null);
-      }
     };
-  }, [musicPlayer]);
+  }, []);
 
   useEffect(() => {
     if (
@@ -889,103 +890,25 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     }
 
     let cleanup: (() => void) | undefined;
-    let newMusic: Sound | null = null;
 
-    if (musicPlayer) {
-      try {
-        musicPlayer.stop();
-        musicPlayer.release();
-      } catch (error) {
-        console.error('Error cleaning up existing music:', error);
-      }
-      setMusicPlayer(null);
+    if (TrackPlayer.getState().isPlaying) {
+      TrackPlayer.pause();
     }
 
     const music = activeItem.reel_music[0];
-    newMusic = new Sound(music.music.music_url, '', error => {
-      if (error) {
-        console.error('Error loading music:', error);
-        return;
-      }
-
-      try {
-        if (music.volume) {
-          newMusic?.setVolume(music.volume);
-        }
-
-        let startPosition = 0;
-        if (shouldResumeMusicRef.current && musicPositionRef.current > 0) {
-          startPosition = musicPositionRef.current;
-          shouldResumeMusicRef.current = false;
-        } else if (music.start_time) {
-          startPosition =
-            typeof music.start_time === 'string'
-              ? parseFloat(music.start_time)
-              : music.start_time;
-        }
-
-        newMusic?.setCurrentTime(startPosition);
-        newMusic?.setNumberOfLoops(-1);
-
-        setTimeout(() => {
-          if (newMusic) {
-            newMusic.play(success => {
-              if (!success) {
-                console.log('Error playing music');
-              } else {
-                setWasPlaying(true);
-              }
-            });
-          }
-        }, 200);
-
-        const checkPlayback = () => {
-          if (!newMusic) return;
-
-          newMusic.getCurrentTime(currentTime => {
-            if (!newMusic) return;
-
-            const duration = newMusic.getDuration();
-
-            if (Math.abs(currentTime - musicPositionRef.current) > 0.1) {
-              musicPositionRef.current = currentTime;
-              setMusicPosition(currentTime);
-            }
-
-            if (
-              (music.end_time &&
-                currentTime >= parseFloat(music.end_time.toString())) ||
-              currentTime >= duration - 0.1
-            ) {
-              const resetPosition = music.start_time
-                ? typeof music.start_time === 'string'
-                  ? parseFloat(music.start_time)
-                  : music.start_time
-                : 0;
-              newMusic.setCurrentTime(resetPosition);
-              musicPositionRef.current = resetPosition;
-              setMusicPosition(resetPosition);
-            }
-          });
-        };
-
-        const interval = setInterval(checkPlayback, 100);
-        cleanup = () => clearInterval(interval);
-        setMusicPlayer(newMusic);
-      } catch (error) {
-        console.error('Error setting up music playback:', error);
-      }
+    TrackPlayer.add({
+      id: activeItem.id.toString(),
+      url: music.music.music_url,
+      title: 'Reel Music',
+      artist: ''
+    }).then(() => {
+      TrackPlayer.play();
     });
 
     return () => {
       cleanup?.();
-      if (newMusic) {
-        try {
-          newMusic.stop();
-          newMusic.release();
-        } catch (error) {
-          console.error('Error cleaning up music:', error);
-        }
+      if (TrackPlayer.getState().isPlaying) {
+        TrackPlayer.pause();
       }
     };
   }, [activeItem?.reel_music, isScreenFocused, isAppActive]);
@@ -998,19 +921,8 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
 
       const onBlur = () => {
         setIsScreenFocused(false);
-        if (musicPlayer) {
-          try {
-            musicPlayer.getCurrentTime(currentTime => {
-              musicPositionRef.current = currentTime;
-              shouldResumeMusicRef.current = true;
-              musicPlayer.stop();
-              musicPlayer.release();
-            });
-          } catch (error) {
-            console.error('Error during blur cleanup:', error);
-          } finally {
-            setMusicPlayer(null);
-          }
+        if (TrackPlayer.getState().isPlaying) {
+          TrackPlayer.pause();
         }
       };
 
@@ -1022,17 +934,11 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
       return () => {
         unsubscribe();
         unsubscribeBlur();
-        if (musicPlayer) {
-          try {
-            musicPlayer.stop();
-            musicPlayer.release();
-          } catch (error) {
-            console.error('Error during cleanup:', error);
-          }
-          setMusicPlayer(null);
+        if (TrackPlayer.getState().isPlaying) {
+          TrackPlayer.pause();
         }
       };
-    }, [musicPlayer, navigation])
+    }, [navigation])
   );
 
   useEffect(() => {
@@ -1198,6 +1104,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         photoLink={activeItem?.reel_images[0]?.images.image_url || ''}
         reelId={activeItem?.reel_id as string}
         toggleShareReel={handleShareReelToggle}
+        reel={activeItem}
       />
       <TaggedPeople
         sheetRef={taggedSheetRef}

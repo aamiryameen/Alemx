@@ -11,10 +11,16 @@ export async function fetchShareReelLink(reel_id: string) {
   };
 }
 
-export async function fetchShareReelLinkToStory(reel_id: string) {
+export async function fetchShareReelLinkToStory({
+  reel_id,
+  additional_text
+}: {
+  reel_id: string;
+  additional_text: string;
+}) {
   const data = {
     reel_id,
-    additional_text: 'optional text',
+    additional_text,
     allow_comments: true
   };
   const res = await client.post(`${ReelsConfig.shareLinkToStory}`, data);

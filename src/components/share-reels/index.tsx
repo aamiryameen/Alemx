@@ -62,6 +62,7 @@ interface ShareReelsProps {
   photoLink: string;
   reelId: string;
   toggleShareReel: (value: string) => void;
+  reel: any;
 }
 
 function ShareReels({
@@ -69,7 +70,8 @@ function ShareReels({
   isOpen,
   photoLink,
   reelId,
-  toggleShareReel
+  toggleShareReel,
+  reel
 }: ShareReelsProps) {
   const navigation = useNavigation();
   const [searchValue, setSearchValue] = useState('');
@@ -79,6 +81,7 @@ function ShareReels({
     useSavedSearchResults();
   const [isCopy, setIsCopy] = useState(false);
   const me = useUser(state => state.user);
+
   const links = [
     {
       icon: <AddCircleIcon />,
@@ -365,19 +368,15 @@ function ShareReels({
 
   async function handleFetchShareLinkToStory() {
     try {
-      const res = await fetchShareReelLinkToStory(reelId);
-
-      if (res && res.data) {
-        const storyId = (res.data as any).story_id;
-        setIdStory(storyId);
-        handleCloseMenuSheet();
-        navigation.goBack();
-        setTimeout(() => {
-          navigation.navigate('BottomTabs' as any, {
-            screen: 'Home'
-          });
-        }, 100);
-      }
+      handleCloseMenuSheet();
+      navigation.goBack();
+      setTimeout(() => {
+        console.log(reel, '____________________________________________');
+        navigation.navigate('AddStory' as any, {
+          reel: reel,
+          step: 2
+        });
+      }, 100);
     } catch (error) {
       console.log('Error fetch share link to story: ' + error);
       showErrorToast('Failed to create story link');

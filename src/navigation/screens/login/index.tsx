@@ -123,7 +123,7 @@ function LoginScreen({ navigation }: ScreenProps) {
       }
     } catch (error) {
       toggleIsSubmitting();
-
+      console.log('error', JSON.stringify(error, null, 2));
       const errorMessage =
         // @ts-ignore
         error?.response?.data?.error ?? error?.response?.message;

@@ -30,18 +30,26 @@ export interface StoryItemData {
 }
 
 async function getFeedStories() {
-  const res = await client.get(StoryConfig.feedStories);
-  if (res.data.success === false) {
-    return {
-      data: [],
-      success: boolean
-    };
-  }
+  try {
+    const res = await client.get(StoryConfig.feedStories);
+    if (res.data.success === false) {
+      return {
+        data: [],
+        success: boolean
+      };
+    }
+    console.log(
+      'res.data.st: =======================' +
+        JSON.stringify(res.data.data.length, null, 2)
+    );
 
-  return res.data as {
-    data: StoryItemData[];
-    success: boolean;
-  };
+    return res.data as {
+      data: StoryItemData[];
+      success: boolean;
+    };
+  } catch (error) {
+    console.log('getFeedStories error', error);
+  }
 }
 
 function useFeedStories() {

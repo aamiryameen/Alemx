@@ -124,6 +124,7 @@ export async function getProfile() {
 }
 
 export async function fillProfile(data: FormData) {
+  console.log('data_______________________________________', data);
   const res = await client.post(UserConfig.profile, data, {
     headers: {
       'Content-Type': 'multipart/form-data'

@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 
 import {
-  Alert,
   Dimensions,
   Image,
+  PanResponder,
   Permission,
   PermissionsAndroid,
   ScrollView,
@@ -18,13 +18,12 @@ import ReanimatedCarousel, {
   CarouselRenderItem
 } from 'react-native-reanimated-carousel';
 import Video from 'react-native-video';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import * as DocumentPicker from 'react-native-document-picker';
 
 import ScreenHeader from 'components/screen-header';
 import IconButton from 'components/icon-button';
-import AddPostLocation from 'components/add-post-location';
-
+import { useNavigation } from '@react-navigation/native';
+import { IS_ANDROID } from 'lib/constants/platform';
 import { fetchLocationData } from 'services/location';
 
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
@@ -38,8 +37,6 @@ import MusicIcon from 'assets/svgs/music.svg';
 import ArrowRightIcon from 'assets/svgs/arrow-right.svg';
 import LocationIcon from 'assets/svgs/location.svg';
 import ToggleSwitch from 'components/toggle-switch';
-import { useNavigation } from '@react-navigation/native';
-import { IS_ANDROID } from 'lib/constants/platform';
 
 interface EditStoryProps {
   handleBack: () => void;
@@ -77,6 +74,52 @@ const EditStory = ({
   const [newTextValue, setNewTextValue] = useState('');
   const navigation = useNavigation();
 
+  function renderTexts(texts: { text: string; x: number; y: number }[] | null) {
+    if (!Array.isArray(texts)) return null;
+
+    return texts.map((text, index) => {
+      const panResponder = PanResponder.create({
+        onStartShouldSetPanResponder: () => true
+      });
+
+      // Map to ReelTextsData for rendering defaults
+      const reelText = {
+        id: index,
+        content: 0,
+        text: text.text,
+        x_align: text.x,
+        y_align: text.y,
+        rotate: 0,
+        size: 16,
+        color_hex: '#FFFFFF',
+        background_hex: 'transparent',
+        font_family: 'Inter',
+        start_time: '',
+        end_time: '',
+        status: 'active'
+      };
+
+      return (
+        <Text
+          key={index}
+          {...panResponder.panHandlers}
+          style={{
+            left: `${reelText.x_align}%`,
+            top: `${reelText.y_align}%`,
+            color: reelText.color_hex,
+            backgroundColor: reelText.background_hex,
+            borderRadius: 8,
+            overflow: 'hidden',
+            fontSize: reelText.size,
+            fontFamily: reelText.font_family
+          }}
+          className='font-inter font-medium text-lm-primary absolute z-10  p-2'>
+          {reelText.text}
+        </Text>
+      );
+    });
+  }
+
   function renderItem({ item }: { item: StoriesContentData }) {
     if (!item || !item.content || !item.content.uri) {
       console.warn('Invalid item:', item);
@@ -86,7 +129,8 @@ const EditStory = ({
     const isVideo =
       item.content.uri.endsWith('.mp4') ||
       item.content.uri.endsWith('.mov') ||
-      item.content.uri.endsWith('.avi');
+      item.content.uri.endsWith('.avi') ||
+      item.content.uri.endsWith('.MP4');
 
     const uri = item.content.uri.startsWith('/')
       ? `file://${item.content.uri}`
@@ -120,6 +164,7 @@ const EditStory = ({
             className='rounded-3xl'
           />
         )}
+        {renderTexts(item.text)}
       </View>
     );
   }
@@ -134,13 +179,17 @@ const EditStory = ({
       return;
     }
 
+    const newText = {
+      text: newTextValue,
+      x: 30,
+      y: 30
+    };
+
     const updatedStories = stories.content.map(story => {
       if (story.content.id === activeSlide.slide.content.id) {
         const updatedStory = {
           ...story,
-          text: story.text
-            ? [...story.text, { text: newTextValue, x: 30, y: 30 }]
-            : [{ text: newTextValue, x: 30, y: 30 }]
+          text: story.text ? [...story.text, newText] : [newText]
         };
         setActiveSlide({ index: activeSlide.index, slide: updatedStory });
         return updatedStory;
@@ -192,13 +241,8 @@ const EditStory = ({
       // });
       // # Voice/Audio .ogg, .mp3, .m4a #510
       const result = await DocumentPicker.pickSingle({
-        type: [
-          'audio/mpeg',
-          'audio/ogg',
-          'audio/x-m4a',
-          'audio/mp4',
-        ],
-      })
+        type: ['audio/mpeg', 'audio/ogg', 'audio/x-m4a', 'audio/mp4']
+      });
 
       const newMusic: StoryMusic = {
         id: generateUniqueId(),
@@ -265,10 +309,10 @@ const EditStory = ({
   }
 
   useEffect(() => {
-    if (stories.content.length > 0) {
+    if (stories?.content?.length > 0) {
       setActiveSlide({
         index: 0,
-        slide: stories.content[0] as StoriesContentData
+        slide: stories?.content[0] as StoriesContentData
       });
     }
   }, [stories]);
@@ -281,7 +325,7 @@ const EditStory = ({
       <ScrollView>
         <View className='px-[5px]'>
           <ReanimatedCarousel
-            data={stories.content}
+            data={stories?.content}
             renderItem={renderItem as CarouselRenderItem<StoriesContentData>}
             width={width}
             height={324}
@@ -294,19 +338,21 @@ const EditStory = ({
           <Text className='font-inter text-base font-normal text-lm-primary'>
             Add text
           </Text>
-          {activeSlide?.slide?.text?.map((item, index) => (
-            <View key={index} className='flex-row items-center pr-[22px] mt-2'>
-              <Text className='bg-primary-bg py-[17px] h-[51px] border border-gray-2 flex-1 mr-4 rounded-lg font-inter text-sm font-normal text-lm-primary pl-5'>
-                {item.text}
-              </Text>
-
-              <IconButton
-                onPress={() => deleteCommentFromStory(index)}
-                className='rotate-45'>
-                <PlusIcon width={16} height={16} />
-              </IconButton>
-            </View>
-          ))}
+          {Array.isArray(activeSlide?.slide?.text) &&
+            activeSlide.slide.text.map((item, index) => (
+              <View
+                key={index}
+                className='flex-row items-center pr-[22px] mt-2'>
+                <Text className='bg-primary-bg py-[17px] h-[51px] border border-gray-2 flex-1 mr-4 rounded-lg font-inter text-sm font-normal text-lm-primary pl-5'>
+                  {item.text}
+                </Text>
+                <IconButton
+                  onPress={() => deleteCommentFromStory(index)}
+                  className='rotate-45'>
+                  <PlusIcon width={16} height={16} />
+                </IconButton>
+              </View>
+            ))}
           <View className='flex-row items-center pr-[52px] mt-2'>
             <TextInput
               placeholder='Your message'

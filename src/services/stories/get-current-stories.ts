@@ -12,7 +12,8 @@ async function getCurrentStories(user_id: string) {
     `${StoryConfig.currentStory}?user_id=${user_id}`
   );
   console.log(
-    'res: =======================' + JSON.stringify(res.data, null, 2)
+    'res: =======================current soooooooooooo' +
+      JSON.stringify(res.data.data.stories.length, null, 2)
   );
   if (res.data.success === false) {
     return null;
@@ -23,7 +24,7 @@ async function getCurrentStories(user_id: string) {
 
 function useCurrentStories(user_id: string) {
   return useQuery({
-    queryKey: [QUERY_KEYS.feedStories],
+    queryKey: [QUERY_KEYS.currentStories, user_id],
     queryFn: () => getCurrentStories(user_id)
   });
 }

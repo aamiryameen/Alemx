@@ -170,29 +170,16 @@ export const APP_LINKING = {
   },
   subscribe(listener: any) {
     const onReceiveURL = ({ url }: { url: string }) => {
-      console.log('Received URL:', url);
-      console.log('URL type:', typeof url);
-      console.log('URL starts with alemx://:', url?.startsWith('alemx://'));
-
       if (url && typeof url === 'string') {
-        console.log('Processing URL:', url);
-
         if (url.startsWith('alemx://posts/')) {
-          console.log('Processing posts URL');
           const splittedUrl = url.split('/');
           const postId = splittedUrl[splittedUrl.length - 1];
-          console.log('Post ID:', postId);
-
           navigationRef.navigate('Post', { postId: postId as string });
         }
 
         if (url.startsWith('alemx://reels/')) {
-          console.log('Processing reels URL');
           const splittedUrl = url.split('/');
           const reelId = splittedUrl[splittedUrl.length - 1];
-          console.log('Reel ID:', reelId);
-
-          // Если это просто /reels без ID, открываем список reels
           if (reelId === 'reels' || !reelId) {
             console.log('Navigating to Reels list');
             navigationRef.navigate('BottomTabs', {
@@ -203,7 +190,6 @@ export const APP_LINKING = {
               }
             });
           } else {
-            // Если есть ID, открываем конкретный reel
             console.log('Navigating to specific reel:', reelId);
             navigationRef.navigate('BottomTabs', {
               screen: 'ReelsStack',

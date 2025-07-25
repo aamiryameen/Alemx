@@ -1,5 +1,11 @@
 import { useCallback, useMemo, useRef, useState, useEffect } from 'react';
-import { Text, TouchableOpacity, View, Dimensions, ActivityIndicator } from 'react-native';
+import {
+  Text,
+  TouchableOpacity,
+  View,
+  Dimensions,
+  ActivityIndicator
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
 
@@ -49,14 +55,14 @@ interface MyStoriesData {
         type: string;
       };
       text:
-      | {
-        text: string;
-        x_align: number;
-        y_align: number;
-        id: number;
-        status: string;
-      }[]
-      | null;
+        | {
+            text: string;
+            x_align: number;
+            y_align: number;
+            id: number;
+            status: string;
+          }[]
+        | null;
       type: string;
     }[];
     file: null;
@@ -101,8 +107,7 @@ function MyStoriesScreen() {
   const screenWidth = Dimensions.get('window').width;
   const cardWidth = (screenWidth - CARD_MARGIN * 2 * NUM_COLUMNS) / NUM_COLUMNS;
 
-  useEffect(() => {
-  }, [activeStoryMenu]);
+  useEffect(() => {}, [activeStoryMenu]);
 
   const handleCloseSheet = useCallback(() => {
     sheetRef.current?.dismiss();
@@ -121,6 +126,7 @@ function MyStoriesScreen() {
     story: StoriesData;
   }) {
     if (item) {
+      console.log('item', item);
       if (item.music) {
         setMusic(item.music);
       }
@@ -129,7 +135,7 @@ function MyStoriesScreen() {
     }
   }
 
-  // #578 Corrects id transfer 
+  // #578 Corrects id transfer
   useEffect(() => {
     if (error) {
       console.error('Error in useMyStories:', error);
@@ -143,59 +149,110 @@ function MyStoriesScreen() {
             return [];
           }
 
-          return page.data.map(story => {
-            if (!story || !story.story_id) {
-              return null;
-            }
+          return page.data
+            .map(story => {
+              if (!story || !story.story_id) {
+                return null;
+              }
 
-            const storyImages = story.story_images || [];
-            const storyMusics = (story.story_musics || []) as StoryMusicItem[];
+              // Якщо це сторіс з shared_reel
+              if (story.shared_reel) {
+                const shared = story.shared_reel;
+                const content = [
+                  {
+                    content: {
+                      path: shared.content_url || '',
+                      isRawPhoto: false,
+                      height: 1200,
+                      orientation: 'portrait',
+                      width: 1920,
+                      uri: shared.content_url || '',
+                      id: shared.reel_id?.toString() || '0',
+                      fileName: 'image.png',
+                      fileSize: 0,
+                      type: 'image'
+                    },
+                    text: null,
+                    type: 'shared'
+                  }
+                ];
 
-            const content = storyImages.map((image: StoryResponceImages) => ({
-              content: {
-                path: image.images.image_url || '',
-                isRawPhoto: false,
-                height: 1200,
-                orientation: 'portrait',
-                width: 1920,
-                uri: image.images.image_url || '',
-                id: image.images.id?.toString() || '0',
-                fileName: 'image.png',
-                fileSize: 0,
-                type: 'image'
-              },
-              text:
-                image.images.image_texts?.map(textItem => ({
-                  text: textItem.texts?.text || '',
-                  x: textItem.texts?.x_align || 0,
-                  y: textItem.texts?.y_align || 0
-                })) || null,
-              type: 'upload'
-            }));
+                const storyData = {
+                  id: story.story_id,
+                  content,
+                  file: null,
+                  date: story.created || new Date()
+                };
 
-            const storyData = {
-              id: story.story_id,
-              content,
-              file: null,
-              date: story.created || new Date()
-            };
+                // Якщо у shared_reel є музика
+                const musicData = shared.music_url
+                  ? {
+                      id: shared.reel_id?.toString() || '0',
+                      fileCopyUri: null,
+                      fileSize: 0,
+                      fileName: 'music.mp3',
+                      type: 'audio',
+                      uri: shared.music_url,
+                      height: 0,
+                      width: 0
+                    }
+                  : null;
 
-            const musicData =
-              storyMusics.length > 0 && storyMusics[0]?.musics
-                ? {
-                  id: storyMusics[0].musics?.id?.toString() || '0',
-                  fileCopyUri: null,
+                return { music: musicData, story: storyData };
+              }
+
+              // Звичайна сторіс
+              const storyImages = story.story_images || [];
+              const storyMusics = (story.story_musics ||
+                story.story_music ||
+                []) as StoryMusicItem[];
+
+              const content = storyImages.map((image: StoryResponceImages) => ({
+                content: {
+                  path: image.images.image_url || '',
+                  isRawPhoto: false,
+                  height: 1200,
+                  orientation: 'portrait',
+                  width: 1920,
+                  uri: image.images.image_url || '',
+                  id: image.images.id?.toString() || '0',
+                  fileName: 'image.png',
                   fileSize: 0,
-                  fileName: 'music.mp3',
-                  type: 'audio',
-                  uri: storyMusics[0].musics?.music_url || '',
-                  height: 0,
-                  width: 0
-                }
-                : null;
+                  type: 'image'
+                },
+                text:
+                  image.images.image_texts?.map(textItem => ({
+                    text: textItem.texts?.text || '',
+                    x: textItem.texts?.x_align || 0,
+                    y: textItem.texts?.y_align || 0
+                  })) || null,
+                type: 'upload'
+              }));
 
-            return { music: musicData, story: storyData };
-          }).filter(Boolean);
+              const storyData = {
+                id: story.story_id,
+                content,
+                file: null,
+                date: story.created || new Date()
+              };
+
+              const musicData =
+                storyMusics.length > 0 && storyMusics[0]?.musics
+                  ? {
+                      id: storyMusics[0].musics?.id?.toString() || '0',
+                      fileCopyUri: null,
+                      fileSize: 0,
+                      fileName: 'music.mp3',
+                      type: 'audio',
+                      uri: storyMusics[0].musics?.music_url || '',
+                      height: 0,
+                      width: 0
+                    }
+                  : null;
+
+              return { music: musicData, story: storyData };
+            })
+            .filter(Boolean);
         });
 
         setStories(allStories as unknown as MyStoriesData[]);
@@ -287,8 +344,8 @@ function MyStoriesScreen() {
   const ListFooterComponent = useCallback(() => {
     if (!isFetchingNextPage) return null;
     return (
-      <View className="py-4">
-        <ActivityIndicator size="small" color="#FFFFFF" />
+      <View className='py-4'>
+        <ActivityIndicator size='small' color='#FFFFFF' />
       </View>
     );
   }, [isFetchingNextPage]);
@@ -297,11 +354,11 @@ function MyStoriesScreen() {
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <ScreenHeader title='Stories' />
       {isLoading ? (
-        <View className="flex-1 justify-center items-center">
+        <View className='flex-1 justify-center items-center'>
           <LoadingModal />
         </View>
       ) : error ? (
-        <View className="flex-1 justify-center items-center">
+        <View className='flex-1 justify-center items-center'>
           <TextSecondary className='text-center mt-5'>
             Error loading stories. Please try again.
           </TextSecondary>
@@ -342,7 +399,7 @@ function MyStoriesScreen() {
             date={new Date()}
             selectedDate={new Date()}
             onCancel={toggleDateOpen}
-            onConfirm={() => { }}
+            onConfirm={() => {}}
             togglePicker={toggleDateOpen}
             error={false as any}
             endIcon={<CalendarIcon color='red' />}

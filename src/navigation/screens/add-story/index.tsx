@@ -47,6 +47,7 @@ import FlashIcon from 'assets/svgs/flash.svg';
 import CloseIcon from 'assets/svgs/closeTiny.svg';
 import ReverseIcon from 'assets/svgs/reverse.svg';
 import GalleryIcon from 'assets/svgs/gallery-story.svg';
+import TrackPlayer from 'react-native-track-player';
 
 export interface RecordStoryData {
   uri: string;
@@ -142,10 +143,10 @@ const zoomLevels = [1, 2, 3];
 function AddStoryScreen({
   route
 }: {
-  route: { params?: { storyId?: string } };
+  route: { params?: { storyId?: string; reel?: any } };
 }) {
   const { storyId } = route.params || { storyId: undefined };
-  console.log('storyId: ', storyId);
+  const currentStep = route.params?.step || 1;
   const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
   const cameraRef = useRef<Camera>(null);
@@ -169,11 +170,15 @@ function AddStoryScreen({
   const [music, setMusic] = useState<StoryMusic | null>(null);
   const { refetch } = useFeedStories();
   const [allowComments, setAllowComments] = useState(true);
+  // const [isPlaying, setIsPlaying] = useState(false); // Removed as per edit hint
+
+  useEffect(() => {
+    setStep(currentStep ? currentStep : 1);
+  }, [currentStep]);
 
   useEffect(() => {
     async function fetchStory() {
       if (storyId) {
-        const story = await fetchStoryById(storyId);
         console.log('story: ' + JSON.stringify(story, null, 2));
       }
     }
@@ -181,6 +186,63 @@ function AddStoryScreen({
       fetchStory();
     }
   }, [storyId]);
+
+  useEffect(() => {
+    // Ініціалізація TrackPlayer при монтуванні
+    TrackPlayer.setupPlayer();
+    return () => {
+      TrackPlayer.reset();
+    };
+  }, []);
+
+  // useEffect(() => {
+  //   // Коли змінюється music, додаємо новий трек
+  //   async function playMusic() {
+  //     await TrackPlayer.reset();
+  //     if (music?.uri) {
+  //       await TrackPlayer.add({
+  //         id: music.id,
+  //         url: music.uri,
+  //         title: 'Story Music',
+  //         artist: ''
+  //       });
+  //       await TrackPlayer.play();
+  //       setIsPlaying(true);
+  //     } else {
+  //       setIsPlaying(false);
+  //     }
+  //   }
+  //   playMusic();
+  //   return () => {
+  //     TrackPlayer.stop();
+  //     setIsPlaying(false);
+  //   };
+  // }, [music]); // Removed as per edit hint
+
+  // useTrackPlayerEvents([Event.PlaybackQueueEnded], async event => {
+  //   if (event.type === Event.PlaybackQueueEnded && music?.uri) {
+  //     await TrackPlayer.seekTo(0);
+  //     await TrackPlayer.play();
+  //   }
+  // }); // Removed as per edit hint
+
+  // function handlePauseMusic() { // Removed as per edit hint
+  //   setIsPlaying(false);
+  //   TrackPlayer.getState().then(state => {
+  //     if (state === State.Playing) {
+  //       TrackPlayer.pause();
+  //     }
+  //   });
+  // }
+
+  // function handlePlayMusic() { // Removed as per edit hint
+  //   setIsPlaying(true);
+  //   TrackPlayer.getState().then(state => {
+  //     if (state !== State.Playing) {
+  //       TrackPlayer.play();
+  //     }
+  //   });
+  // }
 
   const animatedProps = useAnimatedProps(() => {
     const strokeDashoffset = 2 * Math.PI * 75 * (1 - progress.value);
@@ -443,6 +505,7 @@ function AddStoryScreen({
   }
 
   async function createStory() {
+    // handlePauseMusic(); // Removed as per edit hint
     try {
       setIsLoading(true);
       const uploadImage = async (
@@ -477,10 +540,18 @@ function AddStoryScreen({
         formData.append('filters', JSON.stringify({}));
 
         if (texts) {
+          console.log('texts', JSON.stringify(texts, null, 2));
+
           const formattedTexts = texts.map(textItem => ({
             text: textItem.text,
-            x_align: parseFloat(textItem.x.toFixed(1)),
-            y_align: parseFloat(textItem.y.toFixed(1))
+            x_align:
+              typeof textItem.x === 'number'
+                ? parseFloat(textItem.x.toFixed(1))
+                : (textItem as any).x_align,
+            y_align:
+              typeof textItem.y === 'number'
+                ? parseFloat(textItem.y.toFixed(1))
+                : (textItem as any).y_align
           }));
           formData.append('data', JSON.stringify({ texts: formattedTexts }));
         } else {
@@ -649,7 +720,16 @@ function AddStoryScreen({
     }
   }, [isRecording]);
 
-  return device || isLoading ? (
+  function handleBack() {
+    // handlePauseMusic(); // Removed as per edit hint
+    setStep(1);
+  }
+  function handleClose() {
+    // handlePauseMusic(); // Removed as per edit hint
+    setStep(3);
+  }
+
+  return !device || isLoading ? (
     <LoadingModal />
   ) : (
     <>
@@ -770,8 +850,8 @@ function AddStoryScreen({
         <PreviewStory
           stories={stories as StoriesData}
           setStories={setStories}
-          handleClose={() => setStep(3)}
-          handleBack={() => setStep(1)}
+          handleClose={handleClose}
+          handleBack={handleBack}
           createStory={createStory}
           user={user}
           music={music}
@@ -780,7 +860,7 @@ function AddStoryScreen({
       )}
       {step === 3 && (
         <EditStory
-          handleBack={() => setStep(1)}
+          handleBack={handleBack}
           stories={stories as StoriesData}
           setStories={setStories}
           setStep={setStep}

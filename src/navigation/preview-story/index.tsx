@@ -10,14 +10,24 @@ import {
   TextInput,
   TouchableOpacity,
   TouchableWithoutFeedback,
-  View
+  View,
+  AppState
 } from 'react-native';
 import Video from 'react-native-video';
 import { IS_IOS } from 'lib/constants/platform';
-import { showSuccessToast, showUndoToast } from 'lib/utils/toast';
+import {
+  showErrorToast,
+  showSuccessToast,
+  showUndoToast
+} from 'lib/utils/toast';
 
 import RNFS from 'react-native-fs';
 import Sound from 'react-native-sound';
+import TrackPlayer, {
+  Event,
+  State,
+  useTrackPlayerEvents
+} from 'react-native-track-player';
 
 import { StoriesData, StoryMusic } from 'navigation/screens/add-story';
 
@@ -44,6 +54,7 @@ import { likeStory } from 'services/stories/like-story';
 
 import type { User } from 'types/base/User';
 import type { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useRoute, RouteProp, useNavigation } from '@react-navigation/native';
 
 import CloseIcon from 'assets/svgs/closeTiny.svg';
 import PlayIcon from 'assets/svgs/play.svg';
@@ -67,6 +78,8 @@ import OffEyeIcon from 'assets/svgs/off-eye.svg';
 import { unhideStory } from 'services/stories/unhide-story';
 import LoadingModal from 'components/modals/loading';
 import { LocationDataResponse } from 'types/form/adv-form';
+import { fetchShareReelLinkToStory } from 'services/reels/fetch-share-link';
+import { ReelTextsData } from 'types/services/reels';
 
 interface PreviewStoryProps {
   stories: StoriesData;
@@ -96,6 +109,7 @@ interface ActiveStoryData {
     fileName: string;
     fileSize: number;
     type: string;
+    videoUrl?: string;
   };
   text:
     | {
@@ -120,6 +134,10 @@ interface ActiveStoryData {
 }
 
 const MAX_PREVIEW_TIME = 10000;
+
+interface PreviewStoryRouteParams {
+  reel?: any;
+}
 
 function PreviewStory({
   stories,
@@ -148,7 +166,7 @@ function PreviewStory({
   const [isLike, setIsLike] = useState(false);
   const [musicPlayer, setMusicPlayer] = useState<Sound | null>(null);
   const activeStory: ActiveStoryData =
-    (stories.content[currentStoryIndex] as unknown as ActiveStoryData) || null;
+    (stories?.content[currentStoryIndex] as unknown as ActiveStoryData) || null;
   const menuSheetRef = useRef<BottomSheetModal>(null);
   const ownerUser = useUser(state => state.user);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
@@ -165,6 +183,23 @@ function PreviewStory({
     Dimensions.get('window').height
   );
   const [showComments, setShowComments] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const lastMusicUrlRef = useRef<string | null>(null);
+
+  const navigation = useNavigation();
+  const route =
+    useRoute<RouteProp<{ params: PreviewStoryRouteParams }, 'params'>>();
+  const reel = route.params?.reel;
+  const reelPreviewImage = reel?.reel_images?.[0]?.images?.image_url;
+  console.log(activeStory, '------------------------------------------');
+
+  const isVideo =
+    typeof reelPreviewImage === 'string' &&
+    (reelPreviewImage.endsWith('.mp4') ||
+      reelPreviewImage.endsWith('.mov') ||
+      reelPreviewImage.endsWith('.avi') ||
+      reelPreviewImage.endsWith('.MP4'));
+  const reelPreviewMusic = reel?.reel_music?.[0]?.music?.music_url;
 
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
@@ -190,7 +225,7 @@ function PreviewStory({
       useNativeDriver: false
     }).start(({ finished }) => {
       if (finished) {
-        if (currentStoryIndex < stories.content.length - 1) {
+        if (currentStoryIndex < stories?.content?.length - 1) {
           stopMusic();
           setCurrentStoryIndex(currentStoryIndex + 1);
           progressAnim.setValue(0);
@@ -215,46 +250,38 @@ function PreviewStory({
     return uri;
   }
 
-  async function playMusic(story: any) {
-    await stopAllMusic();
+  // Лупінг музики для активного сторіс
+  useTrackPlayerEvents([Event.PlaybackQueueEnded], async event => {
+    if (
+      event.type === Event.PlaybackQueueEnded &&
+      (reelPreviewMusic || music?.uri)
+    ) {
+      await TrackPlayer.seekTo(0);
+      await TrackPlayer.play();
+    }
+  });
 
-    if (music) {
-      const filePath = await getPathFromUri(music.uri);
-
-      const sound = new Sound(filePath, '', error => {
-        if (error) {
-          console.error('Failed to load sound:', error);
-          return;
-        }
-        sound.setCurrentTime(0);
-        sound.setVolume(isMuted ? 0 : 1);
-        sound.play(() => {
-          sound.release();
-        });
+  const playMusic = useCallback(
+    async (story: any, customMusicUrl?: string) => {
+      const url = customMusicUrl || music?.uri;
+      if (!url) return;
+      if (lastMusicUrlRef.current === url) return; // не дублюємо
+      lastMusicUrlRef.current = url;
+      await TrackPlayer.reset();
+      await TrackPlayer.add({
+        id: url,
+        url,
+        title: 'Story Music',
+        artist: ''
       });
-
-      setMusicPlayer(sound);
-    }
-  }
-
-  function syncMusicVolume() {
-    if (musicPlayer) {
-      musicPlayer.setVolume(isMuted ? 0 : 1);
-    }
-  }
+      await TrackPlayer.play();
+    },
+    [music]
+  );
 
   async function stopMusic() {
-    return new Promise<void>(resolve => {
-      if (musicPlayer) {
-        musicPlayer.stop(() => {
-          musicPlayer.release();
-          setMusicPlayer(null);
-          resolve();
-        });
-      } else {
-        resolve();
-      }
-    });
+    await TrackPlayer.stop();
+    lastMusicUrlRef.current = null;
   }
 
   async function stopAllMusic() {
@@ -262,12 +289,10 @@ function PreviewStory({
   }
 
   function syncMusicWithVideo(isPlaying: boolean) {
-    if (musicPlayer) {
-      if (isPlaying) {
-        musicPlayer.play();
-      } else {
-        musicPlayer.pause();
-      }
+    if (isPlaying) {
+      TrackPlayer.play();
+    } else {
+      TrackPlayer.pause();
     }
   }
 
@@ -291,6 +316,11 @@ function PreviewStory({
     }
   }
 
+  function playVideoAndMusic() {
+    setIsPaused(false);
+    TrackPlayer.play();
+  }
+
   async function handleTapLeft() {
     if (!isLongPress) {
       await stopMusic();
@@ -299,10 +329,12 @@ function PreviewStory({
         progressAnim.setValue(0);
         setVideoDuration(null);
         await playMusic(stories.content[currentStoryIndex - 1]);
+        playVideoAndMusic();
       } else {
         progressAnim.setValue(0);
         startAnimation(videoDuration ? videoDuration * 1000 : MAX_PREVIEW_TIME);
         await playMusic(activeStory);
+        playVideoAndMusic();
         customTapLeft && customTapLeft(user?.id as string);
       }
       videoPlayerRef.current?.seek(0);
@@ -317,6 +349,7 @@ function PreviewStory({
         progressAnim.setValue(0);
         setVideoDuration(null);
         await playMusic(stories.content[currentStoryIndex + 1]);
+        playVideoAndMusic();
       } else {
         progressAnim.setValue(1);
         customTapRight && customTapRight(user?.id as string);
@@ -327,19 +360,34 @@ function PreviewStory({
   function renderStoryContent() {
     if (!activeStory || !activeStory.content) return null;
 
-    const isVideo =
-      activeStory.content.uri.endsWith('.mp4') ||
-      activeStory.content.uri.endsWith('.mov') ||
-      activeStory.content.uri.endsWith('.avi');
+    // Для stories — окрема перевірка
+    const isStoryVideo =
+      (typeof activeStory.content.uri === 'string' ||
+        typeof activeStory.content.videoUrl === 'string') &&
+      (activeStory.content.uri.endsWith('.mp4') ||
+        activeStory.content.uri.endsWith('.mov') ||
+        activeStory.content.uri.endsWith('.avi') ||
+        activeStory.content.videoUrl?.endsWith('.mp4') ||
+        activeStory.content.videoUrl?.endsWith('.mov') ||
+        activeStory.content.videoUrl?.endsWith('.avi'));
 
-    const uri = activeStory.content.uri.startsWith('/')
-      ? `file://${activeStory.content.uri}`
-      : activeStory.content.uri;
+    const uri =
+      activeStory.content.uri && activeStory.content.uri !== ''
+        ? activeStory.content.uri.startsWith('/')
+          ? activeStory.content.uri.startsWith('file://')
+            ? activeStory.content.uri
+            : `file://${activeStory.content.uri}`
+          : activeStory.content.uri
+        : activeStory.content.videoUrl || '';
 
-    return isVideo ? (
+    if (isStoryVideo && !uri) {
+      return <Text className='text-white text-center'>No video</Text>;
+    }
+
+    return isStoryVideo ? (
       <Video
         ref={videoPlayerRef}
-        source={{ uri }}
+        source={{ uri: uri }}
         style={{ width: windowWidth, height: windowHeight }}
         resizeMode='cover'
         repeat={false}
@@ -354,7 +402,7 @@ function PreviewStory({
       />
     ) : (
       <Image
-        source={{ uri }}
+        source={{ uri: uri }}
         style={{
           width: windowWidth,
           height: windowHeight,
@@ -532,9 +580,63 @@ function PreviewStory({
           }
         ];
 
-  function handlePressPublish() {
-    if (createStory) {
+  async function handlePressPublish() {
+    await stopMusic();
+
+    if (createStory && !stories?.is_reel && !reel) {
       createStory();
+    } else if (stories?.is_reel) {
+      setIsLoading(true);
+      try {
+        const res = await fetchShareReelLinkToStory({
+          reel_id: stories.id,
+          additional_text: stories?.content[0]?.text?.[0]?.text || ''
+        });
+        if (res && res.data) {
+          showSuccessToast('Your reel has been added to stories.');
+        }
+      } catch (error) {
+        const errorMessage = `Error fetchShareReelLinkToStory:  ${+JSON.stringify(
+          error,
+          null,
+          2
+        )}`;
+        console.log(errorMessage);
+        showErrorToast(errorMessage);
+      } finally {
+        setIsLoading(false);
+        navigation.navigate('BottomTabs', {
+          screen: 'HomeStack',
+          params: {
+            screen: 'Home'
+          }
+        });
+      }
+    } else if (!stories) {
+      setIsLoading(true);
+      try {
+        const res = await fetchShareReelLinkToStory({
+          reel_id: reel.reel_id,
+          additional_text: ''
+        });
+        if (res && res.data) {
+          setIsLoading(false);
+          navigation.navigate('BottomTabs', {
+            screen: 'HomeStack',
+            params: {
+              screen: 'Home'
+            }
+          });
+        }
+      } catch (error) {
+        const errorMessage = `Error fetchShareReelLinkToStory:  ${+JSON.stringify(
+          error,
+          null,
+          2
+        )}`;
+        console.log(errorMessage);
+        showErrorToast(errorMessage);
+      }
     }
   }
 
@@ -668,11 +770,6 @@ function PreviewStory({
     if (currentStory) {
       currentStory.totalComments += 1;
 
-      console.log(
-        'currentStory.totalComments: ' +
-          JSON.stringify(currentStory.totalComments, null, 2)
-      );
-
       setStories((prevStories: StoriesData) => {
         const updatedContent = prevStories.content.map(story =>
           story.content.id === currentStory.content.id ? currentStory : story
@@ -737,34 +834,9 @@ function PreviewStory({
     }
   }
 
-  useEffect(() => {
-    syncMusicVolume();
-  }, [isMuted]);
-
-  useEffect(() => {
-    const manageMusic = async () => {
-      if (!activeStory) return;
-
-      await playMusic(activeStory);
-
-      const isVideo =
-        activeStory.content.uri.endsWith('.mp4') ||
-        activeStory.content.uri.endsWith('.mov') ||
-        activeStory.content.uri.endsWith('.avi');
-
-      const duration =
-        isVideo && videoDuration ? videoDuration * 1000 : MAX_PREVIEW_TIME;
-
-      startAnimation(duration);
-    };
-
-    manageMusic();
-
-    return () => {
-      stopMusic();
-      progressAnim.stopAnimation();
-    };
-  }, [currentStoryIndex, videoDuration, activeStory]);
+  // useEffect(() => {
+  //   syncMusicVolume();
+  // }, [isMuted]);
 
   useEffect(() => {
     return () => {
@@ -783,6 +855,17 @@ function PreviewStory({
 
     return () => {
       keyboardDidShowListener.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', nextAppState => {
+      if (nextAppState === 'background' || nextAppState === 'inactive') {
+        TrackPlayer.pause();
+      }
+    });
+    return () => {
+      subscription.remove();
     };
   }, []);
 
@@ -831,9 +914,126 @@ function PreviewStory({
 
     return () => clearTimeout(timer);
   }, [currentStoryIndex]);
+  useEffect(() => {
+    const playReelMusic = async () => {
+      if (reelPreviewMusic) {
+        await playMusic(null, reelPreviewMusic);
+      }
+    };
+    playReelMusic();
+  }, [reelPreviewMusic, playMusic]);
 
-  return (
+  useEffect(() => {
+    const manageMusic = async () => {
+      if (!activeStory) return;
+      const url = reelPreviewMusic || music?.uri;
+      if (url) {
+        await playMusic(activeStory, url);
+        playVideoAndMusic();
+      }
+      const isStoryVideo =
+        typeof activeStory.content.uri === 'string' &&
+        (activeStory.content.uri.endsWith('.mp4') ||
+          activeStory.content.uri.endsWith('.mov') ||
+          activeStory.content.uri.endsWith('.avi'));
+      const duration =
+        isStoryVideo && videoDuration ? videoDuration * 1000 : MAX_PREVIEW_TIME;
+      startAnimation(duration);
+    };
+    manageMusic();
+    return () => {
+      stopMusic();
+      progressAnim.stopAnimation();
+    };
+  }, [
+    currentStoryIndex,
+    videoDuration,
+    activeStory,
+    playMusic,
+    reelPreviewMusic,
+    music
+  ]);
+
+  useEffect(() => {
+    setCurrentStoryIndex(0);
+  }, [stories]);
+
+  function createStoryFromReel(reel: any) {
+    const storiesObj = {
+      id: reel.reel_id || reel.id || Date.now().toString(),
+      is_reel: true,
+      content: (reel.reel_images || []).map((img: any) => ({
+        content: {
+          id: img.image_id?.toString() || Date.now().toString(),
+          uri: img.images?.image_url || '',
+          isRawPhoto: false,
+          height: img.images?.height || 0,
+          orientation: 'portrait',
+          width: img.images?.width || 0,
+          fileName: img.images?.fileName || '',
+          fileSize: img.images?.fileSize || 0,
+          type: img.images?.type || '',
+          videoUrl: img.video_url || ''
+        },
+        text: img.texts || null,
+        type: 'upload'
+      })),
+      date: reel.created || new Date().toISOString(),
+      file: null
+    };
+    setStories(storiesObj);
+  }
+
+  function renderTexts(texts: ReelTextsData[]) {
+    if (!texts) return null;
+
+    return texts.map((text, index) => {
+      const panResponder = PanResponder.create({
+        onStartShouldSetPanResponder: () => true
+      });
+
+      return (
+        <Text
+          key={index}
+          {...panResponder.panHandlers}
+          style={{
+            left: `${text.x_align}%`,
+            top: `${text.y_align}%`,
+            color: text.color_hex,
+            backgroundColor: text.background_hex,
+            borderRadius: 8,
+            overflow: 'hidden',
+            fontSize: text.size,
+            fontFamily: text.font_family
+          }}
+          className='font-inter font-medium text-lm-primary absolute z-10  p-2'>
+          {text.text}
+        </Text>
+      );
+    });
+  }
+
+  return isLoading ? (
+    <LoadingModal />
+  ) : (
     <View className='relative flex-1'>
+      <>
+        {reelPreviewImage &&
+          (isVideo ? (
+            <Video
+              source={{ uri: reelPreviewImage }}
+              className='w-full h-full'
+              resizeMode='cover'
+              paused={isPaused}
+            />
+          ) : (
+            <Image
+              source={{ uri: reelPreviewImage }}
+              className='w-full h-full'
+            />
+          ))}
+        {renderTexts(reel?.reel_images?.[0]?.texts as ReelTextsData[])}
+      </>
       {isKeyboardVisible && (
         <TouchableOpacity
           activeOpacity={1}
@@ -931,7 +1131,11 @@ function PreviewStory({
             : 'top-[31px]'
         } right-4 flex-row items-center`}
         style={{ columnGap: 16 }}>
-        <IconButton onPress={() => setIsMuted(!isMuted)}>
+        <IconButton
+          onPress={() => {
+            setIsMuted(!isMuted);
+            TrackPlayer.setVolume(isMuted ? 1 : 0);
+          }}>
           {isMuted ? <NoValumeIcon /> : <ValumeIcon />}
         </IconButton>
         <IconButton onPress={togglePause}>
@@ -940,7 +1144,13 @@ function PreviewStory({
         <IconButton
           onPress={() => {
             stopMusic();
-            handleBack ? handleBack() : handleClose();
+            if (reel) {
+              navigation.navigate('BottomTabs', {
+                screen: 'ReelsStack'
+              });
+            } else {
+              handleBack ? handleBack() : handleClose();
+            }
           }}>
           <CloseIcon />
         </IconButton>
@@ -1012,7 +1222,7 @@ function PreviewStory({
                   <HeartIcon width={37} height={34} />
                 )}
                 <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
-                  {activeStory.totalLikes || 0}
+                  {activeStory?.totalLikes || 0}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -1020,7 +1230,7 @@ function PreviewStory({
                 onPress={handleOpenSheet}>
                 <ChatIcon />
                 <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
-                  {activeStory.totalComments || 0}
+                  {activeStory?.totalComments || 0}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -1032,7 +1242,12 @@ function PreviewStory({
           className={`${
             IS_IOS ? 'bottom-[176px]' : 'bottom-[146px]'
           } absolute left-4 flex-row items-center`}
-          onPress={handleClose}>
+          onPress={() => {
+            if (reel) {
+              createStoryFromReel(reel);
+            }
+            handleClose();
+          }}>
           <PenIcon color='white' />
           <Text className='font-inter text-xs font-normal text-lm-primary'>
             Edit Story
@@ -1051,7 +1266,7 @@ function PreviewStory({
               placeholderTextColor='background: rgba(255, 255, 255, 0.3)'
               value={textComment}
               onChangeText={handleChangeText}
-              secureTextEntry
+              secureTextEntry={false}
             />
             <IconButton onPress={handleCreateComment}>
               <TelegramIcon />
@@ -1072,7 +1287,13 @@ function PreviewStory({
             className=' border border-lm-primary rounded-lg justify-center items-center h-[49px] mx-4  mt-2'
             onPress={() => {
               stopMusic();
-              handleBack ? handleBack() : handleClose();
+              if (reel) {
+                navigation.navigate('PreviewStory', {
+                  reel: reel
+                });
+              } else {
+                handleBack ? handleBack() : handleClose();
+              }
             }}>
             <Text className='font-inter text-sm font-semibold text-lm-primary'>
               BACK
@@ -1139,7 +1360,7 @@ function PreviewStory({
         isSheetOpen={isSheetOpen}
         setIsSheetOpen={setIsSheetOpen}
         customHandleClose={handleKeyboardClose}
-        isAllowComments={activeStory.allow_comments as boolean}
+        isAllowComments={activeStory?.allow_comments as boolean}
         toggleCommentStory={toggleCommentStory}
       />
       <ReportActionSheet

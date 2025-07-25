@@ -203,6 +203,7 @@ export type RootStackParamList = {
     reel: ReelCreateData;
     setReel: (reel: ReelCreateData) => void;
   };
+  NotFound: undefined;
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =
