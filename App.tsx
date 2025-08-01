@@ -29,6 +29,7 @@ import { secureStorage } from 'lib/storage/secure';
 import { StorageConfig } from 'lib/config/storage';
 import { queryClient } from 'lib/utils/query-client';
 import { navigationRef } from 'lib/utils/navigation';
+import crashlytics from '@react-native-firebase/crashlytics';
 
 import {
   configureReanimatedLogger,
@@ -55,6 +56,12 @@ function App() {
     useDeeplinkStore();
   const [deeplinkLoading, setDeeplinkLoading] = useState(false);
   const lastHandledReelId = React.useRef<string | null>(null);
+  if (!__DEV__) {
+    ErrorUtils.setGlobalHandler(error => {
+      crashlytics().recordError(error);
+    });
+  }
+
   useEffect(() => {
     const init = async () => {
       const accessToken = getAccessToken();

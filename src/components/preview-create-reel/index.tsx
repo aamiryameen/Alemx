@@ -109,6 +109,7 @@ function PreviewCreateReel({
     color: 'white',
     fontFamily: 'Inter-Regular'
   });
+  console.log('+====+===+Reel', JSON.stringify(reel.content.texts, null, 2));
   const [isNight, setIsNight] = useState(false);
   const [isPalette, setIsPalette] = useState(false);
   const fonts = [
@@ -174,7 +175,6 @@ function PreviewCreateReel({
     }
 
     const texts = reel.content.texts ?? [];
-    console.log('texts: ' + JSON.stringify(texts, null, 2));
     if (!texts[index]) {
       console.error('Invalid sticker index');
       return;
@@ -331,9 +331,6 @@ function PreviewCreateReel({
     }
   }
 
-  console.log('tempInfoText: ' + JSON.stringify(tempInfoText, null, 2));
-  console.log('reel: ' + JSON.stringify(reel, null, 2));
-
   function handleAddText() {
     if (tempInfoText.text) {
       setReel((prev: any) => {
@@ -486,9 +483,9 @@ function PreviewCreateReel({
   }
 
   function renderStickers() {
-    if (!activeReel?.stickers) return null;
+    if (!reel?.content?.stickers) return null;
 
-    return activeReel.stickers.map((item, index) => {
+    return reel.content.stickers.map((item, index) => {
       let longPressTimeout: NodeJS.Timeout;
       let startX = item.x;
       let startY = item.y;
@@ -513,9 +510,9 @@ function PreviewCreateReel({
           saveStickerPosition(index);
 
           // @ts-ignore
-          const endX = activeReel.stickers[index].x;
+          const endX = reel.content.stickers[index].x;
           // @ts-ignore
-          const endY = activeReel.stickers[index].y;
+          const endY = reel.content.stickers[index].y;
 
           const deltaX = Math.abs(endX - startX);
           const deltaY = Math.abs(endY - startY);
@@ -554,9 +551,9 @@ function PreviewCreateReel({
   }
 
   function renderTexts() {
-    if (!activeReel?.texts) return null;
+    if (!reel?.content?.texts) return null;
 
-    return activeReel.texts.map((item, index) => {
+    return reel.content.texts.map((item, index) => {
       let longPressTimeout: NodeJS.Timeout;
       let startX = item.x;
       let startY = item.y;
@@ -581,9 +578,9 @@ function PreviewCreateReel({
           saveTextPosition(index);
 
           // @ts-ignore
-          const endX = activeReel.texts[index].x;
+          const endX = reel.content.texts[index].x;
           // @ts-ignore
-          const endY = activeReel.texts[index].y;
+          const endY = reel.content.texts[index].y;
 
           const deltaX = Math.abs(endX - startX);
           const deltaY = Math.abs(endY - startY);

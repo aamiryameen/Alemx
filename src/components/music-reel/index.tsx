@@ -54,8 +54,13 @@ function MusicReel({ setPreviewStep, setReel }: PickSmileReelProps) {
     let isSetup = false;
     const setup = async () => {
       if (!isSetup) {
-        await TrackPlayer.setupPlayer();
-        isSetup = true;
+        try {
+          await TrackPlayer.setupPlayer();
+          isSetup = true;
+        } catch (setupError) {
+          console.error('Error setting up TrackPlayer:', setupError);
+          return;
+        }
       }
       if (isMounted) {
         setIsPlayerReady(true);
@@ -73,8 +78,9 @@ function MusicReel({ setPreviewStep, setReel }: PickSmileReelProps) {
     async (track: JamendoTrack) => {
       if (!isPlayerReady) return;
       try {
+        const currentState = await TrackPlayer.getState();
+
         if (currentTrack?.id === track.id) {
-          const currentState = await TrackPlayer.getState();
           if (currentState === State.Playing) {
             await TrackPlayer.pause();
             setIsTrackPlaying(false);
@@ -84,8 +90,12 @@ function MusicReel({ setPreviewStep, setReel }: PickSmileReelProps) {
           }
           return;
         }
-
         await TrackPlayer.reset();
+        if (!track.audio) {
+          console.error('Track audio URL is missing');
+          return;
+        }
+
         await TrackPlayer.add({
           id: track.id.toString(),
           url: track.audio,
@@ -95,8 +105,13 @@ function MusicReel({ setPreviewStep, setReel }: PickSmileReelProps) {
           duration: track.duration
         });
         setCurrentTrack(track);
-        await TrackPlayer.play();
-        setIsTrackPlaying(true);
+        try {
+          await TrackPlayer.play();
+          setIsTrackPlaying(true);
+        } catch (playError) {
+          console.error('Error playing track:', playError);
+          setIsTrackPlaying(false);
+        }
       } catch (error) {
         console.error('Error in playTrack:', error);
       }

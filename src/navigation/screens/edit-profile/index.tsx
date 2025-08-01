@@ -454,14 +454,17 @@ function EditProfileScreen({
   );
 
   async function handleSaveChanges(data: UserData) {
+    console.log('edit', '--------+++++++++++++------');
     // #510 Added minimum and maximum value of username + name
-    if (data.name.length < 5) {
+    if (data.name.length < 3) {
       setError('name', { message: 'Name must be at least 3 characters long' });
       return;
     }
 
     if (data.surname.length < 5) {
-      setError('surname', { message: 'Surname must be at least 3 characters long' });
+      setError('surname', {
+        message: 'Surname must be at least 3 characters long'
+      });
       return;
     }
 
@@ -503,10 +506,11 @@ function EditProfileScreen({
         nickname,
         username: `${name}${' '}${surname}`,
         ...(gender ? { gender } : {}),
-        ...(birthdate ? { birthdate: getDateForBirthdate(birthdate) } : {})
+        ...(birthdate ? { birthdate: getDateForBirthdate(birthdate) } : {}),
+        interests: user?.interests || null
       };
-
-      formData.append('data', JSON.stringify(requestData));
+      const test = JSON.stringify(requestData);
+      formData.append('data', test);
 
       const res = await editProfile(formData);
 
@@ -547,8 +551,40 @@ function EditProfileScreen({
 
         await createCustomLink(data);
       }
-    } catch (error) {
-      showErrorToast('Profile editing error ');
+    } catch (error: any) {
+      console.error('Edit profile error:', error);
+      console.log(
+        'Error response:',
+        error.response?.data,
+        '------------------------------------------'
+      );
+
+      if (
+        error.code === 'NETWORK_ERROR' ||
+        error.message?.includes('Network Error')
+      ) {
+        showErrorToast(
+          'Network error: Please check your internet connection and try again'
+        );
+      } else if (
+        error.code === 'ECONNABORTED' ||
+        error.message?.includes('timeout')
+      ) {
+        showErrorToast('Request timeout: Please try again');
+      } else if (error.response?.status === 422) {
+        showErrorToast('Validation error: Please check your input data');
+      } else if (error.response?.data?.error) {
+        const errorText = error.response.data.error;
+        showErrorToast(`Profile editing error: ${errorText}`);
+      } else if (error.response?.status === 401) {
+        showErrorToast('Authentication error: Please login again');
+      } else if (error.response?.status === 403) {
+        showErrorToast('Access denied: You do not have permission');
+      } else if (error.response?.status >= 500) {
+        showErrorToast('Server error: Please try again later');
+      } else {
+        showErrorToast('Profile editing failed. Please try again.');
+      }
     }
   }
 
@@ -767,8 +803,9 @@ function EditProfileScreen({
                   onPress={handlePresentPickerSheet}
                   className='flex-1 border border-gray-2 rounded-lg max-h-[48px] bg-primary-bg justify-center'>
                   <TextPrimary
-                    className={`capitalize ml-5 font-inter text-sm font-normal text-lm-primary ${!gender && 'text-gray-5'
-                      }`}>
+                    className={`capitalize ml-5 font-inter text-sm font-normal text-lm-primary ${
+                      !gender && 'text-gray-5'
+                    }`}>
                     {gender || 'Gender'}
                   </TextPrimary>
                 </TouchableOpacity>
@@ -978,8 +1015,9 @@ function EditProfileScreen({
             <TouchableOpacity
               key={item.id}
               onPress={() => handleGenderSelectPress(item.value as Gender)}
-              className={`w-full h-12 justify-center rounded-md mt-4 ${selected && 'bg-secondary-bg'
-                }`}>
+              className={`w-full h-12 justify-center rounded-md mt-4 ${
+                selected && 'bg-secondary-bg'
+              }`}>
               <TextPrimary className='ml-5'>{item.name}</TextPrimary>
             </TouchableOpacity>
           );

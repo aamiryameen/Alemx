@@ -1,10 +1,14 @@
 import { FC, useCallback, useState } from 'react';
-import { AppIcon, AppInput, AppScreen } from '@app/walletFeature/wallet/common/components';
+import {
+  AppIcon,
+  AppInput,
+  AppScreen
+} from '@app/walletFeature/wallet/common/components';
 import {
   NavigationProp,
   RouteProp,
   useNavigation,
-  useRoute,
+  useRoute
 } from '@react-navigation/native';
 import { WalletParamList } from '@app/walletFeature/wallet/navigation/types';
 import { WalletRoute } from '@app/walletFeature/wallet/navigation/constants';
@@ -25,23 +29,23 @@ export const TransferUserScreen: FC = () => {
         navigate(WalletRoute.TransferAsset, { user });
       }
     },
-    [navigate, params?.item],
+    [navigate, params?.item]
   );
 
   const [search, setSearch] = useState('');
 
   return (
-    <AppScreen title="Transfer" noScroll>
+    <AppScreen title='Transfer' noScroll>
       <AppInput
-        placeholder="Search user"
+        placeholder='Search user'
         rightContent={
-          !search && <AppIcon name="Search" color={colors.inputLabelColor} />
+          !search && <AppIcon name='Search' color={colors.inputLabelColor} />
         }
         value={search}
         withClear={!!search}
         onChangeText={setSearch}
       />
-      <UsersList title="Friends list" search={search} onPress={onPress} />
+      <UsersList title='Friends list' search={search} onPress={onPress} />
     </AppScreen>
   );
 };

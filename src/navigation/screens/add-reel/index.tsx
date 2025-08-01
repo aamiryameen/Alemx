@@ -40,6 +40,7 @@ import GalleryIcon from 'assets/svgs/gallery-story.svg';
 import SwitchCameraIcon from 'assets/svgs/switch-camera-reels.svg';
 import FiltersReel from 'components/filters-reel';
 import LoadingModal from 'components/modals/loading';
+import { useRoute } from '@react-navigation/native';
 
 export interface RecordReelData {
   uri: string;
@@ -163,6 +164,10 @@ export interface ReelCreateData {
 const MAX_RECORDING_TIME = 60000;
 
 function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
+  const route = useRoute();
+  const reelDraft = (route.params as any)?.reel;
+  const currentStep = (route.params as any)?.step;
+
   const [activeType, setActiveType] = useState<'PHOTO' | 'VIDEO'>('VIDEO');
   const [flashOn, setFlashOn] = useState(false);
   const [gridOn, setGridOn] = useState(false);
@@ -179,10 +184,117 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
   const [step, setStep] = useState(1);
   const [isAutoStopping, setIsAutoStopping] = useState(false);
   const [lastVideoPath, setLastVideoPath] = useState<string | null>(null);
+  const [isConverting, setIsConverting] = useState(false);
   const recordingStartTime = useRef<number | null>(null);
   const recordingInterval = useRef<NodeJS.Timeout | null>(null);
   const stopAttempts = useRef(0);
   const isRecordingRef = useRef(false);
+
+  const convertApiReelToLocal = (apiReel: any): ReelCreateData => {
+    const firstImage = apiReel.reel_images?.[0];
+    if (!firstImage) {
+      throw new Error('No images found in API reel');
+    }
+
+    const isVideo =
+      firstImage.images?.image_url?.endsWith('.mp4') ||
+      firstImage.images?.image_url?.endsWith('.mov') ||
+      firstImage.images?.image_url?.endsWith('.avi') ||
+      firstImage.images?.image_url?.endsWith('.MP4');
+
+    const convertTexts = (apiTexts: any[]): any[] => {
+      if (!apiTexts || !Array.isArray(apiTexts)) return [];
+
+      return apiTexts.map(text => ({
+        text: text.text || '',
+        x: text.x_align || text.x || 20,
+        y: text.y_align || text.y || 30,
+        size: text.size || 24,
+        bg: text.background_hex || 'transparent',
+        color: text.color_hex || 'white',
+        fontFamily: text.font_family || 'Inter-Regular',
+        duration: null
+      }));
+    };
+
+    return {
+      id: apiReel.reel_id || apiReel.id?.toString() || generateUniqueId(),
+      content: {
+        content: {
+          id: firstImage.image_id?.toString() || generateUniqueId(),
+          uri: firstImage.images?.image_url || '',
+          isRawPhoto: false,
+          height: 0,
+          orientation: 'portrait',
+          width: 0,
+          fileName: '',
+          fileSize: 0,
+          type: isVideo ? 'video/mp4' : 'image/jpeg'
+        },
+        type: 'upload',
+        stickers: firstImage.stickers || [],
+        texts: convertTexts(apiReel.texts || firstImage.texts || []),
+        filter:
+          firstImage.images?.filters !== 'None'
+            ? firstImage.images.filters
+            : null,
+        intensity: null
+      },
+      date: new Date(apiReel.created || Date.now()),
+      location: apiReel.location,
+      publishDate: null,
+      caption: apiReel.caption || '',
+      poll: apiReel.poll,
+      people: apiReel.people,
+      whoCanSee: apiReel.privacy_status || 'EVERYONE',
+      blockPeople: apiReel.blocked_people,
+      cover: apiReel.cover
+        ? {
+            id: apiReel.cover.image_id?.toString() || generateUniqueId(),
+            uri: apiReel.cover.image?.image_url || '',
+            height: 0,
+            width: 0,
+            fileName: '',
+            fileSize: 0,
+            type: 'image/jpeg'
+          }
+        : null,
+      music: null,
+      profile: apiReel.profile
+        ? {
+            id: apiReel.profile.id,
+            user_id: apiReel.profile.user_id,
+            username: apiReel.profile.username,
+            nickname: apiReel.profile.nickname,
+            followed: apiReel.profile.followed,
+            profile_photo: apiReel.profile.profile_photo
+          }
+        : undefined
+    };
+  };
+
+  useEffect(() => {
+    if (reelDraft && currentStep) {
+      const processReel = async () => {
+        setIsConverting(true);
+        try {
+          if (reelDraft.reel_images && Array.isArray(reelDraft.reel_images)) {
+            const localReel = convertApiReelToLocal(reelDraft);
+            setReel(localReel);
+          } else {
+            setReel(reelDraft);
+          }
+          setStep(currentStep);
+        } catch (error) {
+          console.error('Error converting reel:', error);
+        } finally {
+          setIsConverting(false);
+        }
+      };
+
+      processReel();
+    }
+  }, [reelDraft, currentStep]);
 
   async function forceStopRecording() {
     stopAttempts.current += 1;
@@ -488,159 +600,166 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
   }, []);
 
   return (
-    <SafeAreaView className='flex-1' edges={['top', 'left', 'right', 'bottom']}>
-      {!device && <LoadingModal />}
-      {step === 1 && (
-        <View className='w-full h-full relative'>
-          <View className='bg-gray-2 rounded-3xl relative overflow-hidden flex-1'>
-            <View className='absolute top-[16px] left-0 flex-row items-center justify-between px-[17px] z-10 w-full'>
-              <IconButton onPress={() => navigation.goBack()}>
-                <CloseIcon width={30} height={30} />
-              </IconButton>
-              <IconButton onPress={() => setFlashOn(!flashOn)}>
-                {flashOn ? <FlashIcon /> : <NotFlashIcon />}
-              </IconButton>
-              <IconButton onPress={() => setGridOn(!gridOn)}>
-                {gridOn ? <ActiveGridIcon /> : <GridIcon />}
-              </IconButton>
-            </View>
-            {gridOn && (
-              <View className='flex-1 absolute top-0 left-0 w-full h-full'>
-                <View
-                  style={[{ top: '33%' }]}
-                  className='absolute w-full h-[1px] bg-lm-primary z-10'
-                />
-                <View
-                  style={[{ top: '66%' }]}
-                  className='absolute w-full h-[1px] bg-lm-primary z-10'
-                />
-                <View
-                  style={[{ left: '33%' }]}
-                  className='absolute w-[1px] h-full bg-lm-primary z-10'
-                />
-                <View
-                  style={[{ left: '66%' }]}
-                  className='absolute w-[1px] h-full bg-lm-primary z-10'
-                />
+    <>
+      {isConverting && <LoadingModal />}
+      <SafeAreaView
+        className='flex-1'
+        edges={['top', 'left', 'right', 'bottom']}>
+        {!device && <LoadingModal />}
+        {step === 1 && (
+          <View className='w-full h-full relative'>
+            <View className='bg-gray-2 rounded-3xl relative overflow-hidden flex-1'>
+              <View className='absolute top-[16px] left-0 flex-row items-center justify-between px-[17px] z-10 w-full'>
+                <IconButton onPress={() => navigation.goBack()}>
+                  <CloseIcon width={30} height={30} />
+                </IconButton>
+                <IconButton onPress={() => setFlashOn(!flashOn)}>
+                  {flashOn ? <FlashIcon /> : <NotFlashIcon />}
+                </IconButton>
+                <IconButton onPress={() => setGridOn(!gridOn)}>
+                  {gridOn ? <ActiveGridIcon /> : <GridIcon />}
+                </IconButton>
               </View>
-            )}
-            {activeType === 'VIDEO' && (
-              <View className='absolute bottom-[128px] left-0 w-full px-5 flex-row items-center justify-between z-10'>
-                <View />
-                <View className='px-[10px] py-[8px] bg-[#00000033] rounded-3xl'>
-                  <Text className='font-inter font-normal text-[13px] text-lm-primary'>
-                    1 min
-                  </Text>
+              {gridOn && (
+                <View className='flex-1 absolute top-0 left-0 w-full h-full'>
+                  <View
+                    style={[{ top: '33%' }]}
+                    className='absolute w-full h-[1px] bg-lm-primary z-10'
+                  />
+                  <View
+                    style={[{ top: '66%' }]}
+                    className='absolute w-full h-[1px] bg-lm-primary z-10'
+                  />
+                  <View
+                    style={[{ left: '33%' }]}
+                    className='absolute w-[1px] h-full bg-lm-primary z-10'
+                  />
+                  <View
+                    style={[{ left: '66%' }]}
+                    className='absolute w-[1px] h-full bg-lm-primary z-10'
+                  />
                 </View>
-                <View />
-              </View>
-            )}
-            <View className='absolute bottom-6 left-0 w-full px-5 flex-row items-center justify-between z-10'>
-              <IconButton onPress={openGallery}>
-                <GalleryIcon width={30} height={30} />
-              </IconButton>
+              )}
               {activeType === 'VIDEO' && (
-                <TouchableOpacity
-                  className={`w-[72px] h-[72px] rounded-full border-[4px] border-white overflow-hidden ${
-                    isRecording ? 'p-[18px]' : 'p-[6px]'
-                  }`}
-                  onPress={handleRecordPress}>
-                  {!isRecording ? (
-                    <View
-                      className={`w-full h-full bg-[#b52a41] rounded-full`}
-                    />
-                  ) : (
-                    <View className={`w-full h-full bg-[#b52a41] rounded-md`} />
-                  )}
-                </TouchableOpacity>
+                <View className='absolute bottom-[128px] left-0 w-full px-5 flex-row items-center justify-between z-10'>
+                  <View />
+                  <View className='px-[10px] py-[8px] bg-[#00000033] rounded-3xl'>
+                    <Text className='font-inter font-normal text-[13px] text-lm-primary'>
+                      1 min
+                    </Text>
+                  </View>
+                  <View />
+                </View>
               )}
-              {activeType === 'PHOTO' && (
-                <TouchableOpacity
-                  className='w-[72px] h-[72px] rounded-full border-[4px] border-white overflow-hidden p-[6px]'
-                  onPress={takePhoto}>
-                  <View className='w-full h-full bg-gray-20 p-[6px] rounded-full' />
-                </TouchableOpacity>
-              )}
-              <IconButton
-                onPress={() =>
-                  setCameraPosition(prev =>
-                    prev === 'back' ? 'front' : 'back'
-                  )
-                }>
-                <SwitchCameraIcon />
-              </IconButton>
+              <View className='absolute bottom-6 left-0 w-full px-5 flex-row items-center justify-between z-10'>
+                <IconButton onPress={openGallery}>
+                  <GalleryIcon width={30} height={30} />
+                </IconButton>
+                {activeType === 'VIDEO' && (
+                  <TouchableOpacity
+                    className={`w-[72px] h-[72px] rounded-full border-[4px] border-white overflow-hidden ${
+                      isRecording ? 'p-[18px]' : 'p-[6px]'
+                    }`}
+                    onPress={handleRecordPress}>
+                    {!isRecording ? (
+                      <View
+                        className={`w-full h-full bg-[#b52a41] rounded-full`}
+                      />
+                    ) : (
+                      <View
+                        className={`w-full h-full bg-[#b52a41] rounded-md`}
+                      />
+                    )}
+                  </TouchableOpacity>
+                )}
+                {activeType === 'PHOTO' && (
+                  <TouchableOpacity
+                    className='w-[72px] h-[72px] rounded-full border-[4px] border-white overflow-hidden p-[6px]'
+                    onPress={takePhoto}>
+                    <View className='w-full h-full bg-gray-20 p-[6px] rounded-full' />
+                  </TouchableOpacity>
+                )}
+                <IconButton
+                  onPress={() =>
+                    setCameraPosition(prev =>
+                      prev === 'back' ? 'front' : 'back'
+                    )
+                  }>
+                  <SwitchCameraIcon />
+                </IconButton>
+              </View>
+              <Camera
+                ref={cameraRef}
+                device={device as CameraDevice}
+                isActive={true}
+                video={true}
+                photo={true}
+                audio={true}
+                torch={flashOn ? 'on' : 'off'}
+                className='flex-1 w-full'
+                onInitialized={() => setIsCameraReady(true)}
+              />
             </View>
-            <Camera
-              ref={cameraRef}
-              device={device as CameraDevice}
-              isActive={true}
-              video={true}
-              photo={true}
-              audio={true}
-              torch={flashOn ? 'on' : 'off'}
-              className='flex-1 w-full'
-              onInitialized={() => setIsCameraReady(true)}
-            />
+            <View className='flex-row items-center justify-center mt-[14px]'>
+              <TouchableOpacity
+                className={`${
+                  activeType === 'VIDEO' && 'bg-blue-2'
+                } py-[6px] px-[10px] rounded-xl mx-[2px]`}
+                onPress={() => setActiveType('VIDEO')}>
+                <Text
+                  className={`font-inter font-semibold text-[13px] ${
+                    activeType === 'VIDEO' ? 'text-yellow-4' : 'text-lm-primary'
+                  }`}>
+                  VIDEO
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                className={`${
+                  activeType === 'PHOTO' && 'bg-blue-2'
+                } py-[6px] px-[10px] rounded-xl mx-[2px]`}
+                onPress={() => setActiveType('PHOTO')}>
+                <Text
+                  className={`font-inter font-semibold text-[13px] ${
+                    activeType === 'PHOTO' ? 'text-yellow-4' : 'text-lm-primary'
+                  }`}>
+                  PHOTO
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                className='py-[6px] px-[10px] rounded-xl mx-[2px]'
+                onPress={() => navigation.navigate('SelectDraft')}>
+                <Text className='font-inter font-semibold text-[13px] text-lm-primary'>
+                  DRAFT
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
-          <View className='flex-row items-center justify-center mt-[14px]'>
-            <TouchableOpacity
-              className={`${
-                activeType === 'VIDEO' && 'bg-blue-2'
-              } py-[6px] px-[10px] rounded-xl mx-[2px]`}
-              onPress={() => setActiveType('VIDEO')}>
-              <Text
-                className={`font-inter font-semibold text-[13px] ${
-                  activeType === 'VIDEO' ? 'text-yellow-4' : 'text-lm-primary'
-                }`}>
-                VIDEO
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              className={`${
-                activeType === 'PHOTO' && 'bg-blue-2'
-              } py-[6px] px-[10px] rounded-xl mx-[2px]`}
-              onPress={() => setActiveType('PHOTO')}>
-              <Text
-                className={`font-inter font-semibold text-[13px] ${
-                  activeType === 'PHOTO' ? 'text-yellow-4' : 'text-lm-primary'
-                }`}>
-                PHOTO
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              className='py-[6px] px-[10px] rounded-xl mx-[2px]'
-              onPress={() => navigation.navigate('SelectDraft')}>
-              <Text className='font-inter font-semibold text-[13px] text-lm-primary'>
-                DRAFT
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      )}
-      {step === 2 && (
-        <PreviewCreateReel
-          handleClose={() => setStep(1)}
-          reel={reel as ReelCreateData}
-          activeReel={reel?.content as ReelContentData}
-          setReel={setReel}
-          setStep={setStep}
-        />
-      )}
-      {step === 4 && (
-        <PublishingReel
-          setStep={setStep}
-          reel={reel as ReelCreateData}
-          setReel={setReel}
-        />
-      )}
-      {step === 5 && (
-        <FiltersReel
-          setStep={setStep}
-          reel={reel as ReelCreateData}
-          setReel={setReel}
-        />
-      )}
-    </SafeAreaView>
+        )}
+        {step === 2 && (
+          <PreviewCreateReel
+            handleClose={() => setStep(1)}
+            reel={reel as ReelCreateData}
+            activeReel={reel?.content as ReelContentData}
+            setReel={setReel}
+            setStep={setStep}
+          />
+        )}
+        {step === 4 && (
+          <PublishingReel
+            setStep={setStep}
+            reel={reel as ReelCreateData}
+            setReel={setReel}
+          />
+        )}
+        {step === 5 && (
+          <FiltersReel
+            setStep={setStep}
+            reel={reel as ReelCreateData}
+            setReel={setReel}
+          />
+        )}
+      </SafeAreaView>
+    </>
   );
 }
 

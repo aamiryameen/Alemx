@@ -482,6 +482,7 @@ const Step1_ProfileInfo = ({
           return;
         }
       } catch (error) {
+        showErrorToast(error?.response?.data?.error);
         setIsSubmitting(false);
         console.log('error', error.response.data);
       } finally {

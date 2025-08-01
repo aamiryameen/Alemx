@@ -48,6 +48,7 @@ import CloseIcon from 'assets/svgs/closeTiny.svg';
 import ReverseIcon from 'assets/svgs/reverse.svg';
 import GalleryIcon from 'assets/svgs/gallery-story.svg';
 import TrackPlayer from 'react-native-track-player';
+import useCurrentStories from 'services/stories/get-current-stories';
 
 export interface RecordStoryData {
   uri: string;
@@ -503,9 +504,8 @@ function AddStoryScreen({
       takePhoto();
     }
   }
-
+  // const { data, isLoading, refetch } = useCurrentStories(userId || '');
   async function createStory() {
-    // handlePauseMusic(); // Removed as per edit hint
     try {
       setIsLoading(true);
       const uploadImage = async (

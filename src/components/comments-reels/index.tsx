@@ -42,6 +42,8 @@ import { unlikeReelsComment } from 'services/reels/unlike-reels-comments';
 import { createReelsComment } from 'services/reels/create-reels-comment';
 import { createReplyReelsComment } from 'services/reels/create-reels-reply-comment';
 import useRefetchReelsComments from 'services/reels/ger-reels-comments';
+import { useCreateReplyComment } from 'services/reels/use-reply-comment';
+import useRefetchReelsReplyComments from 'services/reels/get-reply-reels-comments';
 
 import { REPLY_COMMENTS_LIMIT } from 'lib/constants/pagination';
 import { formatDateReelsComments, timeAgo } from 'lib/utils/date';
@@ -195,6 +197,20 @@ function CommentsReels({
   const shareSheetRef = useRef<BottomSheetModal>(null);
   const [isOpenShare, setIsOpenShare] = useState(false);
   const [isLoadingSend, setIsLoadingSend] = useState(false);
+  const createReplyMutation = useCreateReplyComment();
+  const [activeReplyComments, setActiveReplyComments] = useState<{
+    commentId: number;
+    isOpen: boolean;
+  } | null>(null);
+
+  const {
+    fetchNextPage: fetchNextReplyPage,
+    hasNextPage: hasNextReplyPage,
+    isFetchingNextPage: isFetchingNextReplyPage
+  } = useRefetchReelsReplyComments(
+    activeReplyComments?.commentId || 0,
+    activeReplyComments?.isOpen || false
+  );
 
   const handleOpenReportSheet = useCallback(() => {
     reportRef.current?.present();
@@ -335,17 +351,17 @@ function CommentsReels({
     try {
       setIsLoadingSend(true);
       if (activeReplyUser) {
-        const data: {
-          reel_id: number;
+        const replyData: {
+          reel_id: string;
           comment_id: number;
-          content: string;
+          content?: string;
         } = {
-          reel_id: reelsId as any,
-          content: valueComment,
-          comment_id: activeReplyUser?.id
+          reel_id: reelsId,
+          comment_id: activeReplyUser.id,
+          content: valueComment.trim() || undefined
         };
 
-        const newReply = await createReplyReelsComment(data);
+        await createReplyMutation.mutateAsync(replyData);
 
         toggleCommentsReel && toggleCommentsReel(reelsId);
 
@@ -470,6 +486,23 @@ function CommentsReels({
     setWrapperCommentId(null);
   }
 
+  function handleOpenReplyComments(commentId: number) {
+    setActiveReplyComments({
+      commentId,
+      isOpen: true
+    });
+  }
+
+  function handleCloseReplyCommentsView() {
+    setActiveReplyComments(null);
+  }
+
+  function handleLoadMoreReplies() {
+    if (hasNextReplyPage && !isFetchingNextReplyPage) {
+      fetchNextReplyPage();
+    }
+  }
+
   function handleTextChange(text: string) {
     if (selectedUser && !text.includes(`@${selectedUser}`)) {
       setSelectedUser(null);
@@ -496,7 +529,9 @@ function CommentsReels({
 
           return {
             total_comments: prevComments.total_comments - 1,
-            comments: prevComments.comments.filter(comment => comment.id !== activeCommentMenu.id)
+            comments: prevComments.comments.filter(
+              comment => comment.id !== activeCommentMenu.id
+            )
           };
         });
 
@@ -595,8 +630,9 @@ function CommentsReels({
     return (
       <View
         key={item.id}
-        className={`flex-row items-start rounded-2xl px-4 py-2 ${activeCommentMenu?.id === item.id && 'bg-gray-2'
-          }`}>
+        className={`flex-row items-start rounded-2xl px-4 py-2 ${
+          activeCommentMenu?.id === item.id && 'bg-gray-2'
+        }`}>
         <TouchableOpacity
           onPress={() => handleRedirectToProfileUser(item.user_id)}>
           <UserAvatar
@@ -607,8 +643,9 @@ function CommentsReels({
         </TouchableOpacity>
         <View className='flex-row items-start relative mr-[40px] '>
           <View
-            className={`${foundReply && item.reply_count > repliesLength && 'pb-4'
-              } flex-1`}>
+            className={`${
+              foundReply && item.reply_count > repliesLength && 'pb-4'
+            } flex-1`}>
             <TouchableOpacity
               activeOpacity={1}
               onLongPress={() => {
@@ -699,7 +736,7 @@ function CommentsReels({
                         className='flex-row items-center mx-2'
                         onPress={() => setActiveReplyComment(item)}>
                         <Text className='text-lm-primary font-sans text-[13px] font-normal mr-1'>
-                          Show all replies
+                          Show all replies ({item.reply_count})
                         </Text>
                         <ArrowDownIcon width={14} height={14} color='#717171' />
                       </TouchableOpacity>
@@ -820,8 +857,9 @@ function CommentsReels({
           style={{ paddingBottom: keyboardHeight }}
           className='flex-1'>
           <TouchableOpacity
-            className={`flex-1 ${isEmojiPickerShowing && (IS_IOS ? 'mb-[30px]' : 'mb-[15px]')
-              } mx-[-16px]`}
+            className={`flex-1 ${
+              isEmojiPickerShowing && (IS_IOS ? 'mb-[30px]' : 'mb-[15px]')
+            } mx-[-16px]`}
             onPress={handleOnPress}
             activeOpacity={1}>
             <View className='relative z-50'>
@@ -966,19 +1004,22 @@ function CommentsReels({
             </View>
             <View
               style={[!allowComments && { pointerEvents: 'none' }]}
-              className={`relative flex-row items-end justify-between ${activeReplyUser ? 'h-[84px]' : 'h-[58px]'
-                } border-t border-blue-2 px-3 mx-[-4px] ${!isEmojiPickerShowing
+              className={`relative flex-row items-end justify-between ${
+                activeReplyUser ? 'h-[84px]' : 'h-[58px]'
+              } border-t border-blue-2 px-3 mx-[-4px] ${
+                !isEmojiPickerShowing
                   ? IS_IOS
                     ? 'mb-[35px]'
                     : 'mb-[15px]'
                   : 'mb-[5px]'
-                }`}>
+              }`}>
               <View className='flex-1'>
                 {activeReplyUser && (
                   <View className='py-[7px] px-3 border-t border-r border-l border-blue-15 rounded-2xl rounded-b-none flex-row items-center justify-between bg-blue-17 mb-[-3px]'>
                     <Text className='font-inter text-[12px] font-normal text-gray-20'>
                       Replying to {activeReplyUser?.name}
                     </Text>
+
                     <IconButton onPress={() => setActiveReplyUser(null)}>
                       <CloseIcon color='white' />
                     </IconButton>
@@ -989,13 +1030,28 @@ function CommentsReels({
                     value={valueComment}
                     onChangeText={handleTextChange}
                     placeholder='Write a message...'
-                    className={`font-inter text-sm font-normal text-lm-primary px-3 h-[42px] bg-[#181a2a] border-r border-b border-l ${!activeReplyUser && 'border-t'
-                      } border-blue-2 rounded-2xl ${IS_IOS ? 'pb-[2px]' : 'pb-[10px]'
-                      } flex-1 ${activeReplyUser && 'rounded-t-none border-blue-15'
-                      }`}
+                    className={`font-inter text-sm font-normal text-lm-primary px-3 h-[42px] bg-[#181a2a] border-r border-b border-l ${
+                      !activeReplyUser && 'border-t'
+                    } border-blue-2 rounded-2xl ${
+                      IS_IOS ? 'pb-[2px]' : 'pb-[10px]'
+                    } flex-1 ${
+                      activeReplyUser && 'rounded-t-none border-blue-15'
+                    }`}
                     placeholderTextColor='rgba(255, 255, 255, 0.3)'
                     onFocus={handleCloseEmojiWindow}
                   />
+                  {/* {activeReplyUser && (
+                    <TouchableOpacity
+                      onPress={() =>
+                        handleReplyWithMedia(
+                          activeReplyUser.id,
+                          activeReplyUser.name
+                        )
+                      }
+                      className='ml-2 p-2'>
+                      <Text className='text-blue-500 text-sm'>📎</Text>
+                    </TouchableOpacity>
+                  )} */}
                 </View>
               </View>
               <IconButton
@@ -1005,8 +1061,9 @@ function CommentsReels({
                     : handleCreateComment
                 }
                 disabled={!valueComment.trim()}
-                className={`ml-[8px] p-[9px] rounded-full ${!!valueComment.trim() ? 'bg-red-9' : 'bg-primary-bg'
-                  }`}>
+                className={`ml-[8px] p-[9px] rounded-full ${
+                  !!valueComment.trim() ? 'bg-red-9' : 'bg-primary-bg'
+                }`}>
                 <PlainReelsIcon
                   color={!!valueComment.trim() ? 'white' : '#ffffff33'}
                 />

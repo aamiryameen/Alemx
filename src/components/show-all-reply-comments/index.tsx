@@ -1,4 +1,10 @@
-import React, { createRef, useCallback, useEffect, useRef, useState } from 'react';
+import React, {
+  createRef,
+  useCallback,
+  useEffect,
+  useRef,
+  useState
+} from 'react';
 
 import {
   View,
@@ -121,13 +127,8 @@ function ShowAllReplyComments({
   const [valueComment, setValueComment] = useState('');
   const [activeCommentMenu, setActiveCommentMenu] =
     useState<ReplyCommentItemData | null>(null);
-  const {
-    data,
-    fetchNextPage,
-    hasNextPage,
-    isLoading,
-    isFetchingNextPage
-  } = useRefetchReelsReplyComments(comment.comment_id, isSheetOpen);
+  const { data, fetchNextPage, hasNextPage, isLoading, isFetchingNextPage } =
+    useRefetchReelsReplyComments(comment.comment_id, isSheetOpen);
   const [comments, setComments] = useState<ReplyCommentItemData[]>([]);
   const [selectedUser, setSelectedUser] = useState<string | null>(null);
   const [isEmojiPickerShowing, setIsEmojiPickerShowing] = useState(false);
@@ -348,8 +349,9 @@ function ShowAllReplyComments({
         {index === 0 && (
           <View
             key={item.comment_id}
-            className={`flex-row items-start rounded-2xl px-4 py-3 border-b border-blue-16 pb-8 ${activeCommentMenu?.comment_id === item.comment_id && 'bg-gray-2'
-              }`}>
+            className={`flex-row items-start rounded-2xl px-4 py-3 border-b border-blue-16 pb-8 ${
+              activeCommentMenu?.comment_id === item.comment_id && 'bg-gray-2'
+            }`}>
             <TouchableOpacity
               onPress={() => handleRedirectToProfileUser(comment.user_id)}>
               <UserAvatar
@@ -439,8 +441,9 @@ function ShowAllReplyComments({
         )}
         <View
           key={item.comment_id}
-          className={`flex-row items-start rounded-2xl px-4 py-3 ${activeCommentMenu?.comment_id === item.comment_id && 'bg-gray-2'
-            } ${index === 0 && 'mt-[14px]'}`}>
+          className={`flex-row items-start rounded-2xl px-4 py-3 ${
+            activeCommentMenu?.comment_id === item.comment_id && 'bg-gray-2'
+          } ${index === 0 && 'mt-[14px]'}`}>
           <TouchableOpacity
             onPress={() => handleRedirectToProfileUser(item.user_id)}>
             <UserAvatar
@@ -540,8 +543,10 @@ function ShowAllReplyComments({
   }
 
   useEffect(() => {
+    console.log('ShowAllReplyComments - data:', JSON.stringify(data, null, 2));
     if (data?.pages) {
-      const allReplyComments = data.pages.flatMap(page => page.comments || []);
+      const allReplyComments = data.pages.flatMap(page => page.data || []);
+      console.log('ShowAllReplyComments - allReplyComments:', allReplyComments);
       setComments(allReplyComments);
     }
   }, [data]);
@@ -572,8 +577,9 @@ function ShowAllReplyComments({
   return (
     <Animated.View style={{ paddingBottom: keyboardHeight }} className='flex-1'>
       <TouchableOpacity
-        className={`flex-1 ${isEmojiPickerShowing && (IS_IOS ? 'mb-[30px]' : 'mb-[15px]')
-          } mx-[-16px]`}
+        className={`flex-1 ${
+          isEmojiPickerShowing && (IS_IOS ? 'mb-[30px]' : 'mb-[15px]')
+        } mx-[-16px]`}
         onPress={handleOnPress}
         activeOpacity={1}>
         {isLoading && data ? (
@@ -653,9 +659,14 @@ function ShowAllReplyComments({
                 </ScrollView>
               )
             ) : (
-              <TextSecondary className='text-center flex-1'>
-                No results found
-              </TextSecondary>
+              <View className='flex-1 justify-center items-center'>
+                <TextSecondary className='text-center'>
+                  No replies found
+                </TextSecondary>
+                <Text className='text-gray-20 text-center mt-2'>
+                  Be the first to reply to this comment!
+                </Text>
+              </View>
             )}
             {activeEditComment && (
               <View className='h-[34px] bg-blue-8 w-full rounded-lg flex-row items-center justify-between px-3 mb-1'>
@@ -678,12 +689,13 @@ function ShowAllReplyComments({
         </View>
         <View
           style={[!allowComments && { pointerEvents: 'none' }]}
-          className={`relative flex-row items-end justify-between h-[58px] border-t border-blue-2 px-3 mx-[-4px] ${!isEmojiPickerShowing
-            ? IS_IOS
-              ? 'mb-[35px]'
-              : 'mb-[15px]'
-            : 'mb-[5px]'
-            }`}>
+          className={`relative flex-row items-end justify-between h-[58px] border-t border-blue-2 px-3 mx-[-4px] ${
+            !isEmojiPickerShowing
+              ? IS_IOS
+                ? 'mb-[35px]'
+                : 'mb-[15px]'
+              : 'mb-[5px]'
+          }`}>
           <View className='flex-1'>
             <View className='flex-row items-center'>
               <TextInput
@@ -697,13 +709,12 @@ function ShowAllReplyComments({
             </View>
           </View>
           <IconButton
-            onPress={
-              handleCreateReplyComment
-            }
+            onPress={handleCreateReplyComment}
             disabled={!valueComment.trim()}
             // className=''>
-            className={`ml-[8px] p-[9px] rounded-full ${!!valueComment.trim() ? 'bg-red-9' : 'bg-primary-bg'
-              }`}>
+            className={`ml-[8px] p-[9px] rounded-full ${
+              !!valueComment.trim() ? 'bg-red-9' : 'bg-primary-bg'
+            }`}>
             <PlainReelsIcon
               color={!!valueComment.trim() ? 'white' : '#ffffff33'}
             />

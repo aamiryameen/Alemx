@@ -13,15 +13,21 @@ export async function fetchShareReelLink(reel_id: string) {
 
 export async function fetchShareReelLinkToStory({
   reel_id,
-  additional_text
+  additional_text,
+  x_coordinate,
+  y_coordinate
 }: {
   reel_id: string;
   additional_text: string;
+  x_coordinate: number;
+  y_coordinate: number;
 }) {
   const data = {
     reel_id,
     additional_text,
-    allow_comments: true
+    allow_comments: true,
+    x_coordinate: x_coordinate || 0,
+    y_coordinate: y_coordinate || 0
   };
   const res = await client.post(`${ReelsConfig.shareLinkToStory}`, data);
   return res.data as {

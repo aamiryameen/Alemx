@@ -96,6 +96,7 @@ import SettingsReelsIcon from 'assets/svgs/settings-reel.svg';
 import ArchiveReelsIcon from 'assets/svgs/archive-reels.svg';
 import ReelsIcon from 'assets/svgs/reels.svg';
 import { RootStackScreenProps } from 'types/navigation';
+import LoadingModal from 'components/modals/loading';
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 const videoHeight = 693.4545288085938;
@@ -162,8 +163,11 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
   }, [storedReels]);
 
   const onViewableItemsChanged = useRef(({ viewableItems }: any) => {
-    if (viewableItems.length > 0) {
+    if (viewableItems.length > 0 && viewableItems[0].item) {
       setActiveItem(viewableItems[0].item);
+    } else {
+      console.warn('No viewable items or item is null');
+      setActiveItem(null);
     }
   }).current;
 
@@ -183,6 +187,7 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
           params: {
             screen: 'Reels',
             params: {
+              type: 'recommendation',
               initial: {
                 title: 'RECOMMENDED',
                 svg: <LikeReelsIcon />
@@ -202,6 +207,7 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
           params: {
             screen: 'Reels',
             params: {
+              type: 'friends',
               initial: {
                 title: 'FRIENDS',
                 svg: <FriendsReelsIcon />
@@ -214,83 +220,85 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
     }
   ];
 
-  const menuTypes: DropDownReelsType[] = activeItem?.allow_download ? [
-    {
-      title: 'Add to bookmarks',
-      svg: <SaveReelsIcon />,
-      onPress: () => {
-        handleAddToBookmarksReel(activeItem?.reel_id as string, true);
-      }
-    },
-    {
-      title: 'Save to device',
-      svg: <DownloadReelsIcon />,
-      onPress: () => {
-        handlePressOutside();
-        saveMediaToGallery(
-          activeItem?.reel_images[0]?.images.image_url as string
-        );
-      }
-    },
-    {
-      title: 'Settings',
-      svg: <SettingsReelsIcon />,
-      onPress: () => {
-        handlePressOutside();
-        navigation.navigate('EditReel', {
-          reelId: activeItem?.reel_id as string,
-          refetch: refetch
-        });
-      }
-    },
-    {
-      title: 'Add to archive',
-      svg: <ArchiveReelsIcon />,
-      onPress: () => handleAddToArchiveReel(activeItem?.reel_id as string)
-    },
-    {
-      title: 'Delete reel',
-      svg: <TrashIcon color='#ff8000' />,
-      onPress: () => {
-        handlePressOutside();
-        setIsVisibleDelete(true);
-      },
-      customColor: 'text-[#ff8000]'
-    }
-  ] : [
-    {
-      title: 'Add to bookmarks',
-      svg: <SaveReelsIcon />,
-      onPress: () => {
-        handleAddToBookmarksReel(activeItem?.reel_id as string, true);
-      }
-    },
-    {
-      title: 'Settings',
-      svg: <SettingsReelsIcon />,
-      onPress: () => {
-        handlePressOutside();
-        navigation.navigate('EditReel', {
-          reelId: activeItem?.reel_id as string,
-          refetch: refetch
-        });
-      }
-    },
-    {
-      title: 'Add to archive',
-      svg: <ArchiveReelsIcon />,
-      onPress: () => handleAddToArchiveReel(activeItem?.reel_id as string)
-    },
-    {
-      title: 'Delete reel',
-      svg: <TrashIcon color='#ff8000' />,
-      onPress: () => {
-        handlePressOutside();
-        setIsVisibleDelete(true);
-      },
-      customColor: 'text-[#ff8000]'
-    }
-  ];
+  const menuTypes: DropDownReelsType[] = activeItem?.allow_download
+    ? [
+        {
+          title: 'Add to bookmarks',
+          svg: <SaveReelsIcon />,
+          onPress: () => {
+            handleAddToBookmarksReel(activeItem?.reel_id as string, true);
+          }
+        },
+        {
+          title: 'Save to device',
+          svg: <DownloadReelsIcon />,
+          onPress: () => {
+            handlePressOutside();
+            saveMediaToGallery(
+              activeItem?.reel_images[0]?.images.image_url as string
+            );
+          }
+        },
+        {
+          title: 'Settings',
+          svg: <SettingsReelsIcon />,
+          onPress: () => {
+            handlePressOutside();
+            navigation.navigate('EditReel', {
+              reelId: activeItem?.reel_id as string,
+              refetch: refetch
+            });
+          }
+        },
+        {
+          title: 'Add to archive',
+          svg: <ArchiveReelsIcon />,
+          onPress: () => handleAddToArchiveReel(activeItem?.reel_id as string)
+        },
+        {
+          title: 'Delete reel',
+          svg: <TrashIcon color='#ff8000' />,
+          onPress: () => {
+            handlePressOutside();
+            setIsVisibleDelete(true);
+          },
+          customColor: 'text-[#ff8000]'
+        }
+      ]
+    : [
+        {
+          title: 'Add to bookmarks',
+          svg: <SaveReelsIcon />,
+          onPress: () => {
+            handleAddToBookmarksReel(activeItem?.reel_id as string, true);
+          }
+        },
+        {
+          title: 'Settings',
+          svg: <SettingsReelsIcon />,
+          onPress: () => {
+            handlePressOutside();
+            navigation.navigate('EditReel', {
+              reelId: activeItem?.reel_id as string,
+              refetch: refetch
+            });
+          }
+        },
+        {
+          title: 'Add to archive',
+          svg: <ArchiveReelsIcon />,
+          onPress: () => handleAddToArchiveReel(activeItem?.reel_id as string)
+        },
+        {
+          title: 'Delete reel',
+          svg: <TrashIcon color='#ff8000' />,
+          onPress: () => {
+            handlePressOutside();
+            setIsVisibleDelete(true);
+          },
+          customColor: 'text-[#ff8000]'
+        }
+      ];
 
   async function hasAndroidPermission() {
     const checkPermissions = async () => {
@@ -321,10 +329,10 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
       ]);
       return (
         statuses[
-        PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES as Permission
+          PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES as Permission
         ] === PermissionsAndroid.RESULTS.GRANTED &&
         statuses[
-        PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO as Permission
+          PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO as Permission
         ] === PermissionsAndroid.RESULTS.GRANTED
       );
     } else {
@@ -344,7 +352,7 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
       const fileName = url.split('/').pop() || 'tempfile';
       const extension = fileName.split('.').pop()?.toLowerCase();
 
-      const videoExtensions = ['mov', 'mp4', 'avi', 'mkv', 'flv'];
+      const videoExtensions = ['mov', 'mp4', 'avi', 'mkv', 'flv', 'MP4'];
       const photoExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 
       let mediaType: 'photo' | 'video' = 'photo';
@@ -371,7 +379,6 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
         album: 'Reels'
       });
 
-      console.log('✅ Saved to gallery:', savedUri);
       showSuccessToast('Reel saved to gallery');
     } catch (error) {
       console.error('Error saving to gallery:', error);
@@ -397,6 +404,9 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
     setCurrentIndex(index);
     setCurrentTime(0);
     handlePressOutside();
+
+    // Скидаємо паузу при гортанні
+    setIsPause({});
   }
 
   function handleClickPause(id: number) {
@@ -407,14 +417,18 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
       };
 
       if (musicPlayer) {
-        if (newPauseState[id]) {
-          musicPlayer.pause();
-        } else {
-          musicPlayer.play(success => {
-            if (!success) {
-              console.error('Error resuming music');
-            }
-          });
+        try {
+          if (newPauseState[id]) {
+            musicPlayer.pause();
+          } else {
+            musicPlayer.play(success => {
+              if (!success) {
+                console.error('Error resuming music');
+              }
+            });
+          }
+        } catch (error) {
+          console.error('Error handling music pause/play:', error);
         }
       }
 
@@ -529,10 +543,7 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
       setStoredReels([]);
       const result = await refetch();
 
-      console.log('[ReelsScreen] Refresh result:', result);
-
       if (result.data?.pages?.[0]?.data) {
-        console.log('[ReelsScreen] Setting new data:', result.data.pages[0].data.length, 'items');
         setStoredReels(result.data.pages[0].data);
       } else {
         console.log('[ReelsScreen] No data in refresh result');
@@ -579,7 +590,6 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
   }
 
   async function handleCommentsReelToggle(id: string) {
-    console.log('handleCommentsReelToggle', id);
     setStoredReels(prevReels =>
       prevReels.map(reel => {
         if (reel.reel_id === id) {
@@ -646,7 +656,10 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
     }
   }
 
-  async function handleAddToBookmarksReel(reel_id: string, isBookmarks: boolean) {
+  async function handleAddToBookmarksReel(
+    reel_id: string,
+    isBookmarks: boolean
+  ) {
     try {
       const response = await addToBookmarksReel(reel_id);
 
@@ -655,7 +668,7 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
       } else {
         showErrorToast('The reel is already in your bookmarks');
       }
-
+      // handleRefresh();
       handlePressOutside();
     } catch (e) {
       console.log('Error save reel: ' + e);
@@ -724,6 +737,12 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
 
   function renderItem({ item }: { item: ReelsData }) {
     const isActive = reelsData[currentIndex]?.id === item.id;
+
+    if (!item.reel_images || item.reel_images.length === 0) {
+      console.warn('Reel has no images:', item.id);
+      return null;
+    }
+
     const isVideo =
       item.reel_images[0]?.images.image_url.endsWith('.mp4') ||
       item.reel_images[0]?.images.image_url.endsWith('.mov') ||
@@ -738,8 +757,21 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
       if (typeof rawFilters === 'object') return rawFilters;
       if (typeof rawFilters === 'string') {
         try {
-          return JSON.parse(rawFilters.replace(/'/g, '"'));
+          if (
+            rawFilters.toLowerCase() === 'null' ||
+            rawFilters.toLowerCase() === 'undefined' ||
+            rawFilters.toLowerCase() === 'none'
+          ) {
+            return null;
+          }
+
+          const cleanedFilters = rawFilters.replace(/'/g, '"');
+          return JSON.parse(cleanedFilters);
         } catch (e) {
+          console.warn(
+            `Failed to parse filters for item ${item.id}:`,
+            rawFilters
+          );
           return null;
         }
       }
@@ -771,6 +803,7 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
                   setCurrentTime(progress.currentTime);
                 }
               }}
+              onError={error => console.error('Video error in MyReels:', error)}
             />
           ) : (
             <FilteredImageWrapper
@@ -895,10 +928,11 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
                     )}
                     {item.location && (
                       <TouchableOpacity
-                        className={`${item.people && Object.keys(item.people).length > 0
-                          ? 'ml-[10px]'
-                          : ''
-                          } flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]`}
+                        className={`${
+                          item.people && Object.keys(item.people).length > 0
+                            ? 'ml-[10px]'
+                            : ''
+                        } flex-row items-center py-2 px-3 rounded-3xl border border-gray-2 bg-[#3d3b3a]`}
                         onPress={handleRedirectToLocation}>
                         <MarkerReelsIcon />
                         <Text className='font-inter font-normal text-[12px] text-lm-primary ml-[6px]'>
@@ -918,9 +952,11 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
                   handleLikeReelToggle(item.reel_id);
                 }}>
                 {item.is_liked ? <HeartFullReelsIcon /> : <HeartReelsIcon />}
-                {item.show_likes && <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
-                  {item.total_likes}
-                </Text>}
+                {item.show_likes && (
+                  <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
+                    {item.total_likes}
+                  </Text>
+                )}
               </TouchableOpacity>
               <TouchableOpacity
                 className='flex-col items-center my-[20px]'
@@ -929,9 +965,11 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
                   handleOpenSheetComments();
                 }}>
                 <ChatReelsIcon />
-                {item.allow_comments && <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
-                  {item.total_comments}
-                </Text>}
+                {item.allow_comments && (
+                  <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
+                    {item.total_comments}
+                  </Text>
+                )}
               </TouchableOpacity>
               <TouchableOpacity
                 className='flex-col items-center'
@@ -940,9 +978,11 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
                   handleOpenSheet();
                 }}>
                 <ShareReelsIcon />
-                {item.show_shares && <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
-                  {item.total_shares}
-                </Text>}
+                {item.show_shares && (
+                  <Text className='font-medium text-[13px] font-inter text-lm-primary mt-[5px]'>
+                    {item.total_shares}
+                  </Text>
+                )}
               </TouchableOpacity>
               <IconButton
                 className='mt-[40px]'
@@ -980,7 +1020,12 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
   }, [data, isRefreshing]);
 
   useEffect(() => {
-    if (reelsData.length === 0 && !isLoading && !isFetchingNextPage && !isRefreshing) {
+    if (
+      reelsData.length === 0 &&
+      !isLoading &&
+      !isFetchingNextPage &&
+      !isRefreshing
+    ) {
       refetch();
     }
   }, [reelsData.length, isLoading, isFetchingNextPage, isRefreshing, refetch]);
@@ -999,7 +1044,10 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', nextAppState => {
-      if (appState.current.match(/active/) && nextAppState.match(/inactive|background/)) {
+      if (
+        appState.current.match(/active/) &&
+        nextAppState.match(/inactive|background/)
+      ) {
         setIsAppActive(false);
         if (musicPlayer) {
           try {
@@ -1014,7 +1062,10 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
             console.error('Error handling app state change:', error);
           }
         }
-      } else if (appState.current.match(/inactive|background/) && nextAppState === 'active') {
+      } else if (
+        appState.current.match(/inactive|background/) &&
+        nextAppState === 'active'
+      ) {
         setIsAppActive(true);
       }
       appState.current = nextAppState;
@@ -1035,7 +1086,11 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
   }, [musicPlayer]);
 
   useEffect(() => {
-    if (!isScreenFocused || !isAppActive || !activeItem?.reel_music?.[0]?.music?.music_url) {
+    if (
+      !isScreenFocused ||
+      !isAppActive ||
+      !activeItem?.reel_music?.[0]?.music?.music_url
+    ) {
       return;
     }
 
@@ -1069,9 +1124,10 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
           startPosition = musicPositionRef.current;
           shouldResumeMusicRef.current = false;
         } else if (music.start_time) {
-          startPosition = typeof music.start_time === 'string'
-            ? parseFloat(music.start_time)
-            : music.start_time;
+          startPosition =
+            typeof music.start_time === 'string'
+              ? parseFloat(music.start_time)
+              : music.start_time;
         }
 
         newMusic?.setCurrentTime(startPosition);
@@ -1102,8 +1158,11 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
               setMusicPosition(currentTime);
             }
 
-            if ((music.end_time && currentTime >= parseFloat(music.end_time.toString())) ||
-              currentTime >= duration - 0.1) {
+            if (
+              (music.end_time &&
+                currentTime >= parseFloat(music.end_time.toString())) ||
+              currentTime >= duration - 0.1
+            ) {
               const resetPosition = music.start_time
                 ? typeof music.start_time === 'string'
                   ? parseFloat(music.start_time)
@@ -1204,199 +1263,224 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
   }, []);
 
   return (
-    <SafeAreaView className='flex-1 relative' edges={[]}>
-      <View className='flex-1'>
-        {reelsData.length > 0 ? (
-          <FlatList
-            data={reelsData.filter(item => item.reel_music)}
-            renderItem={renderItem}
-            keyExtractor={item => item.id.toString()}
-            pagingEnabled
-            showsVerticalScrollIndicator={false}
-            onScroll={handleScroll}
-            onScrollBeginDrag={() => setIsSliderVisible(false)}
-            onMomentumScrollEnd={() => setIsSliderVisible(true)}
-            scrollEventThrottle={16}
-            onViewableItemsChanged={onViewableItemsChanged}
-            viewabilityConfig={viewabilityConfig}
-            onEndReached={loadMoreReels}
-            onEndReachedThreshold={0.5}
-            refreshing={isRefreshing}
-            onRefresh={handleRefresh}
-          />
-        ) : (
-          <View className='w-full h-full items-center justify-center'>
-            <ReelsIcon
-              color='rgba(255, 255, 255, 0.2)'
-              width={60}
-              height={60}
+    <>
+      {reelsData.length === 0 && <LoadingModal />}
+      <SafeAreaView className='flex-1 relative' edges={[]}>
+        <View className='flex-1'>
+          {reelsData.length > 0 ? (
+            <FlatList
+              data={reelsData}
+              renderItem={renderItem}
+              keyExtractor={item => item.id.toString()}
+              pagingEnabled
+              showsVerticalScrollIndicator={false}
+              onScroll={handleScroll}
+              onScrollBeginDrag={() => setIsSliderVisible(false)}
+              onMomentumScrollEnd={() => setIsSliderVisible(true)}
+              scrollEventThrottle={16}
+              onViewableItemsChanged={onViewableItemsChanged}
+              viewabilityConfig={viewabilityConfig}
+              onEndReached={loadMoreReels}
+              onEndReachedThreshold={0.5}
+              refreshing={isRefreshing}
+              onRefresh={handleRefresh}
             />
-            <Text className='font-inter font-normal text-[18px] text-gray-20 mt-4'>
-              No reels yet
-            </Text>
-            <Text className='font-inter font-normal text-[15px] text-gray-20 mt-4 text-center mx-[45px]'>
-              Looks like you haven't posted any reels. Ready to share something
-              fun?
-            </Text>
-            <TouchableOpacity
-              className='bg-gray-2 mt-4 py-[10px] px-[51px] rounded-xl'
-              onPress={() => {
-                handlePressOutside();
-                handleNavigateToAddReel();
-              }}>
-              <Text className='font-inter font-normal text-[13px] text-lm-primary'>
-                Add reel
+          ) : (
+            <View className='w-full h-full items-center justify-center'>
+              <ReelsIcon
+                color='rgba(255, 255, 255, 0.2)'
+                width={60}
+                height={60}
+              />
+              <Text className='font-inter font-normal text-[18px] text-gray-20 mt-4'>
+                No reels yet
               </Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </View>
-      {reelsData.length > 0 && (
-        <View
-          className={` flex-row items-start pt-3 px-5 z-50 ${IS_IOS ? 'min-h-[94px]' : 'min-h-[74px]'
-            }`}>
-          <View className='w-1/2 pr-1.5'>
-            <TouchableOpacity
-              className='flex-row items-center justify-center py-3 bg-transparent'
-              onPress={handleOpenWhoCanSeeSheet}
-              disabled={!activeItem}>
-              <EyeReelsIcon className='mr-2' />
-              <Text className='font-inter font-normal text-[15px] text-center text-lm-primary'>
-                {formatWhoCanSeeReel(activeItem?.privacy_status as string) ||
-                  'Everyone'}
+              <Text className='font-inter font-normal text-[15px] text-gray-20 mt-4 text-center mx-[45px]'>
+                Looks like you haven't posted any reels. Ready to share
+                something fun?
               </Text>
-            </TouchableOpacity>
-          </View>
-          <View className='w-1/2 pl-1.5'>
-            <TouchableOpacity
-              className='flex-row items-center justify-center py-3 bg-gray-2 rounded-2xl'
-              onPress={() =>
-                navigation.navigate('StatsReel', {
-                  url: activeItem?.reel_images[0]?.images.image_url as string,
-                  reelId: activeItem?.reel_id as string,
-                  created: activeItem?.created as string
-                })
-              }
-              disabled={!activeItem}>
-              <Text className='font-inter font-normal text-[15px] text-center text-lm-primary'>
-                Statistic
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      )}
-
-      {(isFetchingNextPage || isRefreshing) && (
-        <View className='absolute top-5 left-0 right-0 items-center justify-center z-50'>
-          <ActivityIndicator size='small' color='white' />
-        </View>
-      )}
-      {!isPreviewVisible && (
-        <View
-          className={`z-50 absolute ${IS_IOS ? 'top-0' : 'top-1'
-            } left-0 w-full bg-transparent`}>
-          <SafeAreaView
-            edges={['left', 'right', 'top']}
-            className='flex-1 z-50 mx-[26px] mt-2'>
-            <View className='flex-row items-center justify-between'>
               <TouchableOpacity
-                className='flex-row items-center'
-                onPress={() => {
-                  setIsVisibleSort(!isVisibleSort);
-                  isVisibleMenu && setIsVisibleMenu(false);
-                }}>
-                <Text className='font-semibold text-[20px] font-inter text-lm-primary mr-[10px]'>
-                  {formatSortReelsType(activeSort.title)}
-                </Text>
-                <ArrowDownIcon color='rgba(255, 255, 255, 0.6)' />
-              </TouchableOpacity>
-              <IconButton
+                className='bg-gray-2 mt-4 py-[10px] px-[51px] rounded-xl'
                 onPress={() => {
                   handlePressOutside();
                   handleNavigateToAddReel();
                 }}>
-                <PlusIcon width={16} height={16} />
-              </IconButton>
+                <Text className='font-inter font-normal text-[13px] text-lm-primary'>
+                  Add reel
+                </Text>
+              </TouchableOpacity>
             </View>
-          </SafeAreaView>
+          )}
         </View>
-      )}
-      {isVisibleSort && (
-        <View className='absolute w-[264px] left-[26px] top-[44px]'>
-          <SafeAreaView
-            edges={['left', 'right', 'top']}
-            className='flex-1 z-50'>
-            <ReelsDropDown data={sortTypes} activeTab={activeSort.title} />
-          </SafeAreaView>
-        </View>
-      )}
-      {isVisibleMenu && (
-        <View className='absolute w-[264px] right-[69px] bottom-[133px]'>
-          <SafeAreaView
-            edges={['left', 'right', 'top']}
-            className='flex-1 z-50'>
-            <ReelsDropDown data={menuTypes} />
-          </SafeAreaView>
-        </View>
-      )}
-      <View
-        className='absolute top-0 left-0 w-full h-full justify-end -z-50'
-        onLayout={event => {
-          const { height } = event.nativeEvent.layout;
-          if (!IS_IOS && isKeyboardVisible) {
-            return;
+        {reelsData.length > 0 && (
+          <View
+            className={` flex-row items-start pt-3 px-5 z-50 ${
+              IS_IOS ? 'min-h-[94px]' : 'min-h-[74px]'
+            }`}>
+            <View className='w-1/2 pr-1.5'>
+              <TouchableOpacity
+                className='flex-row items-center justify-center py-3 bg-transparent'
+                onPress={handleOpenWhoCanSeeSheet}
+                disabled={!activeItem}>
+                <EyeReelsIcon className='mr-2' />
+                <Text className='font-inter font-normal text-[15px] text-center text-lm-primary'>
+                  {formatWhoCanSeeReel(activeItem?.privacy_status as string) ||
+                    'Everyone'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+            <View className='w-1/2 pl-1.5'>
+              <TouchableOpacity
+                className='flex-row items-center justify-center py-3 bg-gray-2 rounded-2xl'
+                onPress={() => {
+                  if (!activeItem) {
+                    console.warn(
+                      'activeItem is null, cannot navigate to StatsReel'
+                    );
+                    return;
+                  }
+
+                  const url = activeItem?.reel_images[0]?.images.image_url;
+                  const reelId = activeItem?.reel_id;
+                  const created = activeItem?.created;
+
+                  if (!url || !reelId || !created) {
+                    console.warn('Missing required params for StatsReel:', {
+                      url,
+                      reelId,
+                      created
+                    });
+                    return;
+                  }
+
+                  navigation.navigate('StatsReel', {
+                    url,
+                    reelId,
+                    created
+                  });
+                }}
+                disabled={!activeItem}>
+                <Text className='font-inter font-normal text-[15px] text-center text-lm-primary'>
+                  Statistic
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+
+        {(isFetchingNextPage || isRefreshing) && (
+          <View className='absolute top-5 left-0 right-0 items-center justify-center z-50'>
+            <ActivityIndicator size='small' color='white' />
+          </View>
+        )}
+        {!isPreviewVisible && (
+          <View
+            className={`z-50 absolute ${
+              IS_IOS ? 'top-0' : 'top-1'
+            } left-0 w-full bg-transparent`}>
+            <SafeAreaView
+              edges={['left', 'right', 'top']}
+              className='flex-1 z-50 mx-[26px] mt-2'>
+              <View className='flex-row items-center justify-between'>
+                <TouchableOpacity
+                  className='flex-row items-center'
+                  onPress={() => {
+                    setIsVisibleSort(!isVisibleSort);
+                    isVisibleMenu && setIsVisibleMenu(false);
+                  }}>
+                  <Text className='font-semibold text-[20px] font-inter text-lm-primary mr-[10px]'>
+                    {formatSortReelsType(activeSort.title)}
+                  </Text>
+                  <ArrowDownIcon color='rgba(255, 255, 255, 0.6)' />
+                </TouchableOpacity>
+                <IconButton
+                  onPress={() => {
+                    handlePressOutside();
+                    handleNavigateToAddReel();
+                  }}>
+                  <PlusIcon width={16} height={16} />
+                </IconButton>
+              </View>
+            </SafeAreaView>
+          </View>
+        )}
+        {isVisibleSort && (
+          <View className='absolute w-[264px] left-[26px] top-[44px]'>
+            <SafeAreaView
+              edges={['left', 'right', 'top']}
+              className='flex-1 z-50'>
+              <ReelsDropDown data={sortTypes} activeTab={activeSort.title} />
+            </SafeAreaView>
+          </View>
+        )}
+        {isVisibleMenu && (
+          <View className='absolute w-[264px] right-[69px] bottom-[133px]'>
+            <SafeAreaView
+              edges={['left', 'right', 'top']}
+              className='flex-1 z-50'>
+              <ReelsDropDown data={menuTypes} />
+            </SafeAreaView>
+          </View>
+        )}
+        <View
+          className='absolute top-0 left-0 w-full h-full justify-end -z-50'
+          onLayout={event => {
+            const { height } = event.nativeEvent.layout;
+            if (!IS_IOS && isKeyboardVisible) {
+              return;
+            }
+            setHeight(IS_IOS ? height - 94 : height - 74);
+          }}
+        />
+        <ShareReels
+          sheetRef={shareSheetRef}
+          isOpen={isOpenShare}
+          photoLink={activeItem?.reel_images[0]?.images.image_url || ''}
+          reelId={activeItem?.reel_id as string}
+          toggleShareReel={handleShareReelToggle}
+        />
+        <TaggedPeople
+          sheetRef={taggedSheetRef}
+          data={(activeItem && activeItem.people) || {}}
+        />
+        <CommentsReels
+          sheetRef={commentsSheetRef}
+          isSheetOpen={isOpenComments}
+          reelsId={activeItem?.reel_id as string}
+          allowComments={!!activeItem?.allow_comments}
+          photoReel={activeItem?.reel_images[0]?.images.image_url || ''}
+          toggleShareReel={handleShareReelToggle}
+          toggleCommentsReel={handleCommentsReelToggle}
+        />
+        <ReportActionSheet
+          sheetRef={reportSheetRef}
+          handleSendReport={handleSendReport}
+        />
+        <CancelPollReel
+          isOpen={isVisibleDelete}
+          setIsOpen={() => setIsVisibleDelete(false)}
+          handleDelete={() => handleDeleteReel(activeItem?.reel_id as string)}
+          title='Do you want to delete this reel?'
+          btnText='Delete'
+        />
+        <NoticeTimeHide
+          isOpen={isVisibleTimeHide}
+          setIsOpen={() => setIsVisibleTimeHide(false)}
+          text='Saved to archive'
+        />
+        <ChangeWhoCanSeeReel
+          sheetRef={whoCanSeeRef}
+          reelId={activeItem?.reel_id as string}
+          whoCanSee={
+            activeItem?.privacy_status as
+              | 'CLOSE_FRIENDS'
+              | 'EVERYONE'
+              | 'FOLLOWERS'
           }
-          setHeight(IS_IOS ? height - 94 : height - 74);
-        }}
-      />
-      <ShareReels
-        sheetRef={shareSheetRef}
-        isOpen={isOpenShare}
-        photoLink={activeItem?.reel_images[0]?.images.image_url || ''}
-        reelId={activeItem?.reel_id as string}
-        toggleShareReel={handleShareReelToggle}
-      />
-      <TaggedPeople
-        sheetRef={taggedSheetRef}
-        data={(activeItem && activeItem.people) || {}}
-      />
-      <CommentsReels
-        sheetRef={commentsSheetRef}
-        isSheetOpen={isOpenComments}
-        reelsId={activeItem?.reel_id as string}
-        allowComments={!!activeItem?.allow_comments}
-        photoReel={activeItem?.reel_images[0]?.images.image_url || ''}
-        toggleShareReel={handleShareReelToggle}
-        toggleCommentsReel={handleCommentsReelToggle}
-      />
-      <ReportActionSheet
-        sheetRef={reportSheetRef}
-        handleSendReport={handleSendReport}
-      />
-      <CancelPollReel
-        isOpen={isVisibleDelete}
-        setIsOpen={() => setIsVisibleDelete(false)}
-        handleDelete={() => handleDeleteReel(activeItem?.reel_id as string)}
-        title='Do you want to delete this reel?'
-        btnText='Delete'
-      />
-      <NoticeTimeHide
-        isOpen={isVisibleTimeHide}
-        setIsOpen={() => setIsVisibleTimeHide(false)}
-        text='Saved to archive'
-      />
-      <ChangeWhoCanSeeReel
-        sheetRef={whoCanSeeRef}
-        reelId={activeItem?.reel_id as string}
-        whoCanSee={
-          activeItem?.privacy_status as
-          | 'CLOSE_FRIENDS'
-          | 'EVERYONE'
-          | 'FOLLOWERS'
-        }
-        blocked_people={activeItem?.blocked_people}
-      />
-    </SafeAreaView>
+          blocked_people={activeItem?.blocked_people}
+        />
+      </SafeAreaView>
+    </>
   );
 }
 

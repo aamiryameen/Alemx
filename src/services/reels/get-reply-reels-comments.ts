@@ -53,8 +53,8 @@ interface FetchReelsReplyCommentsParams {
 }
 
 interface ReelsReplyCommentsResponse {
-  comments: ReplyCommentItemData[];
-  total_comments?: number;
+  success: boolean;
+  data: ReplyCommentItemData[];
 }
 
 async function fetchReelsReplyComments({
@@ -69,14 +69,14 @@ async function fetchReelsReplyComments({
     );
 
     return {
-      comments: Array.isArray(res.data) ? res.data : [],
-      total_comments: res.data?.length || 0
+      success: res.data?.success || false,
+      data: Array.isArray(res.data?.data) ? res.data.data : []
     };
   } catch (error) {
     console.error('Error fetching reply comments:', error);
     return {
-      comments: [],
-      total_comments: 0
+      success: false,
+      data: []
     };
   }
 }
@@ -90,7 +90,7 @@ function useReelsReplyComments(commentId: number, isSheetOpen: boolean) {
         commentId
       }),
     getNextPageParam: (lastPage, allPages) => {
-      if (!lastPage.comments || lastPage.comments.length < COMMENTS_LIMIT)
+      if (!lastPage.data || lastPage.data.length < COMMENTS_LIMIT)
         return undefined;
       return allPages.length + 1;
     },

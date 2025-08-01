@@ -191,7 +191,6 @@ function PreviewStory({
     useRoute<RouteProp<{ params: PreviewStoryRouteParams }, 'params'>>();
   const reel = route.params?.reel;
   const reelPreviewImage = reel?.reel_images?.[0]?.images?.image_url;
-  console.log(activeStory, '------------------------------------------');
 
   const isVideo =
     typeof reelPreviewImage === 'string' &&
@@ -344,7 +343,10 @@ function PreviewStory({
   async function handleTapRight() {
     if (!isLongPress) {
       await stopMusic();
+
       if (currentStoryIndex < stories.content.length - 1) {
+        console.log('+', currentStoryIndex);
+
         setCurrentStoryIndex(prevIndex => prevIndex + 1);
         progressAnim.setValue(0);
         setVideoDuration(null);
@@ -360,7 +362,6 @@ function PreviewStory({
   function renderStoryContent() {
     if (!activeStory || !activeStory.content) return null;
 
-    // Для stories — окрема перевірка
     const isStoryVideo =
       (typeof activeStory.content.uri === 'string' ||
         typeof activeStory.content.videoUrl === 'string') &&
@@ -586,23 +587,28 @@ function PreviewStory({
     if (createStory && !stories?.is_reel && !reel) {
       createStory();
     } else if (stories?.is_reel) {
+      console.log('1');
+
       setIsLoading(true);
       try {
         const res = await fetchShareReelLinkToStory({
           reel_id: stories.id,
+          x_coordinate: Number(stories?.content[0]?.text?.[0]?.x) || 0,
+          y_coordinate: Number(stories?.content[0]?.text?.[0]?.y) || 0,
           additional_text: stories?.content[0]?.text?.[0]?.text || ''
         });
         if (res && res.data) {
           showSuccessToast('Your reel has been added to stories.');
         }
       } catch (error) {
-        const errorMessage = `Error fetchShareReelLinkToStory:  ${+JSON.stringify(
-          error,
-          null,
-          2
-        )}`;
-        console.log(errorMessage);
-        showErrorToast(errorMessage);
+        const serverError = error?.response?.data?.error;
+        const userFriendlyMessage =
+          serverError === 'CouldNotShareReelToStory'
+            ? 'Unable to share reel to story. Please try again later.'
+            : 'Failed to share reel to story. Please try again.';
+
+        console.log('Server error:', serverError);
+        showErrorToast(userFriendlyMessage);
       } finally {
         setIsLoading(false);
         navigation.navigate('BottomTabs', {
@@ -617,7 +623,9 @@ function PreviewStory({
       try {
         const res = await fetchShareReelLinkToStory({
           reel_id: reel.reel_id,
-          additional_text: ''
+          additional_text: '',
+          x_coordinate: Number(reel?.reel_images?.[0]?.texts?.[0]?.x) || 0,
+          y_coordinate: Number(reel?.reel_images?.[0]?.texts?.[0]?.y) || 0
         });
         if (res && res.data) {
           setIsLoading(false);
@@ -629,13 +637,14 @@ function PreviewStory({
           });
         }
       } catch (error) {
-        const errorMessage = `Error fetchShareReelLinkToStory:  ${+JSON.stringify(
-          error,
-          null,
-          2
-        )}`;
-        console.log(errorMessage);
-        showErrorToast(errorMessage);
+        // Extract server error message
+        const serverError = error?.response?.data?.error;
+        const userFriendlyMessage =
+          serverError === 'CouldNotShareReelToStory'
+            ? 'Unable to share reel to story. Please try again later.'
+            : 'Failed to share reel to story. Please try again.';
+
+        showErrorToast(userFriendlyMessage);
       }
     }
   }

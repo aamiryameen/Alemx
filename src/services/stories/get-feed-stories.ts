@@ -3,9 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import client from 'lib/utils/client';
 import { QUERY_KEYS } from 'lib/constants/query-keys';
 
-import { UserConfig } from 'services/user/config';
 import { StoryConfig } from './config';
-import { boolean } from 'zod';
 
 export interface StoryItemData {
   profile: {
@@ -35,20 +33,26 @@ async function getFeedStories() {
     if (res.data.success === false) {
       return {
         data: [],
-        success: boolean
+        success: false
       };
     }
-    console.log(
-      'res.data.st: =======================' +
-        JSON.stringify(res.data.data.length, null, 2)
-    );
 
+    if (!res.data.data) {
+      return {
+        data: [],
+        success: true
+      };
+    }
     return res.data as {
       data: StoryItemData[];
       success: boolean;
     };
   } catch (error) {
     console.log('getFeedStories error', error);
+    return {
+      data: [],
+      success: false
+    };
   }
 }
 

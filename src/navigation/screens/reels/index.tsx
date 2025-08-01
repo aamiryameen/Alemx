@@ -65,6 +65,7 @@ import useUnfollow from 'services/user/use-unfollow';
 import { getProfile } from 'services/user';
 
 import ArrowDownIcon from 'assets/svgs/arrow-down.svg';
+import AddCircleIcon from 'assets/svgs/add-circle.svg';
 import BtcReelsIcon from 'assets/svgs/btc-reels.svg';
 import ChatReelsIcon from 'assets/svgs/chat-reels.svg';
 import DislikeReelsIcon from 'assets/svgs/dislike-reels.svg';
@@ -85,11 +86,10 @@ import ShareReelsIcon from 'assets/svgs/share-reels.svg';
 import PersonReelsIcon from 'assets/svgs/person-reels.svg';
 import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
 
+import { handleFetchShareLinkToStoy } from 'services/reels/fetch-share-link';
+
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
 const videoHeight = 693.4545288085938;
-const viewabilityConfig = {
-  itemVisiblePercentThreshold: 50
-};
 
 export interface DropDownReelsType {
   title: string;
@@ -107,6 +107,11 @@ interface CustomError extends Error {
 }
 
 function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
+  const viewabilityConfig = useRef({
+    itemVisiblePercentThreshold: 50,
+    minimumViewTime: 100
+  }).current;
+
   const [currentIndex, setCurrentIndex] = useState(0);
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
@@ -119,6 +124,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   const [isPreviewVisible, setIsPreviewVisible] = useState(false);
   const previewRef = useRef<any>(null);
   const user = useUser(state => state.user);
+  const setUser = useUser(state => state.setUser);
   const navigation = useNavigation();
   const [isVisibleSort, setIsVisibleSort] = useState(false);
   const [isVisibleMenu, setIsVisibleMenu] = useState(false);
@@ -136,21 +142,15 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   });
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
 
-  useEffect(() => {
-    if (route.params?.initial) {
-      setActiveSort({
-        title: route.params.initial.title,
-        svg: route.params.initial.svg
-      });
-    }
-  }, [route.params]);
-
   const shareSheetRef = useRef<BottomSheetModal>(null);
   const taggedSheetRef = useRef<BottomSheetModal>(null);
   const commentsSheetRef = useRef<BottomSheetModal>(null);
   const reportSheetRef = useRef<BottomSheetModal>(null);
   const [isOpenShare, setIsOpenShare] = useState(false);
   const [isOpenComments, setIsOpenComments] = useState(false);
+  const [feedType, setFeedType] = useState<'recommendation' | 'friends'>(
+    'recommendation'
+  );
   const {
     data,
     fetchNextPage,
@@ -158,7 +158,9 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     isFetchingNextPage,
     refetch,
     isLoading
-  } = useFeedReels();
+  } = useFeedReels(feedType);
+  const { mutate: follow } = useFollow();
+  const { mutate: unfollow } = useUnfollow();
   const [activeItem, setActiveItem] = useState<ReelsData | null>(null);
   const [height, setHeight] = useState(0);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -175,7 +177,23 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   const [musicPosition, setMusicPosition] = useState(0);
 
   useEffect(() => {
+    if (route.params?.initial) {
+      setActiveSort({
+        title: route.params.initial.title,
+        svg: route.params.initial.svg
+      });
+    }
+    if (route.params?.type) {
+      setFeedType(route.params.type);
 
+      setStoredReels([]);
+      setActiveItem(null);
+      setCurrentVisibleIndex(0);
+      refetch();
+    }
+  }, [route.params, refetch]);
+
+  useEffect(() => {
     TrackPlayer.setupPlayer();
     return () => {
       TrackPlayer.reset();
@@ -183,7 +201,6 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   }, []);
 
   useEffect(() => {
-    // Коли змінюється activeItem, додаємо новий трек
     async function playMusic() {
       await TrackPlayer.reset();
       if (activeItem?.reel_music?.[0]?.music?.music_url) {
@@ -202,7 +219,6 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     };
   }, [activeItem]);
 
-  // Лупінг музики для активного item
   useTrackPlayerEvents([Event.PlaybackQueueEnded], async event => {
     if (
       event.type === Event.PlaybackQueueEnded &&
@@ -214,10 +230,16 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   });
 
   const onViewableItemsChanged = useRef(({ viewableItems }: any) => {
-    if (viewableItems.length > 0) {
-      setActiveItem(viewableItems[0].item);
+    if (viewableItems && viewableItems.length > 0) {
+      const firstViewableItem = viewableItems[0];
+      if (firstViewableItem.item) {
+        setActiveItem(firstViewableItem.item);
+      }
     }
   }).current;
+
+  const flatListRef = useRef<FlatList>(null);
+  const [currentVisibleIndex, setCurrentVisibleIndex] = useState(0);
 
   useEffect(() => {
     if (data) {
@@ -235,33 +257,67 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     return storedReels;
   }, [storedReels]);
 
+  useEffect(() => {
+    if (reelsData.length > 0 && !activeItem) {
+      const firstItem = reelsData[0];
+      if (firstItem) {
+        setActiveItem(firstItem);
+        setCurrentVisibleIndex(0);
+      }
+    }
+  }, [reelsData, activeItem]);
+
+  useEffect(() => {
+    setActiveItem(null);
+    setCurrentVisibleIndex(0);
+  }, [feedType]);
+
   const loadMoreReels = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage) {
+    if (hasNextPage && !isFetchingNextPage && reelsData.length > 0) {
       fetchNextPage();
     }
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage, reelsData.length]);
+
+  const handleFetchShareLinkToStory = async (reel: ReelsData) => {
+    try {
+      navigation.goBack();
+      setTimeout(() => {
+        navigation.navigate('AddStory' as any, {
+          reel: reel,
+          step: 2
+        });
+      }, 100);
+    } catch (error) {
+      console.log('Error fetch share link to story: ' + error);
+      showErrorToast('Failed to create story link');
+    }
+  };
 
   const sortTypes: DropDownReelsType[] = [
     {
       title: 'RECOMMENDED',
       svg: <LikeReelsIcon />,
       onPress: () => {
+        setFeedType('recommendation');
         setActiveSort({
           title: 'RECOMMENDED',
           svg: <LikeReelsIcon />
-        }),
-          handlePressOutside();
+        });
+        setStoredReels([]);
+        handlePressOutside();
       }
     },
     {
       title: 'FRIENDS',
       svg: <FriendsReelsIcon />,
       onPress: () => {
+        setFeedType('friends');
         setActiveSort({
           title: 'FRIENDS',
           svg: <FriendsReelsIcon />
-        }),
-          handlePressOutside();
+        });
+        setStoredReels([]);
+        handlePressOutside();
       }
     },
     {
@@ -272,7 +328,11 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         //   title: 'MY_REELS',
         //   svg: <MyReelsIcon />
         // }),
-        navigation.navigate('MyReels', { isRefetch: true });
+        TrackPlayer.pause();
+        navigation.navigate('MyReels', {
+          isRefetch: true,
+          returnFromMyReels: true
+        });
         handlePressOutside();
       }
     }
@@ -290,6 +350,14 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   ];
 
   const menuTypes: DropDownReelsType[] = [
+    {
+      title: 'Add to story',
+      svg: <AddCircleIcon />,
+      onPress: () => {
+        handlePressOutside();
+        handleFetchShareLinkToStory(activeItem as ReelsData);
+      }
+    },
     {
       title: 'SAVE',
       svg: <SaveReelsIcon />,
@@ -325,34 +393,51 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
             ? `${activeItem?.profile?.username} unfollowed`
             : `Now you are following ${activeItem?.profile?.username}`
         );
-        const res = await getProfile();
-        if (res?.success && res?.data) {
-          setUser(res.data);
 
-          setStoredReels(prevReels => {
-            const updatedReels = prevReels.map(reel => {
-              if (reel.reel_id === activeItem?.reel_id) {
-                const newFollowed = !reel.profile.followed;
-                return {
-                  ...reel,
-                  profile: {
-                    ...reel.profile,
-                    followed: newFollowed
-                  }
-                };
-              }
-              return reel;
-            });
-
-            const updatedActiveItem = updatedReels.find(
-              reel => reel.reel_id === activeItem?.reel_id
-            );
-            if (updatedActiveItem) {
-              setActiveItem(updatedActiveItem);
+        setStoredReels(prevReels => {
+          const updatedReels = prevReels.map(reel => {
+            // Update all reels from the same user
+            if (reel.profile.user_id === activeItem?.profile?.user_id) {
+              return {
+                ...reel,
+                profile: {
+                  ...reel.profile,
+                  followed: !activeItem.profile.followed
+                }
+              };
             }
-
-            return updatedReels;
+            return reel;
           });
+
+          return updatedReels;
+        });
+
+        // Update activeItem immediately
+        if (activeItem) {
+          setActiveItem(prev => {
+            if (!prev) return prev;
+            return {
+              ...prev,
+              profile: {
+                ...prev.profile,
+                followed: !prev.profile.followed
+              }
+            };
+          });
+        }
+        try {
+          const res = await getProfile();
+          if (res?.success && res?.data) {
+            setUser(res.data);
+          }
+        } catch (error) {
+          console.error('Error updating profile:', error);
+        }
+
+        try {
+          refetch();
+        } catch (error) {
+          console.error('Error refetching reels:', error);
         }
       },
       onError: (error: CustomError) => {
@@ -390,10 +475,32 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   }
 
   function handleScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
-    const index = Math.round(event.nativeEvent.contentOffset.y / height);
+    const offsetY = event.nativeEvent.contentOffset.y;
+    const layoutHeight = event.nativeEvent.layoutMeasurement.height;
+    const contentHeight = event.nativeEvent.contentSize.height;
+    const index = Math.round(offsetY / layoutHeight);
+
     setCurrentIndex(index);
     setCurrentTime(0);
     handlePressOutside();
+
+    if (
+      index >= 0 &&
+      index < reelsData.length &&
+      index !== currentVisibleIndex
+    ) {
+      setCurrentVisibleIndex(index);
+      const newActiveItem = reelsData[index];
+      if (newActiveItem) {
+        setActiveItem(newActiveItem);
+      }
+    }
+
+    const isNearEnd = offsetY + layoutHeight >= contentHeight - 100;
+    if (isNearEnd && hasNextPage && !isFetchingNextPage) {
+      console.log('Near end detected, loading more...');
+      loadMoreReels();
+    }
   }
 
   function handleClickPause(id: number) {
@@ -509,8 +616,21 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
       if (typeof rawFilters === 'object') return rawFilters;
       if (typeof rawFilters === 'string') {
         try {
-          return JSON.parse(rawFilters.replace(/'/g, '"'));
+          if (
+            rawFilters.toLowerCase() === 'null' ||
+            rawFilters.toLowerCase() === 'undefined' ||
+            rawFilters.toLowerCase() === 'none'
+          ) {
+            return null;
+          }
+
+          const cleanedFilters = rawFilters.replace(/'/g, '"');
+          return JSON.parse(cleanedFilters);
         } catch (e) {
+          console.warn(
+            `Failed to parse filters for item ${item.id}:`,
+            rawFilters
+          );
           return null;
         }
       }
@@ -867,6 +987,10 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   }, [activeItem]);
 
   useEffect(() => {
+    setIsPause({});
+  }, [activeItem]);
+
+  useEffect(() => {
     const subscription = AppState.addEventListener(
       'change',
       async nextAppState => {
@@ -917,6 +1041,15 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     useCallback(() => {
       const onFocus = () => {
         setIsScreenFocused(true);
+
+        if (route.params?.returnFromMyReels) {
+          console.log('Returning from MyReels, refreshing data');
+          setStoredReels([]);
+          setActiveItem(null);
+          setCurrentVisibleIndex(0);
+          refetch();
+          navigation.setParams({ returnFromMyReels: undefined });
+        }
       };
 
       const onBlur = () => {
@@ -938,7 +1071,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
           TrackPlayer.pause();
         }
       };
-    }, [navigation])
+    }, [navigation, route.params?.returnFromMyReels, refetch])
   );
 
   useEffect(() => {
@@ -965,6 +1098,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   return (
     <SafeAreaView className='flex-1' edges={[]}>
       <FlatList
+        ref={flatListRef}
         data={reelsData}
         renderItem={renderItem}
         keyExtractor={item => item.id.toString()}
@@ -976,8 +1110,11 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         scrollEventThrottle={16}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
-        onEndReached={loadMoreReels}
-        onEndReachedThreshold={0.5}
+        onEndReached={() => {
+          console.log('onEndReached triggered');
+          loadMoreReels();
+        }}
+        onEndReachedThreshold={0.1}
         refreshing={false}
         onRefresh={handleRefresh}
       />
@@ -1105,6 +1242,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         reelId={activeItem?.reel_id as string}
         toggleShareReel={handleShareReelToggle}
         reel={activeItem}
+        handleFetchShareLinkToStory={handleFetchShareLinkToStory}
       />
       <TaggedPeople
         sheetRef={taggedSheetRef}

@@ -504,9 +504,21 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
       if (typeof rawFilters === 'object') return rawFilters;
       if (typeof rawFilters === 'string') {
         try {
-          return JSON.parse(rawFilters.replace(/'/g, '"'));
+          if (
+            rawFilters.toLowerCase() === 'null' ||
+            rawFilters.toLowerCase() === 'undefined' ||
+            rawFilters.toLowerCase() === 'none'
+          ) {
+            return null;
+          }
+
+          const cleanedFilters = rawFilters.replace(/'/g, '"');
+          return JSON.parse(cleanedFilters);
         } catch (e) {
-          console.warn('Failed to parse filters:', e);
+          console.warn(
+            `Failed to parse filters for reel ${reel?.id}:`,
+            rawFilters
+          );
           return null;
         }
       }

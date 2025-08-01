@@ -354,9 +354,15 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
         } else {
           formData.append('data', JSON.stringify({ texts: [], stickers: [] }));
         }
-
+        console.log(
+          'formData================',
+          JSON.stringify(formData, null, 2)
+        );
         const response = await uploadContentReel(formData);
-
+        console.log(
+          'response================',
+          JSON.stringify(response.data, null, 2)
+        );
         if (response.data.success) {
           uploadedImageIdsRef.current = [response.data.data.id];
         }

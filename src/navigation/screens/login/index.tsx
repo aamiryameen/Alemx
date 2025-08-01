@@ -49,10 +49,18 @@ function LoginScreen({ navigation }: ScreenProps) {
   const {
     control,
     handleSubmit,
-    formState: { errors, isValid }
+    watch,
+    formState: { errors, isValid, isDirty }
   } = useForm<LoginFormData>({
-    resolver: zodResolver(loginSchema)
+    resolver: zodResolver(loginSchema),
+    mode: 'onChange', // Додаємо режим валідації
+    defaultValues: {
+      email: '',
+      password: ''
+    }
   });
+
+  const watchedValues = watch();
 
   function handleCreatePress() {
     navigation.navigate('SignUp');
@@ -64,8 +72,8 @@ function LoginScreen({ navigation }: ScreenProps) {
 
     try {
       const res = await login({
-        password,
-        identity: email
+        password: password.trim(),
+        identity: email.trim()
       });
 
       toggleIsSubmitting();
@@ -143,8 +151,13 @@ function LoginScreen({ navigation }: ScreenProps) {
   return (
     <SafeAreaView className='flex-1'>
       {isSubmitting && <LoadingModal />}
-      <KeyboardAvoid>
-        <View className='items-center justify-center mt-10'>
+      <KeyboardAvoid
+        contentContainerStyle={{
+          flexGrow: 1,
+          justifyContent: 'center',
+          paddingVertical: 20
+        }}>
+        <View className='items-center justify-center'>
           <StyledFastImage
             className='h-[26px] w-[95px]'
             source={require('assets/images/logo-primary.webp')}
@@ -192,7 +205,15 @@ function LoginScreen({ navigation }: ScreenProps) {
             onPress={handleForgotPasswordPress}>
             Forgot password?
           </TextButton>
-          <Button onPress={handleSubmit(handleLogin)} disabled={!isValid}>
+          <Button
+            onPress={handleSubmit(handleLogin)}
+            disabled={
+              !watchedValues.email ||
+              !watchedValues.password ||
+              watchedValues.email.length < 3 ||
+              watchedValues.password.length < 5 ||
+              !watchedValues.email.includes('@')
+            }>
             Login
           </Button>
           {/* <BiometricLoginButton onLoginSuccess={() => {}} /> */}

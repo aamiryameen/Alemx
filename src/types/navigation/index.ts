@@ -47,7 +47,11 @@ export type ContactSupportStackParamList = {
 };
 
 export type ReelsStackParamList = {
-  Reels: { initial?: { title: string; svg: React.JSX.Element } };
+  Reels: {
+    initial?: { title: string; svg: React.JSX.Element };
+    returnFromMyReels?: boolean;
+    type?: 'recommendation' | 'friends';
+  };
   ReelView: { reelId: string };
 };
 

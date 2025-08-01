@@ -3,7 +3,7 @@ import { BASE_URL } from '@env';
 
 import client from 'lib/utils/client';
 import { UserConfig } from 'services/user/config';
-import { setUserCredentials } from 'lib/utils/user';
+import { getAccessToken, setUserCredentials } from 'lib/utils/user';
 import type {
   LoginReqResponse,
   VerifyRequestParams,
@@ -124,7 +124,6 @@ export async function getProfile() {
 }
 
 export async function fillProfile(data: FormData) {
-  console.log('data_______________________________________', data);
   const res = await client.post(UserConfig.profile, data, {
     headers: {
       'Content-Type': 'multipart/form-data'
@@ -135,9 +134,9 @@ export async function fillProfile(data: FormData) {
 }
 
 export async function editProfile(data: FormData) {
-  const res = await client.post(UserConfig.addInterests, data, {
+  const res = await client.post(UserConfig.editProfile, data, {
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'multipart/form-data'
     }
   });
 

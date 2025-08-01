@@ -205,6 +205,11 @@ export function formatDateReelsComments(input: string): string {
   return parsed.format('MMM D, HH:mm');
 }
 
+export function formatDraftDate(input: string): string {
+  const parsed = dayjs(input);
+  return parsed.format('MMM D, HH:mm');
+}
+
 export function formatReelPublishDate(date: Date) {
   const now = dayjs();
   const target = dayjs(date);

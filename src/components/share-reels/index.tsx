@@ -52,6 +52,7 @@ import {
   fetchShareReelLink,
   fetchShareReelLinkToStory
 } from 'services/reels/fetch-share-link';
+import { ReelsData } from 'types/services/reels';
 
 const screenHeight = Dimensions.get('window').height;
 const sheetHeight = screenHeight * 0.85;
@@ -63,6 +64,7 @@ interface ShareReelsProps {
   reelId: string;
   toggleShareReel: (value: string) => void;
   reel: any;
+  handleFetchShareLinkToStory: (reel: ReelsData) => void;
 }
 
 function ShareReels({
@@ -71,7 +73,8 @@ function ShareReels({
   photoLink,
   reelId,
   toggleShareReel,
-  reel
+  reel,
+  handleFetchShareLinkToStory
 }: ShareReelsProps) {
   const navigation = useNavigation();
   const [searchValue, setSearchValue] = useState('');
@@ -86,7 +89,10 @@ function ShareReels({
     {
       icon: <AddCircleIcon />,
       title: 'Add to story',
-      onPress: () => handleFetchShareLinkToStory(),
+      onPress: () => {
+        handleCloseMenuSheet();
+        handleFetchShareLinkToStory(reel);
+      },
       bg: true
     },
     {
@@ -350,7 +356,7 @@ function ShareReels({
       setMessage('');
       setActiveUser(null);
     } catch (e) {
-      console.error('Error get profile: ' + e);
+      console.error('Error get profile: ' + e.message);
     }
   }
 
@@ -363,23 +369,6 @@ function ShareReels({
       }
     } catch (e) {
       console.log('Error fetch share link: ' + e);
-    }
-  }
-
-  async function handleFetchShareLinkToStory() {
-    try {
-      handleCloseMenuSheet();
-      navigation.goBack();
-      setTimeout(() => {
-        console.log(reel, '____________________________________________');
-        navigation.navigate('AddStory' as any, {
-          reel: reel,
-          step: 2
-        });
-      }, 100);
-    } catch (error) {
-      console.log('Error fetch share link to story: ' + error);
-      showErrorToast('Failed to create story link');
     }
   }
 

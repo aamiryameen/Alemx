@@ -4,6 +4,9 @@ import { getAccessToken } from 'lib/utils/user';
 
 const client = axios.create({
   baseURL: BASE_URL,
+  timeout: 60000,
+  maxContentLength: Infinity,
+  maxBodyLength: Infinity,
   headers: {
     'Content-Type': 'application/json'
   }
@@ -15,7 +18,10 @@ client.interceptors.request.use(
 
     if (accessToken) {
       config.headers['x-token'] = accessToken;
-      console.log(accessToken);
+      console.log('Access token:', accessToken);
+    }
+    if (config.data instanceof FormData) {
+      config.headers['Content-Type'] = 'multipart/form-data';
     }
 
     return config;

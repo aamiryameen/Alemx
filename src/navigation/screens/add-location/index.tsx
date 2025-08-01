@@ -1,5 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigation } from '@react-navigation/native';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import {
   Animated,
   Keyboard,
@@ -30,10 +35,23 @@ import LocationIcon from 'assets/svgs/location-reels.svg';
 import LocationNotFoundIcon from 'assets/svgs/location-not-found.svg';
 import { IS_ANDROID } from 'lib/constants/platform';
 
-function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
-  const handleSaveLocation = route?.params?.handleSaveLocation;
+function AddLocationScreen({
+  route,
+  navigation
+}: RootStackScreenProps<'AddLocation'>) {
   const activeLocation = route?.params?.location;
-  const navigation = useNavigation();
+  const [savedLocation, setSavedLocation] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
+
+  const handleSaveLocation = useCallback(
+    (lat: number, lon: number) => {
+      setSavedLocation({ latitude: lat, longitude: lon });
+      navigation.goBack();
+    },
+    [navigation]
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [locations, setLocations] = useState<SearchLocationsData[] | null>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -57,6 +75,7 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
 
   const checkLocationPermission = async (): Promise<boolean> => {
     if (IS_ANDROID) {
+      console.log('checkLocationPermission', IS_ANDROID);
       try {
         const granted = await PermissionsAndroid.request(
           PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION as Permission
@@ -66,8 +85,18 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
         console.warn('Error requesting location permission:', err);
         return false;
       }
+    } else {
+      try {
+        const hasPermission = await new Promise<boolean>(resolve => {
+          Geolocation.requestAuthorization('whenInUse');
+          resolve(true);
+        });
+        return hasPermission;
+      } catch (err) {
+        console.warn('Error checking iOS location permission:', err);
+        return false;
+      }
     }
-    return true;
   };
 
   const requestUserLocation = async () => {
@@ -240,22 +269,26 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
       />
       <View className='flex flex-row w-full px-4 mt-1 mb-3'>
         <TouchableOpacity
-          className={`flex-1 justify-center items-center border-b h-8 ${activeTab === 'search' ? 'border-red-1' : 'border-transparent'
-            }`}
+          className={`flex-1 justify-center items-center border-b h-8 ${
+            activeTab === 'search' ? 'border-red-1' : 'border-transparent'
+          }`}
           onPress={() => handleSwitchTab('search')}>
           <Text
-            className={`font-inter text-xs font-normal  ${activeTab === 'search' ? 'opacity-100' : 'opacity-30'
-              } text-white`}>
+            className={`font-inter text-xs font-normal  ${
+              activeTab === 'search' ? 'opacity-100' : 'opacity-30'
+            } text-white`}>
             Search
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          className={`flex-1 justify-center items-center border-b h-8 ${activeTab === 'map' ? 'border-red-1' : 'border-transparent'
-            }`}
+          className={`flex-1 justify-center items-center border-b h-8 ${
+            activeTab === 'map' ? 'border-red-1' : 'border-transparent'
+          }`}
           onPress={() => handleSwitchTab('map')}>
           <Text
-            className={`font-inter text-xs font-normal ${activeTab === 'map' ? 'opacity-100' : 'opacity-30'
-              } text-white`}>
+            className={`font-inter text-xs font-normal ${
+              activeTab === 'map' ? 'opacity-100' : 'opacity-30'
+            } text-white`}>
             Map
           </Text>
         </TouchableOpacity>
@@ -295,7 +328,7 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
                         {(!activeLocation &&
                           !searchQuery &&
                           (!locations || locations.length === 0)) ||
-                          (searchQuery && locations && locations.length === 0) ? (
+                        (searchQuery && locations && locations.length === 0) ? (
                           <View className='mt-[22px] flex-col justify-center items-center px-[40px]'>
                             <LocationNotFoundIcon
                               width={60}
@@ -397,8 +430,9 @@ function AddLocationScreen({ route }: RootStackScreenProps<'AddLocation'>) {
           )}
           <View className='absolute left-0 bottom-7 w-full px-4'>
             <TouchableOpacity
-              className={`flex-1 justify-center items-center bg-red-1 h-[49px] rounded-lg ${!location && 'opacity-50'
-                }`}
+              className={`flex-1 justify-center items-center bg-red-1 h-[49px] rounded-lg ${
+                !location && 'opacity-50'
+              }`}
               onPress={() => {
                 if (handleSaveLocation && location) {
                   handleSaveLocation(location?.latitude, location?.longitude);

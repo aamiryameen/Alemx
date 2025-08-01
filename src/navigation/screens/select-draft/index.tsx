@@ -3,6 +3,7 @@ import FilteredImageWrapper from 'components/filtered-image-wrapper';
 import ScreenHeader from 'components/screen-header';
 import TextSecondary from 'components/typography/text-secondary';
 import { showSuccessToast } from 'lib/utils/toast';
+import { formatDraftDate } from 'lib/utils/date';
 import { useCallback, useMemo, useRef } from 'react';
 import { Dimensions, Text, TouchableOpacity, View } from 'react-native';
 import Video from 'react-native-video';
@@ -11,6 +12,7 @@ import { publishDraftReel } from 'services/reels/publish-draft-reel';
 import { RootStackScreenProps } from 'types/navigation';
 import { ReelsData } from 'types/services/reels';
 import ReelsIcon from 'assets/svgs/reels.svg';
+import LoadingModal from 'components/modals/loading';
 
 function SelectDraftScreen({
   navigation
@@ -23,6 +25,7 @@ function SelectDraftScreen({
     refetch,
     isLoading
   } = useRefetchSelectDraft();
+  console.log('+====+===+Draft', JSON.stringify(data, null, 2));
   const selectDraftData = useMemo(() => {
     if (data) {
       return data.pages.flatMap(page => page.data).filter(Boolean);
@@ -58,9 +61,21 @@ function SelectDraftScreen({
         if (typeof rawFilters === 'object') return rawFilters;
         if (typeof rawFilters === 'string') {
           try {
-            return JSON.parse(rawFilters.replace(/'/g, '"'));
+            if (
+              rawFilters.toLowerCase() === 'null' ||
+              rawFilters.toLowerCase() === 'undefined' ||
+              rawFilters.toLowerCase() === 'none'
+            ) {
+              return null;
+            }
+
+            const cleanedFilters = rawFilters.replace(/'/g, '"');
+            return JSON.parse(cleanedFilters);
           } catch (e) {
-            console.warn('Failed to parse filters:', e);
+            console.warn(
+              `Failed to parse filters for item ${item.id}:`,
+              rawFilters
+            );
             return null;
           }
         }
@@ -88,9 +103,9 @@ function SelectDraftScreen({
         <View style={{ width: cardWidth }}>
           <TouchableOpacity
             className='relative p-[3px] h-[160px]'
-            onPress={() => handlePublishDraft(item.reel_id)}>
+            onPress={() => handlePublishDraft(item)}>
             <View
-              className={`w-full h-full overflow-hidden ${borderRadiusClasses}`}>
+              className={`w-full h-full overflow-hidden ${borderRadiusClasses} relative`}>
               {isVideo ? (
                 <Video
                   ref={ref => {
@@ -111,6 +126,9 @@ function SelectDraftScreen({
                   style={{ width: '100%', height: '100%' }}
                 />
               )}
+              <TextSecondary className='absolute bottom-[10px] left-0 right-0 text-white text-center text-[13px]'>
+                {formatDraftDate(item.created)}
+              </TextSecondary>
             </View>
           </TouchableOpacity>
         </View>
@@ -125,79 +143,90 @@ function SelectDraftScreen({
     }
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  async function handlePublishDraft(reelId: string) {
+  async function handlePublishDraft(reel: ReelsData) {
     try {
-      await publishDraftReel(reelId);
-      await refetch();
-      showSuccessToast('The reel is successfully creating');
-      navigation.goBack();
+      // await publishDraftReel(reelId);
+      // await refetch();
+      // showSuccessToast('The reel is successfully creating');
+      // navigation.goBack();
+      navigation.navigate('AddReel', {
+        reel: reel,
+        step: 2
+      });
     } catch (e) {
       console.log('Error publish reel: ' + e);
     }
   }
 
   return (
-    <View className='flex-1'>
-      <ScreenHeader
-        title='Draft'
-        customHandle={() => navigation.goBack()}
-        rightElement={<View className='w-[45px]' />}
-        st='flex-row justify-between'
-        textStyles='text-center'
-      />
-      {selectDraftData.length > 0 ? (
-        <FlashList
-          data={selectDraftData}
-          renderItem={renderItem}
-          keyExtractor={keyExtractor}
-          estimatedItemSize={200}
-          numColumns={NUM_COLUMNS}
-          contentContainerStyle={{ padding: 8 }}
-          onEndReached={loadMoreSelectDraft}
-          ListEmptyComponent={
-            <View className='w-full h-full items-center mt-[20px]'>
-              <ReelsIcon
-                color='rgba(255, 255, 255, 0.2)'
-                width={60}
-                height={60}
-              />
-              <Text className='font-inter font-normal text-[18px] text-gray-20 mt-4'>
-                No reels yet
-              </Text>
-              <Text className='font-inter font-normal text-[15px] text-gray-20 mt-4 text-center mx-[45px]'>
-                Looks like you haven’t posted any reels. Ready to share
-                something fun?
-              </Text>
-              <TouchableOpacity
-                className='bg-gray-2 mt-4 py-[10px] px-[51px] rounded-xl'
-                onPress={() => navigation.goBack()}>
-                <Text className='font-inter font-normal text-[13px] text-lm-primary'>
-                  Add reel
-                </Text>
-              </TouchableOpacity>
-            </View>
-          }
+    <>
+      {isLoading && <LoadingModal />}
+      <View className='flex-1'>
+        <ScreenHeader
+          title='Draft'
+          customHandle={() => navigation.goBack()}
+          rightElement={<View className='w-[45px]' />}
+          st='flex-row justify-between'
+          textStyles='text-center'
         />
-      ) : (
-        <View className='w-full h-full items-center mt-[20px]'>
-          <ReelsIcon color='rgba(255, 255, 255, 0.2)' width={60} height={60} />
-          <Text className='font-inter font-normal text-[18px] text-gray-20 mt-4'>
-            No reels yet
-          </Text>
-          <Text className='font-inter font-normal text-[15px] text-gray-20 mt-4 text-center mx-[45px]'>
-            Looks like you haven’t posted any reels. Ready to share something
-            fun?
-          </Text>
-          <TouchableOpacity
-            className='bg-gray-2 mt-4 py-[10px] px-[51px] rounded-xl'
-            onPress={() => navigation.goBack()}>
-            <Text className='font-inter font-normal text-[13px] text-lm-primary'>
-              Add reel
+        {selectDraftData.length > 0 ? (
+          <FlashList
+            data={selectDraftData}
+            renderItem={renderItem}
+            keyExtractor={keyExtractor}
+            estimatedItemSize={200}
+            numColumns={NUM_COLUMNS}
+            contentContainerStyle={{ padding: 8 }}
+            onEndReached={loadMoreSelectDraft}
+            ListEmptyComponent={
+              <View className='w-full h-full items-center mt-[20px]'>
+                <ReelsIcon
+                  color='rgba(255, 255, 255, 0.2)'
+                  width={60}
+                  height={60}
+                />
+                <Text className='font-inter font-normal text-[18px] text-gray-20 mt-4'>
+                  No reels yet
+                </Text>
+                <Text className='font-inter font-normal text-[15px] text-gray-20 mt-4 text-center mx-[45px]'>
+                  Looks like you haven’t posted any reels. Ready to share
+                  something fun?
+                </Text>
+                <TouchableOpacity
+                  className='bg-gray-2 mt-4 py-[10px] px-[51px] rounded-xl'
+                  onPress={() => navigation.goBack()}>
+                  <Text className='font-inter font-normal text-[13px] text-lm-primary'>
+                    Add reel
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            }
+          />
+        ) : (
+          <View className='w-full h-full items-center mt-[20px]'>
+            <ReelsIcon
+              color='rgba(255, 255, 255, 0.2)'
+              width={60}
+              height={60}
+            />
+            <Text className='font-inter font-normal text-[18px] text-gray-20 mt-4'>
+              No reels yet
             </Text>
-          </TouchableOpacity>
-        </View>
-      )}
-    </View>
+            <Text className='font-inter font-normal text-[15px] text-gray-20 mt-4 text-center mx-[45px]'>
+              Looks like you haven’t posted any reels. Ready to share something
+              fun?
+            </Text>
+            <TouchableOpacity
+              className='bg-gray-2 mt-4 py-[10px] px-[51px] rounded-xl'
+              onPress={() => navigation.goBack()}>
+              <Text className='font-inter font-normal text-[13px] text-lm-primary'>
+                Add reel
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+      </View>
+    </>
   );
 }
 
