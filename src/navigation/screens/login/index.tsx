@@ -200,11 +200,11 @@ function LoginScreen({ navigation }: ScreenProps) {
             secureTextEntry={secureText}
             autoCapitalize='none'
           />
-          <TextButton
-            className='items-end mb-5'
-            onPress={handleForgotPasswordPress}>
-            Forgot password?
-          </TextButton>
+          <View className='self-end mb-5'>
+            <TextButton onPress={handleForgotPasswordPress}>
+              Forgot password?
+            </TextButton>
+          </View>
           <Button
             onPress={handleSubmit(handleLogin)}
             disabled={

@@ -120,6 +120,7 @@ export interface ReelCreateData {
       }[]
     | null;
   whoCanSee: 'EVERYONE' | 'FOLLOWERS' | 'CLOSE_FRIENDS';
+  allow_comments?: boolean;
   blockPeople:
     | {
         id: string;

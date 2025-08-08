@@ -249,7 +249,6 @@ function PreviewStory({
     return uri;
   }
 
-  // Лупінг музики для активного сторіс
   useTrackPlayerEvents([Event.PlaybackQueueEnded], async event => {
     if (
       event.type === Event.PlaybackQueueEnded &&
@@ -609,6 +608,7 @@ function PreviewStory({
 
         console.log('Server error:', serverError);
         showErrorToast(userFriendlyMessage);
+        setIsLoading(false);
       } finally {
         setIsLoading(false);
         navigation.navigate('BottomTabs', {
@@ -637,7 +637,6 @@ function PreviewStory({
           });
         }
       } catch (error) {
-        // Extract server error message
         const serverError = error?.response?.data?.error;
         const userFriendlyMessage =
           serverError === 'CouldNotShareReelToStory'

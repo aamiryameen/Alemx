@@ -1,5 +1,5 @@
 import React from 'react';
-import { TouchableOpacity } from 'react-native';
+import { TouchableOpacity, View, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 import useUser from 'store/user';
@@ -63,13 +63,23 @@ function SearchedUser({ user, isChatScreen = false }: Props) {
     <FadedView>
       <TouchableOpacity
         onPress={handleNavigateToUser}
-        className='flex-row items-center py-3'>
-        <UserAvatar
-          className='w-10 h-10'
-          source={{ uri: user.profile_photo! }}
-          category={user?.category!}
-        />
-        <TextPrimary className='ml-3'>{user.username}</TextPrimary>
+        className='flex-row items-center justify-between py-3'
+        activeOpacity={0.7}>
+        <View className='flex-row items-center flex-1'>
+          <UserAvatar
+            className='w-10 h-10'
+            source={{ uri: user.profile_photo || undefined }}
+            category={user?.category || 'GRAY'}
+          />
+          <View className='ml-3 flex-1'>
+            <TextPrimary className='font-semibold'>
+              {user.nickname || user.username}
+            </TextPrimary>
+            <Text className='font-inter font-normal text-sm text-gray-5'>
+              @{user.username}
+            </Text>
+          </View>
+        </View>
       </TouchableOpacity>
     </FadedView>
   );

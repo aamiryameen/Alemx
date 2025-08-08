@@ -7,7 +7,7 @@ import { useSelector } from 'react-redux';
 import {
   selectIsUsersLoading,
   selectNextUserCursor,
-  selectUsers,
+  selectUsers
 } from '@app/walletFeature/wallet/redux/selectors';
 import { useAppDispatch } from '@app/walletFeature/wallet/common/redux';
 import { getUsersThunk } from '@app/walletFeature/wallet/redux/thunks';
@@ -25,28 +25,28 @@ export const UsersList: FC<{
 }> = ({ onPress, search, title }) => {
   const {
     colors,
-    cryptoCurrencyList: { contentContainerStyle },
+    cryptoCurrencyList: { contentContainerStyle }
   } = useAppTheme();
   const dispatch = useAppDispatch();
   const users = useSelector(selectUsers);
   const nextCursor = useSelector(selectNextUserCursor);
   const isUsersLoading = useSelector(selectIsUsersLoading);
-
+  console.log(JSON.stringify(users.data, null, 2), 'users');
   const onLoadMore = useCallback(() => {
     if (nextCursor) {
       void dispatch(
         getUsersThunk({
           limit: paginationLimit,
           cursor: nextCursor,
-          search,
-        }),
+          search
+        })
       );
     }
   }, [dispatch, nextCursor, search]);
 
   const renderItem = useCallback<ListRenderItem<UserData>>(
     ({ item }) => <UserItem onPress={onPress} item={item} />,
-    [onPress],
+    [onPress]
   );
 
   useFocusEffect(
@@ -55,14 +55,14 @@ export const UsersList: FC<{
         getUsersThunk({
           search,
           limit: paginationLimit,
-          cursor: 1,
-        }),
+          cursor: 1
+        })
       );
-    }, [dispatch, search]),
+    }, [dispatch, search])
   );
 
   return (
-    <AppView justifyContent="center" flex={1}>
+    <AppView justifyContent='center' flex={1}>
       {isUsersLoading ? (
         <AppActivityIndicator />
       ) : (
@@ -73,19 +73,19 @@ export const UsersList: FC<{
                 marginTop={20}
                 marginBottom={10}
                 color={colors.inputLabelColor}
-                textStyle="regular_12_18">
+                textStyle='regular_12_18'>
                 {title}
               </AppText>
-              // <UserAvatar
-              //         className='w-10 h-10'
-              //         source={{ uri: item.following_profile_photo! }}
-              //         category='GRAY'
-              //       />
-            ) : null
+            ) : // <UserAvatar
+            //         className='w-10 h-10'
+            //         source={{ uri: item.following_profile_photo! }}
+            //         category='GRAY'
+            //       />
+            null
           }
           data={users.data}
           keyExtractor={item => `${item.id}`}
-          ListEmptyComponent={<EmptyListPlaceholder title="No users found." />}
+          ListEmptyComponent={<EmptyListPlaceholder title='No users found.' />}
           contentContainerStyle={contentContainerStyle}
           showsVerticalScrollIndicator={false}
           renderItem={renderItem}

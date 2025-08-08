@@ -86,7 +86,6 @@ function PollReel({ sheetRef, reel, setReel }: PollReelProps) {
       });
       handleSheetDismiss();
     }
-    console.log('reel================', JSON.stringify(reel, null, 2));
   }
 
   function handleCustomCancel() {

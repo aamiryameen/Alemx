@@ -33,5 +33,8 @@ export const ReelsConfig = {
   selectDraft: '/reels/draft/',
   publishDraftReel: '/reels/draft/publish?reel_id=',
   shareLinkToStory: '/stories/share-reel',
-  getStoryById: '/stories/'
+  getStoryById: '/stories/',
+  createAnswerPoll: '/reels/poll',
+  getPollAnswer: '/reels/poll/answers',
+  getPollAnswerById: '/reels/poll/answers/?answer_id='
 } as const;

@@ -70,6 +70,7 @@ function PublicProfileScreen({
 
   const user = useUser(state => state.user);
   const isOwner = user?.user_id == id;
+  console.log(id, save);
 
   const {
     data: publicUser,
@@ -77,7 +78,7 @@ function PublicProfileScreen({
     refetch,
     error
   } = useProfileById({ id, save });
-
+  console.log(publicUser);
   useEffect(() => {
     if (error) {
       navigation.replace('NotFound');

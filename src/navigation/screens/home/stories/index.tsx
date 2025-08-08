@@ -70,35 +70,37 @@ function HomePageStories({ data }: HomePageStoriesProps) {
       className='flex-row w-full'
       horizontal
       showsHorizontalScrollIndicator={false}>
-      <View className='pr-1 w-[134px]'>
-        <TouchableOpacity
-          className='w-full h-[224px] border border-blue-9 border-dashed rounded-2xl relative pt-3 px-3 pb-6'
-          onPress={handleNavigateToAddStory}>
-          <View className='flex-row items-center'>
-            <UserAvatar
-              category={'GRAY'}
-              className='w-8 h-8'
-              source={{ uri: user?.profile_photo }}
-            />
-            <Text className='ml-2 font-[AristaProAlternate] text-[11px] font-semibold text-lm-primary'>
-              Me
-            </Text>
-          </View>
-          <View className='flex-1 justify-start items-center relative'>
-            <Image
-              className='absolute w-[100px] h-[100px] top-[10px] left-[50%]'
-              style={{ transform: [{ translateX: -50 }] }}
-              source={require('assets/images/Xbg.png')}
-            />
-          </View>
-          <View className='flex-col justify-center items-center text-center'>
-            <PlusIcon width={16} height={16} />
-            <Text className='font-inter text-[12px] font-normal text-gray-5 mt-2'>
-              Add story
-            </Text>
-          </View>
-        </TouchableOpacity>
-      </View>
+      {!myStories && (
+        <View className='pr-1 w-[134px]'>
+          <TouchableOpacity
+            className='w-full h-[224px] border border-blue-9 border-dashed rounded-2xl relative pt-3 px-3 pb-6'
+            onPress={handleNavigateToAddStory}>
+            <View className='flex-row items-center'>
+              <UserAvatar
+                category={'GRAY'}
+                className='w-8 h-8'
+                source={{ uri: user?.profile_photo }}
+              />
+              <Text className='ml-2 font-[AristaProAlternate] text-[11px] font-semibold text-lm-primary'>
+                Me
+              </Text>
+            </View>
+            <View className='flex-1 justify-start items-center relative'>
+              <Image
+                className='absolute w-[100px] h-[100px] top-[10px] left-[50%]'
+                style={{ transform: [{ translateX: -50 }] }}
+                source={require('assets/images/Xbg.png')}
+              />
+            </View>
+            <View className='flex-col justify-center items-center text-center'>
+              <PlusIcon width={16} height={16} />
+              <Text className='font-inter text-[12px] font-normal text-gray-5 mt-2'>
+                Add story
+              </Text>
+            </View>
+          </TouchableOpacity>
+        </View>
+      )}
 
       {myStories && (
         <View className=' w-[134px] px-1'>

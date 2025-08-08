@@ -29,7 +29,7 @@ import FastImage from 'react-native-fast-image';
 import { Camera } from 'react-native-vision-camera';
 import RNFS from 'react-native-fs';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
-import Sound from 'react-native-sound';
+import TrackPlayer from 'react-native-track-player';
 
 import { PermissionsAndroid, Platform } from 'react-native';
 
@@ -73,14 +73,10 @@ import type { DropDownReelsType } from '../reels';
 import ArrowDownIcon from 'assets/svgs/arrow-down.svg';
 import BtcReelsIcon from 'assets/svgs/btc-reels.svg';
 import ChatReelsIcon from 'assets/svgs/chat-reels.svg';
-import DislikeReelsIcon from 'assets/svgs/dislike-reels.svg';
-import DollarReelsIcon from 'assets/svgs/dollar-reels.svg';
 import FriendsReelsIcon from 'assets/svgs/friends-reels.svg';
 import HeartFullReelsIcon from 'assets/svgs/heart-full-reels.svg';
 import HeartReelsIcon from 'assets/svgs/heart-reels.svg';
 import LikeReelsIcon from 'assets/svgs/like-reels.svg';
-import LineReelsIcon from 'assets/svgs/line-reels.svg';
-import MapReelsIcon from 'assets/svgs/map-reels.svg';
 import MyReelsIcon from 'assets/svgs/my-reels.svg';
 import PauseReelsIcon from 'assets/svgs/pause-reels.svg';
 import PlusIcon from 'assets/svgs/plus.svg';
@@ -98,14 +94,15 @@ import ReelsIcon from 'assets/svgs/reels.svg';
 import { RootStackScreenProps } from 'types/navigation';
 import LoadingModal from 'components/modals/loading';
 
-const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
-const videoHeight = 693.4545288085938;
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+
 const viewabilityConfig = {
   itemVisiblePercentThreshold: 50
 };
 
 function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
   const isRefetch = route.params?.isRefetch;
+  // const returnFromMyReels = route.params?.returnFromMyReels;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
@@ -121,7 +118,7 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
   const navigation = useNavigation();
   const [isVisibleSort, setIsVisibleSort] = useState(false);
   const [isVisibleMenu, setIsVisibleMenu] = useState(false);
-  const [activeSort, setActiveSort] = useState({
+  const [activeSort, _setActiveSort] = useState({
     title: 'MY_REELS',
     svg: <MyReelsIcon />
   });
@@ -137,9 +134,7 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
     hasNextPage,
     isFetchingNextPage,
     refetch,
-    isLoading,
-    isError,
-    error
+    isLoading
   } = useRefetchMyReels();
   const [activeItem, setActiveItem] = useState<ReelsData | null>(null);
   const [height, setHeight] = useState(0);
@@ -147,15 +142,15 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
   const [isVisibleDelete, setIsVisibleDelete] = useState(false);
   const [isVisibleTimeHide, setIsVisibleTimeHide] = useState(false);
   const whoCanSeeRef = useRef<BottomSheetModal>(null);
-  const [musicPlayer, setMusicPlayer] = useState<Sound | null>(null);
-  const [wasPlaying, setWasPlaying] = useState(false);
+  const [_wasPlaying, setWasPlaying] = useState(false);
   const [isScreenFocused, setIsScreenFocused] = useState(true);
   const lastActiveItemRef = useRef<ReelsData | null>(null);
   const [isAppActive, setIsAppActive] = useState(true);
   const appState = useRef(AppState.currentState);
-  const [musicPosition, setMusicPosition] = useState(0);
+  const [_musicPosition, setMusicPosition] = useState(0);
   const musicPositionRef = useRef(0);
   const shouldResumeMusicRef = useRef(false);
+  const trackPlayerReadyRef = useRef(false);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
 
   const reelsData = useMemo(() => {
@@ -374,7 +369,7 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
         return;
       }
 
-      const savedUri = await CameraRoll.save(localPath, {
+      await CameraRoll.save(localPath, {
         type: mediaType,
         album: 'Reels'
       });
@@ -415,21 +410,14 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
         ...prev,
         [id]: !prev[id]
       };
-
-      if (musicPlayer) {
-        try {
-          if (newPauseState[id]) {
-            musicPlayer.pause();
-          } else {
-            musicPlayer.play(success => {
-              if (!success) {
-                console.error('Error resuming music');
-              }
-            });
-          }
-        } catch (error) {
-          console.error('Error handling music pause/play:', error);
+      try {
+        if (newPauseState[id]) {
+          TrackPlayer.pause();
+        } else {
+          TrackPlayer.play();
         }
+      } catch (error) {
+        console.error('Error handling music pause/play:', error);
       }
 
       return newPauseState;
@@ -496,10 +484,6 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
   const handleOpenSheetComments = useCallback(() => {
     commentsSheetRef.current?.present();
     setIsOpenComments(true);
-  }, []);
-
-  const handleOpenSheetReport = useCallback(() => {
-    reportSheetRef.current?.present();
   }, []);
 
   const handleCloseReportSheet = useCallback(() => {
@@ -658,7 +642,7 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
 
   async function handleAddToBookmarksReel(
     reel_id: string,
-    isBookmarks: boolean
+    _isBookmarks: boolean
   ) {
     try {
       const response = await addToBookmarksReel(reel_id);
@@ -1043,47 +1027,36 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
   }, [isRefetch, refetch]);
 
   useEffect(() => {
-    const subscription = AppState.addEventListener('change', nextAppState => {
-      if (
-        appState.current.match(/active/) &&
-        nextAppState.match(/inactive|background/)
-      ) {
-        setIsAppActive(false);
-        if (musicPlayer) {
+    const subscription = AppState.addEventListener(
+      'change',
+      async nextAppState => {
+        if (
+          appState.current.match(/active/) &&
+          nextAppState.match(/inactive|background/)
+        ) {
+          setIsAppActive(false);
           try {
-            musicPlayer.getCurrentTime(currentTime => {
-              musicPositionRef.current = currentTime;
-              shouldResumeMusicRef.current = true;
-              musicPlayer.stop();
-              musicPlayer.release();
-              setMusicPlayer(null);
-            });
+            const pos = await TrackPlayer.getPosition();
+            musicPositionRef.current = pos;
+            shouldResumeMusicRef.current = true;
+            await TrackPlayer.pause();
           } catch (error) {
             console.error('Error handling app state change:', error);
           }
+        } else if (
+          appState.current.match(/inactive|background/) &&
+          nextAppState === 'active'
+        ) {
+          setIsAppActive(true);
         }
-      } else if (
-        appState.current.match(/inactive|background/) &&
-        nextAppState === 'active'
-      ) {
-        setIsAppActive(true);
+        appState.current = nextAppState as any;
       }
-      appState.current = nextAppState;
-    });
+    );
 
     return () => {
       subscription.remove();
-      if (musicPlayer) {
-        try {
-          musicPlayer.stop();
-          musicPlayer.release();
-        } catch (error) {
-          console.error('Error during cleanup:', error);
-        }
-        setMusicPlayer(null);
-      }
     };
-  }, [musicPlayer]);
+  }, []);
 
   useEffect(() => {
     if (
@@ -1094,30 +1067,28 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
       return;
     }
 
-    let cleanup: (() => void) | undefined;
-    let newMusic: Sound | null = null;
+    let interval: ReturnType<typeof setInterval> | undefined;
 
-    if (musicPlayer) {
+    (async () => {
       try {
-        musicPlayer.stop();
-        musicPlayer.release();
-      } catch (error) {
-        console.error('Error cleaning up existing music:', error);
-      }
-      setMusicPlayer(null);
-    }
-
-    const music = activeItem.reel_music[0];
-    newMusic = new Sound(music.music.music_url, '', error => {
-      if (error) {
-        console.error('Error loading music:', error);
-        return;
-      }
-
-      try {
-        if (music.volume) {
-          newMusic?.setVolume(music.volume);
+        if (!trackPlayerReadyRef.current) {
+          try {
+            await TrackPlayer.setupPlayer({});
+            trackPlayerReadyRef.current = true;
+          } catch (e) {
+            console.error('TrackPlayer setup failed:', e);
+            return;
+          }
         }
+        const music = activeItem?.reel_music?.[0];
+        if (!music || !music.music?.music_url) return;
+        await TrackPlayer.reset();
+        await TrackPlayer.add({
+          id: String(activeItem.id),
+          url: music.music.music_url,
+          title: 'Reel Music',
+          artist: ''
+        });
 
         let startPosition = 0;
         if (shouldResumeMusicRef.current && musicPositionRef.current > 0) {
@@ -1130,71 +1101,50 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
               : music.start_time;
         }
 
-        newMusic?.setCurrentTime(startPosition);
-        newMusic?.setNumberOfLoops(-1);
+        if (startPosition > 0) {
+          await TrackPlayer.seekTo(startPosition);
+        }
 
-        setTimeout(() => {
-          if (newMusic) {
-            newMusic.play(success => {
-              if (!success) {
-                console.log('Error playing music');
-              } else {
-                setWasPlaying(true);
-              }
-            });
-          }
-        }, 200);
+        await TrackPlayer.play();
+        setWasPlaying(true);
 
-        const checkPlayback = () => {
-          if (!newMusic) return;
+        interval = setInterval(async () => {
+          try {
+            const current = await TrackPlayer.getPosition();
+            const duration = await TrackPlayer.getDuration();
 
-          newMusic.getCurrentTime(currentTime => {
-            if (!newMusic) return;
-
-            const duration = newMusic.getDuration();
-
-            if (Math.abs(currentTime - musicPositionRef.current) > 0.1) {
-              musicPositionRef.current = currentTime;
-              setMusicPosition(currentTime);
+            if (Math.abs(current - musicPositionRef.current) > 0.1) {
+              musicPositionRef.current = current;
+              setMusicPosition(current);
             }
 
             if (
               (music.end_time &&
-                currentTime >= parseFloat(music.end_time.toString())) ||
-              currentTime >= duration - 0.1
+                current >= parseFloat(music.end_time.toString())) ||
+              (duration && current >= duration - 0.1)
             ) {
               const resetPosition = music.start_time
                 ? typeof music.start_time === 'string'
                   ? parseFloat(music.start_time)
                   : music.start_time
                 : 0;
-              newMusic.setCurrentTime(resetPosition);
+              await TrackPlayer.seekTo(resetPosition);
               musicPositionRef.current = resetPosition;
               setMusicPosition(resetPosition);
             }
-          });
-        };
-
-        const interval = setInterval(checkPlayback, 100);
-        cleanup = () => clearInterval(interval);
-        setMusicPlayer(newMusic);
+          } catch (e) {
+            // ignore periodic errors
+          }
+        }, 200);
       } catch (error) {
-        console.error('Error setting up music playback:', error);
+        console.error('Error setting up TrackPlayer:', error);
       }
-    });
+    })();
 
     return () => {
-      cleanup?.();
-      if (newMusic) {
-        try {
-          newMusic.stop();
-          newMusic.release();
-        } catch (error) {
-          console.error('Error cleaning up music:', error);
-        }
-      }
+      if (interval) clearInterval(interval);
     };
-  }, [activeItem?.reel_music, isScreenFocused, isAppActive]);
+  }, [activeItem?.id, activeItem?.reel_music, isScreenFocused, isAppActive]);
 
   useFocusEffect(
     useCallback(() => {
@@ -1204,20 +1154,16 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
 
       const onBlur = () => {
         setIsScreenFocused(false);
-        if (musicPlayer) {
+        (async () => {
           try {
-            musicPlayer.getCurrentTime(currentTime => {
-              musicPositionRef.current = currentTime;
-              shouldResumeMusicRef.current = true;
-              musicPlayer.stop();
-              musicPlayer.release();
-            });
+            const pos = await TrackPlayer.getPosition();
+            musicPositionRef.current = pos;
+            shouldResumeMusicRef.current = true;
+            await TrackPlayer.pause();
           } catch (error) {
             console.error('Error during blur cleanup:', error);
-          } finally {
-            setMusicPlayer(null);
           }
-        }
+        })();
       };
 
       const unsubscribe = navigation.addListener('focus', onFocus);
@@ -1228,17 +1174,8 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
       return () => {
         unsubscribe();
         unsubscribeBlur();
-        if (musicPlayer) {
-          try {
-            musicPlayer.stop();
-            musicPlayer.release();
-          } catch (error) {
-            console.error('Error during cleanup:', error);
-          }
-          setMusicPlayer(null);
-        }
       };
-    }, [musicPlayer, navigation])
+    }, [navigation])
   );
 
   useEffect(() => {
@@ -1438,6 +1375,8 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
           photoLink={activeItem?.reel_images[0]?.images.image_url || ''}
           reelId={activeItem?.reel_id as string}
           toggleShareReel={handleShareReelToggle}
+          reel={activeItem as any}
+          handleFetchShareLinkToStory={() => {}}
         />
         <TaggedPeople
           sheetRef={taggedSheetRef}

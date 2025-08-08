@@ -56,6 +56,7 @@ import PostReelsIcon from 'assets/svgs/post-reels-2.svg';
 import HQIcon from 'assets/svgs/hq.svg';
 import DownloadReelsIcon from 'assets/svgs/download-reels.svg';
 import KeyboardIcon from 'assets/svgs/keyboard.svg';
+import ChatReelsIcon from 'assets/svgs/chat-reels.svg';
 import TranslateReelIcon from 'assets/svgs/translate-reel.svg';
 import FullScreenIcon from 'assets/svgs/full-screen.svg';
 import CloseIcon from 'assets/svgs/close-reels.svg';
@@ -80,6 +81,7 @@ export interface AddReelSendData {
   } | null;
   caption: string | null;
   privacy: 'EVERYONE' | 'FOLLOWERS' | 'CLOSE_FRIENDS';
+  allow_comments: boolean;
   block_people: string[] | null;
   people: string[] | null;
   schedule_publish: string | null;
@@ -123,6 +125,13 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
       descr:
         'When enabled, anyone can download your public Reels, their original audio, and remixes by others. You can disable downloads for individual Reels in the "More" menu.',
       status: false
+    },
+    {
+      icon: <ChatReelsIcon />,
+      title: 'Allow comments',
+      descr:
+        'When enabled, people can comment on your reel. You can disable comments for individual reels.',
+      status: reel.allow_comments ?? true
     }
   ]);
   const [accessibilityBtns, setAccessibilityBtns] = useState([
@@ -180,6 +189,14 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
         i === index ? { ...item, status: !item.status } : item
       )
     );
+
+    if (index === 3) {
+      const newStatus = !publishingSettingsBtns[index]?.status;
+      setReel({
+        ...reel,
+        allow_comments: newStatus
+      });
+    }
   }
 
   function toggleAccessibility(index: number) {
@@ -354,15 +371,9 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
         } else {
           formData.append('data', JSON.stringify({ texts: [], stickers: [] }));
         }
-        console.log(
-          'formData================',
-          JSON.stringify(formData, null, 2)
-        );
+
         const response = await uploadContentReel(formData);
-        console.log(
-          'response================',
-          JSON.stringify(response.data, null, 2)
-        );
+
         if (response.data.success) {
           uploadedImageIdsRef.current = [response.data.data.id];
         }
@@ -440,6 +451,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
             : null,
           caption: reel.caption ? reel.caption : '',
           privacy: reel.whoCanSee || 'EVERYONE',
+          allow_comments: reel.allow_comments ?? true,
           block_people: reel.blockPeople
             ? reel.blockPeople.map(person => String(person.id))
             : null,
@@ -509,7 +521,10 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
 
           formData.append('music_data', JSON.stringify(musicData));
         }
-
+        // console.log(
+        //   'formDataReel================',
+        //   JSON.stringify(formData, null, 2)
+        // );
         const response = await addReel(formData);
 
         if (response.data.success) {

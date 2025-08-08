@@ -55,7 +55,7 @@ import {
 } from 'types/services/reels';
 import type { ReelsStackScreenProps } from 'types/navigation';
 
-import useFeedReels from 'services/reels/get-feed-reels';
+import { useFeedReels } from 'services/reels/get-feed-reels';
 import { likeReel } from 'services/reels/like-reel';
 import { unlikeReel } from 'services/reels/unlike-reel';
 import { reportReel } from 'services/reels/report-reel';
@@ -68,14 +68,10 @@ import ArrowDownIcon from 'assets/svgs/arrow-down.svg';
 import AddCircleIcon from 'assets/svgs/add-circle.svg';
 import BtcReelsIcon from 'assets/svgs/btc-reels.svg';
 import ChatReelsIcon from 'assets/svgs/chat-reels.svg';
-import DislikeReelsIcon from 'assets/svgs/dislike-reels.svg';
-import DollarReelsIcon from 'assets/svgs/dollar-reels.svg';
 import FriendsReelsIcon from 'assets/svgs/friends-reels.svg';
 import HeartFullReelsIcon from 'assets/svgs/heart-full-reels.svg';
 import HeartReelsIcon from 'assets/svgs/heart-reels.svg';
 import LikeReelsIcon from 'assets/svgs/like-reels.svg';
-import LineReelsIcon from 'assets/svgs/line-reels.svg';
-import MapReelsIcon from 'assets/svgs/map-reels.svg';
 import MyReelsIcon from 'assets/svgs/my-reels.svg';
 import PauseReelsIcon from 'assets/svgs/pause-reels.svg';
 import PlusIcon from 'assets/svgs/plus.svg';
@@ -86,10 +82,10 @@ import ShareReelsIcon from 'assets/svgs/share-reels.svg';
 import PersonReelsIcon from 'assets/svgs/person-reels.svg';
 import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
 
-import { handleFetchShareLinkToStoy } from 'services/reels/fetch-share-link';
+import { BlurView } from '@react-native-community/blur';
+import PollReels from 'components/poll-reels';
 
-const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get('window');
-const videoHeight = 693.4545288085938;
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 export interface DropDownReelsType {
   title: string;
@@ -146,8 +142,10 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   const taggedSheetRef = useRef<BottomSheetModal>(null);
   const commentsSheetRef = useRef<BottomSheetModal>(null);
   const reportSheetRef = useRef<BottomSheetModal>(null);
+  const pollSheetRef = useRef<BottomSheetModal>(null);
   const [isOpenShare, setIsOpenShare] = useState(false);
   const [isOpenComments, setIsOpenComments] = useState(false);
+  const [isOpenPoll, setIsOpenPoll] = useState(false);
   const [feedType, setFeedType] = useState<'recommendation' | 'friends'>(
     'recommendation'
   );
@@ -159,6 +157,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     refetch,
     isLoading
   } = useFeedReels(feedType);
+
   const { mutate: follow } = useFollow();
   const { mutate: unfollow } = useUnfollow();
   const [activeItem, setActiveItem] = useState<ReelsData | null>(null);
@@ -171,10 +170,8 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     activeItem?.reel_images[0]?.images.image_url.endsWith('.MP4');
   const [isScreenFocused, setIsScreenFocused] = useState(true);
   const lastActiveItemRef = useRef<ReelsData | null>(null);
-  const [isAppActive, setIsAppActive] = useState(true);
-  const [shouldPlayMusic, setShouldPlayMusic] = useState(true);
-  const appState = useRef(AppState.currentState);
-  const [musicPosition, setMusicPosition] = useState(0);
+  const [isAppActive] = useState(true);
+  const [dataPoll] = useState(null);
 
   useEffect(() => {
     if (route.params?.initial) {
@@ -265,7 +262,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         setCurrentVisibleIndex(0);
       }
     }
-  }, [reelsData, activeItem]);
+  }, [reelsData, activeItem, dataPoll]);
 
   useEffect(() => {
     setActiveItem(null);
@@ -273,10 +270,9 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   }, [feedType]);
 
   const loadMoreReels = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage && reelsData.length > 0) {
-      fetchNextPage();
-    }
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage, reelsData.length]);
+    if (!hasNextPage || isFetchingNextPage) return;
+    fetchNextPage();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const handleFetchShareLinkToStory = async (reel: ReelsData) => {
     try {
@@ -411,8 +407,6 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
 
           return updatedReels;
         });
-
-        // Update activeItem immediately
         if (activeItem) {
           setActiveItem(prev => {
             if (!prev) return prev;
@@ -477,7 +471,6 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   function handleScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
     const offsetY = event.nativeEvent.contentOffset.y;
     const layoutHeight = event.nativeEvent.layoutMeasurement.height;
-    const contentHeight = event.nativeEvent.contentSize.height;
     const index = Math.round(offsetY / layoutHeight);
 
     setCurrentIndex(index);
@@ -495,15 +488,10 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         setActiveItem(newActiveItem);
       }
     }
-
-    const isNearEnd = offsetY + layoutHeight >= contentHeight - 100;
-    if (isNearEnd && hasNextPage && !isFetchingNextPage) {
-      console.log('Near end detected, loading more...');
-      loadMoreReels();
-    }
   }
 
-  function handleClickPause(id: number) {
+  async function handleClickPause(id: number) {
+    await TrackPlayer.pause();
     setIsPause(prev => {
       const newPauseState = {
         ...prev,
@@ -599,6 +587,42 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     });
   }
 
+  const handlePollUpdate = (updatedPoll: any) => {
+    setActiveItem(prev => {
+      if (!prev) return prev;
+      if (prev.poll?.id !== updatedPoll.id) return prev;
+
+      const newPoll = {
+        ...prev.poll,
+        ...updatedPoll,
+        user_answers: updatedPoll.user_answers || [],
+        is_answered: true,
+        total_answers:
+          updatedPoll.total_answers ?? (prev.poll?.total_answers || 0) + 1,
+        answers_percents:
+          updatedPoll.answers_percents ?? prev.poll?.answers_percents
+      } as any;
+
+      setStoredReels(prevReels => {
+        const updatedReels = prevReels.map(reel => {
+          if (reel.poll?.id === updatedPoll.id) {
+            return {
+              ...reel,
+              poll: newPoll
+            };
+          }
+          return reel;
+        });
+        return updatedReels;
+      });
+
+      return {
+        ...prev,
+        poll: newPoll
+      };
+    });
+  };
+
   function renderItem({ item }: { item: ReelsData }) {
     const isActive = reelsData[currentIndex]?.id === item.id;
     const isVideo =
@@ -655,7 +679,8 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
               repeat
               paused={isPause[item.id] || !isActive}
               style={{ height: '100%', width: '100%' }}
-              volume={0}
+              ignoreSilentSwitch='obey'
+              volume={1}
               onLoad={meta => setDuration(meta.duration)}
               onProgress={progress => {
                 if (!isManuallySeeking) {
@@ -764,6 +789,29 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
                   </ScrollView>
                 )}
               </View>
+              {item.poll && (
+                <BlurView
+                  blurType={'dark'}
+                  blurAmount={20}
+                  style={{
+                    marginTop: 10,
+                    width: 60,
+                    height: 28,
+                    borderRadius: 14,
+                    overflow: 'hidden',
+                    backgroundColor: 'rgba(0, 0, 0, 0.025)',
+                    justifyContent: 'center',
+                    alignItems: 'center'
+                  }}>
+                  <TouchableOpacity
+                    className='w-full h-full rounded-full justify-center items-center w-[60px] h-[28px]'
+                    onPress={() => handlePollToggle(item)}>
+                    <Text className='font-inter font-medium text-[12px] text-lm-primary'>
+                      Vote
+                    </Text>
+                  </TouchableOpacity>
+                </BlurView>
+              )}
             </View>
             <View className='absolute bottom-[33px] right-6'>
               <TouchableOpacity
@@ -778,7 +826,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
-                className='flex-col items-center my-[20px]'
+                className={`flex-col items-center my-[20px]`}
                 onPress={() => {
                   handlePressOutside();
                   handleOpenSheetComments();
@@ -851,10 +899,15 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   }, []);
 
   const handleOpenSheetComments = useCallback(async () => {
+    if (activeItem && activeItem.allow_comments === false) {
+      showErrorToast('Comments are disabled for this reel');
+      return;
+    }
+
     await TrackPlayer.pause();
     commentsSheetRef.current?.present();
     setIsOpenComments(true);
-  }, []);
+  }, [activeItem]);
 
   const handleOpenSheetReport = useCallback(async () => {
     await TrackPlayer.pause();
@@ -899,7 +952,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   const handleRefresh = useCallback(async () => {
     try {
       setIsRefreshing(true);
-      setStoredReels([]);
+      // setStoredReels([]);
       await refetch();
     } catch (error) {
       console.error('[ReelsScreen] Error refreshing:', error);
@@ -974,6 +1027,27 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     );
   }
 
+  async function handlePollToggle(poll: any) {
+    await TrackPlayer.pause();
+    if (pollSheetRef.current && poll.poll) {
+      if (isOpenPoll) {
+        pollSheetRef.current.dismiss();
+        setIsOpenPoll(false);
+      } else {
+        console.log('handlePollToggle setActiveItem');
+        setActiveItem(prev => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            poll: poll.poll
+          };
+        });
+        pollSheetRef.current.present();
+        setIsOpenPoll(true);
+      }
+    }
+  }
+
   useEffect(() => {
     if (reelsData.length === 0 && !isLoading && !isFetchingNextPage) {
       refetch();
@@ -988,6 +1062,10 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
 
   useEffect(() => {
     setIsPause({});
+  }, [activeItem]);
+
+  useEffect(() => {
+    setIsOpenPoll(false);
   }, [activeItem]);
 
   useEffect(() => {
@@ -1035,7 +1113,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         TrackPlayer.pause();
       }
     };
-  }, [activeItem?.reel_music, isScreenFocused, isAppActive]);
+  }, [activeItem?.id, activeItem?.reel_music, isScreenFocused, isAppActive]);
 
   useFocusEffect(
     useCallback(() => {
@@ -1048,7 +1126,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
           setActiveItem(null);
           setCurrentVisibleIndex(0);
           refetch();
-          navigation.setParams({ returnFromMyReels: undefined });
+          navigation.setParams({} as any);
         }
       };
 
@@ -1094,6 +1172,11 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
       keyboardDidHideListener.remove();
     };
   }, []);
+  // console.log('item0', JSON.stringify(reelsData[0], null, 2));
+  // console.log('activeItem', JSON.stringify(activeItem, null, 2));
+  // console.log('item1', JSON.stringify(reelsData[1], null, 2));
+  // console.log('user', reelsData[0]?.poll?.user_answers);
+  // console.log('user', reelsData[1]?.poll?.user_answers);
 
   return (
     <SafeAreaView className='flex-1' edges={[]}>
@@ -1110,10 +1193,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         scrollEventThrottle={16}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
-        onEndReached={() => {
-          console.log('onEndReached triggered');
-          loadMoreReels();
-        }}
+        onEndReached={loadMoreReels}
         onEndReachedThreshold={0.1}
         refreshing={false}
         onRefresh={handleRefresh}
@@ -1260,6 +1340,12 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
       <ReportActionSheet
         sheetRef={reportSheetRef}
         handleSendReport={handleSendReport}
+      />
+      <PollReels
+        sheetRef={pollSheetRef}
+        activeItem={activeItem || undefined}
+        dataPoll={dataPoll}
+        onPollUpdate={handlePollUpdate}
       />
     </SafeAreaView>
   );

@@ -1,48 +1,53 @@
 import React, { useCallback } from 'react';
-import { ScrollView, ScrollViewProps, View, Platform } from 'react-native';
+import {
+  ScrollView,
+  ScrollViewProps,
+  Platform,
+  KeyboardAvoidingView
+} from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { AvoidSoftInput } from 'react-native-avoid-softinput';
 
-function KeyboardAvoid({ children, ...rest }: ScrollViewProps) {
+function KeyboardAvoid({
+  children,
+  contentContainerStyle,
+  ...rest
+}: ScrollViewProps) {
   const onFocusEffect = useCallback(() => {
-    if (Platform.OS === 'ios') {
-      AvoidSoftInput.setEnabled(true);
-      AvoidSoftInput.setShouldMimicIOSBehavior(true);
-      AvoidSoftInput.setHideAnimationDuration(250);
-      AvoidSoftInput.setShowAnimationDuration(250);
-    } else {
-      AvoidSoftInput.setEnabled(true);
-      AvoidSoftInput.setHideAnimationDuration(0);
-      AvoidSoftInput.setShowAnimationDuration(0);
-    }
-
+    // Відключаємо AvoidSoftInput щоб уникнути стрибання
     return () => {
-      AvoidSoftInput.setEnabled(false);
+      // Cleanup if needed
     };
   }, []);
 
   useFocusEffect(onFocusEffect);
 
   return (
-    <View className='relative flex-1 items-center justify-center self-stretch'>
+    <KeyboardAvoidingView
+      className='flex-1'
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}>
       <ScrollView
         bounces={false}
-        overScrollMode='always'
-        className='self-stretch'
+        overScrollMode='never'
+        className='flex-1'
         showsVerticalScrollIndicator={false}
         contentInsetAdjustmentBehavior={
           Platform.OS === 'ios' ? 'never' : 'automatic'
         }
-        contentContainerStyle={{
-          alignSelf: 'stretch',
-          flexGrow: 1,
-          paddingBottom: Platform.OS === 'ios' ? 20 : 0
-        }}
+        contentContainerStyle={[
+          {
+            flexGrow: 1,
+            alignSelf: 'stretch',
+            paddingBottom: Platform.OS === 'ios' ? 20 : 0
+          },
+          contentContainerStyle
+        ]}
         keyboardShouldPersistTaps='handled'
+        keyboardDismissMode='interactive'
         {...rest}>
         {children}
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

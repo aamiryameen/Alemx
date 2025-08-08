@@ -733,7 +733,6 @@ function AddStoryScreen({
     <LoadingModal />
   ) : (
     <>
-      {!device || (isLoading && <LoadingModal />)}
       {step === 1 && (
         <View className='relatie flex-1 justify-center'>
           <Camera

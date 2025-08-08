@@ -35,6 +35,7 @@ function HomeScreen() {
     refetch,
     isLoading
   } = useFeedPosts();
+
   const ref = useRef<FlashList<''> | null>(null);
   const [posts, setPosts] = useState<Record<string, any>>({});
   const [isOpenStartNotice, setIsOpenStarsNotice] = useState(false);
@@ -42,7 +43,7 @@ function HomeScreen() {
   const viewedAdsRef = useRef(new Set<number>());
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const { data: storiesData, refetch: refetchStories } = useFeedStories();
-
+  console.log(JSON.stringify(storiesData, null, 2), 'storiesData');
   // Like, comment etc. actions are extremely slow updating and shown to the user #554
   const postsData = useMemo(() => {
     if (data) {
