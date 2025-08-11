@@ -3,14 +3,15 @@ import React, {
   useState,
   useCallback,
   useDeferredValue,
-  useEffect
+  useEffect,
+  useRef
 } from 'react';
 import {
   View,
-  ScrollView,
   TouchableOpacity,
   Text,
-  ActivityIndicator
+  ActivityIndicator,
+  ScrollView
 } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -24,23 +25,34 @@ import SearchBar from 'components/ui/search-bar';
 import ScreenHeader from 'components/screen-header';
 import ProfilePosts from 'components/profile-posts';
 import TextSecondary from 'components/typography/text-secondary';
-import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
+import { showErrorToast } from 'lib/utils/toast';
 
 import { SAVED_SEARCH_USERS_LIMIT } from 'lib/constants/pagination';
 
 import type { SearchedUserType } from 'types/services/user';
 import type { RootStackScreenProps } from 'types/navigation';
+// icons feed search
+import PostsIcon from 'assets/svgs/search-feed/posts.svg';
+import UsersIcon from 'assets/svgs/search-feed/people.svg';
+import ReelsIcon from 'assets/svgs/search-feed/reels-play.svg';
+import VideosIcon from 'assets/svgs/search-feed/video.svg';
+import Filters from './filters';
+import type { BottomSheetModal } from '@gorhom/bottom-sheet';
+import SortBottomSheet from './bottomSheetFilter/sort-bottom-sheet';
+import LocationBottomSheet from './bottomSheetFilter/location-bottom-sheet';
+import TypeBottomSheet from './bottomSheetFilter/type-bottom.sheet';
+import DateBottomSheet from './bottomSheetFilter/date-bottom-sheet';
 
 function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
   const hashtag = route?.params?.hashtag;
   const [searchText, setSearchText] = useState('');
   const searchValue = useDeferredValue(searchText);
-  const [activeTab, setActiveTab] = useState<'users' | 'posts'>(
-    hashtag ? 'posts' : 'users'
-  );
+  const [activeTab, setActiveTab] = useState<
+    'all' | 'reels' | 'posts' | 'people' | 'videos'
+  >(hashtag ? 'posts' : 'all');
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
-
+  const sheetRef = useRef<BottomSheetModal>(null);
   const {
     data: savedUsersData,
     isLoading: savedUsersLoading,
@@ -66,7 +78,46 @@ function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
     error: searchPostsError
   } = useSearchPosts(searchPostsValue);
 
-  // Обробка помилок пошуку
+  const tabs = [
+    {
+      title: 'All',
+      value: 'all',
+      icon: null,
+      onPress: () => setActiveTab('all')
+    },
+    {
+      title: 'Reels',
+      value: 'reels',
+      icon: <ReelsIcon />,
+      onPress: () => setActiveTab('reels')
+    },
+    {
+      title: 'Posts',
+      value: 'posts',
+      icon: <PostsIcon />,
+      onPress: () => setActiveTab('posts')
+    },
+    {
+      title: 'People',
+      value: 'people',
+      icon: <UsersIcon />,
+      onPress: () => setActiveTab('people')
+    },
+    {
+      title: 'Videos',
+      value: 'videos',
+      icon: <VideosIcon />,
+      onPress: () => setActiveTab('videos')
+    }
+  ];
+
+  const [filterActive, setFilterActive] = useState({
+    sortBy: 'Relevance',
+    sortByDate: 'Anytime',
+    sortByLocations: 'Global',
+    filterByType: 'Everyone'
+  });
+
   useEffect(() => {
     if (searchUsersError) {
       console.log('Search users error:', searchUsersError);
@@ -126,7 +177,7 @@ function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
   }, []);
 
   const handleRetry = useCallback(() => {
-    if (activeTab === 'users') {
+    if (activeTab === 'people') {
       refetchUsers();
     } else {
       refetchSearchPosts();
@@ -221,7 +272,34 @@ function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
     },
     [posts]
   );
-
+  const sortBottomSheetRef = useRef<BottomSheetModal>(null);
+  const dateBottomSheetRef = useRef<BottomSheetModal>(null);
+  const locationBottomSheetRef = useRef<BottomSheetModal>(null);
+  const typeBottomSheetRef = useRef<BottomSheetModal>(null);
+  const handleShowBottomSheet = useCallback(
+    (type: 'sort' | 'date' | 'location' | 'type') => {
+      sheetRef.current?.dismiss();
+      switch (type) {
+        case 'sort':
+          sheetRef.current?.dismiss();
+          sortBottomSheetRef.current?.present();
+          break;
+        case 'date':
+          sheetRef.current?.dismiss();
+          dateBottomSheetRef.current?.present();
+          break;
+        case 'location':
+          sheetRef.current?.dismiss();
+          locationBottomSheetRef.current?.present();
+          break;
+        case 'type':
+          sheetRef.current?.dismiss();
+          typeBottomSheetRef.current?.present();
+          break;
+      }
+    },
+    []
+  );
   const renderEmptyState = useCallback(() => {
     if (searchError) {
       return (
@@ -274,50 +352,55 @@ function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
     <SafeAreaView className='flex-1' edges={['bottom']}>
       <ScreenHeader title='Search' />
       <View className='flex-1'>
-        <View className='flex flex-row w-full px-4 mt-1 mb-3'>
-          <TouchableOpacity
-            className={`flex-1 justify-center items-center border-b h-8 ${
-              activeTab === 'users' ? 'border-red-1' : 'border-transparent'
-            }`}
-            onPress={() => setActiveTab('users')}>
-            <Text
-              className={`font-inter text-xs font-normal  ${
-                activeTab === 'users' ? 'opacity-100' : 'opacity-30'
-              } text-white`}>
-              Users
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            className={`flex-1 justify-center items-center border-b h-8 ${
-              activeTab === 'posts' ? 'border-red-1' : 'border-transparent'
-            }`}
-            onPress={() => setActiveTab('posts')}>
-            <Text
-              className={`font-inter text-xs font-normal ${
-                activeTab === 'posts' ? 'opacity-100' : 'opacity-30'
-              } text-white`}>
-              Posts
-            </Text>
-          </TouchableOpacity>
-        </View>
         <View className='mx-3 mb-2'>
-          {activeTab === 'users' ? (
+          {activeTab === 'people' ? (
             <SearchBar
               value={searchText}
               handleValueChange={handleSearchValueChange}
-              placeholder='Search users...'
+              onPressFilter={() => sheetRef.current?.present()}
             />
           ) : (
             <SearchBar
               value={searchTextPosts}
               handleValueChange={handleSearchPostsChange}
-              placeholder='Search posts...'
+              onPressFilter={() => sheetRef.current?.present()}
             />
           )}
         </View>
-
-        {activeTab === 'users' && (
-          <View className='flex-1 min-w-[2px] min-h-[2px] mx-5'>
+        <View className='px-4 mt-1 mb-3'>
+          <ScrollView
+            horizontal
+            className='flex-row p-0 bg-transparent'
+            contentContainerStyle={{
+              gap: 10
+            }}
+            showsHorizontalScrollIndicator={false}>
+            {tabs.map(tab => (
+              <TouchableOpacity
+                key={tab.value}
+                className={`${
+                  activeTab === tab.value ? 'bg-gray-4' : 'bg-transparent'
+                } rounded-xl`}
+                onPress={tab.onPress}>
+                <View className='flex-row gap-2 items-center py-2 px-3'>
+                  {tab.icon &&
+                    React.cloneElement(tab.icon, {
+                      color: activeTab === tab.value ? '#fff' : '#6366f1'
+                    })}
+                  <Text
+                    className={`font-inter text-[15px] font-medium mt-0 ml-0 ${
+                      activeTab === tab.value ? 'text-white' : 'text-gray-5'
+                    }`}>
+                    {tab.title}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+          <View className='mt-3 h-[1px] bg-gray-4' />
+        </View>
+        {activeTab === 'people' && (
+          <>
             {isLoading && (
               <View className='flex-1 justify-center items-center'>
                 <ActivityIndicator size='large' color='#6366f1' />
@@ -337,18 +420,20 @@ function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
                     extraData={searchValue}
                     bounces={false}
                     showsVerticalScrollIndicator={false}
-                    ItemSeparatorComponent={() => (
-                      <View className='w-full h-[1px] bg-[#2B2E43]' />
+                    ListHeaderComponent={() => (
+                      <View className='px-4'>
+                        <Text className='font-inter font-semibold text-base text-white mb-2 px-1'>
+                          People
+                        </Text>
+                      </View>
                     )}
                     ListFooterComponent={() => undefined}
                     keyExtractor={item => item.id.toString()}
                     onEndReached={() => {
-                      // Додаємо пагінацію для пошуку користувачів
                       if (
                         searchedUsersData?.pages &&
                         searchedUsersData.pages.length > 0
                       ) {
-                        // Логіка завантаження наступної сторінки
                       }
                     }}
                     onEndReachedThreshold={0.5}
@@ -358,7 +443,7 @@ function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
                 )}
               </>
             )}
-          </View>
+          </>
         )}
 
         {activeTab === 'posts' && (
@@ -376,7 +461,14 @@ function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
                 estimatedItemSize={200}
                 extraData={searchPostsValue}
                 keyExtractor={item => item.id.toString()}
-                renderItem={({ item, index }) => (
+                ListHeaderComponent={() => (
+                  <View className='px-4'>
+                    <Text className='font-inter font-semibold text-base text-white mb-2 px-1'>
+                      Posts
+                    </Text>
+                  </View>
+                )}
+                renderItem={({ item }) => (
                   <View className='px-4'>
                     <ProfilePosts
                       item={item}
@@ -411,6 +503,36 @@ function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
           </>
         )}
       </View>
+      <Filters
+        sheetRef={sheetRef}
+        filterActive={filterActive}
+        handleShowBottomSheet={handleShowBottomSheet}
+        setFilterActive={setFilterActive}
+      />
+      <SortBottomSheet
+        sheetRef={sortBottomSheetRef}
+        filterRef={sheetRef}
+        setFilterActive={setFilterActive}
+        filterActive={filterActive}
+      />
+      <DateBottomSheet
+        sheetRef={dateBottomSheetRef}
+        filterRef={sheetRef}
+        setFilterActive={setFilterActive}
+        filterActive={filterActive}
+      />
+      <LocationBottomSheet
+        sheetRef={locationBottomSheetRef}
+        filterRef={sheetRef}
+        setFilterActive={setFilterActive}
+        filterActive={filterActive}
+      />
+      <TypeBottomSheet
+        sheetRef={typeBottomSheetRef}
+        setFilterActive={setFilterActive}
+        filterActive={filterActive}
+        filterRef={sheetRef}
+      />
     </SafeAreaView>
   );
 }

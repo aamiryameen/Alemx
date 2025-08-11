@@ -30,6 +30,7 @@ export interface StoryItemData {
 async function getFeedStories() {
   try {
     const res = await client.get(StoryConfig.feedStories);
+
     if (res.data.success === false) {
       return {
         data: [],

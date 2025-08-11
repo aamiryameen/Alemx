@@ -60,25 +60,28 @@ function SearchedUser({ user, isChatScreen = false }: Props) {
   }
 
   return (
-    <FadedView>
+    <FadedView className='px-4'>
       <TouchableOpacity
         onPress={handleNavigateToUser}
         className='flex-row items-center justify-between py-3'
         activeOpacity={0.7}>
-        <View className='flex-row items-center flex-1'>
+        <View className='flex-row items-center flex-1 gap-3'>
           <UserAvatar
             className='w-10 h-10'
             source={{ uri: user.profile_photo || undefined }}
             category={user?.category || 'GRAY'}
           />
-          <View className='ml-3 flex-1'>
+          {/* <View className='ml-3 flex-1'>
             <TextPrimary className='font-semibold'>
               {user.nickname || user.username}
             </TextPrimary>
             <Text className='font-inter font-normal text-sm text-gray-5'>
               @{user.username}
             </Text>
-          </View>
+          </View> */}
+          <Text className='font-inter font-semibold text-base text-white'>
+            {user.username}
+          </Text>
         </View>
       </TouchableOpacity>
     </FadedView>

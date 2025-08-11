@@ -1,5 +1,5 @@
 import React, { useMemo, forwardRef, useCallback, ForwardedRef } from 'react';
-import { View } from 'react-native';
+import { TouchableOpacity, View, Text } from 'react-native';
 import {
   BottomSheetModal,
   BottomSheetBackdropProps
@@ -26,6 +26,7 @@ interface Props {
   btnClose?: boolean;
   onSheetClose?: () => void;
   handleBtnCustomClose?: () => void;
+  clearFilter?: () => void;
 }
 
 function ActionSheet(
@@ -37,7 +38,8 @@ function ActionSheet(
     bg,
     onSheetClose,
     btnClose = false,
-    handleBtnCustomClose
+    handleBtnCustomClose,
+    clearFilter
   }: Props,
   ref: ForwardedRef<BottomSheetModal>
 ) {
@@ -100,6 +102,15 @@ function ActionSheet(
             }`}>
             {title}
           </Headline>
+          {clearFilter && (
+            <TouchableOpacity
+              onPress={clearFilter}
+              className='absolute right-0 top-[0px] z-50 p-[7px]'>
+              <Text className='text-lm-primary text-[17px] font-int-medium'>
+                Clear All
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
         {children}
       </View>

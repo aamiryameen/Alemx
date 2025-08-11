@@ -25,7 +25,7 @@ const PreviewStoryScreen = ({
   const userId = route?.params?.userId;
 
   const profileIds = route?.params?.profileIds || [];
-
+  console.log('userId', userId);
   const { data, isLoading, refetch } = useCurrentStories(userId || '');
   const [user, setUser] = useState<User | null>(null);
   const [showLoading, setShowLoading] = useState(true);

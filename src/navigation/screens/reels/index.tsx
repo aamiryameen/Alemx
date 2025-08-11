@@ -789,7 +789,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
                   </ScrollView>
                 )}
               </View>
-              {item.poll && (
+              {item.poll && !IS_IOS ? (
                 <BlurView
                   blurType={'dark'}
                   blurAmount={20}
@@ -811,6 +811,14 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
                     </Text>
                   </TouchableOpacity>
                 </BlurView>
+              ) : (
+                <TouchableOpacity
+                  className='mt-2 w-[60px] h-[28px] rounded-full bg-[#6a6f7d] justify-center items-center'
+                  onPress={() => handlePollToggle(item)}>
+                  <Text className='font-inter font-medium text-[12px] text-lm-primary'>
+                    Vote
+                  </Text>
+                </TouchableOpacity>
               )}
             </View>
             <View className='absolute bottom-[33px] right-6'>

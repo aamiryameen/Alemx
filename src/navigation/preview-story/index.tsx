@@ -167,6 +167,7 @@ function PreviewStory({
   const [musicPlayer, setMusicPlayer] = useState<Sound | null>(null);
   const activeStory: ActiveStoryData =
     (stories?.content[currentStoryIndex] as unknown as ActiveStoryData) || null;
+
   const menuSheetRef = useRef<BottomSheetModal>(null);
   const ownerUser = useUser(state => state.user);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
@@ -801,18 +802,20 @@ function PreviewStory({
     if (activeStory) {
       try {
         const currentStory = stories.content.find(
-          story => Number(story.content.id) === activeStory.content.id
+          story => Number(story.content.id) === Number(activeStory.content.id)
         );
-
+        console.log('currentStory', currentStory);
         if (currentStory) {
           currentStory.totalLikes = currentStory.totalLikes || 0;
 
           if (currentStory.isLiked) {
-            await unlikeStory(currentStory.content.id);
+            const res = await unlikeStory(currentStory.content.id);
+            console.log('res', res);
             currentStory.isLiked = false;
             currentStory.totalLikes -= 1;
           } else {
-            await likeStory(currentStory.content.id);
+            const res = await likeStory(currentStory.content.id);
+            console.log('res+', res);
             currentStory.isLiked = true;
             currentStory.totalLikes += 1;
           }
@@ -823,7 +826,7 @@ function PreviewStory({
                 ? currentStory
                 : story
             );
-
+            console.log('updatedContent', updatedContent);
             return {
               ...prevStories,
               content: updatedContent,
