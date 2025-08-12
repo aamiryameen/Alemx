@@ -85,7 +85,7 @@ export function useFeedReels(type?: 'recommendation' | 'friends') {
 
 function useRefetchFeedReels(type?: 'recommendation' | 'friends') {
   const query = useFeedReels(type);
-  console.log('query_refetch', query);
+
   return query;
 }
 

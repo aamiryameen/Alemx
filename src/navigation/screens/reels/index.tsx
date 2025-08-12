@@ -16,7 +16,8 @@ import {
   ActivityIndicator,
   PanResponder,
   AppState,
-  Keyboard
+  Keyboard,
+  BackHandler
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Video from 'react-native-video';
@@ -24,11 +25,11 @@ import Slider from '@react-native-community/slider';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import Sound from 'react-native-sound';
 import { Camera } from 'react-native-vision-camera';
 import FastImage from 'react-native-fast-image';
 import TrackPlayer, {
   Event,
+  State,
   useTrackPlayerEvents
 } from 'react-native-track-player';
 
@@ -118,6 +119,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   const [isPause, setIsPause] = useState<{ [key: number]: boolean }>({});
   const [previewPosition, setPreviewPosition] = useState(0);
   const [isPreviewVisible, setIsPreviewVisible] = useState(false);
+  const [autoplay, setAutoplay] = useState(false);
   const previewRef = useRef<any>(null);
   const user = useUser(state => state.user);
   const setUser = useUser(state => state.setUser);
@@ -677,9 +679,8 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
               source={{ uri }}
               resizeMode='cover'
               repeat
-              paused={isPause[item.id] || !isActive}
+              paused={!autoplay || isPause[item.id] || !isActive}
               style={{ height: '100%', width: '100%' }}
-              ignoreSilentSwitch='obey'
               volume={1}
               onLoad={meta => setDuration(meta.duration)}
               onProgress={progress => {
@@ -687,6 +688,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
                   setCurrentTime(progress.currentTime);
                 }
               }}
+              onError={error => console.error('Video error in MyReels:', error)}
             />
           ) : (
             <FilteredImageWrapper
@@ -789,7 +791,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
                   </ScrollView>
                 )}
               </View>
-              {item.poll && !IS_IOS ? (
+              {item.poll && IS_IOS ? (
                 <BlurView
                   blurType={'dark'}
                   blurAmount={20}
@@ -1101,9 +1103,14 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
 
     let cleanup: (() => void) | undefined;
 
-    if (TrackPlayer.getState().isPlaying) {
-      TrackPlayer.pause();
-    }
+    (async () => {
+      try {
+        const state = await TrackPlayer.getState();
+        if (state === State.Playing) {
+          await TrackPlayer.pause();
+        }
+      } catch {}
+    })();
 
     const music = activeItem.reel_music[0];
     TrackPlayer.add({
@@ -1117,9 +1124,14 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
 
     return () => {
       cleanup?.();
-      if (TrackPlayer.getState().isPlaying) {
-        TrackPlayer.pause();
-      }
+      (async () => {
+        try {
+          const state = await TrackPlayer.getState();
+          if (state === State.Playing) {
+            await TrackPlayer.pause();
+          }
+        } catch {}
+      })();
     };
   }, [activeItem?.id, activeItem?.reel_music, isScreenFocused, isAppActive]);
 
@@ -1127,6 +1139,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     useCallback(() => {
       const onFocus = () => {
         setIsScreenFocused(true);
+        setAutoplay(true);
 
         if (route.params?.returnFromMyReels) {
           console.log('Returning from MyReels, refreshing data');
@@ -1140,22 +1153,52 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
 
       const onBlur = () => {
         setIsScreenFocused(false);
-        if (TrackPlayer.getState().isPlaying) {
-          TrackPlayer.pause();
-        }
+        setAutoplay(false);
+        (async () => {
+          try {
+            const state = await TrackPlayer.getState();
+            if (state === State.Playing) {
+              await TrackPlayer.pause();
+            }
+          } catch {}
+        })();
+      };
+
+      const onHardwareBack = () => {
+        setAutoplay(false);
+        (async () => {
+          try {
+            const state = await TrackPlayer.getState();
+            if (state === State.Playing) {
+              await TrackPlayer.pause();
+            }
+          } catch {}
+        })();
+        // return false to allow default back navigation
+        return false;
       };
 
       const unsubscribe = navigation.addListener('focus', onFocus);
       const unsubscribeBlur = navigation.addListener('blur', onBlur);
+      const backSub = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onHardwareBack
+      );
 
       onFocus();
 
       return () => {
         unsubscribe();
         unsubscribeBlur();
-        if (TrackPlayer.getState().isPlaying) {
-          TrackPlayer.pause();
-        }
+        backSub.remove();
+        (async () => {
+          try {
+            const state = await TrackPlayer.getState();
+            if (state === State.Playing) {
+              await TrackPlayer.pause();
+            }
+          } catch {}
+        })();
       };
     }, [navigation, route.params?.returnFromMyReels, refetch])
   );

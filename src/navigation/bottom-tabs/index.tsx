@@ -54,6 +54,7 @@ function BottomTabs() {
   return (
     <>
       <Tab.Navigator
+        detachInactiveScreens={false}
         screenOptions={{
           tabBarStyle: {
             display: hideTabBarScreens.includes(currentRouteName)
@@ -76,7 +77,8 @@ function BottomTabs() {
           tabBarLabelStyle: {
             fontSize: 12,
             fontFamily: 'Inter-Medium'
-          }
+          },
+          lazy: false
         }}
         initialRouteName='HomeStack'>
         <Tab.Screen

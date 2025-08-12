@@ -11,7 +11,8 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   View,
-  AppState
+  AppState,
+  BackHandler
 } from 'react-native';
 import Video from 'react-native-video';
 import { IS_IOS } from 'lib/constants/platform';
@@ -80,10 +81,11 @@ import LoadingModal from 'components/modals/loading';
 import { LocationDataResponse } from 'types/form/adv-form';
 import { fetchShareReelLinkToStory } from 'services/reels/fetch-share-link';
 import { ReelTextsData } from 'types/services/reels';
+import useCurrentStories from 'services/stories/get-current-stories';
 
 interface PreviewStoryProps {
   stories: StoriesData;
-  setStories: (value: StoriesData) => void;
+  setStories: React.Dispatch<React.SetStateAction<StoriesData>>;
   handleClose: () => void;
   release?: boolean;
   preview?: boolean;
@@ -161,7 +163,7 @@ function PreviewStory({
   const remainingTime = useRef(MAX_PREVIEW_TIME);
   const videoPlayerRef = useRef<any>(null);
   let longPressTimer = useRef<NodeJS.Timeout | null>(null);
-  // const { width, height } = Dimensions.get('window');
+  const { user: currentUser } = useUser();
   const [isMuted, setIsMuted] = useState(false);
   const [isLike, setIsLike] = useState(false);
   const [musicPlayer, setMusicPlayer] = useState<Sound | null>(null);
@@ -186,12 +188,17 @@ function PreviewStory({
   const [showComments, setShowComments] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const lastMusicUrlRef = useRef<string | null>(null);
+  const likeInFlightRef = useRef(false);
 
   const navigation = useNavigation();
   const route =
     useRoute<RouteProp<{ params: PreviewStoryRouteParams }, 'params'>>();
   const reel = route.params?.reel;
   const reelPreviewImage = reel?.reel_images?.[0]?.images?.image_url;
+  const currentStoryUserId = stories?.content?.[currentStoryIndex]?.user?.id as
+    | string
+    | undefined;
+  const { refetch } = useCurrentStories(currentStoryUserId ?? '');
 
   const isVideo =
     typeof reelPreviewImage === 'string' &&
@@ -345,8 +352,6 @@ function PreviewStory({
       await stopMusic();
 
       if (currentStoryIndex < stories.content.length - 1) {
-        console.log('+', currentStoryIndex);
-
         setCurrentStoryIndex(prevIndex => prevIndex + 1);
         progressAnim.setValue(0);
         setVideoDuration(null);
@@ -587,8 +592,6 @@ function PreviewStory({
     if (createStory && !stories?.is_reel && !reel) {
       createStory();
     } else if (stories?.is_reel) {
-      console.log('1');
-
       setIsLoading(true);
       try {
         const res = await fetchShareReelLinkToStory({
@@ -799,49 +802,52 @@ function PreviewStory({
   }
 
   async function handleLikeStory() {
-    if (activeStory) {
-      try {
-        const currentStory = stories.content.find(
-          story => Number(story.content.id) === Number(activeStory.content.id)
-        );
-        console.log('currentStory', currentStory);
-        if (currentStory) {
-          currentStory.totalLikes = currentStory.totalLikes || 0;
+    if (!activeStory) return;
 
-          if (currentStory.isLiked) {
-            const res = await unlikeStory(currentStory.content.id);
-            console.log('res', res);
-            currentStory.isLiked = false;
-            currentStory.totalLikes -= 1;
-          } else {
-            const res = await likeStory(currentStory.content.id);
-            console.log('res+', res);
-            currentStory.isLiked = true;
-            currentStory.totalLikes += 1;
-          }
+    const key = activeStory.content.id;
+    const apiId = String(activeStory.content.id);
+    const wasLiked = !!activeStory.isLiked;
 
-          setStories((prevStories: StoriesData) => {
-            const updatedContent = prevStories.content.map(story =>
-              story.content.id === currentStory.content.id
-                ? currentStory
-                : story
-            );
-            console.log('updatedContent', updatedContent);
-            return {
-              ...prevStories,
-              content: updatedContent,
-              id: prevStories.id,
-              file: prevStories.file,
-              date: prevStories.date,
-              totalLikes: prevStories.totalLikes,
-              totalComments: prevStories.totalComments,
-              isLiked: prevStories.isLiked
-            } as StoriesData;
-          });
-        }
-      } catch (e) {
-        console.log('Error reaction story: ' + e);
+    setStories(prev => {
+      const content = prev.content.map(s =>
+        s.content.id === key
+          ? {
+              ...s,
+              isLiked: !s.isLiked,
+              totalLikes: s.isLiked
+                ? (s.totalLikes || 0) - 1
+                : (s.totalLikes || 0) + 1
+            }
+          : s
+      );
+      return { ...prev, content } as StoriesData;
+    });
+
+    try {
+      if (wasLiked) {
+        await unlikeStory(apiId);
+      } else {
+        await likeStory(apiId);
       }
+      // Optional: background refresh without UI flicker
+      // setTimeout(() => refetch?.(), 250);
+    } catch (e) {
+      setStories(prev => {
+        const content = prev.content.map(s =>
+          s.content.id === key
+            ? {
+                ...s,
+                isLiked: !s.isLiked,
+                totalLikes: s.isLiked
+                  ? (s.totalLikes || 0) - 1
+                  : (s.totalLikes || 0) + 1
+              }
+            : s
+        );
+        return { ...prev, content } as StoriesData;
+      });
+
+      console.log('Error reaction story:', e);
     }
   }
 
@@ -873,10 +879,20 @@ function PreviewStory({
     const subscription = AppState.addEventListener('change', nextAppState => {
       if (nextAppState === 'background' || nextAppState === 'inactive') {
         TrackPlayer.pause();
+        setIsPaused(true);
+        progressAnim.stopAnimation();
       }
+    });
+    const backSub = BackHandler.addEventListener('hardwareBackPress', () => {
+      TrackPlayer.pause();
+      setIsPaused(true);
+      progressAnim.stopAnimation();
+
+      return false;
     });
     return () => {
       subscription.remove();
+      backSub.remove();
     };
   }, []);
 
@@ -956,18 +972,15 @@ function PreviewStory({
       stopMusic();
       progressAnim.stopAnimation();
     };
-  }, [
-    currentStoryIndex,
-    videoDuration,
-    activeStory,
-    playMusic,
-    reelPreviewMusic,
-    music
-  ]);
+  }, [currentStoryIndex, videoDuration, playMusic, reelPreviewMusic, music]);
 
   useEffect(() => {
-    setCurrentStoryIndex(0);
-  }, [stories]);
+    const len = stories?.content?.length ?? 0;
+    if (len === 0) return;
+    if (currentStoryIndex > len - 1) {
+      setCurrentStoryIndex(len - 1);
+    }
+  }, [stories?.content?.length]);
 
   function createStoryFromReel(reel: any) {
     const storiesObj = {
@@ -1226,7 +1239,8 @@ function PreviewStory({
             <View>
               <TouchableOpacity
                 className='flex-col items-center relative mt-5'
-                onPress={handleLikeStory}>
+                onPress={handleLikeStory}
+                disabled={user?.user_id === currentUser?.user_id}>
                 {activeStory?.isLiked ? (
                   <HeartFullIcon width={37} height={34} />
                 ) : (

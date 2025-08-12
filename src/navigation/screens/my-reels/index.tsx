@@ -29,7 +29,7 @@ import FastImage from 'react-native-fast-image';
 import { Camera } from 'react-native-vision-camera';
 import RNFS from 'react-native-fs';
 import { CameraRoll } from '@react-native-camera-roll/camera-roll';
-import TrackPlayer from 'react-native-track-player';
+import TrackPlayer, { State } from 'react-native-track-player';
 
 import { PermissionsAndroid, Platform } from 'react-native';
 
@@ -93,6 +93,7 @@ import ArchiveReelsIcon from 'assets/svgs/archive-reels.svg';
 import ReelsIcon from 'assets/svgs/reels.svg';
 import { RootStackScreenProps } from 'types/navigation';
 import LoadingModal from 'components/modals/loading';
+import { COLORS } from 'lib/colors';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -156,6 +157,7 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
   const reelsData = useMemo(() => {
     return storedReels;
   }, [storedReels]);
+  console.log('reelsData', JSON.stringify(data, null, 2));
 
   const onViewableItemsChanged = useRef(({ viewableItems }: any) => {
     if (viewableItems.length > 0 && viewableItems[0].item) {
@@ -763,7 +765,9 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
     })();
 
     return (
-      <View style={{ height: height }} className='relative w-full'>
+      <View
+        style={{ height: height, backgroundColor: COLORS.primaryBg }}
+        className='relative w-full'>
         <TouchableOpacity
           onPress={() => {
             handleClickPause(item.id);
@@ -1159,7 +1163,10 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
             const pos = await TrackPlayer.getPosition();
             musicPositionRef.current = pos;
             shouldResumeMusicRef.current = true;
-            await TrackPlayer.pause();
+            const state = await TrackPlayer.getState();
+            if (state === State.Playing) {
+              await TrackPlayer.pause();
+            }
           } catch (error) {
             console.error('Error during blur cleanup:', error);
           }

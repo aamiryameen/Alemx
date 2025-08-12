@@ -25,13 +25,14 @@ const PreviewStoryScreen = ({
   const userId = route?.params?.userId;
 
   const profileIds = route?.params?.profileIds || [];
-  console.log('userId', userId);
+
   const { data, isLoading, refetch } = useCurrentStories(userId || '');
   const [user, setUser] = useState<User | null>(null);
   const [showLoading, setShowLoading] = useState(true);
   const [currentUserId, setCurrentUserId] = useState<string | undefined>(
     userId
   );
+
   const [formattedStories, setFormattedStories] = useState<StoriesData | null>(
     null
   );
@@ -389,7 +390,14 @@ const PreviewStoryScreen = ({
   ) : (
     <PreviewStory
       stories={formattedStories}
-      setStories={() => {}}
+      setStories={updater => {
+        setFormattedStories(prev => {
+          const base = (prev as unknown as StoriesData)!;
+          return typeof updater === 'function'
+            ? (updater as (v: StoriesData) => StoriesData)(base)
+            : (updater as StoriesData);
+        });
+      }}
       handleClose={handleClose}
       release
       user={user}
