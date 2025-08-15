@@ -41,7 +41,7 @@ export const UserConfig = {
   createCustomLink: '/user/create_link',
   blockUsers: '/user/block-user/',
   changeInterests: '/user/interests',
-  feedPosts: '/feed/',
+  feedPosts: '/posts/',
   starredUsers: '/user/star-users',
   deleteStarredUsers: '/user/delete-star-user/',
   addStarredUsers: '/user/create-star-user/',
