@@ -614,9 +614,11 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
                 <IconButton onPress={() => navigation.goBack()}>
                   <CloseIcon width={30} height={30} />
                 </IconButton>
-                <IconButton onPress={() => setFlashOn(!flashOn)}>
-                  {flashOn ? <FlashIcon /> : <NotFlashIcon />}
-                </IconButton>
+                {cameraPosition === 'back' && (
+                  <IconButton onPress={() => setFlashOn(!flashOn)}>
+                    {flashOn ? <FlashIcon /> : <NotFlashIcon />}
+                  </IconButton>
+                )}
                 <IconButton onPress={() => setGridOn(!gridOn)}>
                   {gridOn ? <ActiveGridIcon /> : <GridIcon />}
                 </IconButton>

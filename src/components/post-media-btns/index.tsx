@@ -11,7 +11,7 @@ const PostMediaBtns = ({
   isFree,
   handlePressLocation,
   handlePickFile,
-  hiddenLoc = false,
+  hiddenLoc = false
 }: {
   handlePickImages: () => void;
   handlePickFile: (isFree: boolean) => void;
@@ -32,7 +32,7 @@ const PostMediaBtns = ({
         }`}
         onPress={() => handlePickImages()}>
         <GalleryIcon />
-        <Text className="text-sm font-inter font-normal text-gray-5 ml-1">
+        <Text className='text-sm font-inter font-normal text-gray-5 ml-1'>
           Gallery
         </Text>
       </TouchableOpacity>
@@ -42,18 +42,18 @@ const PostMediaBtns = ({
           hiddenLoc ? 'w-[50%]' : 'w-[33%]'
         }`}
         onPress={() => handlePickFile(isFree)}>
-        <FileIcon color="#717171" />
-        <Text className="text-sm font-inter font-normal text-gray-5 ml-1">
+        <FileIcon color='#717171' />
+        <Text className='text-sm font-inter font-normal text-gray-5 ml-1'>
           File
         </Text>
       </TouchableOpacity>
       {!hiddenLoc && (
         <TouchableOpacity
           // className="flex flex-row items-center justify-center w-[33%]"
-          className="flex flex-row items-center justify-center w-[33%]"
+          className='flex flex-row items-center justify-center w-[33%]'
           onPress={handlePressLocation}>
-          <LocationIcon color="#70727A" />
-          <Text className="text-sm font-inter font-normal text-gray-5 ml-1">
+          <LocationIcon color='#70727A' />
+          <Text className='text-sm font-inter font-normal text-gray-5 ml-1'>
             Location
           </Text>
         </TouchableOpacity>

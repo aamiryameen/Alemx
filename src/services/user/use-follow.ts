@@ -4,7 +4,9 @@ import client from 'lib/utils/client';
 import { UserConfig } from 'services/user/config';
 
 async function follow(userId: string) {
-  await client.post(`${UserConfig.follow}/${userId}`);
+  const res = await client.post(`${UserConfig.follow}/${userId}`);
+
+  return res.data;
 }
 
 function useFollow() {

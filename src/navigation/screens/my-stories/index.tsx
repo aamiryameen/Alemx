@@ -16,6 +16,8 @@ import useUser from 'store/user';
 
 import useMyStories from 'services/stories/get-my-stories';
 import { deleteStory } from 'services/stories/delete-story';
+import { useQueryClient } from '@tanstack/react-query';
+import { QUERY_KEYS } from 'lib/constants/query-keys';
 
 import { showSuccessToast } from 'lib/utils/toast';
 
@@ -94,6 +96,7 @@ function MyStoriesScreen() {
     isLoading,
     error
   } = useMyStories();
+
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
   const [selectedDeleteId, setSelectedDeleteId] = useState<string | null>(null);
   const [isLoadingDelete, setIsLoadingDelete] = useState(false);
@@ -101,6 +104,7 @@ function MyStoriesScreen() {
   const [music, setMusic] = useState<StoryMusic | null>(null);
   const [stories, setStories] = useState<MyStoriesData[]>([]);
   const { refetch } = useFeedStories();
+  const queryClient = useQueryClient();
 
   const CARD_MARGIN = 8;
   const NUM_COLUMNS = 3;
@@ -126,7 +130,6 @@ function MyStoriesScreen() {
     story: StoriesData;
   }) {
     if (item) {
-      console.log('item', item);
       if (item.music) {
         setMusic(item.music);
       }
@@ -135,8 +138,12 @@ function MyStoriesScreen() {
     }
   }
 
-  // #578 Corrects id transfer
   useEffect(() => {
+    // Очистити кеш при зміні користувача
+    if (user?.user_id) {
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.getStories] });
+    }
+
     if (error) {
       console.error('Error in useMyStories:', error);
       return;
@@ -155,7 +162,6 @@ function MyStoriesScreen() {
                 return null;
               }
 
-              // Якщо це сторіс з shared_reel
               if (story.shared_reel) {
                 const shared = story.shared_reel;
                 const content = [
@@ -167,6 +173,7 @@ function MyStoriesScreen() {
                       orientation: 'portrait',
                       width: 1920,
                       uri: shared.content_url || '',
+                      story_id: shared.reel_id?.toString() || '0',
                       id: shared.reel_id?.toString() || '0',
                       fileName: 'image.png',
                       fileSize: 0,
@@ -179,6 +186,7 @@ function MyStoriesScreen() {
 
                 const storyData = {
                   id: story.story_id,
+                  story_id: story.id,
                   content,
                   file: null,
                   date: story.created || new Date()
@@ -228,9 +236,9 @@ function MyStoriesScreen() {
                   })) || null,
                 type: 'upload'
               }));
-
               const storyData = {
                 id: story.story_id,
+                story_id: story.id,
                 content,
                 file: null,
                 date: story.created || new Date()
@@ -262,7 +270,7 @@ function MyStoriesScreen() {
     } else {
       setStories([]);
     }
-  }, [data, error]);
+  }, [data, error, user?.user_id, queryClient]);
 
   const handleLoadMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -448,6 +456,7 @@ function MyStoriesScreen() {
       user={user}
       music={music}
       customTapRight={() => setIsPreview(false)}
+      archive={true}
     />
   );
 }

@@ -82,6 +82,9 @@ import { LocationDataResponse } from 'types/form/adv-form';
 import { fetchShareReelLinkToStory } from 'services/reels/fetch-share-link';
 import { ReelTextsData } from 'types/services/reels';
 import useCurrentStories from 'services/stories/get-current-stories';
+import StoryIcon from 'assets/svgs/search-feed/video.svg';
+import { COLORS } from 'lib/colors';
+import { trackStoryView } from 'services/stories/analytics';
 
 interface PreviewStoryProps {
   stories: StoriesData;
@@ -96,6 +99,7 @@ interface PreviewStoryProps {
   customTapLeft?: (value: string) => void;
   customTapRight?: (value: string) => void;
   previewLocation?: LocationDataResponse | null;
+  archive?: boolean;
 }
 
 interface ActiveStoryData {
@@ -153,7 +157,8 @@ function PreviewStory({
   music,
   customTapLeft,
   customTapRight,
-  previewLocation
+  previewLocation,
+  archive = false
 }: PreviewStoryProps) {
   const [currentStoryIndex, setCurrentStoryIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -194,6 +199,7 @@ function PreviewStory({
   const route =
     useRoute<RouteProp<{ params: PreviewStoryRouteParams }, 'params'>>();
   const reel = route.params?.reel;
+
   const reelPreviewImage = reel?.reel_images?.[0]?.images?.image_url;
   const currentStoryUserId = stories?.content?.[currentStoryIndex]?.user?.id as
     | string
@@ -825,6 +831,8 @@ function PreviewStory({
 
     try {
       if (wasLiked) {
+        console.log(apiId);
+
         await unlikeStory(apiId);
       } else {
         await likeStory(apiId);
@@ -949,6 +957,24 @@ function PreviewStory({
     };
     playReelMusic();
   }, [reelPreviewMusic, playMusic]);
+
+  const handleViewStory = async (storyId: string) => {
+    try {
+      const res = await trackStoryView(String(storyId));
+      console.log('Story view tracked successfully:', res);
+    } catch (e) {
+      console.log('Error track story view: ' + e);
+    }
+  };
+
+  useEffect(() => {
+    if (
+      activeStory?.content?.story_id &&
+      user?.user_id !== ownerUser?.user_id
+    ) {
+      handleViewStory(activeStory?.content?.story_id as unknown as string);
+    }
+  }, [activeStory?.content?.story_id, user?.user_id, ownerUser?.user_id]);
 
   useEffect(() => {
     const manageMusic = async () => {
@@ -1075,6 +1101,7 @@ function PreviewStory({
         </TouchableOpacity>
       )}
       {renderStoryContent()}
+
       <View
         className={`absolute ${
           IS_IOS
@@ -1144,6 +1171,7 @@ function PreviewStory({
           }}
         />
       </TouchableWithoutFeedback>
+
       <View
         className={`absolute ${
           IS_IOS
@@ -1214,53 +1242,77 @@ function PreviewStory({
         </View>
       </View>
       {release && (
-        <View
-          className={`absolute flex-row justify-between items-end w-full px-4 ${
-            IS_IOS
-              ? ownerUser?.id != user?.user_id
-                ? 'bottom-[110px]'
-                : 'bottom-[50px]'
-              : ownerUser?.id != user?.user_id
-              ? 'bottom-[80px]'
-              : 'bottom-[30px]'
-          }`}>
-          <View>
-            {user?.id == ownerUser?.id ? (
-              <IconButton className={` rotate-90`} onPress={handleMenuPress}>
-                <PointsIcon color='white' />
-              </IconButton>
-            ) : (
-              <IconButton className={` rotate-90`} onPress={handleMenuPress}>
-                <PointsIcon color='white' />
-              </IconButton>
-            )}
-          </View>
-          <View>
+        <>
+          <View
+            className={`absolute flex-row justify-between items-end w-full px-4 ${
+              IS_IOS
+                ? ownerUser?.id != user?.user_id || archive
+                  ? 'bottom-[110px]'
+                  : 'bottom-[50px]'
+                : ownerUser?.id != user?.user_id
+                ? 'bottom-[180px]'
+                : 'bottom-[30px]'
+            }`}>
             <View>
+              {user?.id == ownerUser?.id ? (
+                <IconButton className={` rotate-90`} onPress={handleMenuPress}>
+                  <PointsIcon color='white' />
+                </IconButton>
+              ) : (
+                <IconButton className={` rotate-90`} onPress={handleMenuPress}>
+                  <PointsIcon color='white' />
+                </IconButton>
+              )}
+            </View>
+            <View>
+              <View>
+                <TouchableOpacity
+                  className='flex-col items-center relative mt-5'
+                  onPress={handleLikeStory}
+                  disabled={user?.user_id === currentUser?.user_id}>
+                  {activeStory?.isLiked ? (
+                    <HeartFullIcon width={37} height={34} />
+                  ) : (
+                    <HeartIcon width={37} height={34} />
+                  )}
+                  <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
+                    {activeStory?.totalLikes || 0}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  className='flex-col items-center mt-4'
+                  onPress={handleOpenSheet}>
+                  <ChatIcon />
+                  <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
+                    {activeStory?.totalComments || 0}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+          {archive && (
+            <View
+              style={{ backgroundColor: COLORS.primaryBg }}
+              className='w-full h-[95px] absolute bottom-0 left-0 z-1000 px-5 pt-3'>
               <TouchableOpacity
-                className='flex-col items-center relative mt-5'
-                onPress={handleLikeStory}
-                disabled={user?.user_id === currentUser?.user_id}>
-                {activeStory?.isLiked ? (
-                  <HeartFullIcon width={37} height={34} />
-                ) : (
-                  <HeartIcon width={37} height={34} />
-                )}
-                <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
-                  {activeStory?.totalLikes || 0}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                className='flex-col items-center mt-4'
-                onPress={handleOpenSheet}>
-                <ChatIcon />
-                <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
-                  {activeStory?.totalComments || 0}
+                style={{ backgroundColor: 'rgba(255, 255, 255, 0.1)' }}
+                className='flex-col items-center rounded-xl p-[11px]'
+                onPress={async () => {
+                  await TrackPlayer.pause();
+                  setIsPaused(true);
+
+                  progressAnim.stopAnimation();
+                  navigation.navigate('StoryStats', {
+                    storyId: stories.story_id
+                  });
+                }}>
+                <Text className='text-[15px] h-[21px] font-regular text-lm-primary'>
+                  Statistics
                 </Text>
               </TouchableOpacity>
             </View>
-          </View>
-        </View>
+          )}
+        </>
       )}
       {!release && (
         <TouchableOpacity
@@ -1406,6 +1458,7 @@ function PreviewStory({
         }
         type='bad'
       />
+      <View className='w-full h-[50px] bg-red-500 absolute top-0 left-0 z-50'></View>
     </View>
   );
 }

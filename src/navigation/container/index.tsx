@@ -52,6 +52,7 @@ import ReelViewScreen from 'navigation/screens/reel-view';
 import SelectDraftScreen from 'navigation/screens/select-draft';
 import CaptionReelScreen from 'navigation/screens/caption-reel';
 import NotFoundScreen from 'navigation/screens/not-found';
+import StoryStatsScreen from 'navigation/screens/story-stats';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -156,6 +157,7 @@ function RootContainer() {
           <Stack.Screen name='EditPost' component={EditPostScreen} />
           <Stack.Screen name='PreviewStory' component={PreviewStoryScreen} />
           <Stack.Screen name='AddStory' component={AddStoryScreen} />
+          <Stack.Screen name='StoryStats' component={StoryStatsScreen} />
           <Stack.Screen name='AddAdv' component={AddAdvScreen} />
           <Stack.Screen name='EditAdv' component={EditAdvScreen} />
           <Stack.Screen name='BlockAccessStory' component={BlockAccessStory} />

@@ -151,6 +151,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   const [feedType, setFeedType] = useState<'recommendation' | 'friends'>(
     'recommendation'
   );
+  const [isLoadingFollow, setIsLoadingFollow] = useState(false);
   const {
     data,
     fetchNextPage,
@@ -379,6 +380,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   ];
 
   function handleFollow() {
+    setIsLoadingFollow(true);
     handlePressOutside();
 
     const isFollowed = activeItem?.profile?.followed;
@@ -439,6 +441,9 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
       onError: (error: CustomError) => {
         const errorMessage = error?.response?.data?.error;
         showErrorToast(errorMessage);
+      },
+      onSettled: () => {
+        setIsLoadingFollow(false);
       }
     });
   }
@@ -745,7 +750,8 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
                   {user?.user_id !== item.profile.user_id && (
                     <TouchableOpacity
                       className='px-2 py-[5px] border border-gray-10 rounded-lg'
-                      onPress={handleFollow}>
+                      onPress={handleFollow}
+                      disabled={isLoadingFollow}>
                       <Text className='font-normal text-[14px] text-center text-lm-primary'>
                         {item.profile.followed ? 'Unfollow' : 'Follow'}
                       </Text>
@@ -791,37 +797,38 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
                   </ScrollView>
                 )}
               </View>
-              {item.poll && IS_IOS ? (
-                <BlurView
-                  blurType={'dark'}
-                  blurAmount={20}
-                  style={{
-                    marginTop: 10,
-                    width: 60,
-                    height: 28,
-                    borderRadius: 14,
-                    overflow: 'hidden',
-                    backgroundColor: 'rgba(0, 0, 0, 0.025)',
-                    justifyContent: 'center',
-                    alignItems: 'center'
-                  }}>
+              {item.poll !== null &&
+                (IS_IOS ? (
+                  <BlurView
+                    blurType={'dark'}
+                    blurAmount={20}
+                    style={{
+                      marginTop: 10,
+                      width: 60,
+                      height: 28,
+                      borderRadius: 14,
+                      overflow: 'hidden',
+                      backgroundColor: 'rgba(0, 0, 0, 0.025)',
+                      justifyContent: 'center',
+                      alignItems: 'center'
+                    }}>
+                    <TouchableOpacity
+                      className='w-full h-full rounded-full justify-center items-center w-[60px] h-[28px]'
+                      onPress={() => handlePollToggle(item)}>
+                      <Text className='font-inter font-medium text-[12px] text-lm-primary'>
+                        Vote
+                      </Text>
+                    </TouchableOpacity>
+                  </BlurView>
+                ) : (
                   <TouchableOpacity
-                    className='w-full h-full rounded-full justify-center items-center w-[60px] h-[28px]'
+                    className='mt-2 w-[60px] h-[28px] rounded-full bg-[#6a6f7d] justify-center items-center'
                     onPress={() => handlePollToggle(item)}>
                     <Text className='font-inter font-medium text-[12px] text-lm-primary'>
                       Vote
                     </Text>
                   </TouchableOpacity>
-                </BlurView>
-              ) : (
-                <TouchableOpacity
-                  className='mt-2 w-[60px] h-[28px] rounded-full bg-[#6a6f7d] justify-center items-center'
-                  onPress={() => handlePollToggle(item)}>
-                  <Text className='font-inter font-medium text-[12px] text-lm-primary'>
-                    Vote
-                  </Text>
-                </TouchableOpacity>
-              )}
+                ))}
             </View>
             <View className='absolute bottom-[33px] right-6'>
               <TouchableOpacity
@@ -1044,7 +1051,6 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         pollSheetRef.current.dismiss();
         setIsOpenPoll(false);
       } else {
-        console.log('handlePollToggle setActiveItem');
         setActiveItem(prev => {
           if (!prev) return prev;
           return {

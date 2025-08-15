@@ -1,14 +1,11 @@
-import React, {
-  useRef,
-  useState,
-} from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Animated,
   StyleSheet,
   ScrollView,
   Dimensions,
   NativeScrollEvent,
-  NativeSyntheticEvent,
+  NativeSyntheticEvent
 } from 'react-native';
 
 import Story from 'components/story';
@@ -16,11 +13,10 @@ import { STORIES } from 'lib/constants/stories';
 import { IS_IOS } from 'lib/constants/platform';
 import type { RootStackScreenProps } from 'types/navigation';
 
-
 const { width, height } = Dimensions.get('window');
 const perspective = width;
 const angle = Math.atan(perspective / (width / 2));
-const ratio = IS_IOS ? 2 : 1.19
+const ratio = IS_IOS ? 2 : 1.19;
 
 function StoriesScreen({ navigation, route }: RootStackScreenProps<'Stories'>) {
   const id = route.params.id;
@@ -38,27 +34,27 @@ function StoriesScreen({ navigation, route }: RootStackScreenProps<'Stories'>) {
     const translateX = x.interpolate({
       inputRange,
       outputRange: [width / ratio, -width / ratio],
-      extrapolate: 'clamp',
+      extrapolate: 'clamp'
     });
 
     const rotateY = x.interpolate({
       inputRange,
       outputRange: [`${angle}rad`, `-${angle}rad`],
-      extrapolate: 'clamp',
+      extrapolate: 'clamp'
     });
 
     const translateX1 = x.interpolate({
       inputRange,
       outputRange: [width / 2, -width / 2],
-      extrapolate: 'clamp',
+      extrapolate: 'clamp'
     });
 
-    const extra = (width / ratio) / Math.cos(angle / 2) - width / ratio;
+    const extra = width / ratio / Math.cos(angle / 2) - width / ratio;
 
     const translateX2 = x.interpolate({
       inputRange,
-      outputRange: [-extra, extra,],
-      extrapolate: 'clamp',
+      outputRange: [-extra, extra],
+      extrapolate: 'clamp'
     });
 
     return {
@@ -68,28 +64,28 @@ function StoriesScreen({ navigation, route }: RootStackScreenProps<'Stories'>) {
         { translateX },
         { rotateY },
         { translateX: translateX1 },
-        { translateX: translateX2 },
-      ],
+        { translateX: translateX2 }
+      ]
     };
   };
 
   function handleStoryNext(index: number) {
     setActiveIndex(index + 1);
-   
+
     scrollViewRef.current?.scrollTo({
       x: (index + 1) * width,
-      animated: true,
+      animated: true
     });
   }
 
   function handleStoryPrevious(index: number, id: number) {
-    if (index === 0) return
+    if (index === 0) return;
 
     setActiveIndex(index - 1);
-   
+
     scrollViewRef.current?.scrollTo({
       x: (index - 1) * width,
-      animated: true,
+      animated: true
     });
   }
 
@@ -101,7 +97,9 @@ function StoriesScreen({ navigation, route }: RootStackScreenProps<'Stories'>) {
     setIsScrolling(true);
   }
 
-  function handleMomentumScrollEnd(event: NativeSyntheticEvent<NativeScrollEvent>) {
+  function handleMomentumScrollEnd(
+    event: NativeSyntheticEvent<NativeScrollEvent>
+  ) {
     const offsetX = event.nativeEvent.contentOffset.x;
     const currentIndex = Math.round(offsetX / width);
     setActiveIndex(currentIndex);
@@ -121,11 +119,11 @@ function StoriesScreen({ navigation, route }: RootStackScreenProps<'Stories'>) {
           [
             {
               nativeEvent: {
-                contentOffset: { x },
-              },
-            },
+                contentOffset: { x }
+              }
+            }
           ],
-          { useNativeDriver: true },
+          { useNativeDriver: true }
         )}
         decelerationRate={0.9}
         horizontal
@@ -134,11 +132,11 @@ function StoriesScreen({ navigation, route }: RootStackScreenProps<'Stories'>) {
         onLayout={() => {
           scrollViewRef.current?.scrollTo({
             x: activeIndex * width,
-            animated: false,
+            animated: false
           });
-        }}
-      >
-        <Animated.View style={{ height, width, transform: [{translateX: x}]}}>
+        }}>
+        <Animated.View
+          style={{ height, width, transform: [{ translateX: x }] }}>
           {STORIES.map((storyItem, i) => (
             <Animated.View style={getStyle(i)} key={storyItem.id}>
               <Story

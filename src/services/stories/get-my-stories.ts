@@ -1,7 +1,8 @@
-import { useQuery, useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 
 import client from 'lib/utils/client';
 import { QUERY_KEYS } from 'lib/constants/query-keys';
+import useUser from 'store/user';
 
 import type { StoryResponceData } from 'types/services/story';
 
@@ -101,8 +102,11 @@ async function getMyStories({ pageParam = 1 }) {
 }
 
 function useMyStories() {
+  const { user } = useUser();
+  const userId = user?.user_id;
+
   return useInfiniteQuery({
-    queryKey: [QUERY_KEYS.getStories],
+    queryKey: [QUERY_KEYS.getStories, userId],
     queryFn: getMyStories,
     getNextPageParam: lastPage => {
       if (!lastPage || typeof lastPage.nextPage !== 'number') {
@@ -114,7 +118,8 @@ function useMyStories() {
     retry: 3,
     retryDelay: 1000,
     staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000
+    gcTime: 10 * 60 * 1000,
+    enabled: !!userId
   });
 }
 

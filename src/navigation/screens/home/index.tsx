@@ -194,6 +194,7 @@ function HomeScreen() {
       refetchStories();
     }, [])
   );
+  // console.log('posts', JSON.stringify(Object.values(posts)[0], null, 2));
 
   return (
     <SafeAreaView className='flex-1' edges={['left', 'right']}>
@@ -215,7 +216,9 @@ function HomeScreen() {
                 item={item}
                 refetch={() => {}}
                 isFeed
-                handleScrollToIndex={() => handleScrollToIndex(index)}
+                handleScrollToIndex={() => {
+                  handleScrollToIndex(index);
+                }}
                 toggleFeedLike={toggleFeedLike}
                 toggleFeedSavePost={toggleFeedSavePost}
                 toggleFeedFollow={toggleFeedFollow}

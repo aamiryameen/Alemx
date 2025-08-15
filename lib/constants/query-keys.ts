@@ -1,5 +1,8 @@
 export const QUERY_KEYS = {
   feedStories: 'feedStories',
-  currentStories: 'currentStories'
+  currentStories: 'currentStories',
+  storyAnalytics: 'story-analytics',
+  storyViewsByCountry: 'story-views-by-country',
+  storyViewsByCity: 'story-views-by-city'
   // ...інші ключі
 };

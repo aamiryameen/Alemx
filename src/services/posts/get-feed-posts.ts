@@ -38,16 +38,17 @@ import { FEED_POSTS_LIMIT } from 'lib/constants/pagination';
 import { FeedPostsData } from 'types/services/posts';
 
 async function fetchFeedPosts({
-  pageParam,
+  pageParam
 }: {
   pageParam: number;
 }): Promise<FeedPostsData> {
   const res = await client.get(UserConfig.feedPosts, {
     params: {
       limit: FEED_POSTS_LIMIT,
-      page: pageParam || 1,
-    },
+      page: pageParam || 1
+    }
   });
+  console.log('res', JSON.stringify(res.data, null, 2));
 
   return res.data as FeedPostsData;
 }
@@ -62,7 +63,7 @@ function useFeedPosts() {
         return undefined;
       return allPages.length + 1;
     },
-    initialPageParam: 1,
+    initialPageParam: 1
   });
 }
 
@@ -79,8 +80,9 @@ function useRefetchFeedPosts() {
 
   return {
     ...query,
-    refetchFeedPosts,
+    refetchFeedPosts
   };
 }
 
+export { useFeedPosts };
 export default useRefetchFeedPosts;

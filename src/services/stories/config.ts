@@ -20,5 +20,14 @@ export const StoryConfig = {
   editComment: '/stories/edit-comment',
   deleteComment: '/stories/delete-comment/',
   hideStory: '/stories/hide?story_id=',
-  unhideStory: '/stories/unhide?story_id='
+  unhideStory: '/stories/unhide?story_id=',
+  // Analytics
+  viewStory: '/stories/view/',
+  storyAnalytics: '/stories/story-analytics/',
+  storyViewsByCountry: '/stories/story-views-by-country/',
+  storyViewsByCity: '/stories/story-views-by-city/',
+  storyViewers: '/stories/story-viewers/',
+  storyLikes: '/stories/likes/',
+  storyShare: '/stories/story-share',
+  storyShares: '/stories/story-shares/'
 } as const;
