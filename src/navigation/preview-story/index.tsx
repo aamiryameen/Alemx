@@ -809,7 +809,7 @@ function PreviewStory({
 
   async function handleLikeStory() {
     if (!activeStory) return;
-
+    console.log(JSON.stringify(activeStory, null, 2), 'activeStory');
     const key = activeStory.content.id;
     const apiId = String(activeStory.content.id);
     const wasLiked = !!activeStory.isLiked;
@@ -831,10 +831,11 @@ function PreviewStory({
 
     try {
       if (wasLiked) {
-        console.log(apiId);
+        console.log(apiId, 'unlike');
 
         await unlikeStory(apiId);
       } else {
+        console.log(apiId, 'like');
         await likeStory(apiId);
       }
       // Optional: background refresh without UI flicker

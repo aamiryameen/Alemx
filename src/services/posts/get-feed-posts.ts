@@ -48,7 +48,6 @@ async function fetchFeedPosts({
       page: pageParam || 1
     }
   });
-  console.log('res', JSON.stringify(res.data, null, 2));
 
   return res.data as FeedPostsData;
 }
@@ -59,7 +58,7 @@ function useFeedPosts() {
     queryFn: async ({ pageParam }) =>
       fetchFeedPosts({ pageParam: (pageParam as number) || 1 }),
     getNextPageParam: (lastPage, allPages) => {
-      if (!lastPage || lastPage.posts.data.length < FEED_POSTS_LIMIT)
+      if (!lastPage || lastPage.data.posts.length < FEED_POSTS_LIMIT)
         return undefined;
       return allPages.length + 1;
     },

@@ -44,14 +44,17 @@ function HomeScreen() {
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const { data: storiesData, refetch: refetchStories } = useFeedStories();
 
-  // Like, comment etc. actions are extremely slow updating and shown to the user #554
   const postsData = useMemo(() => {
     if (data) {
       const postsMap: Record<string, any> = {};
-      data.pages.forEach(page => {
-        page.posts.data.forEach((post: any) => {
-          postsMap[post.id] = post;
-        });
+      let totalPosts = 0;
+      data.pages.forEach((page, pageIndex) => {
+        if (page.data && page.data.posts) {
+          page.data.posts.forEach((post: any) => {
+            postsMap[post.id] = post;
+            totalPosts++;
+          });
+        }
       });
       return postsMap;
     }
@@ -194,12 +197,16 @@ function HomeScreen() {
       refetchStories();
     }, [])
   );
-  // console.log('posts', JSON.stringify(Object.values(posts)[0], null, 2));
+  const sortedPosts = useMemo(() => {
+    return Object.values(posts).sort(
+      (a, b) => new Date(b.created).getTime() - new Date(a.created).getTime()
+    );
+  }, [posts]);
 
   return (
     <SafeAreaView className='flex-1' edges={['left', 'right']}>
       <FlashList
-        data={Object.values(posts)}
+        data={sortedPosts}
         estimatedItemSize={200}
         ref={ref}
         keyExtractor={item => item.id.toString()}

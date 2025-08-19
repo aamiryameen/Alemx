@@ -90,8 +90,9 @@ export interface SavedPostData {
 
 export interface FeedPostsData {
   success: boolean;
-  posts: {
-    data: PostData[];
+  data: {
+    posts: PostData[];
+    total_posts: number;
   };
 }
 
