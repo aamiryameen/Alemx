@@ -94,6 +94,7 @@ interface FreeContentData {
   allowComments: boolean;
   media: MediaFile[];
   file: PostFileData[];
+  display_mode: 'grid' | 'carousel';
 }
 
 export interface PaidContentData {
@@ -118,7 +119,8 @@ function AddPostScreen() {
     hashtags: [],
     allowComments: true,
     media: [],
-    file: []
+    file: [],
+    display_mode: 'grid'
   });
   const [paidContent, setPaidContent] = useState<PaidContentData>({
     descr: '',
@@ -174,6 +176,12 @@ function AddPostScreen() {
     }));
   }
 
+  function toggleViewImage(mode: 'grid' | 'carousel') {
+    setFreeContent(prevState => ({
+      ...prevState,
+      display_mode: mode
+    }));
+  }
   // function handlePickImages(isFree: boolean) {
   //   launchImageLibrary(
   //     {
@@ -898,16 +906,34 @@ function AddPostScreen() {
               removeHashtagByIndex={removeHashtagByIndex}
             />
             {activePlan === 'free' && (
-              <View className='flex flex-row items-center justify-between my-6 mx-4 border-t border-b border-blue-2 py-5 px-4'>
-                <Text className='text-sm font-inter font-normal text-gray-5'>
-                  Allow comments
-                </Text>
-                <ToggleSwitch
-                  value={freeContent.allowComments}
-                  onToggle={toggleAllowComments}
-                />
+              <View className='flex gap-4 my-6 mx-4 border-t border-b border-blue-2 pb-5 px-4'>
+                <View className='flex flex-row items-center justify-between'>
+                  <Text className='text-sm font-inter font-normal text-gray-5'>
+                    Allow comments
+                  </Text>
+                  <ToggleSwitch
+                    value={freeContent.allowComments}
+                    onToggle={toggleAllowComments}
+                  />
+                </View>
+                <View className='flex flex-row items-center justify-between'>
+                  <Text className='text-sm font-inter font-normal text-gray-5'>
+                    {`Display mode ${freeContent.display_mode}`}
+                  </Text>
+                  <ToggleSwitch
+                    value={freeContent.display_mode === 'carousel'}
+                    onToggle={() =>
+                      toggleViewImage(
+                        freeContent.display_mode === 'grid'
+                          ? 'carousel'
+                          : 'grid'
+                      )
+                    }
+                  />
+                </View>
               </View>
             )}
+
             <GalleryViewer
               media={freeContent.media}
               st={activePlan === 'paid' ? 'mt-6 mb-3' : 'mb-3'}

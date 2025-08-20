@@ -10,7 +10,7 @@ import TabBarActionButton from 'components/tab-bar-action-button';
 import { COLORS } from 'lib/colors';
 import HomeStack from 'navigation/stacks/home';
 import { IS_IOS } from 'lib/constants/platform';
-import WalletStack from 'navigation/stacks/wallet';
+
 import ReelsStack from 'navigation/stacks/reels';
 import { navigationRef } from 'lib/utils/navigation';
 import {
@@ -18,6 +18,7 @@ import {
   showTabBarOnWallet,
   showTabBarOnReels
 } from 'lib/utils/bottom-tabs';
+import useDeeplinkStore from 'store/deeplink';
 
 import type { BottomTabsParamList } from 'types/navigation';
 
@@ -37,20 +38,27 @@ const walletRoutesToHideTabBar = Object.values(WalletRoute).filter(
 
 function BottomTabs() {
   const { bottom } = useSafeAreaInsets();
+  const pendingDeeplink = useDeeplinkStore(state => state.pendingDeeplink);
 
   const navigationState = useNavigationState(state => state);
 
   const getNestedRouteName = (state: any): WalletRoute => {
+    if (!state || !state.routes || !state.routes[state.index]) {
+      return WalletRoute.Wallet; // Default fallback
+    }
+
     const route = state.routes[state.index];
     if (route.state) {
       return getNestedRouteName(route.state);
     }
-    return route.name;
+    return route.name as WalletRoute;
   };
 
-  const currentRouteName = getNestedRouteName(navigationState);
+  const currentRouteName = navigationState
+    ? getNestedRouteName(navigationState)
+    : WalletRoute.Wallet;
 
-  const hideTabBarScreens = [...walletRoutesToHideTabBar];
+  const hideTabBarScreens = [...walletRoutesToHideTabBar] as WalletRoute[];
   return (
     <>
       <Tab.Navigator
@@ -141,17 +149,55 @@ function BottomTabs() {
             tabPress: e => {
               e.preventDefault();
 
-              navigationRef.reset({
-                index: 0,
-                routes: [
-                  {
-                    name: 'ReelsStack',
+              try {
+                // Check if we're currently on ReelView (from deeplink)
+                const currentRoute = navigationRef.current?.getCurrentRoute();
+                const isOnReelView =
+                  currentRoute?.name === 'ReelView' ||
+                  (currentRoute?.params as any)?.screen === 'ReelView';
+
+                // Check if we're on Reels screen with deeplink parameters
+                const isOnReelsWithDeeplink =
+                  currentRoute?.name === 'Reels' &&
+                  ((currentRoute?.params as any)?.addReelAtTop ||
+                    (currentRoute?.params as any)?.fromDeeplink);
+
+                // Only reset if we're not on ReelView, not on Reels with deeplink, and there's no pending deeplink
+                if (
+                  !isOnReelView &&
+                  !isOnReelsWithDeeplink &&
+                  !pendingDeeplink
+                ) {
+                  navigationRef.reset({
+                    index: 0,
+                    routes: [
+                      {
+                        name: 'ReelsStack',
+                        params: {
+                          screen: 'Reels'
+                        }
+                      }
+                    ]
+                  });
+                }
+              } catch (error) {
+                console.error('Error in tabPress listener:', error);
+                // Fallback: just navigate to Reels without reset
+                try {
+                  navigationRef.navigate('BottomTabs', {
+                    screen: 'ReelsStack',
                     params: {
-                      screen: 'Reels'
+                      screen: 'Reels',
+                      params: {}
                     }
-                  }
-                ]
-              });
+                  });
+                } catch (fallbackError) {
+                  console.error(
+                    'Fallback navigation also failed:',
+                    fallbackError
+                  );
+                }
+              }
             }
           }}
         />

@@ -7,6 +7,7 @@ import {
 
 import TabHeaderRight from 'components/tab-header-right';
 import StyledFastImage from 'components/styled/fast-image';
+
 import { HOME_HEADER_HEIGHT } from 'lib/constants/home-utils';
 
 function HomeHeader() {

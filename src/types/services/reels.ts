@@ -1,6 +1,7 @@
 export interface ReelsData {
   id: number;
   reel_id: string;
+  is_saved: boolean;
   location: {
     name: string;
     city: string;
