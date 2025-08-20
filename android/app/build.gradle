@@ -78,16 +78,9 @@ def enableProguardInReleaseBuilds = true
  */
 def jscFlavor = 'org.webkit:android-jsc:+'
 
-// Читаем local.properties
-def localProperties = new Properties()
-def localPropertiesFile = rootProject.file('local.properties')
-if (localPropertiesFile.exists()) {
-    localPropertiesFile.withReader('UTF-8') { reader ->
-        localProperties.load(reader)
-    }
-}
 
-def MAPS_API_KEY = localProperties.getProperty('MAPS_API_KEY')
+
+def MAPS_API_KEY = project.findProperty('MAPS_API_KEY') ?: ""
 
 android {
     ndkVersion rootProject.ext.ndkVersion
@@ -102,7 +95,9 @@ android {
         versionCode 18
         versionName "1.1.7"
         // multiDexEnabled true
-        resValue "string", "google_maps_key", MAPS_API_KEY
+        if (MAPS_API_KEY) {
+            resValue "string", "google_maps_key", MAPS_API_KEY
+        }
     }
     signingConfigs {
         debug {
