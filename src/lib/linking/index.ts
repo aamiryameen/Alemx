@@ -1,24 +1,10 @@
 import { Linking } from 'react-native';
-import { secureStorage } from 'lib/storage/secure';
-import { StorageConfig } from 'lib/config/storage';
 import messaging from '@react-native-firebase/messaging';
 // import { handleResponse } from '@coinbase/wallet-mobile-sdk';
 import { BASE_APP_URL_SCHEME, BASE_URL } from '@env';
 import type { RootStackParamList } from 'types/navigation';
 import type { LinkingOptions } from '@react-navigation/native';
-import useFieldLinkAuth from 'store/link';
 import { navigationRef } from 'lib/utils/navigation';
-
-function handleReferralCode(url: string) {
-  if (url && url.includes('user')) {
-    const splittedUrl = url.split('/');
-    const referralCode = splittedUrl[splittedUrl.length - 1];
-
-    if (referralCode) {
-      secureStorage.set(StorageConfig.installReferrer, referralCode);
-    }
-  }
-}
 
 export const APP_LINKS = {
   profile: 'user/',
@@ -83,75 +69,50 @@ const APP_LINKING_CONFIG: LinkingOptions<RootStackParamList>['config'] = {
   }
 };
 
-// export const APP_LINKING: LinkingOptions<RootStackParamList> = {
-//   prefixes: [BASE_APP_URL_SCHEME, BASE_URL],
-//   config: APP_LINKING_CONFIG,
-//   async getInitialURL() {
-//     const url = await Linking.getInitialURL();
-
-//     if (url) {
-//       handleReferralCode(url);
-
-//       return url;
-//     }
-
-//     const message = await messaging().getInitialNotification();
-
-//     return message?.data?.url as string;
-//   },
-//   subscribe(listener) {
-//     const onReceiveURL = ({ url }: { url: string }) => {
-//       useFieldLinkAuth.getState().setFieldLinkAuth(url);
-
-//       handleReferralCode(url);
-//       listener(url);
-//     };
-
-//     const subscription = Linking.addEventListener('url', onReceiveURL);
-
-//     const unsubscribeNotification = messaging().onNotificationOpenedApp(
-//       message => {
-//         const url = message.data?.url;
-
-//         if (url) {
-//           listener(url as string);
-//         }
-//       }
-//     );
-
-//     return () => {
-//       subscription.remove();
-//       unsubscribeNotification();
-//     };
-//   }
-// };
-
-export const APP_LINKING = {
-  prefixes: ['alemx://', BASE_APP_URL_SCHEME, BASE_URL],
+export const APP_LINKING: LinkingOptions<RootStackParamList> = {
+  prefixes: [
+    'alemx://',
+    'https://alemx.app.link',
+    BASE_APP_URL_SCHEME,
+    BASE_URL
+  ],
   config: APP_LINKING_CONFIG,
   async getInitialURL() {
     console.log('getInitialURL called');
     const url = await Linking.getInitialURL();
     console.log('getInitialURL called, result:', url);
+
     if (url) {
       console.log('Initial URL:', url);
       console.log('Initial URL type:', typeof url);
-      console.log(
-        'Initial URL starts with alemx://:',
-        url?.startsWith('alemx://')
-      );
 
-      // Обрабатываем reels ссылки при запуске
-      if (url.startsWith('alemx://reels/')) {
-        console.log('Processing initial reels URL');
-        const splittedUrl = url.split('/');
-        const reelId = splittedUrl[splittedUrl.length - 1];
-        console.log('Initial reel ID:', reelId);
+      // Handle alemx.app.link URLs
+      if (url.includes('alemx.app.link/reels/')) {
+        console.log('Processing initial alemx.app.link reels URL');
+        const urlParts = url.split('/');
+        const reelId = urlParts[urlParts.length - 1];
+        console.log('Initial reel ID from alemx.app.link:', reelId);
 
-        if (reelId === 'reels' || !reelId) {
-          console.log('Will navigate to Reels list on app start');
-        } else {
+        if (reelId && reelId !== 'reels') {
           console.log('Will navigate to specific reel on app start:', reelId);
+          return `alemx://reels/${reelId}`;
+        } else {
+          console.log('Will navigate to Reels list on app start');
+          return 'alemx://reels';
+        }
+      }
+
+      // Handle alemx:// URLs
+      if (url.startsWith('alemx://reels/')) {
+        console.log('Processing initial alemx:// reels URL');
+        const urlParts = url.split('/');
+        const reelId = urlParts[urlParts.length - 1];
+        console.log('Initial reel ID from alemx://:', reelId);
+
+        if (reelId && reelId !== 'reels') {
+          console.log('Will navigate to specific reel on app start:', reelId);
+        } else {
+          console.log('Will navigate to Reels list on app start');
         }
       }
 
@@ -162,7 +123,7 @@ export const APP_LINKING = {
     console.log('Initial notification message:', message);
     if (message?.data?.url) {
       console.log('Initial URL from notification:', message.data.url);
-      return message.data.url;
+      return message.data.url as string;
     }
 
     console.log('No initial URL found');
@@ -170,34 +131,192 @@ export const APP_LINKING = {
   },
   subscribe(listener: any) {
     const onReceiveURL = ({ url }: { url: string }) => {
+      console.log('URL received in subscribe:', url);
+
       if (url && typeof url === 'string') {
+        // Handle alemx.app.link URLs
+        if (url.includes('alemx.app.link/reels/')) {
+          console.log('Processing alemx.app.link reels URL');
+          try {
+            const urlParts = url.split('/');
+            const reelId = urlParts[urlParts.length - 1];
+
+            // Add safety check for reelId
+            if (!reelId || reelId === 'reels') {
+              console.log('Navigating to Reels list from alemx.app.link');
+              setTimeout(() => {
+                try {
+                  if (
+                    navigationRef.isReady &&
+                    navigationRef.isReady() &&
+                    navigationRef.current
+                  ) {
+                    navigationRef.reset({
+                      index: 0,
+                      routes: [
+                        {
+                          name: 'BottomTabs',
+                          params: {
+                            screen: 'ReelsStack',
+                            params: {
+                              screen: 'Reels',
+                              params: {}
+                            }
+                          }
+                        }
+                      ]
+                    });
+                  } else {
+                    console.warn('Navigation not ready in linking handler');
+                  }
+                } catch (error) {
+                  console.error('Navigation reset error in linking:', error);
+                }
+              }, 1000);
+              return;
+            }
+
+            console.log(
+              'Navigating to reels with specific reel at top from alemx.app.link:',
+              reelId
+            );
+            // Add delay and check for navigation readiness
+            setTimeout(() => {
+              try {
+                if (
+                  navigationRef.isReady &&
+                  navigationRef.isReady() &&
+                  navigationRef.current
+                ) {
+                  navigationRef.reset({
+                    index: 0,
+                    routes: [
+                      {
+                        name: 'BottomTabs',
+                        params: {
+                          screen: 'ReelsStack',
+                          params: {
+                            screen: 'Reels',
+                            params: {
+                              addReelAtTop: reelId,
+                              fromDeeplink: true
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  });
+                } else {
+                  console.warn('Navigation not ready in linking handler');
+                }
+              } catch (error) {
+                console.error('Navigation reset error in linking:', error);
+              }
+            }, 1000);
+          } catch (error) {
+            console.error('Error processing alemx.app.link URL:', error);
+          }
+        }
+
+        // Handle alemx:// URLs
         if (url.startsWith('alemx://posts/')) {
           const splittedUrl = url.split('/');
           const postId = splittedUrl[splittedUrl.length - 1];
-          navigationRef.navigate('Post', { postId: postId as string });
+          setTimeout(() => {
+            if (
+              navigationRef.isReady &&
+              navigationRef.isReady() &&
+              navigationRef.current
+            ) {
+              try {
+                navigationRef.navigate('Post', { postId: postId as string });
+              } catch (error) {
+                console.error('Navigation error in linking:', error);
+              }
+            } else {
+              console.warn('Navigation not ready in linking handler');
+            }
+          }, 1000);
         }
 
         if (url.startsWith('alemx://reels/')) {
-          const splittedUrl = url.split('/');
-          const reelId = splittedUrl[splittedUrl.length - 1];
-          if (reelId === 'reels' || !reelId) {
-            console.log('Navigating to Reels list');
-            navigationRef.navigate('BottomTabs', {
-              screen: 'ReelsStack',
-              params: {
-                screen: 'Reels',
-                params: {}
+          try {
+            const splittedUrl = url.split('/');
+            const reelId = splittedUrl[splittedUrl.length - 1];
+
+            // Add safety check for reelId
+            if (!reelId || reelId === 'reels') {
+              console.log('Navigating to Reels list');
+              setTimeout(() => {
+                try {
+                  if (
+                    navigationRef.isReady &&
+                    navigationRef.isReady() &&
+                    navigationRef.current
+                  ) {
+                    navigationRef.reset({
+                      index: 0,
+                      routes: [
+                        {
+                          name: 'BottomTabs',
+                          params: {
+                            screen: 'ReelsStack',
+                            params: {
+                              screen: 'Reels',
+                              params: {}
+                            }
+                          }
+                        }
+                      ]
+                    });
+                  } else {
+                    console.warn('Navigation not ready in linking handler');
+                  }
+                } catch (error) {
+                  console.error('Navigation reset error in linking:', error);
+                }
+              }, 1000);
+              return;
+            }
+
+            console.log(
+              'Navigating to reels with specific reel at top:',
+              reelId
+            );
+            setTimeout(() => {
+              try {
+                if (
+                  navigationRef.isReady &&
+                  navigationRef.isReady() &&
+                  navigationRef.current
+                ) {
+                  navigationRef.reset({
+                    index: 0,
+                    routes: [
+                      {
+                        name: 'BottomTabs',
+                        params: {
+                          screen: 'ReelsStack',
+                          params: {
+                            screen: 'Reels',
+                            params: {
+                              addReelAtTop: reelId,
+                              fromDeeplink: true
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  });
+                } else {
+                  console.warn('Navigation not ready in linking handler');
+                }
+              } catch (error) {
+                console.error('Navigation reset error in linking:', error);
               }
-            });
-          } else {
-            console.log('Navigating to specific reel:', reelId);
-            navigationRef.navigate('BottomTabs', {
-              screen: 'ReelsStack',
-              params: {
-                screen: 'ReelView',
-                params: { reelId }
-              }
-            });
+            }, 1000);
+          } catch (error) {
+            console.error('Error processing alemx://reels URL:', error);
           }
         }
       } else {

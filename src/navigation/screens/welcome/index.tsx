@@ -7,21 +7,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from 'components/button';
 import StyledFastImage from 'components/styled/fast-image';
 import TextPrimary from 'components/typography/text-primary';
+import VersionInfo from 'components/version-info';
 import type { AuthStackScreenProps } from 'types/navigation';
 
-
 function WelcomeScreen({ navigation }: AuthStackScreenProps<'Welcome'>) {
-
   function handleButtonPress(screen: 'SignUp' | 'Login') {
     navigation.navigate(screen);
   }
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom']}>
-      <StatusBar
-        translucent
-        backgroundColor='transparent'
-      />
+      <StatusBar translucent backgroundColor='transparent' />
       {/* <PermissionsRequest /> */}
       <View className='flex-1 justify-between'>
         <View className='flex-1 relative'>
@@ -31,6 +27,7 @@ function WelcomeScreen({ navigation }: AuthStackScreenProps<'Welcome'>) {
               className='w-full h-[85px]'
               resizeMode={FastImage.resizeMode.contain}
             />
+            <VersionInfo />
             <TextPrimary className='top-2 text-center'>
               YOUR ATTENTION HAS A PRICE
             </TextPrimary>
@@ -44,16 +41,12 @@ function WelcomeScreen({ navigation }: AuthStackScreenProps<'Welcome'>) {
           <TextPrimary className='text-lg text-center mb-5 mx-2'>
             Welcome to all-in-one fintech and social media platform
           </TextPrimary>
-          <Button
-            className='mb-4'
-            onPress={() => handleButtonPress('SignUp')}
-          >
+          <Button className='mb-4' onPress={() => handleButtonPress('SignUp')}>
             Create Account
           </Button>
           <Button
             variant='primary-outlined'
-            onPress={() => handleButtonPress('Login')}
-          >
+            onPress={() => handleButtonPress('Login')}>
             Log In
           </Button>
         </View>

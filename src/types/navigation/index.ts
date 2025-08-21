@@ -51,6 +51,8 @@ export type ReelsStackParamList = {
     initial?: { title: string; svg: React.JSX.Element };
     returnFromMyReels?: boolean;
     type?: 'recommendation' | 'friends';
+    addReelAtTop?: string;
+    fromDeeplink?: boolean;
   };
   ReelView: { reelId: string };
 };

@@ -94,6 +94,8 @@ import ReelsIcon from 'assets/svgs/reels.svg';
 import { RootStackScreenProps } from 'types/navigation';
 import LoadingModal from 'components/modals/loading';
 import { COLORS } from 'lib/colors';
+import { BlurView } from '@react-native-community/blur';
+import PollReels from 'components/poll-reels';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -154,10 +156,13 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
   const trackPlayerReadyRef = useRef(false);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
 
+  const pollSheetRef = useRef<BottomSheetModal>(null);
+  const [isOpenPoll, setIsOpenPoll] = useState(false);
+  const [dataPoll, setDataPoll] = useState<any>(null);
+
   const reelsData = useMemo(() => {
     return storedReels;
   }, [storedReels]);
-  console.log('reelsData', JSON.stringify(data, null, 2));
 
   const onViewableItemsChanged = useRef(({ viewableItems }: any) => {
     if (viewableItems.length > 0 && viewableItems[0].item) {
@@ -223,7 +228,10 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
           title: 'Add to bookmarks',
           svg: <SaveReelsIcon />,
           onPress: () => {
-            handleAddToBookmarksReel(activeItem?.reel_id as string, true);
+            handleAddToBookmarksReel(
+              activeItem?.reel_id as string,
+              activeItem.is_saved
+            );
           }
         },
         {
@@ -764,6 +772,26 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
       return null;
     })();
 
+    async function handlePollToggle(poll: any) {
+      await TrackPlayer.pause();
+      if (pollSheetRef.current && poll.poll) {
+        if (isOpenPoll) {
+          pollSheetRef.current.dismiss();
+          setIsOpenPoll(false);
+        } else {
+          setActiveItem(prev => {
+            if (!prev) return prev;
+            return {
+              ...prev,
+              poll: poll.poll
+            };
+          });
+          pollSheetRef.current.present();
+          setIsOpenPoll(true);
+        }
+      }
+    }
+
     return (
       <View
         style={{ height: height, backgroundColor: COLORS.primaryBg }}
@@ -891,6 +919,38 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
                       Your real
                     </Text>
                   </TouchableOpacity>
+                  {item.poll !== null &&
+                    (IS_IOS ? (
+                      <BlurView
+                        blurType={'dark'}
+                        blurAmount={20}
+                        style={{
+                          marginTop: 10,
+                          width: 60,
+                          height: 28,
+                          borderRadius: 14,
+                          overflow: 'hidden',
+                          backgroundColor: 'rgba(0, 0, 0, 0.025)',
+                          justifyContent: 'center',
+                          alignItems: 'center'
+                        }}>
+                        <TouchableOpacity
+                          className='w-full h-full rounded-full justify-center items-center w-[60px] h-[28px]'
+                          onPress={() => handlePollToggle(item)}>
+                          <Text className='font-inter font-medium text-[12px] text-lm-primary'>
+                            Vote
+                          </Text>
+                        </TouchableOpacity>
+                      </BlurView>
+                    ) : (
+                      <TouchableOpacity
+                        className='mt-2 w-[60px] h-[28px] rounded-full bg-[#6a6f7d] justify-center items-center'
+                        onPress={() => handlePollToggle(item)}>
+                        <Text className='font-inter font-medium text-[12px] text-lm-primary'>
+                          Vote
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
                 </View>
                 {item.caption && (
                   <ReelsTagText
@@ -1424,6 +1484,12 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
               | 'FOLLOWERS'
           }
           blocked_people={activeItem?.blocked_people}
+        />
+        <PollReels
+          sheetRef={pollSheetRef}
+          activeItem={activeItem || undefined}
+          dataPoll={dataPoll}
+          isMyReels={true}
         />
       </SafeAreaView>
     </>

@@ -47,12 +47,13 @@ interface PollReelsProps {
   dataPoll?: any;
   setDataPoll?: (data: any) => void;
   onPollUpdate?: (updatedPoll: any) => void;
+  isMyReels?: boolean;
 }
 
 function PollReels({
   sheetRef,
   activeItem,
-
+  isMyReels = false,
   setDataPoll: _setDataPoll,
   onPollUpdate
 }: PollReelsProps) {
@@ -244,7 +245,7 @@ function PollReels({
                   key={answer.id}
                   className={`relative overflow-hidden rounded-2xl border border-gray-2 bg-dm-primary `}
                   onPress={() => handleVote(poll?.id, answer?.id)}
-                  disabled={poll.is_answered}>
+                  disabled={poll.is_answered || isMyReels}>
                   <View
                     className={`absolute bg-gray-600  h-full z-[-1]`}
                     style={{ width: `${percentage}%` }}
