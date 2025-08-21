@@ -4,7 +4,7 @@ import { getAccessToken } from 'lib/utils/user';
 
 const client = axios.create({
   baseURL: BASE_URL,
-  timeout: 60000,
+  timeout: 300000, // 5 minutes for large uploads
   maxContentLength: Infinity,
   maxBodyLength: Infinity,
   headers: {

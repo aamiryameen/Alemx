@@ -402,6 +402,11 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
     if (isVisibleMenu) {
       setIsVisibleMenu(false);
     }
+
+    if (isOpenPoll) {
+      setIsOpenPoll(false);
+      pollSheetRef.current?.dismiss();
+    }
   }
 
   function handleScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
@@ -654,13 +659,17 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
     reel_id: string,
     _isBookmarks: boolean
   ) {
+    if (_isBookmarks) {
+      showSuccessToast('The reel is already in your bookmarks');
+      handlePressOutside();
+      return;
+    }
+
     try {
       const response = await addToBookmarksReel(reel_id);
 
       if (response?.is_saved) {
-        showSuccessToast('The reel is already in your bookmarks');
-      } else {
-        showErrorToast('The reel is already in your bookmarks');
+        showSuccessToast(response.message);
       }
       // handleRefresh();
       handlePressOutside();
@@ -774,9 +783,9 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
 
     async function handlePollToggle(poll: any) {
       await TrackPlayer.pause();
-      if (pollSheetRef.current && poll.poll) {
+      if (poll.poll) {
         if (isOpenPoll) {
-          pollSheetRef.current.dismiss();
+          pollSheetRef.current?.dismiss();
           setIsOpenPoll(false);
         } else {
           setActiveItem(prev => {
@@ -786,8 +795,12 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
               poll: poll.poll
             };
           });
-          pollSheetRef.current.present();
-          setIsOpenPoll(true);
+          setDataPoll(poll.poll);
+
+          setTimeout(() => {
+            pollSheetRef.current?.present();
+            setIsOpenPoll(true);
+          }, 100);
         }
       }
     }
@@ -903,7 +916,7 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
           <View>
             <View className='absolute bottom-[33px] left-[0px] bg-transparent w-full px-6 flex-col'>
               <View>
-                <View className='flex-row items-center'>
+                <View className='flex-col gap-1'>
                   <TouchableOpacity
                     className='flex-row items-center mr-[10px]'
                     onPress={() => {
@@ -1083,6 +1096,14 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
       lastActiveItemRef.current = activeItem;
     }
   }, [activeItem]);
+
+  useEffect(() => {
+    if (isOpenPoll) {
+      setIsOpenPoll(false);
+      pollSheetRef.current?.dismiss();
+      setDataPoll(null);
+    }
+  }, [activeItem?.id, isOpenPoll]);
 
   useEffect(() => {
     if (isRefetch) {

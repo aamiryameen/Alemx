@@ -172,7 +172,13 @@ function ToastContainer() {
       text2?: string;
       onPress: () => void;
       visibilityTime: number;
-    }) => <ToastUndoContent text1={text1 || ''} text2={text2 || ''} onPress={onPress} />
+    }) => (
+      <ToastUndoContent
+        text1={text1 || ''}
+        text2={text2 || ''}
+        onPress={onPress}
+      />
+    )
   };
 
   return (

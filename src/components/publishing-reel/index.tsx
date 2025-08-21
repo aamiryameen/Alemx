@@ -306,6 +306,26 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
       ) => {
         const isVideo = image.type?.toLowerCase().startsWith('video/');
 
+        // Check video size and duration
+        if (isVideo) {
+          const fileSizeInMB = image.fileSize / (1024 * 1024);
+          if (fileSizeInMB > 100) {
+            showErrorToast(
+              'Video file is too large. Maximum size is 100MB. Please compress your video or choose a smaller file.'
+            );
+            setIsLoading(false);
+            return;
+          }
+
+          if (duration > 60) {
+            showErrorToast(
+              'Video is too long. Maximum duration is 60 seconds.'
+            );
+            setIsLoading(false);
+            return;
+          }
+        }
+
         const wallpaperFile = {
           uri: image.uri.startsWith('/') ? `file://${image.uri}` : image.uri,
           fileName: image.fileName,
@@ -521,10 +541,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
 
           formData.append('music_data', JSON.stringify(musicData));
         }
-        // console.log(
-        //   'formDataReel================',
-        //   JSON.stringify(formData, null, 2)
-        // );
+
         const response = await addReel(formData);
 
         if (response.data.success) {
@@ -542,8 +559,27 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
       }
 
       showSuccessToast('The reel is successfully creating');
-    } catch (error) {
-      console.log('error: ' + error);
+    } catch (error: any) {
+      // Handle specific error types
+      if (error.response?.data?.error === 'VideoBiggerThan100MB') {
+        showErrorToast(
+          'Video file is too large. Maximum size is 100MB. Please compress your video or choose a smaller file.'
+        );
+      } else if (error.response?.status === 400) {
+        showErrorToast(
+          'Invalid file format or corrupted file. Please try with a different video.'
+        );
+      } else if (error.response?.status === 413) {
+        showErrorToast('File too large. Please try with a smaller video.');
+      } else if (
+        error.message?.includes('Network Error') ||
+        error.code === 'NETWORK_ERROR'
+      ) {
+        showErrorToast(
+          'Network error. Please check your connection and try again.'
+        );
+      } else {
+      }
     } finally {
       setIsLoading(false);
     }
