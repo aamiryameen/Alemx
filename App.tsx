@@ -2,9 +2,14 @@ import 'react-native-reanimated';
 import 'react-native-gesture-handler';
 
 import React, { useEffect, useState } from 'react';
-import { StatusBar, ActivityIndicator, View, AppState } from 'react-native';
+import {
+  StatusBar,
+  ActivityIndicator,
+  View,
+  AppState,
+  Linking
+} from 'react-native';
 import { Provider } from 'react-redux';
-import branch from 'react-native-branch';
 import BootSplash from 'react-native-bootsplash';
 import { enableFreeze } from 'react-native-screens';
 import NetInfo from '@react-native-community/netinfo';
@@ -52,10 +57,16 @@ function App() {
   const [initializing, setInitializing] = useState(true);
   const [hasNetConnection, setHasNetConnection] = useState(true);
   const [navigationReady, toggleNavigationReady] = useToggle(false);
-  const { pendingDeeplink, setPendingDeeplink, consumeDeeplink } =
-    useDeeplinkStore();
+  const {
+    pendingDeeplink,
+    setPendingDeeplink,
+    consumeDeeplink,
+    isLoadingDeeplinkReel,
+    setIsLoadingDeeplinkReel
+  } = useDeeplinkStore();
   const [deeplinkLoading, setDeeplinkLoading] = useState(false);
   const lastHandledReelId = React.useRef<string | null>(null);
+
   if (!__DEV__) {
     ErrorUtils.setGlobalHandler(error => {
       crashlytics().recordError(error);
@@ -92,101 +103,90 @@ function App() {
   }, [navigationReady, initializing]);
 
   useEffect(() => {
-    // branch.initSession is not needed; initialization is automatic in the SDK
-    const unsubscribe = branch.subscribe(async ({ error, params }) => {
-      setTimeout(() => {
-        if (error) {
-          console.log('Error from Branch: ' + error);
-          return;
+    // Handle initial URL when app starts
+    const handleInitialURL = async () => {
+      try {
+        const initialURL = await Linking.getInitialURL();
+        console.log('Initial URL:', initialURL);
+
+        if (initialURL) {
+          handleURL(initialURL);
         }
+      } catch (error) {
+        console.error('Error getting initial URL:', error);
+      }
+    };
 
-        console.log('Branch params received:', JSON.stringify(params, null, 2));
+    // Handle URL when app is already running
+    const handleURL = (url: string) => {
+      console.log('Handling URL:', url);
 
-        let reelId = params?.reel_id;
+      // Handle alemx.app.link URLs
+      if (url.includes('alemx.app.link/reels/')) {
+        const urlParts = url.split('/');
+        const reelId = urlParts[urlParts.length - 1];
+
         if (
-          !reelId &&
-          params?.data &&
-          typeof params.data === 'object' &&
-          'reel_id' in params.data
+          reelId &&
+          reelId !== 'reels' &&
+          lastHandledReelId.current !== reelId
         ) {
-          reelId = params.data.reel_id;
-          console.log('Extracted reelId from params.data.reel_id:', reelId);
+          lastHandledReelId.current = reelId;
+          console.log('Found reel ID from URL:', reelId);
+          setPendingDeeplink({ reelId });
         }
+      }
 
-        if (reelId && lastHandledReelId.current !== String(reelId)) {
-          lastHandledReelId.current = String(reelId);
-          console.log(
-            'Branch: Found reelId, setting it as a pending deeplink:',
-            reelId
-          );
-          setPendingDeeplink({ reelId: String(reelId) });
+      // Handle alemx:// URLs
+      if (url.startsWith('alemx://reels/')) {
+        const urlParts = url.split('/');
+        const reelId = urlParts[urlParts.length - 1];
+        if (
+          reelId &&
+          reelId !== 'reels' &&
+          lastHandledReelId.current !== reelId
+        ) {
+          lastHandledReelId.current = reelId;
+          console.log('Found reel ID from alemx:// URL:', reelId);
+          setPendingDeeplink({ reelId });
         }
-      }, 400);
-    });
-    console.log(unsubscribe);
+      }
+    };
 
-    branch.getLatestReferringParams().then(params => {
-      console.log('Branch getLatestReferringParams:', params);
-      let reelId = params?.reel_id;
-      if (
-        !reelId &&
-        params?.data &&
-        typeof params.data === 'object' &&
-        'reel_id' in params.data
-      ) {
-        reelId = params.data.reel_id;
-        console.log(
-          'Extracted reelId from params.data.reel_id (initial):',
-          reelId
-        );
-      }
-      if (reelId && lastHandledReelId.current !== String(reelId)) {
-        lastHandledReelId.current = String(reelId);
-        console.log(
-          'Branch (initial): Found reelId, setting it as a pending deeplink:',
-          reelId
-        );
-        setPendingDeeplink({ reelId: String(reelId) });
-      }
+    // Set up URL listener
+    const subscription = Linking.addEventListener('url', ({ url }) => {
+      console.log('URL event received:', url);
+      handleURL(url);
     });
 
+    // Handle app state changes
     const handleAppStateChange = (nextAppState: string) => {
       if (nextAppState === 'active') {
-        setTimeout(() => {
-          branch.getLatestReferringParams().then(params => {
-            console.log('Branch getLatestReferringParams (AppState):', params);
-            let reelId = params?.reel_id;
-            if (
-              !reelId &&
-              params?.data &&
-              typeof params.data === 'object' &&
-              'reel_id' in params.data
-            ) {
-              reelId = params.data.reel_id;
-              console.log(
-                'Extracted reelId from params.data.reel_id (AppState):',
-                reelId
-              );
+        // Check for latest URL when app becomes active
+        setTimeout(async () => {
+          try {
+            const url = await Linking.getInitialURL();
+            if (url) {
+              console.log('App became active, checking URL:', url);
+              handleURL(url);
             }
-            if (reelId && lastHandledReelId.current !== String(reelId)) {
-              lastHandledReelId.current = String(reelId);
-              console.log(
-                'Branch (AppState): Found reelId, setting it as a pending deeplink:',
-                reelId
-              );
-              setPendingDeeplink({ reelId: String(reelId) });
-            }
-          });
+          } catch (error) {
+            console.error('Error checking URL on app state change:', error);
+          }
         }, 400);
       }
     };
+
     const appStateSub = AppState.addEventListener(
       'change',
       handleAppStateChange
     );
 
+    // Handle initial URL
+    handleInitialURL();
+
     return () => {
-      unsubscribe?.();
+      subscription.remove();
       appStateSub.remove();
     };
   }, [setPendingDeeplink, lastHandledReelId]);
@@ -197,24 +197,106 @@ function App() {
         'Navigation ready, processing pending deeplink for reel ID:',
         pendingDeeplink.reelId
       );
+
+      if (
+        !pendingDeeplink.reelId ||
+        typeof pendingDeeplink.reelId !== 'string'
+      ) {
+        console.error('Invalid reelId in deeplink:', pendingDeeplink.reelId);
+        consumeDeeplink();
+        return;
+      }
+
       setDeeplinkLoading(true);
+      setIsLoadingDeeplinkReel(true);
+
       setTimeout(() => {
-        if (navigationRef.isReady && navigationRef.isReady()) {
-          navigationRef.navigate('BottomTabs', {
-            screen: 'ReelsStack',
-            params: {
-              screen: 'ReelView',
-              params: { reelId: pendingDeeplink.reelId }
-            }
-          });
-          consumeDeeplink();
-        } else {
-          console.warn('Navigation is not ready yet, skipping navigate');
+        try {
+          if (
+            navigationRef.isReady &&
+            navigationRef.isReady() &&
+            navigationRef.current
+          ) {
+            console.log(
+              'Attempting to navigate to reels with specific reel at top:',
+              pendingDeeplink.reelId
+            );
+            navigationRef.reset({
+              index: 0,
+              routes: [
+                {
+                  name: 'BottomTabs',
+                  params: {
+                    screen: 'ReelsStack',
+                    params: {
+                      screen: 'Reels',
+                      params: {
+                        addReelAtTop: pendingDeeplink.reelId,
+                        fromDeeplink: true
+                      }
+                    }
+                  }
+                }
+              ]
+            });
+            consumeDeeplink();
+          } else {
+            console.warn('Navigation is not ready yet, skipping reset');
+            // Try again after a longer delay
+            setTimeout(() => {
+              try {
+                if (
+                  navigationRef.isReady &&
+                  navigationRef.isReady() &&
+                  navigationRef.current
+                ) {
+                  console.log(
+                    'Retrying navigation to reels with specific reel at top:',
+                    pendingDeeplink.reelId
+                  );
+                  navigationRef.reset({
+                    index: 0,
+                    routes: [
+                      {
+                        name: 'BottomTabs',
+                        params: {
+                          screen: 'ReelsStack',
+                          params: {
+                            screen: 'Reels',
+                            params: {
+                              addReelAtTop: pendingDeeplink.reelId,
+                              fromDeeplink: true
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  });
+                  consumeDeeplink();
+                } else {
+                  console.warn('Navigation still not ready after retry');
+                  consumeDeeplink();
+                }
+              } catch (error) {
+                console.error('Retry navigation reset error:', error);
+                consumeDeeplink();
+              }
+            }, 3000);
+          }
+        } catch (error) {
+          console.error('Navigation reset error:', error);
+          consumeDeeplink(); // Still consume to avoid infinite loop
+        } finally {
+          setDeeplinkLoading(false);
         }
-        setDeeplinkLoading(false);
-      }, 1000);
+      }, 3000); // Increased delay to 3000ms
     }
-  }, [pendingDeeplink, navigationReady, consumeDeeplink]);
+  }, [
+    pendingDeeplink,
+    navigationReady,
+    consumeDeeplink,
+    setIsLoadingDeeplinkReel
+  ]);
 
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener(state => {
@@ -241,7 +323,7 @@ function App() {
                       backgroundColor={COLORS.primaryBg}
                       barStyle='light-content'
                     />
-                    {deeplinkLoading && (
+                    {(deeplinkLoading || isLoadingDeeplinkReel) && (
                       <>
                         <StatusBar
                           backgroundColor='black'

@@ -107,7 +107,7 @@ export const TransferItem: FC<{ item: TransferTransaction }> = ({ item }) => {
         : -Number(item.amount),
     [commission, item.amount, isReceiver]
   );
-
+  console.log('item', JSON.stringify(item, null, 2));
   return (
     <AppTouchable
       onPress={onPress}

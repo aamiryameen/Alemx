@@ -34,6 +34,7 @@ import TrackPlayer, {
 } from 'react-native-track-player';
 
 import useUser from 'store/user';
+import useDeeplinkStore from 'store/deeplink';
 import { formatSortReelsType } from 'lib/utils/format-types-reels';
 import { IS_IOS } from 'lib/constants/platform';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
@@ -61,6 +62,7 @@ import { likeReel } from 'services/reels/like-reel';
 import { unlikeReel } from 'services/reels/unlike-reel';
 import { reportReel } from 'services/reels/report-reel';
 import { addToBookmarksReel } from 'services/reels/add-to-bookmarks';
+import { getOneReel } from 'services/reels/get-one-reel';
 import useFollow from 'services/user/use-follow';
 import useUnfollow from 'services/user/use-unfollow';
 import { getProfile } from 'services/user';
@@ -108,6 +110,8 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     itemVisiblePercentThreshold: 50,
     minimumViewTime: 100
   }).current;
+
+  const { setIsLoadingDeeplinkReel } = useDeeplinkStore();
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -245,27 +249,183 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     if (data) {
       const newReels = data.pages.flatMap(page => page.data);
       setStoredReels(prevReels => {
-        const uniqueNewReels = newReels.filter(
-          newReel => !prevReels.some(prevReel => prevReel.id === newReel.id)
-        );
-        return [...prevReels, ...uniqueNewReels];
+        try {
+          // If we have a deeplink reel at the top, preserve it
+          const deeplinkReel =
+            route.params?.addReelAtTop && route.params?.fromDeeplink
+              ? prevReels.find(
+                  reel => reel.reel_id === route.params.addReelAtTop
+                )
+              : null;
+
+          // Filter out duplicates from new data
+          const uniqueNewReels = newReels.filter(
+            newReel => !prevReels.some(prevReel => prevReel.id === newReel.id)
+          );
+
+          // If we have a deeplink reel, put it at the top, then new reels, then existing reels
+          if (deeplinkReel) {
+            const existingReelsWithoutDeeplink = prevReels.filter(
+              reel => reel.reel_id !== route.params.addReelAtTop
+            );
+            return [
+              deeplinkReel,
+              ...uniqueNewReels,
+              ...existingReelsWithoutDeeplink
+            ];
+          } else {
+            // Normal case: just add new reels to existing ones
+            return [...prevReels, ...uniqueNewReels];
+          }
+        } catch (error) {
+          console.error('Error updating storedReels:', error);
+          return prevReels;
+        }
       });
     }
-  }, [data]);
+  }, [data, route.params?.addReelAtTop, route.params?.fromDeeplink]);
 
   const reelsData = useMemo(() => {
     return storedReels;
   }, [storedReels]);
 
+  // Handle deeplink - load specific reel and add it to the top
   useEffect(() => {
-    if (reelsData.length > 0 && !activeItem) {
+    if (route.params?.addReelAtTop && route.params?.fromDeeplink) {
+      const targetReelId = route.params.addReelAtTop;
+
+      // Add safety checks
+      if (!targetReelId || typeof targetReelId !== 'string') {
+        console.error('Invalid addReelAtTop parameter:', targetReelId);
+        setIsLoadingDeeplinkReel(false);
+        navigation.setParams({
+          addReelAtTop: undefined,
+          fromDeeplink: undefined
+        } as any);
+        return;
+      }
+
+      console.log('Loading specific reel for deeplink:', targetReelId);
+
+      // Check if reel is already in the feed
+      const existingReelIndex = storedReels.findIndex(
+        reel => reel.reel_id === targetReelId
+      );
+
+      if (existingReelIndex === -1) {
+        // Reel not found, load it from API
+        const loadSpecificReel = async () => {
+          try {
+            const response = await getOneReel(targetReelId);
+            if (response && response.success && response.data) {
+              console.log('Loaded specific reel, adding to top of feed');
+              // Add the reel to the beginning of storedReels
+              setStoredReels(prevReels => {
+                try {
+                  // Remove if already exists (shouldn't happen, but just in case)
+                  const filteredReels = prevReels.filter(
+                    reel => reel.reel_id !== targetReelId
+                  );
+                  return [response.data, ...filteredReels];
+                } catch (error) {
+                  console.error('Error updating storedReels:', error);
+                  return prevReels;
+                }
+              });
+
+              // Set as active item immediately
+              setActiveItem(response.data || null);
+              setCurrentVisibleIndex(0);
+
+              // Hide the deeplink loader
+              setIsLoadingDeeplinkReel(false);
+
+              // Clear the deeplink parameters
+              try {
+                navigation.setParams({
+                  addReelAtTop: undefined,
+                  fromDeeplink: undefined
+                } as any);
+              } catch (error) {
+                console.error('Error clearing navigation params:', error);
+              }
+            } else {
+              console.error('Invalid response from getOneReel:', response);
+              setIsLoadingDeeplinkReel(false);
+              try {
+                navigation.setParams({
+                  addReelAtTop: undefined,
+                  fromDeeplink: undefined
+                } as any);
+              } catch (error) {
+                console.error('Error clearing navigation params:', error);
+              }
+            }
+          } catch (error) {
+            console.error('Error loading specific reel:', error);
+            // Hide the deeplink loader even if loading failed
+            setIsLoadingDeeplinkReel(false);
+            // Clear the deeplink parameters even if loading failed
+            try {
+              navigation.setParams({
+                addReelAtTop: undefined,
+                fromDeeplink: undefined
+              } as any);
+            } catch (error) {
+              console.error('Error clearing navigation params:', error);
+            }
+          }
+        };
+
+        loadSpecificReel();
+      } else {
+        // Reel already exists in feed, just scroll to it
+        console.log('Reel already exists in feed at index:', existingReelIndex);
+        try {
+          setCurrentVisibleIndex(existingReelIndex);
+          setActiveItem(storedReels[existingReelIndex] || null);
+
+          // Hide the deeplink loader
+          setIsLoadingDeeplinkReel(false);
+
+          // Clear the deeplink parameters
+          navigation.setParams({
+            addReelAtTop: undefined,
+            fromDeeplink: undefined
+          } as any);
+        } catch (error) {
+          console.error('Error handling existing reel:', error);
+          setIsLoadingDeeplinkReel(false);
+        }
+      }
+    }
+  }, [
+    route.params?.addReelAtTop,
+    route.params?.fromDeeplink,
+    storedReels,
+    navigation,
+    setIsLoadingDeeplinkReel
+  ]);
+
+  // Prevent showing feed data until deeplink reel is loaded
+  const shouldShowFeedData = useMemo(() => {
+    // If we have deeplink parameters, don't show feed data until reel is loaded
+    if (route.params?.addReelAtTop && route.params?.fromDeeplink) {
+      return false;
+    }
+    return true;
+  }, [route.params?.addReelAtTop, route.params?.fromDeeplink]);
+
+  // Modified useEffect to respect deeplink loading
+  useEffect(() => {
+    if (reelsData.length > 0 && !activeItem && shouldShowFeedData) {
       const firstItem = reelsData[0];
       if (firstItem) {
         setActiveItem(firstItem);
         setCurrentVisibleIndex(0);
       }
     }
-  }, [reelsData, activeItem, dataPoll]);
+  }, [reelsData, activeItem, dataPoll, shouldShowFeedData]);
 
   useEffect(() => {
     setActiveItem(null);

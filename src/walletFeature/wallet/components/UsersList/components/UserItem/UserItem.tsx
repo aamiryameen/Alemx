@@ -1,18 +1,22 @@
-import { AppText, AppTouchable, AppView } from '@app/walletFeature/wallet/common/components';
+import {
+  AppText,
+  AppTouchable,
+  AppView
+} from '@app/walletFeature/wallet/common/components';
 import { useAppTheme } from '@app/walletFeature/wallet/common/theme';
 import { UserData } from '@app/walletFeature/wallet/redux/types';
 import UserAvatar from 'components/avatar/user';
 
 export function UserItem({
   item,
-  onPress,
+  onPress
 }: {
   item: UserData;
   onPress?: (item: UserData) => void;
 }) {
   const {
     colors,
-    cryptoCurrencyList: { itemContainer, icon },
+    cryptoCurrencyList: { itemContainer, icon }
   } = useAppTheme();
 
   return (
@@ -23,13 +27,13 @@ export function UserItem({
       borderRadius={itemContainer.borderRadius}
       marginBottom={itemContainer.marginBottom}
       height={itemContainer.height}
-      flexDirection="row"
-      alignItems="center"
+      flexDirection='row'
+      alignItems='center'
       paddingHorizontal={itemContainer.paddingHorizontal}
       backgroundColor={colors.primaryLightColor}>
       <AppView
-        alignItems="center"
-        justifyContent="center"
+        alignItems='center'
+        justifyContent='center'
         height={icon.height}
         width={icon.width}
         borderRadius={icon.borderRadius}
@@ -38,24 +42,24 @@ export function UserItem({
         {/* <AppText textStyle="semi_bold_12_18">
           {item.username?.slice(0, 1).toUpperCase() || 'U'}
         </AppText> */}
-          <UserAvatar
-            className='w-10 h-10'
-            source={{ uri: item.profilePhoto! }}
-            category='GRAY'
-          />
+        <UserAvatar
+          className='w-10 h-10'
+          source={{ uri: item.profilePhoto! }}
+          category='GRAY'
+        />
       </AppView>
 
       <AppView flex={1}>
         {!!item.username && (
-          <AppView flexDirection="row" justifyContent="space-between">
-            <AppText textStyle="medium_14_20">{item.username}</AppText>
+          <AppView flexDirection='row' justifyContent='space-between'>
+            <AppText textStyle='medium_14_20'>{item.username}</AppText>
           </AppView>
         )}
-        <AppView flexDirection="row" justifyContent="space-between">
+        <AppView flexDirection='row' justifyContent='space-between'>
           <AppText
             color={item.username ? colors.inputLabelColor : colors.white}
             textStyle={item.username ? 'regular_12_18' : 'medium_14_20'}>
-            {item.email}
+            {`@${item.nickname}`}
           </AppText>
         </AppView>
       </AppView>
