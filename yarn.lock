@@ -7552,7 +7552,7 @@ react-native-linking@^0.0.0:
   dependencies:
     expo-linking "^1.0.0"
 
-react-native-maps@^1.20.1:
+react-native-maps@1.20.1:
   version "1.20.1"
   dependencies:
     "@types/geojson" "^7946.0.13"
@@ -7598,7 +7598,7 @@ react-native-qrcode-svg@^6.3.15:
 react-native-reanimated-carousel@^3.5.1:
   version "3.5.1"
 
-react-native-reanimated@^3.16.6:
+react-native-reanimated@3.16.6:
   version "3.16.6"
   dependencies:
     "@babel/plugin-transform-arrow-functions" "^7.0.0-0"

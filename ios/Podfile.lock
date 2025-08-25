@@ -220,15 +220,15 @@ PODS:
   - libwebp/sharpyuv (1.5.0)
   - libwebp/webp (1.5.0):
     - libwebp/sharpyuv
-  - MMKV (2.1.0):
-    - MMKVCore (~> 2.1.0)
-  - MMKVCore (2.1.1)
+  - MMKV (2.2.3):
+    - MMKVCore (~> 2.2.3)
+  - MMKVCore (2.2.3)
   - nanopb (2.30910.0):
     - nanopb/decode (= 2.30910.0)
     - nanopb/encode (= 2.30910.0)
   - nanopb/decode (2.30910.0)
   - nanopb/encode (2.30910.0)
-  - NextLevelSessionExporter (0.4.6)
+  - NextLevelSessionExporter (0.4.7)
   - PhotoEditorSDK (11.10.2):
     - imglyKit (= 11.10.2)
   - PromisesObjC (2.4.0)
@@ -2440,10 +2440,10 @@ SPEC CHECKSUMS:
   InputMask: 71d291dc54d2deaeac6512afb6ec2304228c0bb7
   JitsiWebRTC: 3a41671ef65a51d7204323814b055a2690b921c7
   libwebp: 02b23773aedb6ff1fd38cec7a77b81414c6842a8
-  MMKV: ce484c1ac40bf76d5f09a0195d2ec5b3d3840d55
-  MMKVCore: 1eb661c6c498ab88e3df9ce5d8ff94d05fcc0567
+  MMKV: 941e8774da0e6fdf12c6b3fcc833ca687ae5a42d
+  MMKVCore: 6d5cc1bacce539f4c974985dfe646fb65a5d27d2
   nanopb: 438bc412db1928dac798aa6fd75726007be04262
-  NextLevelSessionExporter: 4d8aa5e617f1c709724f2453efe5d4628480f65a
+  NextLevelSessionExporter: 74231e7e347424c975f23f77e246a5d372d3fbc6
   PhotoEditorSDK: 8987e884655709757a7031f8407f505617a50fb8
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   PromisesSwift: 9d77319bbe72ebf6d872900551f7eeba9bce2851
@@ -2559,6 +2559,6 @@ SPEC CHECKSUMS:
   VisionCamera: 030bcbf22791d698926e7c0e3b804126165e62e3
   Yoga: dbb1bd5faecc60d38ed0a2f2a75db536c759b334
 
-PODFILE CHECKSUM: 6c33394665dd57d46fd17246cf7fa37cd125e3a8
+PODFILE CHECKSUM: cd4e55540009b9e894d0c305d9bd49d528c664b5
 
 COCOAPODS: 1.16.2
