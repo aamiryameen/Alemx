@@ -277,6 +277,8 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
       if (!isNaN(lat) && !isNaN(lon)) {
         setLocation({ latitude: lat, longitude: lon });
       }
+    } else {
+      setLocation(null);
     }
 
     addLocationRef.current?.present();
