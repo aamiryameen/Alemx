@@ -25,7 +25,7 @@ function SelectDraftScreen({
     refetch,
     isLoading
   } = useRefetchSelectDraft();
-  console.log('+====+===+Draft', JSON.stringify(data, null, 2));
+
   const selectDraftData = useMemo(() => {
     if (data) {
       return data.pages.flatMap(page => page.data).filter(Boolean);

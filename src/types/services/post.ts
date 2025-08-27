@@ -22,6 +22,7 @@ export interface AddPostSendData {
   asset?: string;
   paid_caption?: string;
   allow_comments: boolean;
+  display_mode: 'grid' | 'carousel';
 }
 
 export interface EditPostDataSend {

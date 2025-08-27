@@ -179,6 +179,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   const lastActiveItemRef = useRef<ReelsData | null>(null);
   const [isAppActive] = useState(true);
   const [dataPoll] = useState(null);
+  const [hasInitialized, setHasInitialized] = useState(false);
 
   useEffect(() => {
     if (route.params?.initial) {
@@ -207,21 +208,28 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   useEffect(() => {
     async function playMusic() {
       await TrackPlayer.reset();
-      if (activeItem?.reel_music?.[0]?.music?.music_url) {
+      if (
+        activeItem?.reel_music?.[0]?.music?.music_url &&
+        isScreenFocused &&
+        autoplay &&
+        hasInitialized
+      ) {
         await TrackPlayer.add({
           id: activeItem.id.toString(),
           url: activeItem.reel_music[0].music.music_url,
           title: 'Reel Music',
           artist: ''
         });
-        await TrackPlayer.play();
+        setTimeout(async () => {
+          await TrackPlayer.play();
+        }, 1000);
       }
     }
     playMusic();
     return () => {
       TrackPlayer.stop();
     };
-  }, [activeItem]);
+  }, [activeItem, isScreenFocused, autoplay, hasInitialized]);
 
   useTrackPlayerEvents([Event.PlaybackQueueEnded], async event => {
     if (
@@ -1262,7 +1270,8 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     if (
       !isScreenFocused ||
       !isAppActive ||
-      !activeItem?.reel_music?.[0]?.music?.music_url
+      !activeItem?.reel_music?.[0]?.music?.music_url ||
+      !hasInitialized
     ) {
       return;
     }
@@ -1285,7 +1294,9 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
       title: 'Reel Music',
       artist: ''
     }).then(() => {
-      TrackPlayer.play();
+      setTimeout(async () => {
+        await TrackPlayer.play();
+      }, 500);
     });
 
     return () => {
@@ -1299,13 +1310,23 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         } catch {}
       })();
     };
-  }, [activeItem?.id, activeItem?.reel_music, isScreenFocused, isAppActive]);
+  }, [
+    activeItem?.id,
+    activeItem?.reel_music,
+    isScreenFocused,
+    isAppActive,
+    hasInitialized
+  ]);
 
   useFocusEffect(
     useCallback(() => {
       const onFocus = () => {
         setIsScreenFocused(true);
-        setAutoplay(true);
+
+        setTimeout(() => {
+          setAutoplay(true);
+          setHasInitialized(true);
+        }, 500);
 
         if (route.params?.returnFromMyReels) {
           console.log('Returning from MyReels, refreshing data');

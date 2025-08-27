@@ -11,7 +11,7 @@ import {
 import FastImage from 'react-native-fast-image';
 import Video from 'react-native-video';
 
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import DatePicker from 'react-native-date-picker';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { createThumbnail } from 'react-native-create-thumbnail';
@@ -61,6 +61,7 @@ import TranslateReelIcon from 'assets/svgs/translate-reel.svg';
 import FullScreenIcon from 'assets/svgs/full-screen.svg';
 import CloseIcon from 'assets/svgs/close-reels.svg';
 import NoticeTimeHide from 'components/notice-time-hide';
+import AddLocationSheet from 'components/add-location-reel';
 
 interface PublishingReelProps {
   setStep: (value: number) => void;
@@ -98,6 +99,7 @@ export interface AddReelSendData {
 
 function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
   const navigation = useNavigation();
+  const route = useRoute();
   const videoPlayerRef = useRef<any>(null);
   const [isOpenDatePicker, setIsOpenDatePicker] = useState(false);
   const sheetRef = useRef<BottomSheetModal>(null);
@@ -163,6 +165,31 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
   const uploadedImageIdsRef = useRef<number[]>([]);
   const uploadedCoverIdRef = useRef<number | null>(null);
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
+  const [userRemovedLocation, setUserRemovedLocation] = useState(false);
+  const [location, setLocation] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
+  //   const location = route?.params?.location;
+  //   console.log('route', location);
+
+  useEffect(() => {
+    if (location && !reel.location && !userRemovedLocation) {
+      const fetchLocation = async () => {
+        const data = await fetchLocationData(
+          location.latitude,
+          location.longitude
+        );
+
+        setReel({
+          ...reel,
+          location: data
+        });
+      };
+
+      fetchLocation();
+    }
+  }, [location, setReel, reel.location, reel, userRemovedLocation]);
 
   function handleOpenCaptionSheet() {
     navigation.navigate('CaptionReel', {
@@ -242,10 +269,17 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
       return;
     }
 
-    navigation.navigate('AddLocation', {
-      handleSaveLocation: addLocationToReel,
-      location: reel.location
-    });
+    setUserRemovedLocation(false);
+
+    if (reel.location) {
+      const lat = parseFloat(reel.location.lat as string);
+      const lon = parseFloat(reel.location.lon as string);
+      if (!isNaN(lat) && !isNaN(lon)) {
+        setLocation({ latitude: lat, longitude: lon });
+      }
+    }
+
+    addLocationRef.current?.present();
   }
 
   function renderReelContent(width: number, height: number) {
@@ -663,6 +697,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
     }
   }, [reel]);
 
+  const addLocationRef = useRef<BottomSheetModal>(null);
   return !isEditCover ? (
     <View className='flex-1'>
       {isLoading && <LoadingModal />}
@@ -739,6 +774,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
                     ...reel,
                     location: null
                   });
+                  setUserRemovedLocation(true);
                 }}>
                 <CloseIcon width={20} height={20} />
               </IconButton>
@@ -769,6 +805,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
                     ...reel,
                     poll: null
                   });
+                  setLocation(null);
                 }}>
                 <CloseIcon width={20} height={20} />
               </IconButton>
@@ -957,6 +994,18 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
       <PollReel sheetRef={pollRef} reel={reel} setReel={setReel} />
       <AddPeopleReel sheetRef={addPeopleRef} reel={reel} setReel={setReel} />
       <WhoCanSeeReel sheetRef={whoCanSeeRef} reel={reel} setReel={setReel} />
+      <AddLocationSheet
+        sheetRef={addLocationRef}
+        setLocation={setLocation}
+        location={location}
+        activeLocation={reel.location}
+        onLocationSave={locationData => {
+          setReel({
+            ...reel,
+            location: locationData
+          });
+        }}
+      />
       {isVisibleNotice && (
         <NoticeTimeHide
           isOpen={isVisibleNotice}

@@ -27,6 +27,7 @@ interface Props {
   onSheetClose?: () => void;
   handleBtnCustomClose?: () => void;
   clearFilter?: () => void;
+  rightElement?: React.ReactNode;
 }
 
 function ActionSheet(
@@ -39,7 +40,8 @@ function ActionSheet(
     onSheetClose,
     btnClose = false,
     handleBtnCustomClose,
-    clearFilter
+    clearFilter,
+    rightElement
   }: Props,
   ref: ForwardedRef<BottomSheetModal>
 ) {
@@ -74,7 +76,7 @@ function ActionSheet(
       onDismiss={onSheetClose}
       backgroundStyle={{ backgroundColor: bg ? bg : COLORS.primaryBg }}>
       <View className={isLine ? 'flex-1 px-4 py-0' : 'flex-1 px-5 py-6'}>
-        <View className='flex-row items-center relative py-1'>
+        <View className='flex-row items-center relative py-1 mb-2'>
           {!isLine && !btnClose && (
             <IconButton
               onPress={handleCloseSheet}
@@ -96,13 +98,14 @@ function ActionSheet(
               <View className='h-[4px] w-[100px] bg-gray-85 opacity-10' />
             </View>
           )}
+
           <Headline
             className={`flex-1 text-center font-int-semibold mt-[-2px] ${
               btnClose && 'text-lm-primary mt-[-2px]'
             }`}>
             {title}
           </Headline>
-          {clearFilter && (
+          {clearFilter ? (
             <TouchableOpacity
               onPress={clearFilter}
               className='absolute right-0 top-[0px] z-50 p-[7px]'>
@@ -110,6 +113,8 @@ function ActionSheet(
                 Clear All
               </Text>
             </TouchableOpacity>
+          ) : (
+            rightElement
           )}
         </View>
         {children}

@@ -40,17 +40,24 @@ function AddLocationScreen({
   navigation
 }: RootStackScreenProps<'AddLocation'>) {
   const activeLocation = route?.params?.location;
+  const screen = route?.params?.screen;
+
   const [savedLocation, setSavedLocation] = useState<{
     latitude: number;
     longitude: number;
   } | null>(null);
-
   const handleSaveLocation = useCallback(
     (lat: number, lon: number) => {
       setSavedLocation({ latitude: lat, longitude: lon });
-      navigation.goBack();
+      navigation.navigate(screen, {
+        step: 3,
+        location: {
+          latitude: lat,
+          longitude: lon
+        }
+      });
     },
-    [navigation]
+    [navigation, screen]
   );
   const [searchQuery, setSearchQuery] = useState('');
   const [locations, setLocations] = useState<SearchLocationsData[] | null>([]);
@@ -75,7 +82,6 @@ function AddLocationScreen({
 
   const checkLocationPermission = async (): Promise<boolean> => {
     if (IS_ANDROID) {
-      console.log('checkLocationPermission', IS_ANDROID);
       try {
         const granted = await PermissionsAndroid.request(
           PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION as Permission
@@ -111,7 +117,7 @@ function AddLocationScreen({
     Geolocation.getCurrentPosition(
       position => {
         const { latitude, longitude } = position.coords;
-        console.log('User location obtained:', { latitude, longitude });
+
         setUserLocation({ latitude, longitude });
         setIsLoadingLocation(false);
       },
@@ -257,6 +263,8 @@ function AddLocationScreen({
       requestUserLocation();
     }
   }
+  // console.log('location', JSON.stringify(locations, null, 2));
+  // console.log('activeLocation', JSON.stringify(location, null, 2));
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
@@ -428,7 +436,7 @@ function AddLocationScreen({
               </TouchableOpacity>
             </View>
           )}
-          <View className='absolute left-0 bottom-7 w-full px-4'>
+          <View className='absolute left-0 bottom-7 w-full px-4 z-50'>
             <TouchableOpacity
               className={`flex-1 justify-center items-center bg-red-1 h-[49px] rounded-lg ${
                 !location && 'opacity-50'

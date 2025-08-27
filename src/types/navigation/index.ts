@@ -186,6 +186,7 @@ export type RootStackParamList = {
   AddLocation: {
     handleSaveLocation: (latitude: number, longitude: number) => void;
     location: LocationDataResponse | null;
+    screen?: string;
   };
   LocationReels: {
     location: {

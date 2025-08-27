@@ -66,7 +66,10 @@ import { unlikeReel } from 'services/reels/unlike-reel';
 import { reportReel } from 'services/reels/report-reel';
 import { deleteReel } from 'services/reels/delete-reel';
 import { addToArchiveReel } from 'services/reels/add-to-archive';
-import { addToBookmarksReel } from 'services/reels/add-to-bookmarks';
+import {
+  addToBookmarksReel,
+  removeFromBookmarksReel
+} from 'services/reels/add-to-bookmarks';
 
 import type { DropDownReelsType } from '../reels';
 
@@ -224,14 +227,18 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
 
   const menuTypes: DropDownReelsType[] = activeItem?.allow_download
     ? [
+        // {
+        //   title: 'Remove from bookmarks',
+        //   svg: <SaveReelsIcon color={'red'} />,
+        //   onPress: () => {
+        //     handleRemoveFromBookmarksReel(activeItem?.reel_id as string);
+        //   }
+        // },
         {
           title: 'Add to bookmarks',
           svg: <SaveReelsIcon />,
           onPress: () => {
-            handleAddToBookmarksReel(
-              activeItem?.reel_id as string,
-              activeItem.is_saved
-            );
+            handleAddToBookmarksReel(activeItem?.reel_id as string);
           }
         },
         {
@@ -654,20 +661,46 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
       }
     }
   }
+  // async function handleRemoveFromBookmarksReel(reel_id: string) {
+  //     try {
+  //       const response = await removeFromBookmarksReel(reel_id);
+  //       console.log('response remove', response);
+  //       if (response?.success) {
+  //         setStoredReels(prevReels =>
+  //           prevReels.map(reel => {
+  //             if (reel.reel_id === reel_id) {
+  //               return { ...reel, is_saved: false };
+  //             }
+  //             return reel;
+  //           })
+  //         );
+  //         showSuccessToast('Reel removed from bookmarks');
+  //       } else {
+  //         showErrorToast('Failed to remove the reel from bookmarks');
+  //       }
+  //       showSuccessToast('Reel removed from bookmarks');
+  //     } catch (e) {
+  //       console.error('Error removing from bookmarks: ' + e);
+  //       showErrorToast('Failed to remove the reel from bookmarks');
+  //     }
+  //   }
+  // }
 
-  async function handleAddToBookmarksReel(
-    reel_id: string,
-    _isBookmarks: boolean
-  ) {
-    if (_isBookmarks) {
-      showSuccessToast('The reel is already in your bookmarks');
-      handlePressOutside();
-      return;
-    }
-
+  async function handleAddToBookmarksReel(reel_id: string) {
     try {
       const response = await addToBookmarksReel(reel_id);
-
+      console.log('response', response);
+      if (response?.success) {
+        showSuccessToast(response.message);
+        setStoredReels(prevReels =>
+          prevReels.map(reel => {
+            if (reel.reel_id === reel_id) {
+              return { ...reel, is_saved: true };
+            }
+            return reel;
+          })
+        );
+      }
       if (response?.is_saved) {
         showSuccessToast(response.message);
       }

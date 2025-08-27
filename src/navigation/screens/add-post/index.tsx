@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
   Text,
@@ -57,6 +57,7 @@ import GalleryIcon from 'assets/svgs/gallery.svg';
 import CloseIcon from 'assets/svgs/close.svg';
 import AttachIcon from 'assets/svgs/attachment.svg';
 import LocationIcon from 'assets/svgs/location.svg';
+import { RootStackScreenProps } from 'types/navigation';
 
 export interface MediaFile {
   id: string;
@@ -111,7 +112,7 @@ const fileWidth = (width - screenHorizontalPadding * 2 - fileMargin) / 2;
 const MAX_FILE_SIZE_MB = 10;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
-function AddPostScreen() {
+function AddPostScreen({ route }: RootStackScreenProps<'AddPost'>) {
   const [activePlan, setActivePlan] = useState<'free' | 'paid'>('free');
   const [isFilters, setIsFilters] = useState(false);
   const [freeContent, setFreeContent] = useState<FreeContentData>({
@@ -136,6 +137,21 @@ function AddPostScreen() {
   const ref = useRef<BottomSheetModal>(null);
   const setUser = useUser(state => state.setUser);
   const user = useUser(state => state.user);
+  const locationParams = route?.params?.location;
+
+  useEffect(() => {
+    if (locationParams) {
+      const fetchLocation = async () => {
+        const data = await fetchLocationData(
+          locationParams.latitude,
+          locationParams.longitude
+        );
+        console.log('data', JSON.stringify(data, null, 2));
+        setLocation(data);
+      };
+      fetchLocation();
+    }
+  }, [locationParams]);
 
   function handleChangeDescr(newValue: string, isFree: boolean) {
     if (newValue.length > 2200) return;
@@ -462,6 +478,10 @@ function AddPostScreen() {
   async function addLocationToPost(latitude: number, longitude: number) {
     try {
       const data = await fetchLocationData(latitude, longitude);
+      console.log(
+        'data sdjhciufshvidfhbvifhbvivbefihb',
+        JSON.stringify(data, null, 2)
+      );
       setLocation(data);
 
       navigation.goBack();
@@ -492,7 +512,8 @@ function AddPostScreen() {
 
     navigation.navigate('AddLocation', {
       handleSaveLocation: addLocationToPost,
-      location: location
+      location: location,
+      screen: 'AddPost'
     });
   }
 
@@ -588,7 +609,8 @@ function AddPostScreen() {
           const postData: AddPostSendData = {
             is_paid: paidContent.price > 0,
             images: uploadedImageIdsRef.current,
-            allow_comments: freeContent.allowComments
+            allow_comments: freeContent.allowComments,
+            display_mode: freeContent.display_mode
           };
 
           if (freeContent.descr) {
@@ -983,16 +1005,16 @@ function AddPostScreen() {
                     className='font-sans font-normal text-base text-lm-primary'
                     numberOfLines={1}
                     ellipsizeMode='tail'>
-                    {location.address.city
-                      ? `${location.address.city}, ${location.address.country}`
-                      : location.address.country}
+                    {location?.address?.city
+                      ? `${location?.address?.city}, ${location?.address?.country}`
+                      : location?.address?.country}
                   </Text>
-                  {location.display_name && (
+                  {location?.display_name && (
                     <Text
                       numberOfLines={1}
                       ellipsizeMode='tail'
                       className='font-sans font-normal text-sm text-gray-21'>
-                      {location.display_name}
+                      {location?.display_name}
                     </Text>
                   )}
                 </View>
