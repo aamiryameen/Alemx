@@ -235,7 +235,9 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
         //   }
         // },
         {
-          title: 'Add to bookmarks',
+          title: activeItem?.is_saved
+            ? 'Remove from bookmarks'
+            : 'Add to bookmarks',
           svg: <SaveReelsIcon />,
           onPress: () => {
             handleAddToBookmarksReel(activeItem?.reel_id as string);
@@ -687,23 +689,37 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
   // }
 
   async function handleAddToBookmarksReel(reel_id: string) {
+    console.log('activeItem', JSON.stringify(activeItem?.is_saved, null, 2));
     try {
-      const response = await addToBookmarksReel(reel_id);
-      console.log('response', response);
-      if (response?.success) {
-        showSuccessToast(response.message);
-        setStoredReels(prevReels =>
-          prevReels.map(reel => {
-            if (reel.reel_id === reel_id) {
-              return { ...reel, is_saved: true };
-            }
-            return reel;
-          })
-        );
+      if (activeItem?.is_saved) {
+        const response = await removeFromBookmarksReel(reel_id);
+        console.log('response remove', response);
+        if (response?.success) {
+          showSuccessToast('Reel removed from bookmarks');
+          setActiveItem(prev => ({
+            ...prev,
+            is_saved: false
+          }));
+        }
+      } else {
+        const response = await addToBookmarksReel(reel_id);
+        console.log('response', response);
+        if (response?.success) {
+          showSuccessToast(response.message);
+          setActiveItem(prev => ({
+            ...prev,
+            is_saved: true
+          }));
+        }
+        if (response?.is_saved) {
+          showSuccessToast(response.message);
+          setActiveItem(prev => ({
+            ...prev,
+            is_saved: true
+          }));
+        }
       }
-      if (response?.is_saved) {
-        showSuccessToast(response.message);
-      }
+
       // handleRefresh();
       handlePressOutside();
     } catch (e) {

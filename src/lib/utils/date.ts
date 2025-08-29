@@ -206,7 +206,13 @@ export function formatDateReelsComments(input: string): string {
 }
 
 export function formatDraftDate(input: string): string {
-  const parsed = dayjs(input);
+  const offsetMinutes = new Date().getTimezoneOffset();
+
+  const offsetHours = -offsetMinutes / 60;
+  const newDate = dayjs(input).add(offsetHours, 'hour');
+
+  const parsed = dayjs(newDate);
+
   return parsed.format('MMM D, HH:mm');
 }
 
