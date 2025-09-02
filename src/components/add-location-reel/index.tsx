@@ -18,7 +18,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
-import MapView, { Marker, Region } from 'react-native-maps';
+import MapView, { Marker, PROVIDER_GOOGLE, Region } from 'react-native-maps';
 import Geolocation from 'react-native-geolocation-service';
 
 import {
@@ -74,7 +74,6 @@ function AddLocationSheet({
   const handleSaveLocation = useCallback(
     async (lat: number, lon: number) => {
       setLocation({ latitude: lat, longitude: lon });
-      console.log('savedLocation', lat, lon);
 
       if (onLocationSave) {
         try {
@@ -146,7 +145,7 @@ function AddLocationSheet({
     Geolocation.getCurrentPosition(
       position => {
         const { latitude, longitude } = position.coords;
-
+        console.log('Got user location:', position);
         setUserLocation({ latitude, longitude });
         setIsLoadingLocation(false);
       },
@@ -190,8 +189,6 @@ function AddLocationSheet({
   }
 
   const memoizedMapView = useMemo(() => {
-    // const initialRegion = location || userLocation;
-
     if (location) {
       return (
         <MapView
@@ -201,17 +198,28 @@ function AddLocationSheet({
             const { latitude, longitude } = e.nativeEvent.coordinate;
             setLocation({ latitude, longitude });
           }}
+          showsPointsOfInterest={true}
+          zoomEnabled={true}
+          scrollEnabled={true}
+          pitchEnabled={true}
+          rotateEnabled={true}
+          // provider={PROVIDER_GOOGLE}
           initialRegion={{
-            latitude: location.latitude,
-            longitude: location.longitude,
+            latitude: location?.latitude || 50,
+            longitude: location?.longitude || 30,
             latitudeDelta: 0.01,
             longitudeDelta: 0.01
+          }}
+          toolbarEnabled={false}
+          onPoiClick={e => {
+            const { coordinate } = e.nativeEvent;
+            setLocation(coordinate);
           }}>
           <Marker coordinate={location} />
         </MapView>
       );
     }
-
+    console.log('userLocation', userLocation);
     if (userLocation) {
       return (
         <MapView
@@ -221,9 +229,20 @@ function AddLocationSheet({
             const { latitude, longitude } = e.nativeEvent.coordinate;
             setLocation({ latitude, longitude });
           }}
+          showsPointsOfInterest={true}
+          zoomEnabled={true}
+          scrollEnabled={true}
+          pitchEnabled={true}
+          rotateEnabled={true}
+          // provider={PROVIDER_GOOGLE}
+          toolbarEnabled={false}
+          onPoiClick={e => {
+            const { coordinate } = e.nativeEvent;
+            setLocation(coordinate);
+          }}
           initialRegion={{
-            latitude: userLocation.latitude,
-            longitude: userLocation.longitude,
+            latitude: userLocation?.latitude || 50,
+            longitude: userLocation?.longitude || 30,
             latitudeDelta: 0.01,
             longitudeDelta: 0.01
           }}>
@@ -236,11 +255,17 @@ function AddLocationSheet({
       <MapView
         key='world'
         style={{ flex: 1 }}
-        initialRegion={{
-          latitude: 20,
-          longitude: 0,
-          latitudeDelta: 60,
-          longitudeDelta: 60
+        showsPointsOfInterest={true}
+        zoomEnabled={true}
+        scrollEnabled={true}
+        pitchEnabled={true}
+        rotateEnabled={true}
+        // provider={PROVIDER_GOOGLE}
+        initialRegion={Region.current}
+        toolbarEnabled={false}
+        onPoiClick={e => {
+          const { coordinate } = e.nativeEvent;
+          setLocation(coordinate);
         }}
         onPress={e => {
           const { latitude, longitude } = e.nativeEvent.coordinate;
@@ -250,6 +275,34 @@ function AddLocationSheet({
       </MapView>
     );
   }, [location, userLocation]);
+
+
+  return (
+    <MapView
+      ref={mapRef}
+      style={{ flex: 1 }}
+      initialRegion={{
+        latitude: userLocation?.latitude || 50,
+        longitude: userLocation?.longitude || 30,
+        latitudeDelta: 0.01,
+        longitudeDelta: 0.01
+      }}
+      showsPointsOfInterest={true}
+      zoomEnabled={true}
+      scrollEnabled={true}
+      pitchEnabled={true}
+      rotateEnabled={true}
+      toolbarEnabled={false}
+      // provider={PROVIDER_GOOGLE}
+      onPress={e => {
+        handleLocationSelect(e.nativeEvent.coordinate);
+      }}
+      onPoiClick={e => {
+        handleLocationSelect(e.nativeEvent.coordinate);
+      }}>
+      {location && <Marker coordinate={location} />}
+    </MapView>
+  );
 
   useEffect(() => {
     if (activeLocation && activeLocation.lat && activeLocation.lon) {

@@ -272,6 +272,7 @@ function EditProfileScreen({
       const switcherFunctions: Record<string, () => Promise<User>> = {
         privateProfile: async () => {
           const user = await switchPrivateProfile();
+          console.log('user', user);
           return user as unknown as User;
         },
         showMyStars: async () => {
@@ -454,8 +455,6 @@ function EditProfileScreen({
   );
 
   async function handleSaveChanges(data: UserData) {
-    console.log('edit', '--------+++++++++++++------');
-    // #510 Added minimum and maximum value of username + name
     if (data.name.length < 3) {
       setError('name', { message: 'Name must be at least 3 characters long' });
       return;

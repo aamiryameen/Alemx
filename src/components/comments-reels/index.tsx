@@ -1096,6 +1096,7 @@ function CommentsReels({
                 />
               )}
             </TouchableOpacity>
+            <ToastContainer />
           </Animated.View>
         )}
         <ReportActionSheet
@@ -1109,7 +1110,6 @@ function CommentsReels({
           reelId={reelsId}
           toggleShareReel={toggleShareReel}
         />
-        <ToastContainer />
       </ActionSheet>
     </>
   );

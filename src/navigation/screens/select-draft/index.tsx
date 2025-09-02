@@ -98,6 +98,7 @@ function SelectDraftScreen({
       ]
         .filter(Boolean)
         .join(' ');
+      console.log('item', item.created);
 
       return (
         <View style={{ width: cardWidth }}>

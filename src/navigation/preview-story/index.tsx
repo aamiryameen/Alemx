@@ -1267,19 +1267,20 @@ function PreviewStory({
             </View>
             <View>
               <View>
-                <TouchableOpacity
-                  className='flex-col items-center relative mt-5'
-                  onPress={handleLikeStory}
-                  disabled={user?.user_id === currentUser?.user_id}>
-                  {activeStory?.isLiked ? (
-                    <HeartFullIcon width={37} height={34} />
-                  ) : (
-                    <HeartIcon width={37} height={34} />
-                  )}
-                  <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
-                    {activeStory?.totalLikes || 0}
-                  </Text>
-                </TouchableOpacity>
+                {user?.user_id !== currentUser?.user_id && (
+                  <TouchableOpacity
+                    className='flex-col items-center relative mt-5'
+                    onPress={handleLikeStory}>
+                    {activeStory?.isLiked ? (
+                      <HeartFullIcon width={37} height={34} />
+                    ) : (
+                      <HeartIcon width={37} height={34} />
+                    )}
+                    <Text className='font-inter text-[13px] font-medium text-lm-primary mt-1'>
+                      {activeStory?.totalLikes || 0}
+                    </Text>
+                  </TouchableOpacity>
+                )}
                 <TouchableOpacity
                   className='flex-col items-center mt-4'
                   onPress={handleOpenSheet}>
