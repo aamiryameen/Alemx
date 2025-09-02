@@ -28,3 +28,4 @@ export const destroyTrackPlayer = async () => {
     console.error('Error destroying TrackPlayer:', error);
   }
 };
+

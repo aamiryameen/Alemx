@@ -1,6 +1,8 @@
 import axios from 'axios';
 import { BASE_URL } from '@env';
 
+console.log('Current BASE_URL:', BASE_URL);
+
 import client from 'lib/utils/client';
 import { UserConfig } from 'services/user/config';
 import { getAccessToken, setUserCredentials } from 'lib/utils/user';
