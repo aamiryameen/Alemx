@@ -6,3 +6,6 @@ declare module '@env' {
   export const SECURE_STORAGE_KEY: string;
   export const MF_LICENSE_KEY: string;
 }
+
+import { BASE_URL } from '@env';
+console.log('Current BASE_URL:', BASE_URL);
