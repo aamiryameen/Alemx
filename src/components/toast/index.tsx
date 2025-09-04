@@ -19,11 +19,12 @@ interface ToastContentProps {
   icon: React.ReactNode;
   text1: string;
   text2: string;
+  padding?: string;
 }
 
-function ToastContent({ icon, text1, text2 }: ToastContentProps) {
+function ToastContent({ icon, text1, text2, padding }: ToastContentProps) {
   return (
-    <View className='w-full px-4 max-h-16'>
+    <View className={`w-full ${padding} max-h-16 `}>
       <View className='w-full h-auto border border-gray-2 rounded-lg'>
         {IS_IOS ? (
           <BlurView
@@ -76,14 +77,16 @@ function ToastContent({ icon, text1, text2 }: ToastContentProps) {
 function ToastUndoContent({
   text1,
   text2,
-  onPress
+  onPress,
+  padding = 'px-4'
 }: {
   text1: string;
   text2: string;
   onPress: () => void;
+  padding?: string;
 }) {
   return (
-    <View className='w-full px-4 max-h-16'>
+    <View className={`w-full ${padding} max-h-16`}>
       <View className='w-full h-auto border border-gray-2 rounded-lg'>
         {IS_IOS ? (
           <BlurView
@@ -137,7 +140,7 @@ function ToastUndoContent({
   );
 }
 
-function ToastContainer() {
+function ToastContainer({ padding }: { padding?: string }) {
   const { top, bottom } = useSafeAreaInsets();
 
   const toastConfig = {
@@ -146,6 +149,7 @@ function ToastContainer() {
         icon={<SuccessIcon className='mr-2' />}
         text1={text1 || ''}
         text2={text2 || ''}
+        padding={padding}
       />
     ),
     error: ({ text1, text2 }: { text1?: string; text2?: string }) => (
@@ -153,6 +157,7 @@ function ToastContainer() {
         icon={<ErrorIcon className='mr-2' width={32} height={32} />}
         text1={text1 || ''}
         text2={text2 || ''}
+        padding={padding}
       />
     ),
     warning: ({ text1, text2 }: { text1?: string; text2?: string }) => (
@@ -160,6 +165,7 @@ function ToastContainer() {
         icon={<WarningIcon className='mr-2' width={32} height={32} />}
         text1={text1 || ''}
         text2={text2 || ''}
+        padding={padding}
       />
     ),
     undo: ({
@@ -177,6 +183,7 @@ function ToastContainer() {
         text1={text1 || ''}
         text2={text2 || ''}
         onPress={onPress}
+        padding={padding}
       />
     )
   };

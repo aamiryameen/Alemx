@@ -178,18 +178,13 @@ function AddStoryScreen({
   }, [currentStep]);
 
   useEffect(() => {
-    async function fetchStory() {
-      if (storyId) {
-        console.log('story: ' + JSON.stringify(story, null, 2));
-      }
-    }
+    async function fetchStory() {}
     if (storyId) {
       fetchStory();
     }
   }, [storyId]);
 
   useEffect(() => {
-    // Ініціалізація TrackPlayer при монтуванні
     TrackPlayer.setupPlayer();
     return () => {
       TrackPlayer.reset();
@@ -197,7 +192,7 @@ function AddStoryScreen({
   }, []);
 
   // useEffect(() => {
-  //   // Коли змінюється music, додаємо новий трек
+
   //   async function playMusic() {
   //     await TrackPlayer.reset();
   //     if (music?.uri) {
@@ -729,13 +724,13 @@ function AddStoryScreen({
     setStep(3);
   }
 
-  return !device || isLoading ? (
+  return device || isLoading ? (
     <LoadingModal />
   ) : (
     <>
       {step === 1 && (
         <View className='relatie flex-1 justify-center'>
-          <Camera
+          {/* <Camera
             ref={cameraRef}
             device={device}
             isActive={true}
@@ -745,7 +740,7 @@ function AddStoryScreen({
             zoom={zoom}
             torch={flashOn ? 'on' : 'off'}
             className='flex-1 w-full'
-          />
+          /> */}
           <View className='absolute flex-1 h-auto bottom-[250px] z-50'>
             <ScrollView
               horizontal

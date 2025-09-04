@@ -2,17 +2,16 @@ import { FlashList } from '@shopify/flash-list';
 import FilteredImageWrapper from 'components/filtered-image-wrapper';
 import ScreenHeader from 'components/screen-header';
 import TextSecondary from 'components/typography/text-secondary';
-import { showSuccessToast } from 'lib/utils/toast';
 import { formatDraftDate } from 'lib/utils/date';
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef, useEffect } from 'react';
 import { Dimensions, Text, TouchableOpacity, View } from 'react-native';
 import Video from 'react-native-video';
 import useRefetchSelectDraft from 'services/reels/get-select-draft';
-import { publishDraftReel } from 'services/reels/publish-draft-reel';
 import { RootStackScreenProps } from 'types/navigation';
 import { ReelsData } from 'types/services/reels';
 import ReelsIcon from 'assets/svgs/reels.svg';
 import LoadingModal from 'components/modals/loading';
+import { useFocusEffect } from '@react-navigation/native';
 
 function SelectDraftScreen({
   navigation
@@ -26,12 +25,25 @@ function SelectDraftScreen({
     isLoading
   } = useRefetchSelectDraft();
 
+  useFocusEffect(
+    useCallback(() => {
+      refetch();
+    }, [refetch])
+  );
+
   const selectDraftData = useMemo(() => {
     if (data) {
       return data.pages.flatMap(page => page.data).filter(Boolean);
     }
     return [];
   }, [data]);
+
+  useEffect(() => {
+    if (selectDraftData.length === 0 && !isLoading) {
+      refetch();
+    }
+  }, [selectDraftData.length, isLoading, refetch]);
+
   const CARD_MARGIN = 3;
   const NUM_COLUMNS = 3;
   const screenWidth = Dimensions.get('window').width;
@@ -44,6 +56,24 @@ function SelectDraftScreen({
     return item.id.toString();
   }, []);
   const videoRefs = useRef(new Map());
+
+  const handlePublishDraft = useCallback(
+    async (reel: ReelsData) => {
+      try {
+        // await publishDraftReel(reelId);
+        // await refetch();
+        // showSuccessToast('The reel is successfully creating');
+        // navigation.goBack();
+        navigation.navigate('AddReel' as any, {
+          reel: reel,
+          step: 2
+        });
+      } catch (e) {
+        console.log('Error publish reel: ' + e);
+      }
+    },
+    [navigation]
+  );
 
   const renderItem = useCallback(
     ({ item, index }: { item: ReelsData; index: number }) => {
@@ -98,7 +128,6 @@ function SelectDraftScreen({
       ]
         .filter(Boolean)
         .join(' ');
-      console.log('item', item.created);
 
       return (
         <View style={{ width: cardWidth }}>
@@ -135,7 +164,7 @@ function SelectDraftScreen({
         </View>
       );
     },
-    [cardWidth]
+    [cardWidth, selectDraftData.length, handlePublishDraft]
   );
 
   const loadMoreSelectDraft = useCallback(() => {
@@ -143,21 +172,6 @@ function SelectDraftScreen({
       fetchNextPage();
     }
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
-
-  async function handlePublishDraft(reel: ReelsData) {
-    try {
-      // await publishDraftReel(reelId);
-      // await refetch();
-      // showSuccessToast('The reel is successfully creating');
-      // navigation.goBack();
-      navigation.navigate('AddReel', {
-        reel: reel,
-        step: 2
-      });
-    } catch (e) {
-      console.log('Error publish reel: ' + e);
-    }
-  }
 
   return (
     <>

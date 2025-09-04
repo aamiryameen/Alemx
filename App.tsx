@@ -351,7 +351,7 @@ function App() {
                         {!hasNetConnection && (
                           <Offline setHasNetConnection={setHasNetConnection} />
                         )}
-                        <ToastContainer />
+                        <ToastContainer padding='px-4' />
                       </>
                     )}
                   </BottomSheetModalProvider>
