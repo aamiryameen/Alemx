@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import Modal from 'react-native-modal';
 import { BlurView } from '@react-native-community/blur';
 
+import { IS_IOS } from 'lib/constants/platform';
 import SuccessIcon from 'assets/svgs/success-reels.svg';
 
 interface NoticeModalProps {
@@ -28,25 +29,33 @@ const NoticeTimeHide = ({ isOpen, setIsOpen, text }: NoticeModalProps) => {
       {showContent && (
         <View className='justify-center flex-row'>
           <View className='w-[140px] h-[140px] relative overflow-hidden rounded-[34px]'>
-            <View className='w-full h-full bg-gray-2 border border-gray-2 rounded-[34px] flex-col items-center justify-center z-10'>
-              <SuccessIcon width={32} height={32} />
-              <Text className='font-inter font-medium text-base text-lm-primary mt-6 mx-3 text-center'>
-                {text}
-              </Text>
-            </View>
-            <BlurView
-              style={{
-                flex: 1,
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0
-              }}
-              blurType='chromeMaterialDark'
-              blurAmount={24}
-              reducedTransparencyFallbackColor='black'
-            />
+            {IS_IOS ? (
+              <BlurView
+                blurType='dark'
+                blurAmount={20}
+                style={{
+                  flex: 1,
+                  borderRadius: 34,
+                  overflow: 'hidden',
+                  backgroundColor: 'rgba(0, 0, 0, 0.025)',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  paddingVertical: 24,
+                  justifyContent: 'space-between'
+                }}>
+                <SuccessIcon width={32} height={32} />
+                <Text className='font-inter font-medium text-base text-lm-primary mx-3 text-center'>
+                  {text}
+                </Text>
+              </BlurView>
+            ) : (
+              <View className='w-full h-full bg-[#6a6f7d] border border-gray-2 rounded-[34px] flex-col items-center justify-center'>
+                <SuccessIcon width={32} height={32} />
+                <Text className='font-inter font-medium text-base text-lm-primary mt-6 mx-3 text-center'>
+                  {text}
+                </Text>
+              </View>
+            )}
           </View>
         </View>
       )}

@@ -84,12 +84,16 @@ import PlusIcon from 'assets/svgs/plus.svg';
 import PointsIcon from 'assets/svgs/points.svg';
 import RepostReelsIcon from 'assets/svgs/report-reels.svg';
 import SaveReelsIcon from 'assets/svgs/save-reels.svg';
+import DislikeReelsIcon from 'assets/svgs/dislike-reels.svg';
+import DownloadReelsIcon from 'assets/svgs/download-reels.svg';
+import SettingsReelsIcon from 'assets/svgs/settings-reel.svg';
 import ShareReelsIcon from 'assets/svgs/share-reels.svg';
 import PersonReelsIcon from 'assets/svgs/person-reels.svg';
 import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
 
 import { BlurView } from '@react-native-community/blur';
 import PollReels from 'components/poll-reels';
+import NoticeTimeHide from 'components/notice-time-hide';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -115,7 +119,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   }).current;
 
   const { setIsLoadingDeeplinkReel } = useDeeplinkStore();
-
+  const [isVisibleNotice, setIsVisibleNotice] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
@@ -155,8 +159,8 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   const [isOpenShare, setIsOpenShare] = useState(false);
   const [isOpenComments, setIsOpenComments] = useState(false);
   const [isOpenPoll, setIsOpenPoll] = useState(false);
-  const [feedType, setFeedType] = useState<'recommendation' | 'friends'>(
-    'recommendation'
+  const [feedType, setFeedType] = useState<'recommended' | 'friends'>(
+    'recommended'
   );
   const [isLoadingFollow, setIsLoadingFollow] = useState(false);
   const {
@@ -449,7 +453,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
       title: 'RECOMMENDED',
       svg: <LikeReelsIcon />,
       onPress: () => {
-        setFeedType('recommendation');
+        setFeedType('recommended');
         setActiveSort({
           title: 'RECOMMENDED',
           svg: <LikeReelsIcon />
@@ -510,26 +514,41 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
       }
     },
     {
+      title: 'Save to device',
+      svg: <DownloadReelsIcon />,
+      onPress: () => {
+        handlePressOutside();
+      }
+    },
+    {
       title: activeItem?.is_saved
         ? 'Remove from bookmarks'
         : 'Add to bookmarks',
       svg: <SaveReelsIcon />,
       onPress: () => handleAddToBookmarksReel(activeItem?.reel_id as string)
     },
-    // {
-    //   title: 'NOT_INTERESTED',
-    //   svg: <DislikeReelsIcon />,
-    //   onPress: () => {
-    //     handlePressOutside();
-    //   }
-    // },
     {
-      title: 'REPORT',
-      svg: <RepostReelsIcon color='white' />,
+      title: 'NOT_INTERESTED',
+      svg: <DislikeReelsIcon />,
+      onPress: () => {
+        handlePressOutside();
+      }
+    },
+    {
+      title: 'Settings',
+      svg: <SettingsReelsIcon />,
+      onPress: () => {
+        handlePressOutside();
+      }
+    },
+    {
+      title: 'Report',
+      svg: <RepostReelsIcon color='#ff8000' />,
       onPress: () => {
         handlePressOutside();
         handleOpenSheetReport();
-      }
+      },
+      customColor: 'text-[#ff8000]'
     }
   ];
 
@@ -540,7 +559,8 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         const response = await removeFromBookmarksReel(reel_id);
         console.log('response remove', response);
         if (response?.success) {
-          showSuccessToast('Reel removed from bookmarks');
+          // showSuccessToast('Reel removed from bookmarks');
+          setIsVisibleNotice(true);
           setActiveItem(prev => ({
             ...prev,
             is_saved: false
@@ -550,14 +570,16 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         const response = await addToBookmarksReel(reel_id);
         console.log('response', response);
         if (response?.success) {
-          showSuccessToast(response.message);
+          // showSuccessToast(response.message);
+          setIsVisibleNotice(true);
           setActiveItem(prev => ({
             ...prev,
             is_saved: true
           }));
         }
         if (response?.is_saved) {
-          showSuccessToast(response.message);
+          // showSuccessToast(response.message);
+          setIsVisibleNotice(true);
           setActiveItem(prev => ({
             ...prev,
             is_saved: true
@@ -570,6 +592,10 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     } catch (e) {
       console.log('Error save reel: ' + e);
       showErrorToast('Failed to save the reel');
+    } finally {
+      setTimeout(() => {
+        setIsVisibleNotice(false);
+      }, 2000);
     }
   }
 
@@ -1594,6 +1620,17 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         dataPoll={dataPoll}
         onPollUpdate={handlePollUpdate}
       />
+      {isVisibleNotice && (
+        <NoticeTimeHide
+          isOpen={isVisibleNotice}
+          setIsOpen={() => setIsVisibleNotice(false)}
+          text={
+            activeItem?.is_saved
+              ? 'Added to bookmarks'
+              : 'Removed from bookmarks'
+          }
+        />
+      )}
     </SafeAreaView>
   );
 }
