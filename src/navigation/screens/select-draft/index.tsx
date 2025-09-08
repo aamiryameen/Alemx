@@ -21,28 +21,23 @@ function SelectDraftScreen({
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-    refetch,
+    refetchSelectDraft,
     isLoading
   } = useRefetchSelectDraft();
 
   useFocusEffect(
     useCallback(() => {
-      refetch();
-    }, [refetch])
+      refetchSelectDraft();
+    }, [refetchSelectDraft])
   );
 
   const selectDraftData = useMemo(() => {
     if (data) {
-      return data.pages.flatMap(page => page.data).filter(Boolean);
+      const result = data.pages.flatMap(page => page.data).filter(Boolean);
+      return result;
     }
     return [];
   }, [data]);
-
-  useEffect(() => {
-    if (selectDraftData.length === 0 && !isLoading) {
-      refetch();
-    }
-  }, [selectDraftData.length, isLoading, refetch]);
 
   const CARD_MARGIN = 3;
   const NUM_COLUMNS = 3;
@@ -61,7 +56,7 @@ function SelectDraftScreen({
     async (reel: ReelsData) => {
       try {
         // await publishDraftReel(reelId);
-        // await refetch();
+        // await refetchSelectDraft();
         // showSuccessToast('The reel is successfully creating');
         // navigation.goBack();
         navigation.navigate('AddReel' as any, {

@@ -423,8 +423,6 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
     setCurrentIndex(index);
     setCurrentTime(0);
     handlePressOutside();
-
-    // Скидаємо паузу при гортанні
     setIsPause({});
   }
 

@@ -32,7 +32,11 @@ function useSelectDraft() {
       return allPages.length + 1;
     },
     initialPageParam: 1,
-    enabled: !!user?.id
+    enabled: !!user?.id,
+    staleTime: 0,
+    refetchOnWindowFocus: false,
+    refetchOnMount: true,
+    retry: 3
   });
 }
 
@@ -41,9 +45,12 @@ function useRefetchSelectDraft() {
 
   const refetchSelectDraft = async () => {
     try {
-      await query.refetch();
+      const result = await query.refetch();
+
+      return result;
     } catch (error) {
-      console.error('Failed to refetch user reels:', error);
+      console.error('Failed to refetch select draft:', error);
+      throw error;
     }
   };
 

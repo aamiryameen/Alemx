@@ -46,7 +46,11 @@ function PickSmileReel({ sheetRef, handlePickStiker }: PickSmileReelProps) {
       title='Stickers'
       bg='rgba(21, 22, 35, 1)'>
       <View className='w-full mt-[18px] flex-1'>
-        <SearchReels value={searchValue} handleChange={handleSearch} />
+        <SearchReels
+          value={searchValue}
+          handleChange={handleSearch}
+          placeholder='Search'
+        />
         <View className='flex-row mt-[28px]'>
           {filters.map((item, index) => (
             <TouchableOpacity
