@@ -5,6 +5,7 @@
   "scripts": {
     "android": "react-native run-android",
     "ios": "react-native run-ios",
+    "pod:install": "cd ios && pod install",
     "lint": "eslint .",
     "start": "react-native start",
     "start clean": "react-native start --reset-cache",
@@ -107,7 +108,7 @@
     "react-native-tab-view": "^3.5.2",
     "react-native-text-input-mask": "^3.2.0",
     "react-native-toast-message": "^2.2.0",
-    "react-native-track-player": "^4.1.1",
+    "react-native-track-player": "^4.1.2",
     "react-native-video": "^6.8.2",
     "react-native-videoeditorsdk": "^3.3.0",
     "react-native-vision-camera": "^4.6.3",
