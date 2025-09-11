@@ -74,7 +74,7 @@ function PublicProfileFollowButton({ userId, isFollowing, username }: Props) {
     <>
       {(followPending || unfollowPending) && <LoadingModal />}
       <TouchableOpacity
-        className='bg-gray-2 rounded-2xl flex-row gap-2 px-6  py-2 pb-3  justify-center items-center'
+        className='bg-gray-2 rounded-xl flex-row gap-2 px-6  py-2 pb-3  justify-center items-center'
         onPress={handlePress}>
           <UserFollow />
         <Text className='font-int-regular text-[13px] font-normal text-lm-primary'>

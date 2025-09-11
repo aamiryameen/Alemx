@@ -70,6 +70,7 @@ import LoadingIndicator from 'components/loading-indicator';
 import { UserCategory } from 'types/common/UserCategorization';
 import PopoverMenuModal from 'components/popover-menu-modal';
 import { NotificationMenuListProps } from 'components/notification-menu-list';
+import { updateNotificationSetting, type NotificationType } from 'services/user/notification-settings';
 
 function PublicProfileScreen({
   route,
@@ -78,7 +79,7 @@ function PublicProfileScreen({
   const { show } = useContext(AppToastContext);
   const id = route.params?.id;
   const save = route.params?.save;
-
+  
   const { top } = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheetModal>(null);
   const [selectedTabId, setSelectedTabId] = useState(
@@ -112,7 +113,7 @@ function PublicProfileScreen({
       (navigation as any).replace('NotFound', {});
     }
   }, [error, navigation]);
-
+console.log(">>>>>>+++????", publicUser);
   const [isVisibleNotice, setIsVisibleNotice] = useState<boolean>(false);
   const { data: referralData } = useReferralLink({
     user_id: publicUser?.user_id
@@ -200,24 +201,72 @@ function PublicProfileScreen({
     //   text: 'Receive Money'
     // },
   ];
+  // Notification handler
+  const handleNotification = async (type: NotificationType, currentState: boolean) => {
+    console.log(">>>>>>+++++type", type);
+    console.log(">>>>>>+++++currentState", currentState);
+    try {
+      if (!publicUser?.user_id) {
+        show({
+          message: 'User ID is required',
+          type: 'error',
+          autoHide: true,
+          position: 'center',
+          textWeight: 'bold',
+          textColor: 'white'
+        });
+        return;
+      }
+
+      await updateNotificationSetting({
+        user_id: publicUser.user_id,
+        notification_type: type,
+        enabled: !currentState // Toggle the current state
+      });
+
+      show({
+        message: `${!currentState ? 'Enabled' : 'Disabled'} ${type} notifications`,
+        type: 'success',
+        autoHide: true,
+        position: 'center',
+        textWeight: 'bold',
+        textColor: 'white'
+      });
+
+      // Refresh the user profile to update notification states
+      await refetch();
+      setBellNotification(false);
+    } catch (error) {
+      console.error(`Error updating ${type} notification:`, error);
+      show({
+        message: 'Failed to update notification settings',
+        type: 'error',
+        autoHide: true,
+        position: 'center',
+        textWeight: 'bold',
+        textColor: 'white'
+      });
+    }
+  };
+
   const notificationBtns: NotificationMenuListProps[] = [
     {
       icon: <AudioVideoIcon color='rgba(255, 255, 255, 1)' />,
-      text: publicUser?.is_story_notification_on ? 'Notify about stories' : 'Turn off story notifications',
+      text: publicUser?.is_story_notification_on ? 'Turn off story notifications' : 'Notify about stories',
       textColor: '#FFFFFF',
-      onPress: () => handleBookMarkUser(publicUser?.is_bookmarked)
+      onPress: () => handleNotification('stories', publicUser?.is_story_notification_on ?? false)
     },
     {
       icon: <PostNotificationIcon color='rgba(255, 255, 255, 1)' />,
-      text: publicUser?.is_post_notification_on? 'Notify About Post' : 'Turn off post notification',
+      text: publicUser?.is_post_notification_on ? 'Turn off post notifications' : 'Notify about posts',
       textColor: '#FFFFFF',
-      onPress: () => handleSelectedFriend(publicUser?.id ?? 0, publicUser?.is_selected_friend ?? false)
+      onPress: () => handleNotification('posts', publicUser?.is_post_notification_on ?? false)
     }, 
     {
       icon: <ReelNotificationIcon width={20} height={20} color='rgba(255, 255, 255, 1)' />,
-      text: publicUser?.is_reel_notification_on ? 'Notify about reels' : 'Turn off reel notification',
+      text: publicUser?.is_reel_notification_on ? 'Turn off reel notifications' : 'Notify about reels',
       textColor: '#FFFFFF',
-      onPress: () => handleCopyUserProfile()
+      onPress: () => handleNotification('reels', publicUser?.is_reel_notification_on ?? false)
     },
   ];
 

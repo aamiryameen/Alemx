@@ -1,13 +1,20 @@
 import client from 'lib/utils/client';
 import { UserConfig } from 'services/user/config';
+import { Asset } from 'react-native-image-picker';
 
-interface ReportUserData {
-  reported_profile_id: number;  // Changed to number only since the API expects numeric ID
-  report_category: string;
-  notes: string;
-}
+export async function reportUser(formData: FormData) {
+    console.log("Sending FormData to API");
+    
+    return await client.post(`${UserConfig.reportUser}`, formData, {
+        headers: {
+            'Content-Type': 'multipart/form-data',
+        },
+    }).then(res => res.data);
 
-export async function reportUser(data: ReportUserData) {
-  const res = await client.post(`${UserConfig.reportUser}`, data);
-  return res.data;
+    const res = await client.post(`${UserConfig.reportUser}`, formData, {
+        headers: {
+            'Content-Type': 'multipart/form-data',
+        },
+    });
+    return res.data;
 }

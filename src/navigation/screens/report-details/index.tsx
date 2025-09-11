@@ -33,25 +33,33 @@ const ReportDetailsScreen = ({
 }: RootStackScreenProps<'ReportDetails'>) => {
   const [comment, setComment] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [attachments, setAttachments] = useState<Asset[]>([]);
+  const [attachments, setAttachments] = useState<Asset[]>([]); // TODO: Consider changing to string[] for URIs only
   const { show } = useContext(AppToastContext);
 
   const handlePickImage = async () => {
-    // Check if the user has reached the maximum number of attachments (e.g., 4)
-    if (attachments.length >= 4) {
-      Alert.alert('Maximum Attachments', 'You can only attach a maximum of 4 files.');
+    const MAX_ATTACHMENTS = 4;
+    const COMPRESSION_QUALITY = 0.8;
+
+    // Check if the user has reached the maximum number of attachments
+    if (attachments.length >= MAX_ATTACHMENTS) {
+      Alert.alert('Maximum Attachments', `You can only attach a maximum of ${MAX_ATTACHMENTS} files.`);
       return;
     }
     
     try {
       const result = await launchImageLibrary({
         mediaType: 'photo',
-        selectionLimit: 4 - attachments.length,
-        quality: 0.8,
+        selectionLimit: MAX_ATTACHMENTS - attachments.length,
+        quality: COMPRESSION_QUALITY,
+        presentationStyle: 'fullScreen',
       });
 
-      if (result.assets) {
-        setAttachments(prev => [...prev, ...result.assets!]);
+      if (result.assets && result.assets.length > 0) {
+        // Filter out any assets without URIs
+        const validAssets = result.assets.filter(asset => asset.uri);
+        if (validAssets.length > 0) {
+          setAttachments(prev => [...prev, ...validAssets]);
+        }
       }
     } catch (error) {
       console.error('Error picking image:', error);
@@ -64,10 +72,19 @@ const ReportDetailsScreen = ({
   };
 
   const handleSubmit = async () => {
+    // Validate required fields
     if (!comment.trim()) {
       Alert.alert(
         "Comment Required",
         "Please provide details in the comment section."
+      );
+      return;
+    }
+
+    if (attachments.length === 0) {
+      Alert.alert(
+        "Image Required",
+        "Please attach at least one image to support your report."
       );
       return;
     }
@@ -79,16 +96,32 @@ const ReportDetailsScreen = ({
         throw new Error('Profile ID is required');
       }
 
-      const reportData = {
-        reported_profile_id: userData.profileId, // profileId is already a number according to the type
-        report_category: category.title,
+      // Prepare the JSON data without files
+      const jsonData = {
+        reported_profile_id: userData.profileId,
+        report_category: category.id,
         notes: comment.trim()
       };
       
-      console.log('Sending report data:', reportData); // For debugging
+      // Create FormData and append JSON data
+      const formData = new FormData();
+      formData.append('data', JSON.stringify(jsonData));
       
-      // Make the API call
-      await reportUser(reportData);
+      // Append each file separately
+      attachments.forEach(asset => {
+        if (asset.uri) {
+          formData.append('files', {
+            uri: asset.uri,
+            type: asset.type || 'image/jpeg',
+            name: asset.fileName || 'image.jpg'
+          } as any);
+        }
+      });
+      
+      console.log('Sending report data:', { jsonData, filesCount: attachments.length });
+      
+      // Make the API call with the FormData
+      await reportUser(formData);
        show({
           message: `User reported successfully`,
           type: 'success',
@@ -218,10 +251,11 @@ const ReportDetailsScreen = ({
           <TouchableOpacity 
             onPress={handlePickImage}
             className="flex-row items-center py-2"
+            disabled={attachments.length >= 4}
           >
-            <AddIcon width={24} height={24} color="#007AFF" />
-            <TextPrimary className="text-[#007AFF] text-base font-int-semibold ml-2">
-              Add files (optional)
+            <AddIcon width={24} height={24} color={attachments.length >= 4 ? '#3A3A3C' : '#007AFF'} />
+            <TextPrimary className={`text-base font-int-semibold ml-2 ${attachments.length >= 4 ? 'text-[#3A3A3C]' : 'text-[#007AFF]'}`}>
+              Add files ({4 - attachments.length} remaining)
             </TextPrimary>
           </TouchableOpacity>
         </ScrollView>
