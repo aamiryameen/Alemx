@@ -16,6 +16,10 @@ async function getProfileById({ id, save }: { id: string; save?: boolean }) {
     const { data, success, is_blocked, blocked_by } =
       res.data as GetPublicProfileResponse;
 
+    if (!success) {
+      throw new Error('Failed to fetch profile');
+    }
+
     return {
       ...data,
       is_blocked,
@@ -23,6 +27,7 @@ async function getProfileById({ id, save }: { id: string; save?: boolean }) {
     };
   } catch (error) {
     console.log('error:', error);
+    throw error;
   }
 }
 

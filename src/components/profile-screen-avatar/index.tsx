@@ -19,7 +19,7 @@ function ProfileScreenAvatar({
   return (
     <TouchableOpacity
       disabled={!imageUrl}
-      className={`w-[80px] h-[80px] self-center ${className}`}
+      className={`w-[96px] h-[96px] self-center ${className}`}
       {...rest}>
       <UserAvatar
         category={category}

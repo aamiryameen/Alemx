@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   View,
   StatusBar,
@@ -6,6 +6,7 @@ import {
   Text,
   TouchableOpacity
 } from 'react-native';
+import Clipboard from '@react-native-clipboard/clipboard';
 import {
   SafeAreaView,
   useSafeAreaInsets
@@ -13,7 +14,7 @@ import {
 import { FlashList } from '@shopify/flash-list';
 import { useMutation } from '@tanstack/react-query';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { CommonActions, useFocusEffect } from '@react-navigation/native';
+import { CommonActions, useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 
 import useUser from 'store/user';
@@ -24,10 +25,9 @@ import IconButton from 'components/icon-button';
 import PublicProfileFollowButton from './follow';
 import NoticeModal from 'components/NoticeModal';
 import { showSuccessToast } from 'lib/utils/toast';
-import { IS_ANDROID } from 'lib/constants/platform';
 import ProfilePosts from 'components/profile-posts';
 import LoadingModal from 'components/modals/loading';
-import { blockUser, unBlockUser } from 'services/user/block-user';
+import { blockUser, reportUser, unBlockUser } from 'services/user/block-user';
 import useUserPosts from 'services/posts/get-user-posts';
 import StyledFastImage from 'components/styled/fast-image';
 import MenuSheetButton from 'components/menu-sheet-button';
@@ -46,19 +46,36 @@ import { PROFILE_TAB_BUTTONS } from 'lib/constants/profile-tab-buttons';
 import type { PublicProfileStackScreenProps } from 'types/navigation';
 import BackIcon from 'assets/svgs/arrow-left-sec.svg';
 import PointsIcon from 'assets/svgs/points.svg';
-import BlockIcon from 'assets/svgs/block.svg';
-import MoneyIcon from 'assets/svgs/money.svg';
-import ShareIcon from 'assets/svgs/share-story.svg';
-import SendMoneyIcon from 'assets/svgs/send-money.svg';
-import ReceiveMoneyIcon from 'assets/svgs/receive-money.svg';
+import BookMark from 'assets/svgs/bookmark.svg';
 import StarIcon from 'assets/svgs/empty-star.svg';
 import StarFullIcon from 'assets/svgs/star.svg';
+import NotificationIcon from 'assets/svgs/notification.svg';
+import DollarCircle from 'assets/svgs/dollar-circle.svg';
+import GroupPeople from 'assets/svgs/group-people-2.svg';
+import CopyText from 'assets/svgs/copyText.svg';
+import ReportIcon from 'assets/svgs/report-reels.svg';
+import BlackListIcon from 'assets/svgs/blackList.svg';
+import AudioVideoIcon from 'assets/svgs/audio-video.svg';
+import PostNotificationIcon from  'assets/svgs/post-notification.svg';
+import ReelNotificationIcon from 'assets/svgs/reels.svg';
+import PostLockIcon from 'assets/svgs/postLockIcon.svg'
 import { getSettingsMessageByUserId } from 'services/user';
+import TextSmall from 'components/typography/text-small';
+import { addToBookmarkUser, removeFromBookmarkUser } from 'services/user/bookmark-user';
+import { addUserToSelectedFriendList, removeUserFromSelectedFriendList } from 'services/user/selected-friend-list-user';
+import { AppToastContext } from 'walletFeature/wallet/common/components/AppToast/context';
+import ReportActionSheet from 'components/report-action-sheet';
+import { useGetFinancialData } from 'services/user/get-financial-data';
+import LoadingIndicator from 'components/loading-indicator';
+import { UserCategory } from 'types/common/UserCategorization';
+import PopoverMenuModal from 'components/popover-menu-modal';
+import { NotificationMenuListProps } from 'components/notification-menu-list';
 
 function PublicProfileScreen({
   route,
   navigation
 }: PublicProfileStackScreenProps<'Profile'>) {
+  const { show } = useContext(AppToastContext);
   const id = route.params?.id;
   const save = route.params?.save;
 
@@ -67,6 +84,18 @@ function PublicProfileScreen({
   const [selectedTabId, setSelectedTabId] = useState(
     PROFILE_TAB_BUTTONS[0]?.id!
   );
+  
+  const reportRef = useRef<BottomSheetModal>(null);
+
+  const handleOpenReportSheet = useCallback(() => {
+    reportRef.current?.present();
+  }, []);
+
+  const handleCloseReportSheet = useCallback(() => {
+    if (reportRef?.current) {
+      reportRef.current.dismiss();
+    }
+  }, []);
 
   const user = useUser(state => state.user);
   const isOwner = user?.user_id == id;
@@ -78,10 +107,9 @@ function PublicProfileScreen({
     refetch,
     error
   } = useProfileById({ id, save });
-  console.log(publicUser);
   useEffect(() => {
     if (error) {
-      navigation.replace('NotFound');
+      (navigation as any).replace('NotFound', {});
     }
   }, [error, navigation]);
 
@@ -91,24 +119,78 @@ function PublicProfileScreen({
   });
   const referralLink = referralData?.data?.url;
 
+  const { data: userFinancialData, isLoading: isFinancialDataLoading } = useGetFinancialData(publicUser?.user_id);
+ 
+  // Ensure monetary values render with two decimals and do not blow up layout
+  const formatTwoDecimals = useCallback((value?: string | number | null) => {
+    if (value === null || value === undefined) return '0.00';
+    const num = Number(value);
+    if (!isFinite(num)) return '0.00';
+    return num.toFixed(2);
+  }, []);
+ 
   const profileBtns: MenuSheetButtonProps[] = [
     {
-      icon: <BlockIcon />,
-      text: publicUser?.is_blocked ? 'Unblock User' : 'Block User',
-      onPress: () => handleVisibleNotice()
+      icon: <BookMark color='rgba(255, 255, 255, 1)' />,
+      text: publicUser?.is_bookmarked ? 'Remove from bookmarks' : 'Add to bookmarks',
+      textColor: '#FFFFFF',
+      onPress: () => handleBookMarkUser(publicUser?.is_bookmarked)
+    },
+    {
+      icon: <GroupPeople color='rgba(255, 255, 255, 1)' />,
+      text: publicUser?.is_selected_friend? 'Remove from Selected friends' : 'Add to Selected friends',
+      textColor: '#FFFFFF',
+      onPress: () => handleSelectedFriend(publicUser?.id ?? 0, publicUser?.is_selected_friend ?? false)
     },
     // {
-    //   icon: <MoneyIcon color='#717171' />,
+    //   icon: <BlockIcon color='rgba(255, 255, 255, 1)' />,
+    //   text: publicUser?.is_blocked ? 'Unblock User' : 'Block User',
+    //   textColor: '#FFFFFF',
+    //   onPress: () => handleVisibleNotice()
+    // }, 
+    {
+      icon: <CopyText color='rgba(255, 255, 255, 1)' />,
+      text: true ? 'Copy' : 'copy',
+      textColor: '#FFFFFF',
+      onPress: () => handleCopyUserProfile()
+    },
+    {
+      icon: (
+        <View className='pl-[3px]'>
+          <StarIcon color='rgba(255, 255, 255, 1)' width={20} height={20} />
+        </View>
+      ),
+      text: publicUser?.is_star ? 'Remove a star' : 'Give a star',
+      textColor: '#FFFFFF',
+      onPress: () =>
+        publicUser?.is_star ? handleDeleteStarUser() : handleAssignStarUser()
+    },
+    {
+      icon: <ReportIcon color='rgba(255, 128, 0, 1)' />,
+      text: 'Report',
+      textColor: '#FF8000', 
+      onPress: () => handleReportUser()
+    },
+     {
+      icon: <BlackListIcon color='rgba(113, 113, 113, 1)' />,
+      text: publicUser?.is_blocked ? 'Remove from blacklist' : 'Add to Blacklist',
+      textColor: '#FF8000', 
+      onPress: () => handleBlockUser()
+    },
+
+    // {
+    //   icon: <MoneyIcon color='#717171' />
     //   text: 'Attention Price'
     // },
-    {
-      icon: <ShareIcon color='rgba(113, 113, 113, 1)' width={24} height={24} />,
-      text: 'Share Profile',
-      onPress: () => {
-        handleSheetDismiss();
-        handleOpenSheet();
-      }
-    },
+    // {
+    //   icon: <ShareIcon color='rgba(113, 113, 113, 1)' width={24} height={24} />,
+    //   text: 'Share Profile',
+    //   onPress: () => {
+    //     handleSheetDismiss();
+    //     handleOpenSheet();
+    //   }
+    // },
+    
     // {
     //   icon: <SendMoneyIcon />,
     //   text: 'Send Money'
@@ -117,16 +199,26 @@ function PublicProfileScreen({
     //   icon: <ReceiveMoneyIcon />,
     //   text: 'Receive Money'
     // },
+  ];
+  const notificationBtns: NotificationMenuListProps[] = [
     {
-      icon: (
-        <View className='pl-[3px]'>
-          <StarIcon color='rgba(113, 113, 113, 1)' width={20} height={20} />
-        </View>
-      ),
-      text: publicUser?.is_star ? 'Remove a star' : 'Given a star',
-      onPress: () =>
-        publicUser?.is_star ? handleDeleteStarUser() : handleAssignStarUser()
-    }
+      icon: <AudioVideoIcon color='rgba(255, 255, 255, 1)' />,
+      text: publicUser?.is_story_notification_on ? 'Notify about stories' : 'Turn off story notifications',
+      textColor: '#FFFFFF',
+      onPress: () => handleBookMarkUser(publicUser?.is_bookmarked)
+    },
+    {
+      icon: <PostNotificationIcon color='rgba(255, 255, 255, 1)' />,
+      text: publicUser?.is_post_notification_on? 'Notify About Post' : 'Turn off post notification',
+      textColor: '#FFFFFF',
+      onPress: () => handleSelectedFriend(publicUser?.id ?? 0, publicUser?.is_selected_friend ?? false)
+    }, 
+    {
+      icon: <ReelNotificationIcon width={20} height={20} color='rgba(255, 255, 255, 1)' />,
+      text: publicUser?.is_reel_notification_on ? 'Notify about reels' : 'Turn off reel notification',
+      textColor: '#FFFFFF',
+      onPress: () => handleCopyUserProfile()
+    },
   ];
 
   const {
@@ -171,6 +263,8 @@ function PublicProfileScreen({
     message_price: null,
     reply_price: null
   });
+  const [modalVisible, setModalVisible] = useState<boolean>(false);
+  const [bellNotification, setBellNotification] = useState<boolean>(false)
   const [isLoadingUserSettings, setIsLoadingUserSettings] = useState(false);
   const fetchSettingsMessage = async () => {
     try {
@@ -227,8 +321,12 @@ function PublicProfileScreen({
   }, []);
 
   const handleMenuPress = useCallback(() => {
-    menuSheetRef.current?.present();
+    setModalVisible(true)
+    // menuSheetRef.current?.present();
   }, []);
+  const handleBellNotification = useCallback(()=>{
+      setBellNotification(true)
+  },[])
 
   const handleSheetDismiss = useCallback(() => {
     if (menuSheetRef?.current) {
@@ -327,6 +425,74 @@ function PublicProfileScreen({
     setIsVisibleNotice(true);
     handleSheetDismiss();
   }
+  
+  async function handleBookMarkUser(isBookMarked: boolean = false) {
+    try {
+      if(isBookMarked){
+        // handle Remove from BookMark api call
+        await removeFromBookmarkUser(publicUser?.user_id as string)
+        show({
+          message: `Remove from bookmarks`,
+          type: 'success',
+          autoHide: true,
+          position: 'center',
+          textWeight: 'bold',
+          textColor: 'white'
+        });
+      } else {
+        // handle Add into BookMark api call
+        const data = await addToBookmarkUser(publicUser?.user_id as string)
+        show({
+          message: 'User added to bookmarks',
+          type: 'success',
+          autoHide: true,
+          position: 'center',
+          textWeight: 'bold',
+          textColor: 'white'
+        });
+      }
+      // Refresh the user profile data to update the bookmark status
+      refetch();
+    } catch (error) {
+      console.log(Error)
+    }
+  }
+
+
+  async function handleSelectedFriend(userId: number, isSelectedFriend: boolean) {
+    try {
+      if(isSelectedFriend){
+        // handle Remove from BookMark api call
+        await removeUserFromSelectedFriendList({friend_id: [userId]})
+        // showSuccessToast('Removed from selected friend');
+        show({
+          message: `${publicUser?.username} Removed from selected friend`,
+          type: 'success',
+          autoHide: true,
+          position: 'center',
+          textWeight: 'bold',
+          textColor: 'white'
+        });
+      } else {
+        // handle Add into BookMark api call
+        const data = await addUserToSelectedFriendList({friend_id: [userId]})
+        // showSuccessToast('User added to selected friend');
+        show({
+          message: `${publicUser?.username} added to your selected friend`,
+          type: 'success',
+          autoHide: true,
+          position: 'center',
+          textWeight: 'bold',
+          textColor: 'white'
+        });
+        
+      }
+      // Refresh the user profile data to update the bookmark status
+      refetch();
+    } catch (error) {
+      console.log(Error)
+    }
+  }
 
   function formatNumber(num: number): string {
     if (num >= 1000) {
@@ -345,17 +511,51 @@ function PublicProfileScreen({
   async function handleBlockUser() {
     try {
       if (publicUser?.is_blocked) {
-        await unBlockUser(publicUser?.id as string);
-        showSuccessToast('User successfully unblocked');
+        await unBlockUser(publicUser?.id.toString() ?? '');
+        show({
+          message: 'User is UnBlocked',
+          type: 'success',
+          autoHide: true,
+          position: 'center',
+          textWeight: 'bold',
+          textColor: 'white'
+        });
       } else {
-        await blockUser(publicUser?.id as string);
-        showSuccessToast('User successfully blocked');
+        await blockUser(publicUser?.id.toString() ?? '');
+        show({
+          message: 'User was blocked',
+          type: 'success',
+          autoHide: true,
+          position: 'center',
+          textWeight: 'bold',
+          textColor: 'white'
+        });
       }
       await refetch();
       setIsVisibleNotice(false);
     } catch (error) {
-      console.error('Error deleting post:', error);
+      console.error(`Error in ${publicUser?.is_blocked ? 'unblocking' : 'blocking'} user:`, error);
     }
+  }
+
+  async function handleReportUser() {
+    // if (reason && publicUser?.user_id) {
+    //   try {
+    //     await reportUser(publicUser?.user_id, reason);
+    //     showSuccessToast('Report successfully sent');
+    //     handleCloseReportSheet();
+    //     await refetch();
+    //   } catch (e) {
+    //     console.log('Error send report: ' + e);
+    //   }
+    // }
+    (navigation as any).navigate('ReportProfile', {
+      profileId: publicUser?.id,
+      userId: publicUser?.user_id,
+      username: publicUser?.username,
+      profilePhoto: publicUser?.profile_photo,
+      category: publicUser?.category as UserCategory
+    });
   }
 
   async function allRefetch() {
@@ -370,24 +570,43 @@ function PublicProfileScreen({
       publicUser && (
         <View>
           <StyledFastImage
-            className='w-full h-[198px] rounded-b-[32px]'
+            className='w-full h-[272px] rounded-t-[16px]'
             source={
               publicUser?.wallpaper
                 ? { uri: publicUser?.wallpaper }
                 : require('assets/images/default-wallpaper.webp')
             }
           />
+          <View className='flex-row items-center justify-between pl-[12px] pr-[16px] py-[16px] absolute top-10 left-0 right-0'>
+          <View>
           <IconButton
             onPress={handleBack}
-            style={{ top: top + (IS_ANDROID ? 10 : 0) }}
-            className='w-10 h-10 absolute left-4 '>
+            // style={{ top: top + (IS_ANDROID ? 10 : 0) }}
+            className='w-10 h-10 bg-white-alpha rounded-full p-2'>
             <BackIcon />
           </IconButton>
-          <View className='mt-[-40px]'>
+          </View>
+          <View className='flex-row items-center justify-between gap-5'>
+            <TouchableOpacity
+              className='bg-white-alpha w-10 h-10 rounded-full p-2 items-center justify-center'
+              onPress={handleBellNotification}
+              accessibilityLabel='Notifications'
+            >
+              <NotificationIcon />
+            </TouchableOpacity>
+            <IconButton
+                  className='relative  bg-white-alpha h-10 w-10 rounded-full  border-0'
+                  onPress={handleMenuPress}>
+                  <PointsIcon color='white' width={24} height={24} />
+                </IconButton>
+          </View>
+          </View>
+          <View className='mt-[-60px] rounded-tl-[50px] bg-[#131420] rounded-tr-[50px]'>
             <ProfileScreenAvatar
               onPress={handleAvatarPress}
-              category={publicUser?.category}
+              category={publicUser?.category as UserCategory}
               imageUrl={publicUser?.profile_photo}
+              className='border-4 border-[#131420] rounded-full mt-[-50px]'
             />
             <View className='flex-row items-center justify-center'>
               <Title className='text-2xl text-center mt-4'>
@@ -402,7 +621,7 @@ function PublicProfileScreen({
                 />
               )}
             </View>
-            <TextPrimary className='text-center text-blue-500 mb-1'>
+            <TextPrimary className='text-center text-[#FFFFFFCC] text-[15px] font-normal font-int-regular  mb-1 '>
               @{publicUser?.nickname}
             </TextPrimary>
             {publicUser?.description && (
@@ -436,8 +655,121 @@ function PublicProfileScreen({
                 </Text>
               </View>
             </View> */}
+
+              {/* {!isOwner && !publicUser?.blocked_by &&  ( */}
+              {/* {!isOwner && !publicUser?.blocked_by && !publicUser?.private_profile  ? ( */}
+              {!isOwner && !publicUser?.blocked_by && !publicUser?.is_private  ? (
+              <View className='flex-row items-center gap-4 justify-between mx-4  mt-6'>
+                <View>
+                <PublicProfileFollowButton
+                  userId={id}
+                  username={publicUser?.username ?? ''}
+                  isFollowing={publicUser?.is_following ?? false}
+                />
+                </View>
+                <View>
+                <PublicProfileChatButton
+                  userId={id}
+                  settingsMessage={settingsMessage}
+                />
+                </View>
+                <View className='w-11 h-11 border flex-row items-center justify-center border-gray-10 rounded-lg mb-2 relative left-[-10px]'>
+                    <DollarCircle />
+                </View>
+              </View>
+             ):(
+              <>
+               <View className='flex-row items-center justify-center  mx-8 mt-6 mr-4'>
+                 {/* Segmented Control Container */}
+                 <View className='flex-row gap-4'>
+                   {/* Follow Button - Left side with rounded left corners */}
+                   <TouchableOpacity
+                    className={`${publicUser?.is_following ? 'bg-slate-500' : 'bg-red'  } rounded-lg flex-row items-center justify-center h-11 px-4 flex-1`}
+                  >
+
+                     <PublicProfileFollowButton
+                  userId={id}
+                  username={publicUser?.username}
+                  isFollowing={publicUser?.is_following}
+                />
+                   </TouchableOpacity>
+                   
+                   {/* Dollar Button - Right side with rounded right corners */}
+                   <TouchableOpacity
+                     className='bg-gray-800 border border-gray-600 rounded-lg flex items-center justify-center h-11 w-11'
+                     onPress={() => {
+                       // Handle dollar button action - could open a modal or navigate
+                       console.log('Dollar button pressed');
+                       // You can add dollar-related functionality here
+                     }}
+                   >
+                     <DollarCircle width={20} height={20} />
+                   </TouchableOpacity>
+                 </View>
+                 
+                 {/* Loading Modal for Follow Actions */}
+                
+                 </View>
+                 </>
+             )}
+
+            <View className='flex-row justify-between items-center mx-8 px-2 mt-4'>
+            <View className='flex-column justify-center items-center'>
+            <View>
+              <Text 
+              className='text-[13px] font-normal text-[#FFFFFF99] font-int-regular'
+              >All Time Profit
+              </Text>
+            </View>
+            <View>
+              <TextPrimary numberOfLines={1}>
+                {true
+                  ? isFinancialDataLoading
+                    ? <LoadingIndicator/>
+                    : formatTwoDecimals(userFinancialData?.all_time_profit)
+                  : '*********'}
+              </TextPrimary>
+            </View>
+            </View>
+            <View className='flex-column'>
+            <View>
+              <TextSmall 
+              className='text-[13px] font-normal text-[#FFFFFF99] font-int-regular'
+              >Balance
+              </TextSmall>
+            </View>
+            <View>
+              <TextPrimary numberOfLines={1}>
+                {true
+                  ? isFinancialDataLoading
+                    ? <LoadingIndicator/>
+                    : formatTwoDecimals(userFinancialData?.balance_usd)
+                  : '*********'}
+              </TextPrimary>
+            </View>
+            </View>
+            <View className='flex-column'>
+            <View>
+              <TextSmall 
+              className='text-[13px] font-normal text-[#FFFFFF99] font-int-regular'
+              >Monthly Earnings
+              </TextSmall>
+            </View>
+            <View>
+              <TextPrimary numberOfLines={1}>
+                {true
+                  ? isFinancialDataLoading
+                    ? <LoadingIndicator/>
+                    : (userFinancialData?.monthly_earning == null
+                        ? '0.00'
+                        : formatTwoDecimals(userFinancialData?.monthly_earning))
+                  : '*********'}
+              </TextPrimary>
+            </View>
+            </View>
+            </View>
             {!publicUser?.blocked_by && (
-              <View className='mx-8 rounded-lg flex-row items-center justify-between mt-6'>
+              <View className='mx-[23px] rounded-lg flex-row items-center bg-blue-16  px-4 py-2 justify-between mt-6'>
                 <TouchableOpacity className='items-center'>
                   <Text className='font-inter text-base font-medium text-lm-primary'>
                     {publicUser?.total_posts}
@@ -480,7 +812,7 @@ function PublicProfileScreen({
               </View>
             )}
 
-            {!isOwner && !publicUser?.blocked_by && (
+            {/* {!isOwner && !publicUser?.blocked_by && (
               <View className='flex-row items-center mx-4 mt-6'>
                 <PublicProfileFollowButton
                   userId={id}
@@ -497,18 +829,21 @@ function PublicProfileScreen({
                   <PointsIcon color='white' width={24} height={24} />
                 </IconButton>
               </View>
-            )}
-            {!publicUser?.private_profile && !publicUser?.blocked_by && (
-              <View className='flex-row items-center justify-between my-3 px-5'>
-                {PROFILE_TAB_BUTTONS.map(tab => (
+            )} */}
+             {!publicUser?.is_private && !publicUser?.blocked_by ? (
+              <View className='flex-row items-center justify-between gap-2 mx-8 py-2 my-3'>
+                {PROFILE_TAB_BUTTONS.map(tab => {
+                  const Icon = tab.icon;
+                  return (
                   <TouchableOpacity
                     key={tab.id}
-                    className={`flex-1 justify-center items-center border-b h-8 ${
+                     className={`flex-1 flex-row gap-2 w-8 h-8 justify-center items-center ${
                       tab.id === selectedTabId
-                        ? 'border-red-1'
+                        ? 'bg-white-alpha rounded-lg pb-2 relative top-1'
                         : 'border-transparent'
                     }`}
                     onPress={() => setSelectedTabId(tab.id)}>
+                            {Icon ? <Icon width={16} height={16} /> : null}
                     <Text
                       className={`text-xs font-normal ${
                         tab.id === selectedTabId ? 'opacity-100' : 'opacity-30'
@@ -516,8 +851,27 @@ function PublicProfileScreen({
                       {tab.text}
                     </Text>
                   </TouchableOpacity>
-                ))}
+                )})}
               </View>
+            ):(
+              <>
+      <View className="items-center px-8 py-6 mb-10">
+      <View className="w-16 h-16  items-center justify-center mb-3">
+              <PostLockIcon />
+      </View>
+
+      <Text className="text-white text-[24px] font-semibold text-center">
+        This is a private profile
+      </Text>
+
+      <Text className="text-[#9AA0B4] text-base text-center leading-6 mt-3">
+        Send {publicUser?.username ?? 'this user'} a follow request{'\n'}
+        to see their profile.
+      </Text>
+    </View>
+    <View className='mb-10' />
+
+              </>
             )}
           </View>
         </View>
@@ -718,12 +1072,31 @@ function PublicProfileScreen({
     setPhotosVideos(videosPostData?.pages.flatMap(page => page) || []);
   }, [videosPostData]);
 
+  function handleCopyUserProfile() {
+    const link = referralLink || (publicUser?.username ? `https://api.alemx.com/user/profile/${publicUser?.user_id}` : '');
+    if (link) {
+      Clipboard.setString(link);
+      show({
+        message: 'Copied',
+        type: 'success',
+        autoHide: true,
+        position: 'center',
+        textWeight: 'bold',
+        textColor: 'white'
+      });
+    } else {
+      
+    }
+  }
+
   return isLoading || isLoadingUserSettings ? (
     <LoadingModal />
   ) : (
-    <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
+    <SafeAreaView className='flex-1 rounded-t-[16px] bg-[#131420]'  edges={['bottom', 'left', 'right']}>
       <StatusBar translucent backgroundColor='transparent' />
       {publicUser?.blocked_by ? (
+        renderHeaderItem()
+      ): publicUser?.is_private && !isOwner ? (
         renderHeaderItem()
       ) : (
         <FlashList
@@ -775,12 +1148,17 @@ function PublicProfileScreen({
         handleBtnClick={handleBlockUser}
         type='bad'
       />
+      {/* <ReportActionSheet
+        sheetRef={reportRef}
+        handleSendReport={handleReportUser}
+      /> */}
       <MenuSheet ref={menuSheetRef} height={profileBtns.length * 50}>
         {profileBtns.map(btn => (
           <MenuSheetButton
             key={btn.text}
             icon={btn.icon}
             text={btn.text}
+            textColor={btn.textColor}
             onPress={btn.onPress}
           />
         ))}
@@ -794,6 +1172,27 @@ function PublicProfileScreen({
           />
         </View>
       </ActionSheet>
+
+      <PopoverMenuModal
+        visible={modalVisible}
+        onClose={() => setModalVisible(false)}
+        items={profileBtns.map(btn => ({
+          ...btn,
+          onPress: () => btn.onPress?.({} as any)
+        }))}
+        minWidth={240}
+        anchor={{ top: 60, right: 16 }} 
+      />
+    <PopoverMenuModal
+     visible={bellNotification}
+    onClose={() => setBellNotification(false)}
+    items={notificationBtns.map(btn => ({
+      ...btn,
+      onPress: () => btn.onPress?.({} as any)
+    }))}
+    minWidth={240}
+    anchor={{ top: 60, right: 16 }}
+    />
     </SafeAreaView>
   );
 }

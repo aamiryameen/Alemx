@@ -5,6 +5,9 @@ export type AppToastMessage = {
   message: string;
   type: 'error' | 'success';
   autoHide?: boolean;
+  position?: 'top' | 'center' | 'bottom';
+  textColor?: string;
+  textWeight?: 'regular' | 'bold';
 };
 
 export type AppToastContextType = {

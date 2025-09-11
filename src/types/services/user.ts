@@ -90,11 +90,42 @@ export interface ReferredUsersResponse {
   data: UserReferred[];
 }
 
-export type UserPublicProfile = User & {
-  total_earned: number;
-  is_following: boolean;
+export type UserPublicProfile = {
+  id: number;
+  user_id: string;
+  username: string;
+  nickname: string;
+  birthdate: string;
+  gender: string;
+  description: string;
+  followings: number;
+  followers: number;
   total_posts: number;
   total_likes: number;
+  profile_photo: string;
+  wallpaper: string | null;
+  country: string;
+  city: string;
+  state: string;
+  is_following: boolean;
+  total_earned: number;
+  category: string;
+  visibility: string;
+  is_private: boolean;
+  show_my_stars: boolean;
+  show_when_i_type: boolean;
+  show_balance: boolean;
+  show_last_mounth_profit: boolean;
+  show_total_earned: boolean;
+  show_online: boolean;
+  show_no_one_sees_when_you_were_last_online: boolean;
+  interests: string[];
+  is_star: boolean;
+  is_bookmarked: boolean;
+  is_selected_friend: boolean;
+  is_story_notification_on: boolean;
+  is_post_notification_on: boolean;
+  is_reel_notification_on: boolean;
   is_blocked?: boolean;
   blocked_by?: boolean;
 };

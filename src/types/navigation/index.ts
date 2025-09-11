@@ -6,6 +6,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { LocationDataResponse } from 'types/form/adv-form';
 import { WalletParamList } from '@app/walletFeature/wallet/navigation/types';
 import { ReelCreateData } from 'navigation/screens/add-reel';
+import { UserCategory } from 'types/common/UserCategorization';
 
 export type AuthStackParamList = {
   Welcome: undefined;
@@ -170,6 +171,27 @@ export type RootStackParamList = {
   PreviewCompany: { advId: number };
   RefundCompany: undefined;
   ChoosePublication: undefined;
+  ReportProfile: {
+    profileId?: number;
+    userId?: string;
+    username?: string;
+    profilePhoto?: string;
+    category?: UserCategory;
+  };
+  ReportDetails: {
+    category: {
+      id: string;
+      title: string;
+      description: string;
+    };
+    userData: {
+      profileId?: number;
+      userId?: string;
+      username?: string;
+      profilePhoto?: string;
+      category?: UserCategory;
+    };
+  };
   Stories: {
     id: number;
   };
