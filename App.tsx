@@ -20,6 +20,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import useUser from '@store/user';
+import useFieldLinkAuth from '@store/link';
 import { COLORS } from 'lib/colors';
 import { getAccessToken, clearUserCredentials } from 'lib/utils/user';
 import store from '@store/redux/store';
@@ -54,6 +55,7 @@ enableFreeze();
 
 function App() {
   const setUser = useUser(state => state.setUser);
+  const setFieldLinkAuth = useFieldLinkAuth(state => state.setFieldLinkAuth);
   const [initializing, setInitializing] = useState(true);
   const [hasNetConnection, setHasNetConnection] = useState(true);
   const [navigationReady, toggleNavigationReady] = useToggle(false);
@@ -120,6 +122,13 @@ function App() {
     // Handle URL when app is already running
     const handleURL = (url: string) => {
       console.log('Handling URL:', url);
+
+      // Handle OAuth URLs (login/register)
+      if (url.startsWith('alemx://login/') || url.startsWith('alemx://register/')) {
+        console.log('Found OAuth URL, setting fieldLinkAuth:', url);
+        setFieldLinkAuth(url);
+        return;
+      }
 
       // Handle alemx.app.link URLs
       if (url.includes('alemx.app.link/reels/')) {
