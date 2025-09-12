@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import {
   GestureResponderEvent,
   PanResponder,
@@ -10,7 +10,8 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-  Platform
+  Platform,
+  Dimensions
 } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import Video from 'react-native-video';
@@ -66,6 +67,17 @@ import PaletteIcon from 'assets/svgs/palette.svg';
 import StyleTextIcon from 'assets/svgs/style-text.svg';
 import { showErrorToast } from 'lib/utils/toast';
 
+import {
+  GestureHandlerRootView,
+  PinchGestureHandler
+} from 'react-native-gesture-handler';
+import Animated, {
+  useAnimatedGestureHandler,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming
+} from 'react-native-reanimated';
+
 const MIN_Y = 10;
 const MAX_Y = 70;
 const MAX_X = 90;
@@ -109,7 +121,7 @@ function PreviewCreateReel({
     color: 'white',
     fontFamily: 'Inter-Regular'
   });
-  console.log('+====+===+Reel', JSON.stringify(reel.content.texts, null, 2));
+
   const [isNight, setIsNight] = useState(false);
   const [isPalette, setIsPalette] = useState(false);
   const fonts = [
@@ -482,6 +494,8 @@ function PreviewCreateReel({
       />
     );
   }
+
+  const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 
   function renderStickers() {
     if (!reel?.content?.stickers) return null;

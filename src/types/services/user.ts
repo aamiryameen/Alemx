@@ -90,14 +90,62 @@ export interface ReferredUsersResponse {
   data: UserReferred[];
 }
 
-export type UserPublicProfile = User & {
-  total_earned: number;
-  is_following: boolean;
-  total_posts: number;
-  total_likes: number;
-  is_blocked?: boolean;
-  blocked_by?: boolean;
+export type UserPublicProfile = {
+    birthdate:                                  string;
+    blocked_by:                                 boolean;
+    category:                                   string;
+    city:                                       null;
+    country:                                    null;
+    description:                                string;
+    followers:                                  number;
+    followings:                                 number;
+    gender:                                     string;
+    id:                                         number;
+    interests:                                  string[];
+    is_blocked:                                 boolean;
+    is_bookmarked:                              boolean;
+    is_following:                               boolean;
+    is_post_notification_on:                    boolean;
+    is_private:                                 boolean;
+    is_reel_notification_on:                    boolean;
+    is_selected_friend:                         boolean;
+    is_star:                                    boolean;
+    is_story_notification_on:                   boolean;
+    messaging_privacy:                          MessagingPrivacy;
+    nickname:                                   string;
+    paid_message_settings:                      PaidMessageSettings;
+    profile_photo:                              string;
+    show_balance:                               boolean;
+    show_last_mounth_profit:                    boolean;
+    show_my_stars:                              boolean;
+    show_no_one_sees_when_you_were_last_online: boolean;
+    show_online:                                boolean;
+    show_total_earned:                          boolean;
+    show_when_i_type:                           boolean;
+    state:                                      null;
+    total_earned:                               number;
+    total_likes:                                number;
+    total_posts:                                number;
+    user_id:                                    string;
+    username:                                   string;
+    visibility:                                 string;
+    wallpaper:                                  null;
 };
+
+export interface MessagingPrivacy {
+    can_send_free_messages:      boolean;
+    can_send_general_messages:   boolean;
+    can_send_paid_messages:      boolean;
+    free_messages_visibility:    string;
+    general_messages_visibility: string;
+    paid_messages_visibility:    string;
+}
+
+export interface PaidMessageSettings {
+    has_paid_messages: boolean;
+    message_price:     null;
+    reply_price:       null;
+}
 
 export type GetPublicProfileResponse = {
   data: UserPublicProfile;

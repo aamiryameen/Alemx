@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import {
   Animated,
   StyleSheet,
@@ -164,6 +164,14 @@ export interface ReelCreateData {
 
 const MAX_RECORDING_TIME = 60000;
 
+const formatRecordingTime = (milliseconds: number): string => {
+  const limitedTime = Math.min(milliseconds, MAX_RECORDING_TIME);
+  const totalSeconds = Math.floor(limitedTime / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+};
+
 function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
   const route = useRoute();
   const reelDraft = (route.params as any)?.reel;
@@ -190,6 +198,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
   const recordingInterval = useRef<NodeJS.Timeout | null>(null);
   const stopAttempts = useRef(0);
   const isRecordingRef = useRef(false);
+  const [recordingTime, setRecordingTime] = useState(0);
 
   const convertApiReelToLocal = (apiReel: any): ReelCreateData => {
     const firstImage = apiReel.reel_images?.[0];
@@ -305,6 +314,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
       isRecordingRef.current = false;
       setIsRecording(false);
       setIsAutoStopping(false);
+      setRecordingTime(0);
       progress.value = withTiming(0, { duration: 300 });
       if (recordingInterval.current) {
         clearInterval(recordingInterval.current);
@@ -328,6 +338,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
     isRecordingRef.current = false;
     setIsRecording(false);
     setIsAutoStopping(false);
+    setRecordingTime(0);
     progress.value = withTiming(0, { duration: 300 });
     if (recordingInterval.current) {
       clearInterval(recordingInterval.current);
@@ -342,12 +353,18 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
       return;
     }
 
+    if (isRecordingRef.current) {
+      console.log('Recording already in progress, cannot start new recording');
+      return;
+    }
+
     try {
       console.log('=== Starting new recording ===');
       isRecordingRef.current = false;
       setIsRecording(false);
       setIsAutoStopping(false);
       setLastVideoPath(null);
+      setRecordingTime(0);
       progress.value = 0;
       stopAttempts.current = 0;
 
@@ -376,21 +393,26 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
         }
 
         const elapsedTime = Date.now() - recordingStartTime.current;
-        console.log('Recording elapsed time:', elapsedTime, 'ms');
-
+        setRecordingTime(elapsedTime);
         if (elapsedTime >= MAX_RECORDING_TIME) {
-          console.log('Max recording time reached! Forcing stop...');
+          console.log(
+            'Max recording time reached (1 minute)! Auto-stopping...'
+          );
           setIsAutoStopping(true);
-          if (cameraRef.current) {
+          if (recordingInterval.current) {
+            clearInterval(recordingInterval.current);
+            recordingInterval.current = null;
+          }
+          if (cameraRef.current && isRecordingRef.current) {
             cameraRef.current.stopRecording().catch(error => {
-              console.error('Error stopping recording:', error);
+              console.error('Error auto-stopping recording:', error);
               forceStopRecording();
             });
           } else {
             forceStopRecording();
           }
         }
-      }, 500);
+      }, 100);
 
       console.log('Starting camera recording...');
       await cameraRef.current.startRecording({
@@ -405,6 +427,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
           recordingStartTime.current = null;
           stopAttempts.current = 0;
           isRecordingRef.current = false;
+          setRecordingTime(0);
           setLastVideoPath(video.path);
 
           const contentData: any = {
@@ -446,6 +469,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
           isRecordingRef.current = false;
           setIsRecording(false);
           setIsAutoStopping(false);
+          setRecordingTime(0);
           progress.value = withTiming(0, { duration: 300 });
         }
       });
@@ -457,6 +481,14 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
 
   const handleRecordPress = () => {
     if (isRecordingRef.current) {
+      if (recordingStartTime.current) {
+        const elapsedTime = Date.now() - recordingStartTime.current;
+        if (elapsedTime >= MAX_RECORDING_TIME) {
+          console.log('Recording time exceeded, forcing stop...');
+          forceStopRecording();
+          return;
+        }
+      }
       forceStopRecording();
     } else {
       startRecording();
@@ -606,7 +638,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
       <SafeAreaView
         className='flex-1'
         edges={['top', 'left', 'right', 'bottom']}>
-        {!device && <LoadingModal />}
+        {/* {!device && <LoadingModal />} */}
         {step === 1 && (
           <View className='w-full h-full relative'>
             <View className='bg-gray-2 rounded-3xl relative overflow-hidden flex-1'>
@@ -643,21 +675,30 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
                   />
                 </View>
               )}
-              {activeType === 'VIDEO' && (
-                <View className='absolute bottom-[128px] left-0 w-full px-5 flex-row items-center justify-between z-10'>
-                  <View />
-                  <View className='px-[10px] py-[8px] bg-[#00000033] rounded-3xl'>
-                    <Text className='font-inter font-normal text-[13px] text-lm-primary'>
-                      1 min
-                    </Text>
-                  </View>
-                  <View />
-                </View>
-              )}
+
               <View className='absolute bottom-6 left-0 w-full px-5 flex-row items-center justify-between z-10'>
-                <IconButton onPress={openGallery}>
-                  <GalleryIcon width={30} height={30} />
-                </IconButton>
+                {isRecording ? (
+                  <View className='flex-row items-center'>
+                    <Text
+                      className={`font-inter font-normal text-[13px] ${
+                        recordingTime >= MAX_RECORDING_TIME - 10000
+                          ? 'text-red-500'
+                          : 'text-lm-primary'
+                      }`}>
+                      {`${formatRecordingTime(recordingTime)}/1:00`}
+                    </Text>
+                    {recordingTime >= MAX_RECORDING_TIME - 10000 && (
+                      <Text className='font-inter font-bold text-[13px] text-red-500 ml-1'>
+                        ⚠️
+                      </Text>
+                    )}
+                  </View>
+                ) : (
+                  <IconButton onPress={openGallery}>
+                    <GalleryIcon width={30} height={30} />
+                  </IconButton>
+                )}
+
                 {activeType === 'VIDEO' && (
                   <TouchableOpacity
                     className={`w-[72px] h-[72px] rounded-full border-[4px] border-white overflow-hidden ${
@@ -691,7 +732,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
                   <SwitchCameraIcon />
                 </IconButton>
               </View>
-              <Camera
+              {/* <Camera
                 ref={cameraRef}
                 device={device as CameraDevice}
                 isActive={true}
@@ -701,7 +742,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
                 torch={flashOn ? 'on' : 'off'}
                 className='flex-1 w-full'
                 onInitialized={() => setIsCameraReady(true)}
-              />
+              /> */}
             </View>
             <View className='flex-row items-center justify-center mt-[14px]'>
               <TouchableOpacity

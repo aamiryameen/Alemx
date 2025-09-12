@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
-import { Text, TouchableOpacity } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
+
+import UserFollow from 'assets/svgs/user-follow.svg';
 
 import Toast from 'react-native-toast-message';
 
@@ -20,6 +22,7 @@ interface Props {
   userId: string;
   username: string;
   isFollowing: boolean;
+  hasPaidMessages: boolean;
 }
 
 interface ApiError extends Error {
@@ -30,7 +33,7 @@ interface ApiError extends Error {
   };
 }
 
-function PublicProfileFollowButton({ userId, isFollowing, username }: Props) {
+function PublicProfileFollowButton({ userId, isFollowing, username, hasPaidMessages }: Props) {
   const setUser = useUser(state => state.setUser);
 
   const { mutate: follow, isPending: followPending } = useFollow();
@@ -48,11 +51,11 @@ function PublicProfileFollowButton({ userId, isFollowing, username }: Props) {
         refetchPublicProfile();
         refetchFollowings();
 
-        showSuccessToast(
-          isFollowing
-            ? `${username} unfollowed`
-            : `Now you are following ${username}`
-        );
+        // showSuccessToast(
+        //   isFollowing
+        //     ? `${username} unfollowed`
+        //     : `Now you are following ${username}`
+        // );
 
         const res = await getProfile();
 
@@ -72,10 +75,13 @@ function PublicProfileFollowButton({ userId, isFollowing, username }: Props) {
     <>
       {(followPending || unfollowPending) && <LoadingModal />}
       <TouchableOpacity
-        className='bg-red-1 rounded-lg justify-center items-center h-12 flex-1'
+        className={`${isFollowing ? 'bg-gray-2 px-5 rounded-xl flex-row gap-2 py-2 pb-4 justify-center items-center' : 'bg-gray-2 px-7 rounded-xl flex-row gap-2 py-2 pb-4 justify-center items-center'}  ${
+          hasPaidMessages ? 'bg-red-11 px-24 py-2 pb-3' : ''
+        }`}
         onPress={handlePress}>
-        <Text className='font-inter text-sm font-semibold text-lm-primary'>
-          {isFollowing ? 'UNFOLLOW' : 'FOLLOW'}
+          <UserFollow />
+        <Text className='font-int-regular text-[13px] font-normal text-lm-primary'>
+          {isFollowing ? 'Unfollow' : 'Follow'}
         </Text>
       </TouchableOpacity>
     </>

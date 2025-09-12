@@ -27,17 +27,104 @@ const TwitterSignInButtonAndorid = ({ authType }: { authType: string }) => {
   const setUser = useUser(state => state.setUser);
   const webViewRef = useRef<WebView>(null);
 
+  const extractErrorMessage = (error: any): string => {
+    return (
+      error?.response?.data?.error ||
+      error?.response?.data?.message ||
+      error?.response?.message ||
+      error?.message ||
+      'An unexpected error occurred'
+    );
+  };
+
   const handleRegister = async () => {
     setIsLoading(true);
     try {
       const response = await getOauthRedirectUrl(authType);
+      
+      if (!response?.data) {
+        throw new Error('No redirect URL received from server');
+      }
+
       const redirectUrl = response.data;
       setAuthUrl(redirectUrl);
       setWebViewVisible(true);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching Twitter auth URL:', error);
+      const errorMessage = extractErrorMessage(error) || 'Unable to fetch Twitter authentication URL';
+      showErrorToast(errorMessage);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleOAuthRegister = async (userId: string, tempSession: string) => {
+    try {
+      const data = {
+        provider: 'twitter',
+        user_id: userId
+      } as const;
+
+      const res = await oauthRegister({
+        data: data as OauthRegisterReqData,
+        idToken: tempSession
+      });
+
+      if (res?.data && res.success) {
+        setUser(res.data);
+      } else {
+        throw new Error('Registration response indicates failure');
+      }
+    } catch (error: any) {
+      console.error('OAuth registration error:', error);
+      const errorMessage = extractErrorMessage(error) || 'Registration failed. Please try again.';
+      showErrorToast(errorMessage);
+    }
+  };
+
+  const handleOAuthLogin = async (userId: string, tempSession: string) => {
+    try {
+      const data = {
+        provider: 'twitter',
+        user_id: userId
+      } as const;
+
+      const res = await oauthLogin({
+        data: data as OauthLoginReqData,
+        idToken: tempSession
+      });
+
+      if (res?.data && res.success) {
+        setUser(res.data);
+      } else {
+        throw new Error('Login response indicates failure');
+      }
+    } catch (error: any) {
+      console.error('OAuth login error:', error);
+      const errorMessage = extractErrorMessage(error) || 'Login failed. Please try again.';
+      showErrorToast(errorMessage);
+    }
+  };
+
+  const parseCallbackUrl = (url: string, action: 'register' | 'login'): { userId: string; tempSession: string } | null => {
+    try {
+      const parts = url.replace(`alemx://${action}/`, '').split('/');
+      
+      if (parts.length !== 2) {
+        throw new Error(`Invalid callback URL format: expected 2 parts, got ${parts.length}`);
+      }
+
+      const [userId, tempSession] = parts;
+      
+      if (!userId || !tempSession) {
+        throw new Error('Missing required parameters in callback URL');
+      }
+
+      return { userId, tempSession };
+    } catch (error: any) {
+      console.error(`Error parsing ${action} callback URL:`, error);
+      showErrorToast(`Invalid authentication response format: ${error.message}`);
+      return null;
     }
   };
 
@@ -46,97 +133,88 @@ const TwitterSignInButtonAndorid = ({ authType }: { authType: string }) => {
   }) => {
     const { url } = navState;
 
-    if (url.startsWith('alemx://register')) {
-      console.log('start reg');
+    try {
+      if (url.startsWith('alemx://register')) {
+        console.log('Processing registration callback');
+        setWebViewVisible(false);
 
-      setWebViewVisible(false);
-
-      const parts = url.replace('alemx://register/', '').split('/');
-
-      if (parts.length === 2) {
-        const userId = parts[0];
-        const tempSession = parts[1];
-
-        const data = {
-          provider: 'twitter',
-          user_id: userId
-        } as const;
-
-        const res = await oauthRegister({
-          data: data as OauthRegisterReqData,
-          idToken: tempSession!
-        });
-
-        if (res && res.data && res.success) {
-          setUser(res.data);
-        } else {
-          showErrorToast('Unable to register right now');
+        const parsed = parseCallbackUrl(url, 'register');
+        if (parsed) {
+          await handleOAuthRegister(parsed.userId, parsed.tempSession);
         }
-      } else {
-        showErrorToast(`Unexpected URL format: ${url}`);
+      } else if (url.startsWith('alemx://login')) {
+        console.log('Processing login callback');
+        setWebViewVisible(false);
+
+        const parsed = parseCallbackUrl(url, 'login');
+        if (parsed) {
+          await handleOAuthLogin(parsed.userId, parsed.tempSession);
+        }
       }
+    } catch (error: any) {
+      console.error('Error handling navigation state change:', error);
+      setWebViewVisible(false);
+      const errorMessage = extractErrorMessage(error) || 'Authentication process failed';
+      showErrorToast(errorMessage);
     }
+  };
 
-    if (url.startsWith('alemx://login')) {
-      setWebViewVisible(false);
+  const handleWebViewError = (syntheticEvent: any) => {
+    const { nativeEvent } = syntheticEvent;
+    console.error('WebView error:', nativeEvent);
+    
+    const errorMessage = nativeEvent?.description || 'Failed to load authentication page';
+    showErrorToast(`Authentication error: ${errorMessage}`);
+    setWebViewVisible(false);
+  };
 
-      const parts = url.replace('alemx://login/', '').split('/');
-
-      if (parts.length === 2) {
-        const userId = parts[0];
-        const tempSession = parts[1];
-
-        const data = {
-          provider: 'twitter',
-          user_id: userId
-        } as const;
-
-        const res = await oauthLogin({
-          data: data as OauthLoginReqData,
-          idToken: tempSession!
-        });
-
-        if (res && res.data && res.success) {
-          setUser(res.data);
-        } else {
-          showErrorToast('Unable to login right now');
-        }
-      } else {
-        showErrorToast(`Unexpected URL format: ${url}`);
+  const handleWebViewMessage = (event: any) => {
+    try {
+      if (event.nativeEvent.data === 'customSVGButtonClicked') {
+        setWebViewVisible(false);
       }
+    } catch (error: any) {
+      console.error('Error handling WebView message:', error);
     }
   };
 
   const injectCustomSVGButton = `
   (function() {
-    setTimeout(function() {
-      // Создаем контейнер для кнопки
-      const buttonContainer = document.createElement('div');
-      buttonContainer.style.position = 'absolute';
-      buttonContainer.style.top = '-0.1px';
-      buttonContainer.style.left = '-0.5px';
-      buttonContainer.style.zIndex = 1000;
-      buttonContainer.style.width = '50px';
-      buttonContainer.style.height = '50px';
-      buttonContainer.style.borderRadius = '50%';
-      buttonContainer.style.display = 'flex';
-      buttonContainer.style.alignItems = 'center';
-      buttonContainer.style.justifyContent = 'center';
-      buttonContainer.style.cursor = 'pointer';
+    try {
+      setTimeout(function() {
+        const buttonContainer = document.createElement('div');
+        buttonContainer.style.position = 'absolute';
+        buttonContainer.style.top = '-0.1px';
+        buttonContainer.style.left = '-0.5px';
+        buttonContainer.style.zIndex = 1000;
+        buttonContainer.style.width = '50px';
+        buttonContainer.style.height = '50px';
+        buttonContainer.style.borderRadius = '50%';
+        buttonContainer.style.display = 'flex';
+        buttonContainer.style.alignItems = 'center';
+        buttonContainer.style.justifyContent = 'center';
+        buttonContainer.style.cursor = 'pointer';
 
-      buttonContainer.innerHTML = \`
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M18 6L6 18" stroke="black" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
-          <path d="M6 6L18 18" stroke="black" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
-        </svg>
-      \`;
+        buttonContainer.innerHTML = \`
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 6L6 18" stroke="black" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+            <path d="M6 6L18 18" stroke="black" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+          </svg>
+        \`;
 
-      buttonContainer.addEventListener('click', function() {
-        window.ReactNativeWebView.postMessage('customSVGButtonClicked');
-      });
+        buttonContainer.addEventListener('click', function() {
+          try {
+            window.ReactNativeWebView.postMessage('customSVGButtonClicked');
+          } catch (error) {
+            console.error('Error posting message:', error);
+          }
+        });
 
-      document.body.appendChild(buttonContainer);
-    }, 200);
+        document.body.appendChild(buttonContainer);
+      }, 200);
+    } catch (error) {
+      console.error('Error injecting custom button:', error);
+    }
   })();
 `;
 
@@ -154,18 +232,15 @@ const TwitterSignInButtonAndorid = ({ authType }: { authType: string }) => {
             ref={webViewRef}
             source={{ uri: authUrl }}
             onNavigationStateChange={handleWebViewNavigationStateChange}
-            onError={syntheticEvent => {
-              const { nativeEvent } = syntheticEvent;
-              console.error('WebView error:', nativeEvent);
-            }}
+            onError={handleWebViewError}
             onLoadEnd={() => {
-              webViewRef.current?.injectJavaScript(injectCustomSVGButton);
-            }}
-            onMessage={event => {
-              if (event.nativeEvent.data === 'customSVGButtonClicked') {
-                setWebViewVisible(false);
+              try {
+                webViewRef.current?.injectJavaScript(injectCustomSVGButton);
+              } catch (error) {
+                console.error('Error injecting JavaScript:', error);
               }
             }}
+            onMessage={handleWebViewMessage}
             startInLoadingState
             cacheMode='LOAD_NO_CACHE'
             cacheEnabled={false}

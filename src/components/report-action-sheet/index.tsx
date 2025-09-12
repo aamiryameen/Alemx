@@ -1,12 +1,14 @@
 import { useCallback, useState } from 'react';
 import {
   Dimensions,
-  ScrollView,
   Text,
   TouchableOpacity,
   View
 } from 'react-native';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import {
+  BottomSheetModal,
+  BottomSheetScrollView
+} from '@gorhom/bottom-sheet';
 
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 
@@ -17,6 +19,7 @@ interface ReportActionSheetProps {
 
 const screenHeight = Dimensions.get('window').height;
 const sheetHeight = screenHeight * 0.85;
+
 const reasons = [
   `I don't like this`,
   'Harassment or unwanted contact',
@@ -37,7 +40,7 @@ function ReportActionSheet({
   const handleCloseMenuSheet = useCallback(() => {
     sheetRef?.current?.dismiss();
     setReason(null);
-  }, []);
+  }, [sheetRef]);
 
   function handleClickReason(value: string) {
     if (value === reason) {
@@ -61,40 +64,45 @@ function ReportActionSheet({
         <Text className='font-inter font-light text-base text-gray-11 text-center mx-[35px] mt-4'>
           Select the reason why you want to report this content
         </Text>
-        <ScrollView className='mt-[35px] flex-1'>
+
+        <BottomSheetScrollView
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ paddingVertical: 20, paddingHorizontal: 16 }}
+        >
           {reasons.map((item, index) => (
             <TouchableOpacity
               key={index}
               className={`bg-dm-primary h-16 mb-2 justify-center px-4 border ${
                 reason === item ? 'border-red-1' : 'border-gray-2'
               } rounded-lg`}
-              onPress={() => {
-                handleClickReason(item);
-              }}>
+              onPress={() => handleClickReason(item)}>
               <Text className='font-inter font-light text-sm text-lm-primary'>
                 {item}
               </Text>
             </TouchableOpacity>
           ))}
-        </ScrollView>
-      </View>
-      <View className='mt-3'>
-        <TouchableOpacity
-          className='bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4'
-          onPress={() => handleSendReport(reason as string)}>
-          <Text className='font-inter text-sm font-semibold text-lm-primary'>
-            UPDATE
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          className='rounded-lg justify-center items-center h-[49px] mx-4 mt-2 mb-7'
-          onPress={handleCloseMenuSheet}>
-          <Text className='font-inter text-sm font-semibold text-lm-primary'>
-            Cancel
-          </Text>
-        </TouchableOpacity>
+        </BottomSheetScrollView>
+
+        <View className='mt-3'>
+          <TouchableOpacity
+            className='bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4'
+            onPress={() => handleSendReport(reason as string)}>
+            <Text className='font-inter text-sm font-semibold text-lm-primary'>
+              UPDATE
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className='rounded-lg justify-center items-center h-[49px] mx-4 mt-2 mb-7'
+            onPress={handleCloseMenuSheet}>
+            <Text className='font-inter text-sm font-semibold text-lm-primary'>
+              Cancel
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </ActionSheet>
   );
 }
+
 export default ReportActionSheet;

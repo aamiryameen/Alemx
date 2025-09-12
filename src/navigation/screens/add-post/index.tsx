@@ -568,15 +568,19 @@ function AddPostScreen({ route }: RootStackScreenProps<'AddPost'>) {
             formData.append('image', fileWithName);
 
             formData.append('filters', JSON.stringify(filters));
+            console.log(JSON.stringify(formData, null, 2));
 
-            const response = await uploadPostImage(formData);
+            try {
+              const response = await uploadPostImage(formData);
 
-            if (response.data.success) {
-              uploadedImageIdsRef.current.push(response.data.data.id);
+              if (response.data.success) {
+                uploadedImageIdsRef.current.push(response.data.data.id);
+              }
+            } catch (error) {
+              console.log('error: ' + JSON.stringify(error, null, 2));
             }
           };
 
-          // images
           if (freeContent.media.length > 0) {
             for (const image of freeContent.media) {
               await uploadImage(image, false);
@@ -592,7 +596,6 @@ function AddPostScreen({ route }: RootStackScreenProps<'AddPost'>) {
             }
           }
 
-          // files
           if (freeContent.file.length > 0) {
             for (const file of freeContent.file) {
               await uploadImage(file, false);
@@ -647,7 +650,7 @@ function AddPostScreen({ route }: RootStackScreenProps<'AddPost'>) {
 
           console.log('postData: ' + JSON.stringify(postData, null, 2));
 
-          const response = await addPost(postData as AddPostSendData);
+          // const response = await addPost(postData as AddPostSendData);
 
           if (response.data.success) {
             navigation.goBack();

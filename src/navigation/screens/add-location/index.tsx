@@ -41,6 +41,7 @@ function AddLocationScreen({
 }: RootStackScreenProps<'AddLocation'>) {
   const activeLocation = route?.params?.location;
   const screen = route?.params?.screen;
+  const handleSaveLocationCallback = route?.params?.handleSaveLocation;
 
   const [savedLocation, setSavedLocation] = useState<{
     latitude: number;
@@ -49,15 +50,22 @@ function AddLocationScreen({
   const handleSaveLocation = useCallback(
     (lat: number, lon: number) => {
       setSavedLocation({ latitude: lat, longitude: lon });
-      navigation.navigate(screen, {
-        step: 3,
-        location: {
-          latitude: lat,
-          longitude: lon
-        }
-      });
+      
+      // If there's a callback function, use it (for edit-story screen)
+      if (handleSaveLocationCallback) {
+        handleSaveLocationCallback(lat, lon);
+      } else if (screen) {
+        // Fallback to navigation (for other screens)
+        navigation.navigate(screen as any, {
+          step: 3,
+          location: {
+            latitude: lat,
+            longitude: lon
+          }
+        });
+      }
     },
-    [navigation, screen]
+    [navigation, screen, handleSaveLocationCallback]
   );
   const [searchQuery, setSearchQuery] = useState('');
   const [locations, setLocations] = useState<SearchLocationsData[] | null>([]);

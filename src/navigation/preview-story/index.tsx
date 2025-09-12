@@ -602,14 +602,25 @@ function PreviewStory({
       try {
         const res = await fetchShareReelLinkToStory({
           reel_id: stories.id,
-          x_coordinate: Number(stories?.content[0]?.text?.[0]?.x) || 0,
-          y_coordinate: Number(stories?.content[0]?.text?.[0]?.y) || 0,
-          additional_text: stories?.content[0]?.text?.[0]?.text || ''
+          x_coordinate:
+            Number(stories?.content[0]?.text?.[0]?.x) ||
+            Number(reel?.reel_images?.[0]?.texts?.[0]?.x_align) ||
+            0,
+          y_coordinate:
+            Number(stories?.content[0]?.text?.[0]?.y) ||
+            Number(reel?.reel_images?.[0]?.texts?.[0]?.y_align) ||
+            0,
+          additional_text:
+            stories?.content[0]?.text?.[0]?.text ||
+            reel?.reel_images?.[0]?.texts?.[0]?.text ||
+            ''
         });
+
         if (res && res.data) {
           showSuccessToast('Your reel has been added to stories.');
         }
       } catch (error) {
+        console.log('error', error.response.data);
         const serverError = error?.response?.data?.error;
         const userFriendlyMessage =
           serverError === 'CouldNotShareReelToStory'
@@ -628,16 +639,20 @@ function PreviewStory({
           }
         });
       }
+      return;
     } else if (!stories) {
       setIsLoading(true);
       try {
         const res = await fetchShareReelLinkToStory({
           reel_id: reel.reel_id,
-          additional_text: '',
-          x_coordinate: Number(reel?.reel_images?.[0]?.texts?.[0]?.x) || 0,
-          y_coordinate: Number(reel?.reel_images?.[0]?.texts?.[0]?.y) || 0
+          x_coordinate:
+            Number(reel?.reel_images?.[0]?.texts?.[0]?.x_align) || 0,
+          y_coordinate:
+            Number(reel?.reel_images?.[0]?.texts?.[0]?.y_align) || 0,
+          additional_text: reel?.reel_images?.[0]?.texts?.[0]?.text || ''
         });
         if (res && res.data) {
+          showSuccessToast('Your reel has been added to stories.');
           setIsLoading(false);
           navigation.navigate('BottomTabs', {
             screen: 'HomeStack',
@@ -647,6 +662,7 @@ function PreviewStory({
           });
         }
       } catch (error) {
+        console.log('error', error.response.data);
         const serverError = error?.response?.data?.error;
         const userFriendlyMessage =
           serverError === 'CouldNotShareReelToStory'
@@ -654,6 +670,8 @@ function PreviewStory({
             : 'Failed to share reel to story. Please try again.';
 
         showErrorToast(userFriendlyMessage);
+      } finally {
+        setIsLoading(false);
       }
     }
   }
@@ -809,7 +827,7 @@ function PreviewStory({
 
   async function handleLikeStory() {
     if (!activeStory) return;
-    console.log(JSON.stringify(activeStory, null, 2), 'activeStory');
+
     const key = activeStory.content.id;
     const apiId = String(activeStory.content.id);
     const wasLiked = !!activeStory.isLiked;
@@ -831,11 +849,8 @@ function PreviewStory({
 
     try {
       if (wasLiked) {
-        console.log(apiId, 'unlike');
-
         await unlikeStory(apiId);
       } else {
-        console.log(apiId, 'like');
         await likeStory(apiId);
       }
       // Optional: background refresh without UI flicker
@@ -962,7 +977,6 @@ function PreviewStory({
   const handleViewStory = async (storyId: string) => {
     try {
       const res = await trackStoryView(String(storyId));
-      console.log('Story view tracked successfully:', res);
     } catch (e) {
       console.log('Error track story view: ' + e);
     }
@@ -1048,8 +1062,8 @@ function PreviewStory({
           key={index}
           {...panResponder.panHandlers}
           style={{
-            left: `${text.x_align}%`,
-            top: `${text.y_align}%`,
+            left: text.x_align ? `${text.x_align}%` : `${text.x}%`,
+            top: text.y_align ? `${text.y_align}%` : `${text.y}%`,
             color: text.color_hex,
             backgroundColor: text.background_hex,
             borderRadius: 8,
@@ -1116,33 +1130,35 @@ function PreviewStory({
         style={{
           columnGap: 16
         }}>
-        {stories?.content?.map((_, index) => (
-          <View
-            key={index}
-            className='bg-gray-8 h-1 rounded-[20px] overflow-hidden'
-            style={{
-              flex: 1
-            }}>
-            <Animated.View
+        <View className='flex-row w-full justify-between gap-1'>
+          {stories?.content?.map((_, index) => (
+            <View
+              key={index}
+              className='bg-gray-8 h-1 rounded-[20px] overflow-hidden'
               style={{
-                height: '100%',
-                width:
-                  index === currentStoryIndex
-                    ? progressAnim.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: ['0%', '100%']
-                      })
-                    : '100%',
-                backgroundColor:
-                  index === currentStoryIndex
-                    ? 'rgba(193, 27, 23, 1)'
-                    : index < currentStoryIndex
-                    ? 'rgba(193, 27, 23, 1)'
-                    : 'rgba(135, 136, 137, 1)'
-              }}
-            />
-          </View>
-        ))}
+                flex: 1
+              }}>
+              <Animated.View
+                style={{
+                  height: '100%',
+                  width:
+                    index === currentStoryIndex
+                      ? progressAnim.interpolate({
+                          inputRange: [0, 1],
+                          outputRange: ['0%', '100%']
+                        })
+                      : '100%',
+                  backgroundColor:
+                    index === currentStoryIndex
+                      ? 'rgba(193, 27, 23, 1)'
+                      : index < currentStoryIndex
+                      ? 'rgba(193, 27, 23, 1)'
+                      : 'rgba(135, 136, 137, 1)'
+                }}
+              />
+            </View>
+          ))}
+        </View>
       </View>
       <TouchableWithoutFeedback
         onPress={handleTapLeft}
@@ -1367,8 +1383,8 @@ function PreviewStory({
             onPress={() => {
               stopMusic();
               if (reel) {
-                navigation.navigate('PreviewStory', {
-                  reel: reel
+                navigation.navigate('BottomTabs', {
+                  screen: 'ReelsStack'
                 });
               } else {
                 handleBack ? handleBack() : handleClose();

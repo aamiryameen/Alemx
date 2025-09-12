@@ -52,6 +52,7 @@ interface EditStoryProps {
   setMusic: (value: StoryMusic | null) => void;
   allowComments: boolean;
   toggleAllowComments: () => void;
+  reel?: any;
 }
 
 const { width } = Dimensions.get('window');
@@ -67,7 +68,8 @@ const EditStory = ({
   music,
   setMusic,
   allowComments,
-  toggleAllowComments
+  toggleAllowComments,
+  reel
 }: EditStoryProps) => {
   const [activeSlide, setActiveSlide] = useState<{
     index: number;
@@ -305,17 +307,16 @@ const EditStory = ({
   }
   const [isLoading, setIsLoading] = useState(false);
   async function handlePressPublish() {
-    // if (createStory) {
-    //   createStory();
-    // }
-    if (createStory && !stories?.is_reel && !reel) {
+    if (createStory && !reel) {
       createStory();
-    } else if (stories?.is_reel) {
+    } else if (reel) {
       setIsLoading(true);
       try {
         const res = await fetchShareReelLinkToStory({
-          reel_id: stories.id,
-          additional_text: stories?.content[0]?.text?.[0]?.text || ''
+          reel_id: reel.reel_id,
+          additional_text: stories?.content[0]?.text?.[0]?.text || '',
+          x_coordinate: 0,
+          y_coordinate: 0
         });
         if (res && res.data) {
           showSuccessToast('Your reel has been added to stories.');
@@ -336,31 +337,6 @@ const EditStory = ({
             screen: 'Home'
           }
         });
-      }
-    } else if (!stories) {
-      setIsLoading(true);
-      try {
-        const res = await fetchShareReelLinkToStory({
-          reel_id: reel.reel_id,
-          additional_text: ''
-        });
-        if (res && res.data) {
-          setIsLoading(false);
-          navigation.navigate('BottomTabs', {
-            screen: 'HomeStack',
-            params: {
-              screen: 'Home'
-            }
-          });
-        }
-      } catch (error) {
-        const errorMessage = `Error fetchShareReelLinkToStory:  ${+JSON.stringify(
-          error,
-          null,
-          2
-        )}`;
-        console.log(errorMessage);
-        showErrorToast(errorMessage);
       }
     }
   }

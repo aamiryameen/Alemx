@@ -1,5 +1,6 @@
 import client from 'lib/utils/client';
 import { ReelsConfig } from './config';
+import { getAccessToken } from 'lib/utils/user';
 
 export async function fetchShareReelLink(reel_id: string) {
   const res = await client.get(`${ReelsConfig.shareLink}${reel_id}`);
@@ -29,7 +30,14 @@ export async function fetchShareReelLinkToStory({
     x_coordinate: x_coordinate || 0,
     y_coordinate: y_coordinate || 0
   };
-  const res = await client.post(`${ReelsConfig.shareLinkToStory}`, data);
+  const accessToken = getAccessToken();
+  console.log('data', data, accessToken);
+  const res = await client.post(`${ReelsConfig.shareLinkToStory}`, data, {
+    headers: {
+      'x-token': accessToken,
+      'Content-Type': 'application/json'
+    }
+  });
   return res.data as {
     success: boolean;
     data: {
