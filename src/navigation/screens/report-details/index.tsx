@@ -132,16 +132,6 @@ const ReportDetailsScreen = ({
           textColor: 'white'
         });
       
-      Alert.alert(
-        "Report Submitted",
-        "Thank you for helping keep our community safe. We'll review your report.",
-        [
-          { 
-            text: "OK", 
-            onPress: () => navigation.goBack() 
-          }
-        ]
-      );
     } catch (error) {
       console.error('Error submitting report:', error);
       Alert.alert(
@@ -266,10 +256,10 @@ const ReportDetailsScreen = ({
           <Button
             disabled={!comment.trim() || isSubmitting}
             onPress={handleSubmit}
-            className={`py-2 rounded-lg ${!comment.trim() || isSubmitting ? 'bg-[#3A3A3C]' : 'bg-white'}`}
+            className={`py-2 rounded-lg ${!comment.trim() || isSubmitting ? 'bg-gray-12' : 'bg-white'}`}
           >
             <TextPrimary 
-              className={`${isSubmitting ? 'text-white' : 'text-[#3A3A3C]'} text-base font-int-semibold text-center`}>
+              className='text-[#0A0B1399] text-base font-int-semibold text-center'>
               Send report
             </TextPrimary>
           </Button>

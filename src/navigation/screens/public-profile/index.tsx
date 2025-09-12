@@ -642,7 +642,7 @@ function PublicProfileScreen({
               </Text>
             )}
               {!isOwner && !publicUser?.blocked_by && (
-              <View className='flex-row items-center gap-4 justify-between mx-4  mt-6'>
+              <View className='flex-row items-center gap-4 justify-between mx-[11px]  mt-6'>
                 <View>
                   <PublicProfileFollowButton
                     userId={id}
