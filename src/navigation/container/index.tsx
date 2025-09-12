@@ -53,6 +53,8 @@ import SelectDraftScreen from 'navigation/screens/select-draft';
 import CaptionReelScreen from 'navigation/screens/caption-reel';
 import NotFoundScreen from 'navigation/screens/not-found';
 import StoryStatsScreen from 'navigation/screens/story-stats';
+import ReportScreen from 'navigation/screens/report-profile';
+import ReportDetailsScreen from 'navigation/screens/report-details';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -180,6 +182,8 @@ function RootContainer() {
           />
           <Stack.Screen name='UsersSearch' component={UsersSearchScreen} />
           <Stack.Screen name='Notifications' component={NotificationsScreen} />
+          <Stack.Screen name='ReportProfile' component={ReportScreen} />
+          <Stack.Screen name='ReportDetails' component={ReportDetailsScreen} />
           <Stack.Screen
             name='ImageGallery'
             component={GalleryScreen}

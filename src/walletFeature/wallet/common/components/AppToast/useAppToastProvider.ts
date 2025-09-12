@@ -9,7 +9,7 @@ import {
   AppToastStylingProps,
 } from './types';
 
-const toastDuration = 6000;
+const toastDuration = 3000;
 export const useAppToastProvider = () => {
   const [queue, setQueue] = useState<AppToastMessage[]>([]);
   const { top } = useSafeAreaInsets();
@@ -49,7 +49,7 @@ export const useAppToastProvider = () => {
             view: {
               height: 64,
               borderRadius: 8,
-              paddingHorizontal: 15,
+              paddingHorizontal: 5,
               backgroundColor: theme.colors.primary,
               borderWidth: 1,
               borderColor: theme.colors.inputBorderColor,
@@ -57,7 +57,8 @@ export const useAppToastProvider = () => {
               alignItems: 'center',
             },
             text: {
-              textStyle: 'regular_14_20',
+              textStyle: toast.textWeight === 'bold' ? 'bold_14_20' : 'regular_14_20',
+              color: toast.textColor ?? 'white',
               flexShrink: 1,
             },
           }

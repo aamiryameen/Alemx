@@ -5,13 +5,18 @@ import { Text, TouchableOpacity, TouchableOpacityProps } from 'react-native';
 export type MenuSheetButtonProps = TouchableOpacityProps & {
   text: string;
   icon: React.JSX.Element;
+  textColor?: string;
 };
 
-function MenuSheetButton({ text, icon, className, ...rest }: MenuSheetButtonProps) {
+function MenuSheetButton({ text, icon, className, textColor, ...rest }: MenuSheetButtonProps) {
+
   return (
     <TouchableOpacity className={`flex-row items-center ${className}`} {...rest}>
       {icon}
-      <Text className='text-base font-normal text-lm-primary ml-4'>
+      <Text 
+        className='text-base font-normal ml-4'
+        style={{ color: textColor || '#FFFFFF' }}
+      >
         {text}
       </Text>
     </TouchableOpacity>
