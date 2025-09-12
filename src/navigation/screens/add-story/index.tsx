@@ -870,6 +870,7 @@ function AddStoryScreen({
           setMusic={setMusic}
           allowComments={allowComments}
           toggleAllowComments={toggleAllowComments}
+          reel={route?.params?.reel}
         />
       )}
     </>

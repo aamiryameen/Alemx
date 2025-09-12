@@ -7,7 +7,8 @@ import {
   ActivityIndicator,
   View,
   AppState,
-  Linking
+  Linking,
+  LogBox
 } from 'react-native';
 import { Provider } from 'react-redux';
 import BootSplash from 'react-native-bootsplash';
@@ -66,6 +67,8 @@ function App() {
   } = useDeeplinkStore();
   const [deeplinkLoading, setDeeplinkLoading] = useState(false);
   const lastHandledReelId = React.useRef<string | null>(null);
+  
+LogBox.ignoreAllLogs()
 
   if (!__DEV__) {
     ErrorUtils.setGlobalHandler(error => {

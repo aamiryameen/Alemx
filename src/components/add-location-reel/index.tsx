@@ -18,7 +18,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
-import MapView, { Marker, PROVIDER_GOOGLE, Region } from 'react-native-maps';
+import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import Geolocation from 'react-native-geolocation-service';
 
 import {
@@ -63,6 +63,8 @@ function AddLocationSheet({
     return Dimensions.get('window').height * 0.8;
   }, []);
 
+  const mapRef = useRef<MapView>(null);
+
   useEffect(() => {
     if (!activeLocation) {
       setSearchQuery('');
@@ -70,6 +72,13 @@ function AddLocationSheet({
       setHasSearched(false);
     }
   }, [activeLocation]);
+
+  const handleLocationSelect = useCallback(
+    (coordinate: { latitude: number; longitude: number }) => {
+      setLocation(coordinate);
+    },
+    [setLocation]
+  );
 
   const handleSaveLocation = useCallback(
     async (lat: number, lon: number) => {
@@ -91,7 +100,7 @@ function AddLocationSheet({
     [setLocation, sheetRef, onLocationSave]
   );
   const [searchQuery, setSearchQuery] = useState('');
-  const [locations, setLocations] = useState<SearchLocationsData[] | null>([]);
+  const [locations, setLocations] = useState<SearchLocationsData[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [activeTab, setActiveTab] = useState<'search' | 'map'>('search');
@@ -261,7 +270,12 @@ function AddLocationSheet({
         pitchEnabled={true}
         rotateEnabled={true}
         // provider={PROVIDER_GOOGLE}
-        initialRegion={Region.current}
+        initialRegion={{
+          latitude: 50,
+          longitude: 30,
+          latitudeDelta: 50,
+          longitudeDelta: 50
+        }}
         toolbarEnabled={false}
         onPoiClick={e => {
           const { coordinate } = e.nativeEvent;
@@ -275,34 +289,6 @@ function AddLocationSheet({
       </MapView>
     );
   }, [location, userLocation]);
-
-
-  return (
-    <MapView
-      ref={mapRef}
-      style={{ flex: 1 }}
-      initialRegion={{
-        latitude: userLocation?.latitude || 50,
-        longitude: userLocation?.longitude || 30,
-        latitudeDelta: 0.01,
-        longitudeDelta: 0.01
-      }}
-      showsPointsOfInterest={true}
-      zoomEnabled={true}
-      scrollEnabled={true}
-      pitchEnabled={true}
-      rotateEnabled={true}
-      toolbarEnabled={false}
-      // provider={PROVIDER_GOOGLE}
-      onPress={e => {
-        handleLocationSelect(e.nativeEvent.coordinate);
-      }}
-      onPoiClick={e => {
-        handleLocationSelect(e.nativeEvent.coordinate);
-      }}>
-      {location && <Marker coordinate={location} />}
-    </MapView>
-  );
 
   useEffect(() => {
     if (activeLocation && activeLocation.lat && activeLocation.lon) {
@@ -416,8 +402,8 @@ function AddLocationSheet({
                       <View>
                         {(!activeLocation &&
                           !searchQuery &&
-                          (!locations || locations.length === 0)) ||
-                        (searchQuery && locations && locations.length === 0) ? (
+                          locations.length === 0) ||
+                        (searchQuery && locations.length === 0) ? (
                           <View className='mt-[22px] flex-col justify-center items-center px-[40px]'>
                             <LocationNotFoundIcon
                               width={60}
