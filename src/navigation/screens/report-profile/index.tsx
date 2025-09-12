@@ -21,7 +21,7 @@ import ArrowRightIcon from 'assets/svgs/arrow-right.svg';
 import { UserCategory } from 'types/common/UserCategorization';
 
 import { REPORT_CATEGORIES, type ReportCategory } from 'constants/reportCategories';
-import { profile } from 'console';
+
 
 interface ReportProfileRouteParams {
   profileId?: number;
@@ -39,10 +39,10 @@ const ReportProfileScreen = () => {
 
   // Get user data from route params or use default for demo
   const userData: ReportProfileRouteParams = {
-    profileId: route.params?.profileId || 1,
-    userId: route.params?.userId || '123',
-    username: route.params?.username || 'Sadio Mané',
-    profilePhoto: route.params?.profilePhoto || 'https://via.placeholder.com/100',
+    profileId: route.params?.profileId,
+    userId: route.params?.userId,
+    username: route.params?.username,
+    profilePhoto: route.params?.profilePhoto,
     category: route.params?.category || 'GRAY'
   };
 
@@ -85,22 +85,22 @@ const ReportProfileScreen = () => {
     
     return (
       <TouchableOpacity
-        className='flex-row items-center justify-between p-4 mb-2  rounded-xl'
+        className='flex-row items-center justify-between py-4 mb-2  rounded-xl'
         onPress={() => handleCategorySelect(item)}
         activeOpacity={0.7}
       >
         {/* <View className="flex-row items-center flex-1"> */}
        
-            <TextPrimary className="text-white text-base font-int-medium">
+            <TextPrimary className="text-white text-[15px] font-int-regular">
               {item.title}
             </TextPrimary>
            
          
         {/* </View> */}
         <ArrowRightIcon 
-          color={'#9AA0B4'} 
-          width={16} 
-          height={16} 
+          color={'#FFFFFF'} 
+          width={18} 
+          height={18} 
         />
       </TouchableOpacity>
     );
@@ -111,10 +111,11 @@ const ReportProfileScreen = () => {
       <StatusBar barStyle="light-content" backgroundColor="#131420" />
       
       <ScreenHeader 
+      backIcon={false}
         title="Cancel" 
         rightElement={
-          <TouchableOpacity onPress={() => navigation.goBack()}>
-            <TextPrimary className="text-white text-base font-int-medium">
+          <TouchableOpacity>
+            <TextPrimary className="text-white text-[20px] font-bold font-int-medium relative right-32">
               Report
             </TextPrimary>
           </TouchableOpacity>
@@ -130,7 +131,7 @@ const ReportProfileScreen = () => {
             className="w-16 h-16"
           />
           <View className="ml-4 flex-1">
-            <TextPrimary className="text-white text-lg font-int-medium">
+            <TextPrimary className="text-white text-sm font-normal font-int-medium">
               {userData.username}
             </TextPrimary>
             <TextSecondary className="text-gray-5 text-sm mt-1">
@@ -141,7 +142,7 @@ const ReportProfileScreen = () => {
 
         {/* Question Section */}
         <View className="mb-6">
-          <TextPrimary className="text-white text-lg font-int-medium text-center">
+          <TextPrimary className="text-white text-lg font-int-regular font-semibold">
             What do you find inappropriate in {userData.username}'s profile?
           </TextPrimary>
         </View>

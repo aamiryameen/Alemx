@@ -21,6 +21,7 @@ import Button from 'components/button';
 
 import BackIcon from 'assets/svgs/arrow-left.svg';
 import AddIcon from 'assets/svgs/add-circle.svg';
+import AddFileIcon from 'assets/svgs/addFileIcon.svg';
 import CloseIcon from 'assets/svgs/close.svg';
 import { reportUser } from 'services/user/report-user';
 import { AppToastContext } from 'walletFeature/wallet/common/components/AppToast/context';
@@ -165,7 +166,7 @@ const ReportDetailsScreen = ({
           <TouchableOpacity onPress={() => navigation.goBack()} className="p-2">
             <BackIcon width={24} height={24} color="#FFFFFF" />
           </TouchableOpacity>
-          <TextPrimary className="text-white text-lg font-int-semibold text-center absolute left-0 right-0">
+          <TextPrimary className="text-white text-xl font-medium font-int-semibold text-center absolute left-0 right-0">
             {category.title}
           </TextPrimary>
         </View>
@@ -183,7 +184,7 @@ const ReportDetailsScreen = ({
                 className="w-12 h-12 rounded-full"
               />
               <View className="ml-4">
-                <TextPrimary className="text-white text-base font-int-semibold">
+                <TextPrimary className="text-white text-sm font-normal font-int-regular">
                   {userData.username || 'Sadio Mané'}
                 </TextPrimary>
                 <TextSecondary className="text-[#8E8E93] text-sm mt-1">
@@ -195,10 +196,10 @@ const ReportDetailsScreen = ({
 
           {/* Report Details */}
           <View className="mb-6">
-            <TextPrimary className="text-white text-lg font-int-semibold mb-2">
-              {category.title}
+            <TextPrimary className="text-white text-lg font-semibold font-int-semibold mb-2">
+              {category.id}
             </TextPrimary>
-            <TextSecondary className="text-[#8E8E93] text-sm">
+            <TextSecondary className="text-[#8E8E93] font-normal text-sm">
               {category.description}
             </TextSecondary>
           </View>
@@ -214,7 +215,7 @@ const ReportDetailsScreen = ({
               placeholderTextColor="#8E8E93"
               value={comment}
               onChangeText={setComment}
-              className="bg-[#1C1C1E] text-white rounded-lg p-4 text-base"
+              className="bg-[#1C1C1E] text-white rounded-lg p-4 text-base font-normal font-int-regular"
               style={{
                 textAlignVertical: 'top',
                 minHeight: 120,
@@ -253,9 +254,9 @@ const ReportDetailsScreen = ({
             className="flex-row items-center py-2"
             disabled={attachments.length >= 4}
           >
-            <AddIcon width={24} height={24} color={attachments.length >= 4 ? '#3A3A3C' : '#007AFF'} />
-            <TextPrimary className={`text-base font-int-semibold ml-2 ${attachments.length >= 4 ? 'text-[#3A3A3C]' : 'text-[#007AFF]'}`}>
-              Add files ({4 - attachments.length} remaining)
+            <AddFileIcon width={18} height={18}  />
+            <TextPrimary className='text-base font-int-semibold ml-2  text-white'>
+              Add files (optional)
             </TextPrimary>
           </TouchableOpacity>
         </ScrollView>
@@ -265,9 +266,10 @@ const ReportDetailsScreen = ({
           <Button
             disabled={!comment.trim() || isSubmitting}
             onPress={handleSubmit}
-            className={`py-2 rounded-lg ${!comment.trim() || isSubmitting ? 'bg-[#3A3A3C]' : 'bg-[#007AFF]'}`}
+            className={`py-2 rounded-lg ${!comment.trim() || isSubmitting ? 'bg-[#3A3A3C]' : 'bg-white'}`}
           >
-            <TextPrimary className="text-white text-base font-int-semibold text-center">
+            <TextPrimary 
+              className={`${isSubmitting ? 'text-white' : 'text-[#3A3A3C]'} text-base font-int-semibold text-center`}>
               Send report
             </TextPrimary>
           </Button>

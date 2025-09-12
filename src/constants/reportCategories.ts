@@ -2,42 +2,42 @@ export const REPORT_CATEGORIES = [
   {
     id: 'SPAM',
     title: 'Spam behavior',
-    description: ''
+    description: 'Repeated unwanted messages or irrelevant ads'
   },
   {
     id: 'ILLEGAL_PRODUCTS',
     title: 'Selling illegal products',
-    description: ''
+    description: 'Includes weapons, drugs, fake documents, etc.'
   },
   {
     id: 'SCAMMING',
     title: 'Scamming',
-    description: ''
+    description: 'Fraud or deception for personal gain'
   },
   {
-    id: 'HATE_VIOLENCE',
+    id: 'Spreading hate or promoting violence',
     title: 'Spreading hate or promoting violence',
-    description: ''
+    description: 'Intolerance, threats, or inciting harm'
   },
   {
-    id: 'EXPLICIT_CONTENT',
+    id: 'Sharing explicit or adult content',
     title: 'Sharing explicit or adult content',
-    description: ''
+    description: 'Nudity, sexual content, or graphic material'
   },
   {
     id: 'COPYRIGHT',
     title: 'Copyright infringement',
-    description: ''
+    description: 'Posting content without permission'
   },
   {
     id: 'FAKE_IDENTITY',
     title: 'Fake identity',
-    description: ''
+    description: 'Pretending to be someone else'
   },
   {
     id: 'HARASSMENT',
     title: 'Harassment',
-    description: ''
+    description: 'Targeted bullying or abuse'
   }
 ] as const;
 

@@ -9,13 +9,11 @@ import { getSettingsMessageByUserId } from 'services/user';
 
 interface Props {
   userId: string;
-  settingsMessage: {
-    message_price: number | null;
-    reply_price: number | null;
-  };
+  isMessageAllowed: boolean;
+  messageBtnText: string;
 }
 
-function PublicProfileChatButton({ userId, settingsMessage }: Props) {
+function PublicProfileChatButton({ userId, isMessageAllowed, messageBtnText }: Props) {
   const navigation =
     useNavigation<RootStackScreenProps<'PublicProfile'>['navigation']>();
 
@@ -31,7 +29,7 @@ function PublicProfileChatButton({ userId, settingsMessage }: Props) {
         params: {
           userId,
           chatUser: userJid,
-          settingsMessage: settingsMessage
+          messageBtnText: messageBtnText
         }
       }
     });
@@ -41,10 +39,14 @@ function PublicProfileChatButton({ userId, settingsMessage }: Props) {
     <>
       <TouchableOpacity
         onPress={handlePress}
-        className=' rounded-xl  bg-red-11 justify-center  flex-row gap-2  items-center px-6  py-1 pb-3'>
-         {settingsMessage?.message_price <= 0 && <UserChatSvg />}
+        className={`rounded-xl bg-red-11 justify-center flex-row gap-2 items-center ${
+          messageBtnText !== 'Priority Message' 
+          ? 'pl-5 pr-5 py-1 pb-4' 
+          : 'pl-2 pr-3 py-1 pb-4'
+        }`}>
+         {messageBtnText !== 'Priority Message' && <UserChatSvg />}
         <Text className='font-int-regular text-[13px] font-normal text-lm-primary'>
-          {settingsMessage?.message_price > 0 ? 'Priotity Message' : 'Message'}
+          {messageBtnText}
         </Text>
       </TouchableOpacity>
     </>

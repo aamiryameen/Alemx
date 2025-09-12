@@ -9,12 +9,11 @@ import {
 import Clipboard from '@react-native-clipboard/clipboard';
 import {
   SafeAreaView,
-  useSafeAreaInsets
 } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
 import { useMutation } from '@tanstack/react-query';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { CommonActions, useFocusEffect, useNavigation } from '@react-navigation/native';
+import { CommonActions, useFocusEffect } from '@react-navigation/native';
 import type { MenuSheetButtonProps } from 'components/menu-sheet-button';
 
 import useUser from 'store/user';
@@ -27,7 +26,7 @@ import NoticeModal from 'components/NoticeModal';
 import { showSuccessToast } from 'lib/utils/toast';
 import ProfilePosts from 'components/profile-posts';
 import LoadingModal from 'components/modals/loading';
-import { blockUser, reportUser, unBlockUser } from 'services/user/block-user';
+import { blockUser, unBlockUser } from 'services/user/block-user';
 import useUserPosts from 'services/posts/get-user-posts';
 import StyledFastImage from 'components/styled/fast-image';
 import MenuSheetButton from 'components/menu-sheet-button';
@@ -64,7 +63,6 @@ import TextSmall from 'components/typography/text-small';
 import { addToBookmarkUser, removeFromBookmarkUser } from 'services/user/bookmark-user';
 import { addUserToSelectedFriendList, removeUserFromSelectedFriendList } from 'services/user/selected-friend-list-user';
 import { AppToastContext } from 'walletFeature/wallet/common/components/AppToast/context';
-import ReportActionSheet from 'components/report-action-sheet';
 import { useGetFinancialData } from 'services/user/get-financial-data';
 import LoadingIndicator from 'components/loading-indicator';
 import { UserCategory } from 'types/common/UserCategorization';
@@ -80,7 +78,6 @@ function PublicProfileScreen({
   const id = route.params?.id;
   const save = route.params?.save;
   
-  const { top } = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheetModal>(null);
   const [selectedTabId, setSelectedTabId] = useState(
     PROFILE_TAB_BUTTONS[0]?.id!
@@ -113,7 +110,7 @@ function PublicProfileScreen({
       (navigation as any).replace('NotFound', {});
     }
   }, [error, navigation]);
-console.log(">>>>>>+++????", publicUser);
+  console.log(">>>>>+++???publicUser", publicUser);
   const [isVisibleNotice, setIsVisibleNotice] = useState<boolean>(false);
   const { data: referralData } = useReferralLink({
     user_id: publicUser?.user_id
@@ -143,12 +140,6 @@ console.log(">>>>>>+++????", publicUser);
       textColor: '#FFFFFF',
       onPress: () => handleSelectedFriend(publicUser?.id ?? 0, publicUser?.is_selected_friend ?? false)
     },
-    // {
-    //   icon: <BlockIcon color='rgba(255, 255, 255, 1)' />,
-    //   text: publicUser?.is_blocked ? 'Unblock User' : 'Block User',
-    //   textColor: '#FFFFFF',
-    //   onPress: () => handleVisibleNotice()
-    // }, 
     {
       icon: <CopyText color='rgba(255, 255, 255, 1)' />,
       text: true ? 'Copy' : 'copy',
@@ -178,33 +169,9 @@ console.log(">>>>>>+++????", publicUser);
       textColor: '#FF8000', 
       onPress: () => handleBlockUser()
     },
-
-    // {
-    //   icon: <MoneyIcon color='#717171' />
-    //   text: 'Attention Price'
-    // },
-    // {
-    //   icon: <ShareIcon color='rgba(113, 113, 113, 1)' width={24} height={24} />,
-    //   text: 'Share Profile',
-    //   onPress: () => {
-    //     handleSheetDismiss();
-    //     handleOpenSheet();
-    //   }
-    // },
-    
-    // {
-    //   icon: <SendMoneyIcon />,
-    //   text: 'Send Money'
-    // },
-    // {
-    //   icon: <ReceiveMoneyIcon />,
-    //   text: 'Receive Money'
-    // },
   ];
   // Notification handler
   const handleNotification = async (type: NotificationType, currentState: boolean) => {
-    console.log(">>>>>>+++++type", type);
-    console.log(">>>>>>+++++currentState", currentState);
     try {
       if (!publicUser?.user_id) {
         show({
@@ -588,16 +555,6 @@ console.log(">>>>>>+++????", publicUser);
   }
 
   async function handleReportUser() {
-    // if (reason && publicUser?.user_id) {
-    //   try {
-    //     await reportUser(publicUser?.user_id, reason);
-    //     showSuccessToast('Report successfully sent');
-    //     handleCloseReportSheet();
-    //     await refetch();
-    //   } catch (e) {
-    //     console.log('Error send report: ' + e);
-    //   }
-    // }
     (navigation as any).navigate('ReportProfile', {
       profileId: publicUser?.id,
       userId: publicUser?.user_id,
@@ -655,7 +612,13 @@ console.log(">>>>>>+++????", publicUser);
               onPress={handleAvatarPress}
               category={publicUser?.category as UserCategory}
               imageUrl={publicUser?.profile_photo}
-              className='border-4 border-[#131420] rounded-full mt-[-50px]'
+              className={`border-4 ${
+                publicUser?.category === 'GRAY' ? 'border-gray-400' :
+                publicUser?.category === 'GREEN' ? 'border-green-500' :
+                publicUser?.category === 'RED' ? 'border-red-500' :
+                publicUser?.category === 'PURPLE' ? 'border-purple-500' :
+                'border-gray-400'  // default fallback
+              } rounded-full mt-[-50px]`}
             />
             <View className='flex-row items-center justify-center'>
               <Title className='text-2xl text-center mt-4'>
@@ -678,91 +641,35 @@ console.log(">>>>>>+++????", publicUser);
                 {publicUser?.description}
               </Text>
             )}
-            {/* <View className='mx-4 bg-dark-blue-3 py-4 px-[10px] rounded-lg flex-row items-center justify-between mt-6'>
-              <View className='w-1/3 items-center'>
-                <Text className='font-inter text-2xl font-medium text-lm-primary'>
-                  *****
-                </Text>
-                <Text className='font-inter text-xs font-normal text-gray-1 mt-[-5px]'>
-                  Balance
-                </Text>
-              </View>
-              <View className='w-1/3 items-center'>
-                <Text className='font-inter text-2xl font-medium text-lm-primary'>
-                  *****
-                </Text>
-                <Text className='font-inter text-xs font-normal text-gray-1 mt-[-5px]'>
-                  Last month profit
-                </Text>
-              </View>
-              <View className='w-1/3 items-center'>
-                <Text className='font-inter text-2xl font-medium text-lm-primary'>
-                  *****
-                </Text>
-                <Text className='font-inter text-xs font-normal text-gray-1 mt-[-5px]'>
-                  Total earned
-                </Text>
-              </View>
-            </View> */}
-
-              {/* {!isOwner && !publicUser?.blocked_by &&  ( */}
-              {/* {!isOwner && !publicUser?.blocked_by && !publicUser?.private_profile  ? ( */}
-              {!isOwner && !publicUser?.blocked_by && !publicUser?.is_private  ? (
+              {!isOwner && !publicUser?.blocked_by && (
               <View className='flex-row items-center gap-4 justify-between mx-4  mt-6'>
                 <View>
-                <PublicProfileFollowButton
-                  userId={id}
-                  username={publicUser?.username ?? ''}
-                  isFollowing={publicUser?.is_following ?? false}
-                />
+                  <PublicProfileFollowButton
+                    userId={id}
+                    username={publicUser?.username ?? ''}
+                    isFollowing={publicUser?.is_following ?? false}
+                    hasPaidMessages={publicUser?.is_private && !publicUser?.paid_message_settings?.has_paid_messages}
+                  />
                 </View>
-                <View>
-                <PublicProfileChatButton
-                  userId={id}
-                  settingsMessage={settingsMessage}
-                />
-                </View>
+                {(!publicUser?.is_private && !publicUser?.paid_message_settings?.has_paid_messages) || 
+                 (publicUser?.is_private && publicUser?.paid_message_settings?.has_paid_messages) ? (
+                  <View>
+                    <PublicProfileChatButton
+                      userId={id}
+                      isMessageAllowed={!publicUser?.is_private && !publicUser?.paid_message_settings?.has_paid_messages}
+                      messageBtnText={!publicUser?.is_private && !publicUser?.paid_message_settings?.has_paid_messages ? 'Message' : 'Priority Message'}
+                    />
+                  </View>
+                ) : null}
                 <View className='w-11 h-11 border flex-row items-center justify-center border-gray-10 rounded-lg mb-2 relative left-[-10px]'>
                     <DollarCircle />
                 </View>
               </View>
-             ):(
-              <>
-               <View className='flex-row items-center justify-center  mx-8 mt-6 mr-4'>
-                 {/* Segmented Control Container */}
-                 <View className='flex-row gap-4'>
-                   {/* Follow Button - Left side with rounded left corners */}
-                   <TouchableOpacity
-                    className={`${publicUser?.is_following ? 'bg-slate-500' : 'bg-red'  } rounded-lg flex-row items-center justify-center h-11 px-4 flex-1`}
-                  >
-
-                     <PublicProfileFollowButton
-                  userId={id}
-                  username={publicUser?.username}
-                  isFollowing={publicUser?.is_following}
-                />
-                   </TouchableOpacity>
-                   
-                   {/* Dollar Button - Right side with rounded right corners */}
-                   <TouchableOpacity
-                     className='bg-gray-800 border border-gray-600 rounded-lg flex items-center justify-center h-11 w-11'
-                     onPress={() => {
-                       // Handle dollar button action - could open a modal or navigate
-                       console.log('Dollar button pressed');
-                       // You can add dollar-related functionality here
-                     }}
-                   >
-                     <DollarCircle width={20} height={20} />
-                   </TouchableOpacity>
-                 </View>
-                 
-                 {/* Loading Modal for Follow Actions */}
-                
-                 </View>
-                 </>
              )}
 
-            <View className='flex-row justify-between items-center mx-8 px-2 mt-4'>
+            { isFinancialDataLoading
+              ? <LoadingIndicator/>
+              : <View className='flex-row justify-between items-center mx-6 px-2 mt-4'>
             <View className='flex-column justify-center items-center'>
             <View>
               <Text 
@@ -772,11 +679,9 @@ console.log(">>>>>>+++????", publicUser);
             </View>
             <View>
               <TextPrimary numberOfLines={1}>
-                {true
-                  ? isFinancialDataLoading
-                    ? <LoadingIndicator/>
-                    : formatTwoDecimals(userFinancialData?.all_time_profit)
-                  : '*********'}
+                {publicUser?.show_total_earned
+                  ? `$${formatTwoDecimals(userFinancialData?.all_time_profit)}`
+                  : '*****'}
               </TextPrimary>
             </View>
             </View>
@@ -789,11 +694,9 @@ console.log(">>>>>>+++????", publicUser);
             </View>
             <View>
               <TextPrimary numberOfLines={1}>
-                {true
-                  ? isFinancialDataLoading
-                    ? <LoadingIndicator/>
-                    : formatTwoDecimals(userFinancialData?.balance_usd)
-                  : '*********'}
+                {publicUser?.show_balance
+                  ? `$${formatTwoDecimals(userFinancialData?.balance_usd)}`
+                  : '*****'}
               </TextPrimary>
             </View>
             </View>
@@ -806,19 +709,18 @@ console.log(">>>>>>+++????", publicUser);
             </View>
             <View>
               <TextPrimary numberOfLines={1}>
-                {true
-                  ? isFinancialDataLoading
-                    ? <LoadingIndicator/>
-                    : (userFinancialData?.monthly_earning == null
-                        ? '0.00'
-                        : formatTwoDecimals(userFinancialData?.monthly_earning))
-                  : '*********'}
+                {publicUser?.show_last_mounth_profit
+                  ? (userFinancialData?.monthly_earning == null
+                        ? '$0.00'
+                        : `$${formatTwoDecimals(userFinancialData?.monthly_earning)}`)
+                  : '*****'}
               </TextPrimary>
             </View>
             </View>
-            </View>
+              </View>
+            }
             {!publicUser?.blocked_by && (
-              <View className='mx-[23px] rounded-lg flex-row items-center bg-blue-16  px-4 py-2 justify-between mt-6'>
+              <View className='mx-[20px] rounded-lg flex-row items-center bg-blue-16  px-4 py-2 justify-between mt-6'>
                 <TouchableOpacity className='items-center'>
                   <Text className='font-inter text-base font-medium text-lm-primary'>
                     {publicUser?.total_posts}
@@ -1226,21 +1128,31 @@ console.log(">>>>>>+++????", publicUser);
         visible={modalVisible}
         onClose={() => setModalVisible(false)}
         items={profileBtns.map(btn => ({
-          ...btn,
-          onPress: () => btn.onPress?.({} as any)
+          icon: btn.icon,
+          text: btn.text,
+          textColor: btn.textColor,
+          onPress: () => {
+            setModalVisible(false);
+            btn.onPress?.({ nativeEvent: {} } as any);
+          }
         }))}
         minWidth={240}
         anchor={{ top: 60, right: 16 }} 
       />
     <PopoverMenuModal
-     visible={bellNotification}
-    onClose={() => setBellNotification(false)}
-    items={notificationBtns.map(btn => ({
-      ...btn,
-      onPress: () => btn.onPress?.({} as any)
-    }))}
-    minWidth={240}
-    anchor={{ top: 60, right: 16 }}
+      visible={bellNotification}
+      onClose={() => setBellNotification(false)}
+      items={notificationBtns.map(btn => ({
+        icon: btn.icon,
+        text: btn.text,
+        textColor: btn.textColor,
+        onPress: () => {
+          setBellNotification(false);
+          btn.onPress?.({ nativeEvent: {} } as any);
+        }
+      }))}
+      minWidth={240}
+      anchor={{ top: 60, right: 16 }}
     />
     </SafeAreaView>
   );
