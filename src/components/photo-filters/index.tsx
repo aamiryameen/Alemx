@@ -206,9 +206,9 @@ function ImageWithFilters({
               { rotate: (rotation * Math.PI) / 180 },
               { translateX: -(width * 0.95) / 2 },
               { translateY: -finalHeight / 2 }
-            ]}
-          />
-          <ColorMatrix matrix={applyColorFilters()} />
+            ]}>
+            <ColorMatrix matrix={applyColorFilters()} />
+          </SkiaImage>
         </Canvas>
       )}
     </View>
