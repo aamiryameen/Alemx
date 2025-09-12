@@ -64,7 +64,7 @@ async function fetchFeedReels({
   }
 }
 
-export function useFeedReels(type?: 'recommendation' | 'friends') {
+export function useFeedReels(type?: 'recommended' | 'friends') {
   return useInfiniteQuery<FeedReelsData, Error>({
     queryKey: [QUERY_KEYS.getFeedReels, type],
     queryFn: async ({ pageParam }) =>

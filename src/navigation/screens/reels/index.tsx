@@ -61,7 +61,10 @@ import { useFeedReels } from 'services/reels/get-feed-reels';
 import { likeReel } from 'services/reels/like-reel';
 import { unlikeReel } from 'services/reels/unlike-reel';
 import { reportReel } from 'services/reels/report-reel';
-import { addToBookmarksReel } from 'services/reels/add-to-bookmarks';
+import {
+  addToBookmarksReel,
+  removeFromBookmarksReel
+} from 'services/reels/add-to-bookmarks';
 import { getOneReel } from 'services/reels/get-one-reel';
 import useFollow from 'services/user/use-follow';
 import useUnfollow from 'services/user/use-unfollow';
@@ -81,12 +84,16 @@ import PlusIcon from 'assets/svgs/plus.svg';
 import PointsIcon from 'assets/svgs/points.svg';
 import RepostReelsIcon from 'assets/svgs/report-reels.svg';
 import SaveReelsIcon from 'assets/svgs/save-reels.svg';
+import DislikeReelsIcon from 'assets/svgs/dislike-reels.svg';
+import DownloadReelsIcon from 'assets/svgs/download-reels.svg';
+import SettingsReelsIcon from 'assets/svgs/settings-reel.svg';
 import ShareReelsIcon from 'assets/svgs/share-reels.svg';
 import PersonReelsIcon from 'assets/svgs/person-reels.svg';
 import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
 
 import { BlurView } from '@react-native-community/blur';
 import PollReels from 'components/poll-reels';
+import NoticeTimeHide from 'components/notice-time-hide';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -112,7 +119,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   }).current;
 
   const { setIsLoadingDeeplinkReel } = useDeeplinkStore();
-
+  const [isVisibleNotice, setIsVisibleNotice] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
@@ -152,8 +159,8 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   const [isOpenShare, setIsOpenShare] = useState(false);
   const [isOpenComments, setIsOpenComments] = useState(false);
   const [isOpenPoll, setIsOpenPoll] = useState(false);
-  const [feedType, setFeedType] = useState<'recommendation' | 'friends'>(
-    'recommendation'
+  const [feedType, setFeedType] = useState<'recommended' | 'friends'>(
+    'recommended'
   );
   const [isLoadingFollow, setIsLoadingFollow] = useState(false);
   const {
@@ -258,7 +265,6 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
       const newReels = data.pages.flatMap(page => page.data);
       setStoredReels(prevReels => {
         try {
-          // If we have a deeplink reel at the top, preserve it
           const deeplinkReel =
             route.params?.addReelAtTop && route.params?.fromDeeplink
               ? prevReels.find(
@@ -266,12 +272,10 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
                 )
               : null;
 
-          // Filter out duplicates from new data
           const uniqueNewReels = newReels.filter(
             newReel => !prevReels.some(prevReel => prevReel.id === newReel.id)
           );
 
-          // If we have a deeplink reel, put it at the top, then new reels, then existing reels
           if (deeplinkReel) {
             const existingReelsWithoutDeeplink = prevReels.filter(
               reel => reel.reel_id !== route.params.addReelAtTop
@@ -282,7 +286,6 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
               ...existingReelsWithoutDeeplink
             ];
           } else {
-            // Normal case: just add new reels to existing ones
             return [...prevReels, ...uniqueNewReels];
           }
         } catch (error) {
@@ -297,12 +300,10 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     return storedReels;
   }, [storedReels]);
 
-  // Handle deeplink - load specific reel and add it to the top
   useEffect(() => {
     if (route.params?.addReelAtTop && route.params?.fromDeeplink) {
       const targetReelId = route.params.addReelAtTop;
 
-      // Add safety checks
       if (!targetReelId || typeof targetReelId !== 'string') {
         console.error('Invalid addReelAtTop parameter:', targetReelId);
         setIsLoadingDeeplinkReel(false);
@@ -315,22 +316,17 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
 
       console.log('Loading specific reel for deeplink:', targetReelId);
 
-      // Check if reel is already in the feed
       const existingReelIndex = storedReels.findIndex(
         reel => reel.reel_id === targetReelId
       );
 
       if (existingReelIndex === -1) {
-        // Reel not found, load it from API
         const loadSpecificReel = async () => {
           try {
             const response = await getOneReel(targetReelId);
             if (response && response.success && response.data) {
-              console.log('Loaded specific reel, adding to top of feed');
-              // Add the reel to the beginning of storedReels
               setStoredReels(prevReels => {
                 try {
-                  // Remove if already exists (shouldn't happen, but just in case)
                   const filteredReels = prevReels.filter(
                     reel => reel.reel_id !== targetReelId
                   );
@@ -341,14 +337,11 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
                 }
               });
 
-              // Set as active item immediately
               setActiveItem(response.data || null);
               setCurrentVisibleIndex(0);
 
-              // Hide the deeplink loader
               setIsLoadingDeeplinkReel(false);
 
-              // Clear the deeplink parameters
               try {
                 navigation.setParams({
                   addReelAtTop: undefined,
@@ -371,9 +364,9 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
             }
           } catch (error) {
             console.error('Error loading specific reel:', error);
-            // Hide the deeplink loader even if loading failed
+
             setIsLoadingDeeplinkReel(false);
-            // Clear the deeplink parameters even if loading failed
+
             try {
               navigation.setParams({
                 addReelAtTop: undefined,
@@ -387,16 +380,13 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
 
         loadSpecificReel();
       } else {
-        // Reel already exists in feed, just scroll to it
         console.log('Reel already exists in feed at index:', existingReelIndex);
         try {
           setCurrentVisibleIndex(existingReelIndex);
           setActiveItem(storedReels[existingReelIndex] || null);
 
-          // Hide the deeplink loader
           setIsLoadingDeeplinkReel(false);
 
-          // Clear the deeplink parameters
           navigation.setParams({
             addReelAtTop: undefined,
             fromDeeplink: undefined
@@ -415,16 +405,13 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     setIsLoadingDeeplinkReel
   ]);
 
-  // Prevent showing feed data until deeplink reel is loaded
   const shouldShowFeedData = useMemo(() => {
-    // If we have deeplink parameters, don't show feed data until reel is loaded
     if (route.params?.addReelAtTop && route.params?.fromDeeplink) {
       return false;
     }
     return true;
   }, [route.params?.addReelAtTop, route.params?.fromDeeplink]);
 
-  // Modified useEffect to respect deeplink loading
   useEffect(() => {
     if (reelsData.length > 0 && !activeItem && shouldShowFeedData) {
       const firstItem = reelsData[0];
@@ -442,6 +429,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
 
   const loadMoreReels = useCallback(() => {
     if (!hasNextPage || isFetchingNextPage) return;
+
     fetchNextPage();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
@@ -465,7 +453,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
       title: 'RECOMMENDED',
       svg: <LikeReelsIcon />,
       onPress: () => {
-        setFeedType('recommendation');
+        setFeedType('recommended');
         setActiveSort({
           title: 'RECOMMENDED',
           svg: <LikeReelsIcon />
@@ -526,26 +514,90 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
       }
     },
     {
-      title: 'SAVE',
-      svg: <SaveReelsIcon />,
-      onPress: () => handleSaveReel()
+      title: 'Save to device',
+      svg: <DownloadReelsIcon />,
+      onPress: () => {
+        handlePressOutside();
+      }
     },
-    // {
-    //   title: 'NOT_INTERESTED',
-    //   svg: <DislikeReelsIcon />,
-    //   onPress: () => {
-    //     handlePressOutside();
-    //   }
-    // },
     {
-      title: 'REPORT',
-      svg: <RepostReelsIcon color='white' />,
+      title: activeItem?.is_saved
+        ? 'Remove from bookmarks'
+        : 'Add to bookmarks',
+      svg: <SaveReelsIcon />,
+      onPress: () => handleAddToBookmarksReel(activeItem?.reel_id as string)
+    },
+    {
+      title: 'NOT_INTERESTED',
+      svg: <DislikeReelsIcon />,
+      onPress: () => {
+        handlePressOutside();
+      }
+    },
+    {
+      title: 'Settings',
+      svg: <SettingsReelsIcon />,
+      onPress: () => {
+        handlePressOutside();
+      }
+    },
+    {
+      title: 'Report',
+      svg: <RepostReelsIcon color='#ff8000' />,
       onPress: () => {
         handlePressOutside();
         handleOpenSheetReport();
-      }
+      },
+      customColor: 'text-[#ff8000]'
     }
   ];
+
+  async function handleAddToBookmarksReel(reel_id: string) {
+    console.log('activeItem', JSON.stringify(activeItem?.is_saved, null, 2));
+    try {
+      if (activeItem?.is_saved) {
+        const response = await removeFromBookmarksReel(reel_id);
+        console.log('response remove', response);
+        if (response?.success) {
+          // showSuccessToast('Reel removed from bookmarks');
+          setIsVisibleNotice(true);
+          setActiveItem(prev => ({
+            ...prev,
+            is_saved: false
+          }));
+        }
+      } else {
+        const response = await addToBookmarksReel(reel_id);
+        console.log('response', response);
+        if (response?.success) {
+          // showSuccessToast(response.message);
+          setIsVisibleNotice(true);
+          setActiveItem(prev => ({
+            ...prev,
+            is_saved: true
+          }));
+        }
+        if (response?.is_saved) {
+          // showSuccessToast(response.message);
+          setIsVisibleNotice(true);
+          setActiveItem(prev => ({
+            ...prev,
+            is_saved: true
+          }));
+        }
+      }
+
+      // handleRefresh();
+      handlePressOutside();
+    } catch (e) {
+      console.log('Error save reel: ' + e);
+      showErrorToast('Failed to save the reel');
+    } finally {
+      setTimeout(() => {
+        setIsVisibleNotice(false);
+      }, 2000);
+    }
+  }
 
   function handleFollow() {
     setIsLoadingFollow(true);
@@ -614,23 +666,6 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         setIsLoadingFollow(false);
       }
     });
-  }
-
-  async function handleSaveReel() {
-    try {
-      const response = await addToBookmarksReel(activeItem?.reel_id as string);
-
-      if (response?.is_saved) {
-        showErrorToast('This reel is already saved');
-      } else {
-        showSuccessToast('The reel has been successfully saved');
-      }
-
-      handlePressOutside();
-    } catch (e) {
-      console.log('Error save reel: ' + e);
-      showErrorToast('Failed to save the reel');
-    }
   }
 
   function handlePressOutside() {
@@ -1137,7 +1172,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   const handleRefresh = useCallback(async () => {
     try {
       setIsRefreshing(true);
-      // setStoredReels([]);
+
       await refetch();
     } catch (error) {
       console.error('[ReelsScreen] Error refreshing:', error);
@@ -1432,7 +1467,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         onEndReached={loadMoreReels}
-        onEndReachedThreshold={0.1}
+        onEndReachedThreshold={1}
         refreshing={false}
         onRefresh={handleRefresh}
       />
@@ -1585,6 +1620,17 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         dataPoll={dataPoll}
         onPollUpdate={handlePollUpdate}
       />
+      {isVisibleNotice && (
+        <NoticeTimeHide
+          isOpen={isVisibleNotice}
+          setIsOpen={() => setIsVisibleNotice(false)}
+          text={
+            activeItem?.is_saved
+              ? 'Added to bookmarks'
+              : 'Removed from bookmarks'
+          }
+        />
+      )}
     </SafeAreaView>
   );
 }

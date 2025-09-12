@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CompositeScreenProps } from '@react-navigation/native';
 
@@ -30,6 +30,7 @@ import MessageIcon from 'assets/svgs/message.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
 import ShareIcon from 'assets/svgs/share-story.svg';
+import useUnfollow from 'services/user/use-unfollow';
 
 type ScreenProps = CompositeScreenProps<
   RootStackScreenProps<'MyProfile'>,
@@ -48,6 +49,7 @@ function MyFollowingsScreen({ navigation }: ScreenProps) {
   const { data: referralData, refetch } = useReferralLink({
     user_id: activeUser?.user_id || ''
   });
+  const { mutate: unfollowUser } = useUnfollow();
 
   const handleMenuPress = useCallback((user: FollowingUser) => {
     menuSheetRef.current?.present();
@@ -66,6 +68,48 @@ function MyFollowingsScreen({ navigation }: ScreenProps) {
     setSearchText(newValue);
   }, []);
 
+  const renderItem = useCallback(
+    ({ item }: { item: FollowingUser }) => (
+      <View
+        key={item.user_id}
+        ref={ref => (rowRefs.current[item.user_id] = ref!)}
+        className='relative'>
+        <TouchableOpacity
+          onPress={() =>
+            navigation.navigate('PublicProfile', {
+              screen: 'Profile',
+              params: {
+                id: item.following_user
+              }
+            })
+          }
+          className='flex-row items-center justify-between p-3 bg-secondary-bg rounded-lg mb-3 border border-gray-2'>
+          <View className='flex-row items-center'>
+            <UserAvatar
+              className='w-10 h-10'
+              source={{ uri: item.following_profile_photo! }}
+              category='GRAY'
+            />
+            <Caption className='font-inter text-sm font-light text-white ml-3'>
+              {item.following_username}
+            </Caption>
+          </View>
+          <TouchableOpacity
+            className='rotate-90'
+            onPress={() => handleMenuPress(item)}>
+            <PointsIcon color='rgba(113, 113, 113, 1)' height={24} width={24} />
+          </TouchableOpacity>
+        </TouchableOpacity>
+      </View>
+    ),
+    [navigation, handleMenuPress]
+  );
+
+  const keyExtractor = useCallback(
+    (item: FollowingUser, index: number) => `${item.user_id}-${index}`,
+    []
+  );
+
   const followersBtns: MenuSheetButtonProps[] = [
     {
       icon: <MessageIcon color='rgba(113, 113, 113, 1)' />,
@@ -78,7 +122,24 @@ function MyFollowingsScreen({ navigation }: ScreenProps) {
     },
     {
       icon: <TrashIcon color='rgba(113, 113, 113, 1)' />,
-      text: 'Remove'
+      text: 'Remove',
+      onPress: () => {
+        unfollowUser(activeUser?.following_user as string, {
+          onSuccess: () => {
+            // Оновлюємо локальний стан - видаляємо користувача зі списку
+            setUsers(prevUsers =>
+              prevUsers.filter(
+                user => user.following_user !== activeUser?.following_user
+              )
+            );
+            handleMenuClose();
+          },
+          onError: error => {
+            console.error('Error unfollowing user:', error);
+            handleMenuClose();
+          }
+        });
+      }
     },
     {
       icon: <ShareIcon color='rgba(113, 113, 113, 1)' width={24} height={24} />,
@@ -107,7 +168,11 @@ function MyFollowingsScreen({ navigation }: ScreenProps) {
           screen: 'Messages',
           params: {
             userId: activeUser?.user_id as string,
-            chatUser: userJid
+            chatUser: userJid,
+            settingsMessage: {
+              message_price: null,
+              reply_price: null
+            }
           }
         }
       });
@@ -124,6 +189,14 @@ function MyFollowingsScreen({ navigation }: ScreenProps) {
     }
   }, [data]);
 
+  // Додатковий useEffect для примусового оновлення при refetch
+  useEffect(() => {
+    if (data) {
+      const fetchedUsers = data.pages?.map(i => i.data.followings).flat();
+      setUsers(fetchedUsers);
+    }
+  }, [data?.pages]);
+
   return (
     <SafeAreaView className='flex-1' edges={['bottom']}>
       <View className='mx-3'>
@@ -136,45 +209,22 @@ function MyFollowingsScreen({ navigation }: ScreenProps) {
         {isLoading ? (
           <LoadingIndicator />
         ) : (
-          <>
-            {users?.map(item => (
-              <View
-                key={item.user_id}
-                ref={ref => (rowRefs.current[item.user_id] = ref!)}
-                className='relative'>
-                <TouchableOpacity
-                  onPress={() =>
-                    navigation.navigate('PublicProfile', {
-                      screen: 'Profile',
-                      params: {
-                        id: item.following_user
-                      }
-                    })
-                  }
-                  className='flex-row items-center justify-between p-3 bg-secondary-bg rounded-lg mb-3 border border-gray-2'>
-                  <View className='flex-row items-center'>
-                    <UserAvatar
-                      className='w-10 h-10'
-                      source={{ uri: item.following_profile_photo! }}
-                      category='GRAY'
-                    />
-                    <Caption className='font-inter text-sm font-light text-white ml-3'>
-                      {item.following_username}
-                    </Caption>
-                  </View>
-                  <TouchableOpacity
-                    className='rotate-90'
-                    onPress={() => handleMenuPress(item)}>
-                    <PointsIcon
-                      color='rgba(113, 113, 113, 1)'
-                      height={24}
-                      width={24}
-                    />
-                  </TouchableOpacity>
-                </TouchableOpacity>
-              </View>
-            ))}
-          </>
+          <FlatList
+            data={users}
+            renderItem={renderItem}
+            keyExtractor={keyExtractor}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingBottom: 20 }}
+            removeClippedSubviews={true}
+            maxToRenderPerBatch={10}
+            windowSize={10}
+            initialNumToRender={10}
+            getItemLayout={(_, index) => ({
+              length: 80, // приблизна висота елемента
+              offset: 80 * index,
+              index
+            })}
+          />
         )}
       </View>
       <MenuSheet ref={menuSheetRef} height={followersBtns.length * 50}>

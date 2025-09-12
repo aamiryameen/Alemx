@@ -1,3 +1,4 @@
+import 'react-native-gesture-handler';
 import { AppRegistry } from 'react-native';
 import messaging from '@react-native-firebase/messaging';
 import notifee from '@notifee/react-native';
@@ -14,7 +15,10 @@ initializeMirrorflySdk();
 notifee.onBackgroundEvent(onChatNotificationBackGround);
 
 messaging().setBackgroundMessageHandler(async remoteMessage => {
-  if (remoteMessage?.data?.chat_type && remoteMessage?.data?.chat_type == 'chat') {
+  if (
+    remoteMessage?.data?.chat_type &&
+    remoteMessage?.data?.chat_type == 'chat'
+  ) {
     if (IS_ANDROID) {
       await handleMirrorBackgroundNotification(remoteMessage);
     }

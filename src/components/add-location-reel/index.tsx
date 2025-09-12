@@ -261,7 +261,6 @@ function AddLocationSheet({
         pitchEnabled={true}
         rotateEnabled={true}
         // provider={PROVIDER_GOOGLE}
-        initialRegion={Region.current}
         toolbarEnabled={false}
         onPoiClick={e => {
           const { coordinate } = e.nativeEvent;
@@ -275,34 +274,6 @@ function AddLocationSheet({
       </MapView>
     );
   }, [location, userLocation]);
-
-
-  return (
-    <MapView
-      ref={mapRef}
-      style={{ flex: 1 }}
-      initialRegion={{
-        latitude: userLocation?.latitude || 50,
-        longitude: userLocation?.longitude || 30,
-        latitudeDelta: 0.01,
-        longitudeDelta: 0.01
-      }}
-      showsPointsOfInterest={true}
-      zoomEnabled={true}
-      scrollEnabled={true}
-      pitchEnabled={true}
-      rotateEnabled={true}
-      toolbarEnabled={false}
-      // provider={PROVIDER_GOOGLE}
-      onPress={e => {
-        handleLocationSelect(e.nativeEvent.coordinate);
-      }}
-      onPoiClick={e => {
-        handleLocationSelect(e.nativeEvent.coordinate);
-      }}>
-      {location && <Marker coordinate={location} />}
-    </MapView>
-  );
 
   useEffect(() => {
     if (activeLocation && activeLocation.lat && activeLocation.lon) {

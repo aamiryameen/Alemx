@@ -1,6 +1,6 @@
 import React, { useMemo, useState, useCallback, useRef } from 'react';
 
-import { TouchableOpacity, View } from 'react-native';
+import { Alert, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CompositeScreenProps } from '@react-navigation/native';
@@ -88,6 +88,7 @@ function MyFollowersScreen({ navigation }: ScreenProps) {
     {
       icon: <TrashIcon color='rgba(113, 113, 113, 1)' />,
       text: 'Remove'
+      // onPress: () => Alert.alert('Remove')
     },
     {
       icon: <ShareIcon color='rgba(113, 113, 113, 1)' width={24} height={24} />,

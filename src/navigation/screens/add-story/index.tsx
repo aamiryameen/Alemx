@@ -178,18 +178,13 @@ function AddStoryScreen({
   }, [currentStep]);
 
   useEffect(() => {
-    async function fetchStory() {
-      if (storyId) {
-        console.log('story: ' + JSON.stringify(story, null, 2));
-      }
-    }
+    async function fetchStory() {}
     if (storyId) {
       fetchStory();
     }
   }, [storyId]);
 
   useEffect(() => {
-    // Ініціалізація TrackPlayer при монтуванні
     TrackPlayer.setupPlayer();
     return () => {
       TrackPlayer.reset();
@@ -197,7 +192,7 @@ function AddStoryScreen({
   }, []);
 
   // useEffect(() => {
-  //   // Коли змінюється music, додаємо новий трек
+
   //   async function playMusic() {
   //     await TrackPlayer.reset();
   //     if (music?.uri) {
