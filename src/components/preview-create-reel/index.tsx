@@ -471,6 +471,7 @@ function PreviewCreateReel({
         resizeMode='cover'
         repeat={false}
         onError={error => console.error('Video error:', error)}
+        volume={1.0}
       />
     ) : (
       <FilteredImageWrapper

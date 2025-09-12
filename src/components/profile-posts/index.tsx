@@ -179,7 +179,7 @@ const ProfilePosts = ({
             repeat
             controls={false}
             className='rounded-2xl overflow-hidden'
-            volume={0}
+            volume={1}
           />
         ) : (
           <ImageWithFilters
@@ -624,7 +624,6 @@ const ProfilePosts = ({
         post_id: item.id,
         reaction: smile
       };
-
       await addReactionToPost(data);
       await refetchReactions();
     } catch (e) {

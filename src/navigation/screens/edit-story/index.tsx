@@ -152,7 +152,7 @@ const EditStory = ({
             repeat
             controls={false}
             className='rounded-3xl overflow-hidden'
-            volume={0}
+            volume={1}
           />
         ) : (
           <Image

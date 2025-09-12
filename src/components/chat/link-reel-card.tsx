@@ -68,6 +68,7 @@ function LinkReelCard({ item, isSender, msgStatus }: Props) {
         resizeMode='cover'
         paused
         onError={error => console.error('Video error:', error)}
+        volume={1.0}
       />
     ) : (
       <FastImage

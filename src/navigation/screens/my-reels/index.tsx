@@ -934,7 +934,7 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
                   reelsData[currentIndex].reel_images[0]?.images.image_url
               }}
               resizeMode='cover'
-              muted
+              volume={1}
               paused={!isPreviewVisible}
               className='w-full h-full'
             />

@@ -74,7 +74,7 @@ const StoryCard = ({
             repeat
             controls={false}
             className='w-full h-full'
-            volume={0}
+            volume={1}
             onError={e => console.log('VIDEO ERROR', e)}
             onLoad={meta => console.log('VIDEO LOADED', meta)}
           />

@@ -452,7 +452,7 @@ function AddAdvScreen({ route }: RootStackScreenProps<'AddAdv'>) {
             repeat
             controls={false}
             className='rounded-2xl overflow-hidden'
-            volume={0}
+            volume={1}
           />
         ) : (
           <ImageWithFilters

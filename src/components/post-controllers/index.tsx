@@ -22,6 +22,7 @@ import ScheduleBtnIcon from 'assets/svgs/scheduleBtn.svg';
 import MoneyIcon from 'assets/svgs/money.svg';
 
 import { smileData } from './smile-data';
+import { useFeedPosts } from 'services/posts/get-feed-posts';
 
 interface PostControllersData {
   st: string;
@@ -42,6 +43,15 @@ function PostControllers({
   toggleFeedLike,
   toggleFeedComents
 }: PostControllersData) {
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    refetch,
+    isLoading
+  } = useFeedPosts();
+
   const sheetRef = useRef<BottomSheetModal>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [visibleMenu, setVisibleMenu] = useState<'smile' | 'money' | null>(
@@ -63,27 +73,28 @@ function PostControllers({
   }
 
   function handleClickReaction(smile: string) {
+    console.log('Smile');
     handleAddReactionToPost(smile);
     setVisibleMenu(null);
   }
 
   async function handleLike() {
     setIsLoadingLikePost(true);
-
     try {
       if (post?.is_liked) {
         await unlikePost(post?.id);
       } else {
         await likePost(post?.id);
       }
-
       toggleFeedLike && toggleFeedLike(post?.id);
     } catch (e) {
       console.log('Error like post: ' + e);
     } finally {
       setIsLoadingLikePost(false);
+      refetch();
     }
   }
+  console.log('Liked_Funnctionnn', post?.is_liked);
 
   return (
     <View className={`flex flex-row justify-between items-center mx-3 ${st}`}>

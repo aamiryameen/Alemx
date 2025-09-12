@@ -117,7 +117,7 @@ function SelectDraftScreen({
                   repeat
                   paused
                   style={{ height: '100%', width: '100%' }}
-                  volume={0}
+                  volume={1}
                 />
               ) : (
                 <FilteredImageWrapper
