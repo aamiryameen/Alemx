@@ -669,7 +669,7 @@ function PublicProfileScreen({
 
             { isFinancialDataLoading
               ? <LoadingIndicator/>
-              : <View className='flex-row justify-between items-center mx-6 px-2 mt-4'>
+              : <View className='flex-row justify-between items-center mx-7 px-2 mt-4'>
             <View className='flex-column justify-center items-center'>
             <View>
               <Text 
