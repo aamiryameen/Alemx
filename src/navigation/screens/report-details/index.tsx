@@ -92,7 +92,6 @@ const ReportDetailsScreen = ({
 
     setIsSubmitting(true);
     try {
-      // Get the profileId from userData and ensure it exists
       if (!userData.profileId) {
         throw new Error('Profile ID is required');
       }
@@ -153,8 +152,17 @@ const ReportDetailsScreen = ({
       >
         {/* Header */}
         <View className="flex-row items-center justify-between px-4 py-4">
-          <TouchableOpacity onPress={() => navigation.goBack()} className="p-2">
-            <BackIcon width={24} height={24} color="#FFFFFF" />
+          <TouchableOpacity 
+            onPress={() => {
+              if (navigation.canGoBack()) {
+                navigation.goBack();
+              }
+            }} 
+            className="w-10 h-10 bg-[#1C1C1E] rounded-full items-center justify-center z-10"
+            hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
+            activeOpacity={0.7}
+          >
+            <BackIcon width={20} height={20} color="#FFFFFF" />
           </TouchableOpacity>
           <TextPrimary className="text-white text-xl font-medium font-int-semibold text-center absolute left-0 right-0">
             {category.title}

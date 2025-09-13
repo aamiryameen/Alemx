@@ -2,18 +2,19 @@ import React, { useEffect, useState } from 'react';
 import { Text, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import UserChatSvg from '../../../../assets/svgs/user-mesaage.svg';
+import PaidMessageIcon from  'assets/svgs/paidMsgIcon.svg';
 
 import SDK from 'lib/mirrorfly-sdk';
 import type { RootStackScreenProps } from 'types/navigation';
-import { getSettingsMessageByUserId } from 'services/user';
 
 interface Props {
   userId: string;
-  isMessageAllowed: boolean;
+  isPaidMessageAllowed: boolean;
+  isGeneralMessageAllowed: boolean;
   messageBtnText: string;
 }
 
-function PublicProfileChatButton({ userId, isMessageAllowed, messageBtnText }: Props) {
+function PublicProfileChatButton({ userId, isPaidMessageAllowed, isGeneralMessageAllowed, messageBtnText }: Props) {
   const navigation =
     useNavigation<RootStackScreenProps<'PublicProfile'>['navigation']>();
 
@@ -39,12 +40,15 @@ function PublicProfileChatButton({ userId, isMessageAllowed, messageBtnText }: P
     <>
       <TouchableOpacity
         onPress={handlePress}
-        className={`rounded-xl bg-red-11 justify-center flex-row gap-2 items-center ${
-          messageBtnText !== 'Priority Message' 
-          ? 'pl-5 pr-5 py-1 pb-4' 
-          : 'pl-2 pr-3 py-1 pb-4'
+        className={`rounded-xl justify-center flex-row gap-2 items-center ${
+          messageBtnText === 'Message' 
+            ? 'bg-red-11 pl-5 pr-5 py-1 pb-4'
+            : messageBtnText === 'Priority Message'
+            ? 'bg-red-11 pl-2 pr-3 py-1 pb-4'
+            : 'bg-red-11 pl-2 pr-3 py-1 pb-4'
         }`}>
-         {messageBtnText !== 'Priority Message' && <UserChatSvg />}
+         {isPaidMessageAllowed && <UserChatSvg />}
+         {isGeneralMessageAllowed && <PaidMessageIcon />}
         <Text className='font-int-regular text-[13px] font-normal text-lm-primary'>
           {messageBtnText}
         </Text>
