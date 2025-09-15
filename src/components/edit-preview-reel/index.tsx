@@ -140,6 +140,7 @@ function EditPreviewReel({
                     setIsEnded(true);
                     setIsPause(true);
                   }}
+                  volume={1.0}
                 />
               </View>
               <IconButton

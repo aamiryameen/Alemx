@@ -199,7 +199,7 @@ function StatsReelScreen({
               width: 134,
               height: 239
             }}
-            volume={0}
+            volume={1}
             onError={error => console.error('Video error in StatsReel:', error)}
           />
         ) : (

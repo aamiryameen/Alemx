@@ -474,7 +474,7 @@ function EditAdvScreen({ route }: RootStackScreenProps<'EditAdv'>) {
             repeat
             controls={false}
             className='rounded-2xl overflow-hidden'
-            volume={0}
+            volume={1}
           />
         ) : (
           <ImageWithFilters

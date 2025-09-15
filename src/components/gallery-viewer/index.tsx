@@ -73,15 +73,13 @@ const GalleryViewer = ({
                 {isVideo(item) ? (
                   <Video
                     source={{ uri: item.uri }}
-                    style={{
-                      width: '100%',
-                      height: '100%'
-                    }}
+                    style={{ width: '100%', height: '100%' }}
                     resizeMode='cover'
                     repeat
                     controls={false}
                     className='rounded overflow-hidden'
-                    volume={0}
+                    muted={false}
+                    volume={1.0}
                   />
                 ) : (
                   <Image

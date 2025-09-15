@@ -168,9 +168,8 @@ function Comments({
     [key: number]: number;
   }>({});
   const [isOpenFilterMenu, setIsOpenFilterMenu] = useState(false);
-  const [sort, setSort] = useState<
-    'newest' | 'oldest' | 'popularity' | 'hybrid'
-  >('hybrid');
+  const [sort, setSort] = useState<'newest' | 'oldest' | 'relevant'>('newest');
+  console.log('postId___sort_isSheetOpen', postId, sort, isSheetOpen);
   const {
     data,
     fetchNextPage,
@@ -391,7 +390,6 @@ function Comments({
 
       await createPostComment(data);
       toggleFeedComents && toggleFeedComents(postId);
-      refetchPostComments();
       setValueComment('');
       setMediaFileSend(null);
       uploadedImageIdsRef.current = null;
@@ -399,6 +397,7 @@ function Comments({
       console.error('Error create comment: ' + e);
     } finally {
       setIsLoadingUpload(false);
+      refetchPostComments();
     }
   }
 
@@ -944,6 +943,7 @@ function Comments({
   }, [sort]);
 
   useEffect(() => {
+    console.log('I check data', data);
     if (data?.pages) {
       const commentsData = data.pages.flatMap(page =>
         page.comments.map(comment => ({

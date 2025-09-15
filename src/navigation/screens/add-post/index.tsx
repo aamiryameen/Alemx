@@ -535,21 +535,23 @@ function AddPostScreen({ route }: RootStackScreenProps<'AddPost'>) {
             additionalData = {}
           ) => {
             const wallpaperFile = {
-              uri: image.uri,
+              uri: image.uri.startsWith('/')
+                ? `file://${image.uri}`
+                : image.uri,
               fileName: image.fileName,
               fileSize: image.fileSize,
-              type: image.type,
+              type: image.type || 'video/mp4',
               height: image.height,
               width: image.width
             };
 
             const filters = {
-              brightness: image.brightness ?? 1,
-              contrast: image.contrast ?? 1,
-              saturation: image.saturation ?? 1,
-              sharpness: image.sharpness ?? 0,
-              rotation: image.rotation ?? 0,
-              colorHue: image.colorHue ?? 0
+              // brightness: image.brightness ?? 1,
+              // contrast: image.contrast ?? 1,
+              // saturation: image.saturation ?? 1,
+              // sharpness: image.sharpness ?? 0,
+              // rotation: image.rotation ?? 0,
+              // colorHue: image.colorHue ?? 0
             };
 
             const formData = new FormData();

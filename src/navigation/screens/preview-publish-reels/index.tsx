@@ -172,7 +172,7 @@ function PreviewPublishReelsScreen({
               repeat
               paused={isPause}
               style={{ height: '100%', width: '100%' }}
-              volume={0}
+              volume={1}
             />
           ) : (
             <FilteredImageWrapper

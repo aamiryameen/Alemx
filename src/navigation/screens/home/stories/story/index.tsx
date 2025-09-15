@@ -75,7 +75,7 @@ function HomeStoryCard({ item, profileIds }: HomeStoryCardProps) {
             paused
             controls={false}
             className='rounded-2xl overflow-hidden'
-            volume={0}
+            volume={1}
           />
         ) : (
           <Image
