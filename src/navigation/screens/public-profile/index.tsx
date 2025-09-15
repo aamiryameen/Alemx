@@ -173,7 +173,7 @@ function PublicProfileScreen({
   // Notification handler
   const handleNotification = async (type: NotificationType, currentState: boolean) => {
     try {
-      if (!publicUser?.user_id) {
+      if (!publicUser?.is_following) {
         show({
           message: 'User ID is required',
           type: 'error',
@@ -592,6 +592,7 @@ function PublicProfileScreen({
           </IconButton>
           </View>
           <View className='flex-row items-center justify-between gap-5'>
+          {!isOwner && !publicUser?.blocked_by && publicUser?.is_following && (
             <TouchableOpacity
               className='bg-white-alpha w-10 h-10 rounded-full p-2 items-center justify-center'
               onPress={handleBellNotification}
@@ -599,6 +600,7 @@ function PublicProfileScreen({
             >
               <NotificationIcon />
             </TouchableOpacity>
+          )}
             <IconButton
                   className='relative  bg-white-alpha h-10 w-10 rounded-full  border-0'
                   onPress={handleMenuPress}>
