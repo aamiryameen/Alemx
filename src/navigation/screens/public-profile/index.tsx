@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { Fragment, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   View,
   StatusBar,
@@ -173,7 +173,7 @@ function PublicProfileScreen({
   // Notification handler
   const handleNotification = async (type: NotificationType, currentState: boolean) => {
     try {
-      if (!publicUser?.user_id) {
+      if (!publicUser?.is_following) {
         show({
           message: 'User ID is required',
           type: 'error',
@@ -587,12 +587,12 @@ function PublicProfileScreen({
           <View>
           <IconButton
             onPress={handleBack}
-            // style={{ top: top + (IS_ANDROID ? 10 : 0) }}
             className='w-10 h-10 bg-white-alpha rounded-full p-2'>
             <BackIcon />
           </IconButton>
           </View>
           <View className='flex-row items-center justify-between gap-5'>
+          {!isOwner && !publicUser?.blocked_by && publicUser?.is_following && (
             <TouchableOpacity
               className='bg-white-alpha w-10 h-10 rounded-full p-2 items-center justify-center'
               onPress={handleBellNotification}
@@ -600,6 +600,7 @@ function PublicProfileScreen({
             >
               <NotificationIcon />
             </TouchableOpacity>
+          )}
             <IconButton
                   className='relative  bg-white-alpha h-10 w-10 rounded-full  border-0'
                   onPress={handleMenuPress}>
@@ -641,23 +642,36 @@ function PublicProfileScreen({
                 {publicUser?.description}
               </Text>
             )}
-              {!isOwner && !publicUser?.blocked_by && (
+              {!isOwner && !publicUser.blocked_by && (
+                <Fragment>
               <View className='flex-row items-center gap-4 justify-between mx-[11px]  mt-6'>
                 <View>
                   <PublicProfileFollowButton
                     userId={id}
                     username={publicUser?.username ?? ''}
                     isFollowing={publicUser?.is_following ?? false}
-                    hasPaidMessages={publicUser?.is_private && !publicUser?.paid_message_settings?.has_paid_messages}
+                    isMessageNotAllowed={(!publicUser?.is_private && !publicUser?.messaging_privacy?.can_send_general_messages) || 
+                      (publicUser?.is_private && !publicUser?.messaging_privacy.can_send_paid_messages)}
                   />
                 </View>
-                {(!publicUser?.is_private && !publicUser?.paid_message_settings?.has_paid_messages) || 
-                 (publicUser?.is_private && publicUser?.paid_message_settings?.has_paid_messages) ? (
+                {(!publicUser?.is_private && publicUser?.messaging_privacy?.can_send_general_messages) || 
+                 (publicUser?.is_private && publicUser?.messaging_privacy?.can_send_paid_messages) ||
+                 (publicUser?.is_private && publicUser?.paid_message_settings?.has_paid_messages) 
+                 ? (
                   <View>
                     <PublicProfileChatButton
                       userId={id}
-                      isMessageAllowed={!publicUser?.is_private && !publicUser?.paid_message_settings?.has_paid_messages}
-                      messageBtnText={!publicUser?.is_private && !publicUser?.paid_message_settings?.has_paid_messages ? 'Message' : 'Priority Message'}
+                      isPaidMessageAllowed={!publicUser?.is_private && publicUser?.paid_message_settings?.has_paid_messages}
+                      isGeneralMessageAllowed={!publicUser?.is_private && publicUser?.messaging_privacy?.can_send_general_messages}
+                      messageBtnText={!publicUser?.is_private && !publicUser?.messaging_privacy?.can_send_general_messages ? 
+                        'Message' : 
+                        publicUser?.is_private && publicUser?.messaging_privacy?.can_send_paid_messages
+                        ? 'Priority Message'
+                        : publicUser?.is_private && publicUser?.paid_message_settings?.has_paid_messages ?
+                        'Paid Message' :
+                        'Message'
+
+                      }
                     />
                   </View>
                 ) : null}
@@ -665,62 +679,63 @@ function PublicProfileScreen({
                     <DollarCircle />
                 </View>
               </View>
+               { isFinancialDataLoading
+                ? <LoadingIndicator/>
+                : <View className='flex-row justify-between items-center mx-7 px-2 mt-4'>
+              <View className='flex-column justify-center items-center'>
+              <View>
+                <Text 
+                className='text-[13px] font-normal text-[#FFFFFF99] font-int-regular'
+                >All Time Profit
+                </Text>
+              </View>
+              <View>
+                <TextPrimary numberOfLines={1}>
+                  {publicUser?.show_total_earned
+                    ? `$${formatTwoDecimals(userFinancialData?.all_time_profit)}`
+                    : '*****'}
+                </TextPrimary>
+              </View>
+              </View>
+              <View className='flex-column'>
+              <View>
+                <TextSmall 
+                className='text-[13px] font-normal text-[#FFFFFF99] font-int-regular'
+                >Balance
+                </TextSmall>
+              </View>
+              <View>
+                <TextPrimary numberOfLines={1}>
+                  {publicUser?.show_balance
+                    ? `$${formatTwoDecimals(userFinancialData?.balance_usd)}`
+                    : '*****'}
+                </TextPrimary>
+              </View>
+              </View>
+              <View className='flex-column'>
+              <View>
+                <TextSmall 
+                className='text-[13px] font-normal text-[#FFFFFF99] font-int-regular'
+                >Monthly Earnings
+                </TextSmall>
+              </View>
+              <View>
+                <TextPrimary numberOfLines={1}>
+                  {publicUser?.show_last_mounth_profit
+                    ? (userFinancialData?.monthly_earning == null
+                          ? '$0.00'
+                          : `$${formatTwoDecimals(userFinancialData?.monthly_earning)}`)
+                    : '*****'}
+                </TextPrimary>
+              </View>
+              </View>
+                </View>
+                }
+              </Fragment>
              )}
 
-            { isFinancialDataLoading
-              ? <LoadingIndicator/>
-              : <View className='flex-row justify-between items-center mx-7 px-2 mt-4'>
-            <View className='flex-column justify-center items-center'>
-            <View>
-              <Text 
-              className='text-[13px] font-normal text-[#FFFFFF99] font-int-regular'
-              >All Time Profit
-              </Text>
-            </View>
-            <View>
-              <TextPrimary numberOfLines={1}>
-                {publicUser?.show_total_earned
-                  ? `$${formatTwoDecimals(userFinancialData?.all_time_profit)}`
-                  : '*****'}
-              </TextPrimary>
-            </View>
-            </View>
-            <View className='flex-column'>
-            <View>
-              <TextSmall 
-              className='text-[13px] font-normal text-[#FFFFFF99] font-int-regular'
-              >Balance
-              </TextSmall>
-            </View>
-            <View>
-              <TextPrimary numberOfLines={1}>
-                {publicUser?.show_balance
-                  ? `$${formatTwoDecimals(userFinancialData?.balance_usd)}`
-                  : '*****'}
-              </TextPrimary>
-            </View>
-            </View>
-            <View className='flex-column'>
-            <View>
-              <TextSmall 
-              className='text-[13px] font-normal text-[#FFFFFF99] font-int-regular'
-              >Monthly Earnings
-              </TextSmall>
-            </View>
-            <View>
-              <TextPrimary numberOfLines={1}>
-                {publicUser?.show_last_mounth_profit
-                  ? (userFinancialData?.monthly_earning == null
-                        ? '$0.00'
-                        : `$${formatTwoDecimals(userFinancialData?.monthly_earning)}`)
-                  : '*****'}
-              </TextPrimary>
-            </View>
-            </View>
-              </View>
-            }
             {!publicUser?.blocked_by && (
-              <View className='mx-[20px] rounded-lg flex-row items-center bg-blue-16  px-4 py-2 justify-between mt-6'>
+              <View className='mx-[20px] rounded-lg flex-row items-center bg-blue-16  px-4 py-2 justify-between mt-3'>
                 <TouchableOpacity className='items-center'>
                   <Text className='font-inter text-base font-medium text-lm-primary'>
                     {publicUser?.total_posts}
@@ -734,7 +749,7 @@ function PublicProfileScreen({
                   className='items-center'
                   onPress={() => handleNavigatePress('Followers')}>
                   <Text className='font-inter text-base font-medium text-lm-primary'>
-                    {formatNumber(publicUser?.followers)}
+                    {formatNumber(publicUser?.followers ?? 0)}
                   </Text>
                   <Text className='font-inter text-xs font-normal text-gray-1'>
                     Followers
@@ -745,7 +760,7 @@ function PublicProfileScreen({
                   className='items-center'
                   onPress={() => handleNavigatePress('Followings')}>
                   <Text className='font-inter text-base font-medium text-lm-primary'>
-                    {formatNumber(publicUser?.followings)}
+                    {formatNumber(publicUser?.followings ?? 0)}
                   </Text>
                   <Text className='font-inter text-xs font-normal text-gray-1'>
                     Following
@@ -763,24 +778,6 @@ function PublicProfileScreen({
               </View>
             )}
 
-            {/* {!isOwner && !publicUser?.blocked_by && (
-              <View className='flex-row items-center mx-4 mt-6'>
-                <PublicProfileFollowButton
-                  userId={id}
-                  username={publicUser?.username}
-                  isFollowing={publicUser?.is_following}
-                />
-                <PublicProfileChatButton
-                  userId={id}
-                  settingsMessage={settingsMessage}
-                />
-                <IconButton
-                  className='relative border border-red-3 h-12 w-12 rounded-lg ml-4'
-                  onPress={handleMenuPress}>
-                  <PointsIcon color='white' width={24} height={24} />
-                </IconButton>
-              </View>
-            )} */}
              {!publicUser?.is_private && !publicUser?.blocked_by ? (
               <View className='flex-row items-center justify-between gap-2 mx-8 py-2 my-3'>
                 {PROFILE_TAB_BUTTONS.map(tab => {
@@ -811,13 +808,17 @@ function PublicProfileScreen({
               <PostLockIcon />
       </View>
 
-      <Text className="text-white text-[24px] font-semibold text-center">
+      <Text className="text-gray-20 text-[24px] font-semibold text-center">
         This is a private profile
       </Text>
 
-      <Text className="text-[#9AA0B4] text-base text-center leading-6 mt-3">
-        Send {publicUser?.username ?? 'this user'} a follow request{'\n'}
-        to see their profile.
+      <Text className="text-gray-21 text-base text-center leading-6 mt-3">
+        {publicUser?.blocked_by ?
+          `${publicUser?.username ?? 'This user'} has restricted access\nto their profile.`
+          :
+          publicUser?.is_private && 
+          `Send ${publicUser?.username ?? 'This user'} a follow request\nto see their profile.`
+        }
       </Text>
     </View>
     <View className='mb-10' />
@@ -1045,9 +1046,7 @@ function PublicProfileScreen({
   ) : (
     <SafeAreaView className='flex-1 rounded-t-[16px] bg-[#131420]'  edges={['bottom', 'left', 'right']}>
       <StatusBar translucent backgroundColor='transparent' />
-      {publicUser?.blocked_by ? (
-        renderHeaderItem()
-      ): publicUser?.is_private && !isOwner ? (
+      { (publicUser?.blocked_by || publicUser?.is_private ) && !isOwner ? (
         renderHeaderItem()
       ) : (
         <FlashList

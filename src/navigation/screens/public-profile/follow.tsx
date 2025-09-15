@@ -22,7 +22,7 @@ interface Props {
   userId: string;
   username: string;
   isFollowing: boolean;
-  hasPaidMessages: boolean;
+  isMessageNotAllowed: boolean;
 }
 
 interface ApiError extends Error {
@@ -33,7 +33,7 @@ interface ApiError extends Error {
   };
 }
 
-function PublicProfileFollowButton({ userId, isFollowing, username, hasPaidMessages }: Props) {
+function PublicProfileFollowButton({ userId, isFollowing, username, isMessageNotAllowed }: Props) {
   const setUser = useUser(state => state.setUser);
 
   const { mutate: follow, isPending: followPending } = useFollow();
@@ -76,7 +76,7 @@ function PublicProfileFollowButton({ userId, isFollowing, username, hasPaidMessa
       {(followPending || unfollowPending) && <LoadingModal />}
       <TouchableOpacity
         className={`${isFollowing ? 'bg-gray-2 px-5 rounded-xl flex-row gap-2 py-2 pb-4 justify-center items-center' : 'bg-gray-2 px-7 rounded-xl flex-row gap-2 py-2 pb-4 justify-center items-center'}  ${
-          hasPaidMessages ? 'bg-red-11 px-24 py-2 pb-3' : ''
+          isMessageNotAllowed ? 'bg-red-11 px-24 py-2 pb-3' : ''
         }`}
         onPress={handlePress}>
           <UserFollow />
