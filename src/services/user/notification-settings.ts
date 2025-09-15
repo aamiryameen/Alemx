@@ -10,7 +10,6 @@ interface NotificationSettingPayload {
 }
 
 export async function updateNotificationSetting(payload: NotificationSettingPayload) {
-    console.log(">>>>>>++??pyaload", payload);
   const response = await client.post(`${UserConfig.updateNotificationSettings}`, payload);
   return response.data;
 }

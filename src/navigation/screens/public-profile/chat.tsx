@@ -1,39 +1,52 @@
 import React, { useEffect, useState } from 'react';
-import { Text, TouchableOpacity } from 'react-native';
+import {  Text, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import UserChatSvg from '../../../../assets/svgs/user-mesaage.svg';
 import PaidMessageIcon from  'assets/svgs/paidMsgIcon.svg';
 
 import SDK from 'lib/mirrorfly-sdk';
 import type { RootStackScreenProps } from 'types/navigation';
+import ComingSoonModal from 'components/chat/ComingSoonModal';
 
 interface Props {
   userId: string;
   isPaidMessageAllowed: boolean;
   isGeneralMessageAllowed: boolean;
   messageBtnText: string;
+  onShowComingSoonAlert?: (featureName: string) => void; 
 }
 
-function PublicProfileChatButton({ userId, isPaidMessageAllowed, isGeneralMessageAllowed, messageBtnText }: Props) {
+function PublicProfileChatButton({ userId, isPaidMessageAllowed, isGeneralMessageAllowed, messageBtnText,  onShowComingSoonAlert  }: Props) {
   const navigation =
     useNavigation<RootStackScreenProps<'PublicProfile'>['navigation']>();
+    const [showComingSoonModal, setShowComingSoonModal] = useState(false);
+    const [modalMessage, setModalMessage] = useState('');
 
   function handlePress() {
-    const userJidData = SDK.getJid(userId);
-
-    const userJid = userJidData?.userJid || '';
-
-    navigation.navigate('BottomTabs', {
-      screen: 'ChatsStack',
-      params: {
-        screen: 'Messages',
+    if (messageBtnText === 'Message') {
+      const userJidData = SDK.getJid(userId);
+      const userJid = userJidData?.userJid || '';
+  
+      navigation.navigate('BottomTabs', {
+        screen: 'ChatsStack',
         params: {
-          userId,
-          chatUser: userJid,
-          messageBtnText: messageBtnText
+          screen: 'Messages',
+          params: {
+            userId,
+            chatUser: userJid,
+            messageBtnText: messageBtnText
+          }
         }
+      });
+    }else {    // Set appropriate message and show modal
+      if (messageBtnText === 'Priority Message') {
+        setModalMessage('Priority Message is coming soon!');
+      } else if (messageBtnText === 'Paid Message') {
+        setModalMessage('Paid Message is coming soon!');
       }
-    });
+      setShowComingSoonModal(true);
+    }
+   
   }
 
   return (
@@ -53,6 +66,11 @@ function PublicProfileChatButton({ userId, isPaidMessageAllowed, isGeneralMessag
           {messageBtnText}
         </Text>
       </TouchableOpacity>
+      <ComingSoonModal
+        visible={showComingSoonModal}
+        onClose={() => setShowComingSoonModal(false)}
+        message={modalMessage}
+      />
     </>
   );
 }
