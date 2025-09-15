@@ -1450,7 +1450,7 @@ PODS:
   - react-native-webrtc (118.0.5):
     - JitsiWebRTC (~> 118.0.0)
     - React-Core
-  - react-native-webview (13.12.5):
+  - react-native-webview (13.16.0):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1816,11 +1816,11 @@ PODS:
     - React-Core
   - RNPermissions (5.0.0):
     - React-Core
-  - RNPhotoEditorSDK (3.3.0):
+  - RNPhotoEditorSDK (3.4.0):
     - PhotoEditorSDK (~> 11.9)
     - React
     - React-RCTImage
-  - RNReanimated (3.16.6):
+  - RNReanimated (3.16.7):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1840,10 +1840,10 @@ PODS:
     - React-utils
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
-    - RNReanimated/reanimated (= 3.16.6)
-    - RNReanimated/worklets (= 3.16.6)
+    - RNReanimated/reanimated (= 3.16.7)
+    - RNReanimated/worklets (= 3.16.7)
     - Yoga
-  - RNReanimated/reanimated (3.16.6):
+  - RNReanimated/reanimated (3.16.7):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1863,9 +1863,9 @@ PODS:
     - React-utils
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
-    - RNReanimated/reanimated/apple (= 3.16.6)
+    - RNReanimated/reanimated/apple (= 3.16.7)
     - Yoga
-  - RNReanimated/reanimated/apple (3.16.6):
+  - RNReanimated/reanimated/apple (3.16.7):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1886,7 +1886,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - RNReanimated/worklets (3.16.6):
+  - RNReanimated/worklets (3.16.7):
     - DoubleConversion
     - glog
     - hermes-engine
@@ -1957,7 +1957,7 @@ PODS:
     - React-Core
   - RNSVG (14.1.0):
     - React-Core
-  - RNVideoEditorSDK (3.3.0):
+  - RNVideoEditorSDK (3.4.0):
     - React
     - React-RCTImage
     - VideoEditorSDK (~> 11.9)
@@ -1971,11 +1971,11 @@ PODS:
   - SwiftAudioEx (1.1.0)
   - VideoEditorSDK (11.10.2):
     - imglyKit (= 11.10.2)
-  - VisionCamera (4.6.3):
-    - VisionCamera/Core (= 4.6.3)
-    - VisionCamera/React (= 4.6.3)
-  - VisionCamera/Core (4.6.3)
-  - VisionCamera/React (4.6.3):
+  - VisionCamera (4.7.0):
+    - VisionCamera/Core (= 4.7.0)
+    - VisionCamera/React (= 4.7.0)
+  - VisionCamera/Core (4.7.0)
+  - VisionCamera/React (4.7.0):
     - React-Core
   - Yoga (0.0.0)
 
@@ -2498,7 +2498,7 @@ SPEC CHECKSUMS:
   react-native-track-player: 6dc2e2633265704b8ab6d8124b80239d4ed1f911
   react-native-video: 0305b353d4e85c143f6f725f2cc39618b7500126
   react-native-webrtc: 041a60248a23fac99de4b1eb4af1da70064bff40
-  react-native-webview: 94cbeae6064c60145f9aa810f685a24a5a93c31e
+  react-native-webview: de3723930a98aeead146100795435d394c8e5539
   React-nativeconfig: bf6ea7351e761f3ab837b9fc406576c56492f57a
   React-NativeModulesApple: 92c27df6aa50fb9eacf20f2718d4a718efc9d5ff
   React-perflogger: 9f21c9e3d8d220833e649a141fed8e5ca08977d9
@@ -2544,19 +2544,19 @@ SPEC CHECKSUMS:
   RNKeychain: f91739747e57a36fa413c039523d9ece58606cc0
   RNNotifee: 271cfeb505183d2cd1b858c14c3968b6ca30a642
   RNPermissions: 418ed8a22834f0fdbd92dd925f25a4124f3673f8
-  RNPhotoEditorSDK: 9d8a9483d9ebe023baeb13a7d10cbaecdb3c4348
-  RNReanimated: 6482f6a0f729b2589a2a1b2edbff168d2406c84b
+  RNPhotoEditorSDK: fa5e7004c69bd34168d5efc3b9e46443efbde4b1
+  RNReanimated: f2535088b354179d404fc30eeafb131466a6a615
   RNScreens: 31d9c98ab93d68f6ffd2756f17f2b33ba5836310
   RNShare: 2533cedf520dec6412944f695ff3870f72714d41
   RNSound: 314cc5226453ef4a3314a196c65e8a65e5106a7b
   RNSVG: 6d5ed33b6635ed6d6ecb50744dcf127580c39ed5
-  RNVideoEditorSDK: 21de9439f45d92729f08eac4b86f50cd7d10905e
+  RNVideoEditorSDK: 550be74d563f2f233bcf44f2952bb3858243e859
   SDWebImage: a7f831e1a65eb5e285e3fb046a23fcfbf08e696d
   SDWebImageWebPCoder: 908b83b6adda48effe7667cd2b7f78c897e5111d
   SocketRocket: abac6f5de4d4d62d24e11868d7a2f427e0ef940d
   SwiftAudioEx: f6aa653770f3a0d3851edaf8d834a30aee4a7646
   VideoEditorSDK: 8b86a2e8652aa277221bfcf249b3498e6cc5e533
-  VisionCamera: 030bcbf22791d698926e7c0e3b804126165e62e3
+  VisionCamera: c5c07db74721d37f4c9f8331ad1f8da7b2539995
   Yoga: dbb1bd5faecc60d38ed0a2f2a75db536c759b334
 
 PODFILE CHECKSUM: cd4e55540009b9e894d0c305d9bd49d528c664b5
