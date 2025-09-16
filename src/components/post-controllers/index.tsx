@@ -76,6 +76,7 @@ function PostControllers({
     console.log('Smile');
     handleAddReactionToPost(smile);
     setVisibleMenu(null);
+    refetch();
   }
 
   async function handleLike() {

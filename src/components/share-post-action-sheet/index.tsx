@@ -110,8 +110,8 @@ function SharePostActionSheet({
 
   async function handleAddToMyFeed() {
     try {
-      if (id) {
-        await addPostToMyFeed(id);
+      if (shareId) {
+        await addPostToMyFeed(shareId);
         handleCloseWindow();
         toggleFeedRepost && toggleFeedRepost(id);
         showSuccessToast('You have successfully added a post to your feed');
