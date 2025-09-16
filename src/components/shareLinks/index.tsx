@@ -173,18 +173,11 @@ const ShareLinks = ({
       <Text className='text-base font-normal leading-[19.36px] text-lm-primary mb-3'>
         {title}
       </Text>
-
-      {IS_IOS ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          {renderButtons()}
-        </ScrollView>
-      ) : (
         <BottomSheetScrollView
           horizontal={true}
           showsHorizontalScrollIndicator={false}>
           {renderButtons()}
         </BottomSheetScrollView>
-      )}
     </View>
   );
 };
