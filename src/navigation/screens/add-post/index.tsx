@@ -650,7 +650,7 @@ function AddPostScreen({ route }: RootStackScreenProps<'AddPost'>) {
 
           console.log('postData: ' + JSON.stringify(postData, null, 2));
 
-          // const response = await addPost(postData as AddPostSendData);
+          const response = await addPost(postData as AddPostSendData);
 
           if (response.data.success) {
             navigation.goBack();

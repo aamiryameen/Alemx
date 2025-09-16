@@ -194,6 +194,7 @@ function HomeScreen() {
 
   useFocusEffect(
     useCallback(() => {
+      refetch();
       refetchStories();
     }, [])
   );
