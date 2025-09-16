@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { TouchableOpacity, View, Text, ScrollView } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CompositeScreenProps } from '@react-navigation/native';
 
@@ -8,10 +8,6 @@ import { showSuccessToast } from 'lib/utils/toast';
 import ScreenHeader from 'components/screen-header';
 import ToggleSwitch from 'components/toggle-switch';
 
-import {
-  changeNotificationsUser,
-  type NotificationsUserData
-} from 'services/user/change-notifications-user';
 import useUser from 'store/user';
 
 import type {
@@ -78,8 +74,6 @@ function NotificationsSettingsScreen({ navigation }: ScreenProps) {
   const user = useUser(state => state.user);
   const setUser = useUser(state => state.setUser);
   const [isLoading, setIsLoading] = useState(true);
-  const [categoriesData, setCategoriesData] = useState<CategoryData[]>([]);
-  const [globalSettings, setGlobalSettings] = useState<GlobalSettings | null>(null);
   // Helper function to map notification titles to user field names
   function getNotificationFieldMapping(notificationTitle: string, value: boolean) {
     const mapping: Record<string, any> = {};
@@ -173,14 +167,6 @@ function NotificationsSettingsScreen({ navigation }: ScreenProps) {
     const newValue = !currentNotification.value;
 
     try {
-      // For "Notify through" settings (Push messages and Email), we use the existing API
-      // These are delivery methods, not notification subtypes
-      // const updatedValues = notifyThroughData.values.map(notification => {
-      //   if (notification.title === notificationTitle) {
-      //     return { ...notification, value: newValue };
-      //   }
-      //   return notification;
-      // });
       let updateData = {};
       
       if (notificationTitle === 'Push messages') {
@@ -188,30 +174,13 @@ function NotificationsSettingsScreen({ navigation }: ScreenProps) {
       } else if (notificationTitle === 'Email') {
         updateData = { email_notifications: newValue };
       }
-      // Prepare the data for the API call - only update the specific field that changed
-      // const data: NotificationsUserData = {
-      //   notify_likes: notifyMeData.values[0]?.value || false,
-      //   notify_comment_on_my_post: notifyMeData.values[1]?.value || false,
-      //   notify_reply_to_my_comment: notifyMeData.values[2]?.value || false,
-      //   notify_mention: notifyMeData.values[3]?.value || false,
-      //   notify_reaction_on_my_post: notifyMeData.values[4]?.value || false,
-      //   notify_new_sub: notifyMeData.values[5]?.value || false,
-      //   notify_important_events: notifyMeData.values[6]?.value || false,
-      //   notify_push_messages: updatedValues[0]?.value || false,
-      //   notify_email: updatedValues[1]?.value || false
-      // };
-
+  
 
 
       // Make the API call
-      // await changeNotificationsUser(data);
       await updateGlobalNotificationSettings(updateData);
       
       // Update local state
-      // setNotifyThroughData(prevState => ({
-      //   ...prevState,
-      //   values: updatedValues
-      // }));
       setNotifyThroughData(prevState => ({
         ...prevState,
         values: prevState.values.map(notification => {
@@ -244,49 +213,6 @@ function NotificationsSettingsScreen({ navigation }: ScreenProps) {
       showSuccessToast('Failed to update notification setting');
     }
   }
-
-  // useEffect(() => {
-  //   user &&
-  //     setNotifyMeData(prevState => ({
-  //       ...prevState,
-  //       values: prevState.values.map((item, index) => {
-  //         switch (item.title) {
-  //           case 'Likes':
-  //             return { ...item, value: user.notify_likes };
-  //           case 'New comments':
-  //             return { ...item, value: user.notify_comment_on_my_post };
-  //           case 'Replies on my comments':
-  //             return { ...item, value: user.notify_reply_to_my_comment };
-  //           case 'Somebody mentioned me':
-  //             return { ...item, value: user.notify_mention };
-  //           case 'Reactions to my posts':
-  //             return { ...item, value: user.notify_reaction_on_my_post };
-  //           case 'New subscribers':
-  //             return { ...item, value: user.notify_new_sub };
-  //           case 'Important events':
-  //             return { ...item, value: user.notify_important_events };
-  //           default:
-  //             return item;
-  //         }
-  //       })
-  //     }));
-  //   user &&
-  //     setNotifyThroughData(prevState => ({
-  //       ...prevState,
-  //       values: prevState.values.map((item, index) => {
-  //         switch (item.title) {
-  //           case 'Push messages':
-  //             return { ...item, value: user.notify_push_messages };
-  //           case 'Email':
-  //             return { ...item, value: user.notify_email };
-  //           default:
-  //             return item;
-  //         }
-  //       })
-  //     }));
-  // }, [user]);
-
-
      // Load initial data only once when component mounts
      useEffect(() => {
        async function loadInitialData() {
@@ -295,8 +221,6 @@ function NotificationsSettingsScreen({ navigation }: ScreenProps) {
            
            // Fetch notification categories from new API
            const response = await getNotificationCategories();
-           setCategoriesData(response.data.categories);
-           setGlobalSettings(response.data.global_settings);
            
            // Update notification settings based on API data
            setNotifyMeData(prevState => ({
