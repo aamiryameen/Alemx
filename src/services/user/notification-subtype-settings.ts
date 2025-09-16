@@ -55,7 +55,7 @@ export const NOTIFICATION_MAPPING = {
 
 export async function updateNotificationSubtypeSetting(payload: NotificationSubtypePayload) {
   console.log("Updating notification subtype setting:", payload);
-  const response = await client.post(`${UserConfig.updateNotificationSubtypeSettings}/subtype/preference`, payload);
+  const response = await client.post(`${UserConfig.updateNotificationSubtypeSettings}`, payload);
 
   return response.data;
 }

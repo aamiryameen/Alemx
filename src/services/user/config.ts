@@ -49,7 +49,7 @@ export const UserConfig = {
   getUserBalance: '/user/financial-data',
   deleteStarredUsers: '/user/delete-star-user/',
   updateNotificationSettings: '/user/notification-settings/toggle',
-  updateNotificationSubtypeSettings: '/notification-settings',
+  updateNotificationSubtypeSettings: '/notification-settings/subtype/preference',
   addStarredUsers: '/user/create-star-user/',
   oauthRedirectUrl: '/user/oauth-redirect-url',
   changeAdvIntensity: '/user/set_ad_intensity?intensity=',
