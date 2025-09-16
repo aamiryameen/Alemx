@@ -110,7 +110,6 @@ function PublicProfileScreen({
       (navigation as any).replace('NotFound', {});
     }
   }, [error, navigation]);
-  console.log(">>>>>+++???publicUser", publicUser);
   const [isVisibleNotice, setIsVisibleNotice] = useState<boolean>(false);
   const { data: referralData } = useReferralLink({
     user_id: publicUser?.user_id
@@ -474,7 +473,7 @@ function PublicProfileScreen({
     }
   }
 
-
+ 
   async function handleSelectedFriend(userId: number, isSelectedFriend: boolean) {
     try {
       if(isSelectedFriend){
