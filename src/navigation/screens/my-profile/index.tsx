@@ -63,11 +63,13 @@ import PinIcon from 'assets/svgs/pin.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
 import LogoutIcon from 'assets/svgs/logout.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
+import { useNavigation } from '@react-navigation/native';
 
 function MyProfileScreen({
   navigation,
   route
 }: MyProfileStackScreenProps<'Profile'>) {
+
   const PROFILE_TAB_BTNS = [
     {
       id: 0,
@@ -131,8 +133,8 @@ function MyProfileScreen({
   }, []);
 
   const handleControllersPress = useCallback(() => {
-    controllersSheetRef.current?.present();
-  }, []);
+    navigation.navigate('MyProfileSettings');
+  }, [navigation]);
 
   const handleSendMenuDismiss = useCallback(() => {
     if (sendMenuSheetRef?.current) {
@@ -188,7 +190,7 @@ function MyProfileScreen({
   const controllersBtns: MenuSheetButtonProps[] = [
     {
       icon: <EditIcon color='rgba(113, 113, 113, 1)' className='ml-1' />,
-      text: 'Edit Profile',
+      text: 'Edit Profileeeeeeee',
       onPress: () => {
         handleNavigatePress('EditProfile');
         handleControllersDismiss();
@@ -198,7 +200,7 @@ function MyProfileScreen({
       icon: <AttentionSettingsIcon />,
       text: 'Paid attention',
       onPress: () => {
-        navigation.navigate('AttentionPriceMessage');
+        // navigation.navigate('AttentionPriceMessage');
         handleControllersDismiss();
       }
     },
