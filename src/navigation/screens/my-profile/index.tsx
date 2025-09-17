@@ -12,6 +12,7 @@ import {
   useSafeAreaInsets
 } from 'react-native-safe-area-context';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { CommonActions } from '@react-navigation/native';
 
 import messaging from '@react-native-firebase/messaging';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -311,7 +312,37 @@ function MyProfileScreen({
   }
 
   function handleBack() {
-    navigation.goBack();
+    const canGoBack = navigation.canGoBack();
+    if (canGoBack) {
+      navigation.goBack();
+    } else {
+      handleBackToHome();
+    }
+  }
+
+  function handleBackToHome() {
+    navigation.dispatch(
+      CommonActions.reset({
+        index: 1,
+        routes: [
+          {
+            name: 'BottomTabs',
+            state: {
+              index: 0,
+              routes: [
+                {
+                  name: 'HomeStack',
+                  state: {
+                    index: 0,
+                    routes: [{ name: 'Home' }]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      })
+    );
   }
 
   useEffect(() => {
@@ -365,12 +396,13 @@ function MyProfileScreen({
               : require('assets/images/default-wallpaper.webp')
           }
         />
-        <IconButton
-          onPress={handleBack}
-          style={{ top: top + 10 }}
-          className='w-10 h-10 absolute left-4'>
-          <BackIcon />
-        </IconButton>
+        <View className='absolute left-4 top-12 z-50'>
+          <IconButton
+            onPress={handleBack}
+            className='w-10 h-10 bg-black/20 backdrop-blur-sm rounded-full'>
+            <BackIcon />
+          </IconButton>
+        </View>
         <View className='absolute z-50 top-[78px] right-4 flex flex-col gap-5'>
           <View className='relative'>
             <IconButton
