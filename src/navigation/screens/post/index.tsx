@@ -12,27 +12,26 @@ import useGetViewPost, { getOnePost } from 'services/posts/get-view-post';
 import type { OnePostData, PostData } from 'types/services/posts';
 import type { RootStackScreenProps } from 'types/navigation';
 import { useCallback, useEffect, useState } from 'react';
-import Skeleton from 'components/skeleton';
+import { getPosts } from 'services/posts/get-posts';
 
 function PostScreen({ route }: RootStackScreenProps<'Post'>) {
   const navigation = useNavigation();
   const { postId } = route.params;
-  const [post, setPost] = useState<OnePostData | null>(null);
+  const [post, setPost] = useState<PostData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   const togglePostLike = useCallback(() => {
-    if (!post?.data?.post) return;
-
+    if (!post) return;
     const updatedPost = {
       ...post,
       data: {
-        ...post.data,
+        ...post,
         post: {
-          ...post.data.post,
-          is_liked: !post.data.post.is_liked,
-          total_likes: post.data.post.is_liked
-            ? post.data.post.total_likes - 1
-            : post.data.post.total_likes + 1
+          ...post,
+          is_liked: !post.is_liked,
+          total_likes: post.is_liked
+            ? post.total_likes - 1
+            : post.total_likes + 1
         }
       }
     };
@@ -41,15 +40,15 @@ function PostScreen({ route }: RootStackScreenProps<'Post'>) {
   }, [post]);
 
   const togglePostRepost = useCallback(() => {
-    if (!post?.data?.post) return;
+    if (!post) return;
 
     const updatedPost = {
       ...post,
       data: {
-        ...post.data,
+        ...post,
         post: {
-          ...post.data.post,
-          total_reposts: post.data.post.total_reposts + 1
+          ...post,
+          total_reposts: post.total_reposts + 1
         }
       }
     };
@@ -58,17 +57,17 @@ function PostScreen({ route }: RootStackScreenProps<'Post'>) {
   }, [post]);
 
   const togglePostFollow = useCallback(() => {
-    if (!post?.data?.post) return;
+    if (!post) return;
 
     const updatedPost = {
       ...post,
       data: {
-        ...post.data,
+        ...post,
         post: {
-          ...post.data.post,
+          ...post,
           profile_data: {
-            ...post.data.post.profile_data,
-            is_followed: !post.data.post.profile_data.is_followed
+            ...post.profile_data,
+            is_followed: !post.profile_data.is_followed
           }
         }
       }
@@ -78,15 +77,15 @@ function PostScreen({ route }: RootStackScreenProps<'Post'>) {
   }, [post]);
 
   const togglePostSave = useCallback(() => {
-    if (!post?.data?.post) return;
+    if (!post) return;
 
     const updatedPost = {
       ...post,
       data: {
-        ...post.data,
+        ...post,
         post: {
-          ...post.data.post,
-          is_saved: !post.data.post.is_saved
+          ...post,
+          is_saved: !post?.is_saved
         }
       }
     };
@@ -95,15 +94,15 @@ function PostScreen({ route }: RootStackScreenProps<'Post'>) {
   }, [post]);
 
   const togglePostComment = useCallback(() => {
-    if (!post?.data?.post) return;
+    if (!post) return;
 
     const updatedPost = {
       ...post,
       data: {
-        ...post.data,
+        ...post,
         post: {
-          ...post.data.post,
-          total_comments: post.data.post.total_comments + 1
+          ...post,
+          total_comments: post.total_comments + 1
         }
       }
     };
@@ -115,10 +114,19 @@ function PostScreen({ route }: RootStackScreenProps<'Post'>) {
     async function fetchPostData() {
       try {
         setIsLoading(true);
-        const res = await getOnePost(postId);
+        const res = await getPosts();
+        // const res = await getOnePost(postId);
 
         if (res.success && res.data) {
-          setPost(res);
+          const matchedPost = res?.data?.posts.find(
+            post => post.post_id === postId
+          );
+
+          if (matchedPost) {
+            setPost(matchedPost);
+          } else {
+            console.warn('Post not found for id:', postId);
+          }
         }
       } catch (e) {
         console.log('Error fetch post: ' + e);
@@ -134,7 +142,7 @@ function PostScreen({ route }: RootStackScreenProps<'Post'>) {
     <SafeAreaView className='flex-1' edges={['bottom']}>
       <ScreenHeader
         title='View post'
-        customHandle={() => navigation.goBack()}
+        customHandle={() => navigation.navigate('BottomTabs')}
       />
       {isLoading ? (
         <LoadingModal />
@@ -142,7 +150,7 @@ function PostScreen({ route }: RootStackScreenProps<'Post'>) {
         post && (
           <ScrollView className='mx-4' showsVerticalScrollIndicator={false}>
             <ProfilePosts
-              item={post?.data.post as PostData}
+              item={post as PostData}
               refetch={() => {}}
               isFeed
               isFull

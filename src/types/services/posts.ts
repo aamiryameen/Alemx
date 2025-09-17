@@ -102,3 +102,10 @@ export interface OnePostData {
     post: PostData;
   };
 }
+
+export interface AllPostData{
+  success: boolean;
+  data: {
+    posts: PostData[];
+  };
+}
