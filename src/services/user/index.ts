@@ -6,6 +6,7 @@ console.log('Current BASE_URL:', BASE_URL);
 import client from 'lib/utils/client';
 import { UserConfig } from 'services/user/config';
 import { getAccessToken, setUserCredentials } from 'lib/utils/user';
+import { getOrGenerateFCMToken } from 'lib/utils/fcm-token-manager';
 import type {
   LoginReqResponse,
   VerifyRequestParams,
@@ -21,7 +22,22 @@ import { User } from 'types/base/User';
 import { PostConfig } from 'services/posts/config';
 
 export async function register(data: RegisterRequestParams) {
-  const res = await axios.post(`${BASE_URL}${UserConfig.register}`, data);
+  // Get FCM token and add it to the request
+  const fcmToken = await getOrGenerateFCMToken();
+  const requestData = {
+    ...data,
+    device_token: fcmToken
+  };
+
+  console.log('📝 REGISTER REQUEST DATA:');
+  console.log('📧 Email:', data.identity);
+  console.log('🔑 Password:', data.password ? '***' : 'Not provided');
+  console.log('📱 FCM Token:', fcmToken);
+  console.log('🌐 API Endpoint:', `${BASE_URL}${UserConfig.register}`);
+  console.log('📦 Full Request Data:', requestData);
+
+  const res = await axios.post(`${BASE_URL}${UserConfig.register}`, requestData);
+  console.log('✅ REGISTER RESPONSE:', res.data);
 
   return res.data;
 }
@@ -33,6 +49,13 @@ export async function oauthRegister({
   data: OauthRegisterReqData;
   idToken: string;
 }) {
+  // Get FCM token and add it to the request
+  const fcmToken = await getOrGenerateFCMToken();
+  const requestData = {
+    ...data,
+    device_token: fcmToken
+  };
+
   const headers = {
     ...(data.provider === 'google' && {
       'g-token': idToken
@@ -47,7 +70,7 @@ export async function oauthRegister({
     })
   };
 
-  const res = await axios.post(`${BASE_URL}${UserConfig.oauthRegister}`, data, {
+  const res = await axios.post(`${BASE_URL}${UserConfig.oauthRegister}`, requestData, {
     headers
   });
 
@@ -69,6 +92,13 @@ export async function oauthLogin({
   data: OauthLoginReqData;
   idToken: string;
 }) {
+  // Get FCM token and add it to the request
+  const fcmToken = await getOrGenerateFCMToken();
+  const requestData = {
+    ...data,
+    device_token: fcmToken
+  };
+
   const headers = {
     ...(data.provider === 'google' && {
       'g-token': idToken
@@ -83,7 +113,7 @@ export async function oauthLogin({
     })
   };
 
-  const res = await axios.post(`${BASE_URL}${UserConfig.oauthLogin}`, data, {
+  const res = await axios.post(`${BASE_URL}${UserConfig.oauthLogin}`, requestData, {
     headers
   });
 
@@ -99,9 +129,22 @@ export async function oauthLogin({
 }
 
 export async function login(data: RegisterRequestParams) {
-  console.log('data_______________________________________', data);
-  const res = await axios.post(`${BASE_URL}${UserConfig.login}`, data);
-  console.log('res_______________________________________', res);
+  // Get FCM token and add it to the request
+  const fcmToken = await getOrGenerateFCMToken();
+  const requestData = {
+    ...data,
+    device_token: fcmToken
+  };
+
+  console.log('🔐 LOGIN REQUEST DATA:');
+  console.log('📧 Email:', data.identity);
+  console.log('🔑 Password:', data.password ? '***' : 'Not provided');
+  console.log('📱 FCM Token:', fcmToken);
+  console.log('🌐 API Endpoint:', `${BASE_URL}${UserConfig.login}`);
+  console.log('📦 Full Request Data:', requestData);
+  
+  const res = await axios.post(`${BASE_URL}${UserConfig.login}`, requestData);
+  console.log('✅ LOGIN RESPONSE:', res.data);
   const access_token = res.headers?.['x-token'];
 
   if (access_token) {

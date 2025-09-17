@@ -5,7 +5,8 @@ import { AxiosError } from 'axios';
 import {
   getFCMToken,
   listenForegroundNotifications,
-  requestNotificationPermission
+  requestNotificationPermission,
+  listenForTokenRefresh
 } from 'lib/utils/fcm-messaging';
 import useUser from 'store/user';
 import { COLORS } from 'lib/colors';
@@ -22,6 +23,7 @@ import WatchAndEarnScreen from 'navigation/screens/watch-and-earn';
 import NotificationsScreen from 'navigation/screens/notifications';
 import { ACCOUNT_STATUS_DATA } from 'lib/constants/account-status';
 import { sendFcmToken } from 'services/notification/send-fcm-token';
+import { storeFCMToken } from 'lib/utils/fcm-token-manager';
 import type { RootStackParamList } from 'types/navigation';
 import AddStoryScreen from 'navigation/screens/add-story';
 import {
@@ -109,6 +111,27 @@ function RootContainer() {
       return () => unsubscribe;
     }
   }, [loggedIn, hasNotificationPermission]);
+
+  // Handle FCM token refresh
+  useEffect(() => {
+    if (loggedIn) {
+      const unsubscribe = listenForTokenRefresh(async (newToken) => {
+        try {
+          // Store the new token
+          await storeFCMToken(newToken);
+          
+          // Send the new token to backend
+          await sendFcmToken(newToken);
+          
+          console.log('FCM token refreshed and sent to backend');
+        } catch (error) {
+          console.error('Error handling FCM token refresh:', error);
+        }
+      });
+
+      return () => unsubscribe();
+    }
+  }, [loggedIn]);
 
   useEffect(() => {
     if (user) {

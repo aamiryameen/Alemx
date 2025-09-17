@@ -108,3 +108,11 @@ export function listenForegroundNotifications() {
     });
   });
 }
+
+// Listen for FCM token refresh
+export function listenForTokenRefresh(onTokenRefresh: (token: string) => void) {
+  return messaging().onTokenRefresh(async (token) => {
+    console.log('FCM Token refreshed:', token);
+    onTokenRefresh(token);
+  });
+}

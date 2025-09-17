@@ -7,6 +7,7 @@ import type { ChangeIdentityFormData } from 'types/form/change-email';
 export type RegisterRequestParams = {
   identity: string;
   password: string;
+  device_token?: string;
 };
 
 export type VerifyRequestParams = {
@@ -48,6 +49,7 @@ export type OauthLoginReqData = {
   provider: OAUTH_PROVIDERTYPE;
   user_id: string;
   authorization_code?: string | null;
+  device_token?: string;
 };
 
 export type OauthRegisterReqData = OauthLoginReqData & {
