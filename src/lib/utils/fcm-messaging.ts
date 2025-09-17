@@ -38,75 +38,51 @@ export async function getFCMToken() {
   return fcmToken;
 }
 
-// export function listenForegroundNotifications() {
-//   messaging().onMessage(async remoteMessage => {
-//     await notifee.requestPermission();
 
-//     const channelId = await notifee.createChannel({
-//       id: 'default',
-//       name: 'Default Channel'
-//     });
-
-//     await notifee.displayNotification({
-//       title: remoteMessage.notification?.title,
-//       body: remoteMessage.notification?.body,
-//       android: {
-//         channelId,
-//         importance: AndroidImportance.HIGH,
-//         colorized: true,
-//         pressAction: {
-//           id: 'default'
-//         },
-//         smallIcon: 'ic_small_icon'
-//       }
-//     });
-
-//     notifee.onForegroundEvent(({ type, detail }) => {
-//       if (type === EventType.PRESS) {
-//         const url = remoteMessage.data?.url;
-
-//         if (url && typeof url === 'string') {
-//           console.log('Opening deep link:', url);
-//           Linking.openURL(url);
-//         }
-//       }
-//     });
-//   });
-// }
 
 export function listenForegroundNotifications() {
-  messaging().onMessage(async remoteMessage => {
-    await notifee.requestPermission();
+  
+  const unsubscribe = messaging().onMessage(async remoteMessage => {
 
-    const channelId = await notifee.createChannel({
-      id: 'default',
-      name: 'Default Channel'
-    });
 
-    await notifee.displayNotification({
-      title: remoteMessage.notification?.title,
-      body: remoteMessage.notification?.body,
-      android: {
-        channelId,
-        importance: AndroidImportance.HIGH,
-        colorized: true,
-        pressAction: {
-          id: 'default'
-        },
-        smallIcon: 'ic_small_icon'
-      }
-    });
+    try {
+      await notifee.requestPermission();
 
-    notifee.onForegroundEvent(({ type, detail }) => {
-      if (type === EventType.PRESS) {
-        const url = remoteMessage.data?.url;
+      const channelId = await notifee.createChannel({
+        id: 'default',
+        name: 'Default Channel'
+      });
 
-        if (url && typeof url === 'string') {
-          Linking.openURL(url);
+      await notifee.displayNotification({
+        title: remoteMessage.notification?.title,
+        body: remoteMessage.notification?.body,
+        android: {
+          channelId,
+          importance: AndroidImportance.HIGH,
+          colorized: true,
+          pressAction: {
+            id: 'default'
+          },
+          smallIcon: 'ic_small_icon'
         }
-      }
-    });
+      });
+
+
+      notifee.onForegroundEvent(({ type, detail }) => {
+        if (type === EventType.PRESS) {
+          const url = remoteMessage.data?.url;
+
+          if (url && typeof url === 'string') {
+            Linking.openURL(url);
+          }
+        }
+      });
+    } catch (error) {
+      console.error('❌ Error handling foreground notification:', error);
+    }
   });
+
+  return unsubscribe;
 }
 
 // Listen for FCM token refresh
@@ -114,5 +90,16 @@ export function listenForTokenRefresh(onTokenRefresh: (token: string) => void) {
   return messaging().onTokenRefresh(async (token) => {
     console.log('FCM Token refreshed:', token);
     onTokenRefresh(token);
+  });
+}
+
+// Handle background notifications
+export function handleBackgroundNotifications() {
+  
+  messaging().setBackgroundMessageHandler(async remoteMessage => {    
+    // Handle background notification logic here
+    // You can process the notification data, update local storage, etc.
+    
+    return Promise.resolve();
   });
 }

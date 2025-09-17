@@ -6,7 +6,8 @@ import {
   getFCMToken,
   listenForegroundNotifications,
   requestNotificationPermission,
-  listenForTokenRefresh
+  listenForTokenRefresh,
+  handleBackgroundNotifications
 } from 'lib/utils/fcm-messaging';
 import useUser from 'store/user';
 import { COLORS } from 'lib/colors';
@@ -103,6 +104,11 @@ function RootContainer() {
       })();
     }
   }, [loggedIn]);
+
+  // Set up background notification handler (only once)
+  useEffect(() => {
+    handleBackgroundNotifications();
+  }, []);
 
   useEffect(() => {
     if (loggedIn && hasNotificationPermission) {
