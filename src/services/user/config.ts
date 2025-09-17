@@ -53,7 +53,6 @@ export const UserConfig = {
   addStarredUsers: '/user/create-star-user/',
   oauthRedirectUrl: '/user/oauth-redirect-url',
   changeAdvIntensity: '/user/set_ad_intensity?intensity=',
-  changeNotificationsUser: '/user/notification-settings',
   paidViews: '/user/attention/paid-views/',
   paidViewsDiagrams: '/user/attention/paid-views/diagram/?filter_type=',
   paidInteractions: 'user/attention/paid-interactions/?filter_type=',
