@@ -7,6 +7,7 @@ export const PostConfig = {
   userPosts: '/posts/user-posts',
   deletePost: '/posts',
   getOnePost: '/posts',
+  getPosts:'/posts',
   editPost: '/posts',
   updateDescr: '/user/update_descriptions',
   savePost: '/posts/save',
