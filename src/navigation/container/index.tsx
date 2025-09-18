@@ -58,8 +58,6 @@ import NotFoundScreen from 'navigation/screens/not-found';
 import StoryStatsScreen from 'navigation/screens/story-stats';
 import ReportScreen from 'navigation/screens/report-profile';
 import ReportDetailsScreen from 'navigation/screens/report-details';
-import { STATUS_CODES } from 'http';
-import MyProfileSettings from 'navigation/screens/my-profile-settings';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -184,7 +182,6 @@ function RootContainer() {
         <>
           <Stack.Screen name='BottomTabs' component={BottomTabs} />
           <Stack.Screen name='MyProfile' component={MyProfileStack} />
-          <Stack.Screen name='MyProfileSettings' component={MyProfileSettings} />
           <Stack.Screen name='PublicProfile' component={PublicProfileStack} />
           <Stack.Screen name='WatchAndEarn' component={WatchAndEarnScreen} />
           <Stack.Screen name='AddPost' component={AddPostScreen} />
