@@ -11,7 +11,7 @@ export interface NotificationSubtypePayload {
 export const NOTIFICATION_CATEGORIES = {
   FOLLOWERS: 1,
   POSTS: 3,
-  MULTIPLE: 'multiple' // For important events
+  MULTIPLE: 'multiple' // For important events that span multiple categories
 } as const;
 
 export const NOTIFICATION_SUBTYPES = {
@@ -55,9 +55,13 @@ export const NOTIFICATION_MAPPING = {
 
 export async function updateNotificationSubtypeSetting(payload: NotificationSubtypePayload) {
   console.log("Updating notification subtype setting:", payload);
-  const response = await client.post(`${UserConfig.updateNotificationSubtypeSettings}`, payload);
-
-  return response.data;
+  try {
+    const response = await client.post(`${UserConfig.updateNotificationSubtypeSettings}`, payload);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating notification subtype setting:", error);
+    throw error;
+  }
 }
 
 // Helper function to update notification setting for a specific UI element

@@ -73,12 +73,17 @@ export const UI_TO_API_MAPPING = {
   'Somebody mentioned me': { category_id: 3, subtype_id: 10 }, // Posts -> Mentions
   'Reactions to my posts': { category_id: 3, subtype_id: 11 }, // Posts -> Likes (same as likes)
   'New subscribers': { category_id: 1, subtype_id: 2 }, // Followers -> New Followers
-  'Important events': { category_id: 1, subtype_id: 5 }, // Followers -> Milestones
+  'Important events': { category_id: 1, subtype_id: 5 }, // Followers -> Milestones (primary category)
 } as const;
 
 export async function getNotificationCategories(): Promise<NotificationCategoriesResponse> {
-  const response = await client.get('/notification-settings/categories');
-  return response.data;
+  try {
+    const response = await client.get('/notification-settings/categories');
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching notification categories:", error);
+    throw error;
+  }
 }
 
 // Helper function to get the enabled status for a specific UI element
@@ -92,7 +97,44 @@ export function getNotificationStatus(
     return false;
   }
 
-  // Find the category
+  // Special handling for Important Events (milestones) that span multiple categories
+  if (uiElementName === 'Important events') {
+    // Check for milestones in both Followers (ID: 1) and Posts (ID: 3) categories
+    const followersCategory = categoriesData.find(cat => cat.category.id === 1);
+    const postsCategory = categoriesData.find(cat => cat.category.id === 3);
+    
+    // Check Followers category for milestones
+    if (followersCategory && followersCategory.category_enabled) {
+      const milestoneSubtype = followersCategory.subtypes.find(sub => sub.id === 5);
+      if (milestoneSubtype && milestoneSubtype.is_active) {
+        const userPreference = followersCategory.user_preferences.find(
+          pref => pref.subtype_id === 5
+        );
+        if (userPreference) {
+          return userPreference.enabled;
+        }
+        return milestoneSubtype.enabled;
+      }
+    }
+    
+    // Check Posts category for milestones (if they exist there too)
+    if (postsCategory && postsCategory.category_enabled) {
+      const milestoneSubtype = postsCategory.subtypes.find(sub => sub.id === 5);
+      if (milestoneSubtype && milestoneSubtype.is_active) {
+        const userPreference = postsCategory.user_preferences.find(
+          pref => pref.subtype_id === 5
+        );
+        if (userPreference) {
+          return userPreference.enabled;
+        }
+        return milestoneSubtype.enabled;
+      }
+    }
+    
+    return false;
+  }
+
+  // Standard handling for other notification types
   const category = categoriesData.find(cat => cat.category.id === mapping.category_id);
   if (!category) {
     console.warn(`Category not found for ID: ${mapping.category_id}`);
