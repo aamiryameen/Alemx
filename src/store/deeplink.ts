@@ -2,7 +2,7 @@ import { create } from 'zustand';
 
 type DeeplinkParams = {
   reelId?: string;
-  postId?: string;
+  postId?: string | number;
   type: string;
 } | null;
 
