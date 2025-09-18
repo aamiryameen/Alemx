@@ -65,12 +65,13 @@ function App() {
     setPendingDeeplink,
     consumeDeeplink,
     isLoadingDeeplinkReel,
-    setIsLoadingDeeplinkReel
+    setIsLoadingDeeplinkReel,
+    setIsLoadingDeeplinkPost
   } = useDeeplinkStore();
   const [deeplinkLoading, setDeeplinkLoading] = useState(false);
   const lastHandledReelId = React.useRef<string | null>(null);
-  
-LogBox.ignoreAllLogs()
+
+  LogBox.ignoreAllLogs();
 
   if (!__DEV__) {
     ErrorUtils.setGlobalHandler(error => {
@@ -123,17 +124,20 @@ LogBox.ignoreAllLogs()
     };
 
     // Handle URL when app is already running
-    const handleURL = (url: string) => {
-      console.log('Handling URL:', url);
+    const handleURL = async (url: string) => {
+      console.log('Handling URL_________:', url);
 
       // Handle OAuth URLs (login/register)
-      if (url.startsWith('alemx://login/') || url.startsWith('alemx://register/')) {
+      if (
+        url.startsWith('alemx://login/') ||
+        url.startsWith('alemx://register/')
+      ) {
         console.log('Found OAuth URL, setting fieldLinkAuth:', url);
         setFieldLinkAuth(url);
         return;
       }
 
-      // Handle alemx.app.link URLs
+      // Handle Reels universal link
       if (url.includes('alemx.app.link/reels/')) {
         const urlParts = url.split('/');
         const reelId = urlParts[urlParts.length - 1];
@@ -145,7 +149,7 @@ LogBox.ignoreAllLogs()
         ) {
           lastHandledReelId.current = reelId;
           console.log('Found reel ID from URL:', reelId);
-          setPendingDeeplink({ reelId });
+          setPendingDeeplink({ type: 'reel', reelId });
         }
       }
 
@@ -160,7 +164,28 @@ LogBox.ignoreAllLogs()
         ) {
           lastHandledReelId.current = reelId;
           console.log('Found reel ID from alemx:// URL:', reelId);
-          setPendingDeeplink({ reelId });
+          setPendingDeeplink({ type: 'reel', reelId });
+        }
+      }
+      // ✅ Handle Post universal link
+      if (url.includes('alemx.app.link/post/')) {
+        const urlParts = url.split('/');
+        const postId = urlParts[urlParts.length - 1];
+
+        if (postId) {
+          console.log('Found post ID from URL:', postId);
+          setPendingDeeplink({ type: 'post', postId });
+        }
+      }
+
+      // ✅ Handle Post custom scheme
+      if (url.startsWith('alemx://post/')) {
+        const urlParts = url.split('/');
+        const postId = urlParts[urlParts.length - 1];
+
+        if (postId) {
+          console.log('Found post ID from alemx:// URL:', postId);
+          setPendingDeeplink({ type: 'post', postId });
         }
       }
     };
@@ -204,7 +229,10 @@ LogBox.ignoreAllLogs()
   }, [setPendingDeeplink, lastHandledReelId]);
 
   useEffect(() => {
-    if (pendingDeeplink && navigationReady) {
+    if (!pendingDeeplink || !navigationReady) return;
+
+    // Reel deeplink handling
+    if (pendingDeeplink.type === 'reel') {
       console.log(
         'Navigation ready, processing pending deeplink for reel ID:',
         pendingDeeplink.reelId
@@ -224,13 +252,9 @@ LogBox.ignoreAllLogs()
 
       setTimeout(() => {
         try {
-          if (
-            navigationRef.isReady &&
-            navigationRef.isReady() &&
-            navigationRef.current
-          ) {
+          if (navigationRef.isReady() && navigationRef.current) {
             console.log(
-              'Attempting to navigate to reels with specific reel at top:',
+              'Navigating to reels with specific reel at top:',
               pendingDeeplink.reelId
             );
             navigationRef.reset({
@@ -253,61 +277,63 @@ LogBox.ignoreAllLogs()
             });
             consumeDeeplink();
           } else {
-            console.warn('Navigation is not ready yet, skipping reset');
-            // Try again after a longer delay
-            setTimeout(() => {
-              try {
-                if (
-                  navigationRef.isReady &&
-                  navigationRef.isReady() &&
-                  navigationRef.current
-                ) {
-                  console.log(
-                    'Retrying navigation to reels with specific reel at top:',
-                    pendingDeeplink.reelId
-                  );
-                  navigationRef.reset({
-                    index: 0,
-                    routes: [
-                      {
-                        name: 'BottomTabs',
-                        params: {
-                          screen: 'ReelsStack',
-                          params: {
-                            screen: 'Reels',
-                            params: {
-                              addReelAtTop: pendingDeeplink.reelId,
-                              fromDeeplink: true
-                            }
-                          }
-                        }
-                      }
-                    ]
-                  });
-                  consumeDeeplink();
-                } else {
-                  console.warn('Navigation still not ready after retry');
-                  consumeDeeplink();
-                }
-              } catch (error) {
-                console.error('Retry navigation reset error:', error);
-                consumeDeeplink();
-              }
-            }, 3000);
+            console.warn('Navigation not ready yet for Reels');
+            consumeDeeplink();
           }
         } catch (error) {
-          console.error('Navigation reset error:', error);
-          consumeDeeplink(); // Still consume to avoid infinite loop
+          console.error('Navigation error for Reels:', error);
+          consumeDeeplink();
         } finally {
           setDeeplinkLoading(false);
         }
-      }, 3000); // Increased delay to 3000ms
+      }, 1000);
+    }
+
+    // Post deeplink handling
+    if (pendingDeeplink.type === 'post') {
+      console.log(
+        'Navigation ready, navigating to PostDetail:',
+        pendingDeeplink.postId
+      );
+
+      if (
+        !pendingDeeplink.postId ||
+        typeof pendingDeeplink.postId !== 'string'
+      ) {
+        console.error('Invalid postId in deeplink:', pendingDeeplink.postId);
+        consumeDeeplink();
+        return;
+      }
+
+      setDeeplinkLoading(true);
+      setIsLoadingDeeplinkPost(true);
+
+      setTimeout(() => {
+        try {
+          if (navigationRef.isReady() && navigationRef.current) {
+            navigationRef.navigate('Post', {
+              postId: pendingDeeplink.postId,
+              fromDeeplink: true
+            });
+            consumeDeeplink();
+          } else {
+            console.warn('Navigation not ready yet for PostDetail');
+            consumeDeeplink();
+          }
+        } catch (error) {
+          console.error('Navigation error for PostDetail:', error);
+          consumeDeeplink();
+        } finally {
+          setDeeplinkLoading(false);
+        }
+      }, 1000);
     }
   }, [
     pendingDeeplink,
     navigationReady,
     consumeDeeplink,
-    setIsLoadingDeeplinkReel
+    setIsLoadingDeeplinkReel,
+    setIsLoadingDeeplinkPost
   ]);
 
   useEffect(() => {
