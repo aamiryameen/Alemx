@@ -118,6 +118,7 @@ export type MyProfileStackParamList = {
   AdsIntensity: undefined;
   Attention: undefined;
   AttentionPrice: undefined;
+  AttentionPriceMessage: undefined;
   TransactionHistory: undefined;
   MyProfileSettings: undefined;
 };
