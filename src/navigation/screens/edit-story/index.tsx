@@ -270,14 +270,17 @@ const EditStory = ({
   }
 
   async function addLocationToStory(latitude: number, longitude: number) {
+    console.log('addLocationToStory called with:', { latitude, longitude });
     try {
       const data = await fetchLocationData(latitude, longitude);
+      console.log('Fetched location data:', data);
       setLocation(data);
 
       navigation.goBack();
 
       showSuccessToast('Location added successfully');
     } catch (error) {
+      console.error('Error fetching location data:', error);
       showErrorToast('Failed to fetch location data');
     }
   }

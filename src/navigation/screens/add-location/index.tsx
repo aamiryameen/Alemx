@@ -49,12 +49,15 @@ function AddLocationScreen({
   } | null>(null);
   const handleSaveLocation = useCallback(
     (lat: number, lon: number) => {
+      console.log('handleSaveLocation called with:', { lat, lon });
       setSavedLocation({ latitude: lat, longitude: lon });
       
       // If there's a callback function, use it (for edit-story screen)
       if (handleSaveLocationCallback) {
+        console.log('Calling handleSaveLocationCallback');
         handleSaveLocationCallback(lat, lon);
       } else if (screen) {
+        console.log('Navigating to screen:', screen);
         // Fallback to navigation (for other screens)
         navigation.navigate(screen as any, {
           step: 3,
@@ -177,6 +180,7 @@ function AddLocationScreen({
           style={{ flex: 1 }}
           onPress={e => {
             const { latitude, longitude } = e.nativeEvent.coordinate;
+            console.log('Map pressed (active-location) - setting location:', { latitude, longitude });
             setLocation({ latitude, longitude });
           }}
           initialRegion={{
@@ -185,7 +189,7 @@ function AddLocationScreen({
             latitudeDelta: 0.01,
             longitudeDelta: 0.01
           }}>
-          <Marker coordinate={location} />
+          <Marker coordinate={location} title="Selected Location" />
         </MapView>
       );
     }
@@ -197,6 +201,7 @@ function AddLocationScreen({
           style={{ flex: 1 }}
           onPress={e => {
             const { latitude, longitude } = e.nativeEvent.coordinate;
+            console.log('Map pressed (user-location) - setting location:', { latitude, longitude });
             setLocation({ latitude, longitude });
           }}
           initialRegion={{
@@ -205,7 +210,7 @@ function AddLocationScreen({
             latitudeDelta: 0.01,
             longitudeDelta: 0.01
           }}>
-          <Marker coordinate={userLocation} />
+          <Marker coordinate={userLocation} title="Your Location" />
         </MapView>
       );
     }
@@ -222,9 +227,10 @@ function AddLocationScreen({
         }}
         onPress={e => {
           const { latitude, longitude } = e.nativeEvent.coordinate;
+          console.log('Map pressed (world) - setting location:', { latitude, longitude });
           setLocation({ latitude, longitude });
         }}>
-        {location && <Marker coordinate={location} />}
+        {location && <Marker coordinate={location} title="Selected Location" />}
       </MapView>
     );
   }, [location, userLocation]);
@@ -242,6 +248,11 @@ function AddLocationScreen({
   useEffect(() => {
     requestUserLocation();
   }, []);
+
+  // Debug location state changes
+  useEffect(() => {
+    console.log('Location state changed:', location);
+  }, [location]);
 
   useEffect(() => {
     const keyboardWillShowListener = Keyboard.addListener(
@@ -450,12 +461,15 @@ function AddLocationScreen({
                 !location && 'opacity-50'
               }`}
               onPress={() => {
-                if (handleSaveLocation && location) {
-                  handleSaveLocation(location?.latitude, location?.longitude);
+                if (location) {
+                  console.log('SET LOCATION pressed with coordinates:', location);
+                  handleSaveLocation(location.latitude, location.longitude);
+                } else {
+                  console.log('No location selected');
                 }
               }}>
               <Text className='font-inter text-sm font-semibold text-lm-primary'>
-                SET LOCATION
+                {location ? 'SET LOCATION' : 'TAP MAP TO SELECT LOCATION'}
               </Text>
             </TouchableOpacity>
           </View>

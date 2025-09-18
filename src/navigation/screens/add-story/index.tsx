@@ -155,7 +155,7 @@ function AddStoryScreen({
   const [cameraPosition, setCameraPosition] = useState<'front' | 'back'>(
     'back'
   );
-  const device = devices.find(d => d.position === cameraPosition);
+  const device = devices?.find(d => d.position === cameraPosition);
   const [isRecording, setIsRecording] = useState(false);
   const [stories, setStories] = useState<StoriesData>();
   const progress = useSharedValue(0);
@@ -171,6 +171,7 @@ function AddStoryScreen({
   const [music, setMusic] = useState<StoryMusic | null>(null);
   const { refetch } = useFeedStories();
   const [allowComments, setAllowComments] = useState(true);
+  const [cameraReady, setCameraReady] = useState(false);
   // const [isPlaying, setIsPlaying] = useState(false); // Removed as per edit hint
 
   useEffect(() => {
@@ -189,6 +190,14 @@ function AddStoryScreen({
     return () => {
       TrackPlayer.reset();
     };
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setCameraReady(true);
+    }, 500);
+
+    return () => clearTimeout(timer);
   }, []);
 
   // useEffect(() => {
@@ -724,7 +733,7 @@ function AddStoryScreen({
     setStep(3);
   }
 
-  return !device || isLoading ? (
+  return !device || isLoading || !cameraReady ? (
     <LoadingModal />
   ) : (
     <>

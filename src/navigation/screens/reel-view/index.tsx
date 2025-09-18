@@ -457,6 +457,7 @@ function ReelViewScreen({ route }: ReelsStackScreenProps<'ReelView'>) {
   }, []);
 
   async function handleSendReport(reason: string) {
+    console.log('click')
     if (reason && reel?.id) {
       try {
         const data = {

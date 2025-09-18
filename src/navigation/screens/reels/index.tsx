@@ -1153,17 +1153,18 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
 
   async function handleSendReport(reason: string) {
     if (reason && activeItem?.id) {
+      const data = {
+        content_type: 'REEL',
+        content_id: activeItem?.id,
+        report: reason
+      };
       try {
-        const data = {
-          content_type: 'POST',
-          content_id: activeItem?.id,
-          report: reason
-        };
-
         await reportReel(data);
         showSuccessToast('Report successfully sent');
         handleCloseReportSheet();
       } catch (e) {
+        showErrorToast('Report Failed');
+        handleCloseReportSheet();
         console.log('Error send report: ' + e);
       }
     }
