@@ -173,9 +173,7 @@ function CommentsStory({
     [key: number]: number;
   }>({});
   const [isOpenFilterMenu, setIsOpenFilterMenu] = useState(false);
-  const [sort, setSort] = useState<
-    'newest' | 'oldest' | 'popularity' | 'hybrid'
-  >('hybrid');
+  const [sort, setSort] = useState<'newest' | 'oldest' | 'relevant'>('newest');
   const {
     data,
     fetchNextPage,

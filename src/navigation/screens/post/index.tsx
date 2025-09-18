@@ -12,7 +12,6 @@ import useGetViewPost, { getOnePost } from 'services/posts/get-view-post';
 import type { OnePostData, PostData } from 'types/services/posts';
 import type { RootStackScreenProps } from 'types/navigation';
 import { useCallback, useEffect, useState } from 'react';
-import Skeleton from 'components/skeleton';
 
 function PostScreen({ route }: RootStackScreenProps<'Post'>) {
   const navigation = useNavigation();
@@ -134,7 +133,13 @@ function PostScreen({ route }: RootStackScreenProps<'Post'>) {
     <SafeAreaView className='flex-1' edges={['bottom']}>
       <ScreenHeader
         title='View post'
-        customHandle={() => navigation.goBack()}
+        customHandle={() => {
+          if (navigation.canGoBack()) {
+            navigation.goBack();
+          } else {
+            navigation.navigate('BottomTabs'); // or your fallback screen
+          }
+        }}
       />
       {isLoading ? (
         <LoadingModal />
