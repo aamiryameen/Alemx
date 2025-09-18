@@ -526,6 +526,7 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
   }
 
   async function handleSendReport(reason: string) {
+    console.log('click')
     if (reason && activeItem?.id) {
       try {
         const data = {
@@ -538,6 +539,7 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
         showSuccessToast('Report successfully sent');
         handleCloseReportSheet();
       } catch (e) {
+        showErrorToast('Report Failed');
         console.log('Error send report: ' + e);
       }
     }

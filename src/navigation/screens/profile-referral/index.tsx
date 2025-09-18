@@ -41,7 +41,8 @@ function ProfileReferralSheet({
     data: dataUsers,
     isLoading: isLoadingUsers,
     fetchNextPage,
-    hasNextPage
+    hasNextPage,
+    isFetchingNextPage
   } = useReferredUsers();
 
   const users = useMemo(() => {
@@ -67,14 +68,16 @@ function ProfileReferralSheet({
     ({ item }: { item: UserReferred }) => (
       <ReferredUser user={item} handleClose={handleDismissSheet} />
     ),
-    []
+    [handleDismissSheet]
   );
 
   const loadMoreUsers = useCallback(() => {
-    if (hasNextPage) {
+    if (hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
     }
-  }, [hasNextPage, fetchNextPage]);
+  }, [hasNextPage, fetchNextPage, isFetchingNextPage]);
+
+  const keyExtractor = useCallback((item: UserReferred) => item.id.toString(), []);
 
   function handleCopy() {
     if (!referralCode) {
@@ -112,22 +115,29 @@ function ProfileReferralSheet({
             />
           </View>
           <View className='flex-1 min-w-[2px] min-h-[2px] mb-3'>
-            {isLoadingUsers && <LoadingIndicator />}
+            {isLoadingUsers && users.length === 0 && <LoadingIndicator />}
             {users.length ? (
               <FlashList
                 data={users}
                 renderItem={renderUser}
+                keyExtractor={keyExtractor}
                 estimatedItemSize={69}
                 extraData={searchText}
-                bounces={false}
-                showsVerticalScrollIndicator={false}
+                bounces={true}
+                showsVerticalScrollIndicator={true}
                 onEndReached={loadMoreUsers}
-                onEndReachedThreshold={0.5}
+                onEndReachedThreshold={0.3}
+                removeClippedSubviews={true}
+                windowSize={10}
+                maxToRenderPerBatch={5}
+                updateCellsBatchingPeriod={50}
+                initialNumToRender={8}
+                getItemType={() => 'user'}
                 ListFooterComponent={() =>
-                  isLoadingUsers ? <LoadingIndicator /> : undefined
+                  isFetchingNextPage ? <LoadingIndicator /> : null
                 }
                 ListEmptyComponent={() =>
-                  !!searchText ? <ListEmpty text='No users found' /> : undefined
+                  !!searchText ? <ListEmpty text='No users found' /> : null
                 }
               />
             ) : (
