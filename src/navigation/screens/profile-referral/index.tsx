@@ -77,7 +77,7 @@ function ProfileReferralSheet({
     }
   }, [hasNextPage, fetchNextPage, isFetchingNextPage]);
 
-  const keyExtractor = useCallback((item: UserReferred, index: number) => item.id?.toString() || index.toString(), []);
+  const keyExtractor = useCallback((item: UserReferred, index: number) => item.user_id?.toString() || index.toString(), []);
 
   function handleCopy() {
     if (!referralCode) {
