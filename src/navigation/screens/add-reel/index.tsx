@@ -638,8 +638,8 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
       <SafeAreaView
         className='flex-1'
         edges={['top', 'left', 'right', 'bottom']}>
-        {/* {!device && <LoadingModal />} */}
-        {step === 1 && (
+        {!device && <LoadingModal />}
+        {step === 1 && device && (
           <View className='w-full h-full relative'>
             <View className='bg-gray-2 rounded-3xl relative overflow-hidden flex-1'>
               <View className='absolute top-[16px] left-0 flex-row items-center justify-between px-[17px] z-10 w-full'>
@@ -732,9 +732,9 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
                   <SwitchCameraIcon />
                 </IconButton>
               </View>
-              {/* <Camera
+              <Camera
                 ref={cameraRef}
-                device={device as CameraDevice}
+                device={device}
                 isActive={true}
                 video={true}
                 photo={true}
@@ -742,7 +742,7 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
                 torch={flashOn ? 'on' : 'off'}
                 className='flex-1 w-full'
                 onInitialized={() => setIsCameraReady(true)}
-              /> */}
+              />
             </View>
             <View className='flex-row items-center justify-center mt-[14px]'>
               <TouchableOpacity
