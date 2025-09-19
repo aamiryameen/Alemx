@@ -1,20 +1,16 @@
 import React, { useRef, useState, useEffect } from 'react';
 import {
-  Animated,
-  StyleSheet,
   Text,
   TouchableOpacity,
   View
 } from 'react-native';
 import {
   Camera,
-  CameraDevice,
   useCameraDevices
 } from 'react-native-vision-camera';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { launchImageLibrary } from 'react-native-image-picker';
 import {
-  useAnimatedStyle,
   useSharedValue,
   withTiming
 } from 'react-native-reanimated';
@@ -24,7 +20,6 @@ import type { LocationDataResponse } from 'types/form/adv-form';
 
 import IconButton from 'components/icon-button';
 import PreviewCreateReel from 'components/preview-create-reel';
-import EditPreviewReel from 'components/edit-preview-reel';
 import PublishingReel from 'components/publishing-reel';
 
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
