@@ -4743,20 +4743,20 @@ __metadata:
   linkType: hard
 
 "@types/node@npm:*, @types/node@npm:>=12.12.47, @types/node@npm:>=13.7.0":
-  version: 24.5.1
-  resolution: "@types/node@npm:24.5.1"
+  version: 24.5.2
+  resolution: "@types/node@npm:24.5.2"
   dependencies:
     undici-types: ~7.12.0
-  checksum: 0ebce62e3eb4c429cb2111e36cc9e1036b264a740e79550ae2ae7ebe4ad396ede5c2ff4b574ee001c617136a1fd8895eb3ea4419d9485ae86a6306bbf684bc7a
+  checksum: 5d859c117a3e15e2e7cca429ba2db9b7c5ef167eb6386ab3db9f9aad7f705baee45957ad11d6c3d7514dc189ee9ec311905944dfbe9823497ad80a9f15add048
   languageName: node
   linkType: hard
 
 "@types/node@npm:^18.0.0":
-  version: 18.19.126
-  resolution: "@types/node@npm:18.19.126"
+  version: 18.19.127
+  resolution: "@types/node@npm:18.19.127"
   dependencies:
     undici-types: ~5.26.4
-  checksum: d24609aeccd977045474c44dfdedc194cb5a226d23b63c79c5203cfeddd067d77225b3c8fb8d1ffd596c2142e52ed1cc7c5095e49a1ddeeccb976ae96533f68e
+  checksum: aefbe13a03a40749bafd45f70bccd1f9816f7a79a25f06f23e87786f90b0cc2b865a6779993b1b5e2333c689c612e2579dc4c683ef7d5b6f16255a8c759ea564
   languageName: node
   linkType: hard
 
@@ -5911,11 +5911,11 @@ __metadata:
   linkType: hard
 
 "baseline-browser-mapping@npm:^2.8.3":
-  version: 2.8.5
-  resolution: "baseline-browser-mapping@npm:2.8.5"
+  version: 2.8.6
+  resolution: "baseline-browser-mapping@npm:2.8.6"
   bin:
     baseline-browser-mapping: dist/cli.js
-  checksum: 31e7ecc8694180f2de3f408903aa24631bed999c957826b0ae1701668fc7d67e4f63e0502ffa0d9753a1350692afbac3f9d532b6656d14ab5e3b20d79a9eba3d
+  checksum: 113a89acbc7cbcb0ca191ff2498f33f64be3fac90b58bf7c192a325654a436fd7abe9ad98e24394d16c1be102b6e905483181182df69e79f090f180fac1bcbbc
   languageName: node
   linkType: hard
 
@@ -7405,9 +7405,9 @@ __metadata:
   linkType: hard
 
 "electron-to-chromium@npm:^1.5.218":
-  version: 1.5.221
-  resolution: "electron-to-chromium@npm:1.5.221"
-  checksum: a158e1fe6af0f77243c5354fa116e049caefb1230e358f04fde4f9281f2def33046917a9f14e58064bc5dc5ceefb1aa086c81236996c65c12e26366b5a06f840
+  version: 1.5.222
+  resolution: "electron-to-chromium@npm:1.5.222"
+  checksum: d97705512b4de328766c5df0aa7cc3b3ab7b293f33dd2cd69eddd4c710ce3ad68d96251148550f8a819fbc348c80dfd55327f66892c5989ba666f78a7c459acd
   languageName: node
   linkType: hard
 
@@ -8538,9 +8538,9 @@ __metadata:
   linkType: hard
 
 "flow-parser@npm:0.*":
-  version: 0.283.0
-  resolution: "flow-parser@npm:0.283.0"
-  checksum: 239a747634ac89d5ccefb0afd2581519edc03711e46241c113eb0ef9042ae935609a32fa18bae5e4b49d4701e761e80059a8b82f4a994984e493bd9debdb7a77
+  version: 0.284.0
+  resolution: "flow-parser@npm:0.284.0"
+  checksum: f518770f661d949d1e74d582faa5d1864b5edc445e00dd8bb5b735269773662899dd299eff6b4d8010ff2a40b11220beca3e8c70f6c141b0f453772f5b149c6a
   languageName: node
   linkType: hard
 
@@ -16924,18 +16924,18 @@ __metadata:
   linkType: hard
 
 "xml-formatter@npm:^3.6.0":
-  version: 3.6.6
-  resolution: "xml-formatter@npm:3.6.6"
+  version: 3.6.7
+  resolution: "xml-formatter@npm:3.6.7"
   dependencies:
-    xml-parser-xo: ^4.1.4
-  checksum: 13f64db572ddfcac852b2954cccb88478daaefcd51070aae6d696fa0f3e0984227ead69e6198ef781588fd0210c5bfc842a851ba3dc1d312a1feb5a62f624265
+    xml-parser-xo: ^4.1.5
+  checksum: 88713ff2caa28325430949180a4c05ed7375123d7841d9bc990d9e3993902c136da2b6e5573fbd70bccec04c17a695f1c4c6408a303b670d7918d61a8da6c45e
   languageName: node
   linkType: hard
 
-"xml-parser-xo@npm:^4.1.4":
-  version: 4.1.4
-  resolution: "xml-parser-xo@npm:4.1.4"
-  checksum: 30553663f1600a08df40c6af8d32ec1e93a8f776216d58310ec331bc765f453ba159e88fb4d1cdaf71f7649ae75aed3a94d3441bb6de16f02ade0d82ddbabb52
+"xml-parser-xo@npm:^4.1.5":
+  version: 4.1.5
+  resolution: "xml-parser-xo@npm:4.1.5"
+  checksum: 1dc21570634eb5cc9526c01c25fbee31175773b59601d28d682ae08537081202fd9bff97e7ef5f8c9a5eb1d4c90424aa5ab015c9c38b63ec2801f7030b8cd4dc
   languageName: node
   linkType: hard
 
