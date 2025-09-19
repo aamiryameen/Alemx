@@ -14,6 +14,8 @@ interface Props {
   customHandle?: () => void;
   st?: string;
   textStyles?: string;
+  textContainerStyles?: string;
+  
 }
 
 function ScreenHeader({
@@ -22,7 +24,8 @@ function ScreenHeader({
   rightElement,
   customHandle,
   st,
-  textStyles
+  textStyles,
+  textContainerStyles = '' 
 }: Props) {
   const navigation = useNavigation();
 
@@ -42,7 +45,7 @@ function ScreenHeader({
       {/* <TouchableOpacity onPress={handleBack}> */}
       <TouchableOpacity 
         onPress={customHandle || handleBack}
-        className="flex-1">
+        className={`flex-1 ${textContainerStyles}`}>
         <TextPrimary
           className={`text-[17px] font-int-regular ml-3 bottom-[1px] ${textStyles || ''}`}
           numberOfLines={1}
