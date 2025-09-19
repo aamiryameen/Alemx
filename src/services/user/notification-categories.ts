@@ -72,8 +72,7 @@ export const UI_TO_API_MAPPING = {
   'Replies on my comments': { category_id: 3, subtype_id: 9 }, // Posts -> New Comments (same as new comments)
   'Somebody mentioned me': { category_id: 3, subtype_id: 10 }, // Posts -> Mentions
   'Reactions to my posts': { category_id: 3, subtype_id: 11 }, // Posts -> Likes (same as likes)
-  'New subscribers': { category_id: 1, subtype_id: 2 }, // Followers -> New Followers
-  'Important events': { category_id: 1, subtype_id: 5 }, // Followers -> Milestones (primary category)
+  'New subscribers': { category_id: 1, subtype_id: 2 } // Followers -> New Followers
 } as const;
 
 export async function getNotificationCategories(): Promise<NotificationCategoriesResponse> {
@@ -97,44 +96,7 @@ export function getNotificationStatus(
     return false;
   }
 
-  // Special handling for Important Events (milestones) that span multiple categories
-  if (uiElementName === 'Important events') {
-    // Check for milestones in both Followers (ID: 1) and Posts (ID: 3) categories
-    const followersCategory = categoriesData.find(cat => cat.category.id === 1);
-    const postsCategory = categoriesData.find(cat => cat.category.id === 3);
-    
-    // Check Followers category for milestones
-    if (followersCategory && followersCategory.category_enabled) {
-      const milestoneSubtype = followersCategory.subtypes.find(sub => sub.id === 5);
-      if (milestoneSubtype && milestoneSubtype.is_active) {
-        const userPreference = followersCategory.user_preferences.find(
-          pref => pref.subtype_id === 5
-        );
-        if (userPreference) {
-          return userPreference.enabled;
-        }
-        return milestoneSubtype.enabled;
-      }
-    }
-    
-    // Check Posts category for milestones (if they exist there too)
-    if (postsCategory && postsCategory.category_enabled) {
-      const milestoneSubtype = postsCategory.subtypes.find(sub => sub.id === 5);
-      if (milestoneSubtype && milestoneSubtype.is_active) {
-        const userPreference = postsCategory.user_preferences.find(
-          pref => pref.subtype_id === 5
-        );
-        if (userPreference) {
-          return userPreference.enabled;
-        }
-        return milestoneSubtype.enabled;
-      }
-    }
-    
-    return false;
-  }
-
-  // Standard handling for other notification types
+  // Standard handling for notification types
   const category = categoriesData.find(cat => cat.category.id === mapping.category_id);
   if (!category) {
     console.warn(`Category not found for ID: ${mapping.category_id}`);

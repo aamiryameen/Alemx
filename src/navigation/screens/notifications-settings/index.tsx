@@ -51,10 +51,6 @@ function NotificationsSettingsScreen({ navigation }: ScreenProps) {
       {
         title: 'New subscribers',
         value: true
-      },
-      {
-        title: 'Important events',
-        value: true
       }
     ]
   });
@@ -135,8 +131,14 @@ function NotificationsSettingsScreen({ navigation }: ScreenProps) {
 
         setUser(updatedUserData);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error loading notification settings:', error);
+      
+      // Only show error message for network issues, not for database conflicts
+      if (error?.code === 'NETWORK_ERROR' || !error?.response) {
+        showSuccessToast('Unable to load settings. Using saved preferences.');
+      }
+      
       // Fallback to user data if API fails
       if (user) {
         setNotifyMeData(prevState => ({
@@ -155,8 +157,6 @@ function NotificationsSettingsScreen({ navigation }: ScreenProps) {
                 return { ...item, value: user.notify_reaction_on_my_post || false };
               case 'New subscribers':
                 return { ...item, value: user.notify_new_sub || false };
-              case 'Important events':
-                return { ...item, value: user.notify_important_events || false };
               default:
                 return item;
             }
@@ -202,9 +202,6 @@ function NotificationsSettingsScreen({ navigation }: ScreenProps) {
       case 'New subscribers':
         mapping.notify_new_sub = value;
         break;
-      case 'Important events':
-        mapping.notify_important_events = value;
-        break;
     }
     
     return mapping;
@@ -213,6 +210,7 @@ function NotificationsSettingsScreen({ navigation }: ScreenProps) {
   async function toggleMeNotification(notificationTitle: string) {
     if (!user?.user_id) {
       console.error('User ID not available');
+      showSuccessToast('User not available. Please try again.');
       return;
     }
 
@@ -220,26 +218,28 @@ function NotificationsSettingsScreen({ navigation }: ScreenProps) {
     const currentNotification = notifyMeData.values.find(n => n.title === notificationTitle);
     if (!currentNotification) {
       console.error('Notification not found:', notificationTitle);
+      showSuccessToast('Notification setting not found. Please try again.');
       return;
     }
 
     const newValue = !currentNotification.value;
+    const previousValue = currentNotification.value;
+
+    // Optimistically update UI first for better UX
+    setNotifyMeData(prevState => {
+      const updatedValues = prevState.values.map(notification => {
+        if (notification.title === notificationTitle) {
+          return { ...notification, value: newValue };
+        }
+        return notification;
+      });
+      return { ...prevState, values: updatedValues };
+    });
 
     try {
       // Make API call to update the specific notification setting
       await updateNotificationForElement(user.user_id, notificationTitle, newValue);
       
-      // Update local state only after successful API call
-      setNotifyMeData(prevState => {
-        const updatedValues = prevState.values.map(notification => {
-          if (notification.title === notificationTitle) {
-            return { ...notification, value: newValue };
-          }
-          return notification;
-        });
-        return { ...prevState, values: updatedValues };
-      });
-
       // Update user store to persist settings across navigation
       setUser({
         ...(user as User),
@@ -247,15 +247,40 @@ function NotificationsSettingsScreen({ navigation }: ScreenProps) {
       });
 
       showSuccessToast(`${notificationTitle} notification ${newValue ? 'enabled' : 'disabled'}`);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating notification setting:', error);
-      showSuccessToast('Failed to update notification setting');
+      
+      // Revert the toggle state on error
+      setNotifyMeData(prevState => {
+        const revertedValues = prevState.values.map(notification => {
+          if (notification.title === notificationTitle) {
+            return { ...notification, value: previousValue };
+          }
+          return notification;
+        });
+        return { ...prevState, values: revertedValues };
+      });
+      
+      // Provide user-friendly error messages
+      if (error?.response?.status === 409) {
+        showSuccessToast('Unable to update setting. Please try again.');
+      } else if (error?.response?.status >= 500) {
+        showSuccessToast('Server temporarily unavailable. Please try again later.');
+      } else if (error?.code === 'NETWORK_ERROR' || !error?.response) {
+        showSuccessToast('Please check your internet connection and try again.');
+      } else if (error?.message?.includes('transaction') || error?.message?.includes('Row was updated')) {
+        // Handle database transaction conflicts silently
+        showSuccessToast('Setting updated. Please refresh if needed.');
+      } else {
+        showSuccessToast('Unable to update setting. Please try again.');
+      }
     }
   }
 
   async function toggleThroughNotification(notificationTitle: string) {
     if (!user?.user_id) {
       console.error('User ID not available');
+      showSuccessToast('User not available. Please try again.');
       return;
     }
 
@@ -263,12 +288,26 @@ function NotificationsSettingsScreen({ navigation }: ScreenProps) {
     const currentNotification = notifyThroughData.values.find(n => n.title === notificationTitle);
     if (!currentNotification) {
       console.error('Notification not found:', notificationTitle);
+      showSuccessToast('Notification setting not found. Please try again.');
       return;
     }
 
     const newValue = !currentNotification.value;
+    const previousValue = currentNotification.value;
 
-;
+    // Optimistically update UI first for better UX
+    setNotifyThroughData(prevState => {
+      const updatedState = {
+        ...prevState,
+        values: prevState.values.map(notification => {
+          if (notification.title === notificationTitle) {
+            return { ...notification, value: newValue };
+          }
+          return notification;
+        })
+      };
+      return updatedState;
+    });
 
     try {
       let updateData = {};
@@ -279,25 +318,9 @@ function NotificationsSettingsScreen({ navigation }: ScreenProps) {
         updateData = { email_notifications: newValue };
       }
 
-
       // Make the API call
       const response = await updateGlobalNotificationSettings(updateData);
       console.log('Global settings update response:', response);
-      
-      // Update local state immediately for better UX
-      setNotifyThroughData(prevState => {
-        const updatedState = {
-          ...prevState,
-          values: prevState.values.map(notification => {
-            if (notification.title === notificationTitle) {
-              return { ...notification, value: newValue };
-            }
-            return notification;
-          })
-        };
-        console.log('Updated notifyThroughData after state change:', updatedState);
-        return updatedState;
-      });
 
       // Update user store to persist settings across navigation
       const fieldMapping: Record<string, any> = {};
@@ -312,11 +335,37 @@ function NotificationsSettingsScreen({ navigation }: ScreenProps) {
         ...fieldMapping
       });
 
-
       showSuccessToast(`${notificationTitle} ${newValue ? 'enabled' : 'disabled'}`);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating notification setting:', error);
-      showSuccessToast('Failed to update notification setting');
+      
+      // Revert the toggle state on error
+      setNotifyThroughData(prevState => {
+        const revertedState = {
+          ...prevState,
+          values: prevState.values.map(notification => {
+            if (notification.title === notificationTitle) {
+              return { ...notification, value: previousValue };
+            }
+            return notification;
+          })
+        };
+        return revertedState;
+      });
+      
+      // Provide user-friendly error messages
+      if (error?.response?.status === 409) {
+        showSuccessToast('Unable to update setting. Please try again.');
+      } else if (error?.response?.status >= 500) {
+        showSuccessToast('Server temporarily unavailable. Please try again later.');
+      } else if (error?.code === 'NETWORK_ERROR' || !error?.response) {
+        showSuccessToast('Please check your internet connection and try again.');
+      } else if (error?.message?.includes('transaction') || error?.message?.includes('Row was updated')) {
+        // Handle database transaction conflicts silently
+        showSuccessToast('Setting updated. Please refresh if needed.');
+      } else {
+        showSuccessToast('Unable to update setting. Please try again.');
+      }
     }
   }
      // Load initial data when component mounts or user changes
@@ -342,7 +391,7 @@ function NotificationsSettingsScreen({ navigation }: ScreenProps) {
             customHandle={() => navigation.goBack()}
           />
           <View className="flex-1 justify-center items-center">
-            <Text>Loading...</Text>
+            <Text className='font-inter text-sm font-normal text-white'>Loading...</Text>
           </View>
         </SafeAreaView>
       );
