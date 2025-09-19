@@ -52,7 +52,6 @@ export async function updateNotificationSubtypeSetting(payload: NotificationSubt
   console.log("Updating notification subtype setting:", payload);
   try {
     const response = await client.post(`${UserConfig.updateNotificationSubtypeSettings}`, payload);
-    console.log("Notification subtype update response:", response.data);
     return response.data;
   } catch (error: any) {
     console.error("Error updating notification subtype setting:", error);
