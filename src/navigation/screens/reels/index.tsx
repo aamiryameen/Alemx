@@ -94,6 +94,12 @@ import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
 import { BlurView } from '@react-native-community/blur';
 import PollReels from 'components/poll-reels';
 import NoticeTimeHide from 'components/notice-time-hide';
+import { useDispatch, useSelector } from 'react-redux';
+import {
+  addBookmark,
+  removeBookmark,
+  RootState
+} from 'store/redux/reelDataSlice';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -187,7 +193,11 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   const [isAppActive] = useState(true);
   const [dataPoll] = useState(null);
   const [hasInitialized, setHasInitialized] = useState(false);
-
+  const dispatch = useDispatch();
+  // Check if bookmarked
+  const isBookmarked = useSelector(
+    (state: RootState) => state.bookmarks.bookmarkedReels
+  );
   useEffect(() => {
     if (route.params?.initial) {
       setActiveSort({
@@ -521,7 +531,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
       }
     },
     {
-      title: activeItem?.is_saved
+      title: isBookmarked.includes(activeItem?.reel_id as string)
         ? 'Remove from bookmarks'
         : 'Add to bookmarks',
       svg: <SaveReelsIcon />,
@@ -553,44 +563,38 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   ];
 
   async function handleAddToBookmarksReel(reel_id: string) {
-    console.log('activeItem', JSON.stringify(activeItem?.is_saved, null, 2));
+    if (!reel_id) return;
+
     try {
       if (activeItem?.is_saved) {
         const response = await removeFromBookmarksReel(reel_id);
         console.log('response remove', response);
+        // Remove bookmark
+        dispatch(removeBookmark(reel_id));
+
         if (response?.success) {
-          // showSuccessToast('Reel removed from bookmarks');
           setIsVisibleNotice(true);
-          setActiveItem(prev => ({
-            ...prev,
-            is_saved: false
-          }));
+
+          // ✅ TS-safe update
+          setActiveItem(prev => (prev ? { ...prev, is_saved: false } : prev));
         }
       } else {
         const response = await addToBookmarksReel(reel_id);
-        console.log('response', response);
-        if (response?.success) {
-          // showSuccessToast(response.message);
+        // Add bookmark
+        dispatch(addBookmark(reel_id));
+        console.log('response add', response);
+
+        if (response?.success || response?.is_saved) {
           setIsVisibleNotice(true);
-          setActiveItem(prev => ({
-            ...prev,
-            is_saved: true
-          }));
-        }
-        if (response?.is_saved) {
-          // showSuccessToast(response.message);
-          setIsVisibleNotice(true);
-          setActiveItem(prev => ({
-            ...prev,
-            is_saved: true
-          }));
+
+          // ✅ TS-safe update
+          setActiveItem(prev => (prev ? { ...prev, is_saved: true } : prev));
         }
       }
 
-      // handleRefresh();
       handlePressOutside();
     } catch (e) {
-      console.log('Error save reel: ' + e);
+      console.log('Error save reel: ', e);
       showErrorToast('Failed to save the reel');
     } finally {
       setTimeout(() => {
@@ -1153,18 +1157,17 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
 
   async function handleSendReport(reason: string) {
     if (reason && activeItem?.id) {
-      const data = {
-        content_type: 'REEL',
-        content_id: activeItem?.id,
-        report: reason
-      };
       try {
+        const data = {
+          content_type: 'POST',
+          content_id: activeItem?.id,
+          report: reason
+        };
+
         await reportReel(data);
         showSuccessToast('Report successfully sent');
         handleCloseReportSheet();
       } catch (e) {
-        showErrorToast('Report Failed');
-        handleCloseReportSheet();
         console.log('Error send report: ' + e);
       }
     }

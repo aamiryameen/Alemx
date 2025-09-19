@@ -8,7 +8,7 @@ import recentChatDataReducer from './recentChatDataSlice';
 import chatMessageDataReducer from './chatMessageDataSlice';
 import loggedInUserDataReducer from './loggedInUserDataSlice';
 import typingStatusDataReducer from './typingStatusDataSlice';
-
+import bookmarkReducer from './reelDataSlice';
 // Wallet reducers
 import { theme } from '@app/walletFeature/wallet/common/theme/redux';
 import { wallets } from '@app/walletFeature/wallet/redux';
@@ -22,6 +22,7 @@ const appReducer = combineReducers({
   presenceData: presenceDataReducer,
   typingData: typingStatusDataReducer,
   progressData: progressDataReducer,
+  bookmarks: bookmarkReducer,
   theme,
   wallets
 });
