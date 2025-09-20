@@ -72,13 +72,17 @@ export const UI_TO_API_MAPPING = {
   'Replies on my comments': { category_id: 3, subtype_id: 9 }, // Posts -> New Comments (same as new comments)
   'Somebody mentioned me': { category_id: 3, subtype_id: 10 }, // Posts -> Mentions
   'Reactions to my posts': { category_id: 3, subtype_id: 11 }, // Posts -> Likes (same as likes)
-  'New subscribers': { category_id: 1, subtype_id: 2 }, // Followers -> New Followers
-  'Important events': { category_id: 1, subtype_id: 5 }, // Followers -> Milestones
+  'New subscribers': { category_id: 1, subtype_id: 2 } // Followers -> New Followers
 } as const;
 
 export async function getNotificationCategories(): Promise<NotificationCategoriesResponse> {
-  const response = await client.get('/notification-settings/categories');
-  return response.data;
+  try {
+    const response = await client.get('/notification-settings/categories');
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching notification categories:", error);
+    throw error;
+  }
 }
 
 // Helper function to get the enabled status for a specific UI element
@@ -92,7 +96,7 @@ export function getNotificationStatus(
     return false;
   }
 
-  // Find the category
+  // Standard handling for notification types
   const category = categoriesData.find(cat => cat.category.id === mapping.category_id);
   if (!category) {
     console.warn(`Category not found for ID: ${mapping.category_id}`);
