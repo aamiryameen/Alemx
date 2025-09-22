@@ -131,7 +131,6 @@ function AddPostScreen({ route }: RootStackScreenProps<'AddPost'>) {
     file: []
   });
   const [location, setLocation] = useState<LocationDataResponse | null>(null);
-  const [imageId, setImageId] = useState<number>();
   const [activePhoto, setActivePhoto] = useState<MediaFile | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const uploadedImageIdsRef = useRef<number[]>([]);
@@ -529,88 +528,92 @@ function AddPostScreen({ route }: RootStackScreenProps<'AddPost'>) {
       ) {
         try {
           setIsLoading(true);
-          const token = getAccessToken();
+          const postData: AddPostSendData = {
+            is_paid: paidContent.price > 0,
+            images: uploadedImageIdsRef.current,
+            allow_comments: freeContent.allowComments,
+            display_mode: freeContent.display_mode
+          };
+
+          if (freeContent.descr) {
+            postData.caption = freeContent.descr;
+          } else {
+            postData.caption = '';
+          }
+
+          if (freeContent.hashtags?.length > 0) {
+            postData.hashtags = freeContent.hashtags;
+          }
+
+          if (location?.display_name && location?.lat && location?.lon) {
+            postData.location = {
+              name: location.display_name || '',
+              city: location.address?.city || '',
+              state: location.address?.state || '',
+              country: location.address?.country || '',
+              latitude: parseFloat(location.lat) || 0,
+              longitude: parseFloat(location.lon) || 0
+            };
+          }
+
+          if (paidContent.price > 0) {
+            postData.price = paidContent.price;
+            postData.asset = 'ALEM';
+          }
+
+          if (paidContent.descr) {
+            postData.paid_caption = paidContent.descr;
+          }
 
           if (freeContent.media.length > 0) {
             for (const image of freeContent.media) {
-              const response = await uploadMedia(image, 'posts', false);
-              const postData: AddPostSendData = {
-                is_paid: paidContent.price > 0,
-                images: response?.id ? [response?.id] : [],
-                allow_comments: freeContent.allowComments,
-                display_mode: freeContent.display_mode
-              };
-
-              if (freeContent.descr) {
-                postData.caption = freeContent.descr;
-              } else {
-                postData.caption = '';
-              }
-
-              if (freeContent.hashtags?.length > 0) {
-                postData.hashtags = freeContent.hashtags;
-              }
-
-              if (location?.display_name && location?.lat && location?.lon) {
-                postData.location = {
-                  name: location.display_name || '',
-                  city: location.address?.city || '',
-                  state: location.address?.state || '',
-                  country: location.address?.country || '',
-                  latitude: parseFloat(location.lat) || 0,
-                  longitude: parseFloat(location.lon) || 0
-                };
-              }
-
-              if (paidContent.price > 0) {
-                postData.price = paidContent.price;
-                postData.asset = 'ALEM';
-              }
-
-              if (paidContent.descr) {
-                postData.paid_caption = paidContent.descr;
-              }
-              console.log('postData: ' + JSON.stringify(postData, null, 2));
-
-              const responsePost = await addPost(postData as AddPostSendData);
-
-              if (responsePost.data.success) {
-                navigation.goBack();
-
-                if (user) {
-                  setUser({
-                    ...user,
-                    total_posts: user.total_posts + 1
-                  });
-                }
-              }
-              showSuccessToast('The post is successfully creating');
+              const imageResponse = await uploadMedia(image, 'posts', false);
+              postData.images = imageResponse?.id ? [imageResponse?.id] : [];
             }
           }
 
           if (paidContent.media.length > 0) {
             for (const image of paidContent.media) {
-              await uploadMedia(image, 'posts', true, {
+              const imageResponse = await uploadMedia(image, 'posts', true, {
                 price: paidContent.price,
                 asset: 'ALEM'
               });
+              postData.images = imageResponse?.id ? [imageResponse?.id] : [];
             }
           }
 
           if (freeContent.file.length > 0) {
             for (const file of freeContent.file) {
-              await uploadMedia(file, 'posts', false);
+              const fileResponse = await uploadMedia(file, 'posts', false);
+              postData.images = fileResponse?.id ? [fileResponse?.id] : [];
             }
           }
 
           if (paidContent.file.length > 0) {
             for (const file of paidContent.file) {
-              await uploadMedia(file, 'posts', true, {
+              const fileResponse = await uploadMedia(file, 'posts', true, {
                 price: paidContent.price,
                 asset: 'ALEM'
               });
+              postData.images = fileResponse?.id ? [fileResponse?.id] : [];
             }
           }
+
+          console.log('postData______: ' + JSON.stringify(postData, null, 2));
+          const response = await addPost(postData as AddPostSendData);
+
+          if (response.data.success) {
+            navigation.goBack();
+
+            if (user) {
+              setUser({
+                ...user,
+                total_posts: user.total_posts + 1
+              });
+            }
+          }
+
+          showSuccessToast('The post is successfully creating');
         } catch (error) {
           console.log('error: ' + JSON.stringify(error, null, 2));
         } finally {
