@@ -58,6 +58,7 @@ import CloseIcon from 'assets/svgs/close.svg';
 import AttachIcon from 'assets/svgs/attachment.svg';
 import LocationIcon from 'assets/svgs/location.svg';
 import { RootStackScreenProps } from 'types/navigation';
+import uploadMedia from 'services/upload/uploadMedia';
 
 export interface MediaFile {
   id: string;
@@ -130,6 +131,7 @@ function AddPostScreen({ route }: RootStackScreenProps<'AddPost'>) {
     file: []
   });
   const [location, setLocation] = useState<LocationDataResponse | null>(null);
+  const [imageId, setImageId] = useState<number>();
   const [activePhoto, setActivePhoto] = useState<MediaFile | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const uploadedImageIdsRef = useRef<number[]>([]);
@@ -529,67 +531,66 @@ function AddPostScreen({ route }: RootStackScreenProps<'AddPost'>) {
           setIsLoading(true);
           const token = getAccessToken();
 
-          const uploadImage = async (
-            image: MediaFile,
-            isPaid: boolean,
-            additionalData = {}
-          ) => {
-            const wallpaperFile = {
-              uri: image.uri.startsWith('/')
-                ? `file://${image.uri}`
-                : image.uri,
-              fileName: image.fileName,
-              fileSize: image.fileSize,
-              type: image.type || 'video/mp4',
-              height: image.height,
-              width: image.width
-            };
-
-            const filters = {
-              // brightness: image.brightness ?? 1,
-              // contrast: image.contrast ?? 1,
-              // saturation: image.saturation ?? 1,
-              // sharpness: image.sharpness ?? 0,
-              // rotation: image.rotation ?? 0,
-              // colorHue: image.colorHue ?? 0
-            };
-
-            const formData = new FormData();
-            formData.append(
-              'data',
-              JSON.stringify({ is_paid: isPaid, ...additionalData })
-            );
-
-            const fileWithName = {
-              ...wallpaperFile,
-              name: wallpaperFile.fileName
-            };
-
-            formData.append('image', fileWithName);
-
-            formData.append('filters', JSON.stringify(filters));
-            console.log(JSON.stringify(formData, null, 2));
-
-            try {
-              const response = await uploadPostImage(formData);
-
-              if (response.data.success) {
-                uploadedImageIdsRef.current.push(response.data.data.id);
-              }
-            } catch (error) {
-              console.log('error: ' + JSON.stringify(error, null, 2));
-            }
-          };
-
           if (freeContent.media.length > 0) {
             for (const image of freeContent.media) {
-              await uploadImage(image, false);
+              const response = await uploadMedia(image, 'posts', false);
+              const postData: AddPostSendData = {
+                is_paid: paidContent.price > 0,
+                images: response?.id ? [response?.id] : [],
+                allow_comments: freeContent.allowComments,
+                display_mode: freeContent.display_mode
+              };
+
+              if (freeContent.descr) {
+                postData.caption = freeContent.descr;
+              } else {
+                postData.caption = '';
+              }
+
+              if (freeContent.hashtags?.length > 0) {
+                postData.hashtags = freeContent.hashtags;
+              }
+
+              if (location?.display_name && location?.lat && location?.lon) {
+                postData.location = {
+                  name: location.display_name || '',
+                  city: location.address?.city || '',
+                  state: location.address?.state || '',
+                  country: location.address?.country || '',
+                  latitude: parseFloat(location.lat) || 0,
+                  longitude: parseFloat(location.lon) || 0
+                };
+              }
+
+              if (paidContent.price > 0) {
+                postData.price = paidContent.price;
+                postData.asset = 'ALEM';
+              }
+
+              if (paidContent.descr) {
+                postData.paid_caption = paidContent.descr;
+              }
+              console.log('postData: ' + JSON.stringify(postData, null, 2));
+
+              const responsePost = await addPost(postData as AddPostSendData);
+
+              if (responsePost.data.success) {
+                navigation.goBack();
+
+                if (user) {
+                  setUser({
+                    ...user,
+                    total_posts: user.total_posts + 1
+                  });
+                }
+              }
+              showSuccessToast('The post is successfully creating');
             }
           }
 
           if (paidContent.media.length > 0) {
             for (const image of paidContent.media) {
-              await uploadImage(image, true, {
+              await uploadMedia(image, 'posts', true, {
                 price: paidContent.price,
                 asset: 'ALEM'
               });
@@ -598,72 +599,18 @@ function AddPostScreen({ route }: RootStackScreenProps<'AddPost'>) {
 
           if (freeContent.file.length > 0) {
             for (const file of freeContent.file) {
-              await uploadImage(file, false);
+              await uploadMedia(file, 'posts', false);
             }
           }
 
           if (paidContent.file.length > 0) {
             for (const file of paidContent.file) {
-              await uploadImage(file, true, {
+              await uploadMedia(file, 'posts', true, {
                 price: paidContent.price,
                 asset: 'ALEM'
               });
             }
           }
-
-          const postData: AddPostSendData = {
-            is_paid: paidContent.price > 0,
-            images: uploadedImageIdsRef.current,
-            allow_comments: freeContent.allowComments,
-            display_mode: freeContent.display_mode
-          };
-
-          if (freeContent.descr) {
-            postData.caption = freeContent.descr;
-          } else {
-            postData.caption = '';
-          }
-
-          if (freeContent.hashtags?.length > 0) {
-            postData.hashtags = freeContent.hashtags;
-          }
-
-          if (location?.display_name && location?.lat && location?.lon) {
-            postData.location = {
-              name: location.display_name || '',
-              city: location.address?.city || '',
-              state: location.address?.state || '',
-              country: location.address?.country || '',
-              latitude: parseFloat(location.lat) || 0,
-              longitude: parseFloat(location.lon) || 0
-            };
-          }
-
-          if (paidContent.price > 0) {
-            postData.price = paidContent.price;
-            postData.asset = 'ALEM';
-          }
-
-          if (paidContent.descr) {
-            postData.paid_caption = paidContent.descr;
-          }
-
-          console.log('postData: ' + JSON.stringify(postData, null, 2));
-
-          const response = await addPost(postData as AddPostSendData);
-
-          if (response.data.success) {
-            navigation.goBack();
-
-            if (user) {
-              setUser({
-                ...user,
-                total_posts: user.total_posts + 1
-              });
-            }
-          }
-
-          showSuccessToast('The post is successfully creating');
         } catch (error) {
           console.log('error: ' + JSON.stringify(error, null, 2));
         } finally {
