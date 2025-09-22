@@ -64,6 +64,7 @@ import PinIcon from 'assets/svgs/pin.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
 import LogoutIcon from 'assets/svgs/logout.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
+import PrivacyIcon from 'assets/svgs/profile.svg';
 
 function MyProfileScreen({
   navigation,
@@ -192,6 +193,14 @@ function MyProfileScreen({
       text: 'Edit Profile',
       onPress: () => {
         handleNavigatePress('EditProfile');
+        handleControllersDismiss();
+      }
+    },
+    {
+      icon: <EditIcon color='rgba(113, 113, 113, 1)' className='ml-1' />,
+      text: 'Privacy',
+      onPress: () => {
+        navigation.navigate('myPrivacySettings');
         handleControllersDismiss();
       }
     },

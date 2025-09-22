@@ -120,6 +120,13 @@ export type MyProfileStackParamList = {
   AttentionPrice: undefined;
   AttentionPriceMessage: undefined;
   TransactionHistory: undefined;
+  myPrivacySettings: undefined;
+  PrivacySettingDetail: {
+    settingId: string;
+    settingTitle: string;
+    currentValue: string;
+  };
+
 };
 
 export type PublicProfileStackParamList = {
