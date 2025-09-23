@@ -58,6 +58,7 @@ import CloseIcon from 'assets/svgs/close.svg';
 import AttachIcon from 'assets/svgs/attachment.svg';
 import LocationIcon from 'assets/svgs/location.svg';
 import { RootStackScreenProps } from 'types/navigation';
+import uploadMedia from 'services/upload/uploadMedia';
 
 export interface MediaFile {
   id: string;
@@ -527,90 +528,6 @@ function AddPostScreen({ route }: RootStackScreenProps<'AddPost'>) {
       ) {
         try {
           setIsLoading(true);
-          const token = getAccessToken();
-
-          const uploadImage = async (
-            image: MediaFile,
-            isPaid: boolean,
-            additionalData = {}
-          ) => {
-            const wallpaperFile = {
-              uri: image.uri.startsWith('/')
-                ? `file://${image.uri}`
-                : image.uri,
-              fileName: image.fileName,
-              fileSize: image.fileSize,
-              type: image.type || 'video/mp4',
-              height: image.height,
-              width: image.width
-            };
-
-            const filters = {
-              // brightness: image.brightness ?? 1,
-              // contrast: image.contrast ?? 1,
-              // saturation: image.saturation ?? 1,
-              // sharpness: image.sharpness ?? 0,
-              // rotation: image.rotation ?? 0,
-              // colorHue: image.colorHue ?? 0
-            };
-
-            const formData = new FormData();
-            formData.append(
-              'data',
-              JSON.stringify({ is_paid: isPaid, ...additionalData })
-            );
-
-            const fileWithName = {
-              ...wallpaperFile,
-              name: wallpaperFile.fileName
-            };
-
-            formData.append('image', fileWithName);
-
-            formData.append('filters', JSON.stringify(filters));
-            console.log(JSON.stringify(formData, null, 2));
-
-            try {
-              const response = await uploadPostImage(formData);
-
-              if (response.data.success) {
-                uploadedImageIdsRef.current.push(response.data.data.id);
-              }
-            } catch (error) {
-              console.log('error: ' + JSON.stringify(error, null, 2));
-            }
-          };
-
-          if (freeContent.media.length > 0) {
-            for (const image of freeContent.media) {
-              await uploadImage(image, false);
-            }
-          }
-
-          if (paidContent.media.length > 0) {
-            for (const image of paidContent.media) {
-              await uploadImage(image, true, {
-                price: paidContent.price,
-                asset: 'ALEM'
-              });
-            }
-          }
-
-          if (freeContent.file.length > 0) {
-            for (const file of freeContent.file) {
-              await uploadImage(file, false);
-            }
-          }
-
-          if (paidContent.file.length > 0) {
-            for (const file of paidContent.file) {
-              await uploadImage(file, true, {
-                price: paidContent.price,
-                asset: 'ALEM'
-              });
-            }
-          }
-
           const postData: AddPostSendData = {
             is_paid: paidContent.price > 0,
             images: uploadedImageIdsRef.current,
@@ -648,8 +565,41 @@ function AddPostScreen({ route }: RootStackScreenProps<'AddPost'>) {
             postData.paid_caption = paidContent.descr;
           }
 
-          console.log('postData: ' + JSON.stringify(postData, null, 2));
+          if (freeContent.media.length > 0) {
+            for (const image of freeContent.media) {
+              const imageResponse = await uploadMedia(image, 'posts', false);
+              postData.images = imageResponse?.id ? [imageResponse?.id] : [];
+            }
+          }
 
+          if (paidContent.media.length > 0) {
+            for (const image of paidContent.media) {
+              const imageResponse = await uploadMedia(image, 'posts', true, {
+                price: paidContent.price,
+                asset: 'ALEM'
+              });
+              postData.images = imageResponse?.id ? [imageResponse?.id] : [];
+            }
+          }
+
+          if (freeContent.file.length > 0) {
+            for (const file of freeContent.file) {
+              const fileResponse = await uploadMedia(file, 'posts', false);
+              postData.images = fileResponse?.id ? [fileResponse?.id] : [];
+            }
+          }
+
+          if (paidContent.file.length > 0) {
+            for (const file of paidContent.file) {
+              const fileResponse = await uploadMedia(file, 'posts', true, {
+                price: paidContent.price,
+                asset: 'ALEM'
+              });
+              postData.images = fileResponse?.id ? [fileResponse?.id] : [];
+            }
+          }
+
+          console.log('postData______: ' + JSON.stringify(postData, null, 2));
           const response = await addPost(postData as AddPostSendData);
 
           if (response.data.success) {

@@ -169,7 +169,6 @@ function Comments({
   }>({});
   const [isOpenFilterMenu, setIsOpenFilterMenu] = useState(false);
   const [sort, setSort] = useState<'newest' | 'oldest' | 'relevant'>('newest');
-  console.log('postId___sort_isSheetOpen', postId, sort, isSheetOpen);
   const {
     data,
     fetchNextPage,
@@ -943,7 +942,6 @@ function Comments({
   }, [sort]);
 
   useEffect(() => {
-    console.log('I check data', data);
     if (data?.pages) {
       const commentsData = data.pages.flatMap(page =>
         page.comments.map(comment => ({
