@@ -95,90 +95,80 @@
 			</dict>
 			<key>api.twitter.com</key>
 			<dict>
-				<key>NSIncludesSubdomains</key>
-				<true/>
 				<key>NSExceptionRequiresForwardSecrecy</key>
 				<false/>
-				<key>NSTemporaryExceptionAllowsInsecureHTTPLoads</key>
-				<true/>
-			</dict>
-			<key>twitter.com</key>
-			<dict>
 				<key>NSIncludesSubdomains</key>
 				<true/>
-				<key>NSExceptionRequiresForwardSecrecy</key>
-				<false/>
 				<key>NSTemporaryExceptionAllowsInsecureHTTPLoads</key>
 				<true/>
 			</dict>
 			<key>oauth.twitter.com</key>
 			<dict>
-				<key>NSIncludesSubdomains</key>
-				<true/>
 				<key>NSExceptionRequiresForwardSecrecy</key>
 				<false/>
+				<key>NSIncludesSubdomains</key>
+				<true/>
 				<key>NSTemporaryExceptionAllowsInsecureHTTPLoads</key>
 				<true/>
 			</dict>
 			<key>t.co</key>
 			<dict>
-				<key>NSIncludesSubdomains</key>
-				<true/>
 				<key>NSExceptionRequiresForwardSecrecy</key>
 				<false/>
+				<key>NSIncludesSubdomains</key>
+				<true/>
+				<key>NSTemporaryExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+			</dict>
+			<key>twitter.com</key>
+			<dict>
+				<key>NSExceptionRequiresForwardSecrecy</key>
+				<false/>
+				<key>NSIncludesSubdomains</key>
+				<true/>
 				<key>NSTemporaryExceptionAllowsInsecureHTTPLoads</key>
 				<true/>
 			</dict>
 		</dict>
 	</dict>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>This app may need to control other applications for enhanced functionality.</string>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>We need access to your music library to add music to your stories and posts.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>This app uses Bluetooth to connect with nearby devices for enhanced features.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>This app uses Bluetooth to connect with nearby devices for enhanced features.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>We need access to your calendar to schedule posts and reminders.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>We need access to your camera to enable you to take photos for your profile and upload them. Your photos will be used for enhancing your profile experience and will not be shared without your consent.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>We need access to your contacts to help you find and connect with friends.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>We use Face ID/Touch ID to allow fast and secure login.</string>
+	<key>NSFocusStatusUsageDescription</key>
+	<string>We need access to your focus status to provide a better user experience.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>We may need access to your health data to provide personalized content recommendations.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>We may need to update your health data to provide personalized content recommendations.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>This app uses the local network to discover nearby devices for enhanced features.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Turning on location access allows us to enable location attachment feature for your post</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Turning on location access allows us to enable location attachment feature for your post</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Turning on photo library access allows us to enable selecting photos from your photo library</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Turning on microphone access allows us to record voices for your story.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>We need access to save photos and videos to your photo library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Turning on photo library access allows us to enable selecting photos from your photo library</string>
-	<key>NSPhotoLibraryUsageDescription</key>
 	<string>We need access to your photo library to select photos and videos for your posts and stories.</string>
-	<key>NSFaceIDUsageDescription</key>
-	<string>We use Face ID/Touch ID to allow fast and secure login.</string>
-	<key>NSLocalNetworkUsageDescription</key>
-	<string>This app uses the local network to discover nearby devices for enhanced features.</string>
-	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>This app uses Bluetooth to connect with nearby devices for enhanced features.</string>
-	<key>NSBluetoothPeripheralUsageDescription</key>
-	<string>This app uses Bluetooth to connect with nearby devices for enhanced features.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>We need access to your photo library to select photos and videos for your posts and stories.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>We need access to your photo library to select photos and videos for your posts and stories.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>We need access to your photo library to select photos and videos for your posts and stories.</string>
-	<key>NSAppleMusicUsageDescription</key>
-	<string>We need access to your music library to add music to your stories and posts.</string>
-	<key>NSAppleEventsUsageDescription</key>
-	<string>This app may need to control other applications for enhanced functionality.</string>
-	<key>NSCalendarsUsageDescription</key>
-	<string>We need access to your calendar to schedule posts and reminders.</string>
-	<key>NSContactsUsageDescription</key>
-	<string>We need access to your contacts to help you find and connect with friends.</string>
 	<key>NSRemindersUsageDescription</key>
 	<string>We need access to your reminders to help you stay organized with your content.</string>
-	<key>NSFocusStatusUsageDescription</key>
-	<string>We need access to your focus status to provide a better user experience.</string>
 	<key>NSScreenTimeUsageDescription</key>
 	<string>We need access to screen time data to help you manage your app usage.</string>
-	<key>NSHealthShareUsageDescription</key>
-	<string>We may need access to your health data to provide personalized content recommendations.</string>
-	<key>NSHealthUpdateUsageDescription</key>
-	<string>We may need to update your health data to provide personalized content recommendations.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Inter-Bold.ttf</string>
@@ -199,6 +189,8 @@
 	<array>
 		<string>arm64</string>
 	</array>
+	<key>UIStatusBarStyle</key>
+	<string></string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
@@ -217,7 +209,5 @@
 		<string>alemx.app.link</string>
 		<string>alemx-alternate.app.link</string>
 	</array>
-	<key>NSFaceIDUsageDescription</key>
-	<string>We use Face ID/Touch ID to allow fast and secure login.</string>
 </dict>
 </plist>
