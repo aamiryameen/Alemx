@@ -121,10 +121,15 @@ export type MyProfileStackParamList = {
   AttentionPriceMessage: undefined;
   TransactionHistory: undefined;
   myPrivacySettings: undefined;
-  PrivacySettingDetail: {
+  privacySettingDetail: {
     settingId: string;
     settingTitle: string;
     currentValue: string;
+  };
+  addPeople: {
+    settingId: string;
+    settingTitle: string;
+    onUsersSelected: (userIds: string[]) => void;
   };
 
 };

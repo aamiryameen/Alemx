@@ -14,6 +14,7 @@ async function fetchUsers({
   searchValue: string;
 }) {
   try {
+    console.log(">>>>++++api call")
     const res = await client.get(UserConfig.searchUsers, {
       params: {
         limit: SEARCH_USERS_LIMIT,

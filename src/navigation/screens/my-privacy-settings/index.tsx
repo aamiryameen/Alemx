@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native'
+import { View, Text, FlatList, TouchableOpacity } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
 import type { MyProfileStackScreenProps } from 'types/navigation'
@@ -21,6 +21,10 @@ interface PrivacySection {
   title: string
   settings: PrivacySetting[]
 }
+
+type FlatListItem = 
+  | { type: 'section'; title: string }
+  | { type: 'setting'; setting: PrivacySetting; isFirst: boolean; isLast: boolean; sectionIndex: number }
 
 const MyPrivacySettings = () => {
   const navigation = useNavigation<MyProfileStackScreenProps<'myPrivacySettings'>['navigation']>()
@@ -72,7 +76,7 @@ const MyPrivacySettings = () => {
       .find(s => s.id === settingId)
     
     if (setting) {
-      navigation.navigate('PrivacySettingDetail', {
+      navigation.navigate('privacySettingDetail', {
         settingId: settingId,
         settingTitle: setting.title,
         currentValue: setting.subtitle
@@ -83,6 +87,66 @@ const MyPrivacySettings = () => {
   const handleAskToEdit = () => {
     // Implement ask to edit functionality
     console.log('Ask to edit pressed')
+  }
+
+  // Render section header
+  const renderSectionHeader = (title: string) => (
+    <View className='bg-blue-18 px-4 py-2'>
+      <TextPrimary className='text-[13px] font-inter font-normal text-gray-22 uppercase tracking-wide'>
+        {title}
+      </TextPrimary>
+    </View>
+  )
+
+  // Render setting item with proper border styling
+  const renderSettingItem = (item: { setting: PrivacySetting; isFirst: boolean; isLast: boolean }) => {
+    const { setting, isFirst, isLast } = item
+    
+    return (
+      <TouchableOpacity
+        className={`flex-row items-center justify-between bg-dark-blue-3 py-4 px-4 mx-4 ${
+          isFirst && isLast 
+            ? 'rounded-xl' // Single item in section
+            : isFirst 
+            ? 'rounded-t-xl' // First item
+            : isLast 
+            ? 'rounded-b-xl' // Last item
+            : '' // Middle item
+        }`}
+        onPress={setting.onPress}
+        activeOpacity={0.7}
+      >
+        <View className='flex-1'>
+          <TextPrimary className='text-[16px] font-int-regular font-normal text-white mb-1'>
+            {setting.title}
+          </TextPrimary>
+          <TextPrimary className='text-[13px] font-inter font-normal text-[#FFFFFF99]'>
+            {setting.subtitle}
+          </TextPrimary>
+        </View>
+        <ArrowRightIcon width={20} height={20} color='#717171' />
+      </TouchableOpacity>
+    )
+  }
+
+  // Main render item function
+  const renderItem = ({ item }: { item: FlatListItem }) => {
+    if (item.type === 'section') {
+      return renderSectionHeader(item.title)
+    } else {
+      return renderSettingItem(item)
+    }
+  }
+
+  // Custom separator component that shows between sections only
+  const renderSeparator = ({ leadingItem, trailingItem }: { leadingItem?: FlatListItem; trailingItem?: FlatListItem }) => { 
+    // Show separator if we're at the end of a section (last setting) and there's no trailing item
+    // This ensures the last section also gets a separator
+    if (leadingItem?.type === 'setting' &&  !leadingItem?.isLast) {
+      return <View className='h-[1px] bg-[#3a3c4a] mx-4' />
+    }
+    
+  return null;
   }
 
   const privacySections: PrivacySection[] = [
@@ -280,90 +344,47 @@ const MyPrivacySettings = () => {
     }
   ]
 
+  // Create FlatList data
+  const createFlatListData = (): FlatListItem[] => {
+    const data: FlatListItem[] = []
+    
+    privacySections.forEach((section, sectionIndex) => {
+      // Add section header
+      data.push({ type: 'section', title: section.title })
+      
+      // Add settings for this section
+      section.settings.forEach((setting, settingIndex) => {
+        data.push({
+          type: 'setting',
+          setting,
+          isFirst: settingIndex === 0,
+          isLast: settingIndex === section.settings.length - 1,
+          sectionIndex
+        })
+      })
+    })
+    
+    return data
+  }
+
+  const flatListData = createFlatListData()
+
   return (
-    <SafeAreaView className='flex-1 bg-[#182430]' edges={['bottom', 'left', 'right']}>
+    <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <ScreenHeader 
         title="Privacy" 
-        rightElement={
-          <IconButton>
-            <MoreIcon color='white' />
-          </IconButton>
-        }
+        textStyles='text-xl font-int-bold ml-28'
       />
-      
-      <ScrollView className='flex-1' showsVerticalScrollIndicator={true}>
-        <View className='px-4 py-2'>
-          {privacySections.map((section, sectionIndex) => (
-            <View key={sectionIndex} className='mb-6'>
-              <TextPrimary className='text-[13px] font-inter font-normal text-gray-22 mb-3 uppercase tracking-wide'>
-                {section.title}
-              </TextPrimary>
-              
-              {section.settings.map((setting, settingIndex) => (
-                <TouchableOpacity
-                  key={setting.id}
-                  className={`flex-row items-center justify-between py-4 px-4 bg-[#1E2A36] rounded-xl mb-2 ${
-                    settingIndex === section.settings.length - 1 ? 'mb-0' : ''
-                  }`}
-                  onPress={setting.onPress}
-                  activeOpacity={0.7}
-                >
-                  <View className='flex-1'>
-                    <TextPrimary className='text-[15px] font-inter font-normal text-white mb-1'>
-                      {setting.title}
-                    </TextPrimary>
-                    <TextPrimary className='text-[13px] font-inter font-normal text-gray-22'>
-                      {setting.subtitle}
-                    </TextPrimary>
-                  </View>
-                  <ArrowRightIcon width={20} height={20} color='#717171' />
-                </TouchableOpacity>
-              ))}
-            </View>
-          ))}
-        </View>
-      </ScrollView>
-
-      {/* Bottom Navigation */}
-      <View className='px-4 py-4 bg-[#182430] border-t border-gray-2'>
-        <View className='flex-row items-center justify-between'>
-          <View className='flex-row items-center space-x-4'>
-            <IconButton>
-              <View className='w-6 h-6 rounded-full bg-gray-2 items-center justify-center'>
-                <TextPrimary className='text-white text-xs'>💬</TextPrimary>
-              </View>
-            </IconButton>
-          </View>
-          
-          <TouchableOpacity
-            className='bg-blue-500 px-6 py-3 rounded-full'
-            onPress={handleAskToEdit}
-            activeOpacity={0.8}
-          >
-            <TextPrimary className='text-white font-inter font-medium text-[15px]'>
-              Ask to edit
-            </TextPrimary>
-          </TouchableOpacity>
-          
-          <View className='flex-row items-center space-x-3'>
-            <IconButton>
-              <View className='w-6 h-6 rounded-full bg-gray-2 items-center justify-center'>
-                <TextPrimary className='text-white text-xs'>✏️</TextPrimary>
-              </View>
-            </IconButton>
-            <IconButton>
-              <View className='w-6 h-6 rounded-full bg-gray-2 items-center justify-center'>
-                <TextPrimary className='text-white text-xs'>📏</TextPrimary>
-              </View>
-            </IconButton>
-            <IconButton>
-              <View className='w-6 h-6 rounded-full bg-gray-2 items-center justify-center'>
-                <TextPrimary className='text-white text-xs'>📐</TextPrimary>
-              </View>
-            </IconButton>
-          </View>
-        </View>
-      </View>
+      <FlatList
+        data={flatListData}
+        renderItem={renderItem}
+        keyExtractor={(item, index) => 
+          item.type === 'section' ? `section-${item.title}` : `setting-${item.setting.id}`
+        }
+        showsVerticalScrollIndicator={true}
+        contentContainerStyle={{ paddingBottom: 20 }}
+        ItemSeparatorComponent={renderSeparator}
+      />
     </SafeAreaView>
   )
 }
