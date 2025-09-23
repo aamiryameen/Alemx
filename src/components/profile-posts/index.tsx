@@ -160,7 +160,6 @@ const ProfilePosts = ({
       height: 0,
       width: 0
     };
-
     return (
       <TouchableOpacity
         className='mx-[10px] min-h-[236px] rounded-full'
@@ -170,7 +169,9 @@ const ProfilePosts = ({
         }}>
         {isVideo(item.images.image_url) ? (
           <Video
-            source={{ uri: item.images.image_url }}
+            source={{
+              uri: `https://dpgpxxmt6druy.cloudfront.net/${item.images.image_url}`
+            }}
             style={{
               width: '100%',
               height: '100%'
@@ -586,9 +587,8 @@ const ProfilePosts = ({
 
   async function handleDeleteNotMyPost() {
     handleMenuClose();
-
     try {
-      await deleteFeedPost(item.id);
+      await deleteFeedPost(item.post_id);
       setTitleNotice('');
       setBtnNotice('');
       setIsVisibleNotice(false);
