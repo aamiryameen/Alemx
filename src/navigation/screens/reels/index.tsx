@@ -566,7 +566,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     if (!reel_id) return;
 
     try {
-      if (activeItem?.is_saved) {
+      if (isBookmarked.includes(activeItem?.reel_id as string)) {
         const response = await removeFromBookmarksReel(reel_id);
         console.log('response remove', response);
         // Remove bookmark
@@ -1629,7 +1629,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
           isOpen={isVisibleNotice}
           setIsOpen={() => setIsVisibleNotice(false)}
           text={
-            activeItem?.is_saved
+            isBookmarked.includes(activeItem?.reel_id as string)
               ? 'Added to bookmarks'
               : 'Removed from bookmarks'
           }

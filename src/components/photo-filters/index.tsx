@@ -36,7 +36,9 @@ function ImageWithFilters({
   height,
   minHeight
 }: ImageWithFiltersProps) {
-  const image = useImage(photo?.uri || '');
+  const image = useImage(
+    `https://dpgpxxmt6druy.cloudfront.net/${photo?.uri}` || ''
+  );
   const finalHeight = minHeight ? Math.max(height, minHeight) : height;
 
   function applyColorFilters() {

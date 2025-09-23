@@ -452,7 +452,6 @@ function Comments({
 
         await createReplyPostComment(data);
         toggleFeedComents && toggleFeedComents(postId);
-        refetchPostComments();
         setValueComment('');
         setActiveReplyUser(null);
         setMediaFileSend(null);
@@ -462,6 +461,7 @@ function Comments({
       console.error('Error create reply comment: ' + e);
     } finally {
       setIsLoadingUpload(false);
+      refetchPostComments();
     }
   }
 
