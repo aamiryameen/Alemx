@@ -101,7 +101,7 @@ import {
   RootState
 } from 'store/redux/reelDataSlice';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 export interface DropDownReelsType {
   title: string;
@@ -120,8 +120,9 @@ interface CustomError extends Error {
 
 function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   const viewabilityConfig = useRef({
-    itemVisiblePercentThreshold: 50,
-    minimumViewTime: 100
+    itemVisiblePercentThreshold: 80,
+    minimumViewTime: 200,
+    waitForInteraction: false
   }).current;
 
   const { setIsLoadingDeeplinkReel } = useDeeplinkStore();
@@ -181,23 +182,32 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
   const { mutate: follow } = useFollow();
   const { mutate: unfollow } = useUnfollow();
   const [activeItem, setActiveItem] = useState<ReelsData | null>(null);
-  const [height, setHeight] = useState(0);
+  const [height, setHeight] = useState(SCREEN_HEIGHT);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const isVideo =
-    activeItem?.reel_images[0]?.images.image_url.endsWith('.mp4') ||
-    activeItem?.reel_images[0]?.images.image_url.endsWith('.mov') ||
-    activeItem?.reel_images[0]?.images.image_url.endsWith('.avi') ||
-    activeItem?.reel_images[0]?.images.image_url.endsWith('.MP4');
+  const isVideo = useMemo(() => {
+    if (!activeItem?.reel_images[0]?.images.image_url) return false;
+    const url = activeItem.reel_images[0].images.image_url;
+    return /\.(mp4|mov|avi|MP4)$/i.test(url);
+  }, [activeItem?.reel_images]);
+  
   const [isScreenFocused, setIsScreenFocused] = useState(true);
   const lastActiveItemRef = useRef<ReelsData | null>(null);
   const [isAppActive] = useState(true);
   const [dataPoll] = useState(null);
   const [hasInitialized, setHasInitialized] = useState(false);
   const dispatch = useDispatch();
+  
   // Check if bookmarked
   const isBookmarked = useSelector(
     (state: RootState) => state.bookmarks.bookmarkedReels
   );
+
+  // Smooth scroll performance optimizations
+  const flatListRef = useRef<FlatList>(null);
+  const [currentVisibleIndex, setCurrentVisibleIndex] = useState(0);
+  const scrollOffsetY = useRef(0);
+  const isScrolling = useRef(false);
+
   useEffect(() => {
     if (route.params?.initial) {
       setActiveSort({
@@ -206,7 +216,8 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
       });
     }
     if (route.params?.type) {
-      setFeedType(route.params.type);
+      const type = route.params.type === 'recommendation' ? 'recommended' : route.params.type;
+      setFeedType(type);
 
       setStoredReels([]);
       setActiveItem(null);
@@ -258,17 +269,15 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     }
   });
 
-  const onViewableItemsChanged = useRef(({ viewableItems }: any) => {
+  const onViewableItemsChanged = useCallback(({ viewableItems }: any) => {
     if (viewableItems && viewableItems.length > 0) {
       const firstViewableItem = viewableItems[0];
       if (firstViewableItem.item) {
         setActiveItem(firstViewableItem.item);
+        setCurrentVisibleIndex(firstViewableItem.index);
       }
     }
-  }).current;
-
-  const flatListRef = useRef<FlatList>(null);
-  const [currentVisibleIndex, setCurrentVisibleIndex] = useState(0);
+  }, []);
 
   useEffect(() => {
     if (data) {
@@ -495,8 +504,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         // }),
         TrackPlayer.pause();
         navigation.navigate('MyReels', {
-          isRefetch: true,
-          returnFromMyReels: true
+          isRefetch: true
         });
         handlePressOutside();
       }
@@ -682,11 +690,14 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     }
   }
 
-  function handleScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
+  // Optimized scroll handler with throttling
+  const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offsetY = event.nativeEvent.contentOffset.y;
     const layoutHeight = event.nativeEvent.layoutMeasurement.height;
     const index = Math.round(offsetY / layoutHeight);
 
+    scrollOffsetY.current = offsetY;
+    
     setCurrentIndex(index);
     setCurrentTime(0);
     handlePressOutside();
@@ -702,7 +713,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         setActiveItem(newActiveItem);
       }
     }
-  }
+  }, [reelsData, currentVisibleIndex]);
 
   async function handleClickPause(id: number) {
     await TrackPlayer.pause();
@@ -837,8 +848,9 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     });
   };
 
-  function renderItem({ item }: { item: ReelsData }) {
-    const isActive = reelsData[currentIndex]?.id === item.id;
+  // Memoized render item for better performance
+  const renderItem = useCallback(({ item, index }: { item: ReelsData; index: number }) => {
+    const isActive = index === currentVisibleIndex;
     const isVideo =
       item.reel_images[0]?.images.image_url.endsWith('.mp4') ||
       item.reel_images[0]?.images.image_url.endsWith('.mov') ||
@@ -848,6 +860,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     const uri = item.reel_images[0]?.images.image_url.startsWith('/')
       ? `file://${item.reel_images[0]?.images.image_url}`
       : item.reel_images[0]?.images.image_url;
+    
     const rawFilters = item.reel_images[0]?.images.filters;
     const parsedFilters = (() => {
       if (!rawFilters) return null;
@@ -1084,7 +1097,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         )}
       </View>
     );
-  }
+  }, [height, currentVisibleIndex, autoplay, isPause, isPreviewVisible, user?.user_id, isLoadingFollow, activeItem]);
 
   function handleSeek(value: number) {
     if (reelsData[currentIndex]) {
@@ -1465,15 +1478,30 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         pagingEnabled
         showsVerticalScrollIndicator={false}
         onScroll={handleScroll}
-        onScrollBeginDrag={() => setIsSliderVisible(false)}
-        onMomentumScrollEnd={() => setIsSliderVisible(true)}
-        scrollEventThrottle={16}
+        onScrollBeginDrag={() => {
+          setIsSliderVisible(false);
+          isScrolling.current = true;
+        }}
+        onMomentumScrollEnd={() => {
+          setIsSliderVisible(true);
+          isScrolling.current = false;
+        }}
+        scrollEventThrottle={32}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
         onEndReached={loadMoreReels}
-        onEndReachedThreshold={1}
+        onEndReachedThreshold={0.8}
         refreshing={false}
         onRefresh={handleRefresh}
+        removeClippedSubviews={true}
+        maxToRenderPerBatch={3}
+        windowSize={5}
+        initialNumToRender={1}
+        getItemLayout={(data, index) => ({
+          length: height,
+          offset: height * index,
+          index,
+        })}
       />
       {(isFetchingNextPage || isRefreshing) && (
         <SafeAreaView
