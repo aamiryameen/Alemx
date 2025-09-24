@@ -77,7 +77,7 @@ function ProfileReferralSheet({
     }
   }, [hasNextPage, fetchNextPage, isFetchingNextPage]);
 
-  const keyExtractor = useCallback((item: UserReferred) => item.id.toString(), []);
+  const keyExtractor = useCallback((item: UserReferred, index: number) => item.id?.toString() || index.toString(), []);
 
   function handleCopy() {
     if (!referralCode) {
@@ -127,11 +127,12 @@ function ProfileReferralSheet({
                 showsVerticalScrollIndicator={true}
                 onEndReached={loadMoreUsers}
                 onEndReachedThreshold={0.3}
-                removeClippedSubviews={true}
-                windowSize={10}
-                maxToRenderPerBatch={5}
-                updateCellsBatchingPeriod={50}
-                initialNumToRender={8}
+                removeClippedSubviews={false}
+                disableIntervalMomentum={true}
+                decelerationRate="fast"
+                maintainVisibleContentPosition={{
+                  minIndexForVisible: 0,
+                }}
                 getItemType={() => 'user'}
                 ListFooterComponent={() =>
                   isFetchingNextPage ? <LoadingIndicator /> : null
