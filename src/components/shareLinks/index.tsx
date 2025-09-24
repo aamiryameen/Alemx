@@ -174,18 +174,22 @@ const ShareLinks = ({
   }
 
   return (
-    <View className="flex-1">
+    <View className="flex-1" style={{ flexGrow: 1 }}>
       <Text className="text-base font-normal text-lm-primary mb-3">
         {title}
       </Text>
       <BottomSheetScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        decelerationRate="fast"
-        scrollEventThrottle={16}
         bounces={false}
         overScrollMode="never"
+        nestedScrollEnabled={false}
+        keyboardShouldPersistTaps="handled"
+        removeClippedSubviews={true}
+        scrollsToTop={false}
+        directionalLockEnabled={true}
         contentContainerStyle={{ paddingRight: 20 }}
+        style={{ flexGrow: 0 }}
       >
         {renderButtons()}
       </BottomSheetScrollView>

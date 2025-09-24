@@ -28,6 +28,10 @@ interface Props {
   handleBtnCustomClose?: () => void;
   clearFilter?: () => void;
   rightElement?: React.ReactNode;
+  enablePanDownToClose?: boolean;
+  enableOverDrag?: boolean;
+  enableHandlePanningGesture?: boolean;
+  enableContentPanningGesture?: boolean;
 }
 
 function ActionSheet(
@@ -41,7 +45,11 @@ function ActionSheet(
     btnClose = false,
     handleBtnCustomClose,
     clearFilter,
-    rightElement
+    rightElement,
+    enablePanDownToClose = true,
+    enableOverDrag = true,
+    enableHandlePanningGesture = true,
+    enableContentPanningGesture = true
   }: Props,
   ref: ForwardedRef<BottomSheetModal>
 ) {
@@ -67,7 +75,10 @@ function ActionSheet(
     <StyledSheetModal
       ref={ref}
       index={0}
-      enablePanDownToClose
+      enablePanDownToClose={enablePanDownToClose}
+      enableOverDrag={enableOverDrag}
+      enableHandlePanningGesture={enableHandlePanningGesture}
+      enableContentPanningGesture={enableContentPanningGesture}
       snapPoints={snapPoints}
       handleComponent={null}
       backdropComponent={renderBackdrop}

@@ -95,7 +95,11 @@ function ProfileReferralSheet({
       <ActionSheet
         height={users.length > 0 ? '90%' : '70%'}
         ref={sheetRef}
-        isLine>
+        isLine
+        enablePanDownToClose={false}
+        enableOverDrag={false}
+        enableHandlePanningGesture={false}
+        enableContentPanningGesture={false}>
         <View className='flex-1'>
           <Text className='text-xs font-medium text-gray-1 text-center mb-3'>
             Referral ID
