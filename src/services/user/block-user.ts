@@ -1,27 +1,56 @@
-import client from 'lib/utils/client';
-import { UserConfig } from 'services/user/config';
+import client from 'lib/utils/client'
 
-export async function blockUser(user_id: string) {
-  const res = await client.post(`${UserConfig.blockUsers}${user_id}`);
-  return res.data;
+export interface BlockUserResponse {
+  success: boolean
+  message: string
+  data?: any
 }
 
-export async function unBlockUser(user_id: string) {
-  const res = await client.delete(`${UserConfig.blockUsers}${user_id}`);
-  return res.data;
+export interface BlockedUser {
+  id: number
+  user_id: string
+  nickname: string
+  username?: string
+  profile_photo?: string
+  level?: any
 }
 
-export async function reportUser(user_id: string, reason: string, files?: string) {
-  const formData = new FormData();
-  formData.append('data', reason);
-  if (files) {
-    formData.append('files', files);
+export interface BlockedUsersResponse {
+  success: boolean
+  data: BlockedUser[]
+}
+
+// Block a user
+export const blockUser = async (profileId: string): Promise<BlockUserResponse> => {
+  try {
+    const response = await client.post(`/user/block-user/${profileId}`)
+    return response.data
+  } catch (error: any) {
+    console.error('Error blocking user:', error)
+    throw new Error(error.response?.data?.message || 'Failed to block user')
   }
-  
-  const res = await client.post(`${UserConfig.reportUser}/${user_id}`, formData, {
-    headers: {
-      'Content-Type': 'multipart/form-data',
-    },
-  });
-  return res.data;
+}
+
+// Unblock a user (same endpoint as block)
+export const unblockUser = async (profileId: string): Promise<BlockUserResponse> => {
+  try {
+    const response = await client.post(`/user/block-user/${profileId}`)
+    return response.data
+  } catch (error: any) {
+    console.error('Error unblocking user:', error)
+    throw new Error(error.response?.data?.message || 'Failed to unblock user')
+  }
+}
+
+// Get blocked users
+export const getBlockedUsers = async (): Promise<BlockedUsersResponse> => {
+  console.log(">>>>+++++++blocked-user-called")
+  try {
+    const response = await client.get('/user/block-user');
+    console.log(">>>>>>++++++++=====response", response);
+    return response.data
+  } catch (error: any) {
+    console.error('Error fetching blocked users:', error)
+    throw new Error(error.response?.data?.message || 'Failed to fetch blocked users')
+  }
 }

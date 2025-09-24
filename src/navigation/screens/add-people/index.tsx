@@ -8,8 +8,9 @@ import ScreenHeader from 'components/screen-header'
 import TextPrimary from 'components/typography/text-primary'
 import SearchIcon from 'assets/svgs/search.svg'
 import useSearchUsers from 'services/user/use-search-users'
+import { useBlockUser } from 'services/user/use-block-user'
 import type { SearchedUserType } from 'types/services/user'
-
+import XIcon from 'assets/svgs/close.svg'
 interface AddPeopleRouteParams {
   settingId: string
   settingTitle: string
@@ -39,6 +40,9 @@ const AddPeople = () => {
     isFetchingNextPage 
   } = useSearchUsers(searchTerm)
   
+  // Block user mutation
+  const blockUserMutation = useBlockUser()
+  
   // Extract users from infinite query data structure
   const users = searchData?.pages?.flatMap(page => page.data?.users || []) || []
   
@@ -48,7 +52,8 @@ const AddPeople = () => {
   console.log('AddPeople - users:', users)
   console.log('AddPeople - isLoading:', isLoading)
   console.log('AddPeople - error:', error)
-  console.log('AddPeople - hasNextPage:', hasNextPage)
+  console.log('AddPeople - hasNextPage:', hasNextPage);
+  console.log(">>>>>+++SearchTerm", searchTerm);
 
   const handleUserSelect = (userId: string) => {
     setSelectedUsers(prev => {
@@ -59,15 +64,40 @@ const AddPeople = () => {
       }
     })
   }
+  const handleClear = () => {
+    setSearchTerm('')
+  }
 
-  const handleAddUsers = () => {
+  const handleCancel = () => {
+    // You can add navigation logic here to go back or close the search screen
+    setSearchTerm('')
+  }
+  const handleAddUsers = async () => {
     if (selectedUsers.length === 0) {
       Alert.alert('No Selection', 'Please select at least one user to add.')
       return
     }
     
-    onUsersSelected(selectedUsers)
-    navigation.goBack()
+    try {
+      // Block all selected users
+      const blockPromises = selectedUsers.map(userId => 
+        blockUserMutation.mutateAsync(userId)
+      )
+      
+      await Promise.all(blockPromises)
+      
+      // Call the callback with selected user IDs
+      onUsersSelected(selectedUsers)
+      
+      // Show success message
+      Alert.alert('Success', `${selectedUsers.length} user(s) blocked successfully.`)
+      
+      // Navigate back
+      navigation.goBack()
+    } catch (error) {
+      console.error('Error blocking users:', error)
+      Alert.alert('Error', 'Failed to block users. Please try again.')
+    }
   }
 
   const handleLoadMore = () => {
@@ -128,20 +158,37 @@ const AddPeople = () => {
       />
       
       {/* Search Bar */}
-      <View className='px-4 py-4'>
-        <View className='flex-row items-center bg-dark-blue-3 rounded-3xl px-4'>
-          <SearchIcon width={20} height={20} color="#FFFFFF" />
-          <TextInput
-            className='flex-1 ml-3 text-white text-[16px] font-int-regular'
-            placeholder="Search"
-            placeholderTextColor="#FFFFFF99"
-            value={searchTerm}
-            onChangeText={setSearchTerm}
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
-        </View>
-      </View>
+       <View className='flex-row items-center px-4'>
+       <View className={`flex-1 flex-row items-center bg-zinc-700 rounded-3xl px-3 ${
+          searchTerm.length > 0 ? 'border-2 border-blue-15' : 'border-0'
+        }`}>
+           <SearchIcon width={20} height={20} color="#999999" />
+           <TextInput
+             className='flex-1 ml-3 text-white text-[16px] font-int-regular'
+             placeholder="Search"
+             placeholderTextColor="#999999"
+             value={searchTerm}
+             onChangeText={setSearchTerm}
+             autoCapitalize="none"
+             autoCorrect={false}
+           />
+           {searchTerm.length > 0 && (
+             <TouchableOpacity onPress={handleClear} className='p-1'>
+               <XIcon width={16} height={16} color="#FFFFFF" />
+             </TouchableOpacity>
+           )}
+         </View>
+         {searchTerm.length > 0 && (
+      <TouchableOpacity onPress={handleCancel} className='ml-2'>
+      <TextPrimary className='text-white text-[16px] font-int-regular'>
+        Cancel
+      </TextPrimary>
+      </TouchableOpacity>
+         )}
+        
+       </View>
+
+   
 
       <FlatList
         data={users}
@@ -194,6 +241,7 @@ const AddPeople = () => {
 
           return null
         }}
+        contentContainerStyle={{ paddingVertical: 8 }}
         ListFooterComponent={() => {
           if (isFetchingNextPage) {
             return (
@@ -204,30 +252,43 @@ const AddPeople = () => {
               </View>
             )
           }
+          
+          // Show search results counter when searching and results found
+          if (searchTerm.trim() && users.length > 0) {
+            return (
+              <View className='px-4 py-2'>
+                <TextPrimary className='text-center text-[#FFFFFF99] text-[14px] font-int-regular'>
+                  {users.length} {users.length === 1 ? 'friend' : 'friends'} found
+                </TextPrimary>
+              </View>
+            )
+          }
+          
           return null
         }}
-        contentContainerStyle={{ paddingVertical: 8 }}
       />
-      
       {/* Add Button */}
       {selectedUsers.length > 0 && (
         <View className='px-4 pb-4'>
-          <TouchableOpacity
-            className='bg-white py-4 rounded-xl'
-            onPress={handleAddUsers}
-            activeOpacity={0.8}
-          >
-            <View className='flex-row items-center justify-center gap-1'>
-            <TextPrimary className='text-center text-dark-blue-3 text-[16px] font-int-regular'>
-              Add 
-            </TextPrimary>
-            <View className='flex-row items-center justify-center w-6 h-6 rounded-full bg-dark-blue-3'>
-            <TextPrimary>
-            {selectedUsers.length}
-            </TextPrimary>
-            </View>
-            </View>
-          </TouchableOpacity>
+           <TouchableOpacity
+             className={`py-4 rounded-xl ${blockUserMutation.isPending ? 'bg-gray-400' : 'bg-white'}`}
+             onPress={handleAddUsers}
+             activeOpacity={0.8}
+             disabled={blockUserMutation.isPending}
+           >
+             <View className='flex-row items-center justify-center gap-2'>
+               <TextPrimary className={`text-[16px] font-int-regular ${blockUserMutation.isPending ? 'text-gray-600' : 'text-dark-blue-3'}`}>
+                 {blockUserMutation.isPending ? 'Blocking...' : 'Add'}
+               </TextPrimary>
+               {!blockUserMutation.isPending && (
+                 <View className='w-6 h-6 rounded-full bg-dark-blue-3 items-center justify-center'>
+                   <TextPrimary className='text-white text-[14px] font-int-regular'>
+                     {selectedUsers.length}
+                   </TextPrimary>
+                 </View>
+               )}
+             </View>
+           </TouchableOpacity>
         </View>
       )}
     </SafeAreaView>

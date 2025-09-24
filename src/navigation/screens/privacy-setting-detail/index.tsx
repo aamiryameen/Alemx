@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import { View, ScrollView, TouchableOpacity, Alert } from 'react-native'
+import React, { useState, useEffect } from 'react'
+import { View, ScrollView, TouchableOpacity, Alert, Image } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native'
 import type { MyProfileStackScreenProps, MyProfileStackParamList } from 'types/navigation'
@@ -11,6 +11,9 @@ import GroupIcon from 'assets/svgs/group-people-3.svg'
 import LockIcon from 'assets/svgs/lock.svg'
 import PlusIcon from 'assets/svgs/plus.svg'
 import UserIcon from 'assets/svgs/person.svg'
+import XIcon from 'assets/svgs/close.svg'
+import { useBlockedUsers, useUnblockUser } from 'services/user/use-block-user'
+import type { BlockedUser } from 'services/user/block-user'
 
 type PrivacyOption = 'Everyone' | 'Only followers' | 'Only selected friends' | 'None'
 
@@ -31,7 +34,15 @@ const PrivacySettingDetail = () => {
   const { settingId, settingTitle, currentValue } = route.params
 
   const [selectedOption, setSelectedOption] = useState<PrivacyOption>(currentValue as PrivacyOption)
-  const [blockedUsers, setBlockedUsers] = useState<string[]>([])
+  
+  // Fetch blocked users
+  const { data: blockedUsersData, isLoading: isLoadingBlockedUsers } = useBlockedUsers()
+  const unblockUserMutation = useUnblockUser();
+
+  console.log(">>>>++++++blockedUsersData", blockedUsersData);
+  
+  // The API returns the blocked users array directly
+  const blockedUsers = Array.isArray(blockedUsersData) ? blockedUsersData : (blockedUsersData?.data || [])
 
   const privacyOptions: { value: PrivacyOption; label: string; icon: React.ReactNode; description?: string }[] = [
     {
@@ -65,11 +76,20 @@ const PrivacySettingDetail = () => {
       settingId,
       settingTitle,
       onUsersSelected: (userIds: string[]) => {
-        // Handle the selected users - you can save them to state or backend
-        console.log('Selected users:', userIds)
-        setBlockedUsers(prev => [...prev, ...userIds])
+        // Users are already blocked by the AddPeople screen
+        console.log('Users blocked:', userIds)
       }
     })
+  }
+
+  const handleRemoveUser = async (user: any) => {
+    try {
+      await unblockUserMutation.mutateAsync(user.user_id)
+      Alert.alert('Success', `${user.nickname} has been unblocked.`)
+    } catch (error) {
+      console.error('Error unblocking user:', error)
+      Alert.alert('Error', 'Failed to unblock user. Please try again.')
+    }
   }
 
   const renderRadioButton = (isSelected: boolean) => (
@@ -142,28 +162,59 @@ const PrivacySettingDetail = () => {
             </TouchableOpacity>
             
             {/* Show blocked users if any */}
-            {blockedUsers.length > 0 && (
+            {isLoadingBlockedUsers ? (
+              <View className='mt-2 px-4'>
+                <TextPrimary className='text-center text-[#FFFFFF99] text-[14px] font-int-regular'>
+                  Loading blocked users...
+                </TextPrimary>
+              </View>
+            ) : blockedUsers.length > 0 ? (
               <View className='mt-2'>
-                {blockedUsers.map((userId, index) => (
+                {blockedUsers.map((user) => (
                   <View
-                    key={index}
+                    key={user.id}
                     className='flex-row items-center justify-between py-3 px-4 bg-dark-blue-3 mx-4 rounded-xl mb-2'
                   >
-                    <View className='flex-row items-center'>
-                      <View className='w-8 h-8 bg-gray-500 rounded-full mr-3' />
-                      <TextPrimary className='text-[16px] font-int-regular text-white'>
-                        User {userId}
-                      </TextPrimary>
+                    <View className='flex-row items-center flex-1'>
+                      <View className='w-8 h-8 rounded-full mr-3 items-center justify-center'>
+                        {user.profile_photo ? (
+                          <Image 
+                            source={{ uri: user.profile_photo }} 
+                            className='w-8 h-8 rounded-full'
+                            resizeMode='cover'
+                          />
+                        ) : (
+                          <TextPrimary className='text-white text-sm font-int-regular'>
+                            {user.nickname?.charAt(0).toUpperCase() || 'U'}
+                          </TextPrimary>
+                        )}
+                      </View>
+                      <View className='flex-1'>
+                        <TextPrimary className='text-[16px] font-int-regular text-white'>
+                          {user.nickname || 'Unknown User'}
+                        </TextPrimary>
+                        {user.username && (
+                          <TextPrimary className='text-[13px] font-inter font-normal text-[#FFFFFF99]'>
+                            @{user.username}
+                          </TextPrimary>
+                        )}
+                      </View>
                     </View>
                     <TouchableOpacity
-                      onPress={() => setBlockedUsers(prev => prev.filter((_, i) => i !== index))}
+                      onPress={() => handleRemoveUser(user)}
+                      disabled={unblockUserMutation.isPending}
+                      className='p-2'
                     >
-                      <TextPrimary className='text-red-500 text-[14px] font-int-regular'>
-                        Remove
-                      </TextPrimary>
+                      <XIcon width={16} height={16} color="#FFFFFF" />
                     </TouchableOpacity>
                   </View>
                 ))}
+              </View>
+            ) : (
+              <View className='mt-2 px-4'>
+                <TextPrimary className='text-center text-[#FFFFFF99] text-[14px] font-int-regular'>
+                  No blocked users
+                </TextPrimary>
               </View>
             )}
           </View>
