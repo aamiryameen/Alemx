@@ -154,10 +154,10 @@ const MyPrivacySettings = () => {
       title: 'PROFILE',
       settings: [
         {
-          id: 'profileView',
+          id: 'profile_visibility',
           title: 'Who can view my profile',
           subtitle: privacySettings.profileView,
-          onPress: () => handleSettingPress('profileView')
+          onPress: () => handleSettingPress('profile_visibility')
         },
         {
           id: 'onlineStatus',

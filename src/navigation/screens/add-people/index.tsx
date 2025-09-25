@@ -8,13 +8,13 @@ import ScreenHeader from 'components/screen-header'
 import TextPrimary from 'components/typography/text-primary'
 import SearchIcon from 'assets/svgs/search.svg'
 import useSearchUsers from 'services/user/use-search-users'
-import { useBlockUser } from 'services/user/use-block-user'
+import { useBlockUsers } from 'services/user/use-block-user'
 import type { SearchedUserType } from 'types/services/user'
 import XIcon from 'assets/svgs/close.svg'
 interface AddPeopleRouteParams {
   settingId: string
   settingTitle: string
-  onUsersSelected: (userIds: string[]) => void
+  onUsersSelected: (userIds: number[]) => void
 }
 
 type AddPeopleRouteProp = RouteProp<
@@ -26,9 +26,13 @@ const AddPeople = () => {
   const navigation = useNavigation<MyProfileStackScreenProps<'addPeople'>['navigation']>()
   const route = useRoute<AddPeopleRouteProp>()
   const { settingId, settingTitle, onUsersSelected } = route.params
+  
+  // Debug logging
+  console.log('AddPeople - settingId:', settingId)
+  console.log('AddPeople - settingTitle:', settingTitle)
 
   const [searchTerm, setSearchTerm] = useState('')
-  const [selectedUsers, setSelectedUsers] = useState<string[]>([])
+  const [selectedUsers, setSelectedUsers] = useState<number[]>([])
 
   // Use React Query with axios client
   const { 
@@ -40,8 +44,8 @@ const AddPeople = () => {
     isFetchingNextPage 
   } = useSearchUsers(searchTerm)
   
-  // Block user mutation
-  const blockUserMutation = useBlockUser()
+  // Block users mutation
+  const blockUsersMutation = useBlockUsers()
   
   // Extract users from infinite query data structure
   const users = searchData?.pages?.flatMap(page => page.data?.users || []) || []
@@ -56,11 +60,18 @@ const AddPeople = () => {
   console.log(">>>>>+++SearchTerm", searchTerm);
 
   const handleUserSelect = (userId: string) => {
+    // Convert string ID to number for API
+    const numericUserId = parseInt(userId, 10)
+    if (isNaN(numericUserId)) {
+      console.error('Invalid user ID:', userId)
+      return
+    }
+    
     setSelectedUsers(prev => {
-      if (prev.includes(userId)) {
-        return prev.filter(id => id !== userId)
+      if (prev.includes(numericUserId)) {
+        return prev.filter(id => id !== numericUserId)
       } else {
-        return [...prev, userId]
+        return [...prev, numericUserId]
       }
     })
   }
@@ -73,18 +84,18 @@ const AddPeople = () => {
     setSearchTerm('')
   }
   const handleAddUsers = async () => {
+    console.log(">>>>++++++selectedUsers", selectedUsers);
     if (selectedUsers.length === 0) {
       Alert.alert('No Selection', 'Please select at least one user to add.')
       return
     }
     
     try {
-      // Block all selected users
-      const blockPromises = selectedUsers.map(userId => 
-        blockUserMutation.mutateAsync(userId)
-      )
-      
-      await Promise.all(blockPromises)
+      // Block all selected users using the new API
+      await blockUsersMutation.mutateAsync({
+        userIds: selectedUsers,
+        privacySection: settingId
+      })
       
       // Call the callback with selected user IDs
       onUsersSelected(selectedUsers)
@@ -117,7 +128,8 @@ const AddPeople = () => {
   )
 
   const renderUserItem = (user: SearchedUserType) => {
-    const isSelected = selectedUsers.includes(user.id)
+    const numericUserId = parseInt(user.id, 10)
+    const isSelected = selectedUsers.includes(numericUserId)
     
     return (
       <TouchableOpacity
@@ -271,16 +283,16 @@ const AddPeople = () => {
       {selectedUsers.length > 0 && (
         <View className='px-4 pb-4'>
            <TouchableOpacity
-             className={`py-4 rounded-xl ${blockUserMutation.isPending ? 'bg-gray-400' : 'bg-white'}`}
+             className={`py-4 rounded-xl ${blockUsersMutation.isPending ? 'bg-gray-400' : 'bg-white'}`}
              onPress={handleAddUsers}
              activeOpacity={0.8}
-             disabled={blockUserMutation.isPending}
+             disabled={blockUsersMutation.isPending}
            >
              <View className='flex-row items-center justify-center gap-2'>
-               <TextPrimary className={`text-[16px] font-int-regular ${blockUserMutation.isPending ? 'text-gray-600' : 'text-dark-blue-3'}`}>
-                 {blockUserMutation.isPending ? 'Blocking...' : 'Add'}
+               <TextPrimary className={`text-[16px] font-int-regular ${blockUsersMutation.isPending ? 'text-gray-600' : 'text-dark-blue-3'}`}>
+                 {blockUsersMutation.isPending ? 'Blocking...' : 'Add'}
                </TextPrimary>
-               {!blockUserMutation.isPending && (
+               {!blockUsersMutation.isPending && (
                  <View className='w-6 h-6 rounded-full bg-dark-blue-3 items-center justify-center'>
                    <TextPrimary className='text-white text-[14px] font-int-regular'>
                      {selectedUsers.length}

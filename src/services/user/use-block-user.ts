@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { blockUser, unblockUser, getBlockedUsers, type BlockedUser } from './block-user'
+import { blockUser, unblockUser, getBlockedUsers, blockUsers, type BlockedUser } from './block-user'
 import { QUERY_KEYS } from 'lib/constants/query-keys'
 
 // Hook to get blocked users
@@ -32,12 +32,32 @@ export const useBlockUser = () => {
   })
 }
 
+// Hook to block multiple users for privacy settings
+export const useBlockUsers = () => {
+  const queryClient = useQueryClient()
+  
+  return useMutation({
+    mutationFn: ({ userIds, privacySection }: { userIds: number[], privacySection: string }) => 
+      blockUsers(userIds, privacySection),
+    onSuccess: () => {
+      // Invalidate blocked users list
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.blockedUsers] })
+      // Invalidate search users to update their status
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.searchUsers] })
+    },
+    onError: (error) => {
+      console.error('Failed to block users:', error)
+    }
+  })
+}
+
 // Hook to unblock a user
 export const useUnblockUser = () => {
   const queryClient = useQueryClient()
   
   return useMutation({
-    mutationFn: unblockUser,
+    mutationFn: ({ blockedUserId, privacySection }: { blockedUserId: number, privacySection: string }) => 
+      unblockUser(blockedUserId, privacySection),
     onSuccess: () => {
       // Invalidate blocked users list
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.blockedUsers] })

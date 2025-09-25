@@ -32,6 +32,10 @@ const PrivacySettingDetail = () => {
   const navigation = useNavigation<MyProfileStackScreenProps<'privacySettingDetail'>['navigation']>()
   const route = useRoute<PrivacySettingDetailRouteProp>()
   const { settingId, settingTitle, currentValue } = route.params
+  
+  // Debug logging
+  console.log('PrivacySettingDetail - settingId:', settingId)
+  console.log('PrivacySettingDetail - settingTitle:', settingTitle)
 
   const [selectedOption, setSelectedOption] = useState<PrivacyOption>(currentValue as PrivacyOption)
   
@@ -39,7 +43,6 @@ const PrivacySettingDetail = () => {
   const { data: blockedUsersData, isLoading: isLoadingBlockedUsers } = useBlockedUsers()
   const unblockUserMutation = useUnblockUser();
 
-  console.log(">>>>++++++blockedUsersData", blockedUsersData);
   
   // The API returns the blocked users array directly
   const blockedUsers = Array.isArray(blockedUsersData) ? blockedUsersData : (blockedUsersData?.data || [])
@@ -75,16 +78,31 @@ const PrivacySettingDetail = () => {
     navigation.navigate('addPeople', {
       settingId,
       settingTitle,
-      onUsersSelected: (userIds: string[]) => {
+      onUsersSelected: (userIds: number[]) => {
         // Users are already blocked by the AddPeople screen
         console.log('Users blocked:', userIds)
+        // Refresh the blocked users list
+        refetch()
       }
     })
   }
 
   const handleRemoveUser = async (user: any) => {
     try {
-      await unblockUserMutation.mutateAsync(user.user_id)
+      // Use the numeric id field from BlockedUser interface
+      const blockedUserId = user.id
+      if (!blockedUserId || typeof blockedUserId !== 'number') {
+        console.error('Invalid user ID:', user.id)
+        Alert.alert('Error', 'Invalid user ID. Please try again.')
+        return
+      }
+      
+      console.log('Removing user:', { blockedUserId, privacySection: settingId, user })
+      
+      await unblockUserMutation.mutateAsync({
+        blockedUserId: blockedUserId,
+        privacySection: settingId
+      })
       Alert.alert('Success', `${user.nickname} has been unblocked.`)
     } catch (error) {
       console.error('Error unblocking user:', error)

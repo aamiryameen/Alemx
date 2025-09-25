@@ -115,7 +115,7 @@ function PublicProfileScreen({
     user_id: publicUser?.user_id
   });
   const referralLink = referralData?.data?.url;
-
+   console.log(">>>>++++++publicUser", publicUser);
   const { data: userFinancialData, isLoading: isFinancialDataLoading } = useGetFinancialData(publicUser?.user_id);
  
   // Ensure monetary values render with two decimals and do not blow up layout

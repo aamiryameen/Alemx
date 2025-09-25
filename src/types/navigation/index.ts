@@ -129,7 +129,7 @@ export type MyProfileStackParamList = {
   addPeople: {
     settingId: string;
     settingTitle: string;
-    onUsersSelected: (userIds: string[]) => void;
+    onUsersSelected: (userIds: number[]) => void;
   };
 
 };
