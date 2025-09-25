@@ -131,6 +131,7 @@ export type MyProfileStackParamList = {
     settingTitle: string;
     onUsersSelected: (userIds: number[]) => void;
   };
+  myProfileSettings: undefined;
 
 };
 

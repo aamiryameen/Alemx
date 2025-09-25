@@ -122,7 +122,6 @@ function MyProfileScreen({
   const [photosPosts, setPhotosPosts] = useState<any[]>([]);
   const [photosVideos, setPhotosVideos] = useState<any[]>([]);
   const sendMenuSheetRef = useRef<BottomSheetModal>(null);
-  const controllersSheetRef = useRef<BottomSheetModal>(null);
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
   const setUser = useUser(state => state.setUser);
   const [sheetType, setSheetType] = useState<'delete' | 'logout' | null>(null);
@@ -130,10 +129,11 @@ function MyProfileScreen({
 
   const handleSendMenuPress = useCallback(() => {
     sendMenuSheetRef.current?.present();
+    navigation.navigate('myProfileSettings');
   }, []);
 
   const handleControllersPress = useCallback(() => {
-    controllersSheetRef.current?.present();
+    navigation.navigate('myProfileSettings');
   }, []);
 
   const handleSendMenuDismiss = useCallback(() => {
@@ -141,12 +141,6 @@ function MyProfileScreen({
       sendMenuSheetRef.current.dismiss();
     }
   }, [sendMenuSheetRef]);
-
-  const handleControllersDismiss = useCallback(() => {
-    if (controllersSheetRef?.current) {
-      controllersSheetRef.current.dismiss();
-    }
-  }, [controllersSheetRef]);
 
   const loadMoreUsers = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -187,79 +181,6 @@ function MyProfileScreen({
     }
   ];
 
-  const controllersBtns: MenuSheetButtonProps[] = [
-    {
-      icon: <EditIcon color='rgba(113, 113, 113, 1)' className='ml-1' />,
-      text: 'Edit Profile',
-      onPress: () => {
-        handleNavigatePress('EditProfile');
-        handleControllersDismiss();
-      }
-    },
-    {
-      icon: <EditIcon color='rgba(113, 113, 113, 1)' className='ml-1' />,
-      text: 'Privacy',
-      onPress: () => {
-        navigation.navigate('myPrivacySettings');
-        handleControllersDismiss();
-      }
-    },
-    {
-      icon: <AttentionSettingsIcon />,
-      text: 'Paid attention',
-      onPress: () => {
-        navigation.navigate('AttentionPriceMessage');
-        handleControllersDismiss();
-      }
-    },
-    // {
-    //   icon: <PurchasedIcon color='#717171' />,
-    //   text: 'Purchased content',
-    //   onPress: () => {
-    //     navigation.navigate('PurchasedContent');
-    //     handleControllersDismiss();
-    //   }
-    // },
-    {
-      icon: <SavedIcon />,
-      text: 'Saved posts',
-      onPress: () => {
-        navigation.navigate('SavedPosts');
-        handleControllersDismiss();
-      }
-    },
-    {
-      icon: <EmailIcon />,
-      text: 'Contact support',
-      onPress: () => {
-        navigation.navigate('ContactForm');
-        handleControllersDismiss();
-      }
-    },
-    {
-      icon: <FlagIcon />,
-      text: 'FAQ',
-      onPress: () => {
-        navigation.navigate('FAQ');
-        handleControllersDismiss();
-      }
-    },
-    {
-      icon: <LogoutIcon color='rgba(113, 113, 113, 1)' />,
-      text: 'Logout',
-      onPress: () => handleOpenModalNotice('logout')
-    },
-    {
-      icon: <TrashIcon color='rgba(113, 113, 113, 1)' />,
-      text: 'Delete account',
-      onPress: () => handleOpenModalNotice('delete')
-    }
-  ];
-
-  const handleOpenModalNotice = useCallback((type: 'delete' | 'logout') => {
-    setSheetType(type);
-    setIsVisibleNotice(true);
-  }, []);
 
   function handleCloseNotice() {
     return new Promise(resolve => {
@@ -297,7 +218,6 @@ function MyProfileScreen({
 
       toggleIsPending();
       setUser(null);
-      handleControllersDismiss();
     } catch {
       showErrorToast();
       toggleIsPending();
@@ -769,16 +689,6 @@ function MyProfileScreen({
       <ProfileReferral sheetRef={sheetReferralRef} />
       <MenuSheet ref={sendMenuSheetRef} height={referralBtns.length * 50}>
         {referralBtns.map(btn => (
-          <MenuSheetButton
-            key={btn.text}
-            icon={btn.icon}
-            text={btn.text}
-            onPress={btn.onPress}
-          />
-        ))}
-      </MenuSheet>
-      <MenuSheet ref={controllersSheetRef} height={controllersBtns.length * 50}>
-        {controllersBtns.map(btn => (
           <MenuSheetButton
             key={btn.text}
             icon={btn.icon}

@@ -28,6 +28,7 @@ import AttentionPriceMessageScreen from 'navigation/screens/attention-price-mess
 import MyPrivacySettings from 'navigation/screens/my-privacy-settings';
 import PrivacySettingDetail from 'navigation/screens/privacy-setting-detail';
 import AddPeople from 'navigation/screens/add-people';
+import MyProfileSettings from 'navigation/screens/my-profile-settings';
 
 const Stack = createNativeStackNavigator<MyProfileStackParamList>();
 
@@ -40,10 +41,11 @@ function MyProfileStack() {
         }}>
         <Stack.Screen name='Profile' component={MyProfileScreen} />
         <Stack.Screen name='EditProfile' component={EditProfileScreen} />
+
         <Stack.Screen name='myPrivacySettings' component={MyPrivacySettings} />
         <Stack.Screen name='privacySettingDetail' component={PrivacySettingDetail} />
         <Stack.Screen name='addPeople' component={AddPeople} />
-       
+       <Stack.Screen name='myProfileSettings' component={MyProfileSettings} />
         <Stack.Screen
           name='ChangePasswordStack'
           component={ChangePasswordStack}

@@ -2,6 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
+import type { MyProfileStackScreenProps } from 'types/navigation';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 import ScreenHeader from 'components/screen-header';
@@ -103,7 +104,7 @@ const SettingsItem: React.FC<SettingsItemProps> = ({
 };
 
 const MyProfileSettings: React.FC = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<MyProfileStackScreenProps<'myProfileSettings'>['navigation']>();
   const user = useUser(state => state.user);
   const setUser = useUser(state => state.setUser);
   
@@ -206,7 +207,7 @@ const MyProfileSettings: React.FC = () => {
           <SettingsItem
             icon={<PrivacyIcon />}
             title="Privacy"
-            onPress={() => navigation.navigate('PrivacySettings' as never)}
+            onPress={() => navigation.navigate('myPrivacySettings' as never)}
           />
           
           <View className="h-px bg-gray-700 mx-5" />
