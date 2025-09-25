@@ -12,7 +12,6 @@ import Video from 'react-native-video';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import ReanimatedCarousel from 'react-native-reanimated-carousel';
 import { useNavigation } from '@react-navigation/native';
-import Swiper from 'react-native-swiper';
 
 import UserAvatar from 'components/avatar/user';
 import PostControllers from 'components/post-controllers';
@@ -802,17 +801,22 @@ const ProfilePosts = ({
         />
         <View>
           {freeImages.length > 0 && (
-            <Swiper
-              autoplay={false}
-              loop={false}
-              showsPagination={false}
-              className='h-[236px]'>
-              {freeImages.map((slide, index) =>
-                slide ? (
-                  <View key={index}>{renderItem({ item: slide })}</View>
-                ) : null
+            <View className='h-[236px]'>
+              {freeImages.length === 1 ? (
+                <View>{renderItem({ item: freeImages[0] })}</View>
+              ) : (
+                <ReanimatedCarousel
+                  data={freeImages}
+                  renderItem={renderItem}
+                  width={width}
+                  height={236}
+                  onSnapToItem={index => setActiveFreeSlide(index)}
+                  scrollAnimationDuration={250}
+                  loop={false}
+                  style={{ marginTop: 20 }}
+                />
               )}
-            </Swiper>
+            </View>
           )}
           {/* {freeImages.length > 1 && (
             <View className='w-[50px] h-[30px] bg-dm-secondary border border-blue-5 rounded-3xl absolute top-[14px] left-[24px] justify-center items-center'>
