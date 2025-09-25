@@ -1,5 +1,5 @@
 // In App.js in a new project
-
+import "./global.css"
 import * as React from 'react';
 import { View, Text } from 'react-native';
 import { createStaticNavigation } from '@react-navigation/native';
@@ -10,7 +10,9 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 function HomeScreen() {
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Home Screen</Text>
+      <Text className="text-xl font-bold text-primary">
+        Welcome to Nativewind!
+      </Text>
     </View>
   );
 }
