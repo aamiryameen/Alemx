@@ -29,6 +29,12 @@ import MyPrivacySettings from 'navigation/screens/my-privacy-settings';
 import PrivacySettingDetail from 'navigation/screens/privacy-setting-detail';
 import AddPeople from 'navigation/screens/add-people';
 import MyProfileSettings from 'navigation/screens/my-profile-settings';
+import AboutAlemXScreen from 'navigation/screens/about-alemx';
+import TermsAndConditionsScreen from 'navigation/screens/terms-and-conditions';
+import ChangePasswordCurrentScreen from 'navigation/screens/change-password-current';
+import ChangePasswordOTPScreen from 'navigation/screens/change-password-otp';
+import ChangePasswordNewScreen from 'navigation/screens/change-password-new';
+import ChangePasswordSuccessScreen from 'navigation/screens/change-password-success';
 
 const Stack = createNativeStackNavigator<MyProfileStackParamList>();
 
@@ -45,7 +51,13 @@ function MyProfileStack() {
         <Stack.Screen name='myPrivacySettings' component={MyPrivacySettings} />
         <Stack.Screen name='privacySettingDetail' component={PrivacySettingDetail} />
         <Stack.Screen name='addPeople' component={AddPeople} />
-       <Stack.Screen name='myProfileSettings' component={MyProfileSettings} />
+        <Stack.Screen name='myProfileSettings' component={MyProfileSettings} />
+        <Stack.Screen name='AboutAlemX' component={AboutAlemXScreen} />
+        <Stack.Screen name='TermsAndConditions' component={TermsAndConditionsScreen} />
+        <Stack.Screen name='ChangePasswordCurrent' component={ChangePasswordCurrentScreen} />
+        <Stack.Screen name='ChangePasswordOTP' component={ChangePasswordOTPScreen} />
+        <Stack.Screen name='ChangePasswordNew' component={ChangePasswordNewScreen} />
+        <Stack.Screen name='ChangePasswordSuccess' component={ChangePasswordSuccessScreen} />
         <Stack.Screen
           name='ChangePasswordStack'
           component={ChangePasswordStack}

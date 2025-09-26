@@ -1,0 +1,240 @@
+import React, { useState, useCallback } from 'react';
+import { View, Text, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
+import type { MyProfileStackScreenProps } from 'types/navigation';
+
+import ScreenHeader from 'components/screen-header';
+import CustomTextInput from 'components/CustomTextInput';
+import IconButton from 'components/icon-button';
+import LoadingModal from 'components/modals/loading';
+
+// Icons
+import EyeIcon from 'assets/svgs/eye.svg';
+import LockIcon from 'assets/svgs/lock.svg';
+
+interface PasswordRequirement {
+  id: string;
+  text: string;
+  isValid: boolean;
+}
+
+const ChangePasswordNewScreen: React.FC = () => {
+  const navigation = useNavigation<MyProfileStackScreenProps<'ChangePasswordNew'>['navigation']>();
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [isNewPasswordVisible, setIsNewPasswordVisible] = useState(false);
+  const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleBack = useCallback(() => {
+    navigation.goBack();
+  }, [navigation]);
+
+  // Password strength calculation
+  const getPasswordStrength = useCallback((password: string) => {
+    let strength = 0;
+    if (password.length >= 8) strength += 25;
+    if (/[a-z]/.test(password)) strength += 25;
+    if (/[A-Z]/.test(password)) strength += 25;
+    if (/[0-9]/.test(password)) strength += 25;
+    if (/[^A-Za-z0-9]/.test(password)) strength += 25;
+    return Math.min(strength, 100);
+  }, []);
+
+  const passwordStrength = getPasswordStrength(newPassword);
+
+  // Password requirements validation
+  const passwordRequirements: PasswordRequirement[] = [
+    {
+      id: 'length',
+      text: 'Minimum 8 characters',
+      isValid: newPassword.length >= 8
+    },
+    {
+      id: 'case',
+      text: 'Upper and lowercase letters',
+      isValid: /[a-z]/.test(newPassword) && /[A-Z]/.test(newPassword)
+    },
+    {
+      id: 'number',
+      text: 'Numbers',
+      isValid: /[0-9]/.test(newPassword)
+    },
+    {
+      id: 'special',
+      text: 'Special characters (including punctuation)',
+      isValid: /[^A-Za-z0-9]/.test(newPassword)
+    }
+  ];
+
+  const handleUpdatePassword = useCallback(async () => {
+    if (!newPassword.trim() || !confirmPassword.trim()) {
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      return;
+    }
+
+    if (passwordStrength < 100) {
+      return;
+    }
+
+    setIsLoading(true);
+    
+    // Simulate API call to update password
+    setTimeout(() => {
+      setIsLoading(false);
+      // Navigate to success screen
+      navigation.navigate('ChangePasswordSuccess' as never);
+    }, 1000);
+  }, [newPassword, confirmPassword, passwordStrength, navigation]);
+
+  const isUpdateDisabled = !newPassword.trim() || !confirmPassword.trim() || 
+                          newPassword !== confirmPassword || passwordStrength < 100;
+
+  const getStrengthColor = (strength: number) => {
+    if (strength < 25) return '#FF4444';
+    if (strength < 50) return '#FF8800';
+    if (strength < 75) return '#FFBB00';
+    return '#00BB00';
+  };
+
+  const getStrengthText = (strength: number) => {
+    if (strength < 25) return 'Weak';
+    if (strength < 50) return 'Fair';
+    if (strength < 75) return 'Good';
+    return 'Strong';
+  };
+
+  return (
+    <SafeAreaView className="flex-1 bg-dark-blue" edges={['bottom', 'left', 'right']}>
+      {isLoading && <LoadingModal />}
+      
+      <ScreenHeader
+        title="Set new password"
+        customHandle={handleBack}
+        textContainerStyles="ml-20"
+        textStyles="text-lg font-bold"
+      />
+
+      <View className="flex-1 px-6">
+        {/* Instruction Text */}
+        <View className="mt-8 mb-6">
+          <Text className="font-inter text-base font-normal text-gray-300 text-center">
+            Enter your new password
+          </Text>
+        </View>
+
+        {/* New Password Input */}
+        <View className={passwordStrength >= 100 ? "mb-8" : "mb-4"}>
+          <CustomTextInput
+            value={newPassword}
+            onChangeText={setNewPassword}
+            placeholder="Enter new password"
+            secureTextEntry={!isNewPasswordVisible}
+            leftIcon={<LockIcon width={20} height={20} color="#717171" />}
+            rightIcon={
+              <IconButton onPress={() => setIsNewPasswordVisible(!isNewPasswordVisible)}>
+                <EyeIcon width={20} height={20} color="#717171" />
+              </IconButton>
+            }
+          />
+        </View>
+
+        {/* Password Strength Indicator - Only show when not all requirements are met */}
+        {newPassword.length > 0 && passwordStrength < 100 && (
+          <View className="mb-6">
+            <View className="flex-row items-center justify-between mb-2">
+              <Text className="font-inter text-sm font-medium text-gray-300">
+                Password Strength
+              </Text>
+              <Text 
+                className="font-inter text-sm font-medium"
+                style={{ color: getStrengthColor(passwordStrength) }}
+              >
+                {getStrengthText(passwordStrength)}
+              </Text>
+            </View>
+            <View className="h-2 bg-gray-700 rounded-full overflow-hidden">
+              <View 
+                className="h-full rounded-full transition-all duration-300"
+                style={{ 
+                  width: `${passwordStrength}%`,
+                  backgroundColor: getStrengthColor(passwordStrength)
+                }}
+              />
+            </View>
+          </View>
+        )}
+
+        {/* Password Requirements - Only show when not all requirements are met */}
+        {newPassword.length > 0 && passwordStrength < 100 && (
+          <View className="mb-6">
+            {passwordRequirements.map((requirement) => (
+              <View key={requirement.id} className="flex-row items-center mb-2">
+                <View 
+                  className={`w-4 h-4 rounded-full mr-3 ${
+                    requirement.isValid ? 'bg-green-500' : 'bg-gray-600'
+                  }`}
+                />
+                <Text 
+                  className={`font-inter text-sm font-normal ${
+                    requirement.isValid ? 'text-green-400' : 'text-gray-400'
+                  }`}
+                >
+                  {requirement.text}
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
+
+        {/* Confirm Password Input */}
+        <View className="mb-8">
+          <CustomTextInput
+            value={confirmPassword}
+            onChangeText={setConfirmPassword}
+            placeholder="Confirm new password"
+            secureTextEntry={!isConfirmPasswordVisible}
+            leftIcon={<LockIcon width={20} height={20} color="#717171" />}
+            rightIcon={
+              <IconButton onPress={() => setIsConfirmPasswordVisible(!isConfirmPasswordVisible)}>
+                <EyeIcon width={20} height={20} color="#717171" />
+              </IconButton>
+            }
+            containerStyle={{
+              borderColor: confirmPassword && newPassword !== confirmPassword ? '#FF4444' : '#3A3C4A',
+            }}
+          />
+          {confirmPassword && newPassword !== confirmPassword && (
+            <Text className="font-inter text-sm font-normal text-red-400 mt-2">
+              Passwords do not match
+            </Text>
+          )}
+        </View>
+
+        {/* Update Button */}
+        <TouchableOpacity
+          className={`rounded-lg h-14 justify-center items-center ${
+            isUpdateDisabled 
+              ? 'bg-gray-600' 
+              : 'bg-red-500'
+          }`}
+          onPress={handleUpdatePassword}
+          disabled={isUpdateDisabled}
+          activeOpacity={0.8}
+        >
+          <Text className={`font-inter text-base font-semibold ${
+            isUpdateDisabled ? 'text-gray-400' : 'text-white'
+          }`}>
+            Update Password
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </SafeAreaView>
+  );
+};
+
+export default ChangePasswordNewScreen;

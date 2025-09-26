@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import { View, Text, FlatList, TouchableOpacity } from 'react-native'
+import React, { useState, useEffect } from 'react'
+import { View, Text, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
 import type { MyProfileStackScreenProps } from 'types/navigation'
@@ -9,6 +9,9 @@ import TextPrimary from 'components/typography/text-primary'
 import IconButton from 'components/icon-button'
 import ArrowRightIcon from 'assets/svgs/arrow-right.svg'
 import MoreIcon from 'assets/svgs/more.svg'
+import { usePrivacySettings, useUpdateSinglePrivacySetting } from 'services/privacy/use-privacy-settings'
+import { mapUIToAPIValue, mapAPIToUIValue } from 'services/privacy/update-privacy-settings'
+import LoadingModal from 'components/modals/loading'
 
 interface PrivacySetting {
   id: string
@@ -29,6 +32,11 @@ type FlatListItem =
 const MyPrivacySettings = () => {
   const navigation = useNavigation<MyProfileStackScreenProps<'myPrivacySettings'>['navigation']>()
   
+  // API hooks
+  const { data: privacyData, isLoading, error } = usePrivacySettings()
+  const { updateSetting, isLoading: isUpdating } = useUpdateSinglePrivacySetting()
+  
+  // Local state for privacy settings with default values
   const [privacySettings, setPrivacySettings] = useState({
     // Profile settings
     profileView: 'Everyone',
@@ -70,6 +78,53 @@ const MyPrivacySettings = () => {
     reelsRepost: 'Everyone'
   })
 
+  // Update local state when API data is available
+  useEffect(() => {
+    if (privacyData?.data) {
+      const apiData = privacyData.data
+      setPrivacySettings({
+        // Profile settings - map from boolean to UI values
+        profileView: apiData.private_profile ? 'Only me' : 'Everyone',
+        onlineStatus: apiData.show_online ? 'Everyone' : 'Only me',
+        lastSeen: apiData.show_no_one_sees_when_you_were_last_online ? 'Only me' : 'Everyone',
+        starsVisibility: apiData.show_my_stars ? 'Everyone' : 'Only me',
+        followersVisibility: 'Everyone', // Default value
+        selectedFriends: 6, // Default value
+        
+        // Earnings settings - map from boolean to UI values
+        balanceVisibility: apiData.show_balance ? 'Everyone' : 'Only me',
+        lastMonthProfit: apiData.show_last_mounth_profit ? 'Everyone' : 'Only me',
+        totalEarnings: apiData.show_total_earned ? 'Everyone' : 'Only me',
+        donations: 'Everyone', // Default value
+        
+        // Communication settings - default values
+        paidMessages: 'Everyone',
+        freeMessages: 'Only Selected friends',
+        paidAudioCalls: 'Everyone',
+        freeAudioCalls: 'Only Selected friends',
+        paidVideoCalls: 'Everyone',
+        freeVideoCalls: 'Only Selected friends',
+        
+        // Posts settings - default values
+        postsView: 'Everyone',
+        postsComments: 'Everyone',
+        postsRepost: 'Everyone',
+        postsShare: 'Everyone',
+        
+        // Stories settings - default values
+        storiesView: 'Everyone',
+        storiesReply: 'Everyone',
+        storiesRepost: 'Everyone',
+        storiesShare: 'Everyone',
+        
+        // Reels settings - default values
+        reelsView: 'Everyone',
+        reelsComments: 'Everyone',
+        reelsRepost: 'Everyone'
+      })
+    }
+  }, [privacyData])
+
   const handleSettingPress = (settingId: string) => {
     const setting = privacySections
       .flatMap(section => section.settings)
@@ -79,7 +134,55 @@ const MyPrivacySettings = () => {
       navigation.navigate('privacySettingDetail', {
         settingId: settingId,
         settingTitle: setting.title,
-        currentValue: setting.subtitle
+        currentValue: setting.subtitle,
+        onValueChange: (newValue: string) => {
+          // Map setting ID to API field name and convert UI value to boolean
+          const apiFieldMap: Record<string, { field: string; convertToBoolean: boolean }> = {
+            'profile_visibility': { field: 'private_profile', convertToBoolean: true },
+            'onlineStatus': { field: 'show_online', convertToBoolean: true },
+            'lastSeen': { field: 'show_no_one_sees_when_you_were_last_online', convertToBoolean: true },
+            'starsVisibility': { field: 'show_my_stars', convertToBoolean: true },
+            'balanceVisibility': { field: 'show_balance', convertToBoolean: true },
+            'lastMonthProfit': { field: 'show_last_mounth_profit', convertToBoolean: true },
+            'totalEarnings': { field: 'show_total_earned', convertToBoolean: true },
+            // For now, we'll handle these as placeholders since they don't have direct API endpoints
+            'followersVisibility': { field: 'followers_visibility', convertToBoolean: false },
+            'selectedFriends': { field: 'selected_friends', convertToBoolean: false },
+            'donations': { field: 'donations', convertToBoolean: false },
+            'paidMessages': { field: 'paid_messages', convertToBoolean: false },
+            'freeMessages': { field: 'free_messages', convertToBoolean: false },
+            'paidAudioCalls': { field: 'paid_audio_calls', convertToBoolean: false },
+            'freeAudioCalls': { field: 'free_audio_calls', convertToBoolean: false },
+            'paidVideoCalls': { field: 'paid_video_calls', convertToBoolean: false },
+            'freeVideoCalls': { field: 'free_video_calls', convertToBoolean: false },
+            'postsView': { field: 'posts_view', convertToBoolean: false },
+            'postsComments': { field: 'posts_comments', convertToBoolean: false },
+            'postsRepost': { field: 'posts_repost', convertToBoolean: false },
+            'postsShare': { field: 'posts_share', convertToBoolean: false },
+            'storiesView': { field: 'stories_view', convertToBoolean: false },
+            'storiesReply': { field: 'stories_reply', convertToBoolean: false },
+            'storiesRepost': { field: 'stories_repost', convertToBoolean: false },
+            'storiesShare': { field: 'stories_share', convertToBoolean: false },
+            'reelsView': { field: 'reels_view', convertToBoolean: false },
+            'reelsComments': { field: 'reels_comments', convertToBoolean: false },
+            'reelsRepost': { field: 'reels_repost', convertToBoolean: false }
+          }
+
+          const apiFieldConfig = apiFieldMap[settingId]
+          if (apiFieldConfig) {
+            let apiValue: any = newValue
+            
+            // Convert UI value to boolean for boolean fields
+            if (apiFieldConfig.convertToBoolean) {
+              apiValue = newValue === 'Everyone' ? false : true
+            } else {
+              // For string fields, use the mapping function
+              apiValue = mapUIToAPIValue(newValue)
+            }
+            
+            updateSetting(apiFieldConfig.field as any, apiValue)
+          }
+        }
       })
     }
   }
@@ -369,8 +472,47 @@ const MyPrivacySettings = () => {
 
   const flatListData = createFlatListData()
 
+  // Show loading state
+  if (isLoading) {
+    return (
+      <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
+        <ScreenHeader 
+          title="Privacy" 
+          textStyles='text-xl font-int-bold ml-28'
+        />
+        <View className='flex-1 justify-center items-center'>
+          <ActivityIndicator size="large" color="#FF6B35" />
+          <Text className='font-inter text-base font-normal text-gray-300 mt-4'>
+            Loading privacy settings...
+          </Text>
+        </View>
+      </SafeAreaView>
+    )
+  }
+
+  // Show error state
+  if (error) {
+    return (
+      <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
+        <ScreenHeader 
+          title="Privacy" 
+          textStyles='text-xl font-int-bold ml-28'
+        />
+        <View className='flex-1 justify-center items-center px-6'>
+          <Text className='font-inter text-lg font-semibold text-red-400 text-center mb-2'>
+            Failed to load privacy settings
+          </Text>
+          <Text className='font-inter text-sm font-normal text-gray-300 text-center'>
+            Please check your internet connection and try again.
+          </Text>
+        </View>
+      </SafeAreaView>
+    )
+  }
+
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
+      {isUpdating && <LoadingModal />}
       <ScreenHeader 
         title="Privacy" 
         textStyles='text-xl font-int-bold ml-28'

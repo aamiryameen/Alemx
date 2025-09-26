@@ -21,6 +21,7 @@ interface PrivacySettingDetailRouteParams {
   settingId: string
   settingTitle: string
   currentValue: string
+  onValueChange?: (newValue: string) => void
 }
 
 type PrivacySettingDetailRouteProp = RouteProp<
@@ -31,7 +32,7 @@ type PrivacySettingDetailRouteProp = RouteProp<
 const PrivacySettingDetail = () => {
   const navigation = useNavigation<MyProfileStackScreenProps<'privacySettingDetail'>['navigation']>()
   const route = useRoute<PrivacySettingDetailRouteProp>()
-  const { settingId, settingTitle, currentValue } = route.params
+  const { settingId, settingTitle, currentValue, onValueChange } = route.params
   
   // Debug logging
   console.log('PrivacySettingDetail - settingId:', settingId)
@@ -40,7 +41,7 @@ const PrivacySettingDetail = () => {
   const [selectedOption, setSelectedOption] = useState<PrivacyOption>(currentValue as PrivacyOption)
   
   // Fetch blocked users
-  const { data: blockedUsersData, isLoading: isLoadingBlockedUsers } = useBlockedUsers()
+  const { data: blockedUsersData, isLoading: isLoadingBlockedUsers, refetch } = useBlockedUsers()
   const unblockUserMutation = useUnblockUser();
 
   
@@ -69,6 +70,11 @@ const PrivacySettingDetail = () => {
   const handleSave = () => {
     // Here you would typically save the setting to your backend/state management
     console.log(`Saving ${settingId}: ${selectedOption}`)
+    
+    // Call the onValueChange callback if provided
+    if (onValueChange) {
+      onValueChange(selectedOption)
+    }
     
     // Navigate back with the new value
     navigation.goBack()

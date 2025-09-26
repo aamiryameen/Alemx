@@ -5,6 +5,7 @@ export const QUERY_KEYS = {
   storyViewsByCountry: 'story-views-by-country',
   storyViewsByCity: 'story-views-by-city',
   searchUsers: 'searchUsers',
-  blockedUsers: 'blockedUsers'
+  blockedUsers: 'blockedUsers',
+  privacySettings: 'privacySettings'
   // ...інші ключі
 };

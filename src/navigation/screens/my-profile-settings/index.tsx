@@ -7,7 +7,8 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 import ScreenHeader from 'components/screen-header';
 import ToggleSwitch from 'components/toggle-switch';
-import NoticeModal from 'components/NoticeModal';
+// import NoticeModal from 'components/NoticeModal';
+import GeneralModal from 'components/GeneralModal';
 import LoadingModal from 'components/modals/loading';
 
 import useUser from 'store/user';
@@ -242,7 +243,7 @@ const MyProfileSettings: React.FC = () => {
           <SettingsItem
             icon={<ChangePasswordIcon />}
             title="Change password"
-            onPress={() => navigation.navigate('ChangePassword' as never)}
+            onPress={() => navigation.navigate('ChangePasswordCurrent')}
           />
           
           <View className="h-px bg-gray-700 mx-5" />
@@ -274,7 +275,7 @@ const MyProfileSettings: React.FC = () => {
           <SettingsItem
             icon={<InfoIcon />}
             title="About AlemX"
-            onPress={() => navigation.navigate('AboutAlemX' as never)}
+            onPress={() => navigation.navigate('AboutAlemX')}
           />
           
           <View className="h-px bg-gray-700 mx-5" />
@@ -304,7 +305,19 @@ const MyProfileSettings: React.FC = () => {
     </ScrollView>
 
     {/* Confirmation Modal */}
-    <NoticeModal
+    <GeneralModal
+      isOpen={isVisibleNotice}
+      setIsOpen={setIsVisibleNotice}
+      title={ 'You\'re about to log out of your account. Are you sure?'}
+      cancelText="Cancel"
+      confirmText={'Log out'}
+      onCancel={() => setIsVisibleNotice(false)}
+      onConfirm={handleConfirm}
+      confirmButtonColor={sheetType === 'delete' ? '#FF6B35' : '#FF6B35'}
+    />
+    
+    {/* Old NoticeModal - Commented out */}
+    {/* <NoticeModal
       isOpen={isVisibleNotice}
       setIsOpen={setIsVisibleNotice}
       title={
@@ -315,7 +328,7 @@ const MyProfileSettings: React.FC = () => {
       btnText={sheetType === 'delete' ? 'DELETE' : 'LOGOUT'}
       handleBtnClick={handleConfirm}
       type="bad"
-    />
+    /> */}
   </SafeAreaView>
    )
 

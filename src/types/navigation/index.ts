@@ -125,6 +125,7 @@ export type MyProfileStackParamList = {
     settingId: string;
     settingTitle: string;
     currentValue: string;
+    onValueChange?: (newValue: string) => void;
   };
   addPeople: {
     settingId: string;
@@ -132,6 +133,13 @@ export type MyProfileStackParamList = {
     onUsersSelected: (userIds: number[]) => void;
   };
   myProfileSettings: undefined;
+  AboutAlemX: undefined;
+  PrivacyPolicy: undefined;
+  TermsAndConditions: undefined;
+  ChangePasswordCurrent: undefined;
+  ChangePasswordOTP: undefined;
+  ChangePasswordNew: undefined;
+  ChangePasswordSuccess: undefined;
 
 };
 
