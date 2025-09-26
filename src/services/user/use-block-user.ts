@@ -37,7 +37,7 @@ export const useBlockUsers = () => {
   const queryClient = useQueryClient()
   
   return useMutation({
-    mutationFn: ({ userIds, privacySection }: { userIds: number[], privacySection: string }) => 
+    mutationFn: ({ userIds, privacySection }: { userIds: string[], privacySection: string }) => 
       blockUsers(userIds, privacySection),
     onSuccess: () => {
       // Invalidate blocked users list
@@ -56,7 +56,7 @@ export const useUnblockUser = () => {
   const queryClient = useQueryClient()
   
   return useMutation({
-    mutationFn: ({ blockedUserId, privacySection }: { blockedUserId: number, privacySection: string }) => 
+    mutationFn: ({ blockedUserId, privacySection }: { blockedUserId: string, privacySection: string }) => 
       unblockUser(blockedUserId, privacySection),
     onSuccess: () => {
       // Invalidate blocked users list

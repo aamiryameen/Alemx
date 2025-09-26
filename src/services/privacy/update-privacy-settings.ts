@@ -144,9 +144,10 @@ export const updatePrivacySettings = async (
 export const mapUIToAPIValue = (uiValue: string): string => {
   const mapping: Record<string, string> = {
     'Everyone': 'Everyone',
-    'Followers': 'Followers', 
+    'Only followers': 'Followers', 
     'Only me': 'Only me',
     'Only Selected friends': 'Selected friends',
+    'Nobody': 'Nobody',
     'Selected friends': 'Selected friends'
   };
   
@@ -159,9 +160,10 @@ export const mapUIToAPIValue = (uiValue: string): string => {
 export const mapAPIToUIValue = (apiValue: string): string => {
   const mapping: Record<string, string> = {
     'Everyone': 'Everyone',
-    'Followers': 'Followers',
+    'Followers': 'Only followers',
     'Only me': 'Only me', 
-    'Selected friends': 'Only Selected friends'
+    'Selected friends': 'Only Selected friends',
+    'Nobody': 'Nobody'
   };
   
   return mapping[apiValue] || apiValue;

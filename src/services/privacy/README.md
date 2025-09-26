@@ -120,10 +120,18 @@ import { mapUIToAPIValue, mapAPIToUIValue } from 'services/privacy/update-privac
 
 // UI to API mapping
 const apiValue = mapUIToAPIValue('Only Selected friends') // Returns 'Selected friends'
+const apiValue2 = mapUIToAPIValue('Nobody') // Returns 'Nobody'
 
 // API to UI mapping  
 const uiValue = mapAPIToUIValue('Selected friends') // Returns 'Only Selected friends'
+const uiValue2 = mapAPIToUIValue('Nobody') // Returns 'Nobody'
 ```
+
+### Available Privacy Options:
+- **Everyone** - Visible to all users
+- **Only followers** - Visible only to followers
+- **Only Selected friends** - Visible only to selected friends
+- **Nobody** - Not visible to anyone
 
 ## 📱 Usage Examples
 

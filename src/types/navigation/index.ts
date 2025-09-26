@@ -130,7 +130,7 @@ export type MyProfileStackParamList = {
   addPeople: {
     settingId: string;
     settingTitle: string;
-    onUsersSelected: (userIds: number[]) => void;
+    onUsersSelected: (userIds: string[]) => void;
   };
   myProfileSettings: undefined;
   AboutAlemX: undefined;

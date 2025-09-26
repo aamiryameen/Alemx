@@ -15,7 +15,7 @@ import XIcon from 'assets/svgs/close.svg'
 import { useBlockedUsers, useUnblockUser } from 'services/user/use-block-user'
 import type { BlockedUser } from 'services/user/block-user'
 
-type PrivacyOption = 'Everyone' | 'Only followers' | 'Only selected friends' | 'None'
+type PrivacyOption = 'Everyone' | 'Only followers' | 'Only Selected friends' | 'Nobody'
 
 interface PrivacySettingDetailRouteParams {
   settingId: string
@@ -59,8 +59,16 @@ const PrivacySettingDetail = () => {
       label: 'Only followers',
       icon: <GroupIcon width={20} height={20} color="#FFFFFF" />,
     },
-    
-   
+    {
+      value: 'Only Selected friends',
+      label: 'Only Selected friends',
+      icon: <UserIcon width={20} height={20} color="#FFFFFF" />,
+    },
+    {
+      value: 'Nobody',
+      label: 'Nobody',
+      icon: <LockIcon width={20} height={20} color="#FFFFFF" />,
+    },
   ]
 
   const handleOptionSelect = (option: PrivacyOption) => {
@@ -84,7 +92,7 @@ const PrivacySettingDetail = () => {
     navigation.navigate('addPeople', {
       settingId,
       settingTitle,
-      onUsersSelected: (userIds: number[]) => {
+      onUsersSelected: (userIds: string[]) => {
         // Users are already blocked by the AddPeople screen
         console.log('Users blocked:', userIds)
         // Refresh the blocked users list
@@ -95,10 +103,10 @@ const PrivacySettingDetail = () => {
 
   const handleRemoveUser = async (user: any) => {
     try {
-      // Use the numeric id field from BlockedUser interface
-      const blockedUserId = user.id
-      if (!blockedUserId || typeof blockedUserId !== 'number') {
-        console.error('Invalid user ID:', user.id)
+      // Use the user_id field (string) from BlockedUser interface instead of id (number)
+      const blockedUserId = user.user_id
+      if (!blockedUserId || typeof blockedUserId !== 'string') {
+        console.error('Invalid user ID:', user.user_id)
         Alert.alert('Error', 'Invalid user ID. Please try again.')
         return
       }

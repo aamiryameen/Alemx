@@ -14,7 +14,7 @@ import XIcon from 'assets/svgs/close.svg'
 interface AddPeopleRouteParams {
   settingId: string
   settingTitle: string
-  onUsersSelected: (userIds: number[]) => void
+  onUsersSelected: (userIds: string[]) => void
 }
 
 type AddPeopleRouteProp = RouteProp<
@@ -32,7 +32,7 @@ const AddPeople = () => {
   console.log('AddPeople - settingTitle:', settingTitle)
 
   const [searchTerm, setSearchTerm] = useState('')
-  const [selectedUsers, setSelectedUsers] = useState<number[]>([])
+  const [selectedUsers, setSelectedUsers] = useState<string[]>([])
 
   // Use React Query with axios client
   const { 
@@ -60,18 +60,11 @@ const AddPeople = () => {
   console.log(">>>>>+++SearchTerm", searchTerm);
 
   const handleUserSelect = (userId: string) => {
-    // Convert string ID to number for API
-    const numericUserId = parseInt(userId, 10)
-    if (isNaN(numericUserId)) {
-      console.error('Invalid user ID:', userId)
-      return
-    }
-    
     setSelectedUsers(prev => {
-      if (prev.includes(numericUserId)) {
-        return prev.filter(id => id !== numericUserId)
+      if (prev.includes(userId)) {
+        return prev.filter(id => id !== userId)
       } else {
-        return [...prev, numericUserId]
+        return [...prev, userId]
       }
     })
   }
@@ -128,8 +121,7 @@ const AddPeople = () => {
   )
 
   const renderUserItem = (user: SearchedUserType) => {
-    const numericUserId = parseInt(user.id, 10)
-    const isSelected = selectedUsers.includes(numericUserId)
+    const isSelected = selectedUsers.includes(user.id)
     
     return (
       <TouchableOpacity

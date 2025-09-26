@@ -84,17 +84,17 @@ const MyPrivacySettings = () => {
       const apiData = privacyData.data
       setPrivacySettings({
         // Profile settings - map from boolean to UI values
-        profileView: apiData.private_profile ? 'Only me' : 'Everyone',
-        onlineStatus: apiData.show_online ? 'Everyone' : 'Only me',
-        lastSeen: apiData.show_no_one_sees_when_you_were_last_online ? 'Only me' : 'Everyone',
-        starsVisibility: apiData.show_my_stars ? 'Everyone' : 'Only me',
+        profileView: apiData.private_profile ? 'Nobody' : 'Everyone',
+        onlineStatus: apiData.show_online ? 'Everyone' : 'Nobody',
+        lastSeen: apiData.show_no_one_sees_when_you_were_last_online ? 'Nobody' : 'Everyone',
+        starsVisibility: apiData.show_my_stars ? 'Everyone' : 'Nobody',
         followersVisibility: 'Everyone', // Default value
         selectedFriends: 6, // Default value
         
         // Earnings settings - map from boolean to UI values
-        balanceVisibility: apiData.show_balance ? 'Everyone' : 'Only me',
-        lastMonthProfit: apiData.show_last_mounth_profit ? 'Everyone' : 'Only me',
-        totalEarnings: apiData.show_total_earned ? 'Everyone' : 'Only me',
+        balanceVisibility: apiData.show_balance ? 'Everyone' : 'Nobody',
+        lastMonthProfit: apiData.show_last_mounth_profit ? 'Everyone' : 'Nobody',
+        totalEarnings: apiData.show_total_earned ? 'Everyone' : 'Nobody',
         donations: 'Everyone', // Default value
         
         // Communication settings - default values
@@ -174,6 +174,7 @@ const MyPrivacySettings = () => {
             
             // Convert UI value to boolean for boolean fields
             if (apiFieldConfig.convertToBoolean) {
+              // For boolean fields, only 'Everyone' is false, everything else is true
               apiValue = newValue === 'Everyone' ? false : true
             } else {
               // For string fields, use the mapping function

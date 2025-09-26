@@ -21,20 +21,20 @@ export interface BlockedUsersResponse {
 }
 
 export interface BlockUsersRequest {
-  blocked_user_id: number[]
+  user_id: string[]
   privacy_section: string
 }
 
 // Block multiple users for privacy settings
-export const blockUsers = async (userIds: number[], privacySection: string): Promise<BlockUserResponse> => {
+export const blockUsers = async (userIds: string[], privacySection: string): Promise<BlockUserResponse> => {
   try {
     console.log(">>>>++++++blockUsers-called", { userIds, privacySection });
     console.log(">>>>++++++API Request Body:", {
-      blocked_user_id: userIds,
+      user_id: userIds,
       privacy_section: privacySection
     });
     const response = await client.post('/settings/privacy/blocked-users', {
-      blocked_user_id: userIds,
+      user_id: userIds,
       privacy_section: privacySection
     })
     console.log(">>>>++++++API Response:", response.data);
@@ -58,7 +58,7 @@ export const blockUser = async (profileId: string): Promise<BlockUserResponse> =
 }
 
 // Unblock a user for privacy settings
-export const unblockUser = async (blockedUserId: number, privacySection: string): Promise<BlockUserResponse> => {
+export const unblockUser = async (blockedUserId: string, privacySection: string): Promise<BlockUserResponse> => {
   try {
     console.log(">>>>++++++unblockUser-called", { blockedUserId, privacySection });
     console.log(">>>>++++++API Endpoint:", `/settings/privacy/blocked-users/${blockedUserId}/${privacySection}`);
