@@ -32,7 +32,8 @@
     "**/*.ts",
     "**/*.tsx",
     "nativewind-env.d.ts",
-     "env.d.ts"
+     "env.d.ts",
+     "svg.d.ts"
   ],
   "exclude": [
     "**/node_modules",

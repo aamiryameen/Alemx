@@ -29,15 +29,15 @@ function AuthStack() {
       <Stack.Screen name="Login" component={LoginScreen} />
       <Stack.Screen name="SignUp" component={SignUpScreen} />
       <Stack.Screen name="OTP" component={OTPRegisterScreen} />
-      <Stack.Screen
+      {/* <Stack.Screen
         name="CheckResetPassword"
         component={CheckResetPasswordScreen}
-      />
-      <Stack.Screen
+      /> */}
+      {/* <Stack.Screen
         name="OTPResetPassword"
         component={OTPResetPasswordScreen}
-      />
-      <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
+      /> */}
+      {/* <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} /> */}
       <Stack.Screen
         name="TermsAndConditions"
         component={TermsAndConditionsScreen}
