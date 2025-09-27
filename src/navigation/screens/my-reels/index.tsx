@@ -658,10 +658,11 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
             prevReels.filter(reel => reel.reel_id !== reel_id)
           );
           showSuccessToast('Reel added to archive');
+          // setIsVisibleTimeHide(true);
         }
 
         handlePressOutside();
-        setIsVisibleTimeHide(true);
+        // setIsVisibleTimeHide(true);
       } catch (e) {
         console.error('Error adding to archive: ' + e);
         showErrorToast('Failed to archive the reel');
