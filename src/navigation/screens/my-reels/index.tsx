@@ -158,6 +158,7 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
   const shouldResumeMusicRef = useRef(false);
   const trackPlayerReadyRef = useRef(false);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+  const [showInitialLoader, setShowInitialLoader] = useState(true);
 
   const pollSheetRef = useRef<BottomSheetModal>(null);
   const [isOpenPoll, setIsOpenPoll] = useState(false);
@@ -652,6 +653,10 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
         if (response?.success === false && response?.error === 'ReelArchived') {
           showErrorToast('This reel is already in your archive');
         } else {
+          // Remove the reel from the list when successfully archived
+          setStoredReels(prevReels =>
+            prevReels.filter(reel => reel.reel_id !== reel_id)
+          );
           showSuccessToast('Reel added to archive');
         }
 
@@ -1126,8 +1131,13 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
           });
         }
       }
+      
+      // Hide initial loader after API response
+      if (showInitialLoader) {
+        setShowInitialLoader(false);
+      }
     }
-  }, [data, isRefreshing]);
+  }, [data, isRefreshing, showInitialLoader]);
 
   useEffect(() => {
     if (
@@ -1336,9 +1346,13 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
     };
   }, []);
 
+  // Show loading modal initially or when loading and no data
+  if (showInitialLoader || (isLoading && reelsData.length === 0)) {
+    return <LoadingModal />;
+  }
+
   return (
     <>
-      {reelsData.length === 0 && <LoadingModal />}
       <SafeAreaView className='flex-1 relative' edges={[]}>
         <View className='flex-1'>
           {reelsData.length > 0 ? (
