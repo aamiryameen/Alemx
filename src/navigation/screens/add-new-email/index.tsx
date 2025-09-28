@@ -22,7 +22,7 @@ import type { ChangeEmailStackScreenProps } from 'types/navigation';
 
 function AddNewEmailScreen({ navigation, route }: ChangeEmailStackScreenProps<'AddNewEmail'>) {
   const user = useUser(state => state.user);
-  const old_identity_otp_code = route.params.old_identity_otp_code;
+  const old_identity_otp_code = route.params?.old_identity_otp_code;
 
   const [isSendingOTP, setIsSendingOTP] = useState(false);
 
