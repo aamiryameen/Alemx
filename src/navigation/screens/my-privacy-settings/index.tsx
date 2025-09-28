@@ -9,8 +9,7 @@ import TextPrimary from 'components/typography/text-primary'
 import IconButton from 'components/icon-button'
 import ArrowRightIcon from 'assets/svgs/arrow-right.svg'
 import MoreIcon from 'assets/svgs/more.svg'
-import { usePrivacySettings, useUpdateSinglePrivacySetting } from 'services/privacy/use-privacy-settings'
-import { mapUIToAPIValue, mapAPIToUIValue } from 'services/privacy/update-privacy-settings'
+import { usePrivacySettings, useUpdateSinglePrivacySetting, mapUIToAPIValue, mapAPIToUIValue } from 'services/privacy/use-privacy-settings'
 import LoadingModal from 'components/modals/loading'
 
 interface PrivacySetting {
@@ -81,46 +80,46 @@ const MyPrivacySettings = () => {
   // Update local state when API data is available
   useEffect(() => {
     if (privacyData?.data) {
-      const apiData = privacyData.data
+      const apiData = privacyData.data;
       setPrivacySettings({
-        // Profile settings - map from boolean to UI values
-        profileView: apiData.private_profile ? 'Nobody' : 'Everyone',
-        onlineStatus: apiData.show_online ? 'Everyone' : 'Nobody',
-        lastSeen: apiData.show_no_one_sees_when_you_were_last_online ? 'Nobody' : 'Everyone',
-        starsVisibility: apiData.show_my_stars ? 'Everyone' : 'Nobody',
-        followersVisibility: 'Everyone', // Default value
-        selectedFriends: 6, // Default value
+        // Profile settings - map from API values to UI values
+        profileView: mapAPIToUIValue(apiData.visibility),
+        onlineStatus: mapAPIToUIValue(apiData.online_status_visibility),
+        lastSeen: mapAPIToUIValue(apiData.last_seen_visibility),
+        starsVisibility: mapAPIToUIValue(apiData.stars_visibility),
+        followersVisibility: mapAPIToUIValue(apiData.followers_visibility),
+        selectedFriends: apiData.selected_friends.length,
         
-        // Earnings settings - map from boolean to UI values
-        balanceVisibility: apiData.show_balance ? 'Everyone' : 'Nobody',
-        lastMonthProfit: apiData.show_last_mounth_profit ? 'Everyone' : 'Nobody',
-        totalEarnings: apiData.show_total_earned ? 'Everyone' : 'Nobody',
-        donations: 'Everyone', // Default value
+        // Earnings settings - map from API values to UI values
+        balanceVisibility: mapAPIToUIValue(apiData.earnings_balance_visibility),
+        lastMonthProfit: mapAPIToUIValue(apiData.earnings_last_month_visibility),
+        totalEarnings: mapAPIToUIValue(apiData.earnings_total_visibility),
+        donations: mapAPIToUIValue(apiData.donation_access),
         
-        // Communication settings - default values
-        paidMessages: 'Everyone',
-        freeMessages: 'Only Selected friends',
-        paidAudioCalls: 'Everyone',
-        freeAudioCalls: 'Only Selected friends',
-        paidVideoCalls: 'Everyone',
-        freeVideoCalls: 'Only Selected friends',
+        // Communication settings - map from API values to UI values
+        paidMessages: mapAPIToUIValue(apiData.paid_messages_visibility),
+        freeMessages: mapAPIToUIValue(apiData.free_messages_visibility),
+        paidAudioCalls: mapAPIToUIValue(apiData.general_messages_visibility), // Using general messages for audio calls
+        freeAudioCalls: mapAPIToUIValue(apiData.general_messages_visibility),
+        paidVideoCalls: mapAPIToUIValue(apiData.general_messages_visibility), // Using general messages for video calls
+        freeVideoCalls: mapAPIToUIValue(apiData.general_messages_visibility),
         
-        // Posts settings - default values
-        postsView: 'Everyone',
-        postsComments: 'Everyone',
-        postsRepost: 'Everyone',
-        postsShare: 'Everyone',
+        // Posts settings - map from API values to UI values
+        postsView: mapAPIToUIValue(apiData.posts_view_privacy_default),
+        postsComments: mapAPIToUIValue(apiData.posts_comment_privacy_default),
+        postsRepost: mapAPIToUIValue(apiData.posts_repost_privacy_default),
+        postsShare: mapAPIToUIValue(apiData.posts_share_privacy_default),
         
-        // Stories settings - default values
-        storiesView: 'Everyone',
-        storiesReply: 'Everyone',
-        storiesRepost: 'Everyone',
-        storiesShare: 'Everyone',
+        // Stories settings - map from API values to UI values
+        storiesView: mapAPIToUIValue(apiData.stories_view_privacy_default),
+        storiesReply: mapAPIToUIValue(apiData.stories_reply_privacy_default),
+        storiesRepost: mapAPIToUIValue(apiData.stories_repost_privacy_default),
+        storiesShare: mapAPIToUIValue(apiData.stories_view_privacy_default), // Using view privacy for share
         
-        // Reels settings - default values
-        reelsView: 'Everyone',
-        reelsComments: 'Everyone',
-        reelsRepost: 'Everyone'
+        // Reels settings - map from API values to UI values
+        reelsView: mapAPIToUIValue(apiData.reels_view_privacy_default),
+        reelsComments: mapAPIToUIValue(apiData.reels_comment_privacy_default),
+        reelsRepost: mapAPIToUIValue(apiData.reels_repost_privacy_default)
       })
     }
   }, [privacyData])
@@ -136,53 +135,9 @@ const MyPrivacySettings = () => {
         settingTitle: setting.title,
         currentValue: setting.subtitle,
         onValueChange: (newValue: string) => {
-          // Map setting ID to API field name and convert UI value to boolean
-          const apiFieldMap: Record<string, { field: string; convertToBoolean: boolean }> = {
-            'profile_visibility': { field: 'private_profile', convertToBoolean: true },
-            'onlineStatus': { field: 'show_online', convertToBoolean: true },
-            'lastSeen': { field: 'show_no_one_sees_when_you_were_last_online', convertToBoolean: true },
-            'starsVisibility': { field: 'show_my_stars', convertToBoolean: true },
-            'balanceVisibility': { field: 'show_balance', convertToBoolean: true },
-            'lastMonthProfit': { field: 'show_last_mounth_profit', convertToBoolean: true },
-            'totalEarnings': { field: 'show_total_earned', convertToBoolean: true },
-            // For now, we'll handle these as placeholders since they don't have direct API endpoints
-            'followersVisibility': { field: 'followers_visibility', convertToBoolean: false },
-            'selectedFriends': { field: 'selected_friends', convertToBoolean: false },
-            'donations': { field: 'donations', convertToBoolean: false },
-            'paidMessages': { field: 'paid_messages', convertToBoolean: false },
-            'freeMessages': { field: 'free_messages', convertToBoolean: false },
-            'paidAudioCalls': { field: 'paid_audio_calls', convertToBoolean: false },
-            'freeAudioCalls': { field: 'free_audio_calls', convertToBoolean: false },
-            'paidVideoCalls': { field: 'paid_video_calls', convertToBoolean: false },
-            'freeVideoCalls': { field: 'free_video_calls', convertToBoolean: false },
-            'postsView': { field: 'posts_view', convertToBoolean: false },
-            'postsComments': { field: 'posts_comments', convertToBoolean: false },
-            'postsRepost': { field: 'posts_repost', convertToBoolean: false },
-            'postsShare': { field: 'posts_share', convertToBoolean: false },
-            'storiesView': { field: 'stories_view', convertToBoolean: false },
-            'storiesReply': { field: 'stories_reply', convertToBoolean: false },
-            'storiesRepost': { field: 'stories_repost', convertToBoolean: false },
-            'storiesShare': { field: 'stories_share', convertToBoolean: false },
-            'reelsView': { field: 'reels_view', convertToBoolean: false },
-            'reelsComments': { field: 'reels_comments', convertToBoolean: false },
-            'reelsRepost': { field: 'reels_repost', convertToBoolean: false }
-          }
-
-          const apiFieldConfig = apiFieldMap[settingId]
-          if (apiFieldConfig) {
-            let apiValue: any = newValue
-            
-            // Convert UI value to boolean for boolean fields
-            if (apiFieldConfig.convertToBoolean) {
-              // For boolean fields, only 'Everyone' is false, everything else is true
-              apiValue = newValue === 'Everyone' ? false : true
-            } else {
-              // For string fields, use the mapping function
-              apiValue = mapUIToAPIValue(newValue)
-            }
-            
-            updateSetting(apiFieldConfig.field as any, apiValue)
-          }
+          // The API call is now handled directly in the privacy-setting-detail component
+          // This callback is just for updating the local state
+          console.log(`Privacy setting ${settingId} updated to: ${newValue}`)
         }
       })
     }
@@ -471,7 +426,7 @@ const MyPrivacySettings = () => {
     return data
   }
 
-  const flatListData = createFlatListData()
+  const flatListData = createFlatListData();
 
   // Show loading state
   if (isLoading) {
@@ -491,25 +446,7 @@ const MyPrivacySettings = () => {
     )
   }
 
-  // Show error state
-  if (error) {
-    return (
-      <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
-        <ScreenHeader 
-          title="Privacy" 
-          textStyles='text-xl font-int-bold ml-28'
-        />
-        <View className='flex-1 justify-center items-center px-6'>
-          <Text className='font-inter text-lg font-semibold text-red-400 text-center mb-2'>
-            Failed to load privacy settings
-          </Text>
-          <Text className='font-inter text-sm font-normal text-gray-300 text-center'>
-            Please check your internet connection and try again.
-          </Text>
-        </View>
-      </SafeAreaView>
-    )
-  }
+ 
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
@@ -530,6 +467,25 @@ const MyPrivacySettings = () => {
       />
     </SafeAreaView>
   )
+  //  // Show error state
+  //  if (error) {
+  //   return (
+  //     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
+  //       <ScreenHeader 
+  //         title="Privacy" 
+  //         textStyles='text-xl font-int-bold ml-28'
+  //       />
+  //       <View className='flex-1 justify-center items-center px-6'>
+  //         <Text className='font-inter text-lg font-semibold text-red-400 text-center mb-2'>
+  //           Failed to load privacy settings
+  //         </Text>
+  //         <Text className='font-inter text-sm font-normal text-gray-300 text-center'>
+  //           Please check your internet connection and try again.
+  //         </Text>
+  //       </View>
+  //     </SafeAreaView>
+  //   )
+  // }
 }
 
 export default MyPrivacySettings

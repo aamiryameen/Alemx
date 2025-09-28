@@ -26,7 +26,7 @@ import NoticeModal from 'components/NoticeModal';
 import { showSuccessToast } from 'lib/utils/toast';
 import ProfilePosts from 'components/profile-posts';
 import LoadingModal from 'components/modals/loading';
-import { blockUser, unBlockUser } from 'services/user/block-user';
+import { useBlockUser, useUnBlockUser } from 'services/user/use-block-user';
 import useUserPosts from 'services/posts/get-user-posts';
 import StyledFastImage from 'components/styled/fast-image';
 import MenuSheetButton from 'components/menu-sheet-button';
@@ -115,7 +115,6 @@ function PublicProfileScreen({
     user_id: publicUser?.user_id
   });
   const referralLink = referralData?.data?.url;
-   console.log(">>>>++++++publicUser", publicUser);
   const { data: userFinancialData, isLoading: isFinancialDataLoading } = useGetFinancialData(publicUser?.user_id);
  
   // Ensure monetary values render with two decimals and do not blow up layout
@@ -282,6 +281,11 @@ function PublicProfileScreen({
   const [bellNotification, setBellNotification] = useState<boolean>(false)
   const [isLoadingUserSettings, setIsLoadingUserSettings] = useState(false);
   const [isNavigating, setIsNavigating] = useState<boolean>(false);
+  
+  // Block/Unblock user hooks
+  const blockUserMutation = useBlockUser();
+  const unBlockUserMutation = useUnBlockUser();
+  
   const fetchSettingsMessage = async () => {
     try {
       setIsLoadingUserSettings(true);
@@ -555,7 +559,7 @@ function PublicProfileScreen({
   async function handleBlockUser() {
     try {
       if (publicUser?.is_blocked) {
-        await unBlockUser(publicUser?.id.toString() ?? '');
+        await unBlockUserMutation.mutateAsync(publicUser?.id.toString() ?? '');
         show({
           message: 'User is UnBlocked',
           type: 'success',
@@ -565,7 +569,7 @@ function PublicProfileScreen({
           textColor: 'white'
         });
       } else {
-        await blockUser(publicUser?.id.toString() ?? '');
+        await blockUserMutation.mutateAsync(publicUser?.id.toString() ?? '');
         show({
           message: 'User was blocked',
           type: 'success',
@@ -579,6 +583,14 @@ function PublicProfileScreen({
       setIsVisibleNotice(false);
     } catch (error) {
       console.error(`Error in ${publicUser?.is_blocked ? 'unblocking' : 'blocking'} user:`, error);
+      show({
+        message: `Failed to ${publicUser?.is_blocked ? 'unblock' : 'block'} user`,
+        type: 'error',
+        autoHide: true,
+        position: 'center',
+        textWeight: 'bold',
+        textColor: 'white'
+      });
     }
   }
 

@@ -8,9 +8,9 @@ import ScreenHeader from 'components/screen-header'
 import TextPrimary from 'components/typography/text-primary'
 import SearchIcon from 'assets/svgs/search.svg'
 import useSearchUsers from 'services/user/use-search-users'
-import { useBlockUsers } from 'services/user/use-block-user'
 import type { SearchedUserType } from 'types/services/user'
 import XIcon from 'assets/svgs/close.svg'
+import { useBlockUsers } from 'services/privacy/user-privacy-setting-block-user'
 interface AddPeopleRouteParams {
   settingId: string
   settingTitle: string
@@ -50,14 +50,6 @@ const AddPeople = () => {
   // Extract users from infinite query data structure
   const users = searchData?.pages?.flatMap(page => page.data?.users || []) || []
   
-  // Debug logging
-  console.log('AddPeople - searchTerm:', searchTerm)
-  console.log('AddPeople - searchData:', searchData)
-  console.log('AddPeople - users:', users)
-  console.log('AddPeople - isLoading:', isLoading)
-  console.log('AddPeople - error:', error)
-  console.log('AddPeople - hasNextPage:', hasNextPage);
-  console.log(">>>>>+++SearchTerm", searchTerm);
 
   const handleUserSelect = (userId: string) => {
     setSelectedUsers(prev => {
@@ -77,7 +69,6 @@ const AddPeople = () => {
     setSearchTerm('')
   }
   const handleAddUsers = async () => {
-    console.log(">>>>++++++selectedUsers", selectedUsers);
     if (selectedUsers.length === 0) {
       Alert.alert('No Selection', 'Please select at least one user to add.')
       return

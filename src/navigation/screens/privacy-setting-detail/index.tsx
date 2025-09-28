@@ -12,8 +12,19 @@ import LockIcon from 'assets/svgs/lock.svg'
 import PlusIcon from 'assets/svgs/plus.svg'
 import UserIcon from 'assets/svgs/person.svg'
 import XIcon from 'assets/svgs/close.svg'
-import { useBlockedUsers, useUnblockUser } from 'services/user/use-block-user'
-import type { BlockedUser } from 'services/user/block-user'
+import { useBlockedUsers, useUnblockUser } from 'services/privacy/user-privacy-setting-block-user'
+import type { BlockedUser } from 'services/privacy/privacy-setting-block-user'
+import { 
+  useUpdateProfileVisibility,
+  useUpdateProfilePrivacy,
+  useUpdatePostsDefaultPrivacy,
+  useUpdateStoriesDefaultPrivacy,
+  useUpdateReelsDefaultPrivacy,
+  useUpdateEarningsPrivacy,
+  useUpdateDonationsPrivacy,
+  useUpdateMessagesPrivacy,
+  mapUIToAPIValue
+} from 'services/privacy/use-privacy-settings'
 
 type PrivacyOption = 'Everyone' | 'Only followers' | 'Only Selected friends' | 'Nobody'
 
@@ -40,13 +51,28 @@ const PrivacySettingDetail = () => {
 
   const [selectedOption, setSelectedOption] = useState<PrivacyOption>(currentValue as PrivacyOption)
   
-  // Fetch blocked users
-  const { data: blockedUsersData, isLoading: isLoadingBlockedUsers, refetch } = useBlockedUsers()
+  // Fetch blocked users for this specific privacy setting
+  const { data: blockedUsersData, isLoading: isLoadingBlockedUsers, refetch } = useBlockedUsers(settingId)
   const unblockUserMutation = useUnblockUser();
+
+  // Privacy update mutations
+  const updateProfileVisibility = useUpdateProfileVisibility();
+  const updateProfilePrivacy = useUpdateProfilePrivacy();
+  const updatePostsDefaultPrivacy = useUpdatePostsDefaultPrivacy();
+  const updateStoriesDefaultPrivacy = useUpdateStoriesDefaultPrivacy();
+  const updateReelsDefaultPrivacy = useUpdateReelsDefaultPrivacy();
+  const updateEarningsPrivacy = useUpdateEarningsPrivacy();
+  const updateDonationsPrivacy = useUpdateDonationsPrivacy();
+  const updateMessagesPrivacy = useUpdateMessagesPrivacy();
 
   
   // The API returns the blocked users array directly
   const blockedUsers = Array.isArray(blockedUsersData) ? blockedUsersData : (blockedUsersData?.data || [])
+  
+  // Debug logging
+  console.log('PrivacySettingDetail - blockedUsersData:', blockedUsersData);
+  console.log('PrivacySettingDetail - blockedUsers:', blockedUsers);
+  console.log('PrivacySettingDetail - settingId:', settingId);
 
   const privacyOptions: { value: PrivacyOption; label: string; icon: React.ReactNode; description?: string }[] = [
     {
@@ -71,22 +97,72 @@ const PrivacySettingDetail = () => {
     },
   ]
 
-  const handleOptionSelect = (option: PrivacyOption) => {
+  const handleOptionSelect = async (option: PrivacyOption) => {
     setSelectedOption(option)
+    
+    // Map setting ID to API field and call appropriate API
+    const apiValue = mapUIToAPIValue(option)
+    
+      try {
+        // Determine which API to call based on settingId
+        if (settingId === 'profile_visibility') {
+          // Use the master switch endpoint for profile visibility
+          await updateProfileVisibility.mutateAsync(apiValue)
+        } else if (settingId === 'onlineStatus') {
+        await updateProfilePrivacy.mutateAsync({ online_status_visibility: apiValue })
+      } else if (settingId === 'lastSeen') {
+        await updateProfilePrivacy.mutateAsync({ last_seen_visibility: apiValue })
+      } else if (settingId === 'starsVisibility') {
+        await updateProfilePrivacy.mutateAsync({ stars_visibility: apiValue })
+      } else if (settingId === 'followersVisibility') {
+        await updateProfilePrivacy.mutateAsync({ followers_visibility: apiValue })
+      } else if (settingId === 'balanceVisibility') {
+        await updateEarningsPrivacy.mutateAsync({ earnings_balance_visibility: apiValue })
+      } else if (settingId === 'lastMonthProfit') {
+        await updateEarningsPrivacy.mutateAsync({ earnings_last_month_visibility: apiValue })
+      } else if (settingId === 'totalEarnings') {
+        await updateEarningsPrivacy.mutateAsync({ earnings_total_visibility: apiValue })
+      } else if (settingId === 'donations') {
+        await updateDonationsPrivacy.mutateAsync({ donation_access: apiValue })
+      } else if (settingId === 'paidMessages') {
+        await updateMessagesPrivacy.mutateAsync({ paid_messages_visibility: apiValue })
+      } else if (settingId === 'freeMessages') {
+        await updateMessagesPrivacy.mutateAsync({ free_messages_visibility: apiValue })
+      } else if (settingId === 'postsView') {
+        await updatePostsDefaultPrivacy.mutateAsync({ posts_view_privacy_default: apiValue })
+      } else if (settingId === 'postsComments') {
+        await updatePostsDefaultPrivacy.mutateAsync({ posts_comment_privacy_default: apiValue })
+      } else if (settingId === 'postsRepost') {
+        await updatePostsDefaultPrivacy.mutateAsync({ posts_repost_privacy_default: apiValue })
+      } else if (settingId === 'postsShare') {
+        await updatePostsDefaultPrivacy.mutateAsync({ posts_share_privacy_default: apiValue })
+      } else if (settingId === 'storiesView') {
+        await updateStoriesDefaultPrivacy.mutateAsync({ stories_view_privacy_default: apiValue })
+      } else if (settingId === 'storiesReply') {
+        await updateStoriesDefaultPrivacy.mutateAsync({ stories_reply_privacy_default: apiValue })
+      } else if (settingId === 'storiesRepost') {
+        await updateStoriesDefaultPrivacy.mutateAsync({ stories_repost_privacy_default: apiValue })
+      } else if (settingId === 'storiesShare') {
+        await updateStoriesDefaultPrivacy.mutateAsync({ stories_share_privacy_default: apiValue })
+      } else if (settingId === 'reelsView') {
+        await updateReelsDefaultPrivacy.mutateAsync({ reels_view_privacy_default: apiValue })
+      } else if (settingId === 'reelsComments') {
+        await updateReelsDefaultPrivacy.mutateAsync({ reels_comment_privacy_default: apiValue })
+      } else if (settingId === 'reelsRepost') {
+        await updateReelsDefaultPrivacy.mutateAsync({ reels_repost_privacy_default: apiValue })
+      }
+      
+      // Call the onValueChange callback if provided
+      if (onValueChange) {
+        onValueChange(option)
+      }
+    } catch (error) {
+      console.error('Error updating privacy setting:', error)
+      // Revert the selection on error
+      setSelectedOption(currentValue as PrivacyOption)
+    }
   }
 
-  const handleSave = () => {
-    // Here you would typically save the setting to your backend/state management
-    console.log(`Saving ${settingId}: ${selectedOption}`)
-    
-    // Call the onValueChange callback if provided
-    if (onValueChange) {
-      onValueChange(selectedOption)
-    }
-    
-    // Navigate back with the new value
-    navigation.goBack()
-  }
 
   const handleAddPeople = () => {
     navigation.navigate('addPeople', {
@@ -200,7 +276,7 @@ const PrivacySettingDetail = () => {
                   Loading blocked users...
                 </TextPrimary>
               </View>
-            ) : blockedUsers.length > 0 ? (
+            ) : blockedUsers && blockedUsers.length > 0 ? (
               <View className='mt-2'>
                 {blockedUsers.map((user) => (
                   <View
@@ -247,24 +323,14 @@ const PrivacySettingDetail = () => {
                 <TextPrimary className='text-center text-[#FFFFFF99] text-[14px] font-int-regular'>
                   No blocked users
                 </TextPrimary>
+                <TextPrimary className='text-center text-[#FFFFFF99] text-[12px] font-int-regular mt-1'>
+                  Debug: {JSON.stringify({ blockedUsersLength: blockedUsers?.length, settingId })}
+                </TextPrimary>
               </View>
             )}
           </View>
         </View>
       </ScrollView>
-      
-      {/* Save Button */}
-      <View className='px-4 pb-4'>
-        <TouchableOpacity
-          className='bg-red-500 py-4 rounded-xl'
-          onPress={handleSave}
-          activeOpacity={0.8}
-        >
-          <TextPrimary className='text-center text-white text-[16px] font-int-regular'>
-            Save
-          </TextPrimary>
-        </TouchableOpacity>
-      </View>
     </SafeAreaView>
   )
 }
