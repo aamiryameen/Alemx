@@ -1,13 +1,14 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
-import type { MyProfileStackScreenProps } from 'types/navigation';
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
+import type { MyProfileStackScreenProps, MyProfileStackParamList } from 'types/navigation';
 
 import ScreenHeader from 'components/screen-header';
 import CustomTextInput from 'components/CustomTextInput';
 import IconButton from 'components/icon-button';
 import LoadingModal from 'components/modals/loading';
+import { useChangePassword } from 'services/user/use-change-password';
 
 // Icons
 import EyeIcon from 'assets/svgs/eye.svg';
@@ -19,13 +20,24 @@ interface PasswordRequirement {
   isValid: boolean;
 }
 
+type ChangePasswordNewRouteProp = RouteProp<
+  MyProfileStackParamList,
+  'ChangePasswordNew'
+>
+
 const ChangePasswordNewScreen: React.FC = () => {
   const navigation = useNavigation<MyProfileStackScreenProps<'ChangePasswordNew'>['navigation']>();
+  const route = useRoute<ChangePasswordNewRouteProp>();
+  const { current_password, otp_code } = route.params;
+  
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isNewPasswordVisible, setIsNewPasswordVisible] = useState(false);
   const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  
+  // API hook
+  const changePasswordMutation = useChangePassword();
 
   const handleBack = useCallback(() => {
     navigation.goBack();
@@ -70,26 +82,43 @@ const ChangePasswordNewScreen: React.FC = () => {
 
   const handleUpdatePassword = useCallback(async () => {
     if (!newPassword.trim() || !confirmPassword.trim()) {
+      Alert.alert('Error', 'Please enter both passwords');
       return;
     }
 
     if (newPassword !== confirmPassword) {
+      Alert.alert('Error', 'Passwords do not match');
       return;
     }
 
     if (passwordStrength < 100) {
+      Alert.alert('Error', 'Password does not meet all requirements');
       return;
     }
 
     setIsLoading(true);
     
-    // Simulate API call to update password
-    setTimeout(() => {
+    try {
+      // Call the change password API
+      const result = await changePasswordMutation.mutateAsync({
+        current_password: current_password,
+        new_password: newPassword,
+        otp_code: otp_code
+      });
+
+      if (result.success) {
+        // Navigate to success screen
+        navigation.navigate('ChangePasswordSuccess');
+      } else {
+        Alert.alert('Error', 'Failed to change password. Please try again.');
+      }
+    } catch (error: any) {
+      console.error('Error changing password:', error);
+      Alert.alert('Error', error.message || 'Something went wrong. Please try again.');
+    } finally {
       setIsLoading(false);
-      // Navigate to success screen
-      navigation.navigate('ChangePasswordSuccess' as never);
-    }, 1000);
-  }, [newPassword, confirmPassword, passwordStrength, navigation]);
+    }
+  }, [newPassword, confirmPassword, passwordStrength, current_password, otp_code, changePasswordMutation, navigation]);
 
   const isUpdateDisabled = !newPassword.trim() || !confirmPassword.trim() || 
                           newPassword !== confirmPassword || passwordStrength < 100;
@@ -220,7 +249,7 @@ const ChangePasswordNewScreen: React.FC = () => {
           className={`rounded-lg h-14 justify-center items-center ${
             isUpdateDisabled 
               ? 'bg-gray-600' 
-              : 'bg-red-500'
+              : 'bg-red'
           }`}
           onPress={handleUpdatePassword}
           disabled={isUpdateDisabled}

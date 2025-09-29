@@ -72,13 +72,20 @@ export type ChatsStackParamList = {
 };
 
 export type ChangePasswordStackParamList = {
-  Password: undefined;
-  ForgotPassword: undefined;
-  OTP: {
-    email: string;
-    new_password: string;
+  ChangePasswordCurrent: undefined;
+  ChangePasswordEmail: {
     current_password: string;
   };
+  ChangePasswordOTP: {
+    user_id: string;
+    identity: string;
+    current_password: string;
+  };
+  ChangePasswordNew: {
+    current_password: string;
+    otp_code: string;
+  };
+  ChangePasswordSuccess: undefined;
 };
 
 export type ChangeEmailStackParamList = {
@@ -137,8 +144,18 @@ export type MyProfileStackParamList = {
   PrivacyPolicy: undefined;
   TermsAndConditions: undefined;
   ChangePasswordCurrent: undefined;
-  ChangePasswordOTP: undefined;
-  ChangePasswordNew: undefined;
+  ChangePasswordEmail: {
+    current_password: string;
+  };
+  ChangePasswordOTP: {
+    user_id: string;
+    identity: string;
+    current_password: string;
+  };
+  ChangePasswordNew: {
+    current_password: string;
+    otp_code: string;
+  };
   ChangePasswordSuccess: undefined;
 
 };
@@ -294,7 +311,7 @@ export type HomeStackScreenProps<T extends keyof HomeStackParamList> =
   NativeStackScreenProps<HomeStackParamList, T>;
 
 export type OTPScreenProps = CompositeScreenProps<
-  AuthStackScreenProps<'OTP'> | ChangePasswordStackScreenProps<'OTP'>,
+  AuthStackScreenProps<'OTP'> | ChangePasswordStackScreenProps<'ChangePasswordOTP'>,
   RootStackScreenProps<'AuthStack'>
 >;
 

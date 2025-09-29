@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { MyProfileStackScreenProps } from 'types/navigation';
@@ -8,6 +8,8 @@ import ScreenHeader from 'components/screen-header';
 import CustomTextInput from 'components/CustomTextInput';
 import IconButton from 'components/icon-button';
 import LoadingModal from 'components/modals/loading';
+import { useCheckResetPassword, useGetForgotPasswordOTP, useVerifyCurrentPassword } from 'services/user/use-change-password';
+import useUser from 'store/user';
 
 // Icons
 import EyeIcon from 'assets/svgs/eye.svg';
@@ -18,6 +20,14 @@ const ChangePasswordCurrentScreen: React.FC = () => {
   const [password, setPassword] = useState('');
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  
+  // Get current user data
+  const user = useUser(state => state.user);
+  
+  // API hooks
+  const checkResetPasswordMutation = useCheckResetPassword();
+  const verifyCurrentPasswordMutation = useVerifyCurrentPassword();
+  const getForgotPasswordOTPMutation = useGetForgotPasswordOTP();
 
   const handleBack = useCallback(() => {
     navigation.goBack();
@@ -25,17 +35,32 @@ const ChangePasswordCurrentScreen: React.FC = () => {
 
   const handleContinue = useCallback(async () => {
     if (!password.trim()) {
+      Alert.alert('Error', 'Please enter your current password');
       return;
     }
 
     setIsLoading(true);
     
-    // Simulate API call to verify current password
-    setTimeout(() => {
+    try {
+      // Step 1: Verify current password
+      const verifyResult = await verifyCurrentPasswordMutation.mutateAsync(password);
+      if (!verifyResult.success) {
+        Alert.alert('Error', 'Incorrect password. Please try again.');
+        return;
+      }
+
+      // Navigate to email input screen
+      navigation.navigate('ChangePasswordEmail', {
+        current_password: password
+      });
+
+    } catch (error: any) {
+      console.error('Error verifying current password:', error);
+      Alert.alert('Error', error.message || 'Something went wrong. Please try again.');
+    } finally {
       setIsLoading(false);
-      navigation.navigate('ChangePasswordOTP' as never);
-    }, 1000);
-  }, [password, navigation]);
+    }
+  }, [password, verifyCurrentPasswordMutation, navigation]);
 
   const isContinueDisabled = !password.trim();
 
@@ -44,7 +69,7 @@ const ChangePasswordCurrentScreen: React.FC = () => {
       {isLoading && <LoadingModal />}
       
       <ScreenHeader
-        title="Change password"
+        title="Change Password"
         customHandle={handleBack}
         textContainerStyles="ml-20"
         textStyles="text-lg font-bold"
@@ -79,7 +104,7 @@ const ChangePasswordCurrentScreen: React.FC = () => {
           className={`rounded-lg h-14 justify-center items-center ${
             isContinueDisabled 
               ? 'bg-gray-600' 
-              : 'bg-red-500'
+              : 'bg-red'
           }`}
           onPress={handleContinue}
           disabled={isContinueDisabled}
