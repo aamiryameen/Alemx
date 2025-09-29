@@ -37,7 +37,7 @@ type PrivacySettingDetailRouteProp = RouteProp<
 
 const PrivacySettingDetail = () => {
   const navigation = useNavigation<MyProfileStackScreenProps<'privacySettingDetail'>['navigation']>();
-  const { data: privacyData, refetch: refetchPrivacyData } = usePrivacySettings();
+  const { data: privacyData, refetch: refetchPrivacyData, isLoading: isLoadingPrivacyData } = usePrivacySettings();
   const route = useRoute<PrivacySettingDetailRouteProp>()
   const { settingId, settingTitle, currentValue, onValueChange } = route.params
   
@@ -45,7 +45,7 @@ const PrivacySettingDetail = () => {
   const [selectedOption, setSelectedOption] = useState<PrivacyOption>(currentValue as PrivacyOption)
   
   // Fetch blocked users for this specific privacy setting
-  const { data: allUsers, isLoading: isLoadingBlockedUsers, refetch } = useSearchUsers('')
+  const { data: allUsers, isLoading: isLoadingBlockedUsers, refetch: refetchAllUsers } = useSearchUsers('')
   const unblockUserMutation = useUnblockUser();
 
   // Privacy update mutations
@@ -220,10 +220,10 @@ const PrivacySettingDetail = () => {
       settingId,
       settingTitle,
       onUsersSelected: (userIds: string[]) => {
-        refetch()
+        refetchAllUsers()
       }
     })
-  }, [navigation, settingId, settingTitle, refetch])
+  }, [navigation, settingId, settingTitle, refetchAllUsers])
 
   const handleRemoveUser = useCallback(async (user: any) => {
     try {
@@ -385,7 +385,7 @@ const PrivacySettingDetail = () => {
         customHandle={() => navigation.goBack()}
       />
       
-      {isLoadingBlockedUsers ? (
+      {isLoadingBlockedUsers || isLoadingPrivacyData ? (
         <View className='flex-1 justify-center items-center'>
           <TextPrimary className='text-center text-[#FFFFFF99] text-[14px] font-int-regular'>
             Loading blocked users...

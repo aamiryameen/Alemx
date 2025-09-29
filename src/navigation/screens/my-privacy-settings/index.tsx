@@ -5,8 +5,7 @@ import { useNavigation, useFocusEffect } from '@react-navigation/native'
 import type { MyProfileStackScreenProps } from 'types/navigation'
 import TextPrimary from 'components/typography/text-primary'
 import ArrowRightIcon from 'assets/svgs/arrow-right.svg'
-import { usePrivacySettings, useUpdateSinglePrivacySetting, mapAPIToUIValue } from 'services/privacy/use-privacy-settings'
-import LoadingModal from 'components/modals/loading'
+import { usePrivacySettings, mapAPIToUIValue } from 'services/privacy/use-privacy-settings'
 import ScreenHeader from 'components/screen-header'
 
 interface PrivacySetting {
@@ -29,8 +28,7 @@ const MyPrivacySettings = () => {
   const navigation = useNavigation<MyProfileStackScreenProps<'myPrivacySettings'>['navigation']>()
   
   // API hooks
-  const { data: privacyData, isLoading, refetch: refetchPrivacyData } = usePrivacySettings()
-  const { updateSetting, isLoading: isUpdating } = useUpdateSinglePrivacySetting()
+  const { data: privacyData, isLoading: isLoadingPrivacyData, refetch: refetchPrivacyData } = usePrivacySettings()
   
   // Local state for privacy settings with default values
   const [privacySettings, setPrivacySettings] = useState({
@@ -445,7 +443,7 @@ const MyPrivacySettings = () => {
   const flatListData = createFlatListData();
 
   // Show loading state
-  if (isLoading) {
+  if (isLoadingPrivacyData) {
     return (
       <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
         <ScreenHeader 
@@ -466,7 +464,6 @@ const MyPrivacySettings = () => {
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
-      {isUpdating && <LoadingModal />}
       <ScreenHeader 
         title="Privacy" 
         textStyles='text-xl font-int-bold ml-28'
