@@ -74,7 +74,7 @@ function useSearchUsers(searchValue: string) {
       return lastPageParam + 1;
     },
     initialPageParam: 1,
-    enabled: !!searchValue,
+    enabled: true,
     retry: 2,
     retryDelay: 1000,
     staleTime: 5 * 60 * 1000,
