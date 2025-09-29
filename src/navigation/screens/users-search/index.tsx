@@ -154,13 +154,7 @@ function UsersSearchScreen({ route }: RootStackScreenProps<'UsersSearch'>) {
   }, [searchText]);
 
   const users = useMemo(() => {
-    // if (searchValue) {
-      return searchedUsersData?.pages?.map(i => i.data.users).flat() || [];
-    // } else {
-    //   return (
-    //     savedUsersData?.data?.users?.slice(0, SAVED_SEARCH_USERS_LIMIT) || []
-    //   );
-    // }
+    return searchedUsersData?.pages?.map(i => i.data.users).flat() || [];
   }, [searchedUsersData, savedUsersData, searchValue]);
 
   const renderUser = useCallback(
