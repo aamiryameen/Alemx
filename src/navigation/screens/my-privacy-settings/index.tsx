@@ -1,16 +1,13 @@
-import React, { useState, useEffect } from 'react'
-import { View, Text, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native'
+import React, { useState, useEffect, useCallback } from 'react'
+import { View, TouchableOpacity, ActivityIndicator, Text, FlatList } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { useNavigation } from '@react-navigation/native'
+import { useNavigation, useFocusEffect } from '@react-navigation/native'
 import type { MyProfileStackScreenProps } from 'types/navigation'
-
-import ScreenHeader from 'components/screen-header'
 import TextPrimary from 'components/typography/text-primary'
-import IconButton from 'components/icon-button'
 import ArrowRightIcon from 'assets/svgs/arrow-right.svg'
-import MoreIcon from 'assets/svgs/more.svg'
-import { usePrivacySettings, useUpdateSinglePrivacySetting, mapUIToAPIValue, mapAPIToUIValue } from 'services/privacy/use-privacy-settings'
+import { usePrivacySettings, useUpdateSinglePrivacySetting, mapAPIToUIValue } from 'services/privacy/use-privacy-settings'
 import LoadingModal from 'components/modals/loading'
+import ScreenHeader from 'components/screen-header'
 
 interface PrivacySetting {
   id: string
@@ -32,7 +29,7 @@ const MyPrivacySettings = () => {
   const navigation = useNavigation<MyProfileStackScreenProps<'myPrivacySettings'>['navigation']>()
   
   // API hooks
-  const { data: privacyData, isLoading, error } = usePrivacySettings()
+  const { data: privacyData, isLoading, refetch: refetchPrivacyData } = usePrivacySettings()
   const { updateSetting, isLoading: isUpdating } = useUpdateSinglePrivacySetting()
   
   // Local state for privacy settings with default values
@@ -76,6 +73,13 @@ const MyPrivacySettings = () => {
     reelsComments: 'Everyone',
     reelsRepost: 'Everyone'
   })
+
+  // Refetch data when screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      refetchPrivacyData();
+    }, [refetchPrivacyData])
+  );
 
   // Update local state when API data is available
   useEffect(() => {
@@ -128,24 +132,30 @@ const MyPrivacySettings = () => {
     const setting = privacySections
       .flatMap(section => section.settings)
       .find(s => s.id === settingId)
-    
     if (setting) {
-      navigation.navigate('privacySettingDetail', {
-        settingId: settingId,
-        settingTitle: setting.title,
-        currentValue: setting.subtitle,
-        onValueChange: (newValue: string) => {
-          // The API call is now handled directly in the privacy-setting-detail component
-          // This callback is just for updating the local state
-          console.log(`Privacy setting ${settingId} updated to: ${newValue}`)
-        }
-      })
+      // Handle selectedFriends differently - navigate to addPeople screen
+      if (settingId === 'selectedFriends') {
+        navigation.navigate('addPeople', {
+          settingId: 'selectedFriends',
+          settingTitle: 'Selected Friends',
+          onUsersSelected: (userIds: string[]) => {
+            // Refetch privacy data to update the UI
+            refetchPrivacyData()
+          }
+        })
+      } else {
+        // Handle other privacy settings normally
+        navigation.navigate('privacySettingDetail', {
+          settingId: settingId,
+          settingTitle: setting.title,
+          currentValue: setting.subtitle,
+          onValueChange: (newValue: string) => {
+            // Refetch privacy data to update the UI
+            refetchPrivacyData()
+          }
+        })
+      }
     }
-  }
-
-  const handleAskToEdit = () => {
-    // Implement ask to edit functionality
-    console.log('Ask to edit pressed')
   }
 
   // Render section header
@@ -212,12 +222,12 @@ const MyPrivacySettings = () => {
     {
       title: 'PROFILE',
       settings: [
-        {
-          id: 'profile_visibility',
-          title: 'Who can view my profile',
-          subtitle: privacySettings.profileView,
-          onPress: () => handleSettingPress('profile_visibility')
-        },
+        // {
+        //   id: 'profile_visibility',
+        //   title: 'Who can view my profile',
+        //   subtitle: privacySettings.profileView,
+        //   onPress: () => handleSettingPress('profile_visibility')
+        // },
         {
           id: 'onlineStatus',
           title: 'Who can see if I am online',
@@ -230,12 +240,13 @@ const MyPrivacySettings = () => {
           subtitle: privacySettings.lastSeen,
           onPress: () => handleSettingPress('lastSeen')
         },
-        {
-          id: 'starsVisibility',
-          title: 'Who can see my stars',
-          subtitle: privacySettings.starsVisibility,
-          onPress: () => handleSettingPress('starsVisibility')
-        },
+        // {
+        //   id: 'starsVisibility',
+        //   title: 'Who can see my stars',
+        //   subtitle: privacySettings.starsVisibility,
+        //   blockedUsersList: privacyData?.data?.blocked_users?.profile_stars || [],
+        //   onPress: () => handleSettingPress('starsVisibility')
+        // },
         {
           id: 'followersVisibility',
           title: 'Who can view my followers',
@@ -294,30 +305,34 @@ const MyPrivacySettings = () => {
           subtitle: privacySettings.freeMessages,
           onPress: () => handleSettingPress('freeMessages')
         },
-        {
-          id: 'paidAudioCalls',
-          title: 'Who can make paid audio calls',
-          subtitle: privacySettings.paidAudioCalls,
-          onPress: () => handleSettingPress('paidAudioCalls')
-        },
-        {
-          id: 'freeAudioCalls',
-          title: 'Who can make free audio calls',
-          subtitle: privacySettings.freeAudioCalls,
-          onPress: () => handleSettingPress('freeAudioCalls')
-        },
-        {
-          id: 'paidVideoCalls',
-          title: 'Who can make paid video calls',
-          subtitle: privacySettings.paidVideoCalls,
-          onPress: () => handleSettingPress('paidVideoCalls')
-        },
-        {
-          id: 'freeVideoCalls',
-          title: 'Who can make free video calls',
-          subtitle: privacySettings.freeVideoCalls,
-          onPress: () => handleSettingPress('freeVideoCalls')
-        }
+        // {
+        //   id: 'paidAudioCalls',
+        //   title: 'Who can make paid audio calls',
+        //   subtitle: privacySettings.paidAudioCalls,
+        //   blockedUsersList: privacyData?.data?.blocked_users?.messages || [],
+        //   onPress: () => handleSettingPress('paidAudioCalls')
+        // },
+        // {
+        //   id: 'freeAudioCalls',
+        //   title: 'Who can make free audio calls',
+        //   subtitle: privacySettings.freeAudioCalls,
+        //   blockedUsersList: privacyData?.data?.blocked_users?.messages || [],
+        //   onPress: () => handleSettingPress('freeAudioCalls')
+        // },
+        // {
+        //   id: 'paidVideoCalls',
+        //   title: 'Who can make paid video calls',
+        //   subtitle: privacySettings.paidVideoCalls,
+        //   blockedUsersList: privacyData?.data?.blocked_users?.messages || [],
+        //   onPress: () => handleSettingPress('paidVideoCalls')
+        // },
+        // {
+        //   id: 'freeVideoCalls',
+        //   title: 'Who can make free video calls',
+        //   subtitle: privacySettings.freeVideoCalls,
+        //   blockedUsersList: privacyData?.data?.blocked_users?.messages || [],
+        //   onPress: () => handleSettingPress('freeVideoCalls')
+        // }
       ]
     },
     {
@@ -370,12 +385,13 @@ const MyPrivacySettings = () => {
           subtitle: privacySettings.storiesRepost,
           onPress: () => handleSettingPress('storiesRepost')
         },
-        {
-          id: 'storiesShare',
-          title: 'Who can share my stories',
-          subtitle: privacySettings.storiesShare,
-          onPress: () => handleSettingPress('storiesShare')
-        }
+        // {
+        //   id: 'storiesShare',
+        //   title: 'Who can share my stories',
+        //   subtitle: privacySettings.storiesShare,
+        //   blockedUsersList: privacyData?.data?.blocked_users?.stories_share || [],
+        //   onPress: () => handleSettingPress('storiesShare')
+        // }
       ]
     },
     {
@@ -467,25 +483,6 @@ const MyPrivacySettings = () => {
       />
     </SafeAreaView>
   )
-  //  // Show error state
-  //  if (error) {
-  //   return (
-  //     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
-  //       <ScreenHeader 
-  //         title="Privacy" 
-  //         textStyles='text-xl font-int-bold ml-28'
-  //       />
-  //       <View className='flex-1 justify-center items-center px-6'>
-  //         <Text className='font-inter text-lg font-semibold text-red-400 text-center mb-2'>
-  //           Failed to load privacy settings
-  //         </Text>
-  //         <Text className='font-inter text-sm font-normal text-gray-300 text-center'>
-  //           Please check your internet connection and try again.
-  //         </Text>
-  //       </View>
-  //     </SafeAreaView>
-  //   )
-  // }
 }
 
 export default MyPrivacySettings

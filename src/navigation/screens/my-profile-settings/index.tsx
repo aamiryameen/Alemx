@@ -28,9 +28,6 @@ import { deleteAccount, logout } from 'services/user';
 import EditIcon from 'assets/svgs/edit.svg';
 import BellIcon from 'assets/svgs/block-reels.svg';
 import ProfileIcon from 'assets/svgs/faceIcon.svg';
-import BlacklistIcon from 'assets/svgs/blackList.svg';
-import FaceIdIcon from 'assets/svgs/face-id.svg';
-import KeyIcon from 'assets/svgs/keyboard.svg';
 import LogoutIcon from 'assets/svgs/LockLogOutIcon.svg';
 import LanguageIcon from 'assets/svgs/myLang.svg';
 import InfoIcon from 'assets/svgs/myInfoIcon.svg';
@@ -40,8 +37,6 @@ import NotificationIcon from 'assets/svgs/notification.svg';
 import PrivacyIcon from 'assets/svgs/privacyIcon.svg';
 import ChangePasswordIcon from 'assets/svgs/changePassIcon.svg';
 import ArrowRightIcon from 'assets/svgs/arrow-right.svg';
-import BackIcon from 'assets/svgs/arrow-left-sec.svg';
-import { rgba } from 'react-native-color-matrix-image-filters';
 
 interface SettingsItemProps {
   icon: React.ReactNode;

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react'
-import { View, ScrollView, TouchableOpacity, Alert, Image } from 'react-native'
+import React, { useState, useMemo, useCallback } from 'react'
+import { View, FlatList, TouchableOpacity, Alert, Image } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native'
 import type { MyProfileStackScreenProps, MyProfileStackParamList } from 'types/navigation'
@@ -12,8 +12,7 @@ import LockIcon from 'assets/svgs/lock.svg'
 import PlusIcon from 'assets/svgs/plus.svg'
 import UserIcon from 'assets/svgs/person.svg'
 import XIcon from 'assets/svgs/close.svg'
-import { useBlockedUsers, useUnblockUser } from 'services/privacy/user-privacy-setting-block-user'
-import type { BlockedUser } from 'services/privacy/privacy-setting-block-user'
+import { useUnblockUser } from 'services/privacy/user-privacy-setting-block-user'
 import { 
   useUpdateProfileVisibility,
   useUpdateProfilePrivacy,
@@ -23,17 +22,13 @@ import {
   useUpdateEarningsPrivacy,
   useUpdateDonationsPrivacy,
   useUpdateMessagesPrivacy,
-  mapUIToAPIValue
+  mapUIToAPIValue,
+  usePrivacySettings
 } from 'services/privacy/use-privacy-settings'
+import useSearchUsers from 'services/user/use-search-users'
+import { mapSettingIdToPrivacySection } from 'services/privacy/privacy-setting-block-user'
 
 type PrivacyOption = 'Everyone' | 'Only followers' | 'Only Selected friends' | 'Nobody'
-
-interface PrivacySettingDetailRouteParams {
-  settingId: string
-  settingTitle: string
-  currentValue: string
-  onValueChange?: (newValue: string) => void
-}
 
 type PrivacySettingDetailRouteProp = RouteProp<
   MyProfileStackParamList,
@@ -41,18 +36,16 @@ type PrivacySettingDetailRouteProp = RouteProp<
 >
 
 const PrivacySettingDetail = () => {
-  const navigation = useNavigation<MyProfileStackScreenProps<'privacySettingDetail'>['navigation']>()
+  const navigation = useNavigation<MyProfileStackScreenProps<'privacySettingDetail'>['navigation']>();
+  const { data: privacyData, refetch: refetchPrivacyData } = usePrivacySettings();
   const route = useRoute<PrivacySettingDetailRouteProp>()
   const { settingId, settingTitle, currentValue, onValueChange } = route.params
   
-  // Debug logging
-  console.log('PrivacySettingDetail - settingId:', settingId)
-  console.log('PrivacySettingDetail - settingTitle:', settingTitle)
 
   const [selectedOption, setSelectedOption] = useState<PrivacyOption>(currentValue as PrivacyOption)
   
   // Fetch blocked users for this specific privacy setting
-  const { data: blockedUsersData, isLoading: isLoadingBlockedUsers, refetch } = useBlockedUsers(settingId)
+  const { data: allUsers, isLoading: isLoadingBlockedUsers, refetch } = useSearchUsers('')
   const unblockUserMutation = useUnblockUser();
 
   // Privacy update mutations
@@ -65,39 +58,98 @@ const PrivacySettingDetail = () => {
   const updateDonationsPrivacy = useUpdateDonationsPrivacy();
   const updateMessagesPrivacy = useUpdateMessagesPrivacy();
 
-  
-  // The API returns the blocked users array directly
-  const blockedUsers = Array.isArray(blockedUsersData) ? blockedUsersData : (blockedUsersData?.data || [])
-  
-  // Debug logging
-  console.log('PrivacySettingDetail - blockedUsersData:', blockedUsersData);
-  console.log('PrivacySettingDetail - blockedUsers:', blockedUsers);
-  console.log('PrivacySettingDetail - settingId:', settingId);
-
-  const privacyOptions: { value: PrivacyOption; label: string; icon: React.ReactNode; description?: string }[] = [
+  // Memoize privacy options to prevent recreation on every render
+  const privacyOptions = useMemo(() => [
     {
-      value: 'Everyone',
+      value: 'Everyone' as PrivacyOption,
       label: 'Everyone',
       icon: <EyeIcon width={20} height={20} color="#FFFFFF" />,
     },
     {
-      value: 'Only followers',
+      value: 'Only followers' as PrivacyOption,
       label: 'Only followers',
       icon: <GroupIcon width={20} height={20} color="#FFFFFF" />,
     },
     {
-      value: 'Only Selected friends',
+      value: 'Only Selected friends' as PrivacyOption,
       label: 'Only Selected friends',
       icon: <UserIcon width={20} height={20} color="#FFFFFF" />,
     },
     {
-      value: 'Nobody',
+      value: 'Nobody' as PrivacyOption,
       label: 'Nobody',
       icon: <LockIcon width={20} height={20} color="#FFFFFF" />,
     },
-  ]
+  ], [])
+  
+  // Memoize expensive operations
+  const allSearchedUsers = useMemo(() => {
+    return allUsers?.pages?.map(i => i.data.users).flat() || [];
+  }, [allUsers]);
 
-  const handleOptionSelect = async (option: PrivacyOption) => {
+  const blockedUsers = useMemo(() => {
+    if (!privacyData?.data?.blocked_users) return [];
+    const blockedUsersKey = mapSettingIdToPrivacySection(settingId) as keyof typeof privacyData.data.blocked_users;
+    const blockedUsersIds = privacyData.data.blocked_users[blockedUsersKey] as string[] | undefined;
+    if (Array.isArray(blockedUsersIds) && blockedUsersIds.length > 0) {
+      return allSearchedUsers.filter(user => blockedUsersIds.includes(user.id));
+    }
+    return [];
+  }, [allSearchedUsers, privacyData?.data?.blocked_users, settingId]);
+
+  // Create FlatList data structure
+  const flatListData = useMemo(() => {
+    const data = [];
+    
+    // Add privacy options
+    privacyOptions.forEach((option, index) => {
+      data.push({
+        type: 'privacy_option',
+        id: `privacy_${option.value}`,
+        data: option,
+        index
+      });
+    });
+    
+    // Add section header
+    data.push({
+      type: 'section_header',
+      id: 'dont_show_to_header',
+      data: { title: "DON'T SHOW TO" }
+    });
+    
+    // Add add people button
+    data.push({
+      type: 'add_people_button',
+      id: 'add_people',
+      data: null
+    });
+    
+    // Add blocked users
+    if (blockedUsers && blockedUsers.length > 0) {
+      blockedUsers.forEach((user, index) => {
+        data.push({
+          type: 'blocked_user',
+          id: `blocked_user_${user.id}`,
+          data: user,
+          index
+        });
+      });
+    } else {
+      data.push({
+        type: 'empty_state',
+        id: 'no_blocked_users',
+        data: { 
+          message: 'No blocked users',
+        }
+      });
+    }
+    
+    return data;
+  }, [privacyOptions, blockedUsers, settingId]);
+
+
+  const handleOptionSelect = useCallback(async (option: PrivacyOption) => {
     setSelectedOption(option)
     
     // Map setting ID to API field and call appropriate API
@@ -161,46 +213,41 @@ const PrivacySettingDetail = () => {
       // Revert the selection on error
       setSelectedOption(currentValue as PrivacyOption)
     }
-  }
+  }, [settingId, updateProfileVisibility, updateProfilePrivacy, updatePostsDefaultPrivacy, updateStoriesDefaultPrivacy, updateReelsDefaultPrivacy, updateEarningsPrivacy, updateDonationsPrivacy, updateMessagesPrivacy, onValueChange, currentValue]);
 
-
-  const handleAddPeople = () => {
+  const handleAddPeople = useCallback(() => {
     navigation.navigate('addPeople', {
       settingId,
       settingTitle,
       onUsersSelected: (userIds: string[]) => {
-        // Users are already blocked by the AddPeople screen
-        console.log('Users blocked:', userIds)
-        // Refresh the blocked users list
         refetch()
       }
     })
-  }
+  }, [navigation, settingId, settingTitle, refetch])
 
-  const handleRemoveUser = async (user: any) => {
+  const handleRemoveUser = useCallback(async (user: any) => {
     try {
       // Use the user_id field (string) from BlockedUser interface instead of id (number)
-      const blockedUserId = user.user_id
+      const blockedUserId = user.id
       if (!blockedUserId || typeof blockedUserId !== 'string') {
         console.error('Invalid user ID:', user.user_id)
         Alert.alert('Error', 'Invalid user ID. Please try again.')
         return
       }
       
-      console.log('Removing user:', { blockedUserId, privacySection: settingId, user })
-      
       await unblockUserMutation.mutateAsync({
         blockedUserId: blockedUserId,
         privacySection: settingId
       })
+      refetchPrivacyData()
       Alert.alert('Success', `${user.nickname} has been unblocked.`)
     } catch (error) {
       console.error('Error unblocking user:', error)
       Alert.alert('Error', 'Failed to unblock user. Please try again.')
     }
-  }
+  }, [unblockUserMutation, settingId])
 
-  const renderRadioButton = (isSelected: boolean) => (
+  const renderRadioButton = useCallback((isSelected: boolean) => (
     <View className={`w-5 h-5 rounded-full border-2 ${
       isSelected ? 'border-red bg-red-500' : 'border-gray-400'
     }`}>
@@ -208,9 +255,9 @@ const PrivacySettingDetail = () => {
         <View className='w-2 h-2 rounded-full bg-red-1 border-2 border-red-1 m-auto' />
       )}
     </View>
-  )
+  ), [])
 
-  const renderPrivacyOption = (option: typeof privacyOptions[0]) => (
+  const renderPrivacyOption = useCallback((option: typeof privacyOptions[0]) => (
     <TouchableOpacity
       key={option.value}
       className='flex-row items-center justify-between py-4 px-4 mx-4 rounded-xl mb-2'
@@ -225,16 +272,109 @@ const PrivacySettingDetail = () => {
           <TextPrimary className='text-[16px] font-int-regular text-white mb-1'>
             {option.label}
           </TextPrimary>
-          {option.description && (
-            <TextPrimary className='text-[13px] font-inter font-normal text-[#FFFFFF99]'>
-              {option.description}
-            </TextPrimary>
-          )}
         </View>
       </View>
       {renderRadioButton(selectedOption === option.value)}
     </TouchableOpacity>
-  )
+  ), [handleOptionSelect, renderRadioButton, selectedOption])
+
+  // Memoized component for blocked user item
+  const BlockedUserItem = React.memo(({ user }: { user: any }) => (
+    <View className='flex-row items-center justify-between py-3 px-4 bg-dark-blue-3 mx-4 rounded-xl mb-2'>
+      <View className='flex-row items-center flex-1'>
+        <View className='w-8 h-8 rounded-full mr-3 items-center justify-center'>
+          {user.profile_photo ? (
+            <Image 
+              source={{ uri: user.profile_photo }} 
+              className='w-8 h-8 rounded-full'
+              resizeMode='cover'
+            />
+          ) : (
+            <TextPrimary className='text-white text-sm font-int-regular'>
+              {user.nickname?.charAt(0).toUpperCase() || 'U'}
+            </TextPrimary>
+          )}
+        </View>
+        <View className='flex-1'>
+          <TextPrimary className='text-[16px] font-int-regular text-white'>
+            {user.nickname || 'Unknown User'}
+          </TextPrimary>
+          {user.username && (
+            <TextPrimary className='text-[13px] font-inter font-normal text-[#FFFFFF99]'>
+              @{user.username}
+            </TextPrimary>
+          )}
+        </View>
+      </View>
+      <TouchableOpacity
+        onPress={() => handleRemoveUser(user)}
+        disabled={unblockUserMutation.isPending}
+        className='p-2'
+      >
+        <XIcon width={16} height={16} color="#FFFFFF" />
+      </TouchableOpacity>
+    </View>
+  ))
+
+  // FlatList key extractor
+  const keyExtractor = useCallback((item: any) => item.id, [])
+
+  // FlatList render item
+  const renderFlatListItem = useCallback(({ item }: { item: any }) => {
+    switch (item.type) {
+      case 'privacy_option':
+        return (
+          <View className='mb-2'>
+            {renderPrivacyOption(item.data)}
+          </View>
+        )
+      
+      case 'section_header':
+        return (
+          <View className='mt-6 px-4'>
+            <TextPrimary className='text-[13px] font-inter font-normal text-gray-22 mb-3 uppercase tracking-wide'>
+              {item.data.title}
+            </TextPrimary>
+          </View>
+        )
+      
+      case 'add_people_button':
+        return (
+          <TouchableOpacity
+            className='flex-row items-center py-4 px-4 bg-dark-blue-3 mx-4 rounded-xl'
+            onPress={handleAddPeople}
+            activeOpacity={0.7}
+          >
+            <View className='mr-3'>
+              <PlusIcon width={20} height={20} color="#FFFFFF" />
+            </View>
+            <TextPrimary className='text-[16px] font-int-regular text-white'>
+              Add people
+            </TextPrimary>
+          </TouchableOpacity>
+        )
+      
+      case 'blocked_user':
+        return <BlockedUserItem user={item.data} />
+      
+      case 'empty_state':
+        return (
+          <View className='mt-2 px-4'>
+            <TextPrimary className='text-center text-[#FFFFFF99] text-[14px] font-int-regular'>
+              {item.data.message}
+            </TextPrimary>
+            {item.data.debugInfo && (
+              <TextPrimary className='text-center text-[#FFFFFF99] text-[12px] font-int-regular mt-1'>
+                Debug: {JSON.stringify(item.data.debugInfo)}
+              </TextPrimary>
+            )}
+          </View>
+        )
+      
+      default:
+        return null
+    }
+  }, [renderPrivacyOption, handleAddPeople])
 
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
@@ -245,92 +385,26 @@ const PrivacySettingDetail = () => {
         customHandle={() => navigation.goBack()}
       />
       
-      <ScrollView className='flex-1' showsVerticalScrollIndicator={false}>
-        <View className='py-4'>
-          {/* Privacy Options */}
-          {privacyOptions.map(renderPrivacyOption)}
-          
-          {/* DONT SHOW TO Section */}
-          <View className='mt-6 px-4'>
-            <TextPrimary className='text-[13px] font-inter font-normal text-gray-22 mb-3 uppercase tracking-wide'>
-              DON'T SHOW TO
-            </TextPrimary>
-            
-            <TouchableOpacity
-              className='flex-row items-center py-4 px-4 bg-dark-blue-3 mx-4 rounded-xl'
-              onPress={handleAddPeople}
-              activeOpacity={0.7}
-            >
-              <View className='mr-3'>
-                <PlusIcon width={20} height={20} color="#FFFFFF" />
-              </View>
-              <TextPrimary className='text-[16px] font-int-regular text-white'>
-                Add people
-              </TextPrimary>
-            </TouchableOpacity>
-            
-            {/* Show blocked users if any */}
-            {isLoadingBlockedUsers ? (
-              <View className='mt-2 px-4'>
-                <TextPrimary className='text-center text-[#FFFFFF99] text-[14px] font-int-regular'>
-                  Loading blocked users...
-                </TextPrimary>
-              </View>
-            ) : blockedUsers && blockedUsers.length > 0 ? (
-              <View className='mt-2'>
-                {blockedUsers.map((user) => (
-                  <View
-                    key={user.id}
-                    className='flex-row items-center justify-between py-3 px-4 bg-dark-blue-3 mx-4 rounded-xl mb-2'
-                  >
-                    <View className='flex-row items-center flex-1'>
-                      <View className='w-8 h-8 rounded-full mr-3 items-center justify-center'>
-                        {user.profile_photo ? (
-                          <Image 
-                            source={{ uri: user.profile_photo }} 
-                            className='w-8 h-8 rounded-full'
-                            resizeMode='cover'
-                          />
-                        ) : (
-                          <TextPrimary className='text-white text-sm font-int-regular'>
-                            {user.nickname?.charAt(0).toUpperCase() || 'U'}
-                          </TextPrimary>
-                        )}
-                      </View>
-                      <View className='flex-1'>
-                        <TextPrimary className='text-[16px] font-int-regular text-white'>
-                          {user.nickname || 'Unknown User'}
-                        </TextPrimary>
-                        {user.username && (
-                          <TextPrimary className='text-[13px] font-inter font-normal text-[#FFFFFF99]'>
-                            @{user.username}
-                          </TextPrimary>
-                        )}
-                      </View>
-                    </View>
-                    <TouchableOpacity
-                      onPress={() => handleRemoveUser(user)}
-                      disabled={unblockUserMutation.isPending}
-                      className='p-2'
-                    >
-                      <XIcon width={16} height={16} color="#FFFFFF" />
-                    </TouchableOpacity>
-                  </View>
-                ))}
-              </View>
-            ) : (
-              <View className='mt-2 px-4'>
-                <TextPrimary className='text-center text-[#FFFFFF99] text-[14px] font-int-regular'>
-                  No blocked users
-                </TextPrimary>
-                <TextPrimary className='text-center text-[#FFFFFF99] text-[12px] font-int-regular mt-1'>
-                  Debug: {JSON.stringify({ blockedUsersLength: blockedUsers?.length, settingId })}
-                </TextPrimary>
-              </View>
-            )}
-          </View>
+      {isLoadingBlockedUsers ? (
+        <View className='flex-1 justify-center items-center'>
+          <TextPrimary className='text-center text-[#FFFFFF99] text-[14px] font-int-regular'>
+            Loading blocked users...
+          </TextPrimary>
         </View>
-      </ScrollView>
+      ) : (
+        <FlatList
+          data={flatListData}
+          renderItem={renderFlatListItem}
+          keyExtractor={keyExtractor}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingVertical: 16 }}
+          removeClippedSubviews={true}
+          maxToRenderPerBatch={10}
+          updateCellsBatchingPeriod={50}
+          initialNumToRender={10}
+          windowSize={10}
+        />
+      )}
     </SafeAreaView>
   )
 }

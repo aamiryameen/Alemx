@@ -1,24 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-// import {  unblockUser, getBlockedUsers, blockUsers, blockUser, unBlockUser, type BlockedUser } from './block-user'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { QUERY_KEYS } from 'lib/constants/query-keys'
-import { blockUsers, getBlockedUsers, unblockUser } from './privacy-setting-block-user'
-
-// Hook to get blocked users
-export const useBlockedUsers = (privacySection?: string) => {
-  return useQuery({
-    queryKey: [QUERY_KEYS.blockedUsers, privacySection],
-    queryFn: () => getBlockedUsers(privacySection),
-    retry: 2,
-    retryDelay: 1000,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
-    enabled: !!privacySection // Only fetch when privacy section is provided
-  })
-}
-
-
-
-
+import { blockUsers, unblockUser } from './privacy-setting-block-user'
 
 // Hook to block multiple users for privacy settings
 export const useBlockUsers = () => {

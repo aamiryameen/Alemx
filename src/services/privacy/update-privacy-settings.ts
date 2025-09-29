@@ -8,8 +8,10 @@ export interface BlockedUsers {
   earnings_last_month: string[];
   earnings_total: string[];
   donations: string[];
-  messages: string[];
+  general_messages_visibility: string[];
+  paid_messages_visibility: string[];
   profile_online_status: string[];
+  free_messages_visibility: string[];
   profile_last_seen: string[];
   profile_birthdate: string[];
   profile_followers: string[];
@@ -131,6 +133,7 @@ export const updateProfilePrivacySettings = async (settings: {
   stars_visibility?: PrivacyVisibility;
 }): Promise<{ success: boolean; message?: string }> => {
   try {
+    
     const response = await client.put('/settings/privacy/profile/settings', settings);
     return response.data;
   } catch (error) {

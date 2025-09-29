@@ -1,7 +1,7 @@
-import React, { useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { View, FlatList, TouchableOpacity, TextInput, Alert } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { useNavigation, useRoute, RouteProp } from '@react-navigation/native'
+import { useNavigation, useRoute, RouteProp, useFocusEffect } from '@react-navigation/native'
 import type { MyProfileStackScreenProps, MyProfileStackParamList } from 'types/navigation'
 
 import ScreenHeader from 'components/screen-header'
@@ -11,6 +11,8 @@ import useSearchUsers from 'services/user/use-search-users'
 import type { SearchedUserType } from 'types/services/user'
 import XIcon from 'assets/svgs/close.svg'
 import { useBlockUsers } from 'services/privacy/user-privacy-setting-block-user'
+import { usePrivacySettings } from 'services/privacy/use-privacy-settings'
+import { mapSettingIdToPrivacySection } from 'services/privacy/privacy-setting-block-user'
 interface AddPeopleRouteParams {
   settingId: string
   settingTitle: string
@@ -23,16 +25,30 @@ type AddPeopleRouteProp = RouteProp<
 >
 
 const AddPeople = () => {
-  const navigation = useNavigation<MyProfileStackScreenProps<'addPeople'>['navigation']>()
+  const navigation = useNavigation<MyProfileStackScreenProps<'addPeople'>['navigation']>();
+  const { data: privacyData, refetch: refetchPrivacyData } = usePrivacySettings();
   const route = useRoute<AddPeopleRouteProp>()
-  const { settingId, settingTitle, onUsersSelected } = route.params
-  
-  // Debug logging
-  console.log('AddPeople - settingId:', settingId)
-  console.log('AddPeople - settingTitle:', settingTitle)
+    // Refetch data when screen comes into focus
+    useFocusEffect(
+      useCallback(() => {
+        refetchPrivacyData();
+      }, [refetchPrivacyData])
+    );
+
+  const { settingId, onUsersSelected } = route.params;
 
   const [searchTerm, setSearchTerm] = useState('')
-  const [selectedUsers, setSelectedUsers] = useState<string[]>([])
+  const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (!privacyData?.data?.blocked_users) return;
+    const blockedUsersKey = mapSettingIdToPrivacySection(settingId) as keyof typeof privacyData.data.blocked_users;
+    const blockedUsersIds = privacyData.data.blocked_users[blockedUsersKey] as string[] | undefined;
+    if (Array.isArray(blockedUsersIds) && blockedUsersIds.length > 0) {
+      setSelectedUsers(blockedUsersIds)
+    }
+  }, [privacyData?.data.blocked_users, settingId]);
+
 
   // Use React Query with axios client
   const { 
@@ -81,6 +97,7 @@ const AddPeople = () => {
         privacySection: settingId
       })
       
+      refetchPrivacyData();
       // Call the callback with selected user IDs
       onUsersSelected(selectedUsers)
       

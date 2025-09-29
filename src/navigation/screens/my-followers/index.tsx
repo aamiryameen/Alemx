@@ -33,12 +33,7 @@ import FlagIcon from 'assets/svgs/flag.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
 import ShareIcon from 'assets/svgs/share-story.svg';
 
-type ScreenProps = CompositeScreenProps<
-  RootStackScreenProps<'MyProfile'>,
-  MyProfileStackScreenProps<'MyFollowers'>
->;
-
-function MyFollowersScreen({ navigation }: ScreenProps) {
+function MyFollowersScreen({ navigation }: MyProfileStackScreenProps<'MyFollowers'>) {
   const [searchText, setSearchText] = useState('');
   const rowRefs = useRef<Record<string, View>>({});
   const [activeUser, setActiveUser] = useState<FollowerUser | null>(null);

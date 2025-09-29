@@ -86,54 +86,17 @@ export const unblockUser = async (blockedUserId: string, privacySection: string)
   try {
     // Map the setting ID to the correct API privacy section value
     const apiPrivacySection = mapSettingIdToPrivacySection(privacySection);
-    console.log(">>>>+++++++blockUserId", blockedUserId);
-    console.log(">>>>+++++++privacySection", privacySection);
-    console.log(">>>>+++++++apiPrivacySection", apiPrivacySection);
     
     // Use request body for DELETE request as per API documentation
     const requestBody = {
       blocked_user_id: [blockedUserId], // API expects an array
       privacy_section: apiPrivacySection
     };
-    console.log(">>>>???++++", requestBody)
     
     const response = await client.delete('/settings/privacy/blocked-users', { data: requestBody })
     return response.data
   } catch (error: any) {
     console.error('Error unblocking user:', error)
     throw new Error(error.response?.data?.message || 'Failed to unblock user')
-  }
-}
-
-// Get blocked users for a specific privacy section
-export const getBlockedUsers = async (privacySection?: string): Promise<BlockedUsersResponse> => {
-  try {
-    // Use general endpoint for now without privacy section
-    const endpoint = '/user/block-user';
-    console.log(">>>>+++++++using-general-endpoint", endpoint);
-    
-    const response = await client.get(endpoint);
-    console.log(">>>>>>++++++++=====response---blocked-users", response);
-    
-    // Handle different response structures
-    if (Array.isArray(response.data)) {
-      // If response.data is directly an array, wrap it in the expected structure
-      return {
-        success: true,
-        data: response.data
-      };
-    } else if (response.data && response.data.data) {
-      // If response.data has a nested data property
-      return response.data;
-    } else {
-      // Fallback structure
-      return {
-        success: true,
-        data: response.data || []
-      };
-    }
-  } catch (error: any) {
-    console.error('Error fetching blocked users:', error)
-    throw new Error(error.response?.data?.message || 'Failed to fetch blocked users')
   }
 }
