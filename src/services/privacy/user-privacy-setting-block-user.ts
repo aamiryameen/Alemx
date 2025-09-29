@@ -49,8 +49,12 @@ export const useUnblockUser = () => {
     onSuccess: (data, variables) => {
       // Invalidate blocked users list for this specific privacy section
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.blockedUsers, variables.privacySection] })
+      // Invalidate all blocked users queries to ensure UI updates
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.blockedUsers] })
       // Invalidate search users to update their status
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.searchUsers] })
+      // Force refetch of blocked users for immediate UI update
+      queryClient.refetchQueries({ queryKey: [QUERY_KEYS.blockedUsers] })
     },
     onError: (error) => {
       console.error('Failed to unblock user:', error)

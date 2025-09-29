@@ -73,7 +73,7 @@ const TermsAndConditionsScreen: React.FC = () => {
         textStyles="text-lg font-bold"
       />
 
-      <ScrollView 
+      <ScrollView
         className="flex-1" 
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 20 }}

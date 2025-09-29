@@ -1,5 +1,4 @@
 import client from 'lib/utils/client'
-import { retry } from 'react-native-track-player/lib/src/trackPlayer'
 
 export interface BlockUserResponse {
   success: boolean
@@ -71,7 +70,6 @@ export const blockUsers = async (userIds: string[], privacySection: string): Pro
       privacy_section: apiPrivacySection
     };
     
-    
     const response = await client.post('/settings/privacy/blocked-users', requestBody)
     return response.data
   } catch (error: any) {
@@ -88,8 +86,18 @@ export const unblockUser = async (blockedUserId: string, privacySection: string)
   try {
     // Map the setting ID to the correct API privacy section value
     const apiPrivacySection = mapSettingIdToPrivacySection(privacySection);
+    console.log(">>>>+++++++blockUserId", blockedUserId);
+    console.log(">>>>+++++++privacySection", privacySection);
+    console.log(">>>>+++++++apiPrivacySection", apiPrivacySection);
     
-    const response = await client.delete(`/settings/privacy/blocked-users/${blockedUserId}/${apiPrivacySection}`)
+    // Use request body for DELETE request as per API documentation
+    const requestBody = {
+      blocked_user_id: [blockedUserId], // API expects an array
+      privacy_section: apiPrivacySection
+    };
+    console.log(">>>>???++++", requestBody)
+    
+    const response = await client.delete('/settings/privacy/blocked-users', { data: requestBody })
     return response.data
   } catch (error: any) {
     console.error('Error unblocking user:', error)
@@ -100,22 +108,30 @@ export const unblockUser = async (blockedUserId: string, privacySection: string)
 // Get blocked users for a specific privacy section
 export const getBlockedUsers = async (privacySection?: string): Promise<BlockedUsersResponse> => {
   try {
-    let endpoint = '/user/block-user';
+    // Use general endpoint for now without privacy section
+    const endpoint = '/user/block-user';
+    console.log(">>>>+++++++using-general-endpoint", endpoint);
     
-    // If privacy section is provided, use the privacy-specific endpoint
-    // if (privacySection) {
-    //   const apiPrivacySection = mapSettingIdToPrivacySection(privacySection);
-    //   endpoint = `/settings/privacy/blocked-users/${apiPrivacySection}`;
-    //   console.log(">>>>+++++++using-privacy-specific-endpoint", { privacySection, apiPrivacySection, endpoint });
-    // } else {
-    //   console.log(">>>>+++++++using-general-endpoint", endpoint);
-    // }
-    
-    console.log(">>>>+++++++blocked-user-endpoint", endpoint);
     const response = await client.get(endpoint);
     console.log(">>>>>>++++++++=====response---blocked-users", response);
-   
-    return response.data;
+    
+    // Handle different response structures
+    if (Array.isArray(response.data)) {
+      // If response.data is directly an array, wrap it in the expected structure
+      return {
+        success: true,
+        data: response.data
+      };
+    } else if (response.data && response.data.data) {
+      // If response.data has a nested data property
+      return response.data;
+    } else {
+      // Fallback structure
+      return {
+        success: true,
+        data: response.data || []
+      };
+    }
   } catch (error: any) {
     console.error('Error fetching blocked users:', error)
     throw new Error(error.response?.data?.message || 'Failed to fetch blocked users')
