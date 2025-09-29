@@ -284,7 +284,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "Alemx" */;
+			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "AlemX" */;
 			compatibilityVersion = "Xcode 12.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -621,7 +621,7 @@
 				CODE_SIGN_ENTITLEMENTS = Alemx/Alemx.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 64;
+				CURRENT_PROJECT_VERSION = 65;
 				DEVELOPMENT_TEAM = 7B457JY35G;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Alemx/Info.plist;
@@ -663,7 +663,7 @@
 				CODE_SIGN_ENTITLEMENTS = Alemx/Alemx.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 64;
+				CURRENT_PROJECT_VERSION = 65;
 				DEVELOPMENT_TEAM = 7B457JY35G;
 				INFOPLIST_FILE = Alemx/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Alemx;
@@ -890,7 +890,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "Alemx" */ = {
+		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "AlemX" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				83CBBA201A601CBA00E9B192 /* Debug */,
