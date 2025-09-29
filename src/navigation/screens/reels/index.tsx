@@ -561,10 +561,13 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         if (response?.success) {
           // showSuccessToast('Reel removed from bookmarks');
           setIsVisibleNotice(true);
-          setActiveItem(prev => ({
-            ...prev,
-            is_saved: false
-          }));
+          setActiveItem(prev => {
+            if (!prev) return prev;
+            return {
+              ...prev,
+              is_saved: false
+            };
+          });
         }
       } else {
         const response = await addToBookmarksReel(reel_id);
@@ -572,18 +575,24 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         if (response?.success) {
           // showSuccessToast(response.message);
           setIsVisibleNotice(true);
-          setActiveItem(prev => ({
-            ...prev,
-            is_saved: true
-          }));
+          setActiveItem(prev => {
+            if (!prev) return prev;
+            return {
+              ...prev,
+              is_saved: true
+            };
+          });
         }
         if (response?.is_saved) {
           // showSuccessToast(response.message);
           setIsVisibleNotice(true);
-          setActiveItem(prev => ({
-            ...prev,
-            is_saved: true
-          }));
+          setActiveItem(prev => {
+            if (!prev) return prev;
+            return {
+              ...prev,
+              is_saved: true
+            };
+          });
         }
       }
 
@@ -1002,35 +1011,45 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
               </View>
               {item.poll !== null &&
                 (IS_IOS ? (
-                  <BlurView
-                    blurType={'dark'}
-                    blurAmount={20}
+                  <View
                     style={{
                       marginTop: 10,
                       width: 60,
-                      height: 28,
-                      borderRadius: 14,
-                      overflow: 'hidden',
-                      backgroundColor: 'rgba(0, 0, 0, 0.025)',
-                      justifyContent: 'center',
-                      alignItems: 'center'
+                      height: 28
+                    }}>
+                    <BlurView
+                      blurType={'dark'}
+                      blurAmount={20}
+                      style={{
+                        borderRadius: 14,
+                        overflow: 'hidden',
+                        backgroundColor: 'rgba(0, 0, 0, 0.025)',
+                        flex: 1
+                      }}>
+                      <TouchableOpacity
+                        className='w-full h-full rounded-full justify-center items-center'
+                        onPress={() => handlePollToggle(item)}>
+                        <Text className='font-inter font-medium text-[12px] text-lm-primary'>
+                          Vote
+                        </Text>
+                      </TouchableOpacity>
+                    </BlurView>
+                  </View>
+                ) : (
+                  <View
+                    style={{
+                      marginTop: 10,
+                      width: 60,
+                      height: 28
                     }}>
                     <TouchableOpacity
-                      className='w-full h-full rounded-full justify-center items-center w-[60px] h-[28px]'
+                      className='w-full h-full rounded-full bg-[#6a6f7d] justify-center items-center'
                       onPress={() => handlePollToggle(item)}>
                       <Text className='font-inter font-medium text-[12px] text-lm-primary'>
                         Vote
                       </Text>
                     </TouchableOpacity>
-                  </BlurView>
-                ) : (
-                  <TouchableOpacity
-                    className='mt-2 w-[60px] h-[28px] rounded-full bg-[#6a6f7d] justify-center items-center'
-                    onPress={() => handlePollToggle(item)}>
-                    <Text className='font-inter font-medium text-[12px] text-lm-primary'>
-                      Vote
-                    </Text>
-                  </TouchableOpacity>
+                  </View>
                 ))}
             </View>
             <View className='absolute bottom-[33px] right-6'>
