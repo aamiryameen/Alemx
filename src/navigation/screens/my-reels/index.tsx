@@ -984,7 +984,7 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
                       source={{ uri: item.profile.profile_photo }}
                     />
                     <Text className='font-normal text-[14px] text-center text-lm-primary ml-[10px]'>
-                      Your real
+                      Your Reel
                     </Text>
                   </TouchableOpacity>
                   {item.poll !== null &&
@@ -1347,10 +1347,10 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
     };
   }, []);
 
-  // Show loading modal initially or when loading and no data
-  if (showInitialLoader || (isLoading && reelsData.length === 0)) {
-    return <LoadingModal />;
-  }
+  // // Show loading modal initially or when loading and no data
+  // if (showInitialLoader || (isLoading && reelsData.length === 0)) {
+  //   return <LoadingModal />;
+  // }
 
   return (
     <>
