@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState, useMemo } from 'react'
 import { View, FlatList, TouchableOpacity, TextInput, Alert } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useNavigation, useRoute, RouteProp, useFocusEffect } from '@react-navigation/native'
@@ -39,6 +39,7 @@ const AddPeople = () => {
 
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
+  const [initialSelectedUsers, setInitialSelectedUsers] = useState<string[]>([]);
 
   useEffect(() => {
     if (!privacyData?.data?.blocked_users) return;
@@ -46,6 +47,7 @@ const AddPeople = () => {
     const blockedUsersIds = privacyData.data.blocked_users[blockedUsersKey] as string[] | undefined;
     if (Array.isArray(blockedUsersIds) && blockedUsersIds.length > 0) {
       setSelectedUsers(blockedUsersIds)
+      setInitialSelectedUsers(blockedUsersIds)
     }
   }, [privacyData?.data.blocked_users, settingId]);
 
@@ -66,6 +68,11 @@ const AddPeople = () => {
   // Extract users from infinite query data structure
   const users = searchData?.pages?.flatMap(page => page.data?.users || []) || []
   
+  // Check if there are changes from initial state
+  const hasChanges = useMemo(() => {
+    if (selectedUsers.length !== initialSelectedUsers.length) return true;
+    return !selectedUsers.every(userId => initialSelectedUsers.includes(userId));
+  }, [selectedUsers, initialSelectedUsers])
 
   const handleUserSelect = (userId: string) => {
     setSelectedUsers(prev => {
@@ -130,10 +137,13 @@ const AddPeople = () => {
 
   const renderUserItem = (user: SearchedUserType) => {
     const isSelected = selectedUsers.includes(user.id)
+    const isInitialSelected = initialSelectedUsers.includes(user.id)
     
     return (
       <TouchableOpacity
         key={user.id}
+        disabled={isInitialSelected}
+        style={{ opacity: isInitialSelected ? 0.5 : 1 }}
         className='flex-row items-center justify-between py-4 px-4 mx-4 rounded-xl mb-2'
         onPress={() => handleUserSelect(user.id)}
         activeOpacity={0.7}
@@ -283,13 +293,13 @@ const AddPeople = () => {
       {selectedUsers.length > 0 && (
         <View className='px-4 pb-4'>
            <TouchableOpacity
-             className={`py-4 rounded-xl ${blockUsersMutation.isPending ? 'bg-gray-400' : 'bg-white'}`}
+             className={`py-4 rounded-xl ${blockUsersMutation.isPending || !hasChanges ? 'bg-gray-400' : 'bg-white'}`}
              onPress={handleAddUsers}
              activeOpacity={0.8}
-             disabled={blockUsersMutation.isPending}
+             disabled={blockUsersMutation.isPending || !hasChanges}
            >
              <View className='flex-row items-center justify-center gap-2'>
-               <TextPrimary className={`text-[16px] font-int-regular ${blockUsersMutation.isPending ? 'text-gray-600' : 'text-dark-blue-3'}`}>
+               <TextPrimary className={`text-[16px] font-int-regular ${blockUsersMutation.isPending || !hasChanges ? 'text-gray-600' : 'text-dark-blue-3'}`}>
                  {blockUsersMutation.isPending ? 'Blocking...' : 'Add'}
                </TextPrimary>
                {!blockUsersMutation.isPending && (
