@@ -1,3 +1,5 @@
+
+
 export const ReelsConfig = {
   gerReelsComments: '/reels/comments/',
   gerReplyReelsComments: 'reels/comments/reply/',
@@ -14,6 +16,7 @@ export const ReelsConfig = {
   myReels: '/reels/',
   deleteReel: '/reels/',
   addToArchiveReel: '/reels/archive/?reel_id=',
+  notInterestedeReel: '/reels/not-interested/?reel_id=',
   saveReel: '/reels/save/',
   getOneReel: '/reels/',
   statReel: '/reels/statistics/?reel_id=',

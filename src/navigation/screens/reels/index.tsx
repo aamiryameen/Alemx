@@ -63,6 +63,7 @@ import { unlikeReel } from 'services/reels/unlike-reel';
 import { reportReel } from 'services/reels/report-reel';
 import {
   addToBookmarksReel,
+  notInterestedReel,
   removeFromBookmarksReel
 } from 'services/reels/add-to-bookmarks';
 import { getOneReel } from 'services/reels/get-one-reel';
@@ -94,6 +95,7 @@ import MarkerReelsIcon from 'assets/svgs/marker-reels.svg';
 import { BlurView } from '@react-native-community/blur';
 import PollReels from 'components/poll-reels';
 import NoticeTimeHide from 'components/notice-time-hide';
+import { notInterestedeReel } from 'services/reels/add-to-archive';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -530,9 +532,9 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     {
       title: 'NOT_INTERESTED',
       svg: <DislikeReelsIcon />,
-      onPress: () => {
-        handlePressOutside();
-      }
+     
+        onPress: () => handleNotInterestedReel(activeItem?.reel_id as string)
+      
     },
     {
       title: 'Settings',
@@ -551,6 +553,29 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
       customColor: 'text-[#ff8000]'
     }
   ];
+
+  async function handleNotInterestedReel(reel_id: string) {
+    if (reel_id) {
+      try {
+        const response = await notInterestedeReel(reel_id);
+        if (response?.success === false) {
+          showErrorToast('Error while adding to not interested');
+        } else {
+          // Remove the reel from the list when successfully archived
+          setStoredReels(prevReels =>
+            prevReels.filter(reel => reel.reel_id !== reel_id)
+          );
+          showSuccessToast('Reel added to not interested');
+          // setIsVisibleTimeHide(true);
+        }
+        handlePressOutside();
+        // setIsVisibleTimeHide(true);
+      } catch (e) {
+        console.error('Error adding to archive: ' + e);
+        showErrorToast('Failed to archive the reel');
+      }
+    }
+  }
 
   async function handleAddToBookmarksReel(reel_id: string) {
     console.log('activeItem', JSON.stringify(activeItem?.is_saved, null, 2));
