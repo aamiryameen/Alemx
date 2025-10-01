@@ -1,3 +1,5 @@
+import 'react-native-reanimated'
+import 'react-native-gesture-handler'
 // In App.js in a new project
 import "./global.css"
 import * as React from 'react';

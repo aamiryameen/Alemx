@@ -18,7 +18,7 @@ import ReanimatedCarousel, {
   CarouselRenderItem
 } from 'react-native-reanimated-carousel';
 import Video from 'react-native-video';
-import * as DocumentPicker from 'react-native-document-picker';
+import * as DocumentPicker from '@react-native-documents/picker';
 
 import ScreenHeader from 'components/screen-header';
 import IconButton from 'components/icon-button';

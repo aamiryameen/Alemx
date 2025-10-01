@@ -18,7 +18,7 @@ import {
 } from 'react-native-image-picker';
 
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import * as DocumentPicker from 'react-native-document-picker';
+import * as DocumentPicker from '@react-native-documents/picker';
 import axios from 'axios';
 
 import ActionSheet from 'components/bottom-sheets/action-sheet';
