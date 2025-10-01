@@ -36,11 +36,13 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Capture Image</string>
+	<string>We need access to your camera to enable you to take photos for your profile and upload them. Your photos will be used for enhancing your profile experience and will not be shared without your consent.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Turning on microphone access allows us to record voices for your story.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string></string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Capture Video</string>
+	<string>Turning on microphone access allows us to record voices for your story.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Select image/video from photos </string>
 	<key>RCTNewArchEnabled</key>
