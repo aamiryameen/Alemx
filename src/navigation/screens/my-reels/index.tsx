@@ -653,7 +653,6 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
         if (response?.success === false && response?.error === 'ReelArchived') {
           showErrorToast('This reel is already in your archive');
         } else {
-          // Remove the reel from the list when successfully archived
           setStoredReels(prevReels =>
             prevReels.filter(reel => reel.reel_id !== reel_id)
           );
