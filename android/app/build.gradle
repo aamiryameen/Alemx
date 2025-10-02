@@ -74,6 +74,8 @@ def enableProguardInReleaseBuilds = false
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
+def MAPS_API_KEY = project.findProperty('MAPS_API_KEY') ?: ""
+
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
@@ -86,6 +88,9 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
+         if (MAPS_API_KEY) {
+            resValue "string", "google_maps_key", MAPS_API_KEY
+        }
     }
     signingConfigs {
         debug {

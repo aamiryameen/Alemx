@@ -3,6 +3,8 @@ import React
 import React_RCTAppDelegate
 import Firebase
 import ReactAppDependencyProvider
+import GoogleMaps
+import FBSDKCoreKit
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -18,6 +20,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     let delegate = ReactNativeDelegate()
     let factory = RCTReactNativeFactory(delegate: delegate)
     delegate.dependencyProvider = RCTAppDependencyProvider()
+    
+    GMSServices.provideAPIKey("AIzaSyB7yi8GPQpz0xRyIjX-lKiCGGo2jgMd8mE")
+
     FirebaseApp.configure()
     reactNativeDelegate = delegate
     reactNativeFactory = factory
@@ -29,8 +34,17 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
       in: window,
       launchOptions: launchOptions
     )
+      // Initialize FBSDK
+    ApplicationDelegate.shared.application(
+      application,
+      didFinishLaunchingWithOptions: launchOptions
+    )
 
     return true
+  }
+  // Handle login redirects
+  func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
+    return ApplicationDelegate.shared.application(app, open: url, options: options)
   }
 }
 
