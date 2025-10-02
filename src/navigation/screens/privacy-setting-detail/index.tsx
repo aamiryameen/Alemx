@@ -161,60 +161,60 @@ const PrivacySettingDetail = () => {
           // Use the master switch endpoint for profile visibility
           await updateProfileVisibility.mutateAsync(apiValue)
         } else if (settingId === 'onlineStatus') {
-        await updateProfilePrivacy.mutateAsync({ online_status_visibility: apiValue })
-      } else if (settingId === 'lastSeen') {
-        await updateProfilePrivacy.mutateAsync({ last_seen_visibility: apiValue })
-      } else if (settingId === 'birthdate') {
-        await updateProfilePrivacy.mutateAsync({ birthdate_visibility: apiValue })
-      } else if (settingId === 'starsVisibility') {
-        await updateProfilePrivacy.mutateAsync({ stars_visibility: apiValue })
-      } else if (settingId === 'followersVisibility') {
-        await updateProfilePrivacy.mutateAsync({ followers_visibility: apiValue })
-      } else if (settingId === 'balanceVisibility') {
-        await updateEarningsPrivacy.mutateAsync({ earnings_balance_visibility: apiValue })
-      } else if (settingId === 'lastMonthProfit') {
-        await updateEarningsPrivacy.mutateAsync({ earnings_last_month_visibility: apiValue })
-      } else if (settingId === 'totalEarnings') {
-        await updateEarningsPrivacy.mutateAsync({ earnings_total_visibility: apiValue })
-      } else if (settingId === 'donations') {
-        await updateDonationsPrivacy.mutateAsync({ donation_access: apiValue })
-      } else if (settingId === 'paidMessages') {
-        await updateMessagesPrivacy.mutateAsync({ paid_messages_visibility: apiValue })
-      } else if (settingId === 'freeMessages') {
-        await updateMessagesPrivacy.mutateAsync({ free_messages_visibility: apiValue })
-      } else if (settingId === 'postsView') {
-        await updatePostsDefaultPrivacy.mutateAsync({ posts_view_privacy_default: apiValue })
-      } else if (settingId === 'postsComments') {
-        await updatePostsDefaultPrivacy.mutateAsync({ posts_comment_privacy_default: apiValue })
-      } else if (settingId === 'postsRepost') {
-        await updatePostsDefaultPrivacy.mutateAsync({ posts_repost_privacy_default: apiValue })
-      } else if (settingId === 'postsShare') {
-        await updatePostsDefaultPrivacy.mutateAsync({ posts_share_privacy_default: apiValue })
-      } else if (settingId === 'storiesView') {
-        await updateStoriesDefaultPrivacy.mutateAsync({ stories_view_privacy_default: apiValue })
-      } else if (settingId === 'storiesReply') {
-        await updateStoriesDefaultPrivacy.mutateAsync({ stories_reply_privacy_default: apiValue })
-      } else if (settingId === 'storiesRepost') {
-        await updateStoriesDefaultPrivacy.mutateAsync({ stories_repost_privacy_default: apiValue })
-      } else if (settingId === 'storiesShare') {
-        await updateStoriesDefaultPrivacy.mutateAsync({ stories_share_privacy_default: apiValue })
-      } else if (settingId === 'reelsView') {
-        await updateReelsDefaultPrivacy.mutateAsync({ reels_view_privacy_default: apiValue })
-      } else if (settingId === 'reelsComments') {
-        await updateReelsDefaultPrivacy.mutateAsync({ reels_comment_privacy_default: apiValue })
-      } else if (settingId === 'reelsShare') {
-        await updateReelsDefaultPrivacy.mutateAsync({ reels_share_privacy_default: apiValue })
-      } else if (settingId === 'freeAudioCalls') {
-        await updateMessagesPrivacy.mutateAsync({ free_audio_calls_visibility: apiValue })
-      } else if (settingId === 'paidAudioCalls') {
-        await updateMessagesPrivacy.mutateAsync({ paid_audio_calls_visibility: apiValue })
-      } else if (settingId === 'freeVideoCalls') {
-        await updateMessagesPrivacy.mutateAsync({ free_video_calls_visibility: apiValue })
-      } else if (settingId === 'paidVideoCalls') {
-        await updateMessagesPrivacy.mutateAsync({ paid_video_calls_visibility: apiValue })
-      } else if (settingId === 'reelsRepost') {
-        await updateReelsDefaultPrivacy.mutateAsync({reels_repost_privacy_default: apiValue })
-      }
+          await updateProfilePrivacy.mutateAsync({ online_status_visibility: apiValue })
+        } else if (settingId === 'lastSeen') {
+          await updateProfilePrivacy.mutateAsync({ last_seen_visibility: apiValue })
+        } else if (settingId === 'birthdate') {
+          await updateProfilePrivacy.mutateAsync({ birthdate_visibility: apiValue })
+        } else if (settingId === 'starsVisibility') {
+          await updateProfilePrivacy.mutateAsync({ stars_visibility: apiValue })
+        } else if (settingId === 'followersVisibility') {
+          await updateProfilePrivacy.mutateAsync({ followers_visibility: apiValue })
+        } else if (settingId === 'balanceVisibility') {
+          await updateEarningsPrivacy.mutateAsync({ earnings_balance_visibility: apiValue })
+        } else if (settingId === 'lastMonthProfit') {
+          await updateEarningsPrivacy.mutateAsync({ earnings_last_month_visibility: apiValue })
+        } else if (settingId === 'totalEarnings') {
+          await updateEarningsPrivacy.mutateAsync({ earnings_total_visibility: apiValue })
+        } else if (settingId === 'donations') {
+          await updateDonationsPrivacy.mutateAsync({ donation_access: apiValue })
+        } else if (settingId === 'paidMessages') {
+          await updateMessagesPrivacy.mutateAsync({ paid_messages_visibility: apiValue })
+        } else if (settingId === 'freeMessages') {
+          await updateMessagesPrivacy.mutateAsync({ free_messages_visibility: apiValue })
+        } else if (settingId === 'postsView') {
+          await updatePostsDefaultPrivacy.mutateAsync({ posts_view_privacy_default: apiValue })
+        } else if (settingId === 'postsComments') {
+          await updatePostsDefaultPrivacy.mutateAsync({ posts_comment_privacy_default: apiValue })
+        } else if (settingId === 'postsRepost') {
+          await updatePostsDefaultPrivacy.mutateAsync({ posts_repost_privacy_default: apiValue })
+        } else if (settingId === 'postsShare') {
+          await updatePostsDefaultPrivacy.mutateAsync({ posts_share_privacy_default: apiValue })
+        } else if (settingId === 'storiesView') {
+          await updateStoriesDefaultPrivacy.mutateAsync({ stories_view_privacy_default: apiValue })
+        } else if (settingId === 'storiesReply') {
+          await updateStoriesDefaultPrivacy.mutateAsync({ stories_reply_privacy_default: apiValue })
+        } else if (settingId === 'storiesRepost') {
+          await updateStoriesDefaultPrivacy.mutateAsync({ stories_repost_privacy_default: apiValue })
+        } else if (settingId === 'storiesShare') {
+          await updateStoriesDefaultPrivacy.mutateAsync({ stories_share_privacy_default: apiValue })
+        } else if (settingId === 'reelsView') {
+          await updateReelsDefaultPrivacy.mutateAsync({ reels_view_privacy_default: apiValue })
+        } else if (settingId === 'reelsComments') {
+          await updateReelsDefaultPrivacy.mutateAsync({ reels_comment_privacy_default: apiValue })
+        } else if (settingId === 'reelsShare') {
+          await updateReelsDefaultPrivacy.mutateAsync({ reels_share_privacy_default: apiValue })
+        } else if (settingId === 'freeAudioCalls') {
+          await updateMessagesPrivacy.mutateAsync({ free_audio_calls_visibility: apiValue })
+        } else if (settingId === 'paidAudioCalls') {
+          await updateMessagesPrivacy.mutateAsync({ paid_audio_calls_visibility: apiValue })
+        } else if (settingId === 'freeVideoCalls') {
+          await updateMessagesPrivacy.mutateAsync({ free_video_calls_visibility: apiValue })
+        } else if (settingId === 'paidVideoCalls') {
+          await updateMessagesPrivacy.mutateAsync({ paid_video_calls_visibility: apiValue })
+        } else if (settingId === 'reelsRepost') {
+          await updateReelsDefaultPrivacy.mutateAsync({reels_repost_privacy_default: apiValue })
+        }
       
       // Call the onValueChange callback if provided
       if (onValueChange) {
