@@ -4,72 +4,76 @@ import client from 'lib/utils/client';
 export type PrivacyVisibility = 'EVERYONE' | 'FOLLOWERS' | 'NOBODY' | 'SELECTED_FRIENDS';
 
 export interface BlockedUsers {
-  earnings_balance: string[];
-  earnings_last_month: string[];
-  earnings_total: string[];
-  donations: string[];
-  general_messages_visibility: string[];
-  paid_messages_visibility: string[];
-  profile_online_status: string[];
-  free_messages_visibility: string[];
-  profile_last_seen: string[];
-  profile_birthdate: string[];
-  profile_followers: string[];
-  profile_photos: string[];
-  profile_videos: string[];
-  posts_view: string[];
-  posts_comment: string[];
-  posts_repost: string[];
-  posts_share: string[];
-  stories_view: string[];
-  stories_reply: string[];
-  stories_repost: string[];
-  reels_view: string[];
-  reels_comment: string[];
-  reels_repost: string[];
-  reels_share: string[];
+  earnings_balance: string[]
+  earnings_last_month: string[]
+  earnings_total: string[]
+  donations: string[]
+  messages: string[]
+  free_audio_calls: string[]
+  paid_audio_calls: string[]
+  free_video_calls: string[]
+  paid_video_calls: string[]
+  profile_online_status: string[]
+  profile_last_seen: string[]
+  profile_birthdate: string[]
+  profile_followers: string[]
+  profile_photos: string[]
+  profile_videos: string[]
+  posts_view: string[]
+  posts_comment: string[]
+  posts_repost: string[]
+  posts_share: string[]
+  stories_view: string[]
+  stories_reply: string[]
+  stories_repost: string[]
+  reels_view: string[]
+  reels_comment: string[]
+  reels_repost: string[]
+  reels_share: string[]
 }
 
 export interface PrivacySettingsData {
-  id: number;
-  user_id: number;
-  profile_visibility: PrivacyVisibility;
-  earnings_balance_visibility: PrivacyVisibility;
-  earnings_last_month_visibility: PrivacyVisibility;
-  earnings_total_visibility: PrivacyVisibility;
-  donation_access: PrivacyVisibility;
-  general_messages_visibility: PrivacyVisibility;
-  paid_messages_visibility: PrivacyVisibility;
-  free_messages_visibility: PrivacyVisibility;
-  online_status_visibility: PrivacyVisibility;
-  last_seen_visibility: PrivacyVisibility;
-  birthdate_visibility: PrivacyVisibility;
-  followers_visibility: PrivacyVisibility;
-  photos_visibility: PrivacyVisibility;
-  videos_visibility: PrivacyVisibility;
-  stars_visibility: PrivacyVisibility;
-  stories_view_privacy_default: PrivacyVisibility;
-  stories_reply_privacy_default: PrivacyVisibility;
-  stories_repost_privacy_default: PrivacyVisibility;
-  auto_save_stories_default: boolean;
-  posts_view_privacy_default: PrivacyVisibility;
-  posts_comment_privacy_default: PrivacyVisibility;
-  posts_repost_privacy_default: PrivacyVisibility;
-  posts_share_privacy_default: PrivacyVisibility;
-  reels_view_privacy_default: PrivacyVisibility;
-  reels_comment_privacy_default: PrivacyVisibility;
-  reels_repost_privacy_default: PrivacyVisibility;
-  reels_share_privacy_default: PrivacyVisibility;
-  created_at: string;
-  updated_at: string;
-  selected_friends: string[];
-  blocked_users: BlockedUsers;
+  id: number
+  user_id: number
+  profile_visibility: PrivacyVisibility
+  earnings_balance_visibility: PrivacyVisibility
+  earnings_last_month_visibility: PrivacyVisibility
+  earnings_total_visibility: PrivacyVisibility
+  donation_access: PrivacyVisibility
+  general_messages_visibility: PrivacyVisibility
+  paid_messages_visibility: PrivacyVisibility
+  free_messages_visibility: PrivacyVisibility
+  free_audio_calls_visibility: PrivacyVisibility
+  paid_audio_calls_visibility: PrivacyVisibility
+  free_video_calls_visibility: PrivacyVisibility
+  paid_video_calls_visibility: PrivacyVisibility
+  online_status_visibility: PrivacyVisibility
+  last_seen_visibility: PrivacyVisibility
+  birthdate_visibility: PrivacyVisibility
+  followers_visibility: PrivacyVisibility
+  photos_visibility: PrivacyVisibility
+  videos_visibility: PrivacyVisibility
+  stars_visibility: PrivacyVisibility
+  stories_view_privacy_default: PrivacyVisibility
+  stories_reply_privacy_default: PrivacyVisibility
+  stories_repost_privacy_default: PrivacyVisibility
+  stories_share_privacy_default: PrivacyVisibility
+  posts_view_privacy_default: PrivacyVisibility
+  posts_comment_privacy_default: PrivacyVisibility
+  posts_repost_privacy_default: PrivacyVisibility
+  posts_share_privacy_default: PrivacyVisibility
+  reels_view_privacy_default: PrivacyVisibility
+  reels_comment_privacy_default: PrivacyVisibility
+  reels_repost_privacy_default: PrivacyVisibility
+  reels_share_privacy_default: PrivacyVisibility
+  created_at: string
+  updated_at: string
+  selected_friends: string[]
+  blocked_users: BlockedUsers
 }
-
 export interface PrivacySettingsResponse {
-  success: boolean;
-  data: PrivacySettingsData;
-  message?: string;
+  success: boolean
+  data: PrivacySettingsData
 }
 
 /**
@@ -248,6 +252,10 @@ export const updateMessagesPrivacy = async (settings: {
   general_messages_visibility?: PrivacyVisibility;
   paid_messages_visibility?: PrivacyVisibility;
   free_messages_visibility?: PrivacyVisibility;
+  free_audio_calls_visibility?: PrivacyVisibility;
+  paid_audio_calls_visibility?: PrivacyVisibility;
+  free_video_calls_visibility?: PrivacyVisibility;
+  paid_video_calls_visibility?: PrivacyVisibility;
 }): Promise<{ success: boolean; message?: string }> => {
   try {
     const response = await client.put('/settings/privacy/messages', settings);

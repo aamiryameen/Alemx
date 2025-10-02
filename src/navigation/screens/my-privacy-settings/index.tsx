@@ -36,6 +36,7 @@ const MyPrivacySettings = () => {
     profileView: 'Everyone',
     onlineStatus: 'Everyone',
     lastSeen: 'Everyone',
+    birthdate: 'Everyone',
     starsVisibility: 'Everyone',
     followersVisibility: 'Everyone',
     selectedFriends: 6,
@@ -69,7 +70,8 @@ const MyPrivacySettings = () => {
     // Reels settings
     reelsView: 'Everyone',
     reelsComments: 'Everyone',
-    reelsRepost: 'Everyone'
+    reelsRepost: 'Everyone',
+    reelsShare: 'Everyone',
   })
 
   // Refetch data when screen comes into focus
@@ -88,6 +90,7 @@ const MyPrivacySettings = () => {
         profileView: mapAPIToUIValue(apiData.profile_visibility),
         onlineStatus: mapAPIToUIValue(apiData.online_status_visibility),
         lastSeen: mapAPIToUIValue(apiData.last_seen_visibility),
+        birthdate: mapAPIToUIValue(apiData.birthdate_visibility),
         starsVisibility: mapAPIToUIValue(apiData.stars_visibility),
         followersVisibility: mapAPIToUIValue(apiData.followers_visibility),
         selectedFriends: apiData.selected_friends.length,
@@ -101,10 +104,10 @@ const MyPrivacySettings = () => {
         // Communication settings - map from API values to UI values
         paidMessages: mapAPIToUIValue(apiData.paid_messages_visibility),
         freeMessages: mapAPIToUIValue(apiData.free_messages_visibility),
-        paidAudioCalls: mapAPIToUIValue(apiData.general_messages_visibility), // Using general messages for audio calls
-        freeAudioCalls: mapAPIToUIValue(apiData.general_messages_visibility),
-        paidVideoCalls: mapAPIToUIValue(apiData.general_messages_visibility), // Using general messages for video calls
-        freeVideoCalls: mapAPIToUIValue(apiData.general_messages_visibility),
+        paidAudioCalls: mapAPIToUIValue(apiData.paid_audio_calls_visibility), // Using general messages for audio calls
+        freeAudioCalls: mapAPIToUIValue(apiData.free_audio_calls_visibility),
+        paidVideoCalls: mapAPIToUIValue(apiData.paid_video_calls_visibility), // Using general messages for video calls
+        freeVideoCalls: mapAPIToUIValue(apiData.free_video_calls_visibility),
         
         // Posts settings - map from API values to UI values
         postsView: mapAPIToUIValue(apiData.posts_view_privacy_default),
@@ -116,12 +119,14 @@ const MyPrivacySettings = () => {
         storiesView: mapAPIToUIValue(apiData.stories_view_privacy_default),
         storiesReply: mapAPIToUIValue(apiData.stories_reply_privacy_default),
         storiesRepost: mapAPIToUIValue(apiData.stories_repost_privacy_default),
-        storiesShare: mapAPIToUIValue(apiData.stories_view_privacy_default), // Using view privacy for share
+        storiesShare: mapAPIToUIValue(apiData.stories_share_privacy_default), // Using view privacy for share
         
         // Reels settings - map from API values to UI values
         reelsView: mapAPIToUIValue(apiData.reels_view_privacy_default),
         reelsComments: mapAPIToUIValue(apiData.reels_comment_privacy_default),
-        reelsRepost: mapAPIToUIValue(apiData.reels_repost_privacy_default)
+        reelsRepost: mapAPIToUIValue(apiData.reels_repost_privacy_default),
+        reelsShare: mapAPIToUIValue(apiData.reels_share_privacy_default)
+
       })
     }
   }, [privacyData])
@@ -222,10 +227,10 @@ const MyPrivacySettings = () => {
       title: 'PROFILE',
       settings: [
         {
-          id: 'profile_visibility',
+          id: 'profileView',
           title: 'Who can view my profile',
           subtitle: privacySettings.profileView,
-          onPress: () => handleSettingPress('profile_visibility')
+          onPress: () => handleSettingPress('profileView')
         },
         {
           id: 'onlineStatus',
@@ -238,6 +243,12 @@ const MyPrivacySettings = () => {
           title: 'Who can see when I was online',
           subtitle: privacySettings.lastSeen,
           onPress: () => handleSettingPress('lastSeen')
+        },
+        {
+          id: 'birthdate',
+          title: 'Who can view my date of birth',
+          subtitle: privacySettings.birthdate,
+          onPress: () => handleSettingPress('birthdate')
         },
         {
           id: 'starsVisibility',
@@ -303,34 +314,30 @@ const MyPrivacySettings = () => {
           subtitle: privacySettings.freeMessages,
           onPress: () => handleSettingPress('freeMessages')
         },
-        // {
-        //   id: 'paidAudioCalls',
-        //   title: 'Who can make paid audio calls',
-        //   subtitle: privacySettings.paidAudioCalls,
-        //   blockedUsersList: privacyData?.data?.blocked_users?.messages || [],
-        //   onPress: () => handleSettingPress('paidAudioCalls')
-        // },
-        // {
-        //   id: 'freeAudioCalls',
-        //   title: 'Who can make free audio calls',
-        //   subtitle: privacySettings.freeAudioCalls,
-        //   blockedUsersList: privacyData?.data?.blocked_users?.messages || [],
-        //   onPress: () => handleSettingPress('freeAudioCalls')
-        // },
-        // {
-        //   id: 'paidVideoCalls',
-        //   title: 'Who can make paid video calls',
-        //   subtitle: privacySettings.paidVideoCalls,
-        //   blockedUsersList: privacyData?.data?.blocked_users?.messages || [],
-        //   onPress: () => handleSettingPress('paidVideoCalls')
-        // },
-        // {
-        //   id: 'freeVideoCalls',
-        //   title: 'Who can make free video calls',
-        //   subtitle: privacySettings.freeVideoCalls,
-        //   blockedUsersList: privacyData?.data?.blocked_users?.messages || [],
-        //   onPress: () => handleSettingPress('freeVideoCalls')
-        // }
+        {
+          id: 'paidAudioCalls',
+          title: 'Who can make paid audio calls',
+          subtitle: privacySettings.paidAudioCalls,
+          onPress: () => handleSettingPress('paidAudioCalls')
+        },
+        {
+          id: 'freeAudioCalls',
+          title: 'Who can make free audio calls',
+          subtitle: privacySettings.freeAudioCalls,
+          onPress: () => handleSettingPress('freeAudioCalls')
+        },
+        {
+          id: 'paidVideoCalls',
+          title: 'Who can make paid video calls',
+          subtitle: privacySettings.paidVideoCalls,
+          onPress: () => handleSettingPress('paidVideoCalls')
+        },
+        {
+          id: 'freeVideoCalls',
+          title: 'Who can make free video calls',
+          subtitle: privacySettings.freeVideoCalls,
+          onPress: () => handleSettingPress('freeVideoCalls')
+        }
       ]
     },
     {
@@ -383,13 +390,12 @@ const MyPrivacySettings = () => {
           subtitle: privacySettings.storiesRepost,
           onPress: () => handleSettingPress('storiesRepost')
         },
-        // {
-        //   id: 'storiesShare',
-        //   title: 'Who can share my stories',
-        //   subtitle: privacySettings.storiesShare,
-        //   blockedUsersList: privacyData?.data?.blocked_users?.stories_share || [],
-        //   onPress: () => handleSettingPress('storiesShare')
-        // }
+        {
+          id: 'storiesShare',
+          title: 'Who can share my stories',
+          subtitle: privacySettings.storiesShare,
+          onPress: () => handleSettingPress('storiesShare')
+        }
       ]
     },
     {
@@ -412,6 +418,12 @@ const MyPrivacySettings = () => {
           title: 'Who can repost my reels',
           subtitle: privacySettings.reelsRepost,
           onPress: () => handleSettingPress('reelsRepost')
+        },
+        {
+          id: 'reelsShare',
+          title: 'Who can share my reels',
+          subtitle: privacySettings.reelsShare,
+          onPress: () => handleSettingPress('reelsShare')
         }
       ]
     }

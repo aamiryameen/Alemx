@@ -157,13 +157,15 @@ const PrivacySettingDetail = () => {
     
       try {
         // Determine which API to call based on settingId
-        if (settingId === 'profile_visibility') {
+        if (settingId === 'profileView') {
           // Use the master switch endpoint for profile visibility
           await updateProfileVisibility.mutateAsync(apiValue)
         } else if (settingId === 'onlineStatus') {
         await updateProfilePrivacy.mutateAsync({ online_status_visibility: apiValue })
       } else if (settingId === 'lastSeen') {
         await updateProfilePrivacy.mutateAsync({ last_seen_visibility: apiValue })
+      } else if (settingId === 'birthdate') {
+        await updateProfilePrivacy.mutateAsync({ birthdate_visibility: apiValue })
       } else if (settingId === 'starsVisibility') {
         await updateProfilePrivacy.mutateAsync({ stars_visibility: apiValue })
       } else if (settingId === 'followersVisibility') {
@@ -200,8 +202,18 @@ const PrivacySettingDetail = () => {
         await updateReelsDefaultPrivacy.mutateAsync({ reels_view_privacy_default: apiValue })
       } else if (settingId === 'reelsComments') {
         await updateReelsDefaultPrivacy.mutateAsync({ reels_comment_privacy_default: apiValue })
+      } else if (settingId === 'reelsShare') {
+        await updateReelsDefaultPrivacy.mutateAsync({ reels_share_privacy_default: apiValue })
+      } else if (settingId === 'freeAudioCalls') {
+        await updateMessagesPrivacy.mutateAsync({ free_audio_calls_visibility: apiValue })
+      } else if (settingId === 'paidAudioCalls') {
+        await updateMessagesPrivacy.mutateAsync({ paid_audio_calls_visibility: apiValue })
+      } else if (settingId === 'freeVideoCalls') {
+        await updateMessagesPrivacy.mutateAsync({ free_video_calls_visibility: apiValue })
+      } else if (settingId === 'paidVideoCalls') {
+        await updateMessagesPrivacy.mutateAsync({ paid_video_calls_visibility: apiValue })
       } else if (settingId === 'reelsRepost') {
-        await updateReelsDefaultPrivacy.mutateAsync({ reels_repost_privacy_default: apiValue })
+        await updateReelsDefaultPrivacy.mutateAsync({reels_repost_privacy_default: apiValue })
       }
       
       // Call the onValueChange callback if provided
