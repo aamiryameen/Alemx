@@ -28,31 +28,37 @@ export interface BlockUsersRequest {
 // Map setting IDs to API privacy section values
 export const mapSettingIdToPrivacySection = (settingId: string): string => {
   const mapping: Record<string, string> = {
-    'profile_visibility': 'profile',
-    'onlineStatus': 'profile_online_status',
-    'lastSeen': 'profile_last_seen',
-    'starsVisibility': 'profile_stars',
-    'followersVisibility': 'profile_followers',
-    'balanceVisibility': 'earnings_balance',
-    'lastMonthProfit': 'earnings_last_month',
-    'totalEarnings': 'earnings_total',
-    'donations': 'donations',
-    'paidMessages': 'paid_messages',
-    'freeMessages': 'free_messages',
-    'paidAudioCalls': 'general_messages',
-    'freeAudioCalls': 'general_messages',
-    'paidVideoCalls': 'general_messages',
-    'freeVideoCalls': 'general_messages',
-    'postsView': 'posts_view',
-    'postsComments': 'posts_comment',
-    'postsRepost': 'posts_repost',
-    'postsShare': 'posts_share',
-    'storiesView': 'stories_view',
-    'storiesReply': 'stories_reply',
-    'storiesRepost': 'stories_repost',
-    'reelsView': 'reels_view',
-    'reelsComments': 'reels_comment',
-    'reelsRepost': 'reels_repost'
+    'profile': 'profile_visibility',
+    'onlineStatus': 'online_status_visibility',
+    'lastSeen': 'last_seen_visibility',
+    'birthdate': 'birthdate_visibility',
+    'followers': 'followers_visibility',
+    'photos': 'photos_visibility',
+    'videos': 'videos_visibility',
+    'starsVisibility': 'stars_visibility',
+    'followersVisibility': 'followers_visibility',
+    'balanceVisibility': 'earnings_balance_visibility',
+    'lastMonthProfit': 'earnings_last_month_visibility',
+    'totalEarnings': 'earnings_total_visibility',
+    'donations': 'donations_access',
+    'paidMessages': 'paid_messages_visibility',
+    'freeMessages': 'free_messages_visibility',
+    'generalMessages': 'general_messages_visibility',
+    'freeAudioCalls': 'free_audio_calls_visibility',
+    'paidAudioCalls': 'paid_audio_calls_visibility',
+    'freeVideoCalls': 'free_video_calls_visibility',
+    'paidVideoCalls': 'paid_video_calls_visibility',
+    'postsView': 'posts_view_privacy_default',
+    'postsComment': 'posts_comment_privacy_default',
+    'postsRepost': 'posts_repost_privacy_default',
+    'postsShare': 'posts_share_share_privacy_default',
+    'storiesView': 'stories_view_privacy_default',
+    'storiesReply': 'stories_reply_privacy_default',
+    'storiesRepost': 'stories_repost_privacy_default',
+    'reelsView': 'reels_view_privacy_default',
+    'reelsComment': 'reels_comment_privacy_default',
+    'reelsRepost': 'reels_repost_privacy_default',
+    'reelsShare': 'reels_share_privacy_default'
   };
   
   return mapping[settingId] || 'profile';
@@ -69,6 +75,7 @@ export const blockUsers = async (userIds: string[], privacySection: string): Pro
       blocked_user_id: userIds,
       privacy_section: apiPrivacySection
     };
+    console.log(">>>>++++???????requestBody", requestBody);
     
     const response = await client.post('/settings/privacy/blocked-users', requestBody)
     return response.data

@@ -113,6 +113,10 @@ export type MyProfileStackParamList = {
     images: string[];
   };
   BlackList: undefined;
+  Blacklist: undefined;
+  AddToBlacklist: undefined;
+  AddPeopleBlacklist: undefined;
+  LanguageSettings: undefined;
   AttentionSettings: undefined;
   StarredUsers: undefined;
   SavedPosts: undefined;
@@ -135,9 +139,12 @@ export type MyProfileStackParamList = {
     onValueChange?: (newValue: string) => void;
   };
   addPeople: {
-    settingId: string;
-    settingTitle: string;
-    onUsersSelected: (userIds: string[]) => void;
+    settingId?: string;
+    settingTitle?: string;
+    onUsersSelected?: (userIds: string[]) => void;
+    mode?: 'PRIVACY_BLOCKED_USERS_SETTING' | 
+    'BLACKLIST_SETTING' | 
+    'PRIVACY_SELECTED_FRIENDS_SETTING'
   };
   myProfileSettings: undefined;
   AboutAlemX: undefined;

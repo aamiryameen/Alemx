@@ -11,6 +11,10 @@ import MyFollowingsScreen from 'navigation/screens/my-followings';
 import ChangePasswordStack from 'navigation/stacks/change-password';
 import type { MyProfileStackParamList } from 'types/navigation';
 import BlackListScreen from 'navigation/screens/black-list';
+import BlacklistScreen from 'navigation/screens/blacklist';
+import AddToBlacklistScreen from 'navigation/screens/add-to-blacklist';
+import AddPeopleBlacklistScreen from 'navigation/screens/add-people-blacklist';
+import LanguageSettingsScreen from 'navigation/screens/language-settings';
 import FAQScreen from 'navigation/screens/faq';
 import SavedPostsScreen from 'navigation/screens/saved-posts';
 import NotificationsSettingsScreen from 'navigation/screens/notifications-settings';
@@ -67,6 +71,10 @@ function MyProfileStack() {
         <Stack.Screen name='ChangeEmailStack' component={ChangeEmailStack} />
         {/* <Stack.Screen name='ContactSupport' component={ContactSupportStack} /> */}
         <Stack.Screen name='BlackList' component={BlackListScreen} />
+        <Stack.Screen name='Blacklist' component={BlacklistScreen} />
+        <Stack.Screen name='AddToBlacklist' component={AddToBlacklistScreen} />
+        <Stack.Screen name='AddPeopleBlacklist' component={AddPeopleBlacklistScreen} />
+        <Stack.Screen name='LanguageSettings' component={LanguageSettingsScreen} />
         <Stack.Screen name='AdsIntensity' component={AdsIntensityScreen} />
         <Stack.Screen
           name='AttentionSettings'

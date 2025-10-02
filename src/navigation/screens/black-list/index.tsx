@@ -4,7 +4,7 @@ import { TouchableOpacity, View, Text } from 'react-native';
 import { CompositeScreenProps } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import useBlockUsers from 'services/user/block-users';
+import useGetBlackListUsers from 'services/user/block-users';
 import { unBlockUser } from 'services/user/block-user';
 
 import UserAvatar from 'components/avatar/user';
@@ -26,14 +26,14 @@ type ScreenProps = CompositeScreenProps<
 
 function BlackListScreen({ navigation }: ScreenProps) {
   const [searchText, setSearchText] = useState('');
-  const { data: dataBlockUsers, isLoading, refetch } = useBlockUsers();
+  const { data: dataBlockUsers, isLoading, refetch } = useGetBlackListUsers();
   const user = useUser(state => state.user);
 
   const handleSearchValueChange = useCallback((newValue: string) => {
     setSearchText(newValue);
   }, []);
 
-  async function handleUnBlockUser(id: string) {
+  async function handleUnBlockUser(id: number) {
     try {
       await unBlockUser(id);
       await refetch();

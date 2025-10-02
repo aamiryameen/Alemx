@@ -5,11 +5,11 @@ import { QUERY_KEYS } from 'lib/constants/query-keys'
 
 
 // Hook to block a user (for profile screen)
-export const useBlockUser = () => {
+export const useAddToBlackListUser = () => {
   const queryClient = useQueryClient()
   
   return useMutation({
-    mutationFn: (profileId: string) => blockUser(profileId),
+    mutationFn: (profileId: string[]) => blockUser(profileId),
     onSuccess: () => {
       // Invalidate user profile data
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.profileById] })
@@ -23,11 +23,11 @@ export const useBlockUser = () => {
 }
 
 // Hook to unblock a user (for profile screen)
-export const useUnBlockUser = () => {
+export const useRemoveFromBlackListUser = () => {
   const queryClient = useQueryClient()
   
   return useMutation({
-    mutationFn: (profileId: string) => unBlockUser(profileId),
+    mutationFn: (profileId: number) => unBlockUser(profileId),
     onSuccess: () => {
       // Invalidate user profile data
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.profileById] })

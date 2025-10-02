@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState, useMemo } from 'react'
-import { View, FlatList, TouchableOpacity, TextInput, Alert } from 'react-native'
+import { View, FlatList, TouchableOpacity, TextInput, Alert, Image } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useNavigation, useRoute, RouteProp, useFocusEffect } from '@react-navigation/native'
 import type { MyProfileStackScreenProps, MyProfileStackParamList } from 'types/navigation'
@@ -13,11 +13,8 @@ import XIcon from 'assets/svgs/close.svg'
 import { useBlockUsers } from 'services/privacy/user-privacy-setting-block-user'
 import { usePrivacySettings } from 'services/privacy/use-privacy-settings'
 import { mapSettingIdToPrivacySection } from 'services/privacy/privacy-setting-block-user'
-interface AddPeopleRouteParams {
-  settingId: string
-  settingTitle: string
-  onUsersSelected: (userIds: string[]) => void
-}
+import { useAddToBlackListUser } from 'services/user/use-block-user'
+import useGetBlackListUsers from 'services/user/block-users'
 
 type AddPeopleRouteProp = RouteProp<
   MyProfileStackParamList,
@@ -27,29 +24,65 @@ type AddPeopleRouteProp = RouteProp<
 const AddPeople = () => {
   const navigation = useNavigation<MyProfileStackScreenProps<'addPeople'>['navigation']>();
   const { data: privacyData, refetch: refetchPrivacyData } = usePrivacySettings();
-  const route = useRoute<AddPeopleRouteProp>()
-    // Refetch data when screen comes into focus
-    useFocusEffect(
-      useCallback(() => {
+  const { data: blackListUsers, refetch: refetchBlackListUsers } = useGetBlackListUsers();
+  const route = useRoute<AddPeopleRouteProp>();
+  const { settingId, settingTitle, onUsersSelected, mode } = route.params;
+  
+  useFocusEffect(
+    useCallback(() => {
+      if(mode === 'BLACKLIST_SETTING') {
+        refetchBlackListUsers();
+      } else {
         refetchPrivacyData();
-      }, [refetchPrivacyData])
-    );
+      }
+    }, [refetchPrivacyData, refetchBlackListUsers, mode])
+  );
 
-  const { settingId, onUsersSelected } = route.params;
+  
+  // Determine screen title based on mode
+  const getScreenTitle = () => {
+    if (settingTitle) return settingTitle;
+    
+    switch (mode) {
+      case 'BLACKLIST_SETTING':
+        return 'Add to blacklist';
+      case 'PRIVACY_SELECTED_FRIENDS_SETTING':
+        return 'Selected Friends';
+      case 'PRIVACY_BLOCKED_USERS_SETTING':
+      default:
+        return 'Add People';
+    }
+  };
+  
+  const screenTitle = getScreenTitle();
 
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
   const [initialSelectedUsers, setInitialSelectedUsers] = useState<string[]>([]);
 
   useEffect(() => {
-    if (!privacyData?.data?.blocked_users) return;
-    const blockedUsersKey = mapSettingIdToPrivacySection(settingId) as keyof typeof privacyData.data.blocked_users;
-    const blockedUsersIds = privacyData.data.blocked_users[blockedUsersKey] as string[] | undefined;
-    if (Array.isArray(blockedUsersIds) && blockedUsersIds.length > 0) {
-      setSelectedUsers(blockedUsersIds)
-      setInitialSelectedUsers(blockedUsersIds)
+    if(mode === 'PRIVACY_SELECTED_FRIENDS_SETTING') {
+      if(!privacyData?.data.blocked_users || !settingId) return;
+      const selectedFriendsIds = privacyData.data.selected_friends;
+      if (Array.isArray(selectedFriendsIds) && selectedFriendsIds.length > 0) {
+        setSelectedUsers(selectedFriendsIds)
+        setInitialSelectedUsers(selectedFriendsIds)
+      }
+    } else if(mode === 'PRIVACY_BLOCKED_USERS_SETTING') {
+      if(!privacyData?.data.blocked_users || !settingId) return;
+      const blockedUsersKey = mapSettingIdToPrivacySection(settingId) as keyof typeof privacyData.data.blocked_users;
+      const blockedUsersIds = privacyData.data.blocked_users[blockedUsersKey] as string[] | undefined;
+      if (Array.isArray(blockedUsersIds) && blockedUsersIds.length > 0) {
+        setSelectedUsers(blockedUsersIds)
+        setInitialSelectedUsers(blockedUsersIds)
+      }
+    } else if(mode === 'BLACKLIST_SETTING') {
+      if (Array.isArray(blackListUsers) && blackListUsers.length > 0) {
+        setSelectedUsers(blackListUsers)
+        setInitialSelectedUsers(blackListUsers)
+      }
     }
-  }, [privacyData?.data.blocked_users, settingId]);
+  }, [privacyData?.data.blocked_users, privacyData?.data.selected_friends, settingId, mode]);
 
 
   // Use React Query with axios client
@@ -62,8 +95,11 @@ const AddPeople = () => {
     isFetchingNextPage 
   } = useSearchUsers(searchTerm)
   
-  // Block users mutation
+  // Block users mutation (for privacy settings)
   const blockUsersMutation = useBlockUsers()
+  
+  // Block user mutation (for blacklist)
+  const addToBlackListUserMutation = useAddToBlackListUser()
   
   // Extract users from infinite query data structure
   const users = searchData?.pages?.flatMap(page => page.data?.users || []) || []
@@ -98,24 +134,38 @@ const AddPeople = () => {
     }
     
     try {
-      // Block all selected users using the new API
-      await blockUsersMutation.mutateAsync({
-        userIds: selectedUsers,
-        privacySection: settingId
-      })
-      
-      refetchPrivacyData();
-      // Call the callback with selected user IDs
-      onUsersSelected(selectedUsers)
-      
-      // Show success message
-      Alert.alert('Success', `${selectedUsers.length} user(s) blocked successfully.`)
+      if (mode === 'PRIVACY_BLOCKED_USERS_SETTING' && settingId) {
+        // Handle privacy settings mode - block users for specific privacy section
+        await blockUsersMutation.mutateAsync({
+          userIds: selectedUsers,
+          privacySection: settingId
+        })
+        
+        refetchPrivacyData();
+        // Call the callback with selected user IDs
+        onUsersSelected?.(selectedUsers)
+        
+        // Show success message
+        Alert.alert('Success', `${selectedUsers.length} user(s) blocked.`)
+      } else if(mode === 'BLACKLIST_SETTING') {
+
+        // await Promise.all(
+        //   selectedUsers.map(userId => addToBlackListUserMutation.mutateAsync(userId))
+        // );
+        addToBlackListUserMutation.mutateAsync(selectedUsers)
+        
+        // Call the callback with selected user IDs
+        onUsersSelected?.(selectedUsers)
+        
+        // Show success message
+        Alert.alert('Success', `${selectedUsers.length} user(s) added to blacklist.`)
+      }
       
       // Navigate back
       navigation.goBack()
     } catch (error) {
-      console.error('Error blocking users:', error)
-      Alert.alert('Error', 'Failed to block users. Please try again.')
+      console.error('Error adding users:', error)
+      Alert.alert('Error', 'Failed to add users. Please try again.')
     }
   }
 
@@ -150,9 +200,17 @@ const AddPeople = () => {
       >
         <View className='flex-row items-center flex-1'>
           <View className='w-10 h-10 bg-gray-500 rounded-full mr-3 items-center justify-center'>
+            {user.profile_photo ? (
+            <Image 
+              source={{ uri: user.profile_photo }} 
+              className='w-8 h-8 rounded-full'
+              resizeMode='cover'
+            />
+          ) : (
             <TextPrimary className='text-white text-sm font-int-regular'>
               {user.nickname?.charAt(0).toUpperCase() || 'U'}
             </TextPrimary>
+          )}
           </View>
           <View className='flex-1'>
             <TextPrimary className='text-[16px] font-int-regular text-white mb-1'>
@@ -173,7 +231,7 @@ const AddPeople = () => {
   return (
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <ScreenHeader 
-        title="Add people"
+        title={screenTitle}
         textStyles='text-xl font-title-medium ml-20'
         backIcon={true}
         customHandle={() => navigation.goBack()}
@@ -293,16 +351,18 @@ const AddPeople = () => {
       {selectedUsers.length > 0 && (
         <View className='px-4 pb-4'>
            <TouchableOpacity
-             className={`py-4 rounded-xl ${blockUsersMutation.isPending || !hasChanges ? 'bg-gray-400' : 'bg-white'}`}
+             className={`py-4 rounded-xl ${(blockUsersMutation.isPending || addToBlackListUserMutation.isPending) || !hasChanges ? 'bg-gray-400' : 'bg-white'}`}
              onPress={handleAddUsers}
              activeOpacity={0.8}
-             disabled={blockUsersMutation.isPending || !hasChanges}
+             disabled={(blockUsersMutation.isPending || addToBlackListUserMutation.isPending) || !hasChanges}
            >
              <View className='flex-row items-center justify-center gap-2'>
-               <TextPrimary className={`text-[16px] font-int-regular ${blockUsersMutation.isPending || !hasChanges ? 'text-gray-600' : 'text-dark-blue-3'}`}>
-                 {blockUsersMutation.isPending ? 'Blocking...' : 'Add'}
+               <TextPrimary className={`text-[16px] font-int-regular ${(blockUsersMutation.isPending || addToBlackListUserMutation.isPending) || !hasChanges ? 'text-gray-600' : 'text-dark-blue-3'}`}>
+                 {(blockUsersMutation.isPending || addToBlackListUserMutation.isPending) ? 
+                   (mode === 'PRIVACY_SELECTED_FRIENDS_SETTING' ? 'Adding...' : 'Blocking...') : 
+                   'Add'}
                </TextPrimary>
-               {!blockUsersMutation.isPending && (
+               {!(blockUsersMutation.isPending || addToBlackListUserMutation.isPending) && (
                  <View className='w-6 h-6 rounded-full bg-dark-blue-3 items-center justify-center'>
                    <TextPrimary className='text-white text-[14px] font-int-regular'>
                      {selectedUsers.length}

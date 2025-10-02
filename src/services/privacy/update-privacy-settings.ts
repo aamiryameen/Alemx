@@ -33,7 +33,7 @@ export interface BlockedUsers {
 export interface PrivacySettingsData {
   id: number;
   user_id: number;
-  visibility: PrivacyVisibility;
+  profile_visibility: PrivacyVisibility;
   earnings_balance_visibility: PrivacyVisibility;
   earnings_last_month_visibility: PrivacyVisibility;
   earnings_total_visibility: PrivacyVisibility;

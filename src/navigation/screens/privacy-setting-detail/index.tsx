@@ -218,7 +218,8 @@ const PrivacySettingDetail = () => {
   const handleAddPeople = useCallback(() => {
     navigation.navigate('addPeople', {
       settingId,
-      settingTitle,
+      settingTitle: 'Add People',
+      mode: 'PRIVACY_BLOCKED_USERS_SETTING',
       onUsersSelected: (userIds: string[]) => {
         refetchAllUsers()
       }

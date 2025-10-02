@@ -6,6 +6,8 @@ export const QUERY_KEYS = {
   storyViewsByCity: 'story-views-by-city',
   searchUsers: 'searchUsers',
   blockedUsers: 'blockedUsers',
-  privacySettings: 'privacySettings'
+  privacySettings: 'privacySettings',
+  userProfile: 'userProfile',
+  profileById: 'profileById'
   // ...інші ключі
 };

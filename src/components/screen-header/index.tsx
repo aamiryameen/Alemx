@@ -5,12 +5,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import IconButton from 'components/icon-button';
 import TextPrimary from 'components/typography/text-primary';
 import ArrowIcon from 'assets/svgs/arrow-left-sec.svg';
-import { TouchableOpacity } from 'react-native';
+import { View } from 'react-native';
 
 interface Props {
   backIcon?: boolean;
   title: string;
   rightElement?: React.ReactNode;
+  rightComponent?: React.ReactNode;
   customHandle?: () => void;
   st?: string;
   textStyles?: string;
@@ -22,6 +23,7 @@ function ScreenHeader({
   backIcon=true,
   title,
   rightElement,
+  rightComponent,
   customHandle,
   st,
   textStyles,
@@ -42,19 +44,17 @@ function ScreenHeader({
           <ArrowIcon />
         </IconButton>
       )}
-      {/* <TouchableOpacity onPress={handleBack}> */}
-      <TouchableOpacity 
-        onPress={customHandle || handleBack}
-        className={`flex-1 ${textContainerStyles}`}>
+      
+      <View className={`flex-1 ${textContainerStyles}`}>
         <TextPrimary
           className={`text-[17px] font-int-regular ml-3 bottom-[1px] ${textStyles || ''}`}
           numberOfLines={1}
           ellipsizeMode='tail'>
           {title}
         </TextPrimary>
-      </TouchableOpacity>
-      {rightElement}
-      {/* </TouchableOpacity> */}
+      </View>
+      
+      {rightComponent || rightElement}
     </SafeAreaView>
   );
 }

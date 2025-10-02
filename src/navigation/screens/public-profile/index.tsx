@@ -26,7 +26,7 @@ import NoticeModal from 'components/NoticeModal';
 import { showSuccessToast } from 'lib/utils/toast';
 import ProfilePosts from 'components/profile-posts';
 import LoadingModal from 'components/modals/loading';
-import { useBlockUser, useUnBlockUser } from 'services/user/use-block-user';
+import { useAddToBlackListUser, useRemoveFromBlackListUser } from 'services/user/use-block-user';
 import useUserPosts from 'services/posts/get-user-posts';
 import StyledFastImage from 'components/styled/fast-image';
 import MenuSheetButton from 'components/menu-sheet-button';
@@ -110,6 +110,7 @@ function PublicProfileScreen({
       (navigation as any).replace('NotFound', {});
     }
   }, [error, navigation]);
+  console.log(">>>>>+++????publicUser", publicUser)
   const [isVisibleNotice, setIsVisibleNotice] = useState<boolean>(false);
   const { data: referralData } = useReferralLink({
     user_id: publicUser?.user_id
@@ -283,8 +284,8 @@ function PublicProfileScreen({
   const [isNavigating, setIsNavigating] = useState<boolean>(false);
   
   // Block/Unblock user hooks
-  const blockUserMutation = useBlockUser();
-  const unBlockUserMutation = useUnBlockUser();
+  const blockUserMutation = useAddToBlackListUser();
+  const unBlockUserMutation = useRemoveFromBlackListUser();
   
   const fetchSettingsMessage = async () => {
     try {
@@ -559,7 +560,7 @@ function PublicProfileScreen({
   async function handleBlockUser() {
     try {
       if (publicUser?.is_blocked) {
-        await unBlockUserMutation.mutateAsync(publicUser?.id.toString() ?? '');
+        await unBlockUserMutation.mutateAsync(publicUser?.id ?? 0);
         show({
           message: 'User is UnBlocked',
           type: 'success',

@@ -46,5 +46,6 @@ export const QUERY_KEYS = {
   getSelectDraft: 'getS-select-drafts',
   getCurrentStories: 'get-current-stories',
   getFinancialData: 'get-financial-data',
-  blockedUsers: 'blocked-users'
+  blockedUsers: 'blocked-users',
+  EditProfile: 'edit-profile'
 } as const;

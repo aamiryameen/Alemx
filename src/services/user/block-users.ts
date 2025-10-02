@@ -15,11 +15,11 @@ async function getBlockUsers() {
   return res.data as User[];
 }
 
-function useBlockUsers() {
+function useGetBlackListUsers() {
   return useQuery({
     queryKey: [QUERY_KEYS.blockUsers],
     queryFn: getBlockUsers,
   });
 }
 
-export default useBlockUsers;
+export default useGetBlackListUsers;

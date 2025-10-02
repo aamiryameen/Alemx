@@ -85,7 +85,7 @@ const MyPrivacySettings = () => {
       const apiData = privacyData.data;
       setPrivacySettings({
         // Profile settings - map from API values to UI values
-        profileView: mapAPIToUIValue(apiData.visibility),
+        profileView: mapAPIToUIValue(apiData.profile_visibility),
         onlineStatus: mapAPIToUIValue(apiData.online_status_visibility),
         lastSeen: mapAPIToUIValue(apiData.last_seen_visibility),
         starsVisibility: mapAPIToUIValue(apiData.stars_visibility),
@@ -127,15 +127,18 @@ const MyPrivacySettings = () => {
   }, [privacyData])
 
   const handleSettingPress = (settingId: string) => {
+    console.log(">>>>++++???????settingIdeeeeeeee", settingId);
     const setting = privacySections
       .flatMap(section => section.settings)
-      .find(s => s.id === settingId)
+      .find(s => s.id === settingId);
+    console.log(">>>>++++???????settingeeeeeeee", setting);
     if (setting) {
       // Handle selectedFriends differently - navigate to addPeople screen
       if (settingId === 'selectedFriends') {
         navigation.navigate('addPeople', {
           settingId: 'selectedFriends',
           settingTitle: 'Selected Friends',
+          mode: 'PRIVACY_SELECTED_FRIENDS_SETTING',
           onUsersSelected: (userIds: string[]) => {
             // Refetch privacy data to update the UI
             refetchPrivacyData()
@@ -220,12 +223,12 @@ const MyPrivacySettings = () => {
     {
       title: 'PROFILE',
       settings: [
-        // {
-        //   id: 'profile_visibility',
-        //   title: 'Who can view my profile',
-        //   subtitle: privacySettings.profileView,
-        //   onPress: () => handleSettingPress('profile_visibility')
-        // },
+        {
+          id: 'profile_visibility',
+          title: 'Who can view my profile',
+          subtitle: privacySettings.profileView,
+          onPress: () => handleSettingPress('profile_visibility')
+        },
         {
           id: 'onlineStatus',
           title: 'Who can see if I am online',
@@ -238,13 +241,12 @@ const MyPrivacySettings = () => {
           subtitle: privacySettings.lastSeen,
           onPress: () => handleSettingPress('lastSeen')
         },
-        // {
-        //   id: 'starsVisibility',
-        //   title: 'Who can see my stars',
-        //   subtitle: privacySettings.starsVisibility,
-        //   blockedUsersList: privacyData?.data?.blocked_users?.profile_stars || [],
-        //   onPress: () => handleSettingPress('starsVisibility')
-        // },
+        {
+          id: 'starsVisibility',
+          title: 'Who can see my stars',
+          subtitle: privacySettings.starsVisibility,
+          onPress: () => handleSettingPress('starsVisibility')
+        },
         {
           id: 'followersVisibility',
           title: 'Who can view my followers',
