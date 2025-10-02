@@ -37,6 +37,7 @@ import NotificationIcon from 'assets/svgs/notification.svg';
 import PrivacyIcon from 'assets/svgs/privacyIcon.svg';
 import ChangePasswordIcon from 'assets/svgs/changePassIcon.svg';
 import ArrowRightIcon from 'assets/svgs/arrow-right.svg';
+import useGetBlackListUsers from 'services/user/block-users';
 
 interface SettingsItemProps {
   icon: React.ReactNode;
@@ -101,7 +102,7 @@ const SettingsItem: React.FC<SettingsItemProps> = ({
 
 const MyProfileSettings: React.FC = () => {
   const navigation = useNavigation<MyProfileStackScreenProps<'myProfileSettings'>['navigation']>();
-  const user = useUser(state => state.user);
+  const { data: blackListUsers, isLoading: isLoadingBlackListUsers } = useGetBlackListUsers();
   const setUser = useUser(state => state.setUser);
   
   const [faceIdEnabled, setFaceIdEnabled] = useState(false);
@@ -211,7 +212,7 @@ const MyProfileSettings: React.FC = () => {
           <SettingsItem
             icon={<BellIcon />}
             title="Blacklist"
-            subtitle="2 people"
+            subtitle={isLoadingBlackListUsers ? 'Loading...' : `${blackListUsers?.length ?? 0} people`}
             onPress={() => navigation.navigate('Blacklist' as never)}
           />
         </View>
