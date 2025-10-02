@@ -135,7 +135,6 @@ const AddPeople = () => {
     
     try {
       if (mode === 'PRIVACY_BLOCKED_USERS_SETTING' && settingId) {
-        console.log(">>>>>+++????selectedUsersprivacysettingsconsoleeee")
         // Handle privacy settings mode - block users for specific privacy section
         await blockUsersMutation.mutateAsync({
           userIds: selectedUsers,
@@ -153,10 +152,15 @@ const AddPeople = () => {
         // await Promise.all(
         //   selectedUsers.map(userId => addToBlackListUserMutation.mutateAsync(userId))
         // );
-        addToBlackListUserMutation.mutateAsync(selectedUsers)
+        // Ensure userIds is always a string[] (assume selectedUsers is string[] or array of objects with user_id)
+        const userIds: string[] = selectedUsers.map((item: any) =>
+          typeof item === 'string' ? item : (item && typeof item.user_id === 'string' ? item.user_id : '')
+        ).filter(Boolean);
+
+        addToBlackListUserMutation.mutateAsync(userIds)
         
         // Call the callback with selected user IDs
-        onUsersSelected?.(selectedUsers)
+        onUsersSelected?.(selectedUsers);
         
         // Show success message
         Alert.alert('Success', `${selectedUsers.length} user(s) added to blacklist.`)

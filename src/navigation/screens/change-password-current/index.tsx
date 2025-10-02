@@ -44,7 +44,6 @@ const ChangePasswordCurrentScreen: React.FC = () => {
     try {
       // Step 1: Verify current password
       const verifyResult = await verifyCurrentPasswordMutation.mutateAsync(password);
-      console.log(">>>>>+++????verifyResultPassword", verifyResult);
       if (!verifyResult.success) {
         Alert.alert('Error', 'Incorrect password. Please try again.');
         return;

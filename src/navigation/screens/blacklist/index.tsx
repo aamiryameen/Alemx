@@ -61,7 +61,7 @@ const BlacklistScreen: React.FC = () => {
           onPress: async () => {
             setIsLoading(true);
             try {
-              await unblockUserMutation.mutateAsync(user.id);
+              await unblockUserMutation.mutateAsync([user?.user_id]);
               showSuccessToast('User was unblocked');
               refetchBlackListUsers(); // Refresh the list
             } catch (error: any) {
@@ -100,7 +100,7 @@ const BlacklistScreen: React.FC = () => {
       
       <TouchableOpacity
         onPress={() => handleUnblockUser(item)}
-        className="w-8 h-8 rounded-full bg-gray-700 items-center justify-center"
+        className="w-8 h-8 rounded-full items-center justify-center"
       >
         <XIcon width={16} height={16} color="#FFFFFF" />
         {/* <CrossIcon color="white" width={16} height={16} /> */}

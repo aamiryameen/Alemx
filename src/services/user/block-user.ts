@@ -15,9 +15,12 @@ export interface BlockedUser {
 }
 
 // Block a single user (for profile screen)
-export const blockUser = async (profileId: string[]): Promise<BlockUserResponse> => {
+export const blockUser = async (profileIds: string[]): Promise<BlockUserResponse> => {
+  const blockUserData = {
+    user_ids: profileIds
+  }
   try {
-    const response = await client.post(`${UserConfig.blockUsers}${profileId}`)
+    const response = await client.post(`${UserConfig.blockUsers}`,{blockUserData})
     return response.data
   } catch (error: any) {
     console.error('Error blocking user:', error)
@@ -26,9 +29,12 @@ export const blockUser = async (profileId: string[]): Promise<BlockUserResponse>
 }
 
 // Unblock a single user (for profile screen)
-export const unBlockUser = async (profileId: number): Promise<BlockUserResponse> => {
+export const unBlockUser = async (profileIds: string[]): Promise<BlockUserResponse> => {
+  const data = {
+    user_ids: profileIds
+  }
   try {
-    const response = await client.delete(`${UserConfig.blockUsers}${profileId}`);
+    const response = await client.delete(`${UserConfig.blockUsers}`, { data });
     return response.data
   } catch (error: any) {
     console.error('Error unblocking user:', error)

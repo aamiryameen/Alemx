@@ -127,11 +127,9 @@ const MyPrivacySettings = () => {
   }, [privacyData])
 
   const handleSettingPress = (settingId: string) => {
-    console.log(">>>>++++???????settingIdeeeeeeee", settingId);
     const setting = privacySections
       .flatMap(section => section.settings)
       .find(s => s.id === settingId);
-    console.log(">>>>++++???????settingeeeeeeee", setting);
     if (setting) {
       // Handle selectedFriends differently - navigate to addPeople screen
       if (settingId === 'selectedFriends') {

@@ -36,7 +36,6 @@ import MyProfileSettings from 'navigation/screens/my-profile-settings';
 import AboutAlemXScreen from 'navigation/screens/about-alemx';
 import TermsAndConditionsScreen from 'navigation/screens/terms-and-conditions';
 import ChangePasswordCurrentScreen from 'navigation/screens/change-password-current';
-import ChangePasswordEmailScreen from 'navigation/screens/change-password-email';
 import ChangePasswordOTPScreen from 'navigation/screens/change-password-otp';
 import ChangePasswordNewScreen from 'navigation/screens/change-password-new';
 import ChangePasswordSuccessScreen from 'navigation/screens/change-password-success';
@@ -60,7 +59,6 @@ function MyProfileStack() {
         <Stack.Screen name='AboutAlemX' component={AboutAlemXScreen} />
         <Stack.Screen name='TermsAndConditions' component={TermsAndConditionsScreen} />
         <Stack.Screen name='ChangePasswordCurrent' component={ChangePasswordCurrentScreen} />
-        {/* <Stack.Screen name='ChangePasswordEmail' component={ChangePasswordEmailScreen} /> */}
         <Stack.Screen name='ChangePasswordOTP' component={ChangePasswordOTPScreen} />
         <Stack.Screen name='ChangePasswordNew' component={ChangePasswordNewScreen} />
         <Stack.Screen name='ChangePasswordSuccess' component={ChangePasswordSuccessScreen} />

@@ -9,7 +9,7 @@ export const useAddToBlackListUser = () => {
   const queryClient = useQueryClient()
   
   return useMutation({
-    mutationFn: (profileId: string[]) => blockUser(profileId),
+    mutationFn: (profileIds: string[]) => blockUser(profileIds),
     onSuccess: () => {
       // Invalidate user profile data
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.profileById] })
@@ -27,7 +27,7 @@ export const useRemoveFromBlackListUser = () => {
   const queryClient = useQueryClient()
   
   return useMutation({
-    mutationFn: (profileId: number) => unBlockUser(profileId),
+    mutationFn: (profileIds: string[]) => unBlockUser(profileIds),
     onSuccess: () => {
       // Invalidate user profile data
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.profileById] })

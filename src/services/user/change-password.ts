@@ -66,7 +66,6 @@ export interface ResetPasswordResponse {
 
 export const verifyCurrentPassword = async (password: string): Promise<VerifyCurrentPasswordResponse> => {
   try {
-    console.log(">>>>++++++verifyCurrentPassword-called", {"current_password": password });
     const response = await client.post('/user/verify-change-password', {"current_password": password });
     return response.data;
   } catch (error: any) {
@@ -90,9 +89,7 @@ export const checkResetPassword = async (identity: string): Promise<CheckResetPa
 // Step 2: Get OTP for forgot password
 export const getForgotPasswordOTP = async (request: ForgotPasswordOTPRequest): Promise<ForgotPasswordOTPResponse> => {
   try {
-    console.log(">>>>++++++getForgotPasswordOTP-request", request);
     const response = await client.post('/otp/', request);
-    console.log(">>>>++++++getForgotPasswordOTP-response", response.data);
     return response.data;
   } catch (error: any) {
     console.error('Error getting change password OTP:', error);
@@ -135,18 +132,13 @@ export interface ChangePasswordResponse {
 
 export const changePassword = async (data: ChangePasswordRequest): Promise<ChangePasswordResponse> => {
   try {
-    // agar data.current_password exist karta hai
-console.log("current_password:<><><><>", data.current_password);
-console.log("new_password:<<<<<<>>>>>>>>", data.new_password);
-console.log("otp_code:<<<<<<>>>>>>>>", data.otp_code);
+
 const objBody = {
     current_password: data.current_password,
     new_password: data.new_password,
     otp_code: data.otp_code
 }
-console.log("objBody:<<<<<<>>>>>>>>", objBody);
     const response = await client.post('/user/change-password', objBody);
-    console.log(">>>>++++++changePassword-response", response.data);
     return response.data;
   } catch (error: any) {
     console.error('Error changing password:', error);
