@@ -339,7 +339,7 @@ function EditProfileScreen({
                 render={({ field: { value } }) => (
                     <TouchableOpacity
                     onPress={() => setShowGenderDropdown(true)}
-                    className='border border-gray-600 rounded-lg h-12 px-4 flex-row items-center justify-between'
+                    className='border border-gray-600 rounded-lg h-12 px-4 flex-row items-center justify-between bg-[#1A1B2B]'
                   >
                     <Text className={`text-white capitalize ${!value ? 'text-gray-400' : ''}`}>
                       {value || 'Male'}
@@ -359,7 +359,7 @@ function EditProfileScreen({
                 render={({ field: { value } }) => (
                   <TouchableOpacity
                     onPress={() => toggleDateOpen()}
-                    className='border border-gray-600 rounded-lg h-12 px-4 flex-row items-center justify-between'
+                    className='border border-gray-600 rounded-lg h-12 px-4 flex-row items-center justify-between bg-[#1A1B2B]'
                   >
                     <Text className={`text-white ${!value ? 'text-gray-400' : ''}`}>
                       {value ? formatDateToCustomFormat(value) : 'Select date'}
