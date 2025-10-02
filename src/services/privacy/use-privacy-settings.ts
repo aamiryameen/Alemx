@@ -15,6 +15,7 @@ import {
   updateMessagesPrivacy
 } from './update-privacy-settings';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
+import { addUserToSelectedFriendList, removeUserFromSelectedFriendList } from 'services/user/selected-friend-list-user';
 
 export const PRIVACY_SETTINGS_QUERY_KEY = ['privacySettings'];
 
@@ -243,6 +244,38 @@ export const useUpdateMessagesPrivacy = () => {
     onError: (error: any) => {
       console.error('Failed to update messages privacy:', error);
       showErrorToast((error as any)?.response?.data?.message || 'Failed to update messages privacy');
+    }
+  });
+};
+
+export const useAddUserToSelectedFriendList = () => {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: addUserToSelectedFriendList,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: PRIVACY_SETTINGS_QUERY_KEY });
+      showSuccessToast('User added to selected friend list successfully');
+    },
+    onError: (error: any) => {
+      console.error('Failed to add user to selected friend list:', error);
+      showErrorToast((error as any)?.response?.data?.message || 'Failed to add user to selected friend list');
+    }
+  });
+};
+
+export const useRemoveUserFromSelectedFriendList = () => {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: removeUserFromSelectedFriendList,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: PRIVACY_SETTINGS_QUERY_KEY });
+      showSuccessToast('User removed from selected friend list successfully');
+    },
+    onError: (error: any) => {
+      console.error('Failed to remove user from selected friend list:', error);
+      showErrorToast((error as any)?.response?.data?.message || 'Failed to remove user from selected friend list');
     }
   });
 };

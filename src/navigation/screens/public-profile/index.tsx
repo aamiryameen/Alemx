@@ -136,7 +136,7 @@ function PublicProfileScreen({
       icon: <GroupPeople color='rgba(255, 255, 255, 1)' />,
       text: publicUser?.is_selected_friend? 'Remove from Selected friends' : 'Add to Selected friends',
       textColor: '#FFFFFF',
-      onPress: () => handleSelectedFriend(publicUser?.id ?? 0, publicUser?.is_selected_friend ?? false)
+      onPress: () => handleSelectedFriend(publicUser?.user_id ?? '', publicUser?.is_selected_friend ?? false)
     },
     {
       icon: <CopyText color='rgba(255, 255, 255, 1)' />,
@@ -507,7 +507,7 @@ function PublicProfileScreen({
   }
 
  
-  async function handleSelectedFriend(userId: number, isSelectedFriend: boolean) {
+  async function handleSelectedFriend(userId: string, isSelectedFriend: boolean) {
     try {
       if(isSelectedFriend){
         // handle Remove from BookMark api call
@@ -558,8 +558,8 @@ function PublicProfileScreen({
 
   async function handleBlockUser() {
     try {
-      if (publicUser?.is_blocked) {
-        await unBlockUserMutation.mutateAsync(publicUser?.id ?? 0);
+      if (publicUser?.is_blocked && publicUser?.user_id) {
+        await unBlockUserMutation.mutateAsync([publicUser.user_id]);
         show({
           message: 'User is UnBlocked',
           type: 'success',
@@ -568,8 +568,8 @@ function PublicProfileScreen({
           textWeight: 'bold',
           textColor: 'white'
         });
-      } else {
-        await blockUserMutation.mutateAsync(publicUser?.id.toString() ?? '');
+      } else if (!publicUser?.is_blocked && publicUser?.user_id) {
+        await blockUserMutation.mutateAsync([publicUser?.user_id]);
         show({
           message: 'User was blocked',
           type: 'success',
