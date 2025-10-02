@@ -110,16 +110,16 @@ const BlacklistScreen: React.FC = () => {
 
   const renderEmptyState = useCallback(() => (
     <View className="flex-1 items-center justify-center px-8">
-      <View className="w-24 h-24 rounded-full bg-gray-700 items-center justify-center mb-6">
+      <View className="w-24 h-24 rounded-full items-center justify-center mb-6">
         <CrossIcon color="#666" width={48} height={48} />
       </View>
       
-      <Text className="text-white text-xl font-semibold mb-3">
-        No one is blocked
+      <Text className="text-[#FFFFFF99] text-lg font-semibold mb-3">
+      No one is blocked yet
       </Text>
       
-      <Text className="text-gray-400 text-center leading-6">
-        Block users or communities from seeing your profile. They won't see your messages, or comment on your posts.
+      <Text className="text-[#FFFFFF99] text-[15px] leading-5 text-center leading-6">
+      Block users or communities from their profile. They won’t see your page, message you, or comment.
       </Text>
     </View>
   ), []);
@@ -137,7 +137,7 @@ const BlacklistScreen: React.FC = () => {
         customHandle={handleBack}
         rightComponent={
           <IconButton onPress={handleAddToBlacklist} className="w-10 h-10">
-            <PlusIcon color="white" width={24} height={24} />
+            <PlusIcon color="white" width={20} height={20} />
           </IconButton>
         }
         textContainerStyles="ml-20"
