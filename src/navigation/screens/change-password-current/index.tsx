@@ -8,12 +8,12 @@ import ScreenHeader from 'components/screen-header';
 import CustomTextInput from 'components/CustomTextInput';
 import IconButton from 'components/icon-button';
 import LoadingModal from 'components/modals/loading';
-import { useCheckResetPassword, useGetForgotPasswordOTP, useVerifyCurrentPassword } from 'services/user/use-change-password';
 import useUser from 'store/user';
 
 // Icons
 import EyeIcon from 'assets/svgs/eye.svg';
 import LockIcon from 'assets/svgs/lock.svg';
+import { useGetOTP } from 'services/user/use-change-password';
 
 const ChangePasswordCurrentScreen: React.FC = () => {
   const navigation = useNavigation<MyProfileStackScreenProps<'ChangePasswordCurrent'>['navigation']>();
@@ -25,9 +25,7 @@ const ChangePasswordCurrentScreen: React.FC = () => {
   const user = useUser(state => state.user);
   
   // API hooks
-  const checkResetPasswordMutation = useCheckResetPassword();
-  const verifyCurrentPasswordMutation = useVerifyCurrentPassword();
-  const getForgotPasswordOTPMutation = useGetForgotPasswordOTP();
+  const getForgotPasswordOTPMutation = useGetOTP();
 
   const handleBack = useCallback(() => {
     navigation.goBack();
@@ -42,22 +40,8 @@ const ChangePasswordCurrentScreen: React.FC = () => {
     setIsLoading(true);
     
     try {
-      // Step 1: Verify current password
-      const verifyResult = await verifyCurrentPasswordMutation.mutateAsync(password);
-      if (!verifyResult.success) {
-        Alert.alert('Error', 'Incorrect password. Please try again.');
-        return;
-      }
-
-
-   
-
-      // Step 2: Get OTP for forgot password
       const otpResult = await getForgotPasswordOTPMutation.mutateAsync({
-        purpose: 'VERIFY_IDENTITY',
-        user_id: user?.user_id!,
-        contact_type: 'email',
-        identity: user?.email!
+        purpose: 'CHANGE_PASSWORD'
       });
       if (otpResult.status === 'success') {
         navigation.navigate('ChangePasswordOTP', {
@@ -80,7 +64,7 @@ const ChangePasswordCurrentScreen: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [password, verifyCurrentPasswordMutation, navigation]);
+  }, [password, navigation]);
 
   const isContinueDisabled = !password.trim();
 

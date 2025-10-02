@@ -6,7 +6,7 @@ import type { MyProfileStackScreenProps, MyProfileStackParamList } from 'types/n
 
 import ScreenHeader from 'components/screen-header';
 import LoadingModal from 'components/modals/loading';
-import { useVerifyResetPassword, useGetForgotPasswordOTP } from 'services/user/use-change-password';
+import { useGetOTP } from 'services/user/use-change-password';
 
 type ChangePasswordOTPRouteProp = RouteProp<
   MyProfileStackParamList,
@@ -24,8 +24,7 @@ const ChangePasswordOTPScreen: React.FC = () => {
   const inputRefs = useRef<TextInput[]>([]);
   
   // API hooks
-  const verifyResetPasswordMutation = useVerifyResetPassword();
-  const getForgotPasswordOTPMutation = useGetForgotPasswordOTP();
+  const getOTPMutation = useGetOTP();
 
   const handleBack = useCallback(() => {
     navigation.goBack();
@@ -58,17 +57,6 @@ const ChangePasswordOTPScreen: React.FC = () => {
     setIsLoading(true);
     
     try {
-      // Step 3: Verify reset password with OTP
-      // const verifyResult = await verifyResetPasswordMutation.mutateAsync({
-      //   user_id: user_id,
-      //   otp_code: code
-      // });
-
-      // if (!verifyResult.success || !verifyResult.data?.reset_token) {
-      //   Alert.alert('Error', 'Invalid OTP code. Please try again.');
-      //   return;
-      // }
-
       // Navigate to new password screen with current password and OTP
       navigation.navigate('ChangePasswordNew', {
         current_password: current_password,
@@ -81,16 +69,13 @@ const ChangePasswordOTPScreen: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [otp, user_id, verifyResetPasswordMutation, navigation, current_password]);
+  }, [otp, user_id, , navigation, current_password]);
 
   const handleResendCode = useCallback(async () => {
     try {
       // Resend OTP
-      const otpResult = await getForgotPasswordOTPMutation.mutateAsync({
-        purpose: 'VERIFY_IDENTITY',
-        user_id: user_id,
-        contact_type: 'email',
-        identity: identity
+      const otpResult = await getOTPMutation.mutateAsync({
+        purpose: 'CHANGE_PASSWORD',
       });
      
       if (otpResult.status === 'success') {
@@ -104,7 +89,7 @@ const ChangePasswordOTPScreen: React.FC = () => {
       console.error('Error resending OTP:', error);
       Alert.alert('Error', 'Failed to resend OTP. Please try again.');
     }
-  }, [user_id, identity, getForgotPasswordOTPMutation]);
+  }, [user_id, identity, getOTPMutation]);
 
   // Auto-verify when all 4 digits are entered
   useEffect(() => {
@@ -113,8 +98,6 @@ const ChangePasswordOTPScreen: React.FC = () => {
       handleVerify(otpCode);
     }
   }, [otp, isLoading, handleVerify]);
-
-  const isVerifyDisabled = otp.join('').length !== 4;
 
   return (
     <SafeAreaView className="flex-1 bg-dark-blue" edges={['bottom', 'left', 'right']}>

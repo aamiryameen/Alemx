@@ -28,94 +28,24 @@ export interface VerifyCurrentPasswordResponse {
   }
   
 
-export interface ForgotPasswordOTPRequest {
-  purpose: 'VERIFY_IDENTITY'
-  user_id: string
-  contact_type: 'email'
-  identity: string
+export interface OTPRequestParams {
+  purpose:'VERIFY_IDENTITY'| 'RESET_PASSWORD'| 'CHANGE_PASSWORD'| 'CHANGE_IDENTITY_OLD' | 'CHANGE_IDENTITY_NEW';
+  user_id?: string
+  contact_type?: 'email'
+  identity?: string
 }
 
-export interface ForgotPasswordOTPResponse {
+export interface OTPResponse {
   status: string
 }
-
-export interface VerifyResetPasswordRequest {
-  user_id: string
-  otp_code: string
-}
-
-export interface VerifyResetPasswordResponse {
-  success: boolean
-  message: string
-  data?: {
-    reset_token: string
-  }
-}
-
-export interface ResetPasswordRequest {
-  user_id: string
-  reset_token: string
-  new_password: string
-}
-
-export interface ResetPasswordResponse {
-  success: boolean
-  message: string
-  data?: any
-}
-
-export const verifyCurrentPassword = async (password: string): Promise<VerifyCurrentPasswordResponse> => {
-  try {
-    const response = await client.post('/user/verify-change-password', {"current_password": password });
-    return response.data;
-  } catch (error: any) {
-    console.error('Error verifying current password:', error);
-    throw new Error(error.response?.data?.message || 'Failed to verify current password');
-  }
-}
-
-
-// Step 1: Check if user exists and get user ID
-export const checkResetPassword = async (identity: string): Promise<CheckResetPasswordResponse> => {
-  try {
-    const response = await client.post('/user/check-reset-password', { identity });
-    return response.data;
-  } catch (error: any) {
-    console.error('Error checking reset password:', error);
-    throw new Error(error.response?.data?.message || 'Failed to check reset password');
-  }
-}
-
 // Step 2: Get OTP for forgot password
-export const getForgotPasswordOTP = async (request: ForgotPasswordOTPRequest): Promise<ForgotPasswordOTPResponse> => {
+export const getOTP = async (request: OTPRequestParams): Promise<OTPResponse> => {
   try {
     const response = await client.post('/otp/', request);
     return response.data;
   } catch (error: any) {
     console.error('Error getting change password OTP:', error);
     throw new Error(error.response?.data?.message || 'Failed to get OTP');
-  }
-}
-
-// Step 3: Verify reset password with OTP
-export const verifyResetPassword = async (request: VerifyResetPasswordRequest): Promise<VerifyResetPasswordResponse> => {
-  try {
-    const response = await client.post('/user/verify-reset-password', request);
-    return response.data;
-  } catch (error: any) {
-    console.error('Error verifying reset password:', error);
-    throw new Error(error.response?.data?.message || 'Failed to verify reset password');
-  }
-}
-
-// Step 4: Reset password with token
-export const resetPassword = async (request: ResetPasswordRequest): Promise<ResetPasswordResponse> => {
-  try {
-    const response = await client.post('/user/reset-password', request);
-    return response.data;
-  } catch (error: any) {
-    console.error('Error resetting password:', error);
-    throw new Error(error.response?.data?.message || 'Failed to reset password');
   }
 }
 
