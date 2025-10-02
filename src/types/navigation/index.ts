@@ -73,16 +73,16 @@ export type ChatsStackParamList = {
 
 export type ChangePasswordStackParamList = {
   ChangePasswordCurrent: undefined;
-  ChangePasswordEmail: {
-    current_password: string;
-  };
+  // ChangePasswordEmail: {
+  //   current_password: string;
+  // };
   ChangePasswordOTP: {
     user_id: string;
     identity: string;
     current_password: string;
   };
   ChangePasswordNew: {
-    current_password: string;
+    // current_password: string;
     otp_code: string;
   };
   ChangePasswordSuccess: undefined;
@@ -151,9 +151,9 @@ export type MyProfileStackParamList = {
   PrivacyPolicy: undefined;
   TermsAndConditions: undefined;
   ChangePasswordCurrent: undefined;
-  ChangePasswordEmail: {
-    current_password: string;
-  };
+  // ChangePasswordEmail: {
+  //   current_password: string;
+  // };
   ChangePasswordOTP: {
     user_id: string;
     identity: string;

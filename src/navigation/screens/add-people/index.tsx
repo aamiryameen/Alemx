@@ -135,6 +135,7 @@ const AddPeople = () => {
     
     try {
       if (mode === 'PRIVACY_BLOCKED_USERS_SETTING' && settingId) {
+        console.log(">>>>>+++????selectedUsersprivacysettingsconsoleeee")
         // Handle privacy settings mode - block users for specific privacy section
         await blockUsersMutation.mutateAsync({
           userIds: selectedUsers,

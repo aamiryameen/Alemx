@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { View, Text, TouchableOpacity, TextInput, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
@@ -20,6 +20,7 @@ const ChangePasswordOTPScreen: React.FC = () => {
   
   const [otp, setOtp] = useState(['', '', '', '']);
   const [isLoading, setIsLoading] = useState(false);
+  const [hasResentCode, setHasResentCode] = useState(false);
   const inputRefs = useRef<TextInput[]>([]);
   
   // API hooks
@@ -47,9 +48,9 @@ const ChangePasswordOTPScreen: React.FC = () => {
     }
   }, [otp]);
 
-  const handleVerify = useCallback(async () => {
-    const otpCode = otp.join('');
-    if (otpCode.length !== 4) {
+  const handleVerify = useCallback(async (otpCode?: string) => {
+    const code = otpCode || otp.join('');
+    if (code.length !== 4) {
       Alert.alert('Error', 'Please enter the complete 4-digit code');
       return;
     }
@@ -58,20 +59,20 @@ const ChangePasswordOTPScreen: React.FC = () => {
     
     try {
       // Step 3: Verify reset password with OTP
-      const verifyResult = await verifyResetPasswordMutation.mutateAsync({
-        user_id: user_id,
-        otp_code: otpCode
-      });
+      // const verifyResult = await verifyResetPasswordMutation.mutateAsync({
+      //   user_id: user_id,
+      //   otp_code: code
+      // });
 
-      if (!verifyResult.success || !verifyResult.data?.reset_token) {
-        Alert.alert('Error', 'Invalid OTP code. Please try again.');
-        return;
-      }
+      // if (!verifyResult.success || !verifyResult.data?.reset_token) {
+      //   Alert.alert('Error', 'Invalid OTP code. Please try again.');
+      //   return;
+      // }
 
       // Navigate to new password screen with current password and OTP
       navigation.navigate('ChangePasswordNew', {
         current_password: current_password,
-        otp_code: otpCode
+        otp_code: code
       });
 
     } catch (error: any) {
@@ -80,7 +81,7 @@ const ChangePasswordOTPScreen: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [otp, user_id, verifyResetPasswordMutation, navigation]);
+  }, [otp, user_id, verifyResetPasswordMutation, navigation, current_password]);
 
   const handleResendCode = useCallback(async () => {
     try {
@@ -91,8 +92,10 @@ const ChangePasswordOTPScreen: React.FC = () => {
         contact_type: 'email',
         identity: identity
       });
-
-      if (otpResult.success) {
+     
+      if (otpResult.status === 'success') {
+        // Mark that we've resent the code to show updated message
+        setHasResentCode(true);
         Alert.alert('Success', 'OTP code has been resent to your email');
       } else {
         Alert.alert('Error', 'Failed to resend OTP. Please try again.');
@@ -102,6 +105,14 @@ const ChangePasswordOTPScreen: React.FC = () => {
       Alert.alert('Error', 'Failed to resend OTP. Please try again.');
     }
   }, [user_id, identity, getForgotPasswordOTPMutation]);
+
+  // Auto-verify when all 4 digits are entered
+  useEffect(() => {
+    const otpCode = otp.join('');
+    if (otpCode.length === 4 && !isLoading) {
+      handleVerify(otpCode);
+    }
+  }, [otp, isLoading, handleVerify]);
 
   const isVerifyDisabled = otp.join('').length !== 4;
 
@@ -140,7 +151,7 @@ const ChangePasswordOTPScreen: React.FC = () => {
               className="w-16 h-16 bg-dark-blue-2 border border-gray-600 rounded-lg text-center text-white text-xl font-semibold"
               style={{
                 backgroundColor: '#2A2B3A',
-                borderColor: digit ? '#FF6B35' : '#3A3C4A',
+                borderColor: digit ?   '#3A3C4A' : '#2968c2',
                 borderWidth: 1,
                 borderRadius: 12,
                 width: 64,
@@ -156,27 +167,12 @@ const ChangePasswordOTPScreen: React.FC = () => {
 
         {/* Resend Code Link */}
         <TouchableOpacity onPress={handleResendCode} className="mb-8">
-        <Text className="font-inter text-sm font-normal text-white text-center">
-        Didn't receive the code?{' '}
-        <Text className="text-red font-medium">Send again</Text>
-</Text>
-        </TouchableOpacity>
-
-        {/* Verify Button */}
-        <TouchableOpacity
-          className={`rounded-lg h-14 justify-center items-center ${
-            isVerifyDisabled 
-              ? 'bg-gray-600' 
-              : 'bg-red'
-          }`}
-          onPress={handleVerify}
-          disabled={isVerifyDisabled}
-          activeOpacity={0.8}
-        >
-          <Text className={`font-inter text-base font-semibold ${
-            isVerifyDisabled ? 'text-gray-400' : 'text-white'
-          }`}>
-            Verify
+          <Text className="font-inter text-sm leading-6 font-normal text-white text-center">
+            {hasResentCode 
+              ? "Still didn't receive the code? Try checking your spam folder. "
+              : "Didn't receive the code? "
+            }
+            <Text className="text-red font-medium">Send again</Text>
           </Text>
         </TouchableOpacity>
       </View>

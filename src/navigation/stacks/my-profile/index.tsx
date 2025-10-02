@@ -60,7 +60,7 @@ function MyProfileStack() {
         <Stack.Screen name='AboutAlemX' component={AboutAlemXScreen} />
         <Stack.Screen name='TermsAndConditions' component={TermsAndConditionsScreen} />
         <Stack.Screen name='ChangePasswordCurrent' component={ChangePasswordCurrentScreen} />
-        <Stack.Screen name='ChangePasswordEmail' component={ChangePasswordEmailScreen} />
+        {/* <Stack.Screen name='ChangePasswordEmail' component={ChangePasswordEmailScreen} /> */}
         <Stack.Screen name='ChangePasswordOTP' component={ChangePasswordOTPScreen} />
         <Stack.Screen name='ChangePasswordNew' component={ChangePasswordNewScreen} />
         <Stack.Screen name='ChangePasswordSuccess' component={ChangePasswordSuccessScreen} />

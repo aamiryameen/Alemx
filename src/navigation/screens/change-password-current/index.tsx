@@ -44,15 +44,36 @@ const ChangePasswordCurrentScreen: React.FC = () => {
     try {
       // Step 1: Verify current password
       const verifyResult = await verifyCurrentPasswordMutation.mutateAsync(password);
+      console.log(">>>>>+++????verifyResultPassword", verifyResult);
       if (!verifyResult.success) {
         Alert.alert('Error', 'Incorrect password. Please try again.');
         return;
       }
 
-      // Navigate to email input screen
-      navigation.navigate('ChangePasswordEmail', {
-        current_password: password
+
+   
+
+      // Step 2: Get OTP for forgot password
+      const otpResult = await getForgotPasswordOTPMutation.mutateAsync({
+        purpose: 'VERIFY_IDENTITY',
+        user_id: user?.user_id!,
+        contact_type: 'email',
+        identity: user?.email!
       });
+      if (otpResult.status === 'success') {
+        navigation.navigate('ChangePasswordOTP', {
+          user_id: user?.user_id!,
+          identity: user?.email!,
+          current_password: password
+        });
+        
+      }else {
+        Alert.alert('Error', 'Failed to send OTP. Please try again.');
+        return;
+      }
+
+      // Navigate to OTP screen with user data
+     
 
     } catch (error: any) {
       console.error('Error verifying current password:', error);
