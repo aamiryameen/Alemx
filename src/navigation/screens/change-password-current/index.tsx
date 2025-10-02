@@ -105,10 +105,11 @@ const ChangePasswordCurrentScreen: React.FC = () => {
         </View>
 
         {/* Password Input */}
-        <View className="mb-8">
+        <View className="mb-8 border focus:border-blue-500 rounded-lg">
           <CustomTextInput
             value={password}
             onChangeText={setPassword}
+           
             placeholder="Enter your password"
             secureTextEntry={!isPasswordVisible}
             leftIcon={<LockIcon width={20} height={20} color="#717171" />}

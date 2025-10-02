@@ -34,6 +34,7 @@ const ChangePasswordNewScreen: React.FC = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isNewPasswordVisible, setIsNewPasswordVisible] = useState(false);
   const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(false);
+  const [isConfirmPasswordFocused, setIsConfirmPasswordFocused] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   
   // API hook
@@ -157,7 +158,9 @@ const ChangePasswordNewScreen: React.FC = () => {
         </View>
 
         {/* New Password Input */}
-        <View className={passwordStrength >= 100 ? "mb-8" : "mb-4"}>
+        <View 
+        // className={passwordStrength >= 100 ? "mb-8 " : "mb-4" }
+        className={`rounded-lg border focus:border-blue-500 ${passwordStrength >= 100 ? "mb-8" : "mb-4"}`} >
           <CustomTextInput
             value={newPassword}
             onChangeText={setNewPassword}
@@ -234,8 +237,17 @@ const ChangePasswordNewScreen: React.FC = () => {
               </IconButton>
             }
             containerStyle={{
-              borderColor: confirmPassword && newPassword !== confirmPassword ? '#FF4444' : '#3A3C4A',
+              borderColor:
+                isConfirmPasswordFocused
+                  ? "#3B82F6" // Blue when focused
+                  : confirmPassword.length > 0
+                    ? newPassword === confirmPassword
+                      ? "#3B82F6" // ✅ Blue when passwords match
+                      : "#EF4444" // ❌ Red when passwords don't match
+                    : "#3A3C4A", // Default gray
             }}
+            onFocus={() => setIsConfirmPasswordFocused(true)}
+            onBlur={() => setIsConfirmPasswordFocused(false)}
           />
           {confirmPassword && newPassword !== confirmPassword && (
             <Text className="font-inter text-sm font-normal text-red-400 mt-2">
