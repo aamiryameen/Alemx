@@ -37,10 +37,74 @@
 	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>We need access to your camera to enable you to take photos for your profile and upload them. Your photos will be used for enhancing your profile experience and will not be shared without your consent.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Turning on microphone access allows us to record voices for your story.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+
+<key>NSPhotoLibraryAddUsageDescription</key>
+<string>This app needs permission to save photos and videos to your library.</string>
+
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>This app needs access to your location while using the app to provide location-based features.</string>
+
+<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+<string>This app requires access to your location even in the background for location tracking features.</string>
+
+<key>NSMotionUsageDescription</key>
+<string>This app uses motion data to detect activity and improve experience.</string>
+
+<key>NSContactsUsageDescription</key>
+<string>This app needs access to your contacts to find and connect with friends.</string>
+
+<key>NSFaceIDUsageDescription</key>
+<string>This app uses Face ID for secure authentication.</string>
+
+<key>NSCalendarsUsageDescription</key>
+<string>This app requires calendar access to schedule and manage events.</string>
+
+<key>NSRemindersUsageDescription</key>
+<string>This app requires access to reminders for task management.</string>
+
+<key>NSSpeechRecognitionUsageDescription</key>
+<string>This app needs access to speech recognition for voice input features.</string>
+
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>fb1177885057033674</string>
+				<string>com.googleusercontent.apps.194655643375-abm8ogqafmt0g3php490939sc0gemt9h</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>com.alemxapp.main</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>alemx</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>com.alemxapp.reels</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>alemx</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>com.alemxapp.posts</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>alemx</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Turning on microphone access allows us to record voices for your story.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

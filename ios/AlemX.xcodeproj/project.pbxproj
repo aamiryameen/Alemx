@@ -22,6 +22,8 @@
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = Alemx/Info.plist; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = Alemx/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		184081772E86B85C005AA3FB /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		18DEC9062E8E6DA300C9EEA8 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
+		18DEC9082E8E6DB400C9EEA8 /* AudioToolbox.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AudioToolbox.framework; path = System/Library/Frameworks/AudioToolbox.framework; sourceTree = SDKROOT; };
 		271F12A62F9C2AD644AF96F0 /* Pods-Alemx.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Alemx.debug.xcconfig"; path = "Target Support Files/Pods-Alemx/Pods-Alemx.debug.xcconfig"; sourceTree = "<group>"; };
 		278748A29756315BB4200F46 /* Pods-Alemx.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Alemx.release.xcconfig"; path = "Target Support Files/Pods-Alemx/Pods-Alemx.release.xcconfig"; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = Alemx/AppDelegate.swift; sourceTree = "<group>"; };
@@ -57,6 +59,8 @@
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				18DEC9082E8E6DB400C9EEA8 /* AudioToolbox.framework */,
+				18DEC9062E8E6DA300C9EEA8 /* AVFoundation.framework */,
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
 				0AE0F5A31E5F7542B9677AA8 /* libPods-Alemx.a */,
 			);
