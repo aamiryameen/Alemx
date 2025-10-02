@@ -15,6 +15,7 @@ import { usePrivacySettings } from 'services/privacy/use-privacy-settings'
 import { mapSettingIdToPrivacySection } from 'services/privacy/privacy-setting-block-user'
 import { useAddToBlackListUser } from 'services/user/use-block-user'
 import useGetBlackListUsers from 'services/user/block-users'
+import { User } from 'types/base/User'
 
 type AddPeopleRouteProp = RouteProp<
   MyProfileStackParamList,
@@ -78,8 +79,9 @@ const AddPeople = () => {
       }
     } else if(mode === 'BLACKLIST_SETTING') {
       if (Array.isArray(blackListUsers) && blackListUsers.length > 0) {
-        setSelectedUsers(blackListUsers)
-        setInitialSelectedUsers(blackListUsers)
+        const blackListUserIds = blackListUsers.map((user: User) => user.user_id)
+        setSelectedUsers(blackListUserIds)
+        setInitialSelectedUsers(blackListUserIds)
       }
     }
   }, [privacyData?.data.blocked_users, privacyData?.data.selected_friends, settingId, mode]);
@@ -148,22 +150,15 @@ const AddPeople = () => {
         // Show success message
         Alert.alert('Success', `${selectedUsers.length} user(s) blocked.`)
       } else if(mode === 'BLACKLIST_SETTING') {
-
-        // await Promise.all(
-        //   selectedUsers.map(userId => addToBlackListUserMutation.mutateAsync(userId))
-        // );
-        // Ensure userIds is always a string[] (assume selectedUsers is string[] or array of objects with user_id)
-        const userIds: string[] = selectedUsers.map((item: any) =>
+        const userIds: string[] = selectedUsers.map((item: User) =>
           typeof item === 'string' ? item : (item && typeof item.user_id === 'string' ? item.user_id : '')
         ).filter(Boolean);
 
-        addToBlackListUserMutation.mutateAsync(userIds)
-        
-        // Call the callback with selected user IDs
-        onUsersSelected?.(selectedUsers);
-        
-        // Show success message
-        Alert.alert('Success', `${selectedUsers.length} user(s) added to blacklist.`)
+        const response = await addToBlackListUserMutation.mutateAsync(userIds)
+        if(response.success) {
+          refetchBlackListUsers();
+          Alert.alert('Success', `${selectedUsers.length} user(s) added to blacklist.`)
+        }
       }
       
       // Navigate back

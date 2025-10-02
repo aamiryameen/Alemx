@@ -2,8 +2,10 @@ import client from 'lib/utils/client'
 import { UserConfig } from './config'
 export interface BlockUserResponse {
   success: boolean
-  message: string
-  data?: any
+  blocked_count: number
+  already_blocked_count: number
+  blocked_user_ids: string[]
+  already_blocked_user_ids: string[]
 }
 export interface BlockedUser {
   id: number
@@ -20,7 +22,7 @@ export const blockUser = async (profileIds: string[]): Promise<BlockUserResponse
     user_ids: profileIds
   }
   try {
-    const response = await client.post(`${UserConfig.blockUsers}`,{blockUserData})
+    const response = await client.post(`${UserConfig.blockUsers}`,blockUserData)
     return response.data
   } catch (error: any) {
     console.error('Error blocking user:', error)
