@@ -1,35 +1,101 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { View, Text, TouchableOpacity, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, CommonActions } from '@react-navigation/native';
 import type { MyProfileStackScreenProps } from 'types/navigation';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import messaging from '@react-native-firebase/messaging';
 
 import ScreenHeader from 'components/screen-header';
+import LoadingModal from 'components/modals/loading';
+
+import useUser from 'store/user';
+import useToggle from 'hooks/useToggle';
+
+import { clearGoogleCredentials } from 'lib/utils/google-auth';
+import { clearUserCredentials } from 'lib/utils/user';
+import { wait } from 'lib/utils/wait';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
+
+import { deleteAccount } from 'services/user';
+import { mirrorflyLogout, logoutClearVariables } from 'services/mirrorfly';
 
 const DeleteAccount: React.FC = () => {
   const navigation = useNavigation<MyProfileStackScreenProps<'DeleteAccount'>['navigation']>();
+  const setUser = useUser(state => state.setUser);
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
+  const [isPending, toggleIsPending] = useToggle(false);
 
-  const handleBack = () => {
+  const handleBack = useCallback(() => {
     navigation.goBack();
-  };
+  }, [navigation]);
 
-  const handleDeleteAccount = () => {
+  const handleDeleteAccount = useCallback(() => {
     setShowConfirmationModal(true);
-  };
+  }, []);
 
-  const handleCancel = () => {
+  const handleCancel = useCallback(() => {
     setShowConfirmationModal(false);
-  };
+  }, []);
 
-  const handleConfirm = () => {
+  const handleConfirm = useCallback(async () => {
+    toggleIsPending();
     setShowConfirmationModal(false);
-    // Navigate to AccountRemoved screen
-    navigation.navigate('AccountRemoved');
-  };
+
+    try {
+      // Call delete account API
+      await deleteAccount();
+
+      // Clear Google credentials if signed in with Google
+      const isSignedWithGoogle = await GoogleSignin.isSignedIn();
+      if (isSignedWithGoogle) {
+        await clearGoogleCredentials();
+      }
+
+      // Clear user credentials
+      clearUserCredentials();
+
+      // Delete FCM token
+      await messaging().deleteToken();
+
+      // Logout from MirrorFly
+      const res = await mirrorflyLogout();
+      if (res === 200) {
+        wait(1000).then(() => {
+          logoutClearVariables();
+        });
+      }
+
+      // Clear user from store
+      setUser(null);
+
+      // Show success message
+      showSuccessToast('Account deleted successfully');
+
+      // Navigate to login screen
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [
+            {
+              name: 'AuthStack'
+            }
+          ]
+        })
+      );
+
+    } catch (error) {
+      console.error('Delete account error:', error);
+      showErrorToast('Failed to delete account. Please try again.');
+    } finally {
+      toggleIsPending();
+    }
+  }, [navigation, setUser, toggleIsPending]);
 
   return (
     <SafeAreaView className="flex-1 bg-dark-blue" edges={['bottom', 'left', 'right']}>
+      {isPending && <LoadingModal />}
+      
       <ScreenHeader
         title="Delete account"
         customHandle={handleBack}
