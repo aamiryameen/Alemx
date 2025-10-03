@@ -72,17 +72,8 @@ const DeleteAccount: React.FC = () => {
       // Show success message
       showSuccessToast('Account deleted successfully');
 
-      // Navigate to login screen
-      navigation.dispatch(
-        CommonActions.reset({
-          index: 0,
-          routes: [
-            {
-              name: 'AuthStack'
-            }
-          ]
-        })
-      );
+      // Navigate to AccountRemoved screen
+      navigation.navigate('AccountRemoved');
 
     } catch (error) {
       console.error('Delete account error:', error);
