@@ -10,6 +10,8 @@
 		0D637A722D919C5A8C047394 /* libPods-Alemx.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 0AE0F5A31E5F7542B9677AA8 /* libPods-Alemx.a */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		184081782E86B85C005AA3FB /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 184081772E86B85C005AA3FB /* GoogleService-Info.plist */; };
+		184BB0F32E8FB1310027B9D2 /* DeviceIdModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 184BB0F22E8FB1310027B9D2 /* DeviceIdModule.swift */; };
+		184BB0F42E8FB1310027B9D2 /* DeviceIdModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 184BB0F12E8FB1310027B9D2 /* DeviceIdModule.m */; };
 		665B8E2C4AF3152793F1F4CB /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
@@ -22,6 +24,9 @@
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = Alemx/Info.plist; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = Alemx/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		184081772E86B85C005AA3FB /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		184BB0F12E8FB1310027B9D2 /* DeviceIdModule.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DeviceIdModule.m; sourceTree = "<group>"; };
+		184BB0F22E8FB1310027B9D2 /* DeviceIdModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceIdModule.swift; sourceTree = "<group>"; };
+		184BB0F52E8FB1340027B9D2 /* Alemx-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Alemx-Bridging-Header.h"; sourceTree = "<group>"; };
 		18DEC9062E8E6DA300C9EEA8 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
 		18DEC9082E8E6DB400C9EEA8 /* AudioToolbox.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AudioToolbox.framework; path = System/Library/Frameworks/AudioToolbox.framework; sourceTree = SDKROOT; };
 		18DEC90B2E8EA7D500C9EEA8 /* Alemx.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = Alemx.entitlements; path = Alemx/Alemx.entitlements; sourceTree = "<group>"; };
@@ -47,6 +52,8 @@
 		13B07FAE1A68108700A75B9A /* Alemx */ = {
 			isa = PBXGroup;
 			children = (
+				184BB0F12E8FB1310027B9D2 /* DeviceIdModule.m */,
+				184BB0F22E8FB1310027B9D2 /* DeviceIdModule.swift */,
 				18DEC90B2E8EA7D500C9EEA8 /* Alemx.entitlements */,
 				184081772E86B85C005AA3FB /* GoogleService-Info.plist */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
@@ -54,6 +61,7 @@
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
+				184BB0F52E8FB1340027B9D2 /* Alemx-Bridging-Header.h */,
 			);
 			name = Alemx;
 			sourceTree = "<group>";
@@ -142,7 +150,7 @@
 				LastUpgradeCheck = 1210;
 				TargetAttributes = {
 					13B07F861A680F5B00A75B9A = {
-						LastSwiftMigration = 1120;
+						LastSwiftMigration = 1620;
 					};
 				};
 			};
@@ -288,6 +296,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				184BB0F32E8FB1310027B9D2 /* DeviceIdModule.swift in Sources */,
+				184BB0F42E8FB1310027B9D2 /* DeviceIdModule.m in Sources */,
 				761780ED2CA45674006654EE /* AppDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -319,6 +329,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.alemxapp;
 				PRODUCT_NAME = Alemx;
+				SWIFT_OBJC_BRIDGING_HEADER = "Alemx-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -348,6 +359,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.alemxapp;
 				PRODUCT_NAME = Alemx;
+				SWIFT_OBJC_BRIDGING_HEADER = "Alemx-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
 			};
@@ -422,10 +434,7 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
@@ -494,10 +503,7 @@
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
 				);
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					" ",
-				);
+				OTHER_LDFLAGS = "$(inherited)  ";
 				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
 				USE_HERMES = true;
