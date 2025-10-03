@@ -32,8 +32,8 @@ import LogoutIcon from 'assets/svgs/LockLogOutIcon.svg';
 import LanguageIcon from 'assets/svgs/myLang.svg';
 import InfoIcon from 'assets/svgs/myInfoIcon.svg';
 import SupportIcon from 'assets/svgs/supportIcon.svg';
-import TrashIcon from 'assets/svgs/profileDelIcon.svg';
-import NotificationIcon from 'assets/svgs/notification.svg';
+import TrashIcon from 'assets/svgs/deleteAccount.svg';
+import NotificationIcon from 'assets/svgs/profileIcon.svg';
 import PrivacyIcon from 'assets/svgs/privacyIcon.svg';
 import ChangePasswordIcon from 'assets/svgs/changePassIcon.svg';
 import ArrowRightIcon from 'assets/svgs/arrow-right.svg';
@@ -78,11 +78,11 @@ const SettingsItem: React.FC<SettingsItemProps> = ({
         })}
       </View>
       <View className="flex-1">
-        <Text className={`font-inter text-base font-medium ${textColor}`}>
+        <Text className={`font-inter-regular text-base font-normal ${textColor}`}>
           {title}
         </Text>
         {subtitle && (
-          <Text className="font-inter text-sm font-normal text-gray-400 mt-1">
+          <Text className="font-inter-regular text-sm font-normal text-gray-20 mt-1">
             {subtitle}
           </Text>
         )}
@@ -167,7 +167,7 @@ const MyProfileSettings: React.FC = () => {
   }, []);
 
    return (
-    <SafeAreaView className="flex-1 bg-dark-blue" edges={['bottom', 'left', 'right']}>
+    <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
     {isPending && <LoadingModal />}
     
     <ScreenHeader
@@ -180,13 +180,13 @@ const MyProfileSettings: React.FC = () => {
     <ScrollView className="flex-1">
       {/* ACCOUNT Section */}
       <View className="mt-6">
-        <Text className="text-gray-400 text-xs font-medium uppercase tracking-wider px-5 mb-2">
+        <Text className="text-gray-22 text-xs font-normal font-int-regular uppercase tracking-wider px-5 mb-2">
           ACCOUNT
         </Text>
         
-        <View className="bg-dark-blue-2 mx-4 rounded-lg overflow-hidden">
+        <View className="bg-[#20233b] mx-4 rounded-lg overflow-hidden">
           <SettingsItem
-            icon={<EditIcon />}
+            icon={<EditIcon width={20} height={20} color="white" />}
             title="Edit profile"
             onPress={() => navigation.navigate('EditProfile' as never)}
           />
@@ -194,15 +194,16 @@ const MyProfileSettings: React.FC = () => {
           <View className="h-px bg-gray-700 mx-5" />
           
           <SettingsItem
-            icon={<NotificationIcon width={18} height={18} color="white" />}
+            icon={<NotificationIcon width={20} height={20} color="white" />}
             title="Notifications"
             onPress={() => navigation.navigate('NotificationsSettings' as never)}
+            iconColor='white'
           />
           
           <View className="h-px bg-gray-700 mx-5" />
           
           <SettingsItem
-            icon={<PrivacyIcon />}
+            icon={<PrivacyIcon width={20} height={20} color="white" />}
             title="Privacy"
             onPress={() => navigation.navigate('myPrivacySettings' as never)}
           />
@@ -210,7 +211,7 @@ const MyProfileSettings: React.FC = () => {
           <View className="h-px bg-gray-700 mx-5" />
           
           <SettingsItem
-            icon={<BellIcon />}
+            icon={<BellIcon width={20} height={20} />}
             title="Blacklist"
             subtitle={isLoadingBlackListUsers ? 'Loading...' : `${blackListUsers?.length ?? 0} people`}
             onPress={() => navigation.navigate('Blacklist' as never)}
