@@ -40,7 +40,7 @@ export const mapSettingIdToPrivacySection = (settingId: string): string => {
     'balanceVisibility': 'earnings_balance_visibility',
     'lastMonthProfit': 'earnings_last_month_visibility',
     'totalEarnings': 'earnings_total_visibility',
-    'donations': 'donations_access',
+    'donations': 'donation_access',
     'paidMessages': 'paid_messages_visibility',
     'freeMessages': 'free_messages_visibility',
     'generalMessages': 'general_messages_visibility',
@@ -49,14 +49,15 @@ export const mapSettingIdToPrivacySection = (settingId: string): string => {
     'freeVideoCalls': 'free_video_calls_visibility',
     'paidVideoCalls': 'paid_video_calls_visibility',
     'postsView': 'posts_view_privacy_default',
-    'postsComment': 'posts_comment_privacy_default',
+    'postsComments': 'posts_comment_privacy_default',
     'postsRepost': 'posts_repost_privacy_default',
-    'postsShare': 'posts_share_share_privacy_default',
+    'postsShare': 'posts_share_privacy_default',
     'storiesView': 'stories_view_privacy_default',
     'storiesReply': 'stories_reply_privacy_default',
     'storiesRepost': 'stories_repost_privacy_default',
+    'storiesShare': 'stories_share_privacy_default',
     'reelsView': 'reels_view_privacy_default',
-    'reelsComment': 'reels_comment_privacy_default',
+    'reelsComments': 'reels_comment_privacy_default',
     'reelsRepost': 'reels_repost_privacy_default',
     'reelsShare': 'reels_share_privacy_default'
   };
@@ -75,8 +76,9 @@ export const blockUsers = async (userIds: string[], privacySection: string): Pro
       blocked_user_id: userIds,
       privacy_section: apiPrivacySection
     };
-    
+    console.log(">>>>>>>>>>>>>>>>>>>>", requestBody)
     const response = await client.post('/settings/privacy/blocked-users', requestBody)
+    console.log(">>>>>>>>>>>>>>>>>>+++++++++>>", response.data)
     return response.data
   } catch (error: any) {
     console.error('Error blocking users:', error)
