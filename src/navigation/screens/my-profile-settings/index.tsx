@@ -287,7 +287,7 @@ const MyProfileSettings: React.FC = () => {
       {/* Delete Account */}
       <View className="mt-8 mb-8">
         <TouchableOpacity
-          onPress={() => handleOpenModalNotice('delete')}
+          onPress={() => navigation.navigate('DeleteAccount')}
           className="flex-row items-center py-4 px-5 mx-4"
         >
           <View className="w-6 h-6 mr-4 items-center justify-center">

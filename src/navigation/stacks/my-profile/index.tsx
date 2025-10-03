@@ -39,6 +39,8 @@ import ChangePasswordCurrentScreen from 'navigation/screens/change-password-curr
 import ChangePasswordOTPScreen from 'navigation/screens/change-password-otp';
 import ChangePasswordNewScreen from 'navigation/screens/change-password-new';
 import ChangePasswordSuccessScreen from 'navigation/screens/change-password-success';
+import DeleteAccountScreen from 'navigation/screens/delete-account';
+import AccountRemovedScreen from 'navigation/screens/account-removed';
 
 const Stack = createNativeStackNavigator<MyProfileStackParamList>();
 
@@ -62,6 +64,8 @@ function MyProfileStack() {
         <Stack.Screen name='ChangePasswordOTP' component={ChangePasswordOTPScreen} />
         <Stack.Screen name='ChangePasswordNew' component={ChangePasswordNewScreen} />
         <Stack.Screen name='ChangePasswordSuccess' component={ChangePasswordSuccessScreen} />
+        <Stack.Screen name='DeleteAccount' component={DeleteAccountScreen} />
+        <Stack.Screen name='AccountRemoved' component={AccountRemovedScreen} />
         <Stack.Screen
           name='ChangePasswordStack'
           component={ChangePasswordStack}

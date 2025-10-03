@@ -164,6 +164,8 @@ export type MyProfileStackParamList = {
     otp_code: string;
   };
   ChangePasswordSuccess: undefined;
+  DeleteAccount: undefined;
+  AccountRemoved: undefined;
 
 };
 
