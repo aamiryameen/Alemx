@@ -2,13 +2,17 @@ import 'react-native-reanimated'
 import 'react-native-gesture-handler'
 // In App.js in a new project
 import "./global.css"
-import * as React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text } from 'react-native';
 import { createStaticNavigation, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import BootSplash from 'react-native-bootsplash';
 
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import AuthStack from "navigation/stacks/auth";
+
+
+BootSplash.hide({ fade: true });
 
 function HomeScreen() {
   return (

@@ -3947,11 +3947,11 @@ __metadata:
   linkType: hard
 
 "@types/node@npm:*, @types/node@npm:>=12.12.47, @types/node@npm:>=13.7.0":
-  version: 24.6.1
-  resolution: "@types/node@npm:24.6.1"
+  version: 24.6.2
+  resolution: "@types/node@npm:24.6.2"
   dependencies:
     undici-types: ~7.13.0
-  checksum: a2d2646e9c22c8084e943f5622f373114d0487a5116245c9a7b927ad54e5c3267c31233c9c410f729c2391db5da53861e6a6ab355e2ca8f2526c4b4d3bb2b51b
+  checksum: 95766998060f005403a1aea198c2c472fd1d695cb9e7cebb62adb0e3aceb871ae1201e90577df31a7c1d6a2c2fadccbd9a9868f9014cb77ebd3232104de8f4fb
   languageName: node
   linkType: hard
 
@@ -3974,11 +3974,11 @@ __metadata:
   linkType: hard
 
 "@types/react@npm:*, @types/react@npm:^19.1.0":
-  version: 19.1.17
-  resolution: "@types/react@npm:19.1.17"
+  version: 19.2.0
+  resolution: "@types/react@npm:19.2.0"
   dependencies:
     csstype: ^3.0.2
-  checksum: 4d73b79a73b1dbe873a459de4faca4ba50963a8e244ba5f665208cf05d682766c7ddc2c10f1aba3bebd876cb89e81104bdb09fee2bed0fc8482fc087bffa11e3
+  checksum: 1bfef433bb4d237487835423eaf4789bad94bcf96d4106f5c53f3109dc8451edea6b04be3f6e9d374f1a76672bb66e58d68e64f45535f0b6c804930a731dd19e
   languageName: node
   linkType: hard
 
@@ -5570,13 +5570,13 @@ __metadata:
   linkType: hard
 
 "comment-json@npm:^4.2.5":
-  version: 4.3.0
-  resolution: "comment-json@npm:4.3.0"
+  version: 4.4.0
+  resolution: "comment-json@npm:4.4.0"
   dependencies:
     array-timsort: ^1.0.3
     core-util-is: ^1.0.3
     esprima: ^4.0.1
-  checksum: eb13c54e87addd209d339a0a8d5722aed0ba8d8948b83ba0daba0a1f24e263a422b413a985c819cd36af214bc174ace787c455190d863fce5e178826b5c000a8
+  checksum: 38995e8597eb103bd38dad01955a2c8c5d64a2259cb686d8ee7a5228f6f465349551c1c0a2ca0e55540bbe12fe24d4a724d81cb0a341d5c88951b4e2fa9ec8e8
   languageName: node
   linkType: hard
 
@@ -6141,9 +6141,9 @@ __metadata:
   linkType: hard
 
 "electron-to-chromium@npm:^1.5.227":
-  version: 1.5.228
-  resolution: "electron-to-chromium@npm:1.5.228"
-  checksum: fc7158588289f82ba16aaff2056b5faec1690e916981227e80c5ac759161f0c1613864745b8530a4eaff4b4b90c815b5a90615754bef6f604dd251e21cd2012a
+  version: 1.5.229
+  resolution: "electron-to-chromium@npm:1.5.229"
+  checksum: c350f4a303297f3d210c6d98d966b06c93d8920d435409754916b3147b098ff5a0800f5824ba9d3fe2f5849f596a00486ca82937458443e3e70e9ba327487a32
   languageName: node
   linkType: hard
 
@@ -10708,9 +10708,9 @@ __metadata:
   linkType: hard
 
 "react-is@npm:^19.1.0":
-  version: 19.1.1
-  resolution: "react-is@npm:19.1.1"
-  checksum: e60ed01c27fe4d22b08f8a31f18831d144a801d08a909ca31fb1d02721b4f4cde0759148d6341f660a4d6ce54a78e22b8b39520b67e2e76254e583885868ab43
+  version: 19.2.0
+  resolution: "react-is@npm:19.2.0"
+  checksum: 9a23e1c2d0bbc13b383bc59a05f54e6eb95dd87e01aec8aa92a88618364b7b0ee8a5b057ad813cf61e2f7ae7d24503b624706acb609d07c54754e5ad2c522568
   languageName: node
   linkType: hard
 
@@ -10724,14 +10724,14 @@ __metadata:
   linkType: hard
 
 "react-native-avoid-softinput@npm:^8.0.1":
-  version: 8.0.1
-  resolution: "react-native-avoid-softinput@npm:8.0.1"
+  version: 8.0.2
+  resolution: "react-native-avoid-softinput@npm:8.0.2"
   dependencies:
     react-native-is-edge-to-edge: ^1.1.6
   peerDependencies:
     react: ">=19.0.0"
     react-native: ">=0.78.0"
-  checksum: e894c91457456fe65240fa8949eafe54a03842b29d0ca50078d5fc08ec3209fbd32a6085ac181fbd469fe337dd2ff80ee2158f98414f95d34dc37f0b6a136c4a
+  checksum: 9538964c1cfc2b37a7bb2d32ae34e3b59be225e896d648a950997e23d43e54c2345cc7f316aa69d62e1d043efac734edfb09fd501a7b94866b804f19d973163d
   languageName: node
   linkType: hard
 
@@ -13025,11 +13025,11 @@ __metadata:
   linkType: hard
 
 "use-sync-external-store@npm:^1.5.0":
-  version: 1.5.0
-  resolution: "use-sync-external-store@npm:1.5.0"
+  version: 1.6.0
+  resolution: "use-sync-external-store@npm:1.6.0"
   peerDependencies:
     react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-  checksum: 5e639c9273200adb6985b512c96a3a02c458bc8ca1a72e91da9cdc6426144fc6538dca434b0f99b28fb1baabc82e1c383ba7900b25ccdcb43758fb058dc66c34
+  checksum: 61a62e910713adfaf91bdb72ff2cd30e5ba83687accaf3b6e75a903b45bf635f5722e3694af30d83a03e92cb533c0a5c699298d2fef639a03ffc86b469f4eee2
   languageName: node
   linkType: hard
 
