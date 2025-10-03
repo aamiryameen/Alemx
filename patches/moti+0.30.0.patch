@@ -1,0 +1,22 @@
+diff --git a/node_modules/moti/build/skeleton/expo.js b/node_modules/moti/build/skeleton/expo.js
+index 8d6bbf0..f24794f 100644
+--- a/node_modules/moti/build/skeleton/expo.js
++++ b/node_modules/moti/build/skeleton/expo.js
+@@ -1,5 +1,5 @@
+ import { jsx as _jsx } from "react/jsx-runtime";
+-import { LinearGradient } from 'expo-linear-gradient';
++import { LinearGradient } from 'react-native-linear-gradient';
+ import SkeletonNative from './skeleton-new';
+ export default function SkeletonExpo(props) {
+     return _jsx(SkeletonNative, { ...props, Gradient: LinearGradient });
+diff --git a/node_modules/moti/build/skeleton/skeleton.js b/node_modules/moti/build/skeleton/skeleton.js
+index 4e69103..2f82626 100644
+--- a/node_modules/moti/build/skeleton/skeleton.js
++++ b/node_modules/moti/build/skeleton/skeleton.js
+@@ -1,5 +1,5 @@
+ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+-import { LinearGradient } from 'expo-linear-gradient';
++import { LinearGradient } from 'react-native-linear-gradient';
+ import React, { useState, createContext, useContext } from 'react';
+ import { View, StyleSheet } from 'react-native';
+ import { View as MotiView } from '../components';

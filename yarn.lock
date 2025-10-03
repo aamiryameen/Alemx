@@ -4427,6 +4427,7 @@ __metadata:
     react-native-fast-image: ^8.6.3
     react-native-fbsdk-next: ^13.4.1
     react-native-fs: ^2.20.0
+    react-native-geolocation-service: ^5.3.1
     react-native-gesture-handler: ^2.28.0
     react-native-get-random-values: ^1.11.0
     react-native-gifted-charts: ^1.4.64
@@ -11143,6 +11144,13 @@ __metadata:
     react-native-windows:
       optional: true
   checksum: 0be9bb9a5c13b501d0a3006efc3aa5c0b5b211456ee04718297f4e522532f3527f1daa220bd67d3b82d819ed8fdab8f64b7d6e0d7b768c1fd1d8ec9122d94316
+  languageName: node
+  linkType: hard
+
+"react-native-geolocation-service@npm:^5.3.1":
+  version: 5.3.1
+  resolution: "react-native-geolocation-service@npm:5.3.1"
+  checksum: 9a625c9f87811933491055fd8cbd1ef46f97fbbe0262714ad1d9aa969a8900dcb4abc47e58fe162400a81bcdee79324dfcc8e631862df9a22d59ac84af9acfde
   languageName: node
   linkType: hard
 
