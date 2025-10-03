@@ -47,5 +47,6 @@ export const QUERY_KEYS = {
   getCurrentStories: 'get-current-stories',
   getFinancialData: 'get-financial-data',
   blockedUsers: 'blocked-users',
-  EditProfile: 'edit-profile'
+  EditProfile: 'edit-profile',
+  privacySelectedFriends: 'privacy-selected-friends'
 } as const;

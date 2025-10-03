@@ -117,6 +117,7 @@ export type MyProfileStackParamList = {
   AddToBlacklist: undefined;
   AddPeopleBlacklist: undefined;
   LanguageSettings: undefined;
+  addSelectedFriends: undefined;
   AttentionSettings: undefined;
   StarredUsers: undefined;
   SavedPosts: undefined;

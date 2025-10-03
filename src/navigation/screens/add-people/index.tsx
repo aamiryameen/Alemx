@@ -159,7 +159,7 @@ const AddPeople = () => {
           refetchBlackListUsers();
           Alert.alert('Success', `${selectedUsers.length} user(s) added to blacklist.`)
         }
-      }
+      } 
       
       // Navigate back
       navigation.goBack()
@@ -180,7 +180,7 @@ const AddPeople = () => {
       isSelected ? 'border-red bg-red-500' : 'border-gray-400'
     }`}>
       {isSelected && (
-        <View className='w-2 h-2 rounded-full bg-red m-auto' />
+        <View className='w-3 h-3 rounded-full bg-red m-auto' />
       )}
     </View>
   )
@@ -240,7 +240,7 @@ const AddPeople = () => {
       {/* Search Bar */}
        <View className='flex-row items-center px-4'>
        <View className={`flex-1 flex-row items-center bg-zinc-700 rounded-3xl px-3 ${
-          searchTerm.length > 0 ? 'border-2 border-blue-15' : 'border-0'
+          searchTerm.length > 0 ? 'border-1 border-blue-15' : 'border-0'
         }`}>
            <SearchIcon width={20} height={20} color="#999999" />
            <TextInput

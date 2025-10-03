@@ -15,6 +15,7 @@ import BlacklistScreen from 'navigation/screens/blacklist';
 import AddToBlacklistScreen from 'navigation/screens/add-to-blacklist';
 import AddPeopleBlacklistScreen from 'navigation/screens/add-people-blacklist';
 import LanguageSettingsScreen from 'navigation/screens/language-settings';
+import AddSelectedFriendsScreen from 'navigation/screens/add-selected-friends';
 import FAQScreen from 'navigation/screens/faq';
 import SavedPostsScreen from 'navigation/screens/saved-posts';
 import NotificationsSettingsScreen from 'navigation/screens/notifications-settings';
@@ -77,6 +78,7 @@ function MyProfileStack() {
         <Stack.Screen name='AddToBlacklist' component={AddToBlacklistScreen} />
         <Stack.Screen name='AddPeopleBlacklist' component={AddPeopleBlacklistScreen} />
         <Stack.Screen name='LanguageSettings' component={LanguageSettingsScreen} />
+        <Stack.Screen name='addSelectedFriends' component={AddSelectedFriendsScreen} />
         <Stack.Screen name='AdsIntensity' component={AdsIntensityScreen} />
         <Stack.Screen
           name='AttentionSettings'

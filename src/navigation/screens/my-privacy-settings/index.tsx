@@ -138,15 +138,7 @@ const MyPrivacySettings = () => {
     if (setting) {
       // Handle selectedFriends differently - navigate to addPeople screen
       if (settingId === 'selectedFriends') {
-        navigation.navigate('addPeople', {
-          settingId: 'selectedFriends',
-          settingTitle: 'Selected Friends',
-          mode: 'PRIVACY_SELECTED_FRIENDS_SETTING',
-          onUsersSelected: (userIds: string[]) => {
-            // Refetch privacy data to update the UI
-            refetchPrivacyData()
-          }
-        })
+        navigation.navigate('addSelectedFriends');
       } else {
         // Handle other privacy settings normally
         navigation.navigate('privacySettingDetail', {
