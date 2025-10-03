@@ -118,12 +118,7 @@ const PrivacySettingDetail = () => {
       data: { title: "DON'T SHOW TO" }
     });
     
-    // Add add people button
-    data.push({
-      type: 'add_people_button',
-      id: 'add_people',
-      data: null
-    });
+
     
     // Add blocked users
     if (blockedUsers && blockedUsers.length > 0) {
@@ -144,6 +139,13 @@ const PrivacySettingDetail = () => {
         }
       });
     }
+
+        // Add add people button
+    data.push({
+      type: 'add_people_button',
+      id: 'add_people',
+      data: null
+    });
     
     return data;
   }, [privacyOptions, blockedUsers, settingId]);
@@ -293,7 +295,7 @@ const PrivacySettingDetail = () => {
 
   // Memoized component for blocked user item
   const BlockedUserItem = React.memo(({ user }: { user: any }) => (
-    <View className='flex-row items-center justify-between py-3 px-4 bg-dark-blue-3 mx-4 rounded-xl mb-2'>
+    <View className='flex-row items-center justify-between py-3 px-4 mx-4 rounded-xl mb-2'>
       <View className='flex-row items-center flex-1'>
         <View className='w-8 h-8 rounded-full mr-3 items-center justify-center'>
           {user.profile_photo ? (
@@ -326,6 +328,8 @@ const PrivacySettingDetail = () => {
       >
         <XIcon width={16} height={16} color="#FFFFFF" />
       </TouchableOpacity>
+
+      {/* <View className='h-1 w-full bg-gray-400' /> */}
     </View>
   ))
 
@@ -351,22 +355,6 @@ const PrivacySettingDetail = () => {
           </View>
         )
       
-      case 'add_people_button':
-        return (
-          <TouchableOpacity
-            className='flex-row items-center py-4 px-4 bg-dark-blue-3 mx-4 rounded-xl'
-            onPress={handleAddPeople}
-            activeOpacity={0.7}
-          >
-            <View className='mr-3'>
-              <PlusIcon width={20} height={20} color="#FFFFFF" />
-            </View>
-            <TextPrimary className='text-[16px] font-int-regular text-white'>
-              Add people
-            </TextPrimary>
-          </TouchableOpacity>
-        )
-      
       case 'blocked_user':
         return <BlockedUserItem user={item.data} />
       
@@ -383,6 +371,22 @@ const PrivacySettingDetail = () => {
             )}
           </View>
         )
+
+        case 'add_people_button':
+          return (
+            <TouchableOpacity
+              className='flex-row items-center py-4 px-4 mx-4 rounded-xl'
+              onPress={handleAddPeople}
+              activeOpacity={0.7}
+            >
+              <View className='mr-3'>
+                <PlusIcon width={20} height={20} color="#FFFFFF" />
+              </View>
+              <TextPrimary className='text-[16px] font-int-regular text-white'>
+                Add people
+              </TextPrimary>
+            </TouchableOpacity>
+          )
       
       default:
         return null

@@ -118,7 +118,7 @@ const BlacklistScreen: React.FC = () => {
       No one is blocked yet
       </Text>
       
-      <Text className="text-[#FFFFFF99] text-[15px] leading-5 text-center leading-6">
+      <Text className="text-[#FFFFFF99] text-[15px]  text-center leading-6">
       Block users or communities from their profile. They won’t see your page, message you, or comment.
       </Text>
     </View>
