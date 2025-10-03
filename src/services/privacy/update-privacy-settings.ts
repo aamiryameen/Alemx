@@ -114,7 +114,7 @@ export const updatePrivacySettings = async (
  */
 export const updateProfileVisibility = async (visibility: PrivacyVisibility): Promise<{ success: boolean; message?: string }> => {
   try {
-    const response = await client.put('/settings/privacy/profile', { visibility });
+    const response = await client.put('/settings/privacy/profile', { 'profile_visibility': visibility });
     return response.data;
   } catch (error) {
     console.error('Error updating profile visibility:', error);
