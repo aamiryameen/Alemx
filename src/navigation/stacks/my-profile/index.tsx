@@ -42,6 +42,7 @@ import ChangePasswordNewScreen from 'navigation/screens/change-password-new';
 import ChangePasswordSuccessScreen from 'navigation/screens/change-password-success';
 import DeleteAccountScreen from 'navigation/screens/delete-account';
 import AccountRemovedScreen from 'navigation/screens/account-removed';
+import PrivacyPolicyScreen from 'navigation/screens/privacy-policy';
 
 const Stack = createNativeStackNavigator<MyProfileStackParamList>();
 
@@ -67,6 +68,7 @@ function MyProfileStack() {
         <Stack.Screen name='ChangePasswordSuccess' component={ChangePasswordSuccessScreen} />
         <Stack.Screen name='DeleteAccount' component={DeleteAccountScreen} />
         <Stack.Screen name='AccountRemoved' component={AccountRemovedScreen} />
+        <Stack.Screen name='PrivacyPolicy' component={PrivacyPolicyScreen} />
         <Stack.Screen
           name='ChangePasswordStack'
           component={ChangePasswordStack}

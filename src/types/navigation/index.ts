@@ -167,6 +167,7 @@ export type MyProfileStackParamList = {
   ChangePasswordSuccess: undefined;
   DeleteAccount: undefined;
   AccountRemoved: undefined;
+  PrivacyPolicy: undefined;
 
 };
 

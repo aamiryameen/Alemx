@@ -46,8 +46,8 @@ const AboutAlemXScreen: React.FC = () => {
   }, [navigation]);
 
   const handlePrivacyPolicy = useCallback(() => {
-    console.log('Privacy Policy pressed');
-  }, []);
+    navigation.navigate('PrivacyPolicy' as never);
+  }, [navigation]);
 
   const handleTermsAndConditions = useCallback(() => {
     navigation.navigate('TermsAndConditions' as never);
