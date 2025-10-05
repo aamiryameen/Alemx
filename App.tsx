@@ -1,25 +1,18 @@
-import 'react-native-reanimated'
-import 'react-native-gesture-handler'
-// In App.js in a new project
-import "./global.css"
+import 'react-native-reanimated';
+import 'react-native-gesture-handler';
+import "./global.css";
 import React, { useEffect } from 'react';
 import { View, Text } from 'react-native';
-import { createStaticNavigation, NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import BootSplash from 'react-native-bootsplash';
-
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import BootSplash from 'react-native-bootsplash';
 import AuthStack from "navigation/stacks/auth";
-
-
-BootSplash.hide({ fade: true });
 
 function HomeScreen() {
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text className="text-xl font-bold text-primary">
-        Welcome to Nativewind!
-      </Text>
+      <Text className="text-xl font-bold text-primary">Welcome to Nativewind!</Text>
     </View>
   );
 }
@@ -31,25 +24,32 @@ function ProfileScreen() {
     </View>
   );
 }
-const MyTabs = createBottomTabNavigator({
-  screens: {
-    Home: HomeScreen,
-    Profile: ProfileScreen
-  }
-});
 
-const RootStack = createNativeStackNavigator({
-  screens: {
-    bootomTabs: MyTabs
-  }
-});
+const Tab = createBottomTabNavigator();
+const RootStack = createNativeStackNavigator();
 
-const Navigation = createStaticNavigation(RootStack);
-
-export default function App() {
-  return(
-    <NavigationContainer>
-      <AuthStack/>
-    </NavigationContainer>
-  )
+function MyTabs() {
+  return (
+    <Tab.Navigator>
+      <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Profile" component={ProfileScreen} />
+    </Tab.Navigator>
+  );
 }
+
+function App() {
+  useEffect(() => {
+    BootSplash.hide();
+  }, []);
+
+  return (
+    <NavigationContainer>
+      <RootStack.Navigator>
+        <RootStack.Screen name="Auth" component={AuthStack} />
+        <RootStack.Screen name="Main" component={MyTabs} />
+      </RootStack.Navigator>
+    </NavigationContainer>
+  );
+}
+
+export default App;

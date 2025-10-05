@@ -2304,7 +2304,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - react-native-skia (2.2.21):
+  - react-native-skia (2.3.0):
     - boost
     - DoubleConversion
     - fast_float
@@ -3904,7 +3904,7 @@ SPEC CHECKSUMS:
   react-native-netinfo: cec9c4e86083cb5b6aba0e0711f563e2fbbff187
   react-native-pager-view: a0516effb17ca5120ac2113bfd21b91130ad5748
   react-native-safe-area-context: c6e2edd1c1da07bdce287fa9d9e60c5f7b514616
-  react-native-skia: a08610c846e546cc4fef00d491be7aa625fae83f
+  react-native-skia: 8e3c5893395ca264caaace69e43d2533e6b7e906
   react-native-slider: 663776e5683e257de8df8091abc2d93ff6ec67db
   react-native-webview: 654f794a7686b47491cf43aa67f7f428bea00eed
   React-NativeModulesApple: 879fbdc5dcff7136abceb7880fe8a2022a1bd7c3
