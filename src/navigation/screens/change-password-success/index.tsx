@@ -32,14 +32,14 @@ const ChangePasswordSuccessScreen: React.FC = () => {
           </Text>
           
           {/* Success Message */}
-          <Text className="font-inter text-base font-normal text-gray-300 text-center mb-12 leading-6">
+          <Text className="font-inter text-base font-normal text-[#FFFFFF99] text-center mb-12 leading-6">
             Let's log you in with your new credentials.
           </Text>
         </View>
 
         {/* Continue Button */}
         <TouchableOpacity
-          className="bg-red-500 rounded-lg h-14 w-full justify-center items-center"
+          className="bg-red rounded-lg h-14 w-full justify-center items-center"
           onPress={handleContinue}
           activeOpacity={0.8}
         >

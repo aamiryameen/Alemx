@@ -13,7 +13,7 @@ import useGetBlackListUsers from 'services/user/block-users';
 import { useRemoveFromBlackListUser } from 'services/user/use-block-user';
 import { showSuccessToast, showErrorToast } from 'lib/utils/toast';
 
-import XIcon from 'assets/svgs/close.svg';
+import XIcon from 'assets/svgs/unBlockIcon.svg';
 import PlusIcon from 'assets/svgs/plus.svg';
 import CrossIcon from 'assets/svgs/cancel.svg';
 
@@ -77,7 +77,7 @@ const BlacklistScreen: React.FC = () => {
   }, [unblockUserMutation, refetchBlackListUsers]);
 
   const renderBlockedUser = useCallback(({ item }: { item: BlockedUser }) => (
-    <View className="flex-row items-center py-4 px-5">
+    <View className="flex-row items-center py-4 px-3">
       <View className="w-12 h-12 rounded-full overflow-hidden mr-4">
         <StyledFastImage
           source={{ 
@@ -102,7 +102,7 @@ const BlacklistScreen: React.FC = () => {
         onPress={() => handleUnblockUser(item)}
         className="w-8 h-8 rounded-full items-center justify-center"
       >
-        <XIcon width={16} height={16} color="#FFFFFF" />
+        <XIcon width={16} height={16} />
         {/* <CrossIcon color="white" width={16} height={16} /> */}
       </TouchableOpacity>
     </View>

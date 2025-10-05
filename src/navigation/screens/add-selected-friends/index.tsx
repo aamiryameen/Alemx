@@ -7,7 +7,7 @@ import type { MyProfileStackScreenProps } from 'types/navigation';
 import ScreenHeader from 'components/screen-header';
 import TextPrimary from 'components/typography/text-primary';
 import SearchIcon from 'assets/svgs/search.svg';
-import XIcon from 'assets/svgs/close.svg';
+import XIcon from 'assets/svgs/unBlockIcon.svg';
 import useSearchUsers from 'services/user/use-search-users';
 import type { SearchedUserType } from 'types/services/user';
 import { useAddUserToSelectedFriendList, usePrivacySettings, useRemoveUserFromSelectedFriendList } from 'services/privacy/use-privacy-settings';
@@ -64,6 +64,10 @@ const AddSelectedFriendsScreen: React.FC = () => {
   const handleBack = useCallback(() => {
     navigation.goBack();
   }, [navigation]);
+
+  const handleClear = useCallback(() => {
+    setSearchTerm('');
+  }, []);
 
   const handleClearAll = useCallback(() => {
     Alert.alert(
@@ -148,7 +152,7 @@ const AddSelectedFriendsScreen: React.FC = () => {
     return (
       <TouchableOpacity
         key={user.id}
-        className='flex-row items-center justify-between py-4 px-4 mx-4 rounded-xl mb-2'
+        className='flex-row items-center justify-between py-4 px-4 rounded-xl mb-2'
         activeOpacity={0.7}
       >
         <View className='flex-row items-center flex-1'>
@@ -180,9 +184,9 @@ const AddSelectedFriendsScreen: React.FC = () => {
         {/* X button for removing selected friend */}
         <TouchableOpacity
           onPress={() => handleRemoveUser(user.id)}
-          className='w-6 h-6 rounded-full bg-gray-600 items-center justify-center'
+          className='w-6 h-6 rounded-full  items-center justify-center'
         >
-          <XIcon width={12} height={12} color="#FFFFFF" />
+          <XIcon width={16} height={16} />
         </TouchableOpacity>
       </TouchableOpacity>
     );
@@ -194,7 +198,7 @@ const AddSelectedFriendsScreen: React.FC = () => {
     return (
       <TouchableOpacity
         key={user.id}
-        className='flex-row items-center justify-between py-4 px-4 mx-4 rounded-xl mb-2'
+        className='flex-row items-center justify-between py-4 px-4 rounded-xl mb-2'
         onPress={() => handleUserSelect(user.id)}
         activeOpacity={0.7}
       >
@@ -260,7 +264,7 @@ const AddSelectedFriendsScreen: React.FC = () => {
 
       <View className="flex-1 px-4">
         {/* Search Bar */}
-        <View className='flex-row items-center px-4'>
+        <View className='flex-row items-center px-2'>
        <View className={`flex-1 flex-row items-center bg-zinc-700 rounded-3xl px-3 ${
           searchTerm.length > 0 ? 'border border-blue-15' : 'border-0'
         }`}>
@@ -274,7 +278,7 @@ const AddSelectedFriendsScreen: React.FC = () => {
             className="flex-1 ml-3 text-white text-base font-int-regular"
           />
            {searchTerm.length > 0 && (
-             <TouchableOpacity  className='p-1'>
+             <TouchableOpacity  onPress={handleClear} className='p-1'>
                <XIcon width={16} height={16} color="#FFFFFF" />
              </TouchableOpacity>
            )}

@@ -5,6 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { MyProfileStackScreenProps } from 'types/navigation';
 
 import ScreenHeader from 'components/screen-header';
+import TextPrimary from 'components/typography/text-primary';
 
 interface Language {
   id: string;
@@ -22,41 +23,41 @@ const languages: Language[] = [
     flag: '🇬🇧',
     code: 'en'
   },
-  // {
-  //   id: 'fr',
-  //   name: 'Français',
-  //   nativeName: 'Français',
-  //   flag: '🇫🇷',
-  //   code: 'fr'
-  // },
-  // {
-  //   id: 'ar',
-  //   name: 'العربية',
-  //   nativeName: 'Arabic',
-  //   flag: '🟢',
-  //   code: 'ar'
-  // },
-  // {
-  //   id: 'tr',
-  //   name: 'Türkçe',
-  //   nativeName: 'Turkish',
-  //   flag: '🇹🇷',
-  //   code: 'tr'
-  // },
-  // {
-  //   id: 'az',
-  //   name: 'Azərbaycan dili',
-  //   nativeName: 'Azerbaijani',
-  //   flag: '🇦🇿',
-  //   code: 'az'
-  // },
-  // {
-  //   id: 'fa',
-  //   name: 'فارسی',
-  //   nativeName: 'Persian',
-  //   flag: '🇮🇷',
-  //   code: 'fa'
-  // }
+  {
+    id: 'fr',
+    name: 'Français',
+    nativeName: 'Français',
+    flag: '🇫🇷',
+    code: 'fr'
+  },
+  {
+    id: 'ar',
+    name: 'العربية',
+    nativeName: 'Arabic',
+    flag: '🟢',
+    code: 'ar'
+  },
+  {
+    id: 'tr',
+    name: 'Türkçe',
+    nativeName: 'Turkish',
+    flag: '🇹🇷',
+    code: 'tr'
+  },
+  {
+    id: 'az',
+    name: 'Azərbaycan dili',
+    nativeName: 'Azerbaijani',
+    flag: '🇦🇿',
+    code: 'az'
+  },
+  {
+    id: 'fa',
+    name: 'فارسی',
+    nativeName: 'Persian',
+    flag: '🇮🇷',
+    code: 'fa'
+  }
 ];
 
 const LanguageSettingsScreen: React.FC = () => {
@@ -73,37 +74,70 @@ const LanguageSettingsScreen: React.FC = () => {
     console.log('Selected language:', languageId);
   }, []);
 
-  const renderLanguageItem = useCallback(({ item }: { item: Language }) => {
+  const handleApplyLanguage = useCallback(() => {
+    // TODO: Implement apply language logic here
+    console.log('Applying language:', selectedLanguage);
+    navigation.goBack();
+  }, [selectedLanguage, navigation]);
+
+  const renderLanguageItem = useCallback(({ item, index }: { item: Language; index: number }) => {
     const isSelected = selectedLanguage === item.id;
+    const isFirst = index === 0;
+    const isLast = index === languages.length - 1;
     
     return (
-      <TouchableOpacity
-        disabled
-        onPress={() => handleLanguageSelect(item.id)}
-        className="flex-row items-center py-4 px-5"
+      <View>
+<TouchableOpacity
+  onPress={() => handleLanguageSelect(item.id)}
+  className={`flex-row items-center py-4 px-4 ${
+    isFirst ? 'rounded-t-xl' : ''
+  } ${isLast ? 'rounded-b-xl' : ''} ${
+    isFirst && isLast ? 'rounded-xl' : ''
+  }`}
+  activeOpacity={0.7}
+>
+  <View className="flex-1 flex-row items-center justify-between">
+    {/* Flag and Language Name */}
+    <View className="flex-row items-center flex-1 mr-3">
+      <View className="w-10 h-10 items-center justify-center">
+        <Text className="text-2xl">{item.flag}</Text>
+      </View>
+      
+      {/* Force LTR direction for the text container */}
+      <View 
+        className="flex-1 ml-3"
+        style={{flexDirection: 'row'}}
       >
-        <View className="w-8 h-8 items-center justify-center mr-4">
-          <Text className="text-2xl">{item.flag}</Text>
+        <Text 
+          className="text-white text-base font-int-regular flex-1"
+          style={{
+            textAlign: 'left',
+            writingDirection: 'ltr' // Force left-to-right direction
+          }}
+        >
+          {item.name}
+        </Text>
+      </View>
+    </View>
+    
+    {/* Radio Button */}
+    <View className={`w-6 h-6 rounded-full border-2 ${
+      isSelected ? 'bg-red-500 border-red' : 'border-gray-400'
+    }`}>
+      {isSelected && (
+        <View className="w-full h-full items-center justify-center">
+          <View className="w-3 h-3 rounded-full bg-red" />
         </View>
+      )}
+    </View>
+  </View>
+</TouchableOpacity>
         
-        <View className="flex-1">
-          <Text className="text-white text-base font-medium">
-            {item.name}
-          </Text>
-        </View>
-        
-        <View className={`w-6 h-6 rounded-full border-2 ${
-          isSelected 
-            ? 'bg-red-500 border-red-500' 
-            : 'border-gray-400'
-        }`}>
-          {isSelected && (
-            <View className="w-full h-full rounded-full bg-red-500 items-center justify-center">
-              <View className="w-2 h-2 rounded-full bg-white" />
-            </View>
-          )}
-        </View>
-      </TouchableOpacity>
+        {/* Horizontal line separator */}
+        {!isLast && (
+          <View className="h-px bg-gray-600 mx-4" />
+        )}
+      </View>
     );
   }, [selectedLanguage, handleLanguageSelect]);
 
@@ -116,18 +150,18 @@ const LanguageSettingsScreen: React.FC = () => {
         textStyles="text-lg font-bold"
       />
 
-      <View className="flex-1">
-        <FlatList
-          data={languages}
-          keyExtractor={(item) => item.id}
-          renderItem={renderLanguageItem}
-          className="flex-1"
-          showsVerticalScrollIndicator={false}
-          ItemSeparatorComponent={() => (
-            <View className="h-px bg-gray-700 mx-5" />
-          )}
-        />
+      <View className="flex-1 px-4 pt-4">
+        <View className="bg-dark-blue-3 rounded-xl overflow-hidden">
+          <FlatList
+            data={languages}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item, index }) => renderLanguageItem({ item, index })}
+            showsVerticalScrollIndicator={false}
+            scrollEnabled={false}
+          />
+        </View>
       </View>
+
     </SafeAreaView>
   );
 };

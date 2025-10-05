@@ -156,8 +156,8 @@ const MyPrivacySettings = () => {
 
   // Render section header
   const renderSectionHeader = (title: string) => (
-    <View className='bg-blue-18 px-4 py-2'>
-      <TextPrimary className='text-[13px] font-inter font-normal text-gray-22 uppercase tracking-wide'>
+    <View className='bg-blue-18 px-4 py-2 mb-2 mt-2'>
+      <TextPrimary className='text-[13px] font-inter-regular font-normal text-[#FFFFFFCC] uppercase tracking-wide'>
         {title}
       </TextPrimary>
     </View>
@@ -169,7 +169,7 @@ const MyPrivacySettings = () => {
     
     return (
       <TouchableOpacity
-        className={`flex-row items-center justify-between bg-dark-blue-3 py-4 px-4 mx-4 ${
+        className={`flex-row items-center justify-between bg-dark-blue-3 py-3 px-4 mx-4 ${
           isFirst && isLast 
             ? 'rounded-xl' // Single item in section
             : isFirst 
@@ -182,14 +182,14 @@ const MyPrivacySettings = () => {
         activeOpacity={0.7}
       >
         <View className='flex-1'>
-          <TextPrimary className='text-[16px] font-int-regular font-normal text-white mb-1'>
+          <TextPrimary className='text-[16px] font-int-regular font-normal text-white'>
             {setting.title}
           </TextPrimary>
           <TextPrimary className='text-[13px] font-inter font-normal text-[#FFFFFF99]'>
             {setting.subtitle}
           </TextPrimary>
         </View>
-        <ArrowRightIcon width={20} height={20} color='#717171' />
+        <ArrowRightIcon width={20} height={20} color='#FFFFFF66' />
       </TouchableOpacity>
     )
   }
@@ -260,6 +260,7 @@ const MyPrivacySettings = () => {
           subtitle: `${privacySettings.selectedFriends} people`,
           onPress: () => handleSettingPress('selectedFriends')
         }
+       
       ]
     },
     {
@@ -470,7 +471,7 @@ const MyPrivacySettings = () => {
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <ScreenHeader 
         title="Privacy" 
-        textStyles='text-xl font-int-bold ml-28'
+        textStyles='text-xl font-int-medium ml-28'
       />
       <FlatList
         data={flatListData}

@@ -7,6 +7,7 @@ import type { MyProfileStackScreenProps } from 'types/navigation';
 
 import ScreenHeader from 'components/screen-header';
 import { usePrivacyPolicy } from 'services/privacy/use-privacy-policy';
+import LoadingIndicator from 'components/loading-indicator';
 
 const PrivacyPolicyScreen: React.FC = () => {
   const navigation = useNavigation<MyProfileStackScreenProps<'PrivacyPolicy'>['navigation']>();
@@ -16,10 +17,7 @@ const PrivacyPolicyScreen: React.FC = () => {
     navigation.goBack();
   }, [navigation]);
 
-  // Console logging for debugging
-  console.log('🔍 Privacy Policy Screen - isLoading:', isLoading);
-  console.log('🔍 Privacy Policy Screen - error:', error);
-  console.log('🔍 Privacy Policy Screen - data:', privacyPolicyData);
+
 
   if (isLoading) {
     return (
@@ -31,7 +29,7 @@ const PrivacyPolicyScreen: React.FC = () => {
           textStyles="text-lg font-bold"
         />
         <View className="flex-1 justify-center items-center">
-          <ActivityIndicator size="large" color="#EF3A58" />
+          <LoadingIndicator size="large" />
           <Text className="text-white mt-4">Loading privacy policy...</Text>
         </View>
       </SafeAreaView>

@@ -8,10 +8,10 @@ import ScreenHeader from 'components/screen-header'
 import TextPrimary from 'components/typography/text-primary'
 import EyeIcon from 'assets/svgs/whiteIcon.svg'
 import GroupIcon from 'assets/svgs/group-people-3.svg'
-import LockIcon from 'assets/svgs/lock.svg'
+import LockIcon from 'assets/svgs/notAllowedIcon.svg'
 import PlusIcon from 'assets/svgs/plus.svg'
-import UserIcon from 'assets/svgs/person.svg'
-import XIcon from 'assets/svgs/close.svg'
+import UserIcon from 'assets/svgs/group-people-2.svg'
+import XIcon from 'assets/svgs/unBlockIcon.svg'
 import { useUnblockUser } from 'services/privacy/user-privacy-setting-block-user'
 import { 
   useUpdateProfileVisibility,
@@ -27,6 +27,7 @@ import {
 } from 'services/privacy/use-privacy-settings'
 import useSearchUsers from 'services/user/use-search-users'
 import { mapSettingIdToPrivacySection } from 'services/privacy/privacy-setting-block-user'
+import StyledFastImage from 'components/styled/fast-image'
 
 type PrivacyOption = 'Everyone' | 'Only followers' | 'Only Selected friends' | 'Nobody'
 
@@ -129,14 +130,6 @@ const PrivacySettingDetail = () => {
           data: user,
           index
         });
-      });
-    } else {
-      data.push({
-        type: 'empty_state',
-        id: 'no_blocked_users',
-        data: { 
-          message: 'No blocked users',
-        }
       });
     }
 
@@ -275,7 +268,7 @@ const PrivacySettingDetail = () => {
   const renderPrivacyOption = useCallback((option: typeof privacyOptions[0]) => (
     <TouchableOpacity
       key={option.value}
-      className='flex-row items-center justify-between py-4 px-4 mx-4 rounded-xl mb-2'
+      className='flex-row items-center justify-between py-1 mx-4 rounded-xl mb-3'
       onPress={() => handleOptionSelect(option.value)}
       activeOpacity={0.7}
     >
@@ -295,11 +288,11 @@ const PrivacySettingDetail = () => {
 
   // Memoized component for blocked user item
   const BlockedUserItem = React.memo(({ user }: { user: any }) => (
-    <View className='flex-row items-center justify-between py-3 px-4 mx-4 rounded-xl mb-2'>
+    <View className='flex-row items-center justify-between py-3 px-1 mx-4 rounded-xl mb-2'>
       <View className='flex-row items-center flex-1'>
         <View className='w-8 h-8 rounded-full mr-3 items-center justify-center'>
           {user.profile_photo ? (
-            <Image 
+            <StyledFastImage 
               source={{ uri: user.profile_photo }} 
               className='w-8 h-8 rounded-full'
               resizeMode='cover'
@@ -326,7 +319,7 @@ const PrivacySettingDetail = () => {
         disabled={unblockUserMutation.isPending}
         className='p-2'
       >
-        <XIcon width={16} height={16} color="#FFFFFF" />
+        <XIcon width={16} height={16} color="#FFFFFF66" />
       </TouchableOpacity>
 
       {/* <View className='h-1 w-full bg-gray-400' /> */}

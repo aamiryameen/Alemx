@@ -10,6 +10,7 @@ import {
 } from 'react-native-image-picker';
 import { useForm, Controller } from 'react-hook-form';
 import IconButton from 'components/icon-button';
+import ProfileEditIcon from 'assets/svgs/profileEditIcon.svg';
 import DateInput from 'components/form/date-input';
 import LoadingModal from 'components/modals/loading';
 import StyledFastImage from 'components/styled/fast-image';
@@ -242,13 +243,13 @@ function EditProfileScreen({
         contentContainerStyle={{ flexGrow: 1 }}
       >
         {/* Profile Photo */}
-        <View className='items-center mb-8'>
+        <View className='items-center'>
             <Controller
               control={control}
               name='profile_photo'
             render={({ field: { value } }) => (
               <TouchableOpacity onPress={handleImagePicker} className='relative'>
-                <View className='w-24 h-24 rounded-full bg-gray-600 items-center justify-center overflow-hidden'>
+                <View className='w-28 h-28 rounded-full bg-gray-600 items-center justify-center overflow-hidden'>
                   {value ? (
                     <StyledFastImage
                       source={{ uri: typeof value === 'string' ? value : value.uri }}
@@ -258,8 +259,8 @@ function EditProfileScreen({
                     <Text className='text-white text-2xl'>👤</Text>
                   )}
                 </View>
-                <View className='absolute bottom-0 right-0 w-8 h-8 bg-gray-700 rounded-full items-center justify-center border-2 border-dark-blue'>
-                  <Text className='text-white text-lg'>+</Text>
+                <View className='absolute bottom-0 right-0 w-8 h-8 bg-white rounded-full items-center justify-center border-4 border-black'>
+                 <ProfileEditIcon width={20} height={20} />
                 </View>
               </TouchableOpacity>
             )}
@@ -270,7 +271,7 @@ function EditProfileScreen({
         <View className='space-y-4'>
           {/* Nickname */}
           <View>
-            <Text className='text-gray-300 text-sm mb-2'>Nickname</Text>
+            <Text className='text-[#FFFFFF99] text-sm font-int-regular font-normal mb-2'>Nickname</Text>
             <Controller
               control={control}
               name='nickname'
@@ -281,8 +282,8 @@ function EditProfileScreen({
                   value={value}
                   onChangeText={onChange}
                   placeholder='@nearishere'
-                  className='rounded-lg h-12 px-4 text-white'
-                  placeholderTextColor='#9CA3AF'
+                  className='rounded-lg h-12 px-4 text-[#FFFFFFCC] font-int-regular text-base'
+                  placeholderTextColor='#FFFFFFCC'
                 />
               )}
               />
@@ -290,7 +291,7 @@ function EditProfileScreen({
 
           {/* First Name */}
           <View>
-            <Text className='text-gray-300 text-sm mb-2'>First name</Text>
+            <Text className='text-[#FFFFFF99] text-sm font-int-regular font-normal mb-2'>First name</Text>
             <Controller
               control={control}
               name='firstname'
@@ -301,8 +302,8 @@ function EditProfileScreen({
                   value={value}
                   onChangeText={onChange}
                   placeholder='Alex'
-                  className='rounded-lg h-12 px-4 text-white'
-                  placeholderTextColor='#9CA3AF'
+                    className='rounded-lg h-12 px-4 text-[#FFFFFFCC] font-int-regular text-base'
+                  placeholderTextColor='#FFFFFFCC'
                 />
               )}
             />
@@ -310,7 +311,7 @@ function EditProfileScreen({
 
           {/* Last Name */}
           <View>
-            <Text className='text-gray-300 text-sm mb-2'>Last name</Text>
+            <Text className='text-[#FFFFFF99] text-sm font-int-regular font-normal mb-2'>Last name</Text>
             <Controller
               control={control}
               name='lastname'
@@ -321,8 +322,8 @@ function EditProfileScreen({
                   value={value}
                   onChangeText={onChange}
                   placeholder='Skidanov'
-                  className='rounded-lg h-12 px-4 text-white'
-                  placeholderTextColor='#9CA3AF'
+                   className='rounded-lg h-12 px-4 text-[#FFFFFFCC] font-int-regular text-base'
+                  placeholderTextColor='#FFFFFFCC'
                 />
               )}
             />
@@ -332,7 +333,7 @@ function EditProfileScreen({
           <View className='flex-row space-x-4'>
             {/* Gender */}
             <View className='flex-1'>
-              <Text className='text-gray-300 text-sm mb-2'>Gender</Text>
+              <Text className='text-[#FFFFFF99] text-sm font-int-regular font-normal mb-2'>Gender</Text>
                 <Controller
                   control={control}
                   name='gender'
@@ -341,7 +342,7 @@ function EditProfileScreen({
                     onPress={() => setShowGenderDropdown(true)}
                     className='border border-gray-600 rounded-lg h-12 px-4 flex-row items-center justify-between bg-[#1A1B2B]'
                   >
-                    <Text className={`text-white capitalize ${!value ? 'text-gray-400' : ''}`}>
+                    <Text className={`text-[#FFFFFFCC] capitalize ${!value ? 'text-gray-400' : ''}`}>
                       {value || 'Male'}
                     </Text>
                     <Text className='text-gray-400'>▼</Text>
@@ -352,7 +353,7 @@ function EditProfileScreen({
 
             {/* Date of Birth */}
             <View className='flex-1 '>
-              <Text className='text-gray-300 text-sm mb-2'>Date of birth</Text>
+              <Text className='text-[#FFFFFF99]  text-sm mb-2'>Date of birth</Text>
               <Controller
                 control={control}
                 name='birthdate'
@@ -361,7 +362,7 @@ function EditProfileScreen({
                     onPress={() => toggleDateOpen()}
                     className='border border-gray-600 rounded-lg h-12 px-4 flex-row items-center justify-between bg-[#1A1B2B]'
                   >
-                    <Text className={`text-white ${!value ? 'text-gray-400' : ''}`}>
+                    <Text className={`text-[#FFFFFFCC] ${!value ? 'text-gray-400' : ''}`}>
                       {value ? formatDateToCustomFormat(value) : 'Select date'}
                     </Text>
                     <Text className='text-gray-400'>▼</Text>

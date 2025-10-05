@@ -32,7 +32,7 @@ import LogoutIcon from 'assets/svgs/LockLogOutIcon.svg';
 import LanguageIcon from 'assets/svgs/myLang.svg';
 import InfoIcon from 'assets/svgs/myInfoIcon.svg';
 import SupportIcon from 'assets/svgs/supportIcon.svg';
-import TrashIcon from 'assets/svgs/deleteAccount.svg';
+import TrashIcon from 'assets/svgs/deleteAccountIcon.svg';
 import NotificationIcon from 'assets/svgs/profileIcon.svg';
 import PrivacyIcon from 'assets/svgs/privacyIcon.svg';
 import ChangePasswordIcon from 'assets/svgs/changePassIcon.svg';
@@ -105,7 +105,7 @@ const MyProfileSettings: React.FC = () => {
   const { data: blackListUsers, isLoading: isLoadingBlackListUsers } = useGetBlackListUsers();
   const setUser = useUser(state => state.setUser);
   
-  const [faceIdEnabled, setFaceIdEnabled] = useState(false);
+  const [faceIdEnabled, setFaceIdEnabled] = useState(true);
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
   const [sheetType, setSheetType] = useState<'delete' | 'logout' | null>(null);
   const [isPending, toggleIsPending] = useToggle(false);
@@ -221,13 +221,13 @@ const MyProfileSettings: React.FC = () => {
 
       {/* SECURITY Section */}
       <View className="mt-8">
-        <Text className="text-gray-400 text-xs font-medium uppercase tracking-wider px-5 mb-2">
+      <Text className="text-gray-22 text-xs font-normal font-int-regular uppercase tracking-wider px-5 mb-2">
           SECURITY
         </Text>
         
-        <View className="bg-dark-blue-2 mx-4 rounded-lg overflow-hidden">
+        <View className="bg-[#20233b] mx-4 rounded-lg overflow-hidden">
           <SettingsItem
-            icon={<ProfileIcon />}
+            icon={<ProfileIcon  width={20} height={20} />}
             title="Face ID"
             subtitle="Quick access via face recognition"
             showToggle={true}
@@ -238,7 +238,7 @@ const MyProfileSettings: React.FC = () => {
           <View className="h-px bg-gray-700 mx-5" />
           
           <SettingsItem
-            icon={<ChangePasswordIcon />}
+            icon={<ChangePasswordIcon width={20} height={20} />}
             title="Change password"
             onPress={() => navigation.navigate('ChangePasswordCurrent')}
           />
@@ -246,7 +246,7 @@ const MyProfileSettings: React.FC = () => {
           <View className="h-px bg-gray-700 mx-5" />
           
           <SettingsItem
-            icon={<LogoutIcon />}
+            icon={<LogoutIcon width={20} height={20} />}
             title="Log out"
             onPress={() => handleOpenModalNotice('logout')}
           />
@@ -255,13 +255,13 @@ const MyProfileSettings: React.FC = () => {
 
       {/* APP Section */}
       <View className="mt-8">
-        <Text className="text-gray-400 text-xs font-medium uppercase tracking-wider px-5 mb-2">
+      <Text className="text-gray-22 text-xs font-normal font-int-regular uppercase tracking-wider px-5 mb-2">
           APP
         </Text>
         
-        <View className="bg-dark-blue-2 mx-4 rounded-lg overflow-hidden">
+        <View className="bg-[#20233b] mx-4 rounded-lg overflow-hidden">
           <SettingsItem
-            icon={<LanguageIcon />}
+            icon={<LanguageIcon width={20} height={20} />}
             title="Language"
             subtitle="English"
             onPress={() => navigation.navigate('LanguageSettings' as never)}
@@ -270,7 +270,7 @@ const MyProfileSettings: React.FC = () => {
           <View className="h-px bg-gray-700 mx-5" />
           
           <SettingsItem
-            icon={<InfoIcon />}
+            icon={<InfoIcon width={20} height={20} />}
             title="About AlemX"
             onPress={() => navigation.navigate('AboutAlemX')}
           />
@@ -278,7 +278,7 @@ const MyProfileSettings: React.FC = () => {
           <View className="h-px bg-gray-700 mx-5" />
           
           <SettingsItem
-            icon={<SupportIcon />}
+            icon={<SupportIcon  width={20} height={20}/>}
             title="Support"
             onPress={() => navigation.navigate('Support' as never)}
           />
@@ -289,12 +289,12 @@ const MyProfileSettings: React.FC = () => {
       <View className="mt-8 mb-8">
         <TouchableOpacity
           onPress={() => navigation.navigate('DeleteAccount')}
-          className="flex-row items-center py-4 px-5 mx-4"
+          className="flex-row items-center py-4 px-5 mx-4  bg-[#20233b] rounded-xl"
         >
           <View className="w-6 h-6 mr-4 items-center justify-center">
             <TrashIcon color="#FF6B35" width={20} height={20} />
           </View>
-          <Text className="font-inter text-base font-medium text-orange-500 flex-1">
+          <Text className="font-inter text-base font-medium text-red-10 flex-1">
             Delete account
           </Text>
         </TouchableOpacity>

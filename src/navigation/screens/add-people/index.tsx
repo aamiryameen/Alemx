@@ -194,7 +194,7 @@ const AddPeople = () => {
         key={user.id}
         disabled={isInitialSelected}
         style={{ opacity: isInitialSelected ? 0.5 : 1 }}
-        className='flex-row items-center justify-between py-4 px-4 mx-4 rounded-xl mb-2'
+        className='flex-row items-center justify-between py-4 px-4 mx-2 rounded-xl mb-2'
         onPress={() => handleUserSelect(user.id)}
         activeOpacity={0.7}
       >
@@ -240,7 +240,7 @@ const AddPeople = () => {
       {/* Search Bar */}
        <View className='flex-row items-center px-4'>
        <View className={`flex-1 flex-row items-center bg-zinc-700 rounded-3xl px-3 ${
-          searchTerm.length > 0 ? 'border-1 border-blue-15' : 'border-0'
+          searchTerm.length > 0 ? 'border border-blue-15' : 'border-0'
         }`}>
            <SearchIcon width={20} height={20} color="#999999" />
            <TextInput
