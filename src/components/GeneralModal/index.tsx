@@ -62,7 +62,7 @@ const GeneralModal: React.FC<GeneralModalProps> = ({
           <View className="bg-dark-blue-2 rounded-lg w-[320px] h-auto">
             {/* Title Section */}
             <View className="px-6 py-6">
-              <Text className="font-inter text-base font-normal text-white text-center leading-6">
+              <Text className="font-inter text-[17px] font-normal text-white text-center leading-6">
                 {title}
               </Text>
             </View>
@@ -79,7 +79,7 @@ const GeneralModal: React.FC<GeneralModalProps> = ({
                 disabled={isDisabled}
                 activeOpacity={0.7}
               >
-                <Text className="font-inter text-base font-normal text-white">
+                <Text className="font-inter text-[17px] font-normal text-white">
                   {cancelText}
                 </Text>
               </TouchableOpacity>
@@ -95,7 +95,7 @@ const GeneralModal: React.FC<GeneralModalProps> = ({
                 activeOpacity={0.7}
               >
                 <Text 
-                  className="font-inter text-base font-normal"
+                  className="font-inter text-[17px] text-[#FF8000] font-semibold font-sans"
                   style={{ color: confirmButtonColor }}
                 >
                   {confirmText}
