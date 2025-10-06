@@ -16,12 +16,7 @@ const ChangePasswordSuccessScreen: React.FC = () => {
 
   return (
     <SafeAreaView className="flex-1 bg-dark-blue" edges={['bottom', 'left', 'right']}>
-      <ScreenHeader
-        title=""
-        customHandle={() => {}}
-        textContainerStyles="ml-20"
-        textStyles="text-lg font-bold"
-      />
+      
 
       <View className="flex-1 px-6 justify-center items-center">
         {/* Success Content */}
@@ -39,7 +34,7 @@ const ChangePasswordSuccessScreen: React.FC = () => {
 
         {/* Continue Button */}
         <TouchableOpacity
-          className="bg-red rounded-lg h-14 w-full justify-center items-center"
+          className="bg-red rounded-xl h-14 w-full justify-center items-center"
           onPress={handleContinue}
           activeOpacity={0.8}
         >

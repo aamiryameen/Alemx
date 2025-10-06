@@ -11,8 +11,8 @@ import LoadingModal from 'components/modals/loading';
 import useUser from 'store/user';
 
 // Icons
-import EyeIcon from 'assets/svgs/eye.svg';
-import LockIcon from 'assets/svgs/lock.svg';
+import EyeIcon from 'assets/svgs/passwordShowIcon.svg';
+import LockIcon from 'assets/svgs/passwordLockIcon.svg';
 import { useGetOTP } from 'services/user/use-change-password';
 
 const ChangePasswordCurrentScreen: React.FC = () => {
@@ -95,10 +95,10 @@ const ChangePasswordCurrentScreen: React.FC = () => {
            
             placeholder="Enter your password"
             secureTextEntry={!isPasswordVisible}
-            leftIcon={<LockIcon width={20} height={20} color="#717171" />}
+            leftIcon={<LockIcon width={20} height={20} color="#FFFFFF" />}
             rightIcon={
               <IconButton onPress={() => setIsPasswordVisible(!isPasswordVisible)}>
-                <EyeIcon width={20} height={20} color="#717171" />
+                <EyeIcon width={20} height={20} color="#FFFFFF" />
               </IconButton>
             }
           />
@@ -106,7 +106,7 @@ const ChangePasswordCurrentScreen: React.FC = () => {
 
         {/* Continue Button */}
         <TouchableOpacity
-          className={`rounded-lg h-14 justify-center items-center ${
+          className={`rounded-xl h-14 justify-center items-center ${
             isContinueDisabled 
               ? 'bg-gray-600' 
               : 'bg-red'

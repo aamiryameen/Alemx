@@ -11,8 +11,8 @@ import LoadingModal from 'components/modals/loading';
 import { useChangePassword } from 'services/user/use-change-password';
 
 // Icons
-import EyeIcon from 'assets/svgs/eye.svg';
-import LockIcon from 'assets/svgs/lock.svg';
+import EyeIcon from 'assets/svgs/passwordShowIcon.svg';
+import LockIcon from 'assets/svgs/passwordLockIcon.svg';
 
 interface PasswordRequirement {
   id: string;
@@ -258,7 +258,7 @@ const ChangePasswordNewScreen: React.FC = () => {
 
         {/* Update Button */}
         <TouchableOpacity
-          className={`rounded-lg h-14 justify-center items-center ${
+          className={`rounded-xl h-14 justify-center items-center ${
             isUpdateDisabled 
               ? 'bg-gray-600' 
               : 'bg-red'
