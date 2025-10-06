@@ -91,7 +91,7 @@ function ActionSheet(
   return (
     <StyledSheetModal
       ref={internalRef}
-      index={-1} // Start closed
+      index={0} // Start closed
       enablePanDownToClose={enablePanDownToClose}
       enableOverDrag={enableOverDrag}
       enableHandlePanningGesture={enableHandlePanningGesture}
