@@ -18,7 +18,7 @@ import {
 } from 'react-native-image-picker';
 
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import * as DocumentPicker from '@react-native-documents/picker';
+import { DocumentPickerResponse, pick, types } from '@react-native-documents/picker';
 import axios from 'axios';
 
 import ActionSheet from 'components/bottom-sheets/action-sheet';
@@ -376,13 +376,12 @@ function EdiePostScreen({
 
   const handlePickFiles = async (isFree: boolean) => {
     try {
-      const response = await DocumentPicker.pick({
-        type: [DocumentPicker.types.allFiles],
+      const response = await pick({
         allowMultiSelection: true
       });
 
       const fileData = response.map(
-        (file: DocumentPicker.DocumentPickerResponse) => ({
+        (file: DocumentPickerResponse) => ({
           id: generateUniqueId(),
           fileSize: file.size,
           fileName: file.name,
@@ -414,11 +413,7 @@ function EdiePostScreen({
         );
       }
     } catch (err) {
-      if (DocumentPicker.isCancel(err)) {
-        console.log('User cancelled file picker');
-      } else {
         console.error('File picker error: ', err);
-      }
     }
   };
 

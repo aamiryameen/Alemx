@@ -26,7 +26,15 @@ const ProfileQr = ({ sheetRef }: { sheetRef: RefObject<BottomSheetModal> }) => {
   return (
     referralLink &&
     !isLoading && (
-      <ActionSheet height={550} ref={sheetRef} isLine>
+      <ActionSheet 
+        height={550} 
+        ref={sheetRef} 
+        isLine
+        enablePanDownToClose={false}
+        enableOverDrag={false}
+        enableHandlePanningGesture={false}
+        enableContentPanningGesture={false}
+      >
         <View className='self-center mt-[60px] mb-[36px] pt-[67px] w-[258px] h-[297px] flex items-center bg-lm-primary rounded-[16px] relative'>
           <QRCodeStyled
             data={referralLink}

@@ -2,6 +2,7 @@ import React, { useMemo, forwardRef, useCallback, ForwardedRef } from 'react';
 import { View } from 'react-native';
 import {
   BottomSheetModal,
+  BottomSheetView,
   BottomSheetBackdropProps
 } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -46,7 +47,7 @@ function MenuSheet(
       onDismiss={onSheetClose}
       className='rounded-3xl overflow-hidden'
       backgroundStyle={{ backgroundColor: COLORS.primaryBg }}>
-      <View className='flex-1 gap-5 px-5 pt-5'>{children}</View>
+      <BottomSheetView className='flex-1 gap-5 px-5 pt-5'>{children}</BottomSheetView>
     </StyledSheetModal>
   );
 }

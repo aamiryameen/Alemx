@@ -1,8 +1,9 @@
-import React, { useMemo, forwardRef, useCallback, ForwardedRef } from 'react';
+import React, { useMemo, forwardRef, useCallback, useRef, useImperativeHandle } from 'react';
 import { TouchableOpacity, View, Text } from 'react-native';
 import {
   BottomSheetModal,
-  BottomSheetBackdropProps
+  BottomSheetBackdropProps,
+  BottomSheetView
 } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -28,6 +29,10 @@ interface Props {
   handleBtnCustomClose?: () => void;
   clearFilter?: () => void;
   rightElement?: React.ReactNode;
+  enablePanDownToClose?: boolean;
+  enableOverDrag?: boolean;
+  enableHandlePanningGesture?: boolean;
+  enableContentPanningGesture?: boolean;
 }
 
 function ActionSheet(
@@ -41,18 +46,30 @@ function ActionSheet(
     btnClose = false,
     handleBtnCustomClose,
     clearFilter,
-    rightElement
+    rightElement,
+    enablePanDownToClose = true,
+    enableOverDrag = true,
+    enableHandlePanningGesture = true,
+    enableContentPanningGesture = true
   }: Props,
-  ref: ForwardedRef<BottomSheetModal>
+  ref: React.ForwardedRef<BottomSheetModal>
 ) {
   const insets = useSafeAreaInsets();
-  const sheetHeight =
-    typeof height === 'number' ? height + insets.bottom : height;
+  const internalRef = useRef<BottomSheetModal | null>(null);
+  
+  // Sync external ref with internal ref
+  useImperativeHandle(ref, () => internalRef.current!, []);
+
+  const sheetHeight = useMemo(() => {
+    if (typeof height === 'number') {
+      return height + insets.bottom;
+    }
+    return height;
+  }, [height, insets.bottom]);
+
   const snapPoints = useMemo(() => [sheetHeight], [sheetHeight]);
 
-  const { handleSheetPositionChange } = useBottomSheetBackHandler(
-    ref as React.RefObject<BottomSheetModal | null>
-  );
+  const { handleSheetPositionChange } = useBottomSheetBackHandler(internalRef);
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => <SheetBackrop {...props} />,
@@ -60,55 +77,76 @@ function ActionSheet(
   );
 
   const handleCloseSheet = useCallback(() => {
-    (ref as React.RefObject<BottomSheetModal | null>).current?.dismiss();
+    internalRef.current?.dismiss();
   }, []);
+
+  const handleCustomClose = useCallback(() => {
+    if (handleBtnCustomClose) {
+      handleBtnCustomClose();
+    } else {
+      handleCloseSheet();
+    }
+  }, [handleBtnCustomClose, handleCloseSheet]);
 
   return (
     <StyledSheetModal
-      ref={ref}
-      index={0}
-      enablePanDownToClose
+      ref={internalRef}
+      index={-1} // Start closed
+      enablePanDownToClose={enablePanDownToClose}
+      enableOverDrag={enableOverDrag}
+      enableHandlePanningGesture={enableHandlePanningGesture}
+      enableContentPanningGesture={enableContentPanningGesture}
       snapPoints={snapPoints}
       handleComponent={null}
       backdropComponent={renderBackdrop}
       onChange={handleSheetPositionChange}
-      className='rounded-3xl overflow-hidden'
       onDismiss={onSheetClose}
-      backgroundStyle={{ backgroundColor: bg ? bg : COLORS.primaryBg }}>
-      <View className={isLine ? 'flex-1 px-4 py-0' : 'flex-1 px-5 py-6'}>
+      className='rounded-3xl overflow-hidden'
+      backgroundStyle={{backgroundColor: bg ? bg : COLORS.primaryBg}}
+    >
+      <BottomSheetView className={isLine ? 'flex-1 px-4 py-0' : 'flex-1 px-5 py-6'}>
         <View className='flex-row items-center relative py-1 mb-2'>
+          {/* Header buttons */}
           {!isLine && !btnClose && (
             <IconButton
               onPress={handleCloseSheet}
-              className='absolute left-0 top-2 z-50'>
+              className='absolute left-0 top-2 z-50'
+            >
               <ArrowLeftIcon />
             </IconButton>
           )}
+          
           {btnClose && (
             <IconButton
-              onPress={
-                handleBtnCustomClose ? handleBtnCustomClose : handleCloseSheet
-              }
-              className='absolute left-0 top-[0px] z-50 bg-gray-2 p-[7px]'>
+              onPress={handleCustomClose}
+              className='absolute left-0 top-[0px] z-50 bg-gray-2 p-[7px]'
+            >
               <CloseIcon />
             </IconButton>
           )}
+          
+          {/* Line indicator */}
           {isLine && (
             <View className='flex justify-center items-center w-[100%]'>
               <View className='h-[4px] w-[100px] bg-gray-85 opacity-10' />
             </View>
           )}
 
+          {/* Title */}
           <Headline
             className={`flex-1 text-center font-int-semibold mt-[-2px] ${
               btnClose && 'text-lm-primary mt-[-2px]'
-            }`}>
+            }`}
+          >
             {title}
           </Headline>
+
+          {/* Right side elements */}
           {clearFilter ? (
             <TouchableOpacity
               onPress={clearFilter}
-              className='absolute right-0 top-[0px] z-50 p-[7px]'>
+              className='absolute right-0 top-[0px] z-50 p-[7px]'
+            >
               <Text className='text-lm-primary text-[17px] font-int-medium'>
                 Clear All
               </Text>
@@ -117,8 +155,10 @@ function ActionSheet(
             rightElement
           )}
         </View>
+        
+        {/* Content */}
         {children}
-      </View>
+      </BottomSheetView>
     </StyledSheetModal>
   );
 }

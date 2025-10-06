@@ -281,6 +281,7 @@ function PublicProfileScreen({
   const [modalVisible, setModalVisible] = useState<boolean>(false);
   const [bellNotification, setBellNotification] = useState<boolean>(false)
   const [isLoadingUserSettings, setIsLoadingUserSettings] = useState(false);
+  const [isNavigating, setIsNavigating] = useState<boolean>(false);
   const fetchSettingsMessage = async () => {
     try {
       setIsLoadingUserSettings(true);
@@ -356,12 +357,30 @@ function PublicProfileScreen({
   }
 
   function handleBack() {
-    const canGoBack = navigation.canGoBack();
+    // Prevent multiple rapid presses
+    if (isNavigating) {
+      return;
+    }
 
-    if (canGoBack) {
-      navigation.goBack();
-    } else {
+    try {
+      setIsNavigating(true);
+      const canGoBack = navigation.canGoBack();
+
+
+      if (canGoBack) {
+        navigation.goBack();
+      } else {
+        handleBackToHome();
+      }
+    } catch (error) {
+      console.error('Navigation error in handleBack:', error);
+      // Fallback to home if navigation fails
       handleBackToHome();
+    } finally {
+      // Reset navigation flag after a delay
+      setTimeout(() => {
+        setIsNavigating(false);
+      }, 1000);
     }
   }
 
@@ -412,28 +431,38 @@ function PublicProfileScreen({
   }
 
   function handleBackToHome() {
-    navigation.dispatch(
-      CommonActions.reset({
-        index: 1,
-        routes: [
-          {
-            name: 'BottomTabs',
-            state: {
-              index: 0,
-              routes: [
-                {
-                  name: 'HomeStack',
-                  state: {
-                    index: 0,
-                    routes: [{ name: 'Home' }]
+    try {
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [
+            {
+              name: 'BottomTabs',
+              state: {
+                index: 0,
+                routes: [
+                  {
+                    name: 'HomeStack',
+                    state: {
+                      index: 0,
+                      routes: [{ name: 'Home' }]
+                    }
                   }
-                }
-              ]
+                ]
+              }
             }
-          }
-        ]
-      })
-    );
+          ]
+        })
+      );
+    } catch (error) {
+      console.error('Error in handleBackToHome:', error);
+      // Last resort - try simple navigation
+      try {
+        navigation.navigate('BottomTabs');
+      } catch (fallbackError) {
+        console.error('Fallback navigation also failed:', fallbackError);
+      }
+    }
   }
 
   function handleVisibleNotice() {
@@ -570,10 +599,12 @@ function PublicProfileScreen({
   }
 
   function renderHeaderItem() {
+    if (isLoading || !publicUser) {
+      return null;
+    }
+
     return (
-      !isLoading &&
-      publicUser && (
-        <View>
+      <View>
           <StyledFastImage
             className='w-full h-[272px] rounded-t-[16px]'
             source={
@@ -826,7 +857,6 @@ function PublicProfileScreen({
             )}
           </View>
         </View>
-      )
     );
   }
 
@@ -992,13 +1022,32 @@ function PublicProfileScreen({
   useFocusEffect(
     useCallback(() => {
       const onBackPress = () => {
-        const canGoBack = navigation.canGoBack();
+        // Prevent multiple rapid presses
+        if (isNavigating) {
 
-        if (canGoBack) {
-          return false;
-        } else {
-          handleBackToHome();
           return true;
+        }
+
+        try {
+          setIsNavigating(true);
+          const canGoBack = navigation.canGoBack();
+
+          if (canGoBack) {
+            navigation.goBack();
+            return true; // Prevent default behavior
+          } else {
+            handleBackToHome();
+            return true; // Prevent default behavior
+          }
+        } catch (error) {
+          console.error('Hardware back button error:', error);
+          handleBackToHome();
+          return true; // Prevent default behavior
+        } finally {
+          // Reset navigation flag after a delay
+          setTimeout(() => {
+            setIsNavigating(false);
+          }, 1000);
         }
       };
 
@@ -1007,7 +1056,10 @@ function PublicProfileScreen({
         onBackPress
       );
 
-      return () => subscription.remove();
+      return () => {
+
+        subscription.remove();
+      };
     }, [navigation])
   );
 
@@ -1040,50 +1092,81 @@ function PublicProfileScreen({
     }
   }
 
-  return isLoading || isLoadingUserSettings ? (
-    <LoadingModal />
-  ) : (
-    <SafeAreaView className='flex-1 rounded-t-[16px] bg-[#131420]'  edges={['bottom', 'left', 'right']}>
+  // Early return for loading state
+  if (isLoading || isLoadingUserSettings) {
+    return <LoadingModal />;
+  }
+
+  // Early return if no public user data
+  if (!publicUser) {
+    return (
+      <SafeAreaView className='flex-1 bg-[#131420]' edges={['bottom', 'left', 'right']}>
+        <StatusBar translucent backgroundColor='transparent' />
+        <View className='flex-1 justify-center items-center'>
+          <TextPrimary className='text-white text-center'>Loading profile...</TextPrimary>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // For private/blocked profiles - render header only
+  if ((publicUser?.blocked_by || publicUser?.is_private) && !isOwner) {
+    return (
+      <SafeAreaView className='flex-1 bg-[#131420]' edges={['bottom', 'left', 'right']}>
+        <StatusBar translucent backgroundColor='transparent' />
+        <View className='flex-1'>
+          {renderHeaderItem()}
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // For public profiles with posts - use FlashList
+  return (
+    <SafeAreaView className='flex-1 bg-[#131420]' edges={['bottom', 'left', 'right']}>
       <StatusBar translucent backgroundColor='transparent' />
-      { (publicUser?.blocked_by || publicUser?.is_private ) && !isOwner ? (
-        renderHeaderItem()
-      ) : (
-        <FlashList
-          data={data}
-          estimatedItemSize={200}
-          keyExtractor={(_, index) => index.toString()}
-          renderItem={({ item }) => (
-            <View className='px-4 mt-2'>
-              <ProfilePosts
-                item={item}
-                refetch={allRefetch}
-                isPublic
-                toggleFeedLike={handleLike}
-                toggleFeedComents={handleComents}
-                toggleFeedRepost={handleRepost}
-              />
-            </View>
-          )}
-          ListHeaderComponent={
-            <View>
-              {renderHeaderItem()}
-              {data.length === 0 && (
-                <TextSecondary className='text-center flex-1 mt-2'>
-                  No results found
-                </TextSecondary>
-              )}
-            </View>
-          }
-          ListFooterComponent={<View />}
-          onEndReached={loadMore}
-          onEndReachedThreshold={0.5}
-          onRefresh={() => {
-            refetch();
-            refetchPosts();
-          }}
-          refreshing={isLoading || isLoadingPosts}
-        />
-      )}
+      <FlashList
+        data={Array.isArray(data) ? data : []}
+        estimatedItemSize={200}
+        keyExtractor={(_, index) => `post-${index}`}
+        renderItem={({ item }) => (
+          <View className='px-4 mt-2'>
+            <ProfilePosts
+              item={item}
+              refetch={allRefetch}
+              isPublic
+              toggleFeedLike={handleLike}
+              toggleFeedComents={handleComents}
+              toggleFeedRepost={handleRepost}
+            />
+          </View>
+        )}
+        ListHeaderComponent={() => (
+          <View>
+            {renderHeaderItem()}
+          </View>
+        )}
+        ListFooterComponent={() => (
+          <View style={{ height: 50 }}>
+            {(!data || data.length === 0) && (
+              <TextSecondary className='text-center mt-4'>
+                No posts found
+              </TextSecondary>
+            )}
+          </View>
+        )}
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.5}
+        onRefresh={() => {
+          refetch();
+          refetchPosts();
+        }}
+        refreshing={isLoading || isLoadingPosts}
+        showsVerticalScrollIndicator={false}
+        removeClippedSubviews={true}
+        maxToRenderPerBatch={3}
+        windowSize={5}
+      />
 
       <NoticeModal
         isOpen={isVisibleNotice}

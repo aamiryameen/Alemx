@@ -1,0 +1,38 @@
+--- a/node_modules/react-native/Libraries/Utilities/BackHandler.js
++++ b/node_modules/react-native/Libraries/Utilities/BackHandler.js
+@@ -1,6 +1,7 @@
+ 'use strict';
+ 
+ import {DeviceEventEmitter, NativeModules, Platform} from 'react-native';
++import {NativeEventSubscription} from 'react-native';
+ 
+ const BackHandler = Platform.select({
+   ios: () => require('./BackHandler.ios'),
+@@ -8,6 +9,28 @@ const BackHandler = Platform.select({
+   default: () => require('./BackHandler.ios'),
+ })();
+ 
++// ✅ Add backward compatibility for removeEventListener (RN < 0.65)
++if (BackHandler.addEventListener && !BackHandler.removeEventListener) {
++  const originalAddEventListener = BackHandler.addEventListener.bind(BackHandler);
++
++  BackHandler.addEventListener = function (eventName, handler) {
++    const subscription = originalAddEventListener(eventName, handler);
++
++    if (subscription && typeof subscription.remove === 'function') {
++      // Add legacy alias for older codebases
++      subscription.removeEventListener = subscription.remove.bind(subscription);
++    }
++
++    return subscription;
++  };
++
++  // Add global legacy method to avoid runtime crashes
++  BackHandler.removeEventListener = function (eventName, handler) {
++    console.warn(
++      '[patch-package] BackHandler.removeEventListener is deprecated. Use subscription.remove() instead.'
++    );
++  };
++}
++
+ module.exports = BackHandler;

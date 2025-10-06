@@ -13,7 +13,7 @@ import {
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 
 interface ReportActionSheetProps {
-  sheetRef: React.RefObject<BottomSheetModal> | null;
+  sheetRef: React.RefObject<BottomSheetModal | null> | null;
   handleSendReport: (value: string) => void;
 }
 

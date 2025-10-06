@@ -158,6 +158,7 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
   const shouldResumeMusicRef = useRef(false);
   const trackPlayerReadyRef = useRef(false);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+  const [showInitialLoader, setShowInitialLoader] = useState(true);
 
   const pollSheetRef = useRef<BottomSheetModal>(null);
   const [isOpenPoll, setIsOpenPoll] = useState(false);
@@ -652,11 +653,15 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
         if (response?.success === false && response?.error === 'ReelArchived') {
           showErrorToast('This reel is already in your archive');
         } else {
+          setStoredReels(prevReels =>
+            prevReels.filter(reel => reel.reel_id !== reel_id)
+          );
           showSuccessToast('Reel added to archive');
+          // setIsVisibleTimeHide(true);
         }
 
         handlePressOutside();
-        setIsVisibleTimeHide(true);
+        // setIsVisibleTimeHide(true);
       } catch (e) {
         console.error('Error adding to archive: ' + e);
         showErrorToast('Failed to archive the reel');
@@ -978,7 +983,7 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
                       source={{ uri: item.profile.profile_photo }}
                     />
                     <Text className='font-normal text-[14px] text-center text-lm-primary ml-[10px]'>
-                      Your real
+                      Your Reel
                     </Text>
                   </TouchableOpacity>
                   {item.poll !== null &&
@@ -1126,8 +1131,13 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
           });
         }
       }
+      
+      // Hide initial loader after API response
+      if (showInitialLoader) {
+        setShowInitialLoader(false);
+      }
     }
-  }, [data, isRefreshing]);
+  }, [data, isRefreshing, showInitialLoader]);
 
   useEffect(() => {
     if (
@@ -1336,9 +1346,13 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
     };
   }, []);
 
+  // // Show loading modal initially or when loading and no data
+  // if (showInitialLoader || (isLoading && reelsData.length === 0)) {
+  //   return <LoadingModal />;
+  // }
+
   return (
     <>
-      {reelsData.length === 0 && <LoadingModal />}
       <SafeAreaView className='flex-1 relative' edges={[]}>
         <View className='flex-1'>
           {reelsData.length > 0 ? (

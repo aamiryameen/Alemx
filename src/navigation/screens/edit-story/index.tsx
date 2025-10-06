@@ -18,8 +18,7 @@ import ReanimatedCarousel, {
   CarouselRenderItem
 } from 'react-native-reanimated-carousel';
 import Video from 'react-native-video';
-import * as DocumentPicker from '@react-native-documents/picker';
-
+import { DocumentPickerResponse, keepLocalCopy, pick, types } from '@react-native-documents/picker';
 import ScreenHeader from 'components/screen-header';
 import IconButton from 'components/icon-button';
 import { useNavigation } from '@react-navigation/native';
@@ -240,17 +239,26 @@ const EditStory = ({
     }
 
     try {
-      // const result = await DocumentPicker.pickSingle({
-      //   type: DocumentPicker.types.audio
-      // });
-      // # Voice/Audio .ogg, .mp3, .m4a #510
-      const result = await DocumentPicker.pickSingle({
+      const [result] = await pick({
         type: ['audio/mpeg', 'audio/ogg', 'audio/x-m4a', 'audio/mp4']
       });
+      const [copyResult] = await keepLocalCopy({
+        files: [
+          {
+            uri:result.uri,
+            fileName: result.name ?? 'fallback-name',
+          },
+        ],
+        destination: 'documentDirectory',
+      })
+      if (copyResult.status === 'success') {
+        // do something with the local copy:
+        console.log(copyResult.localUri)
+      }
 
       const newMusic: StoryMusic = {
         id: generateUniqueId(),
-        fileCopyUri: result.fileCopyUri ?? '',
+        fileCopyUri: copyResult.sourceUri ?? '',
         fileSize: result.size || 0,
         fileName: result.name || 'unknown',
         type: result.type || 'unknown',
@@ -261,11 +269,7 @@ const EditStory = ({
 
       setMusic(newMusic);
     } catch (err) {
-      if (DocumentPicker.isCancel(err)) {
-        console.log('User canceled the picker');
-      } else {
         showErrorToast('Failed to pick a file.');
-      }
     }
   }
 

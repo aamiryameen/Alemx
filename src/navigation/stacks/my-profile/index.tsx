@@ -65,30 +65,30 @@ function MyProfileStack() {
         <Stack.Screen name='MyStoriesScreen' component={MyStoriesScreen} />
         <Stack.Screen name='Attention' component={AttentionScreen} />
         <Stack.Screen name='AttentionPrice' component={AttentionPriceScreen} />
-        {/* <Stack.Screen
+        <Stack.Screen
           name='AttentionPriceMessage'
           component={AttentionPriceMessageScreen}
-        /> */}
-        {/* <Stack.Screen
+        />
+        <Stack.Screen
           name='TransactionHistory'
           component={TransactionHistoryScreen}
-        /> */}
+        />
       </Stack.Group>
-      {/* <Stack.Screen
+      <Stack.Screen
         name='MyFollowings'
         component={MyFollowingsScreen}
         options={{
           header: () => <ScreenHeader title='Followings' />
         }}
-      /> */}
-      {/* <Stack.Screen
+      />
+      <Stack.Screen
         name='MyFollowers'
         component={MyFollowersScreen}
         options={{
           header: () => <ScreenHeader title='Followers' />
         }}
-      /> */}
-      {/* <Stack.Screen
+      />
+      <Stack.Screen
         name='ImageGallery'
         component={GalleryScreen}
         options={{
@@ -96,7 +96,7 @@ function MyProfileStack() {
           animation: 'fade',
           gestureEnabled: false
         }}
-      /> */}
+      />
     </Stack.Navigator>
   );
 }

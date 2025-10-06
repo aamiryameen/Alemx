@@ -3,7 +3,8 @@ apply plugin: "com.google.gms.google-services"
 apply plugin: 'com.google.firebase.crashlytics'
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
-
+apply plugin: 'ly.img.android.sdk'
+apply plugin: 'kotlin-android'
 /**
  * This is the configuration block to customize your React Native Android app.
  * By default you don't need to apply any configuration, just uncomment the lines you need.
@@ -114,6 +115,10 @@ android {
     }
 }
 
+repositories {
+    // Repositories are now managed in settings.gradle
+}
+
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
@@ -122,5 +127,40 @@ dependencies {
         implementation("com.facebook.react:hermes-android")
     } else {
         implementation jscFlavor
+    }
+}
+
+apply plugin: 'ly.img.android.sdk'
+apply plugin: 'kotlin-android'
+
+// IMGLY SDK Configuration
+IMGLY.configure {
+    modules {
+        include 'ui:text'
+        include 'ui:focus'
+        include 'ui:frame'
+        include 'ui:brush'
+        include 'ui:filter'
+        include 'ui:sticker'
+        include 'ui:overlay'
+        include 'ui:transform'
+        include 'ui:adjustment'
+        include 'ui:text-design'
+        include 'ui:video-trim'
+        include 'ui:video-library'
+        include 'ui:video-composition'
+        include 'ui:audio-composition'
+        include 'ui:giphy-sticker'
+        include 'backend:serializer'
+        include 'assets:font-basic'
+        include 'assets:frame-basic'
+        include 'assets:filter-basic'
+        include 'assets:overlay-basic'
+        include 'assets:sticker-shapes'
+        include 'assets:sticker-emoticons'
+        include 'assets:sticker-animated'
+        include 'backend:sticker-animated'
+        include 'backend:sticker-smart'
+        include 'backend:background-removal'
     }
 }

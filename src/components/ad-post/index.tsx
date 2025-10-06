@@ -72,8 +72,8 @@ const AdPost = ({ item, setActiveIdAdv, handleSkipAds }: AdPostProps) => {
     item.id
   );
   const user = useUser(state => state.user);
-  const menuSheetRef = useRef<BottomSheetModal>(null);
-  const reportRef = useRef<BottomSheetModal>(null);
+  const menuSheetRef = useRef<BottomSheetModal | null>(null);
+  const reportRef = useRef<BottomSheetModal | null>(null);
 
   const postBtns = [
     {
