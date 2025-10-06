@@ -24,6 +24,7 @@ interface Props {
   isLine?: boolean;
   bg?: string;
   btnClose?: boolean;
+  showCloseIcon?: boolean;
   onSheetClose?: () => void;
   handleBtnCustomClose?: () => void;
   clearFilter?: () => void;
@@ -43,6 +44,7 @@ function ActionSheet(
     bg,
     onSheetClose,
     btnClose = false,
+    showCloseIcon = false,
     handleBtnCustomClose,
     clearFilter,
     rightElement,
@@ -88,7 +90,7 @@ function ActionSheet(
       backgroundStyle={{ backgroundColor: bg ? bg : COLORS.primaryBg }}>
       <View className={isLine ? 'flex-1 px-4 py-0' : 'flex-1 px-5 py-6'}>
         <View className='flex-row items-center relative py-1 mb-2'>
-          {!isLine && !btnClose && (
+          {!isLine && !btnClose && !showCloseIcon && (
             <IconButton
               onPress={handleCloseSheet}
               className='absolute left-0 top-2 z-50'>
@@ -101,6 +103,13 @@ function ActionSheet(
                 handleBtnCustomClose ? handleBtnCustomClose : handleCloseSheet
               }
               className='absolute left-0 top-[0px] z-50 bg-gray-2 p-[7px]'>
+              <CloseIcon />
+            </IconButton>
+          )}
+          {showCloseIcon && (
+            <IconButton
+              onPress={handleCloseSheet}
+              className='absolute left-0 top-2 z-50'>
               <CloseIcon />
             </IconButton>
           )}
