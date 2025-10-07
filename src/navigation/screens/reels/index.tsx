@@ -506,6 +506,17 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     // }
   ];
 
+  // --- FIX: Use up-to-date is_saved from storedReels for menuTypes ---
+  // Helper to get the current is_saved state from storedReels for the activeItem
+  const getActiveItemIsSaved = () => {
+    if (!activeItem) return false;
+    // Find the reel in storedReels by reel_id
+    const found = storedReels.find(r => r.reel_id === activeItem.reel_id);
+    if (typeof found?.is_saved === 'boolean') return found.is_saved;
+    // fallback to activeItem's is_saved
+    return !!activeItem.is_saved;
+  };
+
   const menuTypes: DropDownReelsType[] = [
     {
       title: 'Add to story',
@@ -523,7 +534,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
       }
     },
     {
-      title: activeItem?.is_saved
+      title: getActiveItemIsSaved()
         ? 'Remove from bookmarks'
         : 'Add to bookmarks',
       svg: <SaveReelsIcon />,
@@ -532,9 +543,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     {
       title: 'NOT_INTERESTED',
       svg: <DislikeReelsIcon />,
-     
-        onPress: () => handleNotInterestedReel(activeItem?.reel_id as string)
-      
+      onPress: () => handleNotInterestedReel(activeItem?.reel_id as string)
     },
     {
       title: 'Settings',
@@ -565,7 +574,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
           setStoredReels(prevReels =>
             prevReels.filter(reel => reel.reel_id !== reel_id)
           );
-          showSuccessToast('Reel added to not interested');
+          showSuccessToast(`You'll se fewer posts like this`);
           // setIsVisibleTimeHide(true);
         }
         handlePressOutside();
@@ -577,15 +586,24 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     }
   }
 
+  // --- FIX: Update is_saved in both activeItem and storedReels ---
   async function handleAddToBookmarksReel(reel_id: string) {
-    console.log('activeItem', JSON.stringify(activeItem?.is_saved, null, 2));
+    // Use up-to-date is_saved from storedReels
+    const found = storedReels.find(r => r.reel_id === reel_id);
+    const isSaved = typeof found?.is_saved === 'boolean' ? found.is_saved : !!activeItem?.is_saved;
     try {
-      if (activeItem?.is_saved) {
+      if (isSaved) {
         const response = await removeFromBookmarksReel(reel_id);
-        console.log('response remove', response);
         if (response?.success) {
-          // showSuccessToast('Reel removed from bookmarks');
           setIsVisibleNotice(true);
+          // Update both storedReels and activeItem
+          setStoredReels(prevReels =>
+            prevReels.map(reel =>
+              reel.reel_id === reel_id
+                ? { ...reel, is_saved: false }
+                : reel
+            )
+          );
           setActiveItem(prev => {
             if (!prev) return prev;
             return {
@@ -596,21 +614,15 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
         }
       } else {
         const response = await addToBookmarksReel(reel_id);
-        console.log('response', response);
-        if (response?.success) {
-          // showSuccessToast(response.message);
+        if (response?.success || response?.is_saved) {
           setIsVisibleNotice(true);
-          setActiveItem(prev => {
-            if (!prev) return prev;
-            return {
-              ...prev,
-              is_saved: true
-            };
-          });
-        }
-        if (response?.is_saved) {
-          // showSuccessToast(response.message);
-          setIsVisibleNotice(true);
+          setStoredReels(prevReels =>
+            prevReels.map(reel =>
+              reel.reel_id === reel_id
+                ? { ...reel, is_saved: true }
+                : reel
+            )
+          );
           setActiveItem(prev => {
             if (!prev) return prev;
             return {
@@ -620,8 +632,6 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
           });
         }
       }
-
-      // handleRefresh();
       handlePressOutside();
     } catch (e) {
       console.log('Error save reel: ' + e);
@@ -1670,7 +1680,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
           isOpen={isVisibleNotice}
           setIsOpen={() => setIsVisibleNotice(false)}
           text={
-            activeItem?.is_saved
+            getActiveItemIsSaved()
               ? 'Added to bookmarks'
               : 'Removed from bookmarks'
           }
