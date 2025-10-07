@@ -139,12 +139,6 @@ function PublicProfileScreen({
       onPress: () => handleSelectedFriend(publicUser?.user_id ?? '', publicUser?.is_selected_friend ?? false)
     },
     {
-      icon: <CopyText color='rgba(255, 255, 255, 1)' />,
-      text: true ? 'Copy' : 'copy',
-      textColor: '#FFFFFF',
-      onPress: () => handleCopyUserProfile()
-    },
-    {
       icon: (
         <View className='pl-[3px]'>
           <StarIcon color='rgba(255, 255, 255, 1)' width={20} height={20} />
@@ -154,6 +148,12 @@ function PublicProfileScreen({
       textColor: '#FFFFFF',
       onPress: () =>
         publicUser?.is_star ? handleDeleteStarUser() : handleAssignStarUser()
+    },
+    {
+      icon: <CopyText color='rgba(255, 255, 255, 1)' />,
+      text: true ? 'Copy link' : 'Copy link',
+      textColor: '#FFFFFF',
+      onPress: () => handleCopyUserProfile()
     },
     {
       icon: <ReportIcon color='rgba(255, 128, 0, 1)' />,
@@ -663,17 +663,24 @@ function PublicProfileScreen({
                 'border-gray-400'  // default fallback
               } rounded-full mt-[-50px]`}
             />
-            <View className='flex-row items-center justify-center'>
+            <View className='flex-row gap-2 items-center justify-center'>
+              <View>
               <Title className='text-2xl text-center mt-4'>
                 {publicUser?.username}
               </Title>
+              </View>
+             
               {publicUser?.is_star && (
+
+              <View className='border flex-row items-center justify-center gap-1 border-[#F6B51E] rounded-2xl   p-1 pr-3 w-auto relative top-2'>
                 <StarFullIcon
                   color='#FFC700'
-                  width={20}
-                  height={20}
-                  className='mt-[18px]'
+                  width={30}
+                  height={18}
+                  className=''
                 />
+                <Text className='text-[#F6B51E] text-xs font-bold font-int-medium'>92</Text>
+                </View>
               )}
             </View>
             <TextPrimary className='text-center text-[#FFFFFFCC] text-[15px] font-normal font-int-regular  mb-1 '>

@@ -5,13 +5,13 @@ export const REPORT_CATEGORIES = [
     description: 'Repeated unwanted messages or irrelevant ads'
   },
   {
-    id: 'ILLEGAL_PRODUCTS',
+    id: 'Selling illegal products',
     title: 'Selling illegal products',
     description: 'Includes weapons, drugs, fake documents, etc.'
   },
   {
-    id: 'SCAMMING',
-    title: 'Scamming',
+    id: 'Scamming',
+    title: 'Scamming others',
     description: 'Fraud or deception for personal gain'
   },
   {
@@ -25,17 +25,17 @@ export const REPORT_CATEGORIES = [
     description: 'Nudity, sexual content, or graphic material'
   },
   {
-    id: 'COPYRIGHT',
+    id: 'Copyright infringement',
     title: 'Copyright infringement',
     description: 'Posting content without permission'
   },
   {
-    id: 'FAKE_IDENTITY',
+    id: 'Fake Identity',
     title: 'Fake identity',
     description: 'Pretending to be someone else'
   },
   {
-    id: 'HARASSMENT',
+    id: 'Harassment',
     title: 'Harassment',
     description: 'Targeted bullying or abuse'
   }
