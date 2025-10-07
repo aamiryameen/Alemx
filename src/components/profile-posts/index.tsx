@@ -169,7 +169,9 @@ const ProfilePosts = ({
         {isVideo(item.images.image_url) ? (
           <Video
             source={{
-              uri: `https://dpgpxxmt6druy.cloudfront.net/${item.images.image_url}`
+              uri: item.images.image_url.startsWith('http') 
+                ? item.images.image_url 
+                : `https://dpgpxxmt6druy.cloudfront.net/${item.images.image_url}`
             }}
             style={{
               width: '100%',
@@ -216,7 +218,11 @@ const ProfilePosts = ({
           />
         ) : (
           <Image
-            source={{ uri: item.images.image_url }}
+            source={{ 
+              uri: item.images.image_url.startsWith('http') 
+                ? item.images.image_url 
+                : `https://dpgpxxmt6druy.cloudfront.net/${item.images.image_url}`
+            }}
             style={{
               width: itemWidth
             }}
@@ -746,13 +752,29 @@ const ProfilePosts = ({
   }
 
   function handleRedirectToViewPost() {
-    if (item?.id) {
-      navigation.navigate('Post', { postId: item?.id as unknown as string });
+    if (item?.post_id) {
+      navigation.navigate('Post', { postId: item?.post_id as unknown as string });
     }
   }
 
   function handleOpenMediaPopup(url: string) {
-    setActiveMedia(url);
+    // Ensure the URL has the proper CloudFront prefix for consistency
+    console.log('Original url from post data:', url);
+    
+    let fullUrl = url;
+    
+    // If URL doesn't start with http, add CloudFront prefix
+    if (!url.startsWith('http')) {
+      // Remove any leading slash if present
+      const cleanUrl = url.startsWith('/') ? url.substring(1) : url;
+      fullUrl = `https://dpgpxxmt6druy.cloudfront.net/${cleanUrl}`;
+    }
+    
+    console.log('Constructed fullUrl for popup:', fullUrl);
+    console.log('URL type check - starts with http:', fullUrl.startsWith('http'));
+    console.log('URL length:', fullUrl.length);
+    
+    setActiveMedia(fullUrl);
     setIsVisibleMediaPopup(true);
   }
 
@@ -763,12 +785,34 @@ const ProfilePosts = ({
 
   return (
     <View>
-      <View className='relative py-4 bg-dm-primary border border-brdr-primary-dm rounded-2xl overflow-hidden my-2'>
+      <TouchableOpacity 
+        className='relative py-4 bg-dm-primary border border-brdr-primary-dm rounded-2xl overflow-hidden my-2'
+        onPress={() => {
+          // Handle post click to show media popup
+          console.log('Post clicked, item.post_images:', item.post_images);
+          if (item.post_images && item.post_images.length > 0) {
+            const firstImage = item.post_images[0];
+            console.log('First image:', firstImage);
+            if (firstImage && firstImage.images && firstImage.images.image_url) {
+              console.log('Image URL to pass:', firstImage.images.image_url);
+              handleOpenMediaPopup(firstImage.images.image_url);
+            } else {
+              console.log('No valid image URL found');
+            }
+          } else {
+            console.log('No post images found');
+          }
+        }}
+        activeOpacity={0.8}
+      >
         <View className='flex flex-row items-center justify-between px-3'>
           <TouchableOpacity
             className='flex flex-row items-center'
             activeOpacity={1}
-            onPress={handleRedirectToProfile}>
+            onPress={(e) => {
+              e.stopPropagation();
+              handleRedirectToProfile();
+            }}>
             {item?.profile_data?.profile_photo ? (
               <UserAvatar
                 category={'GRAY'}
@@ -789,7 +833,10 @@ const ProfilePosts = ({
           </TouchableOpacity>
           <View className='relative flex flex-row items-center'>
             <TouchableOpacity
-              onPress={() => handleMenuPress()}
+              onPress={(e) => {
+                e.stopPropagation();
+                handleMenuPress();
+              }}
               className={`${item.location && 'ml-2'}`}>
               <PointsIcon color='rgba(205, 208, 219, 0.5)' />
             </TouchableOpacity>
@@ -803,7 +850,7 @@ const ProfilePosts = ({
           {freeImages.length > 0 && (
             <View className='h-[236px]'>
               {freeImages.length === 1 ? (
-                <View>{renderItem({ item: freeImages[0] })}</View>
+                <View>{freeImages[0] && renderItem({ item: freeImages[0] })}</View>
               ) : (
                 <ReanimatedCarousel
                   data={freeImages}
@@ -1100,7 +1147,7 @@ const ProfilePosts = ({
             </TouchableOpacity>
           )}
         </View>
-      </View>
+      </TouchableOpacity>
       {/* <ModalWantByPost
         isModalVisible={isModalVisible}
         setIsModalVisible={setIsModalVisible}
