@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useContext } from 'react';
 import { View, Text, TouchableOpacity, Modal, Pressable, Alert, ScrollView } from 'react-native';
 import {
   SafeAreaView,
@@ -27,6 +27,7 @@ import type { MyProfileStackScreenProps } from 'types/navigation';
 import BackIcon from 'assets/svgs/arrow-left-sec.svg';
 
 import { useEditUserProfile } from 'services/user/use-edit-profile';
+import { AppToastContext } from 'walletFeature/wallet/common/components/AppToast/context';
 
 interface EditProfileFormData {
   nickname: string;
@@ -53,6 +54,7 @@ interface ProfilePermission {
 function EditProfileScreen({
   navigation
 }: MyProfileStackScreenProps<'EditProfile'>) {
+  const { show } = useContext(AppToastContext);
   const [dateOpen, toggleDateOpen] = useToggle(false);
   const [showGenderDropdown, setShowGenderDropdown] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -205,10 +207,26 @@ function EditProfileScreen({
           wallpaper: result.user.wallpaper,
         });
         
-        showSuccessToast('Profile updated successfully');
-        navigation.goBack();
+         show({
+          message: `Changes Saved!`,
+          type: 'success',
+          autoHide: true,
+          position: 'center',
+        textWeight: 'bold',
+          textColor: 'white'
+        });
+        // showSuccessToast('Profile updated successfully');
+        // navigation.goBack();
       } else {
-        showErrorToast('Failed to update profile');
+        show({
+          message: `Failed to update profile`,
+          type: 'success',
+          autoHide: true,
+          position: 'center',
+        textWeight: 'bold',
+          textColor: 'white'
+        });
+        // showErrorToast('Failed to update profile');
       }
     } catch (error: any) {
       console.error('Error updating profile:', error);
@@ -377,7 +395,10 @@ function EditProfileScreen({
         <View className='mt-16 mb-8'>
           <TouchableOpacity
             onPress={handleSubmit(handleSaveChanges)}
-            className='bg-[#d5334d] rounded-lg p-3 items-center justify-center'
+            className={`rounded-lg p-3 items-center justify-center ${
+              isDirty ? 'bg-[#d5334d]' : 'bg-[#FFFFFF0D]'
+            }`}
+            disabled={!isDirty}
           >
             <Text className='text-white font-serif'>Save changes</Text>
           </TouchableOpacity>
