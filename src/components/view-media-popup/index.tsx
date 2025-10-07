@@ -87,28 +87,39 @@ function ViewMediaPopup({
               />
             ) : (
               <View style={{ width: '100%', height: '100%', backgroundColor: '#f0f0f0', borderRadius: 16, justifyContent: 'center', alignItems: 'center' }}>
-                <Image
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    borderRadius: 16
-                  }}
-                  source={{ uri: media }}
-                  resizeMode='contain'
-                  onError={(error) => {
-                    console.log('Image error:', error);
-                    console.log('Failed to load image URL:', media);
-                  }}
-                  onLoad={() => {
-                    console.log('Image loaded successfully:', media);
-                  }}
-                  onLoadStart={() => {
-                    console.log('Image loading started:', media);
-                  }}
-                  onLoadEnd={() => {
-                    console.log('Image loading ended:', media);
-                  }}
-                />
+                {media ? (
+                  <Image
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      borderRadius: 16
+                    }}
+                    source={{ uri: media }}
+                    resizeMode='contain'
+                    onError={(error) => {
+                      console.log('Image error:', error);
+                      console.log('Failed to load image URL:', media);
+                    }}
+                    onLoad={() => {
+                      console.log('Image loaded successfully:', media);
+                    }}
+                    onLoadStart={() => {
+                      console.log('Image loading started:', media);
+                    }}
+                    onLoadEnd={() => {
+                      console.log('Image loading ended:', media);
+                    }}
+                  />
+                ) : (
+                  <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+                    <Text style={{ color: '#666', fontSize: 16, textAlign: 'center' }}>
+                      No image available
+                    </Text>
+                    <Text style={{ color: '#999', fontSize: 12, textAlign: 'center', marginTop: 8 }}>
+                      Media URL: {media || 'null'}
+                    </Text>
+                  </View>
+                )}
               </View>
             )}
 
