@@ -4412,6 +4412,7 @@ __metadata:
     react: 19.1.0
     react-hook-form: ^7.63.0
     react-native: 0.81.4
+    react-native-audio-recorder-player: ^4.5.0
     react-native-awesome-gallery: ^0.4.3
     react-native-background-timer: ^2.4.1
     react-native-biometrics: ^3.0.1
@@ -4439,7 +4440,6 @@ __metadata:
     react-native-mmkv: ^3.3.3
     react-native-modal: ^13.0.0
     react-native-nitro-modules: ^0.29.7
-    react-native-nitro-sound: ^0.2.8
     react-native-pager-view: ^6.9.1
     react-native-permissions: ^5.4.2
     react-native-photoeditorsdk: ^3.4.0
@@ -4468,7 +4468,7 @@ __metadata:
     react-native-worklets: ^0.6.0
     react-redux: ^9.2.0
     react-test-renderer: 19.1.0
-    realm: ^20.2.0
+    realm: latest
     tailwindcss: ^3.4.17
     typescript: ^5.8.3
     yup: ^1.7.1
@@ -10934,6 +10934,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-native-audio-recorder-player@npm:^4.5.0":
+  version: 4.5.0
+  resolution: "react-native-audio-recorder-player@npm:4.5.0"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+    react-native-nitro-modules: "*"
+  checksum: 071f4f7ed8c09c91f022506c1bba95c8ddf031bf74160bddc9cb4f2b444fe35cdd9d5ef00fbb11fb0c57f2c6346cc653a7e896b6d74f7e7dfbe9de8611eaaddd
+  languageName: node
+  linkType: hard
+
 "react-native-awesome-gallery@npm:^0.4.3":
   version: 0.4.3
   resolution: "react-native-awesome-gallery@npm:0.4.3"
@@ -11313,19 +11324,6 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: 64b75c3dfc47d41799ffa65f045ce12f2258ca5f4f791f89eaae30671516151e4b9e8d9f8b0fe7a3dd07a5d891bb2e5c65a0f8bf3b623606e1e5e58cfb1dcc74
-  languageName: node
-  linkType: hard
-
-"react-native-nitro-sound@npm:^0.2.8":
-  version: 0.2.8
-  resolution: "react-native-nitro-sound@npm:0.2.8"
-  dependencies:
-    "@react-native-community/slider": ^5.0.1
-  peerDependencies:
-    react: "*"
-    react-native: "*"
-    react-native-nitro-modules: "*"
-  checksum: 1f9ac17679558e85cb360d0864dc2b2dc4a9f244c364e9d5cb673e15f21b7d5ceb1f20e39419ccf92bba357ab5502db04bb9388f59436c119c6f7878698b58f8
   languageName: node
   linkType: hard
 
@@ -11811,7 +11809,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"realm@npm:^20.2.0":
+"realm@npm:latest":
   version: 20.2.0
   resolution: "realm@npm:20.2.0"
   dependencies:

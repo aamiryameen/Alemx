@@ -17,7 +17,7 @@ import Sound, {
   AVEncoderAudioQualityIOSType,
   RecordBackType
   
-} from 'react-native-nitro-sound';
+} from 'react-native-audio-recorder-player';
 import {
   Waveform,
   UpdateFrequency,

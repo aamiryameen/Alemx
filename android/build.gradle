@@ -20,14 +20,14 @@ buildscript {
         classpath("com.google.gms:google-services:4.4.3")
         classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.6'
         classpath 'com.google.gms:google-services:4.4.0'
-        classpath 'com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin:2.1.20-2.0.0'
+        classpath 'com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin:2.1.20-2.0.1'
         classpath 'ly.img.android.sdk:plugin:10.10.3'
     }
-    allprojects {
+ allprojects {
     repositories {
-        // Repositories are now managed in settings.gradle
+        maven { url 'https://artifactory.img.ly/artifactory/imgly' }
+     }
     }
-}
 }
 
 apply plugin: "com.facebook.react.rootproject"
