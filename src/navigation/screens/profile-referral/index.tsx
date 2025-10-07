@@ -96,6 +96,7 @@ function ProfileReferralSheet({
         height={users.length > 0 ? '90%' : '70%'}
         ref={sheetRef}
         isLine
+        showCloseIcon={true}
         enablePanDownToClose={false}
         enableOverDrag={false}
         enableHandlePanningGesture={false}
