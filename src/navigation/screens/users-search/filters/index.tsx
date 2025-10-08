@@ -52,41 +52,44 @@ function Filters({
           filterByType: 'Everyone'
         });
       }}>
-      <View className='flex-1 gap-4 py-4'>
-        {tabsFilters.map((tab, index) => (
-          <View key={index}>
-            <Text className='text-[#fff6] text-[14px] font-inter font-medium mb-2'>
-              {tab.title}
-            </Text>
-            <TouchableOpacity
-              key={index}
-              onPress={tab.onPress}
-              className='flex-row items-center justify-between rounded-2xl bg-[#181A2A] p-3 border border-[#2B2E43]'>
-              <View>
-                <Text className='text-[#fff6] text-lg font-inter font-medium'>
-                  {tab.items}
-                </Text>
-              </View>
-              <ArrowDownIcon color='#fff6' width={18} height={18} />
-            </TouchableOpacity>
-          </View>
-        ))}
+      {/* Wrap filter fields and button in a flex-1 View, and add padding to bottom to prevent overlap */}
+      <View className='flex-1 justify-between py-4'>
+        <View className='gap-4'>
+          {tabsFilters.map((tab, index) => (
+            <View key={index}>
+              <Text className='text-[#fff6] text-[14px] font-inter font-medium mb-2'>
+                {tab.title}
+              </Text>
+              <TouchableOpacity
+                key={index}
+                onPress={tab.onPress}
+                className='flex-row items-center justify-between rounded-2xl bg-[#181A2A] p-3 border border-[#2B2E43]'>
+                <View>
+                  <Text className='text-[#fff6] text-lg font-inter font-medium'>
+                    {tab.items}
+                  </Text>
+                </View>
+                <ArrowDownIcon color='#fff6' width={18} height={18} />
+              </TouchableOpacity>
+            </View>
+          ))}
+        </View>
+        <TouchableOpacity
+          className='mt-4 bg-white rounded-2xl p-3 border border-[#2B2E43] justify-center items-center'
+          disabled={
+            filterActive.sortBy === 'Relevance' ||
+            filterActive.sortByDate === 'Anytime' ||
+            filterActive.sortByLocations === 'Global' ||
+            filterActive.filterByType === 'Everyone'
+          }
+          onPress={() => {
+            sheetRef.current?.dismiss();
+          }}>
+          <Text className='text-[#000] text-lg font-inter font-medium'>
+            Show results
+          </Text>
+        </TouchableOpacity>
       </View>
-      <TouchableOpacity
-        className=' bg-white rounded-2xl p-3 border border-[#2B2E43] justify-center items-center '
-        disabled={
-          filterActive.sortBy === 'Relevance' ||
-          filterActive.sortByDate === 'Anytime' ||
-          filterActive.sortByLocations === 'Global' ||
-          filterActive.filterByType === 'Everyone'
-        }
-        onPress={() => {
-          sheetRef.current?.dismiss();
-        }}>
-        <Text className='text-[#000] text-lg font-inter font-medium'>
-          Show results
-        </Text>
-      </TouchableOpacity>
     </ActionSheet>
   );
 }
