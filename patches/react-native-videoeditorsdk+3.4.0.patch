@@ -1,0 +1,970 @@
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/results.bin b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/results.bin
+new file mode 100644
+index 0000000..7ed749e
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/results.bin
+@@ -0,0 +1 @@
++o/bundleLibRuntimeToDirDebug
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/BuildConfig.dex b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/BuildConfig.dex
+new file mode 100644
+index 0000000..c3a9548
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/BuildConfig.dex differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKActivity.dex b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKActivity.dex
+new file mode 100644
+index 0000000..a6eb0fd
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKActivity.dex differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKModule$Companion.dex b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKModule$Companion.dex
+new file mode 100644
+index 0000000..630920e
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKModule$Companion.dex differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKModule$IMGLYConstants.dex b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKModule$IMGLYConstants.dex
+new file mode 100644
+index 0000000..cabcb68
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKModule$IMGLYConstants.dex differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKModule$ReactJSON.dex b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKModule$ReactJSON.dex
+new file mode 100644
+index 0000000..83cd6c7
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKModule$ReactJSON.dex differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKModule$WhenMappings.dex b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKModule$WhenMappings.dex
+new file mode 100644
+index 0000000..41bcfcf
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKModule$WhenMappings.dex differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKModule$onActivityResult$$inlined$SequenceRunnable$default$1.dex b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKModule$onActivityResult$$inlined$SequenceRunnable$default$1.dex
+new file mode 100644
+index 0000000..b9796fa
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKModule$onActivityResult$$inlined$SequenceRunnable$default$1.dex differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKModule$startEditor$$inlined$MainThreadRunnable$1.dex b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKModule$startEditor$$inlined$MainThreadRunnable$1.dex
+new file mode 100644
+index 0000000..90c6d03
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKModule$startEditor$$inlined$MainThreadRunnable$1.dex differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKModule.dex b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKModule.dex
+new file mode 100644
+index 0000000..92bd75e
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKModule.dex differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKPackage.dex b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKPackage.dex
+new file mode 100644
+index 0000000..7b432cc
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/bundleLibRuntimeToDirDebug_dex/ly/img/react_native/vesdk/RNVideoEditorSDKPackage.dex differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/desugar_graph.bin b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/desugar_graph.bin
+new file mode 100644
+index 0000000..601f245
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/.transforms/4e7549b753ce6bd49d1a891643b4a167/transformed/bundleLibRuntimeToDirDebug/desugar_graph.bin differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/.transforms/77b0a1dee3a0793483d284f122ff462d/results.bin b/node_modules/react-native-videoeditorsdk/android/build/.transforms/77b0a1dee3a0793483d284f122ff462d/results.bin
+new file mode 100644
+index 0000000..0d259dd
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/.transforms/77b0a1dee3a0793483d284f122ff462d/results.bin
+@@ -0,0 +1 @@
++o/classes
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/.transforms/77b0a1dee3a0793483d284f122ff462d/transformed/classes/classes_dex/classes.dex b/node_modules/react-native-videoeditorsdk/android/build/.transforms/77b0a1dee3a0793483d284f122ff462d/transformed/classes/classes_dex/classes.dex
+new file mode 100644
+index 0000000..86ef1a4
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/.transforms/77b0a1dee3a0793483d284f122ff462d/transformed/classes/classes_dex/classes.dex differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/generated/source/buildConfig/debug/ly/img/react_native/vesdk/BuildConfig.java b/node_modules/react-native-videoeditorsdk/android/build/generated/source/buildConfig/debug/ly/img/react_native/vesdk/BuildConfig.java
+new file mode 100644
+index 0000000..3903422
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/generated/source/buildConfig/debug/ly/img/react_native/vesdk/BuildConfig.java
+@@ -0,0 +1,10 @@
++/**
++ * Automatically generated file. DO NOT MODIFY
++ */
++package ly.img.react_native.vesdk;
++
++public final class BuildConfig {
++  public static final boolean DEBUG = Boolean.parseBoolean("true");
++  public static final String LIBRARY_PACKAGE_NAME = "ly.img.react_native.vesdk";
++  public static final String BUILD_TYPE = "debug";
++}
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/AndroidManifest.xml b/node_modules/react-native-videoeditorsdk/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/AndroidManifest.xml
+new file mode 100644
+index 0000000..46b7398
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/AndroidManifest.xml
+@@ -0,0 +1,21 @@
++<?xml version="1.0" encoding="utf-8"?>
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:tools="http://schemas.android.com/tools"
++    package="ly.img.react_native.vesdk" >
++
++    <uses-sdk android:minSdkVersion="24" />
++
++    <application>
++        <provider
++            android:name="ly.img.android.IMGLYAutoInit"
++            android:authorities="dollar_openBracket_applicationId_closeBracket.IMGLYAutoInit"
++            android:enabled="false"
++            android:exported="false"
++            tools:replace="android:enabled" />
++
++        <activity
++            android:name="ly.img.react_native.vesdk.RNVideoEditorSDKActivity"
++            android:theme="@style/Theme.Imgly" />
++    </application>
++
++</manifest>
+\ No newline at end of file
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/output-metadata.json b/node_modules/react-native-videoeditorsdk/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/output-metadata.json
+new file mode 100644
+index 0000000..531825f
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/intermediates/aapt_friendly_merged_manifests/debug/processDebugManifest/aapt/output-metadata.json
+@@ -0,0 +1,18 @@
++{
++  "version": 3,
++  "artifactType": {
++    "type": "AAPT_FRIENDLY_MERGED_MANIFESTS",
++    "kind": "Directory"
++  },
++  "applicationId": "ly.img.react_native.vesdk",
++  "variantName": "debug",
++  "elements": [
++    {
++      "type": "SINGLE",
++      "filters": [],
++      "attributes": [],
++      "outputFile": "AndroidManifest.xml"
++    }
++  ],
++  "elementType": "File"
++}
+\ No newline at end of file
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/aar_metadata/debug/writeDebugAarMetadata/aar-metadata.properties b/node_modules/react-native-videoeditorsdk/android/build/intermediates/aar_metadata/debug/writeDebugAarMetadata/aar-metadata.properties
+new file mode 100644
+index 0000000..1211b1e
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/intermediates/aar_metadata/debug/writeDebugAarMetadata/aar-metadata.properties
+@@ -0,0 +1,6 @@
++aarFormatVersion=1.0
++aarMetadataVersion=1.0
++minCompileSdk=1
++minCompileSdkExtension=0
++minAndroidGradlePluginVersion=1.0.0
++coreLibraryDesugaringEnabled=false
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/annotation_processor_list/debug/javaPreCompileDebug/annotationProcessors.json b/node_modules/react-native-videoeditorsdk/android/build/intermediates/annotation_processor_list/debug/javaPreCompileDebug/annotationProcessors.json
+new file mode 100644
+index 0000000..7e7b216
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/intermediates/annotation_processor_list/debug/javaPreCompileDebug/annotationProcessors.json
+@@ -0,0 +1 @@
++{"build-ksp-plugin-10.10.3.jar (ly.img.android.sdk:build-ksp-plugin:10.10.3)":"KSP_PROCESSOR"}
+\ No newline at end of file
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar b/node_modules/react-native-videoeditorsdk/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar
+new file mode 100644
+index 0000000..dbe91c9
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/intermediates/compile_library_classes_jar/debug/bundleLibCompileToJarDebug/classes.jar differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar b/node_modules/react-native-videoeditorsdk/android/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar
+new file mode 100644
+index 0000000..e434a9f
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/intermediates/compile_r_class_jar/debug/generateDebugRFile/R.jar differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/compile_symbol_list/debug/generateDebugRFile/R.txt b/node_modules/react-native-videoeditorsdk/android/build/intermediates/compile_symbol_list/debug/generateDebugRFile/R.txt
+new file mode 100644
+index 0000000..e69de29
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties b/node_modules/react-native-videoeditorsdk/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
+new file mode 100644
+index 0000000..8b9db2a
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/intermediates/incremental/debug/packageDebugResources/compile-file-map.properties
+@@ -0,0 +1 @@
++#Wed Oct 08 16:34:32 PKT 2025
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml b/node_modules/react-native-videoeditorsdk/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml
+new file mode 100644
+index 0000000..a80841c
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/intermediates/incremental/debug/packageDebugResources/merger.xml
+@@ -0,0 +1,2 @@
++<?xml version="1.0" encoding="utf-8"?>
++<merger version="3"><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="main" generated-set="main$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="debug$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/debug/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="debug" generated-set="debug$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/debug/res"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated$Generated" generated="true" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/build/generated/res/resValues/debug"/></dataSet><dataSet aapt-namespace="http://schemas.android.com/apk/res-auto" config="generated" generated-set="generated$Generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/build/generated/res/resValues/debug"/></dataSet><mergedItems/></merger>
+\ No newline at end of file
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/incremental/mergeDebugAssets/merger.xml b/node_modules/react-native-videoeditorsdk/android/build/intermediates/incremental/mergeDebugAssets/merger.xml
+new file mode 100644
+index 0000000..8c1a8ca
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/intermediates/incremental/mergeDebugAssets/merger.xml
+@@ -0,0 +1,2 @@
++<?xml version="1.0" encoding="utf-8"?>
++<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/assets"/></dataSet><dataSet config="debug" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/debug/assets"/></dataSet><dataSet config="generated" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/build/intermediates/shader_assets/debug/compileDebugShaders/out"/></dataSet></merger>
+\ No newline at end of file
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/incremental/mergeDebugJniLibFolders/merger.xml b/node_modules/react-native-videoeditorsdk/android/build/intermediates/incremental/mergeDebugJniLibFolders/merger.xml
+new file mode 100644
+index 0000000..99a6a68
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/intermediates/incremental/mergeDebugJniLibFolders/merger.xml
+@@ -0,0 +1,2 @@
++<?xml version="1.0" encoding="utf-8"?>
++<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/jniLibs"/></dataSet><dataSet config="debug" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/debug/jniLibs"/></dataSet></merger>
+\ No newline at end of file
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/incremental/mergeDebugShaders/merger.xml b/node_modules/react-native-videoeditorsdk/android/build/intermediates/incremental/mergeDebugShaders/merger.xml
+new file mode 100644
+index 0000000..6abf963
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/intermediates/incremental/mergeDebugShaders/merger.xml
+@@ -0,0 +1,2 @@
++<?xml version="1.0" encoding="utf-8"?>
++<merger version="3"><dataSet config="main" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/shaders"/></dataSet><dataSet config="debug" ignore_pattern="!.svn:!.git:!.ds_store:!*.scc:.*:&lt;dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"><source path="/Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/debug/shaders"/></dataSet></merger>
+\ No newline at end of file
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/java_res/debug/processDebugJavaRes/out/META-INF/react-native-videoeditorsdk_debug.kotlin_module b/node_modules/react-native-videoeditorsdk/android/build/intermediates/java_res/debug/processDebugJavaRes/out/META-INF/react-native-videoeditorsdk_debug.kotlin_module
+new file mode 100644
+index 0000000..9dbc290
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/intermediates/java_res/debug/processDebugJavaRes/out/META-INF/react-native-videoeditorsdk_debug.kotlin_module differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/ly/img/react_native/vesdk/BuildConfig.class b/node_modules/react-native-videoeditorsdk/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/ly/img/react_native/vesdk/BuildConfig.class
+new file mode 100644
+index 0000000..0d65ca0
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/ly/img/react_native/vesdk/BuildConfig.class differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/ly/img/react_native/vesdk/RNVideoEditorSDKPackage.class b/node_modules/react-native-videoeditorsdk/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/ly/img/react_native/vesdk/RNVideoEditorSDKPackage.class
+new file mode 100644
+index 0000000..ccc3645
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/ly/img/react_native/vesdk/RNVideoEditorSDKPackage.class differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/local_only_symbol_list/debug/parseDebugLocalResources/R-def.txt b/node_modules/react-native-videoeditorsdk/android/build/intermediates/local_only_symbol_list/debug/parseDebugLocalResources/R-def.txt
+new file mode 100644
+index 0000000..78ac5b8
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/intermediates/local_only_symbol_list/debug/parseDebugLocalResources/R-def.txt
+@@ -0,0 +1,2 @@
++R_DEF: Internal format may change without notice
++local
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/manifest_merge_blame_file/debug/processDebugManifest/manifest-merger-blame-debug-report.txt b/node_modules/react-native-videoeditorsdk/android/build/intermediates/manifest_merge_blame_file/debug/processDebugManifest/manifest-merger-blame-debug-report.txt
+new file mode 100644
+index 0000000..e499474
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/intermediates/manifest_merge_blame_file/debug/processDebugManifest/manifest-merger-blame-debug-report.txt
+@@ -0,0 +1,31 @@
++1<?xml version="1.0" encoding="utf-8"?>
++2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++3    xmlns:tools="http://schemas.android.com/tools"
++4    package="ly.img.react_native.vesdk" >
++5
++6    <uses-sdk android:minSdkVersion="24" />
++7
++8    <application>
++8-->/Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:4:5-14:19
++9        <provider
++9-->/Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:5:9-10:59
++10            android:name="ly.img.android.IMGLYAutoInit"
++10-->/Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:10:13-56
++11            android:authorities="${applicationId}.IMGLYAutoInit"
++11-->/Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:7:13-65
++12            android:enabled="false"
++12-->/Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:9:13-36
++13            android:exported="false"
++13-->/Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:8:13-37
++14            tools:replace="android:enabled" />
++14-->/Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:6:13-44
++15
++16        <activity
++16-->/Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:11:9-13:56
++17            android:name="ly.img.react_native.vesdk.RNVideoEditorSDKActivity"
++17-->/Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:13:13-53
++18            android:theme="@style/Theme.Imgly" />
++18-->/Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:12:13-47
++19    </application>
++20
++21</manifest>
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml b/node_modules/react-native-videoeditorsdk/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml
+new file mode 100644
+index 0000000..1809492
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/intermediates/merged_manifest/debug/processDebugManifest/AndroidManifest.xml
+@@ -0,0 +1,21 @@
++<?xml version="1.0" encoding="utf-8"?>
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:tools="http://schemas.android.com/tools"
++    package="ly.img.react_native.vesdk" >
++
++    <uses-sdk android:minSdkVersion="24" />
++
++    <application>
++        <provider
++            android:name="ly.img.android.IMGLYAutoInit"
++            android:authorities="${applicationId}.IMGLYAutoInit"
++            android:enabled="false"
++            android:exported="false"
++            tools:replace="android:enabled" />
++
++        <activity
++            android:name="ly.img.react_native.vesdk.RNVideoEditorSDKActivity"
++            android:theme="@style/Theme.Imgly" />
++    </application>
++
++</manifest>
+\ No newline at end of file
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/navigation_json/debug/extractDeepLinksDebug/navigation.json b/node_modules/react-native-videoeditorsdk/android/build/intermediates/navigation_json/debug/extractDeepLinksDebug/navigation.json
+new file mode 100644
+index 0000000..0637a08
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/intermediates/navigation_json/debug/extractDeepLinksDebug/navigation.json
+@@ -0,0 +1 @@
++[]
+\ No newline at end of file
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/nested_resources_validation_report/debug/generateDebugResources/nestedResourcesValidationReport.txt b/node_modules/react-native-videoeditorsdk/android/build/intermediates/nested_resources_validation_report/debug/generateDebugResources/nestedResourcesValidationReport.txt
+new file mode 100644
+index 0000000..08f4ebe
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/intermediates/nested_resources_validation_report/debug/generateDebugResources/nestedResourcesValidationReport.txt
+@@ -0,0 +1 @@
++0 Warning/Error
+\ No newline at end of file
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/META-INF/react-native-videoeditorsdk_debug.kotlin_module b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/META-INF/react-native-videoeditorsdk_debug.kotlin_module
+new file mode 100644
+index 0000000..9dbc290
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/META-INF/react-native-videoeditorsdk_debug.kotlin_module differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/BuildConfig.class b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/BuildConfig.class
+new file mode 100644
+index 0000000..0d65ca0
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/BuildConfig.class differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKActivity.class b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKActivity.class
+new file mode 100644
+index 0000000..074bcc1
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKActivity.class differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$Companion.class b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$Companion.class
+new file mode 100644
+index 0000000..fe89ac7
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$Companion.class differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$IMGLYConstants.class b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$IMGLYConstants.class
+new file mode 100644
+index 0000000..5777d56
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$IMGLYConstants.class differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$ReactJSON.class b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$ReactJSON.class
+new file mode 100644
+index 0000000..7f03b62
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$ReactJSON.class differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$WhenMappings.class b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$WhenMappings.class
+new file mode 100644
+index 0000000..b08ef2b
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$WhenMappings.class differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$onActivityResult$$inlined$SequenceRunnable$default$1.class b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$onActivityResult$$inlined$SequenceRunnable$default$1.class
+new file mode 100644
+index 0000000..370f25c
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$onActivityResult$$inlined$SequenceRunnable$default$1.class differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$startEditor$$inlined$MainThreadRunnable$1.class b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$startEditor$$inlined$MainThreadRunnable$1.class
+new file mode 100644
+index 0000000..cfe6416
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$startEditor$$inlined$MainThreadRunnable$1.class differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKModule.class b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKModule.class
+new file mode 100644
+index 0000000..0534575
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKModule.class differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKPackage.class b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKPackage.class
+new file mode 100644
+index 0000000..ccc3645
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_dir/debug/bundleLibRuntimeToDirDebug/ly/img/react_native/vesdk/RNVideoEditorSDKPackage.class differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar
+new file mode 100644
+index 0000000..7f74967
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/intermediates/runtime_library_classes_jar/debug/bundleLibRuntimeToJarDebug/classes.jar differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/intermediates/symbol_list_with_package_name/debug/generateDebugRFile/package-aware-r.txt b/node_modules/react-native-videoeditorsdk/android/build/intermediates/symbol_list_with_package_name/debug/generateDebugRFile/package-aware-r.txt
+new file mode 100644
+index 0000000..c6df6b8
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/intermediates/symbol_list_with_package_name/debug/generateDebugRFile/package-aware-r.txt
+@@ -0,0 +1 @@
++ly.img.react_native.vesdk
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab
+new file mode 100644
+index 0000000..bdf584a
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream
+new file mode 100644
+index 0000000..6855da7
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream.len
+new file mode 100644
+index 0000000..c2d0b7d
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.keystream.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.len
+new file mode 100644
+index 0000000..2a17e6e
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.values.at b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.values.at
+new file mode 100644
+index 0000000..0120b44
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab.values.at differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i
+new file mode 100644
+index 0000000..68c4e73
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/inputs/source-to-output.tab_i.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab
+new file mode 100644
+index 0000000..5821bc8
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream
+new file mode 100644
+index 0000000..6fef9c1
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream.len
+new file mode 100644
+index 0000000..882e9db
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.keystream.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.len
+new file mode 100644
+index 0000000..ec8f944
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.values.at b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.values.at
+new file mode 100644
+index 0000000..3737e13
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab.values.at differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i
+new file mode 100644
+index 0000000..c82c3bf
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-attributes.tab_i.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab
+new file mode 100644
+index 0000000..d3c0e01
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream
+new file mode 100644
+index 0000000..6fef9c1
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream.len
+new file mode 100644
+index 0000000..882e9db
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.keystream.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.len
+new file mode 100644
+index 0000000..ec8f944
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.values.at b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.values.at
+new file mode 100644
+index 0000000..b1a9120
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab.values.at differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i
+new file mode 100644
+index 0000000..c82c3bf
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/class-fq-name-to-source.tab_i.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab
+new file mode 100644
+index 0000000..bdf584a
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream
+new file mode 100644
+index 0000000..3ead06a
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream.len
+new file mode 100644
+index 0000000..76db240
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.keystream.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.len
+new file mode 100644
+index 0000000..2a17e6e
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.values.at b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.values.at
+new file mode 100644
+index 0000000..4ced090
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab.values.at differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i
+new file mode 100644
+index 0000000..46c323e
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/constants.tab_i.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab
+new file mode 100644
+index 0000000..5984df9
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream
+new file mode 100644
+index 0000000..63fd2af
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream.len
+new file mode 100644
+index 0000000..8712e5b
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.keystream.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.len
+new file mode 100644
+index 0000000..fa606b6
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.values.at b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.values.at
+new file mode 100644
+index 0000000..7e87a59
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab.values.at differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i
+new file mode 100644
+index 0000000..569100f
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/internal-name-to-source.tab_i.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab
+new file mode 100644
+index 0000000..f2b061c
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream
+new file mode 100644
+index 0000000..5ea257b
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream.len
+new file mode 100644
+index 0000000..b5b2106
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.keystream.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.len
+new file mode 100644
+index 0000000..9e27f73
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.at b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.at
+new file mode 100644
+index 0000000..954f58b
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab.values.at differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i
+new file mode 100644
+index 0000000..fc4d72d
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/proto.tab_i.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab
+new file mode 100644
+index 0000000..bdf584a
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream
+new file mode 100644
+index 0000000..6855da7
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream.len
+new file mode 100644
+index 0000000..c2d0b7d
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.keystream.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.len
+new file mode 100644
+index 0000000..2a17e6e
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.values.at b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.values.at
+new file mode 100644
+index 0000000..f30dea7
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab.values.at differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i
+new file mode 100644
+index 0000000..68c4e73
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/source-to-classes.tab_i.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab
+new file mode 100644
+index 0000000..33af5dc
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream
+new file mode 100644
+index 0000000..4a35b9f
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream.len
+new file mode 100644
+index 0000000..8d116c5
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.keystream.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.len
+new file mode 100644
+index 0000000..a9f80ae
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.values.at b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.values.at
+new file mode 100644
+index 0000000..0f79b1b
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab.values.at differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i
+new file mode 100644
+index 0000000..bb1d68b
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/subtypes.tab_i.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab
+new file mode 100644
+index 0000000..53f1e24
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream
+new file mode 100644
+index 0000000..456e471
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream.len
+new file mode 100644
+index 0000000..c32b442
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.keystream.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.len
+new file mode 100644
+index 0000000..01bdaa1
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.values.at b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.values.at
+new file mode 100644
+index 0000000..74b8222
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab.values.at differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i
+new file mode 100644
+index 0000000..fb63998
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/jvm/kotlin/supertypes.tab_i.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/counters.tab b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/counters.tab
+new file mode 100644
+index 0000000..166c057
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/counters.tab
+@@ -0,0 +1,2 @@
++1
++0
+\ No newline at end of file
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab
+new file mode 100644
+index 0000000..bdf584a
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream
+new file mode 100644
+index 0000000..6855da7
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream.len
+new file mode 100644
+index 0000000..c2d0b7d
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.keystream.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.len
+new file mode 100644
+index 0000000..2a17e6e
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.values.at b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.values.at
+new file mode 100644
+index 0000000..5875372
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab.values.at differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i
+new file mode 100644
+index 0000000..68c4e73
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/file-to-id.tab_i.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab
+new file mode 100644
+index 0000000..8aad32b
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream
+new file mode 100644
+index 0000000..08e7df1
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream.len
+new file mode 100644
+index 0000000..b7da01d
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.keystream.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.len
+new file mode 100644
+index 0000000..2a17e6e
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.values.at b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.values.at
+new file mode 100644
+index 0000000..6551da0
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab.values.at differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i.len
+new file mode 100644
+index 0000000..1b1cb4d
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/id-to-file.tab_i.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab
+new file mode 100644
+index 0000000..e43ea1b
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream
+new file mode 100644
+index 0000000..18f1a1a
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream.len
+new file mode 100644
+index 0000000..96fb4c9
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.keystream.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.len
+new file mode 100644
+index 0000000..8aa3e07
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.at b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.at
+new file mode 100644
+index 0000000..553fa23
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab.values.at differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i
+new file mode 100644
+index 0000000..4beccf7
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i.len b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/caches-jvm/lookups/lookups.tab_i.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin
+new file mode 100644
+index 0000000..6f4aee1
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/cacheable/last-build.bin differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin
+new file mode 100644
+index 0000000..84fb7d1
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/classpath-snapshot/shrunk-classpath-snapshot.bin differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin
+new file mode 100644
+index 0000000..91b1ac4
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kotlin/compileDebugKotlin/local-state/build-history.bin differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/ap-classpath-entries.bin b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/ap-classpath-entries.bin
+new file mode 100644
+index 0000000..a986ed5
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/ap-classpath-entries.bin differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/caches.uptodate b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/caches.uptodate
+new file mode 100644
+index 0000000..e69de29
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/classpath-entries.bin b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/classpath-entries.bin
+new file mode 100644
+index 0000000..3b35abd
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/classpath-entries.bin differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/classpath-structure.bin b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/classpath-structure.bin
+new file mode 100644
+index 0000000..184717c
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/classpath-structure.bin differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/sealed b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/sealed
+new file mode 100644
+index 0000000..9e26dfe
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/sealed
+@@ -0,0 +1 @@
++{}
+\ No newline at end of file
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/sourceToOutputs b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/sourceToOutputs
+new file mode 100644
+index 0000000..614ec8b
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/sourceToOutputs
+@@ -0,0 +1 @@
++{"<This is a virtual key for removed outputs; DO NOT USE>":[]}
+\ No newline at end of file
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/counters.tab b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/counters.tab
+new file mode 100644
+index 0000000..2ceb12b
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/counters.tab
+@@ -0,0 +1,2 @@
++2
++0
+\ No newline at end of file
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/file-to-id.tab b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/file-to-id.tab
+new file mode 100644
+index 0000000..7209259
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/file-to-id.tab differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/file-to-id.tab.keystream b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/file-to-id.tab.keystream
+new file mode 100644
+index 0000000..c0cd327
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/file-to-id.tab.keystream differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/file-to-id.tab.keystream.len b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/file-to-id.tab.keystream.len
+new file mode 100644
+index 0000000..1838f1b
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/file-to-id.tab.keystream.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/file-to-id.tab.len b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/file-to-id.tab.len
+new file mode 100644
+index 0000000..01bdaa1
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/file-to-id.tab.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/file-to-id.tab.values.at b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/file-to-id.tab.values.at
+new file mode 100644
+index 0000000..7d30a43
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/file-to-id.tab.values.at differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/file-to-id.tab_i b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/file-to-id.tab_i
+new file mode 100644
+index 0000000..b9c6c91
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/file-to-id.tab_i differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/file-to-id.tab_i.len b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/file-to-id.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/file-to-id.tab_i.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/id-to-file.tab b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/id-to-file.tab
+new file mode 100644
+index 0000000..ab1f929
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/id-to-file.tab differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/id-to-file.tab.keystream b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/id-to-file.tab.keystream
+new file mode 100644
+index 0000000..100d205
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/id-to-file.tab.keystream differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/id-to-file.tab.keystream.len b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/id-to-file.tab.keystream.len
+new file mode 100644
+index 0000000..ccfcbf4
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/id-to-file.tab.keystream.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/id-to-file.tab.len b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/id-to-file.tab.len
+new file mode 100644
+index 0000000..01bdaa1
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/id-to-file.tab.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/id-to-file.tab.values.at b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/id-to-file.tab.values.at
+new file mode 100644
+index 0000000..b05d927
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/id-to-file.tab.values.at differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/id-to-file.tab_i b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/id-to-file.tab_i
+new file mode 100644
+index 0000000..f768a77
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/id-to-file.tab_i differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/id-to-file.tab_i.len b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/id-to-file.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/id-to-file.tab_i.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/lookups.tab b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/lookups.tab
+new file mode 100644
+index 0000000..5c6a736
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/lookups.tab differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/lookups.tab.keystream b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/lookups.tab.keystream
+new file mode 100644
+index 0000000..b7cad6c
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/lookups.tab.keystream differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/lookups.tab.keystream.len b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/lookups.tab.keystream.len
+new file mode 100644
+index 0000000..b1b14b7
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/lookups.tab.keystream.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/lookups.tab.len b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/lookups.tab.len
+new file mode 100644
+index 0000000..bf190df
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/lookups.tab.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/lookups.tab.values.at b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/lookups.tab.values.at
+new file mode 100644
+index 0000000..64ac1a7
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/lookups.tab.values.at differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/lookups.tab_i b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/lookups.tab_i
+new file mode 100644
+index 0000000..c3a778c
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/lookups.tab_i differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/lookups.tab_i.len b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/lookups.tab_i.len
+new file mode 100644
+index 0000000..131e265
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbolLookups/lookups.tab_i.len differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbols b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbols
+new file mode 100644
+index 0000000..cd951e9
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/kspCaches/debug/symbols
+@@ -0,0 +1 @@
++{"build/generated/source/buildConfig/debug/ly/img/react_native/vesdk/BuildConfig.java":["DEBUG:ly.img.react_native.vesdk.BuildConfig","BuildConfig:ly.img.react_native.vesdk","LIBRARY_PACKAGE_NAME:ly.img.react_native.vesdk.BuildConfig","BUILD_TYPE:ly.img.react_native.vesdk.BuildConfig"],"src/main/java/ly/img/react_native/vesdk/RNVideoEditorSDKModule.kt":["currentConfig:ly.img.react_native.vesdk.RNVideoEditorSDKModule","releaseTemporaryData:ly.img.react_native.vesdk.RNVideoEditorSDKModule","unlockWithLicense:ly.img.react_native.vesdk.RNVideoEditorSDKModule","ReactJSON:ly.img.react_native.vesdk.RNVideoEditorSDKModule","onNewIntent:ly.img.react_native.vesdk.RNVideoEditorSDKModule","resolveSize:ly.img.react_native.vesdk.RNVideoEditorSDKModule","retrieveURI:ly.img.react_native.vesdk.RNVideoEditorSDKModule","editorWillExportClosure:ly.img.react_native.vesdk.RNVideoEditorSDKModule.Companion","serializeVideoSegments:ly.img.react_native.vesdk.RNVideoEditorSDKModule","convertJsonToArray:ly.img.react_native.vesdk.RNVideoEditorSDKModule.ReactJSON","getName:ly.img.react_native.vesdk.RNVideoEditorSDKModule","onExportStart:ly.img.react_native.vesdk.RNVideoEditorSDKActivity","reactMap:ly.img.react_native.vesdk.RNVideoEditorSDKModule","RNVideoEditorSDKActivity:ly.img.react_native.vesdk","editorWillOpenClosure:ly.img.react_native.vesdk.RNVideoEditorSDKModule.Companion","onActivityResult:ly.img.react_native.vesdk.RNVideoEditorSDKModule","settingsLists:ly.img.react_native.vesdk.RNVideoEditorSDKModule","IMGLYConstants:ly.img.react_native.vesdk.RNVideoEditorSDKModule","K_ERROR_UNABLE_TO_LOAD:ly.img.react_native.vesdk.RNVideoEditorSDKModule.IMGLYConstants","resolveManually:ly.img.react_native.vesdk.RNVideoEditorSDKModule","startEditor:ly.img.react_native.vesdk.RNVideoEditorSDKModule","presentComposition:ly.img.react_native.vesdk.RNVideoEditorSDKModule","present:ly.img.react_native.vesdk.RNVideoEditorSDKModule","readSerialisation:ly.img.react_native.vesdk.RNVideoEditorSDKModule","EDITOR_RESULT_ID:ly.img.react_native.vesdk.RNVideoEditorSDKModule.Companion","RNVideoEditorSDKModule:ly.img.react_native.vesdk","currentPromise:ly.img.react_native.vesdk.RNVideoEditorSDKModule","convertJsonToMap:ly.img.react_native.vesdk.RNVideoEditorSDKModule.ReactJSON","set:ly.img.react_native.vesdk.RNVideoEditorSDKModule","K_ERROR_UNABLE_TO_UNLOCK:ly.img.react_native.vesdk.RNVideoEditorSDKModule.IMGLYConstants","deserializeVideoParts:ly.img.react_native.vesdk.RNVideoEditorSDKModule","currentEditorUID:ly.img.react_native.vesdk.RNVideoEditorSDKModule","Companion:ly.img.react_native.vesdk.RNVideoEditorSDKModule"],"src/main/java/ly/img/react_native/vesdk/RNVideoEditorSDKPackage.java":["RNVideoEditorSDKPackage:ly.img.react_native.vesdk","createNativeModules:ly.img.react_native.vesdk.RNVideoEditorSDKPackage","createViewManagers:ly.img.react_native.vesdk.RNVideoEditorSDKPackage","createJSModules:ly.img.react_native.vesdk.RNVideoEditorSDKPackage"]}
+\ No newline at end of file
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/outputs/logs/manifest-merger-debug-report.txt b/node_modules/react-native-videoeditorsdk/android/build/outputs/logs/manifest-merger-debug-report.txt
+new file mode 100644
+index 0000000..c5bf187
+--- /dev/null
++++ b/node_modules/react-native-videoeditorsdk/android/build/outputs/logs/manifest-merger-debug-report.txt
+@@ -0,0 +1,39 @@
++-- Merging decision tree log ---
++manifest
++ADDED from /Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:1:1-15:12
++INJECTED from /Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:1:1-15:12
++	package
++		ADDED from /Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:3:11-46
++		INJECTED from /Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml
++	xmlns:tools
++		ADDED from /Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:2:11-57
++	xmlns:android
++		ADDED from /Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:1:11-69
++application
++ADDED from /Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:4:5-14:19
++provider#ly.img.android.IMGLYAutoInit
++ADDED from /Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:5:9-10:59
++	android:enabled
++		ADDED from /Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:9:13-36
++	android:authorities
++		ADDED from /Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:7:13-65
++	android:exported
++		ADDED from /Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:8:13-37
++	tools:replace
++		ADDED from /Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:6:13-44
++	android:name
++		ADDED from /Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:10:13-56
++activity#ly.img.react_native.vesdk.RNVideoEditorSDKActivity
++ADDED from /Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:11:9-13:56
++	android:theme
++		ADDED from /Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:12:13-47
++	android:name
++		ADDED from /Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml:13:13-53
++uses-sdk
++INJECTED from /Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml reason: use-sdk injection requested
++INJECTED from /Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml
++INJECTED from /Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml
++	android:targetSdkVersion
++		INJECTED from /Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml
++	android:minSdkVersion
++		INJECTED from /Users/apple/Documents/ReactNative/alemx-mobile/node_modules/react-native-videoeditorsdk/android/src/main/AndroidManifest.xml
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin b/node_modules/react-native-videoeditorsdk/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin
+new file mode 100644
+index 0000000..9d6cc2f
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/META-INF/react-native-videoeditorsdk_debug.kotlin_module b/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/META-INF/react-native-videoeditorsdk_debug.kotlin_module
+new file mode 100644
+index 0000000..9dbc290
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/META-INF/react-native-videoeditorsdk_debug.kotlin_module differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKActivity.class b/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKActivity.class
+new file mode 100644
+index 0000000..074bcc1
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKActivity.class differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$Companion.class b/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$Companion.class
+new file mode 100644
+index 0000000..fe89ac7
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$Companion.class differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$IMGLYConstants.class b/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$IMGLYConstants.class
+new file mode 100644
+index 0000000..5777d56
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$IMGLYConstants.class differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$ReactJSON.class b/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$ReactJSON.class
+new file mode 100644
+index 0000000..7f03b62
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$ReactJSON.class differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$WhenMappings.class b/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$WhenMappings.class
+new file mode 100644
+index 0000000..b08ef2b
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$WhenMappings.class differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$onActivityResult$$inlined$SequenceRunnable$default$1.class b/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$onActivityResult$$inlined$SequenceRunnable$default$1.class
+new file mode 100644
+index 0000000..370f25c
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$onActivityResult$$inlined$SequenceRunnable$default$1.class differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$startEditor$$inlined$MainThreadRunnable$1.class b/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$startEditor$$inlined$MainThreadRunnable$1.class
+new file mode 100644
+index 0000000..cfe6416
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKModule$startEditor$$inlined$MainThreadRunnable$1.class differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKModule.class b/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKModule.class
+new file mode 100644
+index 0000000..0534575
+Binary files /dev/null and b/node_modules/react-native-videoeditorsdk/android/build/tmp/kotlin-classes/debug/ly/img/react_native/vesdk/RNVideoEditorSDKModule.class differ
+diff --git a/node_modules/react-native-videoeditorsdk/android/src/main/java/ly/img/react_native/vesdk/RNVideoEditorSDKModule.kt b/node_modules/react-native-videoeditorsdk/android/src/main/java/ly/img/react_native/vesdk/RNVideoEditorSDKModule.kt
+index d8ab7ee..88ca6aa 100644
+--- a/node_modules/react-native-videoeditorsdk/android/src/main/java/ly/img/react_native/vesdk/RNVideoEditorSDKModule.kt
++++ b/node_modules/react-native-videoeditorsdk/android/src/main/java/ly/img/react_native/vesdk/RNVideoEditorSDKModule.kt
+@@ -338,19 +338,22 @@ class RNVideoEditorSDKModule(reactContext: ReactApplicationContext) : ReactConte
+         }
+     }
+ 
+-    private fun startEditor(settingsList: VideoEditorSettingsList?) {
+-        val currentActivity = this.currentActivity ?: throw RuntimeException("Can't start the Editor because there is no current activity")
+-        if (settingsList != null) {
+-            currentEditorUID = UUID.randomUUID().toString()
+-
+-            MainThreadRunnable {
+-                VideoEditorBuilder(currentActivity, RNVideoEditorSDKActivity::class.java)
+-                    .setSettingsList(settingsList)
+-                    .startActivityForResult(currentActivity, EDITOR_RESULT_ID)
+-                settingsList.release()
+-            }()
+-        }
++   private fun startEditor(settingsList: VideoEditorSettingsList?) {
++    val currentActivity = reactApplicationContext.currentActivity
++        ?: throw RuntimeException("Can't start the Editor because there is no current activity")
++
++    if (settingsList != null) {
++        currentEditorUID = UUID.randomUUID().toString()
++
++        MainThreadRunnable {
++            VideoEditorBuilder(currentActivity, RNVideoEditorSDKActivity::class.java)
++                .setSettingsList(settingsList)
++                .startActivityForResult(currentActivity, EDITOR_RESULT_ID)
++            settingsList.release()
++        }()
+     }
++}
++
+ 
+     operator fun WritableMap.set(id: String, value: Boolean) = this.putBoolean(id, value)
+     operator fun WritableMap.set(id: String, value: String?) = this.putString(id, value)
