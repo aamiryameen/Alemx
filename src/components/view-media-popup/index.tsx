@@ -67,13 +67,11 @@ function ViewMediaPopup({
           flex: 1,
           backgroundColor: 'rgba(0, 0, 0, 0.8)',
           justifyContent: 'center',
-          // alignItems: 'center'
-          paddingTop:10,
-          paddingLeft:30
+          alignItems: 'center'
         }}
         onPress={setIsOpen}>
-        <View style={{ maxWidth: '90%', alignItems: 'center' }}>
-          <View className='w-full h-[538px] relative'>
+        <View style={{ flex: 1, width: '100%', justifyContent: 'center', alignItems: 'center' }}>
+          <View style={{ width: '100%', flex: 1, position: 'relative' }}>
             {isVideo(media) ? (
               <TouchableOpacity 
                 style={{ width: '100%', height: '100%', backgroundColor: 'transparent', justifyContent: 'center', alignItems: 'center' }}
@@ -88,11 +86,9 @@ function ViewMediaPopup({
                   style={{
                     width: '100%',
                     height: '100%',
-                    borderRadius: 12,
-                    maxHeight: 500,
-                    maxWidth: '100%'
+                    borderRadius: 12
                   }}
-                  resizeMode='cover'
+                  resizeMode='contain'
                   repeat={true}
                   controls={true}
                   paused={false}
@@ -127,7 +123,6 @@ function ViewMediaPopup({
                       width: '100%',
                       height: '100%',
                       borderRadius: 12
-                      
                     }}
                     source={{ uri: media }}
                     resizeMode='contain'
@@ -157,78 +152,92 @@ function ViewMediaPopup({
                 )}
               </View>
             )}
-
-            <IconButton
-             style={{
-              top: '7%', // ✅ vertically centered
-              left: '50%', // ✅ horizontally centered
-              transform: [{ translateX: -12 }, { translateY: -12 }], // ✅ adjust icon to perfect center
-              width: 24, // ✅ explicitly defined size
-              height: 24,
-            }}
-              className='absolute top-3 right-3 w-6 h-6 rounded-full bg-gray-5 items-center justify-center'
+            
+            {/* <IconButton
+              style={{
+                position: 'absolute',
+                top: 50,
+                right: 20,
+                width: 32,
+                height: 32,
+                borderRadius: 16,
+                backgroundColor: 'rgba(0, 0, 0, 0.5)',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
               onPress={setIsOpen}>
-              <CloseIcon />
-            </IconButton>
+              <CloseIcon width={16} height={16} color="white" />
+            </IconButton> */}
           </View>
-          <View className='mt-5 flex-row items-center justify-between w-full'>
-            <View className='flex-row items-center'>
-              <UserAvatar
-                category={'GRAY'}
-                className='w-10 h-10'
-                source={{
-                  uri: user?.profile_photo
-                }}
-              />
-              <View className='ml-2'>
-                <Text className='font-inter text-sm font-light text-lm-primary'>
-                  {user?.username}
-                </Text>
+          
+          <View style={{ 
+            position: 'absolute', 
+            bottom: 0, 
+            left: 0, 
+            right: 0, 
+            backgroundColor: 'rgba(0, 0, 0, 0.7)',
+            paddingHorizontal: 20,
+            paddingVertical: 15
+          }}>
+            <View className='flex-row items-center justify-between w-full'>
+              <View className='flex-row items-center'>
+                <UserAvatar
+                  category={'GRAY'}
+                  className='w-10 h-10'
+                  source={{
+                    uri: user?.profile_photo
+                  }}
+                />
+                <View className='ml-2'>
+                  <Text className='font-inter text-sm font-light text-white'>
+                    {user?.username}
+                  </Text>
+                </View>
               </View>
+              <TouchableOpacity
+                className='flex-row items-center'
+                onPress={handleRedirectToProfile}>
+                <Text className='font-inter text-xs font-normal text-white mr-2'>
+                  View profile
+                </Text>
+                <ArrowIcon color='white' />
+              </TouchableOpacity>
             </View>
-            <TouchableOpacity
-              className='flex-row items-center'
-              onPress={handleRedirectToProfile}>
-              <Text className='font-inter text-xs font-normal text-gray-19 mr-2'>
-                View profile
-              </Text>
-              <ArrowIcon color='#717171' />
-            </TouchableOpacity>
+            {!isPost && (
+              <View
+                className='flex-row items-start w-full mt-4'
+                style={{
+                  gap: 46
+                }}>
+                <View>
+                  <Text className='font-inter text-xs font-normal text-gray-300'>
+                    Purchase date
+                  </Text>
+                  <Text className='font-inter text-base font-medium text-white'>
+                    01.01.2024
+                  </Text>
+                </View>
+                <View>
+                  <Text className='font-inter text-xs font-normal text-gray-300'>
+                    Price
+                  </Text>
+                  <Text className='font-inter text-base font-medium text-white'>
+                    $10
+                  </Text>
+                </View>
+              </View>
+            )}
+            {!isPost && (
+              <View className='w-full mt-4'>
+                <TouchableOpacity className='flex-row items-center w-[78px]'>
+                  <TrashIcon color='white' />
+                  <Text className='font-inter text-xs font-normal text-white ml-2'>
+                    Remove
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
           </View>
-        {!isPost && (
-          <View
-            className='flex-row items-start w-full mt-6'
-            style={{
-              gap: 46
-            }}>
-            <View>
-              <Text className='font-inter text-xs font-normal text-gray-1'>
-                Purchase date
-              </Text>
-              <Text className='font-inter text-base font-medium text-lm-primary'>
-                01.01.2024
-              </Text>
-            </View>
-            <View>
-              <Text className='font-inter text-xs font-normal text-gray-1'>
-                Price
-              </Text>
-              <Text className='font-inter text-base font-medium text-lm-primary'>
-                $10
-              </Text>
-            </View>
-          </View>
-        )}
-        {!isPost && (
-          <View className='w-full mt-6'>
-            <TouchableOpacity className='flex-row items-center w-[78px]'>
-              <TrashIcon color='#717171' />
-              <Text className='font-inter text-xs font-normal text-lm-primary ml-2'>
-                Remove
-              </Text>
-            </TouchableOpacity>
-          </View>
-        )}
         </View>
       </Pressable>
     </Modal>
