@@ -672,14 +672,14 @@ function PublicProfileScreen({
              
               {publicUser?.is_star && (
 
-              <View className='border flex-row items-center justify-center gap-1 border-[#F6B51E] rounded-2xl   p-1 pr-3 w-auto relative top-2'>
+              <View className='border flex-row items-center justify-center gap-2 border-[#F6B51E] rounded-3xl  pl-0 pr-3   w-auto relative top-2'>
                 <StarFullIcon
                   color='#FFC700'
-                  width={30}
-                  height={18}
-                  className=''
+                  width={20}
+                  height={20}
+                  className=' -top-1'
                 />
-                <Text className='text-[#F6B51E] text-xs font-bold font-int-medium'>92</Text>
+                <Text className='text-[#F6B51E] text-[16px] font-bold  relative top-[-4px] font-int-medium'>92</Text>
                 </View>
               )}
             </View>

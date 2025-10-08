@@ -37,27 +37,30 @@ export const AppToastProvider: FC<WithElementChildren> = ({ children }) => {
         >
           
           <LinearGradient
-            colors={['#2F3142', '#FFFFFF33']}
+            colors={['#FFFFFF33', '#33304A']}
             start={{ x: 1, y: 1 }}
             end={{ x: 1, y: 0 }}
             style={{
-              borderRadius: 18,
+              borderRadius: 28,
+              borderWidth: 1,
+              borderColor: '#FFFFFFAA',
               // Fixed size to prevent layout jumps
-              width: 180,
-              height: 110,
-              paddingHorizontal: 8,
+              width: '40%',
+              height: 'auto',
+              paddingHorizontal: 16,
               paddingVertical: 16,
               alignItems: 'center',
               justifyContent: 'center',
+              // angle: 90,
             }}
           >
             
             {toast.type === 'error' ? (
-              <AppIcon name="Warning" color="white" />
+              <AppIcon name="Warning" color="white" height={32} width={32} />
             ) : (
-              <AppIcon name="Check" color="white" />
+              <AppIcon name="Check" color="white" height={32} width={32} />
             )}
-            <AppText {...toastProps.text} marginTop={8} textAlign="center" numberOfLines={2}>
+            <AppText {...toastProps.text} marginTop={8} lineHeight={24} fontSize={16} fontWeight={500} textAlign="center" numberOfLines={2}>
               {toast.message}
             </AppText>
           </LinearGradient>
