@@ -75,18 +75,50 @@ function ViewMediaPopup({
         <View style={{ maxWidth: '90%', alignItems: 'center' }}>
           <View className='w-full h-[538px] relative'>
             {isVideo(media) ? (
-              <Video
-                source={{ uri: media }}
-                style={{
-                  width: '100%',
-                  height: '100%'
+              <TouchableOpacity 
+                style={{ width: '100%', height: '100%', backgroundColor: 'transparent', justifyContent: 'center', alignItems: 'center' }}
+                activeOpacity={1}
+                onPress={() => {
+                  // Video click handler - you can add play/pause logic here if needed
+                  console.log('Video area clicked');
                 }}
-                resizeMode='cover'
-                repeat
-                controls={false}
-                className='rounded-2xl overflow-hidden'
-                volume={1}
-              />
+              >
+                <Video
+                  source={{ uri: media }}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    borderRadius: 12,
+                    maxHeight: 500,
+                    maxWidth: '100%'
+                  }}
+                  resizeMode='cover'
+                  repeat={true}
+                  controls={true}
+                  paused={false}
+                  volume={1.0}
+                  rate={1.0}
+                  ignoreSilentSwitch="ignore"
+                  playInBackground={false}
+                  playWhenInactive={false}
+                  onError={(error) => {
+                    console.log('Video error:', error);
+                    console.log('Failed to load video URL:', media);
+                  }}
+                  onLoad={() => {
+                    console.log('Video loaded successfully:', media);
+                  }}
+                  onLoadStart={() => {
+                    console.log('Video loading started:', media);
+                  }}
+                  // onLoadEnd={() => {
+                  //   console.log('Video loading ended:', media);
+                  // }}
+                  onReadyForDisplay={() => {
+                    console.log('Video ready for display:', media);
+                  }}
+                />
+              </TouchableOpacity>
             ) : (
               <View style={{ width: '100%', height: '100%', backgroundColor: 'transparent', justifyContent: 'center', alignItems: 'center',}}>
                 {media ? (
