@@ -67,7 +67,9 @@ function ViewMediaPopup({
           flex: 1,
           backgroundColor: 'rgba(0, 0, 0, 0.8)',
           justifyContent: 'center',
-          alignItems: 'center'
+          // alignItems: 'center'
+          paddingTop:10,
+          paddingLeft:30
         }}
         onPress={setIsOpen}>
         <View style={{ maxWidth: '90%', alignItems: 'center' }}>
@@ -86,13 +88,14 @@ function ViewMediaPopup({
                 volume={1}
               />
             ) : (
-              <View style={{ width: '100%', height: '100%', backgroundColor: '#f0f0f0', borderRadius: 16, justifyContent: 'center', alignItems: 'center' }}>
+              <View style={{ width: '100%', height: '100%', backgroundColor: 'transparent', justifyContent: 'center', alignItems: 'center',}}>
                 {media ? (
                   <Image
                     style={{
                       width: '100%',
                       height: '100%',
-                      borderRadius: 16
+                      borderRadius: 12
+                      
                     }}
                     source={{ uri: media }}
                     resizeMode='contain'
@@ -124,7 +127,14 @@ function ViewMediaPopup({
             )}
 
             <IconButton
-              className='absolute top-3 right-3 w-6 h-6 rounded-full bg-gray-5'
+             style={{
+              top: '7%', // ✅ vertically centered
+              left: '50%', // ✅ horizontally centered
+              transform: [{ translateX: -12 }, { translateY: -12 }], // ✅ adjust icon to perfect center
+              width: 24, // ✅ explicitly defined size
+              height: 24,
+            }}
+              className='absolute top-3 right-3 w-6 h-6 rounded-full bg-gray-5 items-center justify-center'
               onPress={setIsOpen}>
               <CloseIcon />
             </IconButton>
