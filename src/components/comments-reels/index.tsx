@@ -48,7 +48,7 @@ import useRefetchReelsReplyComments from 'services/reels/get-reply-reels-comment
 import { REPLY_COMMENTS_LIMIT } from 'lib/constants/pagination';
 import { formatDateReelsComments, timeAgo } from 'lib/utils/date';
 import { IS_IOS } from 'lib/constants/platform';
-import { showSuccessToast } from 'lib/utils/toast';
+import { showSuccessToast, showErrorToast } from 'lib/utils/toast';
 
 import type { DropDownReelsType } from 'navigation/screens/reels';
 
@@ -76,6 +76,8 @@ interface CommentsData {
   photoReel: string;
   toggleShareReel: (value: string) => void;
   toggleCommentsReel: (value: string) => void;
+  reel?: any;
+  handleFetchShareLinkToStory?: (reel: any) => void;
 }
 
 export interface CommentsItemData {
@@ -151,7 +153,9 @@ function CommentsReels({
   allowComments = true,
   photoReel,
   toggleShareReel,
-  toggleCommentsReel
+  toggleCommentsReel,
+  reel,
+  handleFetchShareLinkToStory
 }: CommentsData) {
   const [activeReplyUser, setActiveReplyUser] = useState<{
     id: number;
@@ -604,21 +608,38 @@ function CommentsReels({
   }
 
   async function handleSendReport(reason: string) {
+    console.log('handleSendReport called with reason:', reason);
+    console.log('activeCommentMenu:', activeCommentMenu);
+    console.log('comment_id:', activeCommentMenu?.comment_id);
+    
     if (reason && activeCommentMenu?.comment_id) {
+      console.log('Reporting reel comment - Content ID:', activeCommentMenu?.comment_id);
+      console.log('Report reason:', reason);
       try {
         const data = {
-          content_type: 'POST_COMMENT',
+          content_type: 'REEL_COMMENT',
           content_id: activeCommentMenu?.comment_id,
-          report: reason
+          report: reason,
+          report_category: 'SPAM'
         };
-        // await reportPost(data);
+        console.log('data>>>>>>>>><<<<<<<<<', data);
+        
+        // Import reportReel function
+        const { reportReel } = await import('services/reels/report-reel');
+        await reportReel(data);
+        
         showSuccessToast('Report successfully sent');
         handleCloseReportSheet();
         setActiveCommentMenu(null);
         setIsOpenFilterMenu(false);
       } catch (e) {
+        showErrorToast('Report Failed');
         console.log('Error send report: ' + e);
       }
+    } else {
+      console.log('Report not sent - Missing reason or comment_id');
+      console.log('Reason provided:', !!reason);
+      console.log('Comment ID provided:', !!activeCommentMenu?.comment_id);
     }
   }
 
@@ -1109,6 +1130,8 @@ function CommentsReels({
           photoLink={photoReel}
           reelId={reelsId}
           toggleShareReel={toggleShareReel}
+          reel={reel}
+          handleFetchShareLinkToStory={handleFetchShareLinkToStory || (() => {})}
         />
       </ActionSheet>
     </>
