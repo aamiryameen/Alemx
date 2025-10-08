@@ -115,7 +115,7 @@ const ReportProfileScreen = () => {
         title="Cancel" 
         rightElement={
           
-            <TextPrimary className="text-white text-[20px] font-bold font-int-medium relative right-40">
+            <TextPrimary className="text-white text-[20px] font-bold font-int-medium relative right-36">
               Report
             </TextPrimary>
         }
