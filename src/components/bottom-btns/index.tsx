@@ -19,7 +19,7 @@ import SoundIcon from 'assets/svgs/sound.svg';
 import ReelsIcon from 'assets/svgs/reels.svg';
 
 interface BottomBtnsProps {
-  menuSheetRef: React.RefObject<BottomSheetModal | null> | null;
+  menuSheetRef: React.RefObject<BottomSheetModal> | null;
 }
 
 function BottomBtns({ menuSheetRef }: BottomBtnsProps) {
@@ -95,7 +95,6 @@ function BottomBtns({ menuSheetRef }: BottomBtnsProps) {
       menuSheetRef.current.dismiss();
     }
   }, [menuSheetRef]);
-  console.log("meunue sheet___", !!menuSheetRef?.current?.present)
 
   return (
     <MenuSheet ref={menuSheetRef} height={bottomBtns.length * 50}>

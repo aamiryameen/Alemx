@@ -26,7 +26,7 @@ import NoticeModal from 'components/NoticeModal';
 import { showSuccessToast } from 'lib/utils/toast';
 import ProfilePosts from 'components/profile-posts';
 import LoadingModal from 'components/modals/loading';
-import { blockUser, unBlockUser } from 'services/user/block-user';
+import { useAddToBlackListUser, useRemoveFromBlackListUser } from 'services/user/use-block-user';
 import useUserPosts from 'services/posts/get-user-posts';
 import StyledFastImage from 'components/styled/fast-image';
 import MenuSheetButton from 'components/menu-sheet-button';
@@ -115,7 +115,6 @@ function PublicProfileScreen({
     user_id: publicUser?.user_id
   });
   const referralLink = referralData?.data?.url;
-
   const { data: userFinancialData, isLoading: isFinancialDataLoading } = useGetFinancialData(publicUser?.user_id);
  
   // Ensure monetary values render with two decimals and do not blow up layout
@@ -137,7 +136,7 @@ function PublicProfileScreen({
       icon: <GroupPeople color='rgba(255, 255, 255, 1)' />,
       text: publicUser?.is_selected_friend? 'Remove from Selected friends' : 'Add to Selected friends',
       textColor: '#FFFFFF',
-      onPress: () => handleSelectedFriend(publicUser?.id ?? 0, publicUser?.is_selected_friend ?? false)
+      onPress: () => handleSelectedFriend(publicUser?.user_id ?? '', publicUser?.is_selected_friend ?? false)
     },
     {
       icon: <CopyText color='rgba(255, 255, 255, 1)' />,
@@ -282,6 +281,11 @@ function PublicProfileScreen({
   const [bellNotification, setBellNotification] = useState<boolean>(false)
   const [isLoadingUserSettings, setIsLoadingUserSettings] = useState(false);
   const [isNavigating, setIsNavigating] = useState<boolean>(false);
+  
+  // Block/Unblock user hooks
+  const blockUserMutation = useAddToBlackListUser();
+  const unBlockUserMutation = useRemoveFromBlackListUser();
+  
   const fetchSettingsMessage = async () => {
     try {
       setIsLoadingUserSettings(true);
@@ -503,7 +507,7 @@ function PublicProfileScreen({
   }
 
  
-  async function handleSelectedFriend(userId: number, isSelectedFriend: boolean) {
+  async function handleSelectedFriend(userId: string, isSelectedFriend: boolean) {
     try {
       if(isSelectedFriend){
         // handle Remove from BookMark api call
@@ -554,8 +558,8 @@ function PublicProfileScreen({
 
   async function handleBlockUser() {
     try {
-      if (publicUser?.is_blocked) {
-        await unBlockUser(publicUser?.id.toString() ?? '');
+      if (publicUser?.is_blocked && publicUser?.user_id) {
+        await unBlockUserMutation.mutateAsync([publicUser.user_id]);
         show({
           message: 'User is UnBlocked',
           type: 'success',
@@ -564,8 +568,8 @@ function PublicProfileScreen({
           textWeight: 'bold',
           textColor: 'white'
         });
-      } else {
-        await blockUser(publicUser?.id.toString() ?? '');
+      } else if (!publicUser?.is_blocked && publicUser?.user_id) {
+        await blockUserMutation.mutateAsync([publicUser?.user_id]);
         show({
           message: 'User was blocked',
           type: 'success',
@@ -579,6 +583,14 @@ function PublicProfileScreen({
       setIsVisibleNotice(false);
     } catch (error) {
       console.error(`Error in ${publicUser?.is_blocked ? 'unblocking' : 'blocking'} user:`, error);
+      show({
+        message: `Failed to ${publicUser?.is_blocked ? 'unblock' : 'block'} user`,
+        type: 'error',
+        autoHide: true,
+        position: 'center',
+        textWeight: 'bold',
+        textColor: 'white'
+      });
     }
   }
 

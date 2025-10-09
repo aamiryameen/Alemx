@@ -15,7 +15,8 @@ import { useForm } from 'react-hook-form';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { zodResolver } from '@hookform/resolvers/zod';
 import MultiSlider from '@ptomasroos/react-native-multi-slider';
-import { DocumentPickerResponse, pick, types } from '@react-native-documents/picker';
+import * as DocumentPicker from '@react-native-documents/picker';
+
 import {
   CameraOptions,
   launchCamera,
@@ -317,14 +318,18 @@ function EditAdvScreen({ route }: RootStackScreenProps<'EditAdv'>) {
 
   async function handlePickFiles() {
     try {
-    
-      const response = await pick({
-        type: [types.pdf, types.docx,types.xls,types.ppt],
+      const response = await DocumentPicker.pick({
+        type: [
+          DocumentPicker.types.doc,
+          DocumentPicker.types.pdf,
+          DocumentPicker.types.xls,
+          DocumentPicker.types.ppt
+        ],
         allowMultiSelection: true
       });
 
       const fileData = response.map(
-        (file: DocumentPickerResponse) => ({
+        (file: DocumentPicker.DocumentPickerResponse) => ({
           id: generateUniqueId(),
           fileSize: file.size,
           fileName: file.name,

@@ -635,7 +635,7 @@ const Step1_ProfileInfo = ({
               </TextSmall>
             )}
           </View>
-          <View className='flex-row space-x-2 items-start mb-3'>
+          <View className='flex-row space-x-2 items-start mb-3 bg-[#1A1B2B]'>
             <View className='flex-1'>
               <TextPrimary className='text-left text-txt-dm-secondary'>
                 Gender
@@ -664,7 +664,7 @@ const Step1_ProfileInfo = ({
                         // Тригеримо валідацію при натисканні
                         trigger('gender');
                       }}
-                      className={`flex-1 flex-col items-center border rounded-2xl justify-center h-14 p-4 bg-[#181A2A] ${
+                      className={`flex-1 flex-col items-center border rounded-2xl justify-center h-14 p-4 bg-[#1A1B2B] ${
                         errors.gender
                           ? 'border-red-500'
                           : 'border-brdr-primary-lm'
@@ -765,7 +765,7 @@ const Step1_ProfileInfo = ({
                         </IconButton>
                       ) : undefined
                     }
-                    wrapperClassname='bg-[#181A2A]'
+                    wrapperClassname='bg-[#1A1B2B]'
                   />
                 )}
               />

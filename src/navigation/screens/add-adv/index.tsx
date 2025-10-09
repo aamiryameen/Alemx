@@ -15,7 +15,7 @@ import { useForm } from 'react-hook-form';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { zodResolver } from '@hookform/resolvers/zod';
 import MultiSlider from '@ptomasroos/react-native-multi-slider';
-
+import * as DocumentPicker from '@react-native-documents/picker';
 import {
   CameraOptions,
   launchCamera,
@@ -73,7 +73,6 @@ import AttachIcon from 'assets/svgs/attachment.svg';
 import CameraIcon from 'assets/svgs/camera.svg';
 import CloseIcon from 'assets/svgs/close.svg';
 import GalleryIcon from 'assets/svgs/gallery.svg';
-import { DocumentPickerResponse, pick, types } from '@react-native-documents/picker';
 
 const fileMargin = 12;
 const screenHorizontalPadding = 20;
@@ -296,13 +295,18 @@ function AddAdvScreen({ route }: RootStackScreenProps<'AddAdv'>) {
 
   const handlePickFiles = async (isFree: boolean) => {
     try {
-      const response = await pick({
-        type: [types.pdf, types.docx,types.xls,types.ppt],
+      const response = await DocumentPicker.pick({
+        type: [
+          DocumentPicker.types.doc,
+          DocumentPicker.types.pdf,
+          DocumentPicker.types.xls,
+          DocumentPicker.types.ppt
+        ],
         allowMultiSelection: true
       });
 
       const fileData = response.map(
-        (file: DocumentPickerResponse) => ({
+        (file: DocumentPicker.DocumentPickerResponse) => ({
           id: generateUniqueId(),
           fileSize: file.size,
           fileName: file.name,
@@ -338,10 +342,8 @@ function AddAdvScreen({ route }: RootStackScreenProps<'AddAdv'>) {
         );
       }
     } catch (err) {
-     
         console.error('File picker error: ', err);
-      }
-    
+    }
   };
 
   async function addLocationToPost(latitude: number, longitude: number) {

@@ -72,13 +72,20 @@ export type ChatsStackParamList = {
 };
 
 export type ChangePasswordStackParamList = {
-  Password: undefined;
-  ForgotPassword: undefined;
-  OTP: {
-    email: string;
-    new_password: string;
+  ChangePasswordCurrent: undefined;
+  // ChangePasswordEmail: {
+  //   current_password: string;
+  // };
+  ChangePasswordOTP: {
+    user_id: string;
+    identity: string;
     current_password: string;
   };
+  ChangePasswordNew: {
+    // current_password: string;
+    otp_code: string;
+  };
+  ChangePasswordSuccess: undefined;
 };
 
 export type ChangeEmailStackParamList = {
@@ -106,6 +113,11 @@ export type MyProfileStackParamList = {
     images: string[];
   };
   BlackList: undefined;
+  Blacklist: undefined;
+  AddToBlacklist: undefined;
+  AddPeopleBlacklist: undefined;
+  LanguageSettings: undefined;
+  addSelectedFriends: undefined;
   AttentionSettings: undefined;
   StarredUsers: undefined;
   SavedPosts: undefined;
@@ -120,6 +132,43 @@ export type MyProfileStackParamList = {
   AttentionPrice: undefined;
   AttentionPriceMessage: undefined;
   TransactionHistory: undefined;
+  myPrivacySettings: undefined;
+  privacySettingDetail: {
+    settingId: string;
+    settingTitle: string;
+    currentValue: string;
+    onValueChange?: (newValue: string) => void;
+  };
+  addPeople: {
+    settingId?: string;
+    settingTitle?: string;
+    onUsersSelected?: (userIds: string[]) => void;
+    mode?: 'PRIVACY_BLOCKED_USERS_SETTING' | 
+    'BLACKLIST_SETTING' | 
+    'PRIVACY_SELECTED_FRIENDS_SETTING'
+  };
+  myProfileSettings: undefined;
+  AboutAlemX: undefined;
+  PrivacyPolicy: undefined;
+  TermsAndConditions: undefined;
+  ChangePasswordCurrent: undefined;
+  // ChangePasswordEmail: {
+  //   current_password: string;
+  // };
+  ChangePasswordOTP: {
+    user_id: string;
+    identity: string;
+    current_password: string;
+  };
+  ChangePasswordNew: {
+    current_password: string;
+    otp_code: string;
+  };
+  ChangePasswordSuccess: undefined;
+  DeleteAccount: undefined;
+  AccountRemoved: undefined;
+  PrivacyPolicy: undefined;
+
 };
 
 export type PublicProfileStackParamList = {
@@ -273,7 +322,7 @@ export type HomeStackScreenProps<T extends keyof HomeStackParamList> =
   NativeStackScreenProps<HomeStackParamList, T>;
 
 export type OTPScreenProps = CompositeScreenProps<
-  AuthStackScreenProps<'OTP'> | ChangePasswordStackScreenProps<'OTP'>,
+  AuthStackScreenProps<'OTP'> | ChangePasswordStackScreenProps<'ChangePasswordOTP'>,
   RootStackScreenProps<'AuthStack'>
 >;
 

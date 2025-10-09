@@ -8,7 +8,7 @@ import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import BtnPlusIcon from 'assets/svgs/btnPlus.svg';
 
 function TabBarActionButton() {
-  const menuSheetRef = useRef<BottomSheetModal | null>(null);
+  const menuSheetRef = useRef<BottomSheetModal>(null);
 
   const handleMenuPress = useCallback(() => {
     menuSheetRef.current?.present();

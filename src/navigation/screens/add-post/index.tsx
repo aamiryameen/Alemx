@@ -16,7 +16,7 @@ import {
 } from 'react-native-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
-import { DocumentPickerResponse, pick, types } from '@react-native-documents/picker';
+import * as DocumentPicker from '@react-native-documents/picker';
 import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
@@ -392,8 +392,13 @@ function AddPostScreen({ route }: RootStackScreenProps<'AddPost'>) {
 
   async function handlePickFiles(isFree: boolean) {
     try {
-      const response = await pick({
-        type: [types.pdf, types.docx,types.xls,types.ppt],
+      const response = await DocumentPicker.pick({
+        type: [
+          DocumentPicker.types.doc,
+          DocumentPicker.types.pdf,
+          DocumentPicker.types.xls,
+          DocumentPicker.types.ppt
+        ],
         allowMultiSelection: true
       });
 
@@ -406,7 +411,7 @@ function AddPostScreen({ route }: RootStackScreenProps<'AddPost'>) {
       }
 
       const fileData = response.map(
-        (file: DocumentPickerResponse) => ({
+        (file: DocumentPicker.DocumentPickerResponse) => ({
           id: generateUniqueId(),
           fileSize: file.size,
           fileName: file.name,
@@ -442,7 +447,7 @@ function AddPostScreen({ route }: RootStackScreenProps<'AddPost'>) {
           file: [...(prevContent.file ?? []), ...(fileData as PostFileData[])]
         }));
       }
-    } catch (err) {
+    } catch (err) { 
         console.error('File picker error: ', err);
     }
   }

@@ -4,6 +4,7 @@ import Toast from 'react-native-toast-message';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
 import useUser from 'store/user';
 import Button from 'components/button';
 import { sendOTP } from 'services/otp';
@@ -25,8 +26,8 @@ import type { ChangeEmailStackScreenProps } from 'types/navigation';
 
 
 function OTPNewEmailScreen({ navigation, route }: ChangeEmailStackScreenProps<'NewEmailOTP'>) {
-  const new_identity = route.params?.new_identity;
-  const old_identity_otp_code = route.params?.old_identity_otp_code;
+  const new_identity = route.params.new_identity;
+  const old_identity_otp_code = route.params.old_identity_otp_code;
   
   const user = useUser(state => state.user);
   const setUser = useUser(state => state.setUser);

@@ -9,14 +9,13 @@ import {
 } from 'react-native';
 import RNFS from 'react-native-fs';
 import { useDispatch } from 'react-redux';
-import Sound, {
+import AudioRecorderPlayer, {
   AVModeIOSOption,
   AVEncodingOption,
   AudioSourceAndroidType,
   AudioEncoderAndroidType,
   AVEncoderAudioQualityIOSType,
   RecordBackType
-  
 } from 'react-native-audio-recorder-player';
 import {
   Waveform,
@@ -74,6 +73,8 @@ fileInfo = {} as unknown as any;
 const screenWidth = Dimensions.get('window').width;
 const cancelXThreshold = screenWidth / 4;
 const cancelYThreshold = -50;
+
+const audioRecorderPlayer = new AudioRecorderPlayer();
 const audioRecordRef = React.createRef();
 const liveWaveRef = React.createRef<IWaveformRef>();
 // @ts-ignore
@@ -197,7 +198,7 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
         const audioSet = {
           AudioEncoderAndroid: AudioEncoderAndroidType.AAC,
           AudioSourceAndroid: AudioSourceAndroidType.MIC,
-          AVModeIOS: 'measurement',
+          AVModeIOS: AVModeIOSOption.measurement,
           AVEncoderAudioQualityKeyIOS: AVEncoderAudioQualityIOSType.high,
           AVNumberOfChannelsKeyIOS: 2,
           AVFormatIDKeyIOS: AVEncodingOption.aac,
@@ -205,7 +206,7 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
 
         await startLiveRecording();
 
-        await Sound.startRecorder(path, audioSet);
+        await audioRecorderPlayer.startRecorder(path, audioSet);
 
         dispatch(setAudioRecording({ userId, message: audioRecord.RECORDING }));
        }
@@ -224,7 +225,7 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
         return;
       }
 
-      const result = await Sound.stopRecorder();
+      const result = await audioRecorderPlayer.stopRecorder();
 
       await liveWaveRef?.current?.stopRecord();
       setSlidedUp(false);
@@ -261,13 +262,13 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
 
   const onPauseResumePress = async () => {
     if (isAudioRecording === audioRecord.PAUSED) {
-      await Sound.resumeRecorder();
+      await audioRecorderPlayer.resumeRecorder();
 
       resumeRecording();
 
       dispatch(setAudioRecording({ userId, message: audioRecord.RECORDING }));
     } else {
-      await Sound.pauseRecorder();
+      await audioRecorderPlayer.pauseRecorder();
 
       await pauseRecording();
       // liveWaveRef?.current?.pauseRecord();
@@ -277,7 +278,7 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
   };
 
   const onPauseRecord = () => {
-    Sound.pauseRecorder();
+    audioRecorderPlayer.pauseRecorder();
 
     pauseRecording();
     // liveWaveRef?.current?.pauseRecord();
@@ -287,7 +288,7 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
 
   // const onResumeRecord = React.useCallback(async () => {
   //   try {
-  //     await Sound.resumeRecorder();
+  //     await audioRecorderPlayer.resumeRecorder();
   //     await liveWaveRef?.current?.resumeRecord();
 
   //     resumeRecording();
@@ -300,7 +301,7 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
 
   const onCancelRecord = React.useCallback(async () => {
     try {
-      await Sound.stopRecorder();
+      await audioRecorderPlayer.stopRecorder();
       await liveWaveRef?.current?.stopRecord();
 
       touchStartTime.current = 0;
@@ -363,13 +364,13 @@ function AudioRecorderButton({ userId, image, nickName, chatUser }: Props) {
     }
 
     if (isAudioRecording === audioRecord.RECORDING) {
-      Sound.addRecordBackListener(onRecordBackListener);
+      audioRecorderPlayer.addRecordBackListener(onRecordBackListener);
     } else {
-      Sound.removeRecordBackListener();
+      audioRecorderPlayer.removeRecordBackListener();
     }
 
     return () => {
-      Sound.removeRecordBackListener();
+      audioRecorderPlayer.removeRecordBackListener();
     };
   }, [isAudioRecording]);
 

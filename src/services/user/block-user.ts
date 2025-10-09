@@ -1,27 +1,45 @@
-import client from 'lib/utils/client';
-import { UserConfig } from 'services/user/config';
-
-export async function blockUser(user_id: string) {
-  const res = await client.post(`${UserConfig.blockUsers}${user_id}`);
-  return res.data;
+import client from 'lib/utils/client'
+import { UserConfig } from './config'
+export interface BlockUserResponse {
+  success: boolean
+  blocked_count: number
+  already_blocked_count: number
+  blocked_user_ids: string[]
+  already_blocked_user_ids: string[]
+}
+export interface BlockedUser {
+  id: number
+  user_id: string
+  nickname: string
+  username?: string
+  profile_photo?: string
+  level?: any
 }
 
-export async function unBlockUser(user_id: string) {
-  const res = await client.delete(`${UserConfig.blockUsers}${user_id}`);
-  return res.data;
-}
-
-export async function reportUser(user_id: string, reason: string, files?: string) {
-  const formData = new FormData();
-  formData.append('data', reason);
-  if (files) {
-    formData.append('files', files);
+// Block a single user (for profile screen)
+export const blockUser = async (profileIds: string[]): Promise<BlockUserResponse> => {
+  const blockUserData = {
+    user_ids: profileIds
   }
-  
-  const res = await client.post(`${UserConfig.reportUser}/${user_id}`, formData, {
-    headers: {
-      'Content-Type': 'multipart/form-data',
-    },
-  });
-  return res.data;
+  try {
+    const response = await client.post(`${UserConfig.blockUsers}`,blockUserData)
+    return response.data
+  } catch (error: any) {
+    console.error('Error blocking user:', error)
+    throw new Error(error.response?.data?.message || 'Failed to block user')
+  }
+}
+
+// Unblock a single user (for profile screen)
+export const unBlockUser = async (profileIds: string[]): Promise<BlockUserResponse> => {
+  const data = {
+    user_ids: profileIds
+  }
+  try {
+    const response = await client.delete(`${UserConfig.blockUsers}`, { data });
+    return response.data
+  } catch (error: any) {
+    console.error('Error unblocking user:', error)
+    throw new Error(error.response?.data?.message || 'Failed to unblock user')
+  }
 }

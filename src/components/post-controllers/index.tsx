@@ -95,6 +95,7 @@ function PostControllers({
       refetch();
     }
   }
+  console.log('Liked_Funnctionnn', post?.is_liked);
 
   return (
     <View className={`flex flex-row justify-between items-center mx-3 ${st}`}>

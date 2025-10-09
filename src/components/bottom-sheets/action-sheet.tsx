@@ -17,6 +17,7 @@ import SheetBackrop from 'components/bottom-sheets/sheet-backdrop';
 
 import ArrowLeftIcon from 'assets/svgs/arrow-left.svg';
 import CloseIcon from 'assets/svgs/close.svg';
+import { cssInterop } from 'nativewind';
 
 interface Props {
   height: number | string;
@@ -87,11 +88,14 @@ function ActionSheet(
       handleCloseSheet();
     }
   }, [handleBtnCustomClose, handleCloseSheet]);
-
+  const StyledSheetView=cssInterop(BottomSheetView,{
+    className:"style"
+  })
+console.log("IsLine______",isLine)
   return (
     <StyledSheetModal
       ref={internalRef}
-      index={0} // Start closed
+      index={1} // Start closed
       enablePanDownToClose={enablePanDownToClose}
       enableOverDrag={enableOverDrag}
       enableHandlePanningGesture={enableHandlePanningGesture}
@@ -104,7 +108,7 @@ function ActionSheet(
       className='rounded-3xl overflow-hidden'
       backgroundStyle={{backgroundColor: bg ? bg : COLORS.primaryBg}}
     >
-      <BottomSheetView className={isLine ? 'flex-1 px-4 py-0' : 'flex-1 px-5 py-6'}>
+      <View className={isLine ? 'flex-1 px-4 py-0' : 'flex-1 px-5 py-6'}>
         <View className='flex-row items-center relative py-1 mb-2'>
           {/* Header buttons */}
           {!isLine && !btnClose && (
@@ -158,7 +162,7 @@ function ActionSheet(
         
         {/* Content */}
         {children}
-      </BottomSheetView>
+      </View>
     </StyledSheetModal>
   );
 }

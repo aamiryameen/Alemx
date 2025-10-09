@@ -39,7 +39,7 @@ function MenuSheet(
   return (
     <StyledSheetModal
       ref={ref}
-      index={0}
+      index={1}
       enablePanDownToClose
       snapPoints={snapPoints}
       backdropComponent={renderBackdrop}

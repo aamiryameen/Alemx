@@ -33,8 +33,8 @@ import SearchIcon from 'assets/svgs/search.svg';
 import { countSharePost } from 'services/posts/count-share-post';
 
 interface SharePostActionSheetProps {
-  sheetRef: React.RefObject<BottomSheetModal | null> | null;
-  id: number ;
+  sheetRef: React.RefObject<BottomSheetModal> | null;
+  id: number | null;
   isOpen: boolean;
   isFeed?: boolean;
   photoLink: string;

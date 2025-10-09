@@ -18,7 +18,7 @@ import {
 } from 'react-native-image-picker';
 
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { DocumentPickerResponse, pick, types } from '@react-native-documents/picker';
+import {pick,DocumentPickerResponse, types} from '@react-native-documents/picker';
 import axios from 'axios';
 
 import ActionSheet from 'components/bottom-sheets/action-sheet';
@@ -377,6 +377,7 @@ function EdiePostScreen({
   const handlePickFiles = async (isFree: boolean) => {
     try {
       const response = await pick({
+        type: [types.allFiles],
         allowMultiSelection: true
       });
 

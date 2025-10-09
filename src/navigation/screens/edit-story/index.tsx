@@ -18,7 +18,7 @@ import ReanimatedCarousel, {
   CarouselRenderItem
 } from 'react-native-reanimated-carousel';
 import Video from 'react-native-video';
-import { DocumentPickerResponse, keepLocalCopy, pick, types } from '@react-native-documents/picker';
+import * as DocumentPicker from '@react-native-documents/picker';
 import ScreenHeader from 'components/screen-header';
 import IconButton from 'components/icon-button';
 import { useNavigation } from '@react-navigation/native';
@@ -239,26 +239,28 @@ const EditStory = ({
     }
 
     try {
-      const [result] = await pick({
-        type: ['audio/mpeg', 'audio/ogg', 'audio/x-m4a', 'audio/mp4']
+      // const result = await DocumentPicker.pickSingle({
+      //   type: DocumentPicker.types.audio
+      // });
+      // # Voice/Audio .ogg, .mp3, .m4a #510
+      const [result] = await DocumentPicker.pick({
+        type: ['audio/mpeg', 'audio/ogg', 'audio/x-m4a', 'audio/mp4'],
+        allowMultiSelection:false,
+        copyTo: 'documentDirectory',
       });
-      const [copyResult] = await keepLocalCopy({
+      const [localCopy] = await DocumentPicker.keepLocalCopy({
         files: [
           {
-            uri:result.uri,
-            fileName: result.name ?? 'fallback-name',
+            uri: result.uri,
+            fileName: result.name ?? 'fallbackName',
           },
         ],
         destination: 'documentDirectory',
       })
-      if (copyResult.status === 'success') {
-        // do something with the local copy:
-        console.log(copyResult.localUri)
-      }
 
       const newMusic: StoryMusic = {
         id: generateUniqueId(),
-        fileCopyUri: copyResult.sourceUri ?? '',
+        fileCopyUri: localCopy.sourceUri ?? '',
         fileSize: result.size || 0,
         fileName: result.name || 'unknown',
         type: result.type || 'unknown',
