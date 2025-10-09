@@ -635,6 +635,7 @@ function PublicProfileScreen({
           </View>
           <View className='flex-row items-center justify-between gap-5'>
           {!isOwner && !publicUser?.blocked_by && publicUser?.is_following && (
+            <>     
             <TouchableOpacity
               className='bg-white-alpha w-10 h-10 rounded-full p-2 items-center justify-center'
               onPress={handleBellNotification}
@@ -642,12 +643,14 @@ function PublicProfileScreen({
             >
               <NotificationIcon />
             </TouchableOpacity>
-          )}
+         
             <IconButton
                   className='relative  bg-white-alpha h-10 w-10 rounded-full  border-0'
                   onPress={handleMenuPress}>
                   <PointsIcon color='white' width={24} height={24} />
                 </IconButton>
+                </>
+                 )}
           </View>
           </View>
           <View className='mt-[-60px] rounded-tl-[50px] bg-[#131420] rounded-tr-[50px]'>
@@ -679,7 +682,7 @@ function PublicProfileScreen({
                   height={20}
                   className=' -top-1'
                 />
-                <Text className='text-[#F6B51E] text-[16px] font-bold  relative top-[-4px] font-int-medium'>92</Text>
+                <Text className='text-[#F6B51E] text-[16px] font-bold  relative top-[-4px] font-int-medium'>{publicUser?.total_stars}</Text>
                 </View>
               )}
             </View>
