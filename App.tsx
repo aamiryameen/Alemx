@@ -13,7 +13,7 @@ import {
   LogBox
 } from 'react-native';
 import { Provider } from 'react-redux';
-// import BootSplash from 'react-native-bootsplash';
+import BootSplash from 'react-native-bootsplash';
 import { enableFreeze } from 'react-native-screens';
 import NetInfo from '@react-native-community/netinfo';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -101,14 +101,14 @@ function App() {
     init().finally(() => setInitializing(false));
   }, []);
 
-  // useEffect(() => {
-  //   (async () => {
-  //     if (navigationReady && !initializing) {
-  //       console.log('BootSplash hide');
-  //       await BootSplash.hide({ fade: true });
-  //     }
-  //   })();
-  // }, [navigationReady, initializing]);
+  useEffect(() => {
+    (async () => {
+      if (navigationReady && !initializing) {
+        console.log('BootSplash hide');
+        await BootSplash.hide({ fade: true });
+      }
+    })();
+  }, [navigationReady, initializing]);
 
   useEffect(() => {
     // Handle initial URL when app starts
