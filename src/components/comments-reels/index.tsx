@@ -207,6 +207,7 @@ function CommentsReels({
     commentId: number;
     isOpen: boolean;
   } | null>(null);
+  const [reportCommentId, setReportCommentId] = useState<number | null>(null);
 
   const {
     fetchNextPage: fetchNextReplyPage,
@@ -218,8 +219,12 @@ function CommentsReels({
   );
 
   const handleOpenReportSheet = useCallback(() => {
+    if (activeCommentMenu?.comment_id) {
+      setReportCommentId(activeCommentMenu.comment_id);
+    }
+    
     reportRef.current?.present();
-  }, []);
+  }, [activeCommentMenu]);
 
   const handleCloseReportSheet = useCallback(() => {
     if (reportRef?.current) {
@@ -312,7 +317,6 @@ function CommentsReels({
         reel_id: reelsId as any,
         content: valueComment
       };
-      console.log('dataCommentReels ++++++++++++++++++++=', data);
       const newComment = await createReelsComment(data);
 
       toggleCommentsReel && toggleCommentsReel(reelsId);
@@ -337,7 +341,7 @@ function CommentsReels({
           is_my_comment: true,
           mentions: {}
         };
-
+console.log('newCommentData ++++++++++++++++++++=', newCommentData);
         return {
           total_comments: prevComments.total_comments + 1,
           comments: [newCommentData, ...prevComments.comments]
@@ -356,6 +360,7 @@ function CommentsReels({
     try {
       setIsLoadingSend(true);
       if (activeReplyUser) {
+        console.log('activeReplyUser ++++++++++++++++++++=', activeReplyUser);
         const replyData: {
           reel_id: string;
           comment_id: number;
@@ -608,33 +613,28 @@ function CommentsReels({
   }
 
   async function handleSendReport(reason: string) {
-    console.log('handleSendReport called with reason:', reason);
-    console.log('activeCommentMenu:', activeCommentMenu);
-    console.log('comment_id:', activeCommentMenu?.comment_id);
-    
-    if (reason && activeCommentMenu?.comment_id) {
-      console.log('Reporting reel comment - Content ID:', activeCommentMenu?.comment_id);
-      console.log('Report reason:', reason);
+  
+    const commentIdToUse = reportCommentId || activeCommentMenu?.comment_id;
+    if (reason && commentIdToUse) {
       try {
         const data = {
           content_type: 'REEL_COMMENT',
-          content_id: activeCommentMenu?.comment_id,
+          content_id: commentIdToUse,
           report: reason,
           report_category: 'SPAM'
         };
-        console.log('data>>>>>>>>><<<<<<<<<', data);
         
         // Import reportReel function
         const { reportReel } = await import('services/reels/report-reel');
-        await reportReel(data);
+         await reportReel(data);
         
         showSuccessToast('Report successfully sent');
         handleCloseReportSheet();
         setActiveCommentMenu(null);
+        setReportCommentId(null); // Clear stored ID
         setIsOpenFilterMenu(false);
       } catch (e) {
         showErrorToast('Report Failed');
-        console.log('Error send report: ' + e);
       }
     } else {
       console.log('Report not sent - Missing reason or comment_id');
@@ -797,21 +797,21 @@ function CommentsReels({
     if (data?.pages) {
       const commentsData = data.pages.flatMap(page =>
         page.comments.map(comment => ({
-          id: comment.comment_id,
-          created_at: comment.created_at,
-          comment_text: comment.comment_text,
-          reply_count: comment.reply_count,
-          user_id: comment.user_id,
-          likes_count: comment.likes_count,
-          user_photo: comment.user_photo || null,
-          user_name: comment.user_name,
-          nickname: comment.nickname,
-          is_liked: comment.is_liked,
-          comment_id: comment.comment_id,
-          username: comment.username,
-          comment_media: comment.comment_media,
-          is_my_comment: comment.is_my_comment,
-          mentions: comment.mentions
+            id: comment.comment_id,
+            created_at: comment.created_at,
+            comment_text: comment.comment_text,
+            reply_count: comment.reply_count,
+            user_id: comment.user_id,
+            likes_count: comment.likes_count,
+            user_photo: comment.user_photo || null,
+            user_name: comment.user_name,
+            nickname: comment.nickname,
+            is_liked: comment.is_liked,
+            comment_id: comment.comment_id,
+            username: comment.username,
+            comment_media: comment.comment_media,
+            is_my_comment: comment.is_my_comment,
+            mentions: comment.mentions
         }))
       );
 
