@@ -67,9 +67,6 @@ export const changePassword = async (data: ChangePasswordRequest): Promise<Chang
     otp_code: data.otp_code
   }
   
-  console.log("objBody+++++++++-----", objBody);
   const response = await client.post('/user/change-password', objBody);
-  console.log("response+++++++++-----", response);
-  console.log("response+++++++++-----data", response.data);
   return response.data;
 }
