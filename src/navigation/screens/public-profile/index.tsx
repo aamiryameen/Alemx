@@ -55,6 +55,7 @@ import CopyText from 'assets/svgs/copyText.svg';
 import ReportIcon from 'assets/svgs/report-reels.svg';
 import BlackListIcon from 'assets/svgs/blackList.svg';
 import AudioVideoIcon from 'assets/svgs/audio-video.svg';
+import RemoveStartIcon from 'assets/svgs/RemoveStarIcon.svg';
 import PostNotificationIcon from  'assets/svgs/post-notification.svg';
 import ReelNotificationIcon from 'assets/svgs/reels.svg';
 import PostLockIcon from 'assets/svgs/postLockIcon.svg'
@@ -139,11 +140,14 @@ function PublicProfileScreen({
       onPress: () => handleSelectedFriend(publicUser?.user_id ?? '', publicUser?.is_selected_friend ?? false)
     },
     {
-      icon: (
-        <View className='pl-[3px]'>
-          <StarIcon color='rgba(255, 255, 255, 1)' width={20} height={20} />
-        </View>
-      ),
+      icon: publicUser?.is_star ?
+       <RemoveStartIcon color='rgba(255, 255, 255, 1)' width={20} height={20}  /> 
+       :  <StarIcon color='rgba(255, 255, 255, 1)' width={20} height={20} />,
+      //  (
+      //   <View className='pl-[3px]'>
+      //     <StarIcon color='rgba(255, 255, 255, 1)' width={20} height={20} />
+      //   </View>
+      // ),
       text: publicUser?.is_star ? 'Remove a star' : 'Give a star',
       textColor: '#FFFFFF',
       onPress: () =>
@@ -400,11 +404,26 @@ function PublicProfileScreen({
     },
     onSuccess: () => {
       refetch();
-      showSuccessToast('You have successfully given a star to a user');
+      show({
+        message: 'Star Given!',
+        type: 'success',
+        autoHide: true,
+        position: 'center',
+        textWeight: 'bold',
+        textColor: 'white'
+      });
       handleSheetDismiss();
     },
     onError: (e: any) => {
-      console.log('Error delete stared user: ' + e);
+      console.log('Error adding star user: ' + e);
+      show({
+        message: 'Failed to add star',
+        type: 'error',
+        autoHide: true,
+        position: 'center',
+        textWeight: 'bold',
+        textColor: 'white'
+      });
     }
   });
 
@@ -420,11 +439,26 @@ function PublicProfileScreen({
     },
     onSuccess: () => {
       refetch();
-      showSuccessToast('Star user successfully removed');
+      show({
+        message: 'Star Removed!',
+        type: 'success',
+        autoHide: true,
+        position: 'center',
+        textWeight: 'bold',
+        textColor: 'white'
+      });
       handleSheetDismiss();
     },
     onError: (e: any) => {
-      console.log('Error delete stared user: ' + e);
+      console.log('Error removing star user: ' + e);
+      show({
+        message: 'Failed to remove star',
+        type: 'error',
+        autoHide: true,
+        position: 'center',
+        textWeight: 'bold',
+        textColor: 'white'
+      });
     }
   });
 
@@ -571,7 +605,7 @@ function PublicProfileScreen({
       } else if (!publicUser?.is_blocked && publicUser?.user_id) {
         await blockUserMutation.mutateAsync([publicUser?.user_id]);
         show({
-          message: 'User was blocked',
+          message: 'User is blocked',
           type: 'success',
           autoHide: true,
           position: 'center',

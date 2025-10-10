@@ -51,6 +51,7 @@ export const AppToastProvider: FC<WithElementChildren> = ({ children }) => {
               paddingVertical: 16,
               alignItems: 'center',
               justifyContent: 'center',
+              alignSelf: 'center',
               // angle: 90,
             }}
           >
@@ -60,7 +61,7 @@ export const AppToastProvider: FC<WithElementChildren> = ({ children }) => {
             ) : (
               <AppIcon name="Check" color="white" height={32} width={32} />
             )}
-            <AppText {...toastProps.text} marginTop={8} lineHeight={24} fontSize={16} fontWeight={500} textAlign="center" numberOfLines={2}>
+            <AppText {...toastProps.text} marginTop={8} lineHeight={24} fontSize={16} fontWeight={500} textAlign="center">
               {toast.message}
             </AppText>
           </LinearGradient>
