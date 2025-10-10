@@ -23,6 +23,13 @@ export function showWarningToast(text2?: string) {
     ...(text2 ? { text2 } : {})
   });
 }
+export function showInfoToast(text1?: string, text2?: string) {
+  Toast.show({
+    type: 'info',
+    text1: text1 || 'Info!',
+    ...(text2 ? { text2 } : {})
+  });
+}
 
 export function showUndoToast({
   text2,

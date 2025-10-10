@@ -104,6 +104,7 @@ export type MyProfileStackParamList = {
     sentContactEmail: boolean;
   };
   EditProfile: undefined;
+  PaidAttention: undefined;
   ChangePasswordStack: ChangePasswordStackParamList;
   ChangeEmailStack: ChangeEmailStackParamList;
   ContactSupportStack: ContactSupportStackParamList;

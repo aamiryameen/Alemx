@@ -25,6 +25,7 @@ import { logoutClearVariables, mirrorflyLogout } from 'services/mirrorfly';
 import { deleteAccount, logout } from 'services/user';
 
 // Icons
+import PaidAttensionIcon from 'assets/svgs/paid_attention.svg';
 import EditIcon from 'assets/svgs/edit.svg';
 import BellIcon from 'assets/svgs/block-reels.svg';
 import ProfileIcon from 'assets/svgs/faceIcon.svg';
@@ -189,6 +190,13 @@ const MyProfileSettings: React.FC = () => {
             icon={<EditIcon width={20} height={20} color="white" />}
             title="Edit profile"
             onPress={() => navigation.navigate('EditProfile' as never)}
+          />
+          
+          <View className="h-px bg-gray-700 mx-5" />
+          <SettingsItem
+            icon={<PaidAttensionIcon width={20} height={20} color="white" />}
+            title="Paid attention"
+            onPress={() => navigation.navigate('PaidAttention' as never)}
           />
           
           <View className="h-px bg-gray-700 mx-5" />

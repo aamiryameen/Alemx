@@ -43,6 +43,8 @@ import ChangePasswordSuccessScreen from 'navigation/screens/change-password-succ
 import DeleteAccountScreen from 'navigation/screens/delete-account';
 import AccountRemovedScreen from 'navigation/screens/account-removed';
 import PrivacyPolicyScreen from 'navigation/screens/privacy-policy';
+import PaidAttention from 'navigation/screens/profile-settings/PaidAttention';
+import ProfileAttentionPrice from 'navigation/screens/profile-settings/ProfileAttentionPrice';
 
 const Stack = createNativeStackNavigator<MyProfileStackParamList>();
 
@@ -55,7 +57,8 @@ function MyProfileStack() {
         }}>
         <Stack.Screen name='Profile' component={MyProfileScreen} />
         <Stack.Screen name='EditProfile' component={EditProfileScreen} />
-
+        <Stack.Screen name='PaidAttention' component={PaidAttention} />
+        <Stack.Screen name='ProfileAttentionPrice' component={ProfileAttentionPrice} />
         <Stack.Screen name='myPrivacySettings' component={MyPrivacySettings} />
         <Stack.Screen name='privacySettingDetail' component={PrivacySettingDetail} />
         <Stack.Screen name='addPeople' component={AddPeople} />
