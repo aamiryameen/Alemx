@@ -63,8 +63,41 @@ function ResetPasswordScreen({
       if (res) {
         navigation.push('Login');
       }
-    } catch {
-      showErrorToast();
+    } catch (error: any) {
+      console.error('Error changing password:', error);
+      
+      // Handle different types of errors
+      let errorMessage = 'Failed to change password. Please try again.';
+      
+      if (error.response?.data?.error) {
+        if (error.response.data.error === 'PasswordMatch') {
+          errorMessage = 'Please try other password';
+        }
+        else if (error.response.data.error.includes('same') || error.response.data.error.includes('current') || error.response.data.error.includes('new')) {
+          errorMessage = 'Please try other password';
+        } else {
+          errorMessage = error.response.data.error;
+        }
+      } else if (error.response?.data?.message) {
+        if (error.response.data.message.includes('same') || error.response.data.message.includes('current') || error.response.data.message.includes('new')) {
+          errorMessage = 'Please try other password';
+        } else {
+          errorMessage = error.response.data.message;
+        }
+      } else if (error.message) {
+        // Handle generic error messages
+        if (error.message.includes('Network Error') || error.message.includes('timeout')) {
+          errorMessage = 'Network error. Please check your connection and try again.';
+        } else if (error.message.includes('Failed to change password')) {
+          errorMessage = 'Failed to change password. Please try again.';
+        } else {
+          errorMessage = error.message;
+        }
+      }
+      
+      showErrorToast(errorMessage);
+    } finally {
+      // setIsLoading(false);
     }
   }
 
