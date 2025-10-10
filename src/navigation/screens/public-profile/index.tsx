@@ -644,11 +644,14 @@ function PublicProfileScreen({
               <NotificationIcon />
             </TouchableOpacity>
           )}
+           {!isOwner && !publicUser?.is_private && (
             <IconButton
-                  className='relative  bg-white-alpha h-10 w-10 rounded-full  border-0'
-                  onPress={handleMenuPress}>
-                  <PointsIcon color='white' width={24} height={24} />
-                </IconButton>
+            className='relative  bg-white-alpha h-10 w-10 rounded-full  border-0'
+            onPress={handleMenuPress}>
+            <PointsIcon color='white' width={24} height={24} />
+            </IconButton>
+           )}
+           
               
                
           </View>
