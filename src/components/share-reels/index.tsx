@@ -53,6 +53,7 @@ import {
   fetchShareReelLinkToStory
 } from 'services/reels/fetch-share-link';
 import { ReelsData } from 'types/services/reels';
+import ActionSheetScroll from 'components/bottom-sheets/action-sheet-scroll';
 
 const screenHeight = Dimensions.get('window').height;
 const sheetHeight = screenHeight * 0.85;
@@ -385,7 +386,7 @@ function ShareReels({
   }, [reelId]);
 
   return (
-    <ActionSheet
+    <ActionSheetScroll
       height={sheetHeight}
       ref={sheetRef}
       btnClose
@@ -483,7 +484,7 @@ function ShareReels({
           </View>
         )}
       </View>
-    </ActionSheet>
+    </ActionSheetScroll>
   );
 }
 

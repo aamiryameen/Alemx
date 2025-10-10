@@ -10,8 +10,6 @@ import {
 } from 'react-native';
 
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-
-import ActionSheet from 'components/bottom-sheets/action-sheet';
 import IconButton from 'components/icon-button';
 import UserAvatar from 'components/avatar/user';
 import ShareLinks from 'components/shareLinks';
@@ -31,6 +29,7 @@ import type { SearchedUserType } from 'types/services/user';
 
 import SearchIcon from 'assets/svgs/search.svg';
 import { countSharePost } from 'services/posts/count-share-post';
+import ActionSheetScroll from 'components/bottom-sheets/action-sheet-scroll';
 
 interface SharePostActionSheetProps {
   sheetRef: React.RefObject<BottomSheetModal> | null;
@@ -153,7 +152,7 @@ function SharePostActionSheet({
   }
 
   return (
-    <ActionSheet
+    <ActionSheetScroll
       ref={sheetRef}
       height={isFocus ? sheetHeight : 317}
       isLine
@@ -230,7 +229,7 @@ function SharePostActionSheet({
           />
         </View>
       </View>
-    </ActionSheet>
+    </ActionSheetScroll>
   );
 }
 

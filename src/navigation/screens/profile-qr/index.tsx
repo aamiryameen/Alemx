@@ -13,6 +13,7 @@ import ActionSheet from 'components/bottom-sheets/action-sheet';
 import { COLORS } from 'lib/colors';
 
 import useReferralLink from 'services/user/use-referral-link';
+import ActionSheetScroll from 'components/bottom-sheets/action-sheet-scroll';
 
 const ProfileQr = ({ sheetRef }: { sheetRef: RefObject<BottomSheetModal> }) => {
   const user = useUser(state => state.user);
@@ -26,7 +27,7 @@ const ProfileQr = ({ sheetRef }: { sheetRef: RefObject<BottomSheetModal> }) => {
   return (
     referralLink &&
     !isLoading && (
-      <ActionSheet 
+      <ActionSheetScroll 
         height={550} 
         showCloseIcon={true}
         ref={sheetRef} 
@@ -57,7 +58,7 @@ const ProfileQr = ({ sheetRef }: { sheetRef: RefObject<BottomSheetModal> }) => {
           title='Share profile'
           handleCloseSheet={handleCloseSheet}
         />
-      </ActionSheet>
+      </ActionSheetScroll>
     )
   );
 };

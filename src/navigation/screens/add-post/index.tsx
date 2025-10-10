@@ -59,6 +59,7 @@ import AttachIcon from 'assets/svgs/attachment.svg';
 import LocationIcon from 'assets/svgs/location.svg';
 import { RootStackScreenProps } from 'types/navigation';
 import uploadMedia from 'services/upload/uploadMedia';
+import StyledSheetView from 'components/styled/bootom-view';
 
 export interface MediaFile {
   id: string;

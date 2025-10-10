@@ -3,8 +3,6 @@ import { View, TouchableOpacity, Text } from 'react-native';
 import WebView from 'react-native-webview';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import ActionSheet from 'components/bottom-sheets/action-sheet';
-import { BottomSheetScrollView } from '@gorhom/bottom-sheet';
-
 interface AddPostLocationProps {
   sheetRef: RefObject<BottomSheetModalMethods>;
   isStory?: boolean;

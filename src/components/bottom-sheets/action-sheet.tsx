@@ -2,23 +2,19 @@ import React, { useMemo, forwardRef, useCallback, useRef, useImperativeHandle } 
 import { TouchableOpacity, View, Text } from 'react-native';
 import {
   BottomSheetModal,
-  BottomSheetBackdropProps,
-  BottomSheetView
+  BottomSheetBackdropProps
 } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
 import { COLORS } from 'lib/colors';
 import useBottomSheetBackHandler from 'hooks/useBottomSheetBackHandler';
-
 import IconButton from 'components/icon-button';
 import Headline from 'components/typography/headline';
 import StyledSheetModal from 'components/styled/bottom-sheet';
 import SheetBackrop from 'components/bottom-sheets/sheet-backdrop';
-
 import ArrowLeftIcon from 'assets/svgs/arrow-left.svg';
 import CloseIcon from 'assets/svgs/close.svg';
 import { cssInterop } from 'nativewind';
-
+import StyledSheetView from 'components/styled/bootom-view';
 interface Props {
   height: number | string;
   children: React.ReactNode;
@@ -88,11 +84,8 @@ function ActionSheet(
       handleCloseSheet();
     }
   }, [handleBtnCustomClose, handleCloseSheet]);
-  const StyledSheetView=cssInterop(BottomSheetView,{
-    className:"style"
-  })
-console.log("IsLine______",isLine)
   return (
+    //@ts-ignore
     <StyledSheetModal
       ref={internalRef}
       index={1} // Start closed
@@ -108,7 +101,7 @@ console.log("IsLine______",isLine)
       className='rounded-3xl overflow-hidden'
       backgroundStyle={{backgroundColor: bg ? bg : COLORS.primaryBg}}
     >
-      <View className={isLine ? 'flex-1 px-4 py-0' : 'flex-1 px-5 py-6'}>
+      <StyledSheetView className={isLine ? 'flex-1 px-4 py-0' : 'flex-1 px-5 py-6'}>
         <View className='flex-row items-center relative py-1 mb-2'>
           {/* Header buttons */}
           {!isLine && !btnClose && (
@@ -162,7 +155,7 @@ console.log("IsLine______",isLine)
         
         {/* Content */}
         {children}
-      </View>
+      </StyledSheetView>
     </StyledSheetModal>
   );
 }

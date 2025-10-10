@@ -13,7 +13,6 @@ import Caption from 'components/typography/caption';
 import LoadingIndicator from 'components/loading-indicator';
 import MenuSheet from 'components/bottom-sheets/menu-sheet';
 import MenuSheetButton from 'components/menu-sheet-button';
-import ActionSheet from 'components/bottom-sheets/action-sheet';
 import ShareLinks from 'components/shareLinks';
 
 import type {
@@ -32,6 +31,7 @@ import MessageIcon from 'assets/svgs/message.svg';
 import FlagIcon from 'assets/svgs/flag.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
 import ShareIcon from 'assets/svgs/share-story.svg';
+import ActionSheetScroll from 'components/bottom-sheets/action-sheet-scroll';
 
 function MyFollowersScreen({ navigation }: MyProfileStackScreenProps<'MyFollowers'>) {
   const [searchText, setSearchText] = useState('');
@@ -181,7 +181,7 @@ function MyFollowersScreen({ navigation }: MyProfileStackScreenProps<'MyFollower
           />
         ))}
       </MenuSheet>
-      <ActionSheet ref={shareRef} height={176} isLine>
+      <ActionSheetScroll ref={shareRef} height={176} isLine>
         <View className='flex-1 max-h-[155px] pt-4'>
           <ShareLinks
             referralLink={referralData?.data?.url}
@@ -189,7 +189,7 @@ function MyFollowersScreen({ navigation }: MyProfileStackScreenProps<'MyFollower
             handleCloseSheet={handleCloseShareSheet}
           />
         </View>
-      </ActionSheet>
+      </ActionSheetScroll>
     </SafeAreaView>
   );
 }
