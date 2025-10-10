@@ -20,6 +20,8 @@ const FacebookButton = ({ authType }: { authType: string }) => {
   const navigation =
     useNavigation<RootStackScreenProps<'AuthStack'>['navigation']>();
 
+    console.log('BASE_URL', BASE_URL);
+
   const loginWithFacebook = async () => {
     setIsLoading(true);
     try {

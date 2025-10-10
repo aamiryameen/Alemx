@@ -134,6 +134,7 @@ const AttentionPriceScreen = () => {
 
   const fetchSettings = async () => {
     const { data } = await getSettigsMessage();
+    console.log('data ...>>>>>>>', data);
     setMonetizationState(prev => ({
       ...prev,
       messages: {
