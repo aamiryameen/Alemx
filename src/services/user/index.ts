@@ -281,7 +281,6 @@ export async function biometricLogin(data: BiometricLoginReqData) {
 export async function getSettigsMessage() {
   try {
     const res = await client.get('messenger/settings');
-    console.log('res ...>>>>>>>', res);
     return res.data;
   } catch (error) {
     console.error('Error fetching messenger settings:', error);
@@ -298,5 +297,5 @@ export async function updateSettingsMessage(data) {
   console.log('data_______________________________________', data);
   const res = await client.put('messenger/settings', data);
 
-  return res.data as SettingsMessageRes;
+  return res.data 
 }

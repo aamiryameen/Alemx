@@ -18,19 +18,17 @@ interface MonetizationItemProps {
     }>;
   };
   state: Record<string, { enabled: boolean; price: string | null }>;
-  setState: React.Dispatch<
-    React.SetStateAction<
-      Record<string, { enabled: boolean; price: string | null }>
-    >
-  >;
+  setState: React.Dispatch<React.SetStateAction<Record<string, { enabled: boolean; price: string | null }>>>;
   toggle?: (id: keyof typeof state, isEnabled: boolean) => Promise<void> | void;
+  onPriceChange?: (id: string, price: string) => void;
 }
 
 const MonetizationItem = ({
   option,
   state,
   setState,
-  toggle
+  toggle,
+  onPriceChange
 }: MonetizationItemProps) => {
   const isEnabled = state[option.id]?.enabled ?? false;
   const [showInput, setShowInput] = useState(false);
@@ -68,7 +66,8 @@ const MonetizationItem = ({
   };
 
   const handlePriceChange = (price: string) => {
-    console.log('handlePriceChange', price);
+    console.log('💬 MonetizationItem handlePriceChange:', option.id, price);
+    
     setState(prev => ({
       ...prev,
       [option.id]: {
@@ -77,6 +76,11 @@ const MonetizationItem = ({
         enabled: prev[option.id]?.enabled ?? false
       }
     }));
+
+    if (onPriceChange) {
+      console.log('📞 Calling parent onPriceChange');
+      onPriceChange(option.id, price);
+    }
   };
 
   const handleSubmitEditing = () => {
