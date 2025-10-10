@@ -291,12 +291,18 @@ console.log("result>>>>>>>>>><><>",result)
 
         {/* Update Button */}
         <TouchableOpacity
-          className="rounded-xl h-14 justify-center items-center bg-red"
+          className={`rounded-xl h-14 justify-center items-center ${
+            isUpdateDisabled 
+              ? 'bg-gray-600' 
+              : 'bg-red-8'
+          }`}
           onPress={handleUpdatePassword}
           activeOpacity={0.8}
         >
-          <Text className="font-inter text-base font-semibold text-white">
-            Update Password
+          <Text className={`font-inter text-base font-semibold ${
+            isUpdateDisabled ? 'text-gray-400' : 'text-white'
+          }`}>
+            Continue
           </Text>
         </TouchableOpacity>
       </View>
