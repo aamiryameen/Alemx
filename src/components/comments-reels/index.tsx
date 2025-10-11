@@ -605,6 +605,7 @@ function CommentsReels({
 
   async function handleSendReport(reason: string) {
     if (reason && activeCommentMenu?.comment_id) {
+      console.log('reason>>>>>>>>><<<<<<<<<contentId+++', activeCommentMenu?.comment_id);
       try {
         const data = {
           content_type: 'POST_COMMENT',
