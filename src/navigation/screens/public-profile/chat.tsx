@@ -60,8 +60,8 @@ function PublicProfileChatButton({ userId, isPaidMessageAllowed, isGeneralMessag
             ? 'bg-red-11 pl-2 pr-3 py-1 pb-4'
             : 'bg-red-11 pl-2 pr-3 py-1 pb-4'
         }`}>
-         {isPaidMessageAllowed && <UserChatSvg />}
-         {isGeneralMessageAllowed && <PaidMessageIcon />}
+         {isPaidMessageAllowed && <PaidMessageIcon /> }
+         {isGeneralMessageAllowed && <UserChatSvg /> }
         <Text className='font-int-regular text-[13px] font-normal text-lm-primary'>
           {messageBtnText}
         </Text>
