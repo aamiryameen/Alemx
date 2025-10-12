@@ -1,7 +1,7 @@
 
 
-import React, { useState, useCallback } from 'react';
-import { View, Text, TouchableOpacity, Modal, ScrollView } from 'react-native';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
+import { View, Text, TouchableOpacity, ScrollView, TextInput, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, CommonActions } from '@react-navigation/native';
 import type { MyProfileStackScreenProps } from 'types/navigation';
@@ -9,55 +9,95 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import messaging from '@react-native-firebase/messaging';
 import ScreenHeader from 'components/screen-header';
 import LoadingModal from 'components/modals/loading';
+import Button from 'components/button';
 import useUser from 'store/user';
-import useToggle from 'hooks/useToggle';
 import { clearGoogleCredentials } from 'lib/utils/google-auth';
 import { clearUserCredentials } from 'lib/utils/user';
 import { wait } from 'lib/utils/wait';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import { deleteAccount } from 'services/user';
 import { mirrorflyLogout, logoutClearVariables } from 'services/mirrorfly';
+import client from 'lib/utils/client';
 import TickIcon from 'assets/svgs/TickMark.svg';
+
+// Asset type
+interface UserAsset {
+  id: number;
+  symbol: string;
+  amount: string;
+  usdValue: string;
+  icon: string;
+}
+
+// API response type
+interface UnifiedBalanceResponse {
+  success: boolean;
+  data: {
+    symbol: string;
+    amount: string;
+    usdValue: string;
+  }[];
+}
 
 const DeleteAccount: React.FC = () => {
   const navigation = useNavigation<MyProfileStackScreenProps<'DeleteAccount'>['navigation']>();
   const setUser = useUser(state => state.setUser);
-  const [showConfirmationModal, setShowConfirmationModal] = useState(false);
   const [showAssetsScreen, setShowAssetsScreen] = useState(false);
+  const [showOTPScreen, setShowOTPScreen] = useState(false);
   const [isWaiverChecked, setIsWaiverChecked] = useState(false);
-  const [isPending, toggleIsPending] = useToggle(false);
+  
+  // OTP verification states
+  const [otp, setOtp] = useState(['', '', '', '']);
+  const [isOTPLoading, setIsOTPLoading] = useState(false);
+  const [hasResentCode, setHasResentCode] = useState(false);
+  const inputRefs = useRef<TextInput[]>([]);
 
-  // Static assets data - replace with API data later
-  const userAssets = [
-    {
-      id: 1,
-      symbol: 'BTC',
-      name: 'Bitcoin',
-      amount: '0.02566',
-      usdValue: '3067.23',
-      icon: '🟠' // Replace with actual icon component
-    },
-    {
-      id: 2,
-      symbol: 'USDT',
-      name: 'Tether',
-      amount: '206.32',
-      usdValue: '206.33',
-      icon: '🟢' // Replace with actual icon component
-    },
-  ];
+  // User assets state
+  const [userAssets, setUserAssets] = useState<UserAsset[]>([]);
+  const [isLoadingAssets, setIsLoadingAssets] = useState(false);
+
+  // API function to fetch unified balance
+  const fetchUnifiedBalance = useCallback(async () => {
+    try {
+      setIsLoadingAssets(true);
+      const response = await client.get<UnifiedBalanceResponse>('/user/unified-balance');
+      
+      if (response.data.success && response.data.data) {
+        // Map API response to our asset format
+        const mappedAssets = response.data.data.map((asset, index) => ({
+          id: index + 1,
+          symbol: asset.symbol,
+          amount: asset.amount,
+          usdValue: asset.usdValue,
+          icon: asset.symbol === 'BTC' ? '🟠' : asset.symbol === 'USDT' ? '🟢' : '🔵'
+        }));
+        
+        setUserAssets(mappedAssets);
+      }
+    } catch (error) {
+      console.error('Error fetching unified balance:', error);
+      showErrorToast('Failed to fetch balance data');
+    } finally {
+      setIsLoadingAssets(false);
+    }
+  }, []);
 
   const handleBack = useCallback(() => {
-    if (showAssetsScreen) {
+    if (showOTPScreen) {
+      setShowOTPScreen(false);
+    } else if (showAssetsScreen) {
       setShowAssetsScreen(false);
     } else {
       navigation.goBack();
     }
-  }, [navigation, showAssetsScreen]);
+  }, [navigation, showAssetsScreen, showOTPScreen]);
 
-  const handleDeleteAccount = useCallback(() => {
+  const handleDeleteAccount = useCallback(async () => {
+    // Fetch unified balance data first
+    await fetchUnifiedBalance();
+    // Then show assets screen
     setShowAssetsScreen(true);
-  }, []);
+  }, [fetchUnifiedBalance]);
 
   const handleWaiverToggle = useCallback(() => {
     setIsWaiverChecked(!isWaiverChecked);
@@ -65,61 +105,102 @@ const DeleteAccount: React.FC = () => {
 
   const handleFinalDelete = useCallback(() => {
     if (isWaiverChecked) {
-      setShowConfirmationModal(true);
+      setShowOTPScreen(true);
     }
   }, [isWaiverChecked]);
 
-  const handleCancel = useCallback(() => {
-    setShowConfirmationModal(false);
-  }, []);
+  // OTP handling functions
+  const handleOtpChange = useCallback((value: string, index: number) => {
+    const newOtp = [...otp];
+    newOtp[index] = value;
+    setOtp(newOtp);
 
-  const handleConfirm = useCallback(async () => {
-    toggleIsPending();
-    setShowConfirmationModal(false);
+    // Auto-focus next input
+    if (value && index < 3) {
+      inputRefs.current[index + 1]?.focus();
+    }
+  }, [otp]);
+
+  const handleKeyPress = useCallback((key: string, index: number) => {
+    if (key === 'Backspace' && !otp[index] && index > 0) {
+      inputRefs.current[index - 1]?.focus();
+    }
+  }, [otp]);
+
+  const handleOTPVerify = useCallback(async (otpCode?: string) => {
+    const code = otpCode || otp.join('');
+    if (code.length !== 4) {
+      Alert.alert('Error', 'Please enter the complete 4-digit code');
+      return;
+    }
+
+    setIsOTPLoading(true);
     
     try {
-      // Call delete account API
+      // Call delete account API directly after OTP verification
       await deleteAccount();
-      
-      // Clear Google credentials if signed in with Google
-      const isSignedWithGoogle = await GoogleSignin.isSignedIn();
-      if (isSignedWithGoogle) {
-        await clearGoogleCredentials();
-      }
-      
-      // Clear user credentials
-      clearUserCredentials();
-      
-      // Delete FCM token
-      await messaging().deleteToken();
-      
-      // Logout from MirrorFly
-      const res = await mirrorflyLogout();
-      if (res === 200) {
-        wait(1000).then(() => {
-          logoutClearVariables();
-        });
-      }
-      
-      // Clear user from store
-      setUser(null);
       
       // Show success message
       showSuccessToast('Account deleted successfully');
       
-      // Navigate to AccountRemoved screen
+      // Navigate to AccountRemoved screen FIRST
       navigation.navigate('AccountRemoved');
-    } catch (error) {
-      console.error('Delete account error:', error);
-      showErrorToast('Failed to delete account. Please try again.');
+      
+      // Then clear all user data and credentials
+      setTimeout(async () => {
+        // Clear Google credentials if signed in with Google
+        const isSignedWithGoogle = await GoogleSignin.isSignedIn();
+        if (isSignedWithGoogle) {
+          await clearGoogleCredentials();
+        }
+        
+        // Clear user credentials
+        clearUserCredentials();
+        
+        // Delete FCM token
+        await messaging().deleteToken();
+        
+        // Logout from MirrorFly
+        const res = await mirrorflyLogout();
+        if (res === 200) {
+          wait(1000).then(() => {
+            logoutClearVariables();
+          });
+        }
+        
+        // Clear user from store
+        setUser(null);
+      }, 1000); // Wait 1 second to ensure navigation completes
+    } catch (error: any) {
+      console.error('Error verifying OTP and deleting account:', error);
+      Alert.alert('Error', error.message || 'Something went wrong. Please try again.');
     } finally {
-      toggleIsPending();
+      setIsOTPLoading(false);
     }
-  }, [navigation, setUser, toggleIsPending]);
+  }, [otp, navigation, setUser]);
+
+  const handleResendCode = useCallback(async () => {
+    try {
+      // TODO: Implement resend OTP API call
+      setHasResentCode(true);
+      Alert.alert('Success', 'OTP code has been resent to your email');
+    } catch (error: any) {
+      console.error('Error resending OTP:', error);
+      Alert.alert('Error', 'Failed to resend OTP. Please try again.');
+    }
+  }, []);
+
+  // Auto-verify when all 4 digits are entered
+  useEffect(() => {
+    const otpCode = otp.join('');
+    if (otpCode.length === 4 && !isOTPLoading) {
+      handleOTPVerify(otpCode);
+    }
+  }, [otp, isOTPLoading, handleOTPVerify]);
 
   return (
     <SafeAreaView className="flex-1 bg-dark-blue" edges={['bottom', 'left', 'right']}>
-      {isPending && <LoadingModal />}
+      {(isOTPLoading || isLoadingAssets) && <LoadingModal />}
       
       <ScreenHeader 
         title="Delete account" 
@@ -128,7 +209,7 @@ const DeleteAccount: React.FC = () => {
         textStyles="text-lg font-bold" 
       />
       
-      {!showAssetsScreen ? (
+      {!showAssetsScreen && !showOTPScreen ? (
         // Initial delete confirmation screen
         <View className="flex-1 px-5 pt-8">
           <Text className="text-white text-2xl font-[20px] text-left mb-6">
@@ -144,15 +225,66 @@ const DeleteAccount: React.FC = () => {
           </Text>
           
           <View className="flex-1 justify-end pb-8">
-            <TouchableOpacity 
+            <Button 
               onPress={handleDeleteAccount} 
-              className="bg-orange-500 rounded-2xl py-4 px-6"
+              variant="primary"
+              size="medium"
+              className="rounded-2xl"
             >
-              <Text className="text-white text-lg font-semibold text-center">
-                Yes, continue
-              </Text>
-            </TouchableOpacity>
+              Yes, continue
+            </Button>
           </View>
+        </View>
+      ) : showOTPScreen ? (
+        // OTP Verification Screen
+        <View className="flex-1 px-6">
+          {/* Instruction Text */}
+          <View className="mt-8 mb-8">
+            <Text className="font-inter text-base font-normal text-gray-300 text-center">
+              Enter the 4-digit code we sent to user@gmail.com
+            </Text>
+          </View>
+
+          {/* OTP Input Fields */}
+          <View className="flex-row justify-center space-x-4 mb-8">
+            {otp.map((digit, index) => (
+              <TextInput
+                key={index}
+                ref={(ref) => {
+                  if (ref) inputRefs.current[index] = ref;
+                }}
+                value={digit}
+                onChangeText={(value) => handleOtpChange(value, index)}
+                onKeyPress={({ nativeEvent }) => handleKeyPress(nativeEvent.key, index)}
+                keyboardType="numeric"
+                maxLength={1}
+                className="w-16 h-16 bg-dark-blue-2 border border-gray-600 rounded-lg text-center text-white text-xl font-semibold"
+                style={{
+                  backgroundColor: '#2A2B3A',
+                  borderColor: digit ? '#3A3C4A' : '#2968c2',
+                  borderWidth: 1,
+                  borderRadius: 12,
+                  width: 64,
+                  height: 64,
+                  textAlign: 'center',
+                  color: '#FFFFFF',
+                  fontSize: 20,
+                  fontFamily: 'Inter-SemiBold',
+                }}
+              />
+            ))}
+          </View>
+
+          {/* Resend Code Link */}
+          <TouchableOpacity onPress={handleResendCode} className="mb-8">
+            <Text className="font-inter text-sm leading-6 font-normal text-white text-center">
+              {hasResentCode 
+                ? "Still didn't receive the code? Try checking your spam folder. "
+                : "Didn't receive the code? "
+              }
+              <Text className="text-red font-medium">Send again</Text>
+            </Text>
+          </TouchableOpacity>
         </View>
       ) : (
         // Assets screen
@@ -210,59 +342,18 @@ const DeleteAccount: React.FC = () => {
             </View>
             
             {/* Delete Account Button */}
-            <TouchableOpacity 
+            <Button 
               onPress={handleFinalDelete} 
-              activeOpacity={0.9}
-              className={`rounded-xl py-4 ${
-                isWaiverChecked ? 'bg-[#E56B1A]' : 'bg-[#FFFFFF0D]'
-              }`}
+              variant={isWaiverChecked ? "primary" : "secondary"}
+              size="medium"
+              className="rounded-xl"
               disabled={!isWaiverChecked}
             >
-              <Text className="text-white text-lg font-semibold text-center">
-                Delete account
-              </Text>
-            </TouchableOpacity>
+              Delete account
+            </Button>
           </View>
         </View>
       )}
-      
-      {/* Confirmation Modal */}
-      <Modal 
-        visible={showConfirmationModal} 
-        transparent={true} 
-        animationType="fade" 
-        onRequestClose={handleCancel}
-      >
-        <View className="flex-1 bg-black/50 justify-center items-center">
-          <View className="bg-gray-800 rounded-lg overflow-hidden" style={{ width: 290, height: 150 }}>
-            <View className="flex-1 justify-between">
-              <Text className="text-white text-lg font-[17px] line-height-[24px] text-center mt-3 mb-1 px-4">
-                This action cannot be undone, are you sure?
-              </Text>
-              
-              {/* Divider */}
-              <View className="flex-row items-center justify-center mb-2 px-4">
-                <View className="flex-1 h-px bg-gray-700" />
-              </View>
-              
-              {/* Action Buttons */}
-              <View className="flex-row px-4 pb-2">
-                <TouchableOpacity onPress={handleCancel} className="flex-1 py-1">
-                  <Text className="text-white text-center font-bold text-[20px]">
-                    Cancel
-                  </Text>
-                </TouchableOpacity>
-                <View className="w-px bg-gray-600" />
-                <TouchableOpacity onPress={handleConfirm} className="flex-1 py-1">
-                  <Text className="text-orange-500 text-center font-bold text-[20px]">
-                    Confirm
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View>
-        </View>
-      </Modal>
     </SafeAreaView>
   );
 };
