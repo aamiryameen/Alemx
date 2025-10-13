@@ -87,9 +87,25 @@ const BiometricLoginButton = ({
       } else {
         Toast.show({ type: 'error', text1: 'Could not retrieve credentials.' });
       }
-    } catch (error) {
+    } catch (error: any) {
       console.log('Biometric login failed:', error);
-      Toast.show({ type: 'error', text1: 'Authentication failed.' });
+      
+      // Handle different types of errors
+      let errorMessage = 'Authentication failed.';
+      
+      if (error?.response?.data?.error) {
+        errorMessage = error.response.data.error;
+      } else if (error?.response?.data?.message) {
+        errorMessage = error.response.data.message;
+      } else if (error?.code === 'NETWORK_ERROR' || !error?.response) {
+        errorMessage = 'Please check your internet connection and try again.';
+      } else if (error?.message?.includes('Network Error') || error?.message?.includes('timeout')) {
+        errorMessage = 'Network error. Please check your connection and try again.';
+      } else if (error?.message) {
+        errorMessage = error.message;
+      }
+      
+      Toast.show({ type: 'error', text1: errorMessage });
     }
   };
 

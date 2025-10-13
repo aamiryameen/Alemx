@@ -103,11 +103,29 @@ const FacebookButton = ({ authType }: { authType: string }) => {
       }
 
       return response.data;
-    } catch (error) {
+    } catch (error: any) {
       if (axios.isAxiosError(error)) {
         console.error('Axios error:', error.response?.data || error.message);
+        
+        // Handle different types of errors
+        let errorMessage = 'Unable to register right now.';
+        
+        if (error?.response?.data?.error) {
+          errorMessage = error.response.data.error;
+        } else if (error?.response?.data?.message) {
+          errorMessage = error.response.data.message;
+        } else if (error?.code === 'NETWORK_ERROR' || !error?.response) {
+          errorMessage = 'Please check your internet connection and try again.';
+        } else if (error?.message?.includes('Network Error') || error?.message?.includes('timeout')) {
+          errorMessage = 'Network error. Please check your connection and try again.';
+        } else if (error?.message) {
+          errorMessage = error.message;
+        }
+        
+        showErrorToast(errorMessage);
       } else {
         console.error('Unknown error:', error);
+        showErrorToast('An unexpected error occurred. Please try again.');
       }
       return null;
     }
@@ -142,9 +160,21 @@ const FacebookButton = ({ authType }: { authType: string }) => {
       } else {
         showErrorToast('Unable to login right now');
       }
-    } catch (error) {
-      // @ts-ignore
-      const errorMessage = error?.response?.data.error;
+    } catch (error: any) {
+      // Handle different types of errors
+      let errorMessage = 'Unable to login right now.';
+      
+      if (error?.response?.data?.error) {
+        errorMessage = error.response.data.error;
+      } else if (error?.response?.data?.message) {
+        errorMessage = error.response.data.message;
+      } else if (error?.code === 'NETWORK_ERROR' || !error?.response) {
+        errorMessage = 'Please check your internet connection and try again.';
+      } else if (error?.message?.includes('Network Error') || error?.message?.includes('timeout')) {
+        errorMessage = 'Network error. Please check your connection and try again.';
+      } else if (error?.message) {
+        errorMessage = error.message;
+      }
 
       showErrorToast(errorMessage);
     }

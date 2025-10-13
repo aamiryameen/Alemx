@@ -76,9 +76,7 @@ export const blockUsers = async (userIds: string[], privacySection: string): Pro
       blocked_user_id: userIds,
       privacy_section: apiPrivacySection
     };
-    console.log(">>>>>>>>>>>>>>>>>>>>", requestBody)
     const response = await client.post('/settings/privacy/blocked-users', requestBody)
-    console.log(">>>>>>>>>>>>>>>>>>+++++++++>>", response.data)
     return response.data
   } catch (error: any) {
     console.error('Error blocking users:', error)

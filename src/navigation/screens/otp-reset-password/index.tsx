@@ -71,10 +71,14 @@ function OTPResetPasswordScreen({ navigation, route }: AuthStackScreenProps<'OTP
           user_id,
         });
       } else {
-        showErrorToast();
+        showErrorToast('Invalid OTP code. Please try again.');
       }
-    } catch {
-      showErrorToast()
+    } catch (error: any) {
+      console.error('OTP verification error:', error);
+      
+      // Handle different types of errors
+      let errorMessage = 'Invalid OTP code. Please try again.';
+      showErrorToast(errorMessage);
     }
   }
 
