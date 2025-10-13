@@ -8,5 +8,6 @@ export async function changeWhoCanSeeReel(
   const res = await client.patch(
     `${ReelsConfig.changeWhoCanSee}${reelId}&privacy=${data}`
   );
+  console.log('res>>>>>>>>>>>>>>>', res.data);
   return res.data;
 }

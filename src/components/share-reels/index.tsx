@@ -286,20 +286,24 @@ function ShareReels({
   }
 
   function renderButton() {
-    return links.map((item, index) => (
-      <View className='flex-col items-center mx-3'>
-        <TouchableOpacity
-          className={`rounded-full max-w-[60px] max-h-[60px] w-[60px] h-[60px] items-center justify-center ${
-            item.bg && 'bg-gray-2 p-[18px]'
-          }`}
-          onPress={item.onPress}>
-          {item.icon}
-        </TouchableOpacity>
-        <Text className='font-sans font-medium text-sm text-lm-primary mt-2'>
-          {item.title}
-        </Text>
+    return (
+      <View className='flex-row'>
+        {links.map((item, index) => (
+          <View key={index} className='flex-col items-center mx-3'>
+            <TouchableOpacity
+              className={`rounded-full max-w-[60px] max-h-[60px] w-[60px] h-[60px] items-center justify-center ${
+                item.bg && 'bg-gray-2 p-[18px]'
+              }`}
+              onPress={item.onPress}>
+              {item.icon}
+            </TouchableOpacity>
+            <Text className='font-sans font-medium text-sm text-lm-primary mt-2'>
+              {item.title}
+            </Text>
+          </View>
+        ))}
       </View>
-    ));
+    );
   }
 
   function handleCopy() {

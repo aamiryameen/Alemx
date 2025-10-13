@@ -36,6 +36,7 @@ interface PollReelProps {
   reelId: string;
   whoCanSee: 'CLOSE_FRIENDS' | 'EVERYONE' | 'FOLLOWERS';
   blocked_people?: Record<string, string>;
+  onChangeWhoCanSee?: (val: 'CLOSE_FRIENDS' | 'EVERYONE' | 'FOLLOWERS') => void;
 }
 
 const screenHeight = Dimensions.get('window').height;
@@ -45,12 +46,13 @@ function ChangeWhoCanSeeReel({
   sheetRef,
   reelId,
   whoCanSee,
-  blocked_people
+  blocked_people,
+  onChangeWhoCanSee
 }: PollReelProps) {
   const [step, setStep] = useState(1);
   const [tempWhoCanSee, setTempWhoCanSee] = useState<
     'CLOSE_FRIENDS' | 'EVERYONE' | 'FOLLOWERS'
-  >(whoCanSee);
+  >(whoCanSee || 'EVERYONE');
   const [tempBlockedUsers, setTempBlockedUsers] = useState<
     {
       id: string;
@@ -120,13 +122,14 @@ function ChangeWhoCanSeeReel({
   }
 
   function handlePressCloseFriends() {
+    console.log('user>>>>>>>>>>>>>>>>><<<<<<<<<<<<<<<', user);
     if (
       user &&
       user.close_friends &&
       Object.keys(user.close_friends).length !== 0
     ) {
-      handleChangeWhoCanSee('CLOSE_FRIENDS');
       setTempWhoCanSee('CLOSE_FRIENDS');
+      handleChangeWhoCanSee('CLOSE_FRIENDS');
     } else {
       setStep(2);
     }
@@ -134,10 +137,11 @@ function ChangeWhoCanSeeReel({
 
   async function handleSaveCloseFriends() {
     if (tempCloseFriends) {
+      console.log('>>>>>>>>>>>>>>>tempCloseFriends>><<<<<<<<<<<<<<<', tempCloseFriends);
       try {
         const data = { user_ids: tempCloseFriends };
         const res = await changeCloseFriends(data);
-
+        console.log('res>>>>>>>>>>>>>>>><<<<<<<<<<<<<<<', res);
         if (res.success && res.data) {
           setStep(1);
         }
@@ -176,16 +180,27 @@ function ChangeWhoCanSeeReel({
     if (reelId) {
       try {
         await changeWhoCanSeeReel(reelId, data);
-        handleSheetDismiss();
+        setTempWhoCanSee(data); // 👈 ye line zaroor lagao
+        onChangeWhoCanSee?.(data); // 👈 ye bhi zaroor lagao
+        setTimeout(() => {
+          handleSheetDismiss();
+        }, 500);
       } catch (error) {
         console.log('Error changing who can see', error);
+        setTempWhoCanSee(whoCanSee);
       }
     }
   }
+  
 
   useEffect(() => {
-    setTempWhoCanSee(whoCanSee);
-  }, [whoCanSee]);
+    if (whoCanSee && whoCanSee !== tempWhoCanSee) {
+      setTempWhoCanSee(whoCanSee);
+    } else if (!whoCanSee && tempWhoCanSee !== 'EVERYONE') {
+      // If whoCanSee is undefined, default to EVERYONE
+      setTempWhoCanSee('EVERYONE');
+    }
+  }, [whoCanSee, tempWhoCanSee]);
 
   useEffect(() => {
     if (!blocked_people) return;
@@ -220,8 +235,8 @@ function ChangeWhoCanSeeReel({
           <TouchableOpacity
             className='flex-row items-center justify-between py-[19px] px-[6px]'
             onPress={() => {
-              handleChangeWhoCanSee('EVERYONE');
               setTempWhoCanSee('EVERYONE');
+              handleChangeWhoCanSee('EVERYONE');
             }}>
             <View className='flex-row items-center '>
               <EyeIcon />
@@ -241,8 +256,8 @@ function ChangeWhoCanSeeReel({
           <TouchableOpacity
             className='flex-row items-center justify-between py-[19px] px-[6px]'
             onPress={() => {
-              handleChangeWhoCanSee('FOLLOWERS');
               setTempWhoCanSee('FOLLOWERS');
+              handleChangeWhoCanSee('FOLLOWERS');
             }}>
             <View className='flex-row items-center '>
               <CoupPeopleIcon />
@@ -305,9 +320,9 @@ function ChangeWhoCanSeeReel({
               </Text>
             </TouchableOpacity>
             {tempBlockedUsers && tempBlockedUsers.length !== 0 && (
-              <ScrollView className='h-full mt-4'>
-                {tempBlockedUsers.map(user => (
-                  <View className='flex-row items-center my-[10px]'>
+              <View className='mt-4'>
+                {tempBlockedUsers.map((user, index) => (
+                  <View key={user.id || index} className='flex-row items-center my-[10px]'>
                     <UserAvatar
                       category={'GRAY'}
                       className='w-10 h-10'
@@ -318,7 +333,7 @@ function ChangeWhoCanSeeReel({
                     </Text>
                   </View>
                 ))}
-              </ScrollView>
+              </View>
             )}
           </View>
         </View>
