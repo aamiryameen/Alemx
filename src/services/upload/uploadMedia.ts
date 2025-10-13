@@ -18,7 +18,7 @@ type MediaFile = {
   }
   
   const uploadMedia = async (
-    media: MediaFile,
+    media: MediaFile | any, // for flexibility
     resource: 'posts' | 'stories' | 'reels' | 'musics' | 'comments',
     is_paid: boolean,
     additionalData: AdditionalData = {}

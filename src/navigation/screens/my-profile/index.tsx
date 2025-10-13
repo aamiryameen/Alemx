@@ -129,7 +129,7 @@ function MyProfileScreen({
 
   const handleSendMenuPress = useCallback(() => {
     sendMenuSheetRef.current?.present();
-    navigation.navigate('myProfileSettings');
+    // navigation.navigate('myProfileSettings');
   }, []);
 
   const handleControllersPress = useCallback(() => {
