@@ -252,11 +252,13 @@ const AddSelectedFriendsScreen: React.FC = () => {
         title="Selected friends"
         customHandle={handleBack}
         rightComponent={
-          <TouchableOpacity onPress={handleClearAll}>
-            <TextPrimary className="text-white text-base font-int-regular">
-              Clear all
-            </TextPrimary>
-          </TouchableOpacity>
+          (selectedUsers.length > 0 || newlySelectedUsers.length > 0) ? (
+            <TouchableOpacity onPress={handleClearAll}>
+              <TextPrimary className="text-white text-base font-int-regular">
+                Clear all
+              </TextPrimary>
+            </TouchableOpacity>
+          ) : null
         }
         textContainerStyles="ml-12"
         textStyles="text-lg font-bold"

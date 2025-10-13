@@ -121,15 +121,15 @@ function BottomTabs() {
         />
         <Tab.Screen
           name='ActionButton'
-          component={() => null}
           options={{
             tabBarButton: props => (
               <View {...props}>
                 <TabBarActionButton />
               </View>
             )
-          }}
-        />
+          }}>
+          {() => null}
+        </Tab.Screen>
         <Tab.Screen
           name='ReelsStack'
           component={ReelsStack}

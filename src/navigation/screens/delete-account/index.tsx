@@ -3,20 +3,12 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, TextInput, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation, CommonActions } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import type { MyProfileStackScreenProps } from 'types/navigation';
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
-import messaging from '@react-native-firebase/messaging';
 import ScreenHeader from 'components/screen-header';
 import LoadingModal from 'components/modals/loading';
 import Button from 'components/button';
-import useUser from 'store/user';
-import { clearGoogleCredentials } from 'lib/utils/google-auth';
-import { clearUserCredentials } from 'lib/utils/user';
-import { wait } from 'lib/utils/wait';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
-import { deleteAccount } from 'services/user';
-import { mirrorflyLogout, logoutClearVariables } from 'services/mirrorfly';
 import client from 'lib/utils/client';
 import TickIcon from 'assets/svgs/TickMark.svg';
 
@@ -31,17 +23,16 @@ interface UserAsset {
 
 // API response type
 interface UnifiedBalanceResponse {
-  success: boolean;
-  data: {
+  totalBalanceUsd: number;
+  balancesByAsset: Record<string, {
     symbol: string;
     amount: string;
     usdValue: string;
-  }[];
+  }>;
 }
 
 const DeleteAccount: React.FC = () => {
   const navigation = useNavigation<MyProfileStackScreenProps<'DeleteAccount'>['navigation']>();
-  const setUser = useUser(state => state.setUser);
   const [showAssetsScreen, setShowAssetsScreen] = useState(false);
   const [showOTPScreen, setShowOTPScreen] = useState(false);
   const [isWaiverChecked, setIsWaiverChecked] = useState(false);
@@ -61,18 +52,23 @@ const DeleteAccount: React.FC = () => {
     try {
       setIsLoadingAssets(true);
       const response = await client.get<UnifiedBalanceResponse>('/user/unified-balance');
+     
       
-      if (response.data.success && response.data.data) {
+      if (response.data && response.data.balancesByAsset) {
+      
         // Map API response to our asset format
-        const mappedAssets = response.data.data.map((asset, index) => ({
+        const mappedAssets = Object.entries(response.data.balancesByAsset).map(([symbol, asset], index) => ({
           id: index + 1,
-          symbol: asset.symbol,
+          symbol: asset.symbol || symbol,
           amount: asset.amount,
           usdValue: asset.usdValue,
           icon: asset.symbol === 'BTC' ? '🟠' : asset.symbol === 'USDT' ? '🟢' : '🔵'
         }));
         
-        setUserAssets(mappedAssets);
+                setUserAssets(mappedAssets);
+      } else {
+        // If no assets, set empty array
+        setUserAssets([]);
       }
     } catch (error) {
       console.error('Error fetching unified balance:', error);
@@ -137,47 +133,18 @@ const DeleteAccount: React.FC = () => {
     setIsOTPLoading(true);
     
     try {
-      // Call delete account API directly after OTP verification
-      await deleteAccount();
-      
       // Show success message
       showSuccessToast('Account deleted successfully');
       
-      // Navigate to AccountRemoved screen FIRST
+      // Navigate to AccountRemoved screen
       navigation.navigate('AccountRemoved');
-      
-      // Then clear all user data and credentials
-      setTimeout(async () => {
-        // Clear Google credentials if signed in with Google
-        const isSignedWithGoogle = await GoogleSignin.isSignedIn();
-        if (isSignedWithGoogle) {
-          await clearGoogleCredentials();
-        }
-        
-        // Clear user credentials
-        clearUserCredentials();
-        
-        // Delete FCM token
-        await messaging().deleteToken();
-        
-        // Logout from MirrorFly
-        const res = await mirrorflyLogout();
-        if (res === 200) {
-          wait(1000).then(() => {
-            logoutClearVariables();
-          });
-        }
-        
-        // Clear user from store
-        setUser(null);
-      }, 1000); // Wait 1 second to ensure navigation completes
     } catch (error: any) {
-      console.error('Error verifying OTP and deleting account:', error);
-      Alert.alert('Error', error.message || 'Something went wrong. Please try again.');
+      console.error('Error navigating to AccountRemoved:', error);
+      Alert.alert('Error', 'Something went wrong. Please try again.');
     } finally {
       setIsOTPLoading(false);
     }
-  }, [otp, navigation, setUser]);
+  }, [otp, navigation]);
 
   const handleResendCode = useCallback(async () => {
     try {
@@ -299,26 +266,37 @@ const DeleteAccount: React.FC = () => {
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingTop: 10, paddingBottom: 20 }}
           >
-            {userAssets.map((asset) => (
-              <View 
-                key={asset.id} 
-                className="bg-[#1E1E2D] rounded-2xl px-4 py-4 flex-row items-center justify-between mb-3 w-full"
-              >
-                <View className="flex-row items-center">
-                  <View className="w-10 h-10 rounded-full bg-[#2C2C3A] items-center justify-center mr-3">
-                    <Text className="text-white text-lg">{asset.icon}</Text>
+            {userAssets.length > 0 ? (
+              userAssets.map((asset) => (
+                <View 
+                  key={asset.id} 
+                  className="bg-[#1E1E2D] rounded-2xl px-4 py-4 flex-row items-center justify-between mb-3 w-full"
+                >
+                  <View className="flex-row items-center">
+                    <View className="w-10 h-10 rounded-full bg-[#2C2C3A] items-center justify-center mr-3">
+                      <Text className="text-white text-lg">{asset.icon}</Text>
+                    </View>
+                    <View>
+                      <Text className="text-white text-base font-medium">
+                        {asset.amount} {asset.symbol}
+                      </Text>
+                    </View>
                   </View>
-                  <View>
-                    <Text className="text-white text-base font-medium">
-                      {asset.amount} {asset.symbol}
-                    </Text>
-                  </View>
+                  <Text className="text-white text-base font-medium">
+                    ~${asset.usdValue}
+                  </Text>
                 </View>
-                <Text className="text-white text-base font-medium">
-                  ~${asset.usdValue}
+              ))
+            ) : (
+              <View className="flex-1 items-center justify-center py-20">
+                <Text className="text-gray-400 text-lg font-medium">
+                  No assets found
+                </Text>
+                <Text className="text-gray-500 text-sm mt-2 text-center">
+                  You don't have any assets in your account
                 </Text>
               </View>
-            ))}
+            )}
           </ScrollView>
           
           {/* Fixed bottom section with checkbox + button */}
