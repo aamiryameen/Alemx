@@ -55,6 +55,7 @@ import CopyText from 'assets/svgs/copyText.svg';
 import ReportIcon from 'assets/svgs/report-reels.svg';
 import BlackListIcon from 'assets/svgs/blackList.svg';
 import AudioVideoIcon from 'assets/svgs/audio-video.svg';
+import RemoveStartIcon from 'assets/svgs/RemoveStarIcon.svg';
 import PostNotificationIcon from  'assets/svgs/post-notification.svg';
 import ReelNotificationIcon from 'assets/svgs/reels.svg';
 import PostLockIcon from 'assets/svgs/postLockIcon.svg'
@@ -139,21 +140,24 @@ function PublicProfileScreen({
       onPress: () => handleSelectedFriend(publicUser?.user_id ?? '', publicUser?.is_selected_friend ?? false)
     },
     {
-      icon: <CopyText color='rgba(255, 255, 255, 1)' />,
-      text: true ? 'Copy' : 'copy',
-      textColor: '#FFFFFF',
-      onPress: () => handleCopyUserProfile()
-    },
-    {
-      icon: (
-        <View className='pl-[3px]'>
-          <StarIcon color='rgba(255, 255, 255, 1)' width={20} height={20} />
-        </View>
-      ),
+      icon: publicUser?.is_star ?
+       <RemoveStartIcon color='rgba(255, 255, 255, 1)' width={20} height={20}  /> 
+       :  <StarIcon color='rgba(255, 255, 255, 1)' width={20} height={20} />,
+      //  (
+      //   <View className='pl-[3px]'>
+      //     <StarIcon color='rgba(255, 255, 255, 1)' width={20} height={20} />
+      //   </View>
+      // ),
       text: publicUser?.is_star ? 'Remove a star' : 'Give a star',
       textColor: '#FFFFFF',
       onPress: () =>
         publicUser?.is_star ? handleDeleteStarUser() : handleAssignStarUser()
+    },
+    {
+      icon: <CopyText color='rgba(255, 255, 255, 1)' />,
+      text: true ? 'Copy link' : 'Copy link',
+      textColor: '#FFFFFF',
+      onPress: () => handleCopyUserProfile()
     },
     {
       icon: <ReportIcon color='rgba(255, 128, 0, 1)' />,
@@ -400,11 +404,26 @@ function PublicProfileScreen({
     },
     onSuccess: () => {
       refetch();
-      showSuccessToast('You have successfully given a star to a user');
+      show({
+        message: 'Star Given!',
+        type: 'success',
+        autoHide: true,
+        position: 'center',
+        textWeight: 'bold',
+        textColor: 'white'
+      });
       handleSheetDismiss();
     },
     onError: (e: any) => {
-      console.log('Error delete stared user: ' + e);
+      console.log('Error adding star user: ' + e);
+      show({
+        message: 'Failed to add star',
+        type: 'error',
+        autoHide: true,
+        position: 'center',
+        textWeight: 'bold',
+        textColor: 'white'
+      });
     }
   });
 
@@ -420,11 +439,26 @@ function PublicProfileScreen({
     },
     onSuccess: () => {
       refetch();
-      showSuccessToast('Star user successfully removed');
+      show({
+        message: 'Star Removed!',
+        type: 'success',
+        autoHide: true,
+        position: 'center',
+        textWeight: 'bold',
+        textColor: 'white'
+      });
       handleSheetDismiss();
     },
     onError: (e: any) => {
-      console.log('Error delete stared user: ' + e);
+      console.log('Error removing star user: ' + e);
+      show({
+        message: 'Failed to remove star',
+        type: 'error',
+        autoHide: true,
+        position: 'center',
+        textWeight: 'bold',
+        textColor: 'white'
+      });
     }
   });
 
@@ -571,7 +605,7 @@ function PublicProfileScreen({
       } else if (!publicUser?.is_blocked && publicUser?.user_id) {
         await blockUserMutation.mutateAsync([publicUser?.user_id]);
         show({
-          message: 'User was blocked',
+          message: 'User is blocked',
           type: 'success',
           autoHide: true,
           position: 'center',
@@ -635,6 +669,7 @@ function PublicProfileScreen({
           </View>
           <View className='flex-row items-center justify-between gap-5'>
           {!isOwner && !publicUser?.blocked_by && publicUser?.is_following && (
+                
             <TouchableOpacity
               className='bg-white-alpha w-10 h-10 rounded-full p-2 items-center justify-center'
               onPress={handleBellNotification}
@@ -643,11 +678,16 @@ function PublicProfileScreen({
               <NotificationIcon />
             </TouchableOpacity>
           )}
+           {!isOwner && !publicUser?.is_private && (
             <IconButton
-                  className='relative  bg-white-alpha h-10 w-10 rounded-full  border-0'
-                  onPress={handleMenuPress}>
-                  <PointsIcon color='white' width={24} height={24} />
-                </IconButton>
+            className='relative  bg-white-alpha h-10 w-10 rounded-full  border-0'
+            onPress={handleMenuPress}>
+            <PointsIcon color='white' width={24} height={24} />
+            </IconButton>
+           )}
+           
+              
+               
           </View>
           </View>
           <View className='mt-[-60px] rounded-tl-[50px] bg-[#131420] rounded-tr-[50px]'>
@@ -663,17 +703,24 @@ function PublicProfileScreen({
                 'border-gray-400'  // default fallback
               } rounded-full mt-[-50px]`}
             />
-            <View className='flex-row items-center justify-center'>
+            <View className='flex-row gap-2 items-center justify-center'>
+              <View>
               <Title className='text-2xl text-center mt-4'>
                 {publicUser?.username}
               </Title>
+              </View>
+             
               {publicUser?.is_star && (
+
+              <View className='border flex-row items-center justify-center gap-2 border-[#F6B51E] rounded-3xl  pl-0 pr-3   w-auto relative top-2'>
                 <StarFullIcon
                   color='#FFC700'
                   width={20}
                   height={20}
-                  className='mt-[18px]'
+                  className=' -top-1'
                 />
+                <Text className='text-[#F6B51E] text-[16px] font-bold  relative top-[-4px] font-int-medium'>{publicUser?.total_stars}</Text>
+                </View>
               )}
             </View>
             <TextPrimary className='text-center text-[#FFFFFFCC] text-[15px] font-normal font-int-regular  mb-1 '>
