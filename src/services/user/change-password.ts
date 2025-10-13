@@ -61,17 +61,12 @@ export interface ChangePasswordResponse {
 }
 
 export const changePassword = async (data: ChangePasswordRequest): Promise<ChangePasswordResponse> => {
-  try {
-
-const objBody = {
+  const objBody = {
     current_password: data.current_password,
     new_password: data.new_password,
     otp_code: data.otp_code
-}
-    const response = await client.post('/user/change-password', objBody);
-    return response.data;
-  } catch (error: any) {
-    console.error('Error changing password:', error);
-    throw new Error(error.response?.data?.message || 'Failed to change password');
   }
+  
+  const response = await client.post('/user/change-password', objBody);
+  return response.data;
 }

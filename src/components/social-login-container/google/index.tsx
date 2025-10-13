@@ -112,11 +112,24 @@ function GoogleButton({ authType }: Props) {
         showErrorToast('Unable to register right now');
       }
 
-    } catch (error) {
-      // @ts-ignore
-      const errorMessage = error?.response?.data.error;
-
+    } catch (error: any) {
       setLoading(false);
+      
+      // Handle different types of errors
+      let errorMessage = 'Unable to register right now.';
+      
+      if (error?.response?.data?.error) {
+        errorMessage = error.response.data.error;
+      } else if (error?.response?.data?.message) {
+        errorMessage = error.response.data.message;
+      } else if (error?.code === 'NETWORK_ERROR' || !error?.response) {
+        errorMessage = 'Please check your internet connection and try again.';
+      } else if (error?.message?.includes('Network Error') || error?.message?.includes('timeout')) {
+        errorMessage = 'Network error. Please check your connection and try again.';
+      } else if (error?.message) {
+        errorMessage = error.message;
+      }
+      
       showErrorToast(errorMessage);
     }
   }
@@ -142,11 +155,24 @@ function GoogleButton({ authType }: Props) {
       } else {
         showErrorToast('Unable to login right now');
       }
-    } catch (error) {
-      // @ts-ignore
-      const errorMessage = error?.response?.data.error;
-
+    } catch (error: any) {
       setLoading(false);
+      
+      // Handle different types of errors
+      let errorMessage = 'Unable to login right now.';
+      
+      if (error?.response?.data?.error) {
+        errorMessage = error.response.data.error;
+      } else if (error?.response?.data?.message) {
+        errorMessage = error.response.data.message;
+      } else if (error?.code === 'NETWORK_ERROR' || !error?.response) {
+        errorMessage = 'Please check your internet connection and try again.';
+      } else if (error?.message?.includes('Network Error') || error?.message?.includes('timeout')) {
+        errorMessage = 'Network error. Please check your connection and try again.';
+      } else if (error?.message) {
+        errorMessage = error.message;
+      }
+      
       showErrorToast(errorMessage);
     }
   }
