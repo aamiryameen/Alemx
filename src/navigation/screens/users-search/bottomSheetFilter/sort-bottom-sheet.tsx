@@ -18,8 +18,8 @@ const sortBy = [
     value: 'most_popular'
   },
   {
-    title: 'Trinding now',
-    value: 'trinding_now'
+    title: 'Trending now',
+    value: 'trending_now'
   }
 ];
 
