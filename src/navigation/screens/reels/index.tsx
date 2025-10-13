@@ -877,7 +877,7 @@ function ReelsScreen({ route }: ReelsStackScreenProps<'Reels'>) {
     });
   };
 
-  function renderItem({ item }: { item: ReelsData }) {
+  function renderItem({ item }: { item: ReelsData }) {  
     const isActive = reelsData[currentIndex]?.id === item.id;
     const isVideo =
       item.reel_images[0]?.images.image_url.endsWith('.mp4') ||
