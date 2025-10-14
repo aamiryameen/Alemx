@@ -1,9 +1,6 @@
 import React from 'react';
 
-import { Pressable, Text, TouchableOpacity, View } from 'react-native';
-import Modal from 'react-native-modal';
-import { BlurView } from '@react-native-community/blur';
-import FastImage from 'react-native-fast-image';
+import { Pressable, Text, TouchableOpacity, View, Modal, Image } from 'react-native';
 import Video from 'react-native-video';
 
 import UserAvatar from 'components/avatar/user';
@@ -35,6 +32,11 @@ function ViewMediaPopup({
 }: ViewMediaPopupProps) {
   const navigation = useNavigation();
   const ownUser = useUser(state => state.user);
+  
+  console.log('ViewMediaPopup received media URL:', media);
+  console.log('ViewMediaPopup URL type:', typeof media);
+  console.log('ViewMediaPopup URL length:', media?.length);
+  console.log('ViewMediaPopup URL starts with http:', media?.startsWith('http'));
 
   function handleRedirectToProfile() {
     setIsOpen();
@@ -56,124 +58,188 @@ function ViewMediaPopup({
 
   return (
     <Modal
-      isVisible={isOpen}
-      onBackdropPress={setIsOpen}
-      onBackButtonPress={setIsOpen}
-      backdropOpacity={1}
-      animationIn='fadeIn'
-      animationOut='fadeOut'
-      customBackdrop={
-        <Pressable
-          style={{
-            flex: 1,
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0
-          }}
-          onPress={setIsOpen}>
-          <BlurView
-            style={{
-              flex: 1
-            }}
-            blurType='dark'
-            blurAmount={25}
-            reducedTransparencyFallbackColor='black'
-          />
-        </Pressable>
-      }>
-      <View className='flex-1 justify-center items-center'>
-        <View className='w-full h-[538px] relative'>
-          {isVideo(media) ? (
-            <Video
-              source={{ uri: media }}
+      visible={isOpen}
+      transparent={true}
+      animationType="fade"
+      onRequestClose={setIsOpen}>
+      <Pressable
+        style={{
+          flex: 1,
+          backgroundColor: 'rgba(0, 0, 0, 0.8)',
+          justifyContent: 'center',
+          alignItems: 'center'
+        }}
+        onPress={setIsOpen}>
+        <View style={{ flex: 1, width: '100%', justifyContent: 'center', alignItems: 'center' }}>
+          <View style={{ width: '100%', flex: 1, position: 'relative' }}>
+            {isVideo(media) ? (
+              <TouchableOpacity 
+                style={{ width: '100%', height: '100%', backgroundColor: 'transparent', justifyContent: 'center', alignItems: 'center' }}
+                activeOpacity={1}
+                onPress={() => {
+                  // Video click handler - you can add play/pause logic here if needed
+                  console.log('Video area clicked');
+                }}
+              >
+                <Video
+                  source={{ uri: media }}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    borderRadius: 12
+                  }}
+                  resizeMode='contain'
+                  repeat={true}
+                  controls={true}
+                  paused={false}
+                  volume={1.0}
+                  rate={1.0}
+                  ignoreSilentSwitch="ignore"
+                  playInBackground={false}
+                  playWhenInactive={false}
+                  onError={(error) => {
+                    console.log('Video error:', error);
+                    console.log('Failed to load video URL:', media);
+                  }}
+                  onLoad={() => {
+                    console.log('Video loaded successfully:', media);
+                  }}
+                  onLoadStart={() => {
+                    console.log('Video loading started:', media);
+                  }}
+                  // onLoadEnd={() => {
+                  //   console.log('Video loading ended:', media);
+                  // }}
+                  onReadyForDisplay={() => {
+                    console.log('Video ready for display:', media);
+                  }}
+                />
+              </TouchableOpacity>
+            ) : (
+              <View style={{ width: '100%', height: '100%', backgroundColor: 'transparent', justifyContent: 'center', alignItems: 'center',}}>
+                {media ? (
+                  <Image
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      borderRadius: 12
+                    }}
+                    source={{ uri: media }}
+                    resizeMode='contain'
+                    onError={(error) => {
+                      console.log('Image error:', error);
+                      console.log('Failed to load image URL:', media);
+                    }}
+                    onLoad={() => {
+                      console.log('Image loaded successfully:', media);
+                    }}
+                    onLoadStart={() => {
+                      console.log('Image loading started:', media);
+                    }}
+                    onLoadEnd={() => {
+                      console.log('Image loading ended:', media);
+                    }}
+                  />
+                ) : (
+                  <View style={{ justifyContent: 'center', alignItems: 'center' }}>
+                    <Text style={{ color: '#666', fontSize: 16, textAlign: 'center' }}>
+                      No image available
+                    </Text>
+                    <Text style={{ color: '#999', fontSize: 12, textAlign: 'center', marginTop: 8 }}>
+                      Media URL: {media || 'null'}
+                    </Text>
+                  </View>
+                )}
+              </View>
+            )}
+            
+            {/* <IconButton
               style={{
-                width: '100%',
-                height: '100%'
+                position: 'absolute',
+                top: 50,
+                right: 20,
+                width: 32,
+                height: 32,
+                borderRadius: 16,
+                backgroundColor: 'rgba(0, 0, 0, 0.5)',
+                alignItems: 'center',
+                justifyContent: 'center'
               }}
-              resizeMode='cover'
-              repeat
-              controls={false}
-              className='rounded-2xl overflow-hidden'
-              volume={1}
-            />
-          ) : (
-            <FastImage
-              className='w-full object-contain rounded-2xl h-full'
-              source={{
-                uri: media,
-                priority: FastImage.priority.normal
-              }}
-              resizeMode={FastImage.resizeMode.cover}
-            />
-          )}
-
-          <IconButton
-            className='absolute top-3 right-3 w-6 h-6 rounded-full bg-gray-5'
-            onPress={setIsOpen}>
-            <CloseIcon />
-          </IconButton>
+              onPress={setIsOpen}>
+              <CloseIcon width={16} height={16} color="white" />
+            </IconButton> */}
+          </View>
+          
+          <View style={{ 
+            position: 'absolute', 
+            bottom: 0, 
+            left: 0, 
+            right: 0, 
+            backgroundColor: 'rgba(0, 0, 0, 0.7)',
+            paddingHorizontal: 20,
+            paddingVertical: 15
+          }}>
+            <View className='flex-row items-center justify-between w-full'>
+              <View className='flex-row items-center'>
+                <UserAvatar
+                  category={'GRAY'}
+                  className='w-10 h-10'
+                  source={{
+                    uri: user?.profile_photo
+                  }}
+                />
+                <View className='ml-2'>
+                  <Text className='font-inter text-sm font-light text-white'>
+                    {user?.username}
+                  </Text>
+                </View>
+              </View>
+              <TouchableOpacity
+                className='flex-row items-center'
+                onPress={handleRedirectToProfile}>
+                <Text className='font-inter text-xs font-normal text-white mr-2'>
+                  View profile
+                </Text>
+                <ArrowIcon color='white' />
+              </TouchableOpacity>
+            </View>
+            {!isPost && (
+              <View
+                className='flex-row items-start w-full mt-4'
+                style={{
+                  gap: 46
+                }}>
+                <View>
+                  <Text className='font-inter text-xs font-normal text-gray-300'>
+                    Purchase date
+                  </Text>
+                  <Text className='font-inter text-base font-medium text-white'>
+                    01.01.2024
+                  </Text>
+                </View>
+                <View>
+                  <Text className='font-inter text-xs font-normal text-gray-300'>
+                    Price
+                  </Text>
+                  <Text className='font-inter text-base font-medium text-white'>
+                    $10
+                  </Text>
+                </View>
+              </View>
+            )}
+            {!isPost && (
+              <View className='w-full mt-4'>
+                <TouchableOpacity className='flex-row items-center w-[78px]'>
+                  <TrashIcon color='white' />
+                  <Text className='font-inter text-xs font-normal text-white ml-2'>
+                    Remove
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </View>
         </View>
-        <View className='mt-5 flex-row items-center justify-between w-full'>
-          <View className='flex-row items-center'>
-            <UserAvatar
-              category={'GRAY'}
-              className='w-10 h-10'
-              source={{
-                uri: user?.profile_photo
-              }}
-            />
-            <View className='ml-2'>
-              <Text className='font-inter text-sm font-light text-lm-primary'>
-                {user?.username}
-              </Text>
-            </View>
-          </View>
-          <TouchableOpacity
-            className='flex-row items-center'
-            onPress={handleRedirectToProfile}>
-            <Text className='font-inter text-xs font-normal text-gray-19 mr-2'>
-              View profile
-            </Text>
-            <ArrowIcon color='#717171' />
-          </TouchableOpacity>
-        </View>
-        {!isPost && (
-          <View
-            className='flex-row items-start w-full mt-6'
-            style={{
-              gap: 46
-            }}>
-            <View>
-              <Text className='font-inter text-xs font-normal text-gray-1'>
-                Purchase date
-              </Text>
-              <Text className='font-inter text-base font-medium text-lm-primary'>
-                01.01.2024
-              </Text>
-            </View>
-            <View>
-              <Text className='font-inter text-xs font-normal text-gray-1'>
-                Price
-              </Text>
-              <Text className='font-inter text-base font-medium text-lm-primary'>
-                $10
-              </Text>
-            </View>
-          </View>
-        )}
-        {!isPost && (
-          <View className='w-full mt-6'>
-            <TouchableOpacity className='flex-row items-center w-[78px]'>
-              <TrashIcon color='#717171' />
-              <Text className='font-inter text-xs font-normal text-lm-primary ml-2'>
-                Remove
-              </Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </View>
+      </Pressable>
     </Modal>
   );
 }

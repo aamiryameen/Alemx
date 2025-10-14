@@ -48,6 +48,7 @@ interface Step3MonetizationProps {
   setCurrentStep: (step: number) => void;
   setView: (view: 'intro' | 'settings') => void;
 }
+
 const Step3_Monetization = ({
   profileData,
   setProfileData,
@@ -62,42 +63,51 @@ const Step3_Monetization = ({
     videoCall: { enabled: false, price: '' }
   });
   const [isStepValid, setIsStepValid] = useState(false);
-  const [isLoading, setIsLoding] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
   useEffect(() => {
     if (profileData.user?.settings) {
       setMonetizationState(profileData.user.settings);
     }
   }, [profileData]);
+
   useEffect(() => {
     const isEnabled = Object.values(monetizationState).some(
       option => option.enabled && option.price !== ''
     );
     setIsStepValid(isEnabled);
-  }, [monetizationState, setIsStepValid]);
+  }, [monetizationState]);
 
   const handleContinue = async () => {
     if (monetizationState.messages.enabled || monetizationState.reply.enabled) {
-      setIsLoding(true);
+      setIsLoading(true);
       const data = {
         message_price: Number(monetizationState.messages.price) || null,
         reply_price: Number(monetizationState.reply.price) || null
       };
-      setMonetizationState(prev => ({
-        ...prev,
-        messages: { ...prev.messages, enabled: true },
-        reply: { ...prev.reply, enabled: true }
-      }));
+      
+      const updatedSettings = {
+        ...monetizationState,
+        messages: { ...monetizationState.messages, enabled: true },
+        reply: { ...monetizationState.reply, enabled: true }
+      };
+      
+      setMonetizationState(updatedSettings);
       setProfileData({
-        user: { ...profileData.user, settings: monetizationState }
+        user: { ...profileData.user, settings: updatedSettings }
       });
+      
       const res = await updateSettingsMessage(data);
 
       if (res) {
-        setIsLoding(false);
+        setIsLoading(false);
         setCurrentStep(4);
+      } else {
+        setIsLoading(false);
       }
     }
   };
+
   if (view === 'intro') {
     return (
       <View className='flex-1 justify-center justify-between items-center'>
@@ -121,7 +131,7 @@ const Step3_Monetization = ({
           handleContinue={() => setView('settings')}
           disabled={false}
           title='Set up now'
-          className='bg-[#d 634e]'
+          className='bg-[#d634e]'
         />
       </View>
     );
@@ -131,11 +141,11 @@ const Step3_Monetization = ({
     <KeyboardAvoid className='flex-1'>
       {isLoading && <LoadingModal />}
       <View className='flex-1 justify-between'>
-        <View className=''>
+        <View className='flex-1'>
           <TextPrimary className='text-center text-txt-dm-secondary mb-8 max-w-[290px] mx-auto'>
             Enable the options you wish to charge for. Set prices individually.
           </TextPrimary>
-          <ScrollView className='flex-1'>
+          <ScrollView className='flex-1' showsVerticalScrollIndicator={false}>
             {MONETIZATION_OPTIONS.map(option => (
               <MonetizationItem
                 key={option.id}
@@ -147,10 +157,10 @@ const Step3_Monetization = ({
           </ScrollView>
         </View>
         <BtnSubmit
-          handleContinue={() => handleContinue()}
+          handleContinue={handleContinue}
           disabled={!isStepValid}
           title='Next'
-          className='bg-[#d 634e]'
+          className='bg-[#d634e]'
         />
       </View>
     </KeyboardAvoid>

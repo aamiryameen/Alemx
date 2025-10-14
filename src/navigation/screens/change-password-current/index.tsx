@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { MyProfileStackScreenProps } from 'types/navigation';
@@ -9,11 +9,13 @@ import CustomTextInput from 'components/CustomTextInput';
 import IconButton from 'components/icon-button';
 import LoadingModal from 'components/modals/loading';
 import useUser from 'store/user';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 
 // Icons
 import EyeIcon from 'assets/svgs/passwordShowIcon.svg';
 import LockIcon from 'assets/svgs/passwordLockIcon.svg';
 import { useGetOTP } from 'services/user/use-change-password';
+import useCheckCurrentPassword from 'services/user/use-check-current-password';
 
 const ChangePasswordCurrentScreen: React.FC = () => {
   const navigation = useNavigation<MyProfileStackScreenProps<'ChangePasswordCurrent'>['navigation']>();
@@ -26,6 +28,7 @@ const ChangePasswordCurrentScreen: React.FC = () => {
   
   // API hooks
   const getForgotPasswordOTPMutation = useGetOTP();
+  const checkCurrentPasswordMutation = useCheckCurrentPassword();
 
   const handleBack = useCallback(() => {
     navigation.goBack();
@@ -33,38 +36,43 @@ const ChangePasswordCurrentScreen: React.FC = () => {
 
   const handleContinue = useCallback(async () => {
     if (!password.trim()) {
-      Alert.alert('Error', 'Please enter your current password');
+      showErrorToast('Please enter your current password');
       return;
     }
 
     setIsLoading(true);
     
     try {
+      // First verify current password
+      await checkCurrentPasswordMutation.mutateAsync(password);
+      
+      // If password is correct, get OTP
       const otpResult = await getForgotPasswordOTPMutation.mutateAsync({
         purpose: 'CHANGE_PASSWORD'
       });
+      
       if (otpResult.status === 'success') {
+        showSuccessToast('OTP sent successfully!');
         navigation.navigate('ChangePasswordOTP', {
           user_id: user?.user_id!,
           identity: user?.email!,
           current_password: password
         });
-        
-      }else {
-        Alert.alert('Error', 'Failed to send OTP. Please try again.');
-        return;
+      } else {
+        showErrorToast('Failed to send OTP. Please try again.');
       }
-
-      // Navigate to OTP screen with user data
-     
 
     } catch (error: any) {
       console.error('Error verifying current password:', error);
-      Alert.alert('Error', error.message || 'Something went wrong. Please try again.');
+      
+      // Handle different types of errors
+      let errorMessage = 'Invalid password. Please try again.';
+     
+      showErrorToast(errorMessage);
     } finally {
       setIsLoading(false);
     }
-  }, [password, navigation]);
+  }, [password, navigation, checkCurrentPasswordMutation, getForgotPasswordOTPMutation, user]);
 
   const isContinueDisabled = !password.trim();
 

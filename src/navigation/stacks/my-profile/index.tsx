@@ -32,6 +32,7 @@ import TransactionHistoryScreen from 'navigation/screens/transaction-history';
 import AttentionPriceMessageScreen from 'navigation/screens/attention-price-message';
 import MyPrivacySettings from 'navigation/screens/my-privacy-settings';
 import PrivacySettingDetail from 'navigation/screens/privacy-setting-detail';
+import AddPeople from 'navigation/screens/add-people';
 import MyProfileSettings from 'navigation/screens/my-profile-settings';
 import AboutAlemXScreen from 'navigation/screens/about-alemx';
 import TermsAndConditionsScreen from 'navigation/screens/terms-and-conditions';
@@ -42,7 +43,8 @@ import ChangePasswordSuccessScreen from 'navigation/screens/change-password-succ
 import DeleteAccountScreen from 'navigation/screens/delete-account';
 import AccountRemovedScreen from 'navigation/screens/account-removed';
 import PrivacyPolicyScreen from 'navigation/screens/privacy-policy';
-import AddPeople from 'navigation/screens/add-people';
+import PaidAttention from 'navigation/screens/profile-settings/PaidAttention';
+import ProfileAttentionPrice from 'navigation/screens/profile-settings/ProfileAttentionPrice';
 
 const Stack = createNativeStackNavigator<MyProfileStackParamList>();
 
@@ -55,7 +57,8 @@ function MyProfileStack() {
         }}>
         <Stack.Screen name='Profile' component={MyProfileScreen} />
         <Stack.Screen name='EditProfile' component={EditProfileScreen} />
-
+        <Stack.Screen name='PaidAttention' component={PaidAttention} />
+        <Stack.Screen name='ProfileAttentionPrice' component={ProfileAttentionPrice} />
         <Stack.Screen name='myPrivacySettings' component={MyPrivacySettings} />
         <Stack.Screen name='privacySettingDetail' component={PrivacySettingDetail} />
         <Stack.Screen name='addPeople' component={AddPeople} />

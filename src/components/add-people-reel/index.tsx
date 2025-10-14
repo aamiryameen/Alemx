@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { View, Dimensions, TouchableOpacity, Text } from 'react-native';
+import { View, Dimensions, TouchableOpacity, Text, FlatList } from 'react-native';
 
-import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { FlashList } from '@shopify/flash-list';
+
+import { BottomSheetModal, BottomSheetFlatList } from '@gorhom/bottom-sheet';
 
 import ActionSheet from 'components/bottom-sheets/action-sheet';
 import SearchReels from 'components/search-reels';
@@ -101,86 +101,64 @@ function AddPeopleReel({ sheetRef, reel, setReel }: PollReelProps) {
       bg='rgba(19, 20, 32, 1)'
       btnClose
       title='Add people'>
-      <View className='flex-1 relative'>
-        <TouchableOpacity className='absolute top-[-27px] right-0'>
-          <Text
-            className={`font-inter font-normal text-[17px] ${
-              tempUsers.length !== 0 ? 'text-lm-primary' : 'text-gray-21'
-            }`}
-            onPress={handleSavePeople}>
-            Done
-          </Text>
-        </TouchableOpacity>
-        <View className='mt-[19px] mb-4'>
+      <View className='flex-1'>
+        <View className='flex-row justify-between items-center mb-4'>
+          <View className='flex-1' />
+          <TouchableOpacity>
+            <Text
+              className={`font-inter font-normal text-[17px] ${
+                tempUsers.length !== 0 ? 'text-lm-primary' : 'text-gray-21'
+              }`}
+              onPress={handleSavePeople}>
+              Done
+            </Text>
+          </TouchableOpacity>
+        </View>
+        <View className='mb-4'>
           <SearchReels value={searchValue} handleChange={handleSearch} />
         </View>
-        <FlashList
-          data={users}
-          estimatedItemSize={200}
-          keyExtractor={item => item.id.toString()}
-          ListHeaderComponent={<></>}
-          showsVerticalScrollIndicator={false}
-          extraData={tempUsers}
-          renderItem={({ item }) => (
-            // <TouchableOpacity
-            //   className='flex-row items-center justify-between my-[9px]'
-            //   onPress={() => toggleActiveUser({
-
-            //   })}>
-            //   <View className='flex-row items-center'>
-            //     <UserAvatar
-            //       category={'GRAY'}
-            //       className='w-10 h-10'
-            //       source={{ uri: item?.profile_photo as string }}
-            //     />
-            //     <Text className='font-sans font-normal text-base text-lm-primary ml-4'>
-            //       {item?.nickname}
-            //     </Text>
-            //   </View>
-            //   <View
-            //     className={`w-[26px] h-[26px] rounded-full p-[6px] border ${
-            //       tempUsers.includes(item.id.toString())
-            //         ? 'border-red-8'
-            //         : 'border-gray-21'
-            //     }`}>
-            //     {tempUsers.includes(item.id.toString()) && (
-            //       <View className='w-full h-full bg-red-8 rounded-full' />
-            //     )}
-            //   </View>
-            // </TouchableOpacity>
-            <TouchableOpacity
-              className='flex-row items-center justify-between my-[9px]'
-              onPress={() =>
-                toggleActiveUser({
-                  id: item.id,
-                  nickname: item.nickname,
-                  profile_photo: item.profile_photo as string
-                })
-              }>
-              <View className='flex-row items-center'>
-                <UserAvatar
-                  category={'GRAY'}
-                  className='w-10 h-10'
-                  source={{ uri: item?.profile_photo as string }}
-                />
-                <Text className='font-sans font-normal text-base text-lm-primary ml-4'>
-                  {item?.nickname}
-                </Text>
-              </View>
-              <View
-                className={`w-[26px] h-[26px] rounded-full p-[6px] border ${
-                  tempUsers.some(u => u.id === item.id)
-                    ? 'border-red-8'
-                    : 'border-gray-21'
-                }`}>
-                {tempUsers.some(u => u.id === item.id) && (
-                  <View className='w-full h-full bg-red-8 rounded-full' />
-                )}
-              </View>
-            </TouchableOpacity>
+        <View className='flex-1'>
+  <BottomSheetFlatList
+    data={users}
+    keyExtractor={item => item.id.toString()}
+    showsVerticalScrollIndicator={true}
+    extraData={tempUsers}
+    contentContainerStyle={{ paddingBottom: 40 }}
+    renderItem={({ item }) => (
+      <TouchableOpacity
+        className='flex-row items-center justify-between my-[9px]'
+        onPress={() =>
+          toggleActiveUser({
+            id: item.id,
+            nickname: item.nickname,
+            profile_photo: item.profile_photo as string
+          })
+        }>
+        <View className='flex-row items-center'>
+          <UserAvatar
+            category={'GRAY'}
+            className='w-10 h-10'
+            source={{ uri: item?.profile_photo as string }}
+          />
+          <Text className='font-sans font-normal text-base text-lm-primary ml-4'>
+            {item?.nickname}
+          </Text>
+        </View>
+        <View
+          className={`w-[26px] h-[26px] rounded-full p-[6px] border ${
+            tempUsers.some(u => u.id === item.id)
+              ? 'border-red-8'
+              : 'border-gray-21'
+          }`}>
+          {tempUsers.some(u => u.id === item.id) && (
+            <View className='w-full h-full bg-red-8 rounded-full' />
           )}
-          onEndReachedThreshold={0.5}
-        />
+        </View>
+      </TouchableOpacity>
+    )}
+  />
+</View>
+
       </View>
     </ActionSheet>
   );
