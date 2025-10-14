@@ -186,19 +186,26 @@ function EditProfileScreen({
     toggleDateOpen();
   }, [setValue, toggleDateOpen]);
 
-  const handleSaveChanges = useCallback(async (data: EditProfileFormData) => {
-    setIsLoading(true);
-    
-    try {
-      const requestData = {
-        nickname: data.nickname,
-        firstname: data.firstname,
-        lastname: data.lastname,
-        gender: data.gender as 'male' | 'female',
-        birthdate: formatDateToCustomFormat(data.birthdate),
-        profile_photo: data.profile_photo,
-        wallpaper: null,
-      };
+  const handleSaveChanges = useCallback(
+    async (data: EditProfileFormData) => {
+      if (
+        !data.nickname.trim() ||
+        !data.firstname.trim() ||
+        !data.lastname.trim()
+      ) {
+        Alert.alert('Error', 'Please fill in all required fields');
+        return;
+      }
+
+      if (!data.gender) {
+        Alert.alert('Error', 'Please select your gender');
+        return;
+      }
+
+      if (!data.birthdate) {
+        Alert.alert('Error', 'Please select your date of birth');
+        return;
+      }
 
       setIsLoading(true);
 
