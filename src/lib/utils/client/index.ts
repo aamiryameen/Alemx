@@ -2,6 +2,7 @@ import axios from 'axios';
 import { BASE_URL } from '@env';
 import { getAccessToken } from 'lib/utils/user';
 
+console.log('BASE_URL........<<<<', BASE_URL);
 const client = axios.create({
   baseURL: BASE_URL,
   timeout: 300000, // 5 minutes for large uploads

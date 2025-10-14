@@ -63,7 +63,6 @@ import { unlikeReel } from 'services/reels/unlike-reel';
 import { reportReel } from 'services/reels/report-reel';
 import {
   addToBookmarksReel,
-  notInterestedReel,
   removeFromBookmarksReel
 } from 'services/reels/add-to-bookmarks';
 import { getOneReel } from 'services/reels/get-one-reel';

@@ -42,10 +42,14 @@ function ReportActionSheet({
   }, [sheetRef]);
 
   function handleClickReason(value: string) {
+    console.log('Reason clicked:', value);
+    console.log('Current reason:', reason);
     if (value === reason) {
       setReason(null);
+      console.log('Reason deselected');
     } else {
       setReason(value as typeof reason);
+      console.log('Reason selected:', value);
     }
   }
 

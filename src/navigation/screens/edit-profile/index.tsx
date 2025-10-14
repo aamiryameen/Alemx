@@ -98,7 +98,6 @@ function EditProfileScreen({
       const nameParts = user.username ? user.username.split(' ') : ['', ''];
       const firstname = nameParts[0] || '';
       const lastname = nameParts.slice(1).join(' ') || '';
-
       // Create birthdate from user data - handle different date formats
       let birthdate = null;
       if (user.birthdate) {
@@ -119,7 +118,6 @@ function EditProfileScreen({
             // Try parsing as regular date string
             birthdate = new Date(user.birthdate);
           }
-
           // Check if date is valid
           if (isNaN(birthdate.getTime())) {
             birthdate = null;
@@ -129,7 +127,6 @@ function EditProfileScreen({
           birthdate = null;
         }
       }
-
       // Reset form with user data
       const formData = {
         nickname: user.nickname || '',
@@ -505,6 +502,7 @@ function EditProfileScreen({
       </Modal>
     </SafeAreaView>
   );
+
 }
 
 export default EditProfileScreen;

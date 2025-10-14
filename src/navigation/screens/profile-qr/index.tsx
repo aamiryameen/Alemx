@@ -29,7 +29,6 @@ const ProfileQr = ({ sheetRef }: { sheetRef: RefObject<BottomSheetModal> }) => {
     !isLoading && (
       <ActionSheetScroll 
         height={550} 
-        showCloseIcon={true}
         ref={sheetRef} 
         isLine
         enablePanDownToClose={false}
