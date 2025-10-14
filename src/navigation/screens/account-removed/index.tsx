@@ -3,11 +3,16 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, CommonActions } from '@react-navigation/native';
 import type { MyProfileStackScreenProps } from 'types/navigation';
+import useUser from 'store/user';
 
 const AccountRemoved: React.FC = () => {
   const navigation = useNavigation<MyProfileStackScreenProps<'AccountRemoved'>['navigation']>();
+  const setUser = useUser(state => state.setUser);
 
   const handleLogOut = () => {
+    // Clear user from store first
+    setUser(null);
+    
     // Navigate to login screen by resetting to AuthStack
     navigation.dispatch(
       CommonActions.reset({

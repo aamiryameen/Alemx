@@ -1568,6 +1568,12 @@ function MyReelsScreen({ route }: RootStackScreenProps<'MyReels'>) {
               | 'FOLLOWERS'
           }
           blocked_people={activeItem?.blocked_people}
+          onChangeWhoCanSee={(newStatus) => {
+            // Update the activeItem's privacy_status
+            if (activeItem) {
+              activeItem.privacy_status = newStatus;
+            }
+          }}
         />
         <PollReels
           sheetRef={pollSheetRef}

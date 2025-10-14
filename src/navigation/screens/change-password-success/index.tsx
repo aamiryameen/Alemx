@@ -34,7 +34,7 @@ const ChangePasswordSuccessScreen: React.FC = () => {
 
         {/* Continue Button */}
         <TouchableOpacity
-          className="bg-red rounded-xl h-14 w-full justify-center items-center"
+          className="bg-red-8 rounded-xl h-14 w-full justify-center items-center"
           onPress={handleContinue}
           activeOpacity={0.8}
         >

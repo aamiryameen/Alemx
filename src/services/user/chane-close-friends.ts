@@ -1,9 +1,17 @@
 import client from 'lib/utils/client';
 
-import { UserConfig } from 'services/user/config';
-
 export async function changeCloseFriends(data: { user_ids: string[] }) {
-  const res = await client.post(`${UserConfig.closeFriends}`, data);
+  console.log('data>>>>>>>>>>>>>>>>><<<<<<<<<<<<<<<', data);
+  
+  // Transform user_ids to friend_id as required by API
+  const requestData = {
+    friend_id: data.user_ids
+  };
+  
+  console.log('requestData>>>>>>>>>>>>>>>><<<<<<<<<<<<<<<', requestData);
+  
+  const res = await client.post('/close-friends/add', requestData);
+  console.log('res>>>>>>>>>>>>>>>><<<<<<<<<<<<<<<', res);
 
   return res.data;
 }

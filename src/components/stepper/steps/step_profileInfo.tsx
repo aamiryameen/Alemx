@@ -12,7 +12,8 @@ import {
   Pressable,
   Modal,
   UIManager,
-  findNodeHandle
+  findNodeHandle,
+  Alert
 } from 'react-native';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -491,10 +492,6 @@ const Step1_ProfileInfo = ({
     },
     errors => {
       console.log('Form errors:', errors);
-      Toast.show({
-        type: 'error',
-        text1: 'Please check your input and try again'
-      });
     }
   );
 
@@ -562,12 +559,13 @@ const Step1_ProfileInfo = ({
             </View>
 
             {errors.nickname && (
-              <TextSmall className='text-red text-left mt-1 absolute bottom-[-6px]'>
+              // ✅ This message will automatically show if nickname > 25 chars (Zod validation)
+              <TextSmall className=' text-red text-left absolute bottom-[-9px]'>
                 {errors.nickname?.message}
               </TextSmall>
             )}
           </View>
-          <View className='w-full relative'>
+          <View className='w-full relative mt-1'>
             <Controller
               control={control}
               name='firstname'
@@ -596,12 +594,13 @@ const Step1_ProfileInfo = ({
             />
 
             {errors.firstname && (
-              <TextSmall className='text-red text-left mt-1 absolute bottom-[-6px]'>
+              // ✅ This message will automatically show if firstname > 25 chars (Zod validation)
+              <TextSmall className=' text-red text-left absolute bottom-[-11px]'>
                 {errors.firstname?.message}
               </TextSmall>
             )}
           </View>
-          <View className='w-full relative'>
+          <View className='w-full relative mt-1'>
             <Controller
               control={control}
               name='lastname'
@@ -616,6 +615,7 @@ const Step1_ProfileInfo = ({
                   wrapperClassName='bg-[#181A2A]'
                   selectionColor='red'
                   onChangeText={text => {
+
                     onChange(text);
                     setProfileData((prev: any) => ({
                       user: { ...prev.user, lastname: text }
@@ -630,12 +630,13 @@ const Step1_ProfileInfo = ({
             />
 
             {errors.lastname && (
-              <TextSmall className='text-red text-left mt-1 absolute bottom-[-6px]'>
+              // ✅ This message will automatically show if lastname > 25 chars (Zod validation)
+              <TextSmall className=' text-red text-left absolute bottom-[-11px]'>
                 {errors.lastname?.message}
               </TextSmall>
             )}
           </View>
-          <View className='flex-row space-x-2 items-start mb-3 bg-[#1A1B2B]'>
+          <View className='flex-row space-x-2 items-start mb-3 mt-3 bg-[#12131f]'>
             <View className='flex-1'>
               <TextPrimary className='text-left text-txt-dm-secondary'>
                 Gender
@@ -697,37 +698,24 @@ const Step1_ProfileInfo = ({
                 animationType='fade'
                 onRequestClose={closeGenderDropdown}
                 statusBarTranslucent={IS_ANDROID}>
-                <Pressable className='flex-1' onPress={closeGenderDropdown}>
-                  <Pressable>
-                    <Animated.View
-                      style={[
-                        {
-                          position: 'absolute',
-                          bottom:
-                            genderSelectPosition.pageY && IS_ANDROID
-                              ? -genderSelectPosition.pageY - 20
-                              : -genderSelectPosition.pageY + 4,
-                          left: genderSelectPosition.pageX || 0,
-                          width: genderSelectPosition.width || 200,
-                          backgroundColor: '#2F3142',
-                          borderRadius: 16,
-                          overflow: 'hidden'
-                        },
-                        dropdownAnimatedStyle
-                      ]}>
-                      <TouchableOpacity
-                        onPress={() => handleGenderSelectPress('male')}
-                        className='bg-[#2F3142] p-4 max-h-[54px]'>
-                        <TextPrimary className='text-white'>Male</TextPrimary>
-                      </TouchableOpacity>
-                      <View className='h-[0.5px] bg-gray-600' />
-                      <TouchableOpacity
-                        onPress={() => handleGenderSelectPress('female')}
-                        className='bg-[#2F3142] p-4 max-h-[54px]'>
-                        <TextPrimary className='text-white'>Female</TextPrimary>
-                      </TouchableOpacity>
-                    </Animated.View>
-                  </Pressable>
+                <Pressable 
+                  className='flex-1 bg-black/50 items-start justify-end pb-40 pl-4'
+                  onPress={closeGenderDropdown}
+                >
+                  <View className='bg-gray-800 rounded-lg w-36 overflow-hidden'>
+                    <TouchableOpacity
+                      onPress={() => handleGenderSelectPress('male')}
+                      className='py-5 px-4 border-b border-gray-600'
+                    >
+                      <TextPrimary className='text-white text-center'>Male</TextPrimary>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => handleGenderSelectPress('female')}
+                      className='py-5 px-4'
+                    >
+                      <TextPrimary className='text-white text-center'>Female</TextPrimary>
+                    </TouchableOpacity>
+                  </View>
                 </Pressable>
               </Modal>
             </View>

@@ -14,6 +14,7 @@ import {
 } from 'react-native-safe-area-context';
 import { launchImageLibrary, type Asset } from 'react-native-image-picker';
 import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import IconButton from 'components/icon-button';
 import ProfileEditIcon from 'assets/svgs/profileEditIcon.svg';
 import DateInput from 'components/form/date-input';
@@ -21,6 +22,7 @@ import LoadingModal from 'components/modals/loading';
 import StyledFastImage from 'components/styled/fast-image';
 import TextInput from 'components/form/text-input';
 import useUser from 'store/user';
+import { editProfileSchema } from 'lib/validations/edit-profile';
 
 import { formatDateToCustomFormat } from 'lib/utils/date';
 import useToggle from 'hooks/useToggle';
@@ -78,6 +80,7 @@ function EditProfileScreen({
     reset,
     formState: { errors, isDirty }
   } = useForm<EditProfileFormData>({
+    resolver: zodResolver(editProfileSchema),
     defaultValues: {
       nickname: '',
       firstname: '',
@@ -85,8 +88,9 @@ function EditProfileScreen({
       gender: '',
       birthdate: null,
       profile_photo: null,
-      wallpaper: null
-    }
+      wallpaper: null,
+    },
+    mode: 'onChange'
   });
 
   const formData = watch();
@@ -180,28 +184,21 @@ function EditProfileScreen({
   const handleDateCancel = useCallback(() => {
     setValue('birthdate', null);
     toggleDateOpen();
-  }, []);
+  }, [setValue, toggleDateOpen]);
 
-  const handleSaveChanges = useCallback(
-    async (data: EditProfileFormData) => {
-      if (
-        !data.nickname.trim() ||
-        !data.firstname.trim() ||
-        !data.lastname.trim()
-      ) {
-        Alert.alert('Error', 'Please fill in all required fields');
-        return;
-      }
-
-      if (!data.gender) {
-        Alert.alert('Error', 'Please select your gender');
-        return;
-      }
-
-      if (!data.birthdate) {
-        Alert.alert('Error', 'Please select your date of birth');
-        return;
-      }
+  const handleSaveChanges = useCallback(async (data: EditProfileFormData) => {
+    setIsLoading(true);
+    
+    try {
+      const requestData = {
+        nickname: data.nickname,
+        firstname: data.firstname,
+        lastname: data.lastname,
+        gender: data.gender as 'male' | 'female',
+        birthdate: formatDateToCustomFormat(data.birthdate),
+        profile_photo: data.profile_photo,
+        wallpaper: null,
+      };
 
       setIsLoading(true);
 
@@ -335,8 +332,14 @@ function EditProfileScreen({
                   placeholderTextColor='#FFFFFFCC'
                 />
               )}
-            />
-          </View>
+              />
+            {/* ✅ This message will automatically show if nickname > 25 chars (Zod validation) */}
+            {errors.nickname && (
+              <Text className=' text-red text-left absolute bottom-[-11px]'>
+                {errors.nickname.message}
+              </Text>
+            )}
+            </View>
 
           {/* First Name */}
           <View>
@@ -353,11 +356,18 @@ function EditProfileScreen({
                   value={value}
                   onChangeText={onChange}
                   placeholder='Alex'
+             
                   className='rounded-lg h-12 px-4 text-[#FFFFFFCC] font-int-regular text-base'
                   placeholderTextColor='#FFFFFFCC'
                 />
               )}
             />
+            {/* ✅ This message will automatically show if firstname > 25 chars (Zod validation) */}
+            {errors.firstname && (
+              <Text className=' text-red text-left absolute bottom-[-11px]'>
+                {errors.firstname.message}
+              </Text>
+            )}
           </View>
 
           {/* Last Name */}
@@ -375,11 +385,18 @@ function EditProfileScreen({
                   value={value}
                   onChangeText={onChange}
                   placeholder='Skidanov'
+                
                   className='rounded-lg h-12 px-4 text-[#FFFFFFCC] font-int-regular text-base'
                   placeholderTextColor='#FFFFFFCC'
                 />
               )}
             />
+            {/* ✅ This message will automatically show if lastname > 25 chars (Zod validation) */}
+            {errors.lastname && (
+              <Text className=' text-red text-left absolute bottom-[-11px]'>
+                {errors.lastname.message}
+              </Text>
+            )}
           </View>
 
           {/* Gender and Date of Birth Row */}
@@ -439,9 +456,10 @@ function EditProfileScreen({
           <TouchableOpacity
             onPress={handleSubmit(handleSaveChanges)}
             className={`rounded-lg p-3 items-center justify-center ${
-              isDirty ? 'bg-[#d5334d]' : 'bg-[#FFFFFF0D]'
+              isDirty && !errors.nickname && !errors.firstname && !errors.lastname ? 'bg-[#d5334d]' : 'bg-[#FFFFFF0D]'
             }`}
-            disabled={!isDirty}>
+            disabled={!isDirty || !!errors.nickname || !!errors.firstname || !!errors.lastname}
+          >
             <Text className='text-white font-serif'>Save changes</Text>
           </TouchableOpacity>
         </View>
