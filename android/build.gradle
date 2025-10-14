@@ -12,16 +12,19 @@ buildscript {
         google()
         mavenCentral()
         maven { url "https://artifactory.img.ly/artifactory/imgly" }
+        maven { url "https://maven.google.com" }
+        maven { url "https://www.jitpack.io" }
+        maven { url "https://maven.pkg.github.com/facebook/react-native" }
     }
     dependencies {
-        classpath("com.android.tools.build:gradle")
+        classpath("com.android.tools.build:gradle:8.10.1")
         classpath("com.facebook.react:react-native-gradle-plugin")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.20")
         classpath("com.google.gms:google-services:4.4.3")
         classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.6'
-        classpath 'com.google.gms:google-services:4.4.0'
         classpath 'com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin:2.1.20-2.0.1'
         classpath 'ly.img.android.sdk:plugin:10.10.3'
+        classpath 'de.undercouch:gradle-download-task:5.4.0'
     }
  allprojects {
     repositories {

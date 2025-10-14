@@ -131,9 +131,6 @@ dependencies {
     }
 }
 
-apply plugin: 'ly.img.android.sdk'
-apply plugin: 'kotlin-android'
-
 // IMGLY SDK Configuration
 IMGLY.configure {
     modules {
