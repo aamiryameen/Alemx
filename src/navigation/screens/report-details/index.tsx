@@ -9,6 +9,7 @@ import {
   StatusBar,
   Alert,
   Image,
+  FlatList,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Asset, launchImageLibrary } from 'react-native-image-picker';
@@ -22,7 +23,7 @@ import Button from 'components/button';
 import BackIcon from 'assets/svgs/arrow-left.svg';
 import AddIcon from 'assets/svgs/add-circle.svg';
 import AddFileIcon from 'assets/svgs/addFileIcon.svg';
-import CloseIcon from 'assets/svgs/close.svg';
+import CloseIcon from 'assets/svgs/imageCloseIcon.svg';
 import { reportUser } from 'services/user/report-user';
 import { AppToastContext } from 'walletFeature/wallet/common/components/AppToast/context';
 
@@ -119,7 +120,6 @@ const ReportDetailsScreen = ({
       });
       
       console.log('Sending report data:', { jsonData, filesCount: attachments.length });
-      
       // Make the API call with the FormData
       await reportUser(formData);
        show({
@@ -130,6 +130,7 @@ const ReportDetailsScreen = ({
           textWeight: 'bold',
           textColor: 'white'
         });
+      // navigation.goBack();
       
     } catch (error) {
       console.error('Error submitting report:', error);
@@ -143,7 +144,7 @@ const ReportDetailsScreen = ({
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#121212]" edges={['top', 'left', 'right']}>
+    <SafeAreaView className="flex-1" edges={['top', 'left', 'right']}>
       <StatusBar barStyle="light-content" backgroundColor="#121212" />
       
       <KeyboardAvoidingView 
@@ -174,8 +175,8 @@ const ReportDetailsScreen = ({
           showsVerticalScrollIndicator={false}
         >
           {/* User Profile Card */}
-          <View className="border-none rounded-lg p-4 mb-6">
-            <View className="flex-row items-center">
+
+          <View className="flex-row items-center p-4 mb-6 bg-[#1c2034]  rounded-3xl border border-[#FFFFFF0D]">
               <ProfileScreenAvatar
                 category={userData.category || 'GRAY'}
                 imageUrl={userData.profilePhoto}
@@ -189,7 +190,7 @@ const ReportDetailsScreen = ({
                   Profile
                 </TextSecondary>
               </View>
-            </View>
+           
           </View>
 
           {/* Report Details */}
@@ -197,7 +198,7 @@ const ReportDetailsScreen = ({
             <TextPrimary className="text-white text-lg font-semibold font-int-semibold mb-2">
               {category.id}
             </TextPrimary>
-            <TextSecondary className="text-[#8E8E93] font-normal text-sm">
+            <TextSecondary className="text-white font-normal text-sm">
               {category.description}
             </TextSecondary>
           </View>
@@ -213,7 +214,7 @@ const ReportDetailsScreen = ({
               placeholderTextColor="#8E8E93"
               value={comment}
               onChangeText={setComment}
-              className="bg-[#1C1C1E] text-white rounded-lg p-4 text-base font-normal font-int-regular"
+              className="bg-[#1c2034] text-white  p-4 text-base font-normal font-int-regular rounded-3xl border border-[#FFFFFF0D] focus:border-blue-500"
               style={{
                 textAlignVertical: 'top',
                 minHeight: 120,
@@ -221,42 +222,56 @@ const ReportDetailsScreen = ({
             />
           </View>
 
-          {/* Attachments Display Section */}
-          {attachments.length > 0 && (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              className="flex-row space-x-2 mb-4"
-            >
-              {attachments.map((asset, index) => (
-                <View key={index} className="relative">
-                  <Image
-                    source={{ uri: asset.uri }}
-                    className="w-24 h-24 rounded-lg"
-                    resizeMode="cover"
-                  />
-                  <TouchableOpacity
-                    onPress={() => handleRemoveImage(index)}
-                    className="absolute -top-1 -right-1 bg-[#1C1C1E] rounded-full p-1"
-                  >
-                    <CloseIcon width={16} height={16} color="#FFFFFF" />
-                  </TouchableOpacity>
-                </View>
-              ))}
-            </ScrollView>
-          )}
-
           {/* Add Files Section */}
-          <TouchableOpacity 
-            onPress={handlePickImage}
-            className="flex-row items-center py-2"
-            disabled={attachments.length >= 4}
-          >
-            <AddFileIcon width={18} height={18}  />
-            <TextPrimary className='text-base font-int-semibold ml-2  text-white'>
-              Add files (optional)
-            </TextPrimary>
-          </TouchableOpacity>
+          <View className="mb-6">
+            <TouchableOpacity 
+              onPress={handlePickImage}
+              className="flex-row items-center py-1 mb-2"
+              disabled={attachments.length >= 4}
+            >
+              <AddFileIcon width={18} height={10} color="#FFFFFF" />
+              <TextPrimary className='text-base font-int-semibold ml-2 text-white'>
+                Add files (optional)
+              </TextPrimary>
+            </TouchableOpacity>
+            
+            {/* Attachments Grid */}
+            {attachments.length > 0 && (
+              <View className="mb-2">
+                <FlatList
+                  data={attachments}
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  keyExtractor={(_, index) => index.toString()}
+                  contentContainerStyle={{ paddingRight: 16 }}
+                  ItemSeparatorComponent={() => <View style={{ width: 12 }} />}
+                  renderItem={({ item: asset, index }) => (
+                    <View className="relative top-2">
+                      <Image
+                        source={{ uri: asset.uri }}
+                        className="w-24 h-24 rounded-3xl"
+                        resizeMode="cover"
+                      />
+                      <TouchableOpacity
+                        onPress={() => handleRemoveImage(index)}
+                        className="absolute -top-2 -right-2 bg-white rounded-full p-1.5"
+                        style={{
+                          elevation: 8,
+                          shadowColor: '#000',
+                          shadowOffset: { width: 0, height: 2 },
+                          shadowOpacity: 0.3,
+                          shadowRadius: 4,
+                        }}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                      >
+                        <CloseIcon width={12} height={12} />
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                />
+              </View>
+            )}
+          </View>
         </ScrollView>
 
         {/* Submit Button */}

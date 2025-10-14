@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import type { MyProfileStackScreenProps, MyProfileStackParamList } from 'types/navigation';
@@ -9,6 +9,7 @@ import CustomTextInput from 'components/CustomTextInput';
 import IconButton from 'components/icon-button';
 import LoadingModal from 'components/modals/loading';
 import { useChangePassword } from 'services/user/use-change-password';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 
 // Icons
 import EyeIcon from 'assets/svgs/passwordShowIcon.svg';
@@ -83,17 +84,17 @@ const ChangePasswordNewScreen: React.FC = () => {
 
   const handleUpdatePassword = useCallback(async () => {
     if (!newPassword.trim() || !confirmPassword.trim()) {
-      Alert.alert('Error', 'Please enter both passwords');
+      showErrorToast('Please enter both passwords');
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      Alert.alert('Error', 'Passwords do not match');
+      showErrorToast('Passwords do not match');
       return;
     }
 
     if (passwordStrength < 100) {
-      Alert.alert('Error', 'Password does not meet all requirements');
+      showErrorToast('Password does not meet all requirements');
       return;
     }
 
@@ -106,23 +107,53 @@ const ChangePasswordNewScreen: React.FC = () => {
         new_password: newPassword,
         otp_code: otp_code
       });
-
+console.log("result>>>>>>>>>><><>",result)
       if (result.success) {
-        // Navigate to success screen
+        // Show success message and navigate to success screen
+        showSuccessToast('Password updated successfully!');
         navigation.navigate('ChangePasswordSuccess');
       } else {
-        Alert.alert('Error', 'Failed to change password. Please try again.');
+        // Handle API response error
+        showErrorToast('Failed to change password. Please try again.');
       }
     } catch (error: any) {
       console.error('Error changing password:', error);
-      Alert.alert('Error', error.message || 'Something went wrong. Please try again.');
+      
+      // Handle different types of errors
+      let errorMessage = 'Failed to change password. Please try again.';
+      
+      if (error.response?.data?.error) {
+        if (error.response.data.error === 'OTPNotFound') {
+          errorMessage = 'Invalid OTP';
+        } else if (error.response.data.error.includes('same') || error.response.data.error.includes('current') || error.response.data.error.includes('new')) {
+          errorMessage = 'Please try other password';
+        } else {
+          errorMessage = error.response.data.error;
+        }
+      } else if (error.response?.data?.message) {
+        if (error.response.data.message.includes('same') || error.response.data.message.includes('current') || error.response.data.message.includes('new')) {
+          errorMessage = 'Please try other password';
+        } else {
+          errorMessage = error.response.data.message;
+        }
+      } else if (error.message) {
+        // Handle generic error messages
+        if (error.message.includes('Network Error') || error.message.includes('timeout')) {
+          errorMessage = 'Network error. Please check your connection and try again.';
+        } else if (error.message.includes('Failed to change password')) {
+          errorMessage = 'Failed to change password. Please try again.';
+        } else {
+          errorMessage = error.message;
+        }
+      }
+      
+      showErrorToast(errorMessage);
     } finally {
       setIsLoading(false);
     }
   }, [newPassword, confirmPassword, passwordStrength, current_password, otp_code, changePasswordMutation, navigation]);
 
-  const isUpdateDisabled = !newPassword.trim() || !confirmPassword.trim() || 
-                          newPassword !== confirmPassword || passwordStrength < 100;
+  const isUpdateDisabled = false; // Button always enabled
 
   const getStrengthColor = (strength: number) => {
     if (strength < 25) return '#FF4444';
@@ -231,45 +262,40 @@ const ChangePasswordNewScreen: React.FC = () => {
             placeholder="Confirm new password"
             secureTextEntry={!isConfirmPasswordVisible}
             leftIcon={<LockIcon width={20} height={20} color="#717171" />}
-            rightIcon={
-              <IconButton onPress={() => setIsConfirmPasswordVisible(!isConfirmPasswordVisible)}>
-                <EyeIcon width={20} height={20} color="#717171" />
-              </IconButton>
-            }
+            // rightIcon={
+              // <IconButton onPress={() => setIsConfirmPasswordVisible(!isConfirmPasswordVisible)}>
+              //   <EyeIcon width={20} height={20} color="#717171" />
+              // </IconButton>
+            // }
             containerStyle={{
               borderColor:
-                isConfirmPasswordFocused
-                  ? "#3B82F6" // Blue when focused
-                  : confirmPassword.length > 0
-                    ? newPassword === confirmPassword
-                      ? "#3B82F6" // ✅ Blue when passwords match
-                      : "#EF4444" // ❌ Red when passwords don't match
-                    : "#3A3C4A", // Default gray
+                confirmPassword.length > 0 && newPassword !== confirmPassword // 🔴 added condition
+                  ? "#EF4444" // show red border when error (passwords don't match)
+                  : isConfirmPasswordFocused
+                    ? "#3B82F6" // Blue when focused
+                    : confirmPassword.length > 0
+                      ? newPassword === confirmPassword
+                        ? "#3B82F6" // ✅ Blue when passwords match
+                        : "#EF4444" // ❌ Red when passwords don't match
+                      : "#3A3C4A", // Default gray
             }}
             onFocus={() => setIsConfirmPasswordFocused(true)}
             onBlur={() => setIsConfirmPasswordFocused(false)}
           />
-          {confirmPassword && newPassword !== confirmPassword && (
-            <Text className="font-inter text-sm font-normal text-red-400 mt-2">
-              Passwords do not match
-            </Text>
-          )}
+          {/* {confirmPassword && newPassword !== confirmPassword && ( */}
+            {/* // <Text className="font-inter text-sm font-normal text-red-400 mt-2">
+            //   Passwords do not match
+            // </Text>
+          // )} */}
         </View>
 
         {/* Update Button */}
         <TouchableOpacity
-          className={`rounded-xl h-14 justify-center items-center ${
-            isUpdateDisabled 
-              ? 'bg-gray-600' 
-              : 'bg-red'
-          }`}
+          className="rounded-xl h-14 justify-center items-center bg-red"
           onPress={handleUpdatePassword}
-          disabled={isUpdateDisabled}
           activeOpacity={0.8}
         >
-          <Text className={`font-inter text-base font-semibold ${
-            isUpdateDisabled ? 'text-gray-400' : 'text-white'
-          }`}>
+          <Text className="font-inter text-base font-semibold text-white">
             Update Password
           </Text>
         </TouchableOpacity>

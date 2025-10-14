@@ -109,22 +109,22 @@ const ReportProfileScreen = () => {
   return (
     <SafeAreaView className="flex-1 bg-primary-bg" edges={['bottom']}>
       <StatusBar barStyle="light-content" backgroundColor="#131420" />
-      
+      <TouchableOpacity onPress={() => navigation.goBack()}>
       <ScreenHeader 
       backIcon={false}
         title="Cancel" 
         rightElement={
-          <TouchableOpacity>
-            <TextPrimary className="text-white text-[20px] font-bold font-int-medium relative right-32">
+          
+            <TextPrimary className="text-white text-[20px] font-bold font-int-medium relative right-36">
               Report
             </TextPrimary>
-          </TouchableOpacity>
         }
-      />
+        />
+        </TouchableOpacity>
 
       <View className="flex-1 px-4">
         {/* Profile Information Section */}
-        <View className="flex-row items-center p-4 mb-6 bg-blue-16 rounded-lg">
+<View className="flex-row items-center p-4 mb-6 bg-[#1c2034]  rounded-3xl border border-[#FFFFFF0D]">
           <ProfileScreenAvatar
             category={userData.category || 'GRAY'}
             imageUrl={userData.profilePhoto}
@@ -142,7 +142,7 @@ const ReportProfileScreen = () => {
 
         {/* Question Section */}
         <View className="mb-6">
-          <TextPrimary className="text-white text-lg font-int-regular font-semibold">
+          <TextPrimary className="text-white text-lg font-int-semibold font-semibold">
             What do you find inappropriate in {userData.username}'s profile?
           </TextPrimary>
         </View>

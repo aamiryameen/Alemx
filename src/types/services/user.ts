@@ -128,6 +128,7 @@ export type UserPublicProfile = {
     total_earned:                               number;
     total_likes:                                number;
     total_posts:                                number;
+    total_stars:                                number;
     user_id:                                    string;
     username:                                   string;
     visibility:                                 string;

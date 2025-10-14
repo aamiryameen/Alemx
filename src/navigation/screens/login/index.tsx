@@ -129,12 +129,24 @@ function LoginScreen({ navigation }: ScreenProps) {
         //   );
         // }
       }
-    } catch (error) {
+    } catch (error: any) {
       toggleIsSubmitting();
       console.log('error', JSON.stringify(error, null, 2));
-      const errorMessage =
-        // @ts-ignore
-        error?.response?.data?.error ?? error?.response?.message;
+      
+      // Handle different types of errors
+      let errorMessage = 'Login failed. Please try again.';
+      
+      if (error?.response?.data?.error) {
+        errorMessage = error.response.data.error;
+      } else if (error?.response?.data?.message) {
+        errorMessage = error.response.data.message;
+      } else if (error?.code === 'NETWORK_ERROR' || !error?.response) {
+        errorMessage = 'Please check your internet connection and try again.';
+      } else if (error?.message?.includes('Network Error') || error?.message?.includes('timeout')) {
+        errorMessage = 'Network error. Please check your connection and try again.';
+      } else if (error?.message) {
+        errorMessage = error.message;
+      }
 
       showErrorToast(errorMessage);
     }

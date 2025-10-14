@@ -85,8 +85,16 @@ function ReportActionSheet({
 
         <View className='mt-3'>
           <TouchableOpacity
-            className='bg-red-1 rounded-lg justify-center items-center h-[49px] mx-4'
-            onPress={() => handleSendReport(reason as string)}>
+            className={`rounded-lg justify-center items-center h-[49px] mx-4 ${
+              reason ? 'bg-red-1' : 'bg-gray-2'
+            }`}
+            disabled={!reason}
+            onPress={() => {
+              if (reason) {
+                console.log('UPDATE button pressed with reason:', reason);
+                handleSendReport(reason);
+              }
+            }}>
             <Text className='font-inter text-sm font-semibold text-lm-primary'>
               UPDATE
             </Text>
