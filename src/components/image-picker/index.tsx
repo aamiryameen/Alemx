@@ -26,7 +26,13 @@ function ImagePickerContainer({
   const ref = useRef<BottomSheetModal>(null);
 
   const handleSheetPresent = useCallback(() => {
-    ref.current?.present();
+   
+    try {
+      ref.current?.present();
+    } catch (error) {
+      console.error('Error presenting bottom sheet:', error);
+
+    }
   }, []);
 
   const handleSheetDismiss = useCallback(() => {
