@@ -119,7 +119,7 @@ const ShareLinks = ({
             onPress={handleAddToMyFeed}
           >
             <FeedIcon />
-            <Text className="text-[10px] text-center mt-2 max-w-[60px]">
+            <Text className="text-[10px] text-white text-center mt-2 max-w-[60px]">
               My feed
             </Text>
           </TouchableOpacity>
@@ -130,7 +130,7 @@ const ShareLinks = ({
             onPress={shareMoreLink}
           >
             <SharePostIcon />
-            <Text className="text-[10px] text-center mt-2 max-w-[60px]">
+            <Text className="text-[10px] text-white text-center mt-2 max-w-[60px]">
               Shares
             </Text>
           </TouchableOpacity>
@@ -141,7 +141,7 @@ const ShareLinks = ({
             className="flex flex-col mr-5"
           >
             <LinkIcon />
-            <Text className="text-[10px] text-center mt-2 max-w-[60px]">
+            <Text className="text-[10px] text-white text-center mt-2 max-w-[60px]">
               Copy profile link
             </Text>
           </TouchableOpacity>
@@ -153,7 +153,7 @@ const ShareLinks = ({
             className="flex flex-col mr-5"
           >
             {item.icon}
-            <Text className="text-[10px] text-center mt-2 max-w-[60px]">
+            <Text className="text-[10px] text-white text-center mt-2 max-w-[60px]">
               {item.name}
             </Text>
           </TouchableOpacity>
@@ -164,7 +164,7 @@ const ShareLinks = ({
             className="flex flex-col mr-5"
           >
             <More />
-            <Text className="text-[10px] text-center mt-2 max-w-[60px]">
+            <Text className="text-[10px] text-white text-center mt-2 max-w-[60px]">
               More
             </Text>
           </TouchableOpacity>

@@ -16,7 +16,7 @@ import {
 } from 'react-native-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
-import * as DocumentPicker from 'react-native-document-picker';
+import * as DocumentPicker from '@react-native-documents/picker';
 import { check, request, PERMISSIONS, RESULTS } from 'react-native-permissions';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
@@ -59,6 +59,7 @@ import AttachIcon from 'assets/svgs/attachment.svg';
 import LocationIcon from 'assets/svgs/location.svg';
 import { RootStackScreenProps } from 'types/navigation';
 import uploadMedia from 'services/upload/uploadMedia';
+import StyledSheetView from 'components/styled/bootom-view';
 
 export interface MediaFile {
   id: string;
@@ -104,6 +105,7 @@ export interface PaidContentData {
   media: MediaFile[];
   price: number;
   file: PostFileData[];
+  display_mode: 'grid' | 'carousel';
 }
 
 const fileMargin = 12;
@@ -128,7 +130,8 @@ function AddPostScreen({ route }: RootStackScreenProps<'AddPost'>) {
     descr: '',
     media: [],
     price: 0,
-    file: []
+    file: [],
+    display_mode: 'grid'
   });
   const [location, setLocation] = useState<LocationDataResponse | null>(null);
   const [activePhoto, setActivePhoto] = useState<MediaFile | null>(null);
@@ -448,11 +451,7 @@ function AddPostScreen({ route }: RootStackScreenProps<'AddPost'>) {
         }));
       }
     } catch (err) {
-      if (DocumentPicker.isCancel(err)) {
-        console.log('User cancelled file picker');
-      } else {
         console.error('File picker error: ', err);
-      }
     }
   }
 
@@ -565,20 +564,75 @@ function AddPostScreen({ route }: RootStackScreenProps<'AddPost'>) {
             postData.paid_caption = paidContent.descr;
           }
 
-          if (freeContent.media.length > 0) {
-            for (const image of freeContent.media) {
-              const imageResponse = await uploadMedia(image, 'posts', false);
-              postData.images = imageResponse?.id ? [imageResponse?.id] : [];
+          if (freeContent.display_mode === 'carousel') {
+            // Handle multiple images
+            if (freeContent.media.length > 0) {
+              const uploadedImageIds = [];
+
+              for (const image of freeContent.media) {
+                const imageResponse = await uploadMedia(image, 'posts', false);
+                console.log('Image Response Id:', imageResponse);
+                if (imageResponse?.id) {
+                  uploadedImageIds.push(imageResponse.id);
+                }
+              }
+
+              postData.images = uploadedImageIds;
+            }
+          } else {
+            // Handle single image (using same loop but stop after first)
+            if (freeContent.media.length > 0) {
+              const uploadedImageIds = [];
+
+              for (const image of freeContent.media) {
+                const imageResponse = await uploadMedia(image, 'posts', false);
+                console.log('Single Image Response Id:', imageResponse);
+                if (imageResponse?.id) {
+                  uploadedImageIds.push(imageResponse.id);
+                }
+                break; // ✅ Stop after uploading the first image
+              }
+
+              postData.images = uploadedImageIds;
             }
           }
 
-          if (paidContent.media.length > 0) {
-            for (const image of paidContent.media) {
-              const imageResponse = await uploadMedia(image, 'posts', true, {
-                price: paidContent.price,
-                asset: 'ALEM'
-              });
-              postData.images = imageResponse?.id ? [imageResponse?.id] : [];
+          if (paidContent.display_mode === 'carousel') {
+            // Handle multiple images
+            if (paidContent.media.length > 0) {
+              const uploadedImageIds = [];
+
+              for (const image of paidContent.media) {
+                const imageResponse = await uploadMedia(image, 'posts', true, {
+                  price: paidContent.price,
+                  asset: 'ALEM'
+                });
+                console.log('Paid Image Response Id:', imageResponse);
+                if (imageResponse?.id) {
+                  uploadedImageIds.push(imageResponse.id);
+                }
+              }
+
+              postData.images = uploadedImageIds;
+            }
+          } else {
+            // Handle single image (using same loop but stop after first)
+            if (paidContent.media.length > 0) {
+              const uploadedImageIds = [];
+
+              for (const image of paidContent.media) {
+                const imageResponse = await uploadMedia(image, 'posts', true, {
+                  price: paidContent.price,
+                  asset: 'ALEM'
+                });
+                console.log('Paid Single Image Response Id:', imageResponse);
+                if (imageResponse?.id) {
+                  uploadedImageIds.push(imageResponse.id);
+                }
+                break; // ✅ Stop after uploading the first image
+              }
+
+              postData.images = uploadedImageIds;
             }
           }
 

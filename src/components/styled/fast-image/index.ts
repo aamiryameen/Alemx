@@ -1,6 +1,8 @@
-import { styled } from 'nativewind';
+import { cssInterop } from 'nativewind';
 import FastImage from 'react-native-fast-image';
 
-const StyledFastImage = styled(FastImage);
+const StyledFastImage = cssInterop(FastImage,{
+   className:"style"
+});
 
 export default StyledFastImage;

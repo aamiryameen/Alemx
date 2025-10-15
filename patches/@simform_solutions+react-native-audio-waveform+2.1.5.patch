@@ -1,0 +1,28 @@
+diff --git a/node_modules/@simform_solutions/react-native-audio-waveform/android/src/main/java/com/audiowaveform/AudioWaveformModule.kt b/node_modules/@simform_solutions/react-native-audio-waveform/android/src/main/java/com/audiowaveform/AudioWaveformModule.kt
+index 25b9376..3e7d75b 100644
+--- a/node_modules/@simform_solutions/react-native-audio-waveform/android/src/main/java/com/audiowaveform/AudioWaveformModule.kt
++++ b/node_modules/@simform_solutions/react-native-audio-waveform/android/src/main/java/com/audiowaveform/AudioWaveformModule.kt
+@@ -59,12 +59,12 @@ class AudioWaveformModule(context: ReactApplicationContext): ReactContextBaseJav
+ 
+     @ReactMethod
+     fun checkHasAudioRecorderPermission(promise: Promise) {
+-        audioRecorder.checkPermission(currentActivity, promise)
++        audioRecorder.checkPermission(reactApplicationContext.currentActivity, promise)
+     }
+ 
+     @ReactMethod
+     fun getAudioRecorderPermission(promise: Promise) {
+-        audioRecorder.getPermission(currentActivity, promise)
++        audioRecorder.getPermission(reactApplicationContext.currentActivity, promise)
+     }
+ 
+     @ReactMethod
+@@ -379,7 +379,7 @@ class AudioWaveformModule(context: ReactApplicationContext): ReactContextBaseJav
+             Log.e(Constants.LOG_TAG, "Failed to initialise Recorder")
+         }
+         if (path == null) {
+-            val outputDir = currentActivity?.cacheDir
++            val outputDir = reactApplicationContext.currentActivity?.cacheDir
+             val outputFile: File?
+             val dateTimeInstance = SimpleDateFormat(Constants.fileNameFormat, Locale.US)
+             val currentDate = dateTimeInstance.format(Date())

@@ -31,6 +31,7 @@ import FlagIcon from 'assets/svgs/flag.svg';
 import TrashIcon from 'assets/svgs/trash.svg';
 import ShareIcon from 'assets/svgs/share-story.svg';
 import useUnfollow from 'services/user/use-unfollow';
+import ActionSheetScroll from 'components/bottom-sheets/action-sheet-scroll';
 
 type ScreenProps = CompositeScreenProps<
   RootStackScreenProps<'MyProfile'>,
@@ -237,7 +238,7 @@ function MyFollowingsScreen({ navigation }: ScreenProps) {
           />
         ))}
       </MenuSheet>
-      <ActionSheet ref={shareRef} height={176} isLine>
+      <ActionSheetScroll ref={shareRef} height={176} isLine>
         <View className='flex-1 max-h-[155px] pt-4'>
           <ShareLinks
             referralLink={referralData?.data?.url}
@@ -245,7 +246,7 @@ function MyFollowingsScreen({ navigation }: ScreenProps) {
             handleCloseSheet={handleCloseShareSheet}
           />
         </View>
-      </ActionSheet>
+      </ActionSheetScroll>
     </SafeAreaView>
   );
 }

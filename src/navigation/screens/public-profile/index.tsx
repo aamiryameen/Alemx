@@ -70,6 +70,7 @@ import { UserCategory } from 'types/common/UserCategorization';
 import PopoverMenuModal from 'components/popover-menu-modal';
 import { NotificationMenuListProps } from 'components/notification-menu-list';
 import { updateNotificationSetting, type NotificationType } from 'services/user/notification-settings';
+import ActionSheetScroll from 'components/bottom-sheets/action-sheet-scroll';
 
 function PublicProfileScreen({
   route,
@@ -1254,7 +1255,7 @@ function PublicProfileScreen({
           />
         ))}
       </MenuSheet>
-      <ActionSheet ref={sheetRef} height={176} isLine>
+      <ActionSheetScroll ref={sheetRef} height={176} isLine>
         <View className='flex-1 max-h-[155px] pt-4'>
           <ShareLinks
             referralLink={referralLink}
@@ -1262,7 +1263,7 @@ function PublicProfileScreen({
             handleCloseSheet={handleCloseSheet}
           />
         </View>
-      </ActionSheet>
+      </ActionSheetScroll>
 
       <PopoverMenuModal
         visible={modalVisible}

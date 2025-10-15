@@ -24,6 +24,7 @@ import type { UserReferred } from 'types/services/user';
 
 import CloneIcon from 'assets/svgs/clone.svg';
 import PersonIcon from 'assets/svgs/person.svg';
+import ActionSheetScroll from 'components/bottom-sheets/action-sheet-scroll';
 
 function ProfileReferralSheet({
   sheetRef
@@ -92,7 +93,7 @@ function ProfileReferralSheet({
   return (
     referralCode &&
     !isLoading && (
-      <ActionSheet
+      <ActionSheetScroll
         height={users.length > 0 ? '90%' : '70%'}
         ref={sheetRef}
         isLine
@@ -170,7 +171,7 @@ function ProfileReferralSheet({
             />
           </View>
         </View>
-      </ActionSheet>
+      </ActionSheetScroll>
     )
   );
 }

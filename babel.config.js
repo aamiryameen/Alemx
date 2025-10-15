@@ -1,23 +1,17 @@
 module.exports = {
-  presets: ['module:@react-native/babel-preset'],
+  presets: ['module:@react-native/babel-preset','nativewind/babel'],
   plugins: [
-    'nativewind/babel',
     [
       'module:react-native-dotenv',
       {
-        envName: 'APP_ENV',
+        envName: '@env',
         moduleName: '@env',
-        path: '.env'
-      }
-    ],
-    [
-      'module-resolver',
-      {
-        root: ['./'],
-        alias: {
-          'moti/skeleton': 'moti/skeleton/react-native-linear-gradient'
-        }
-      }
+        path: '.env',
+        blocklist: null,
+        allowlist: null,
+        safe: false,
+        allowUndefined: true,
+      },
     ],
     [
       'module-resolver',
@@ -38,6 +32,7 @@ module.exports = {
       },
       'custom-path-alias'
     ],
-    'react-native-reanimated/plugin'
-  ]
+    '@babel/plugin-transform-export-namespace-from',
+    'react-native-worklets/plugin',
+  ],
 };

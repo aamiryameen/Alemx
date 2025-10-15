@@ -1,5 +1,7 @@
+import './global.css'
 import 'react-native-reanimated';
 import 'react-native-gesture-handler';
+import './src/utils/BackHandlerPatch'; // Fix BackHandler compatibility issue
 
 import React, { useEffect, useState } from 'react';
 import {

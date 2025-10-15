@@ -1,0 +1,66 @@
+[versions]
+android-gradle-plugin = "8.10.1"
+kotlin = "2.1.20"
+download = "5.4.0"
+compileSdk = "36"
+buildTools = "36.0.0"
+ndkVersion = "27.1.12297006"
+minSdk = "24"
+targetSdk = "36"
+boost = "1.83.0"
+doubleconversion = "3.3.0"
+fastFloat = "5.2.0"
+fmt = "10.2.1"
+folly = "2025.09.15.00"
+glog = "0.6.0"
+androidx-appcompat = "1.9.3"
+androidx-autofill = "1.1.0"
+androidx-swiperefreshlayout = "1.1.0"
+androidx-tracing = "1.2.0"
+fbjni = "0.5.1"
+fresco = "3.1.3"
+infer-annotation = "0.18.0"
+soloader = "0.10.5"
+yoga = "2.0.0"
+jsr305 = "3.0.2"
+okhttp3 = "4.12.0"
+okio = "3.6.0"
+javax-annotation = "1.3.2"
+javax-inject = "1"
+junit = "4.13.2"
+assertj = "3.24.2"
+mockito = "5.5.0"
+robolectric = "4.11.1"
+thoughtworks = "3.1.4"
+
+[plugins]
+android-library = { id = "com.android.library", version.ref = "android-gradle-plugin" }
+download = { id = "de.undercouch.download", version.ref = "download" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+
+[libraries]
+androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "androidx-appcompat" }
+androidx-appcompat-resources = { group = "androidx.appcompat", name = "appcompat-resources", version.ref = "androidx-appcompat" }
+androidx-autofill = { group = "androidx.autofill", name = "autofill", version.ref = "androidx-autofill" }
+androidx-swiperefreshlayout = { group = "androidx.swiperefreshlayout", name = "swiperefreshlayout", version.ref = "androidx-swiperefreshlayout" }
+androidx-tracing = { group = "androidx.tracing", name = "tracing", version.ref = "androidx-tracing" }
+fbjni = { group = "com.facebook.fbjni", name = "fbjni", version.ref = "fbjni" }
+fresco = { group = "com.facebook.fresco", name = "fresco", version.ref = "fresco" }
+fresco-imagepipeline-okhttp3 = { group = "com.facebook.fresco", name = "imagepipeline-okhttp3", version.ref = "fresco" }
+fresco-middleware = { group = "com.facebook.fresco", name = "middleware", version.ref = "fresco" }
+fresco-ui-common = { group = "com.facebook.fresco", name = "ui-common", version.ref = "fresco" }
+infer-annotation = { group = "com.facebook.infer.annotation", name = "infer-annotation", version.ref = "infer-annotation" }
+soloader = { group = "com.facebook.soloader", name = "soloader", version.ref = "soloader" }
+yoga-proguard-annotations = { group = "com.facebook.yoga", name = "proguard-annotations", version.ref = "yoga" }
+jsr305 = { group = "com.google.code.findbugs", name = "jsr305", version.ref = "jsr305" }
+okhttp3-urlconnection = { group = "com.squareup.okhttp3", name = "okhttp-urlconnection", version.ref = "okhttp3" }
+okhttp3 = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp3" }
+okio = { group = "com.squareup.okio", name = "okio", version.ref = "okio" }
+javax-annotation-api = { group = "javax.annotation", name = "javax.annotation-api", version.ref = "javax-annotation" }
+javax-inject = { group = "javax.inject", name = "javax.inject", version.ref = "javax-inject" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+assertj = { group = "org.assertj", name = "assertj-core", version.ref = "assertj" }
+mockito = { group = "org.mockito", name = "mockito-core", version.ref = "mockito" }
+mockito-kotlin = { group = "org.mockito.kotlin", name = "mockito-kotlin", version.ref = "mockito" }
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+thoughtworks = { group = "org.thoughtworks.xstream", name = "xstream", version.ref = "thoughtworks" }

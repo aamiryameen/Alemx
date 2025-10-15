@@ -2,6 +2,10 @@
   "migIndex": 1,
   "data": [
     {
+      "path": "assets/fonts/Arista-Pro-Regular-trial.ttf",
+      "sha1": "2257c6c7fd12546f3232d88bb36f854bbb32c7aa"
+    },
+    {
       "path": "assets/fonts/Inter-Bold.ttf",
       "sha1": "47ff07c75746682133b81e7ac0537ce50a4c9916"
     },

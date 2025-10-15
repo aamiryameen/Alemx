@@ -1,6 +1,9 @@
-import { styled } from 'nativewind';
+import { cssInterop } from 'nativewind';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
-const StyledSheetModal = styled(BottomSheetModal);
+const StyledSheetModal = cssInterop(BottomSheetModal,{
+    className:"style"
+});
+
 
 export default StyledSheetModal;

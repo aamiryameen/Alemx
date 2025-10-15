@@ -9,8 +9,7 @@ import {
   BottomSheetModal,
   BottomSheetScrollView
 } from '@gorhom/bottom-sheet';
-
-import ActionSheet from 'components/bottom-sheets/action-sheet';
+import ActionSheetScroll from 'components/bottom-sheets/action-sheet-scroll';
 
 interface ReportActionSheetProps {
   sheetRef: React.RefObject<BottomSheetModal> | null;
@@ -55,7 +54,7 @@ function ReportActionSheet({
   }
 
   return (
-    <ActionSheet
+    <ActionSheetScroll
       ref={sheetRef}
       height={sheetHeight}
       isLine
@@ -113,7 +112,7 @@ function ReportActionSheet({
           </TouchableOpacity>
         </View>
       </View>
-    </ActionSheet>
+    </ActionSheetScroll>
   );
 }
 
