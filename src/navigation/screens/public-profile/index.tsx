@@ -735,8 +735,8 @@ function PublicProfileScreen({
             )}
               {!isOwner && !publicUser.blocked_by && (
                 <Fragment>
-              <View className='flex-row items-center gap-4 justify-between mx-[11px]  mt-6'>
-                <View>
+              <View className='flex-row items-center justify-between ml-[4px] mr-[12px]  mt-6'>
+                
                   <PublicProfileFollowButton
                     userId={id}
                     username={publicUser?.username ?? ''}
@@ -744,7 +744,7 @@ function PublicProfileScreen({
                     isMessageNotAllowed={(!publicUser?.is_private && !publicUser?.messaging_privacy?.can_send_general_messages) || 
                       (publicUser?.is_private && !publicUser?.messaging_privacy.can_send_paid_messages)}
                   />
-                </View>
+                
                 {(!publicUser?.is_private && publicUser?.messaging_privacy?.can_send_general_messages) || 
                  (publicUser?.is_private && publicUser?.messaging_privacy?.can_send_paid_messages) ||
                  (publicUser?.is_private && publicUser?.paid_message_settings?.has_paid_messages) 
@@ -766,7 +766,7 @@ function PublicProfileScreen({
                     />
                   </View>
                 ) : null}
-                <View className='w-11 h-11 border flex-row items-center justify-center border-gray-10 rounded-lg mb-2 relative left-[-10px]'>
+                <View className='w-11 h-11 border flex-row items-center justify-center border-gray-10 rounded-lg mb-2 relative top-1 right-2'>
                     <DollarCircle />
                 </View>
               </View>
