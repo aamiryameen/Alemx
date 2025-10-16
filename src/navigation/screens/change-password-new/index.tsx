@@ -14,6 +14,7 @@ import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 // Icons
 import EyeIcon from 'assets/svgs/passwordShowIcon.svg';
 import LockIcon from 'assets/svgs/passwordLockIcon.svg';
+import useUser from 'store/user';
 
 interface PasswordRequirement {
   id: string;
@@ -29,7 +30,7 @@ type ChangePasswordNewRouteProp = RouteProp<
 const ChangePasswordNewScreen: React.FC = () => {
   const navigation = useNavigation<MyProfileStackScreenProps<'ChangePasswordNew'>['navigation']>();
   const route = useRoute<ChangePasswordNewRouteProp>();
-  const { current_password, otp_code } = route.params;
+  const { reset_token } = route.params;
   
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -37,6 +38,7 @@ const ChangePasswordNewScreen: React.FC = () => {
   const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(false);
   const [isConfirmPasswordFocused, setIsConfirmPasswordFocused] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const user = useUser(state => state.user);
   
   // API hook
   const changePasswordMutation = useChangePassword();
@@ -103,9 +105,9 @@ const ChangePasswordNewScreen: React.FC = () => {
     try {
       // Call the change password API
       const result = await changePasswordMutation.mutateAsync({
-        current_password: current_password,
+        user_id: user?.user_id!,
+        reset_token: reset_token,
         new_password: newPassword,
-        otp_code: otp_code
       });
 console.log("result>>>>>>>>>><><>",result)
       if (result.success) {
@@ -151,7 +153,7 @@ console.log("result>>>>>>>>>><><>",result)
     } finally {
       setIsLoading(false);
     }
-  }, [newPassword, confirmPassword, passwordStrength, current_password, otp_code, changePasswordMutation, navigation]);
+  }, [newPassword, confirmPassword, passwordStrength, reset_token, changePasswordMutation, navigation]);
 
   const isUpdateDisabled = false; // Button always enabled
 
@@ -170,7 +172,7 @@ console.log("result>>>>>>>>>><><>",result)
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-dark-blue" edges={['bottom', 'left', 'right']}>
+    <SafeAreaView className="flex-1 bg-[#191B2A]" edges={['bottom', 'left', 'right']}>
       {isLoading && <LoadingModal />}
       
       <ScreenHeader
@@ -182,9 +184,9 @@ console.log("result>>>>>>>>>><><>",result)
 
       <View className="flex-1 px-6">
         {/* Instruction Text */}
-        <View className="mt-8 mb-6">
-          <Text className="font-inter text-base font-normal text-gray-300 text-center">
-            Enter your new password
+        <View className="mt-8 mb-6 px-6">
+          <Text className="font-regular text-base font-[700] text-gray-300 text-center px-9 text-wrap">
+            Enter your new password to continue
           </Text>
         </View>
 

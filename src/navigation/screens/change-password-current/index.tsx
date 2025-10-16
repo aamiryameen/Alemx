@@ -44,22 +44,24 @@ const ChangePasswordCurrentScreen: React.FC = () => {
     
     try {
       // First verify current password
-      await checkCurrentPasswordMutation.mutateAsync(password);
-      
-      // If password is correct, get OTP
-      const otpResult = await getForgotPasswordOTPMutation.mutateAsync({
-        purpose: 'CHANGE_PASSWORD'
-      });
-      
-      if (otpResult.status === 'success') {
-        showSuccessToast('OTP sent successfully!');
+      const verifyPasswordResult = await checkCurrentPasswordMutation.mutateAsync(password);
+
+      if(verifyPasswordResult.success){
+        // If password is correct, get OTP
+        const otpResult = await getForgotPasswordOTPMutation.mutateAsync({
+          identity: user?.email!
+        });    
+        showSuccessToast('Password verified successfully!');
+        if (otpResult.success) {
+          showSuccessToast('OTP sent successfully!');     
+        } 
         navigation.navigate('ChangePasswordOTP', {
           user_id: user?.user_id!,
           identity: user?.email!,
           current_password: password
         });
-      } else {
-        showErrorToast('Failed to send OTP. Please try again.');
+      }else{
+        showErrorToast('Failed to verify password. Please try again.');
       }
 
     } catch (error: any) {
@@ -77,7 +79,7 @@ const ChangePasswordCurrentScreen: React.FC = () => {
   const isContinueDisabled = !password.trim();
 
   return (
-    <SafeAreaView className="flex-1 bg-dark-blue" edges={['bottom', 'left', 'right']}>
+    <SafeAreaView className="flex-1 bg-[#191B2A]" edges={['bottom', 'left', 'right']}>
       {isLoading && <LoadingModal />}
       
       <ScreenHeader
@@ -90,13 +92,13 @@ const ChangePasswordCurrentScreen: React.FC = () => {
       <View className="flex-1 px-6">
         {/* Instruction Text */}
         <View className="mt-8 mb-8">
-          <Text className="font-inter text-base font-normal text-gray-300 text-center">
+          <Text className="font-inter text-base font-[500] text-gray-300 text-center px-6">
             Enter your current password to continue
           </Text>
         </View>
 
         {/* Password Input */}
-        <View className="mb-8 border focus:border-blue-500 rounded-lg">
+        <View className="mb-8 border focus:border-blue-500 rounded-2xl">
           <CustomTextInput
             value={password}
             onChangeText={setPassword}
@@ -116,7 +118,7 @@ const ChangePasswordCurrentScreen: React.FC = () => {
         <TouchableOpacity
           className={`rounded-xl h-14 justify-center items-center ${
             isContinueDisabled 
-              ? 'bg-gray-600' 
+              ? 'bg-[#FFFFFF0D]' 
               : 'bg-red'
           }`}
           onPress={handleContinue}

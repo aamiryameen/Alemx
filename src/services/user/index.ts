@@ -5,7 +5,7 @@ console.log('Current BASE_URL:', BASE_URL);
 
 import client from 'lib/utils/client';
 import { UserConfig } from 'services/user/config';
-import { getAccessToken, setUserCredentials } from 'lib/utils/user';
+import { setUserCredentials } from 'lib/utils/user';
 import { getOrGenerateFCMToken } from 'lib/utils/fcm-token-manager';
 import type {
   LoginReqResponse,
@@ -20,6 +20,7 @@ import type {
 } from 'types/services/user';
 import { User } from 'types/base/User';
 import { PostConfig } from 'services/posts/config';
+import { OTPRequestParams } from './change-password';
 
 export async function register(data: RegisterRequestParams) {
   // Get FCM token and add it to the request
@@ -275,7 +276,7 @@ export async function biometricLogin(data: BiometricLoginReqData) {
       access_token
     });
   }
-  return res.data as BiometricLoginRes;
+  return res.data;
 }
 
 export async function getSettigsMessage() {
@@ -290,11 +291,10 @@ export async function getSettigsMessage() {
 
 export async function getSettingsMessageByUserId(userId: string) {
   const res = await client.get(`messenger/settings/${userId}`);
-  return res.data as SettingsMessageRes;
+  return res.data;
 }
 
 export async function updateSettingsMessage(data) {
-  console.log('data_______________________________________', data);
   const res = await client.put('messenger/settings', data);
 
   return res.data 

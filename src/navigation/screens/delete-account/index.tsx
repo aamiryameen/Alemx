@@ -11,6 +11,7 @@ import Button from 'components/button';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import client from 'lib/utils/client';
 import TickIcon from 'assets/svgs/TickMark.svg';
+import useUser from 'store/user';
 
 // Asset type
 interface UserAsset {
@@ -33,6 +34,7 @@ interface UnifiedBalanceResponse {
 
 const DeleteAccount: React.FC = () => {
   const navigation = useNavigation<MyProfileStackScreenProps<'DeleteAccount'>['navigation']>();
+  const user = useUser(state => state.user);
   const [showAssetsScreen, setShowAssetsScreen] = useState(false);
   const [showOTPScreen, setShowOTPScreen] = useState(false);
   const [isWaiverChecked, setIsWaiverChecked] = useState(false);
@@ -208,12 +210,12 @@ const DeleteAccount: React.FC = () => {
           {/* Instruction Text */}
           <View className="mt-8 mb-8">
             <Text className="font-inter text-base font-normal text-gray-300 text-center">
-              Enter the 4-digit code we sent to user@gmail.com
+              Enter the 4-digit code we sent to {user?.email || 'your email'}
             </Text>
           </View>
 
           {/* OTP Input Fields */}
-          <View className="flex-row justify-center space-x-4 mb-8">
+          <View className="flex-row justify-center space-x-4 mb-8 gap-2">
             {otp.map((digit, index) => (
               <TextInput
                 key={index}
