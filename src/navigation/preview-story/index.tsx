@@ -485,33 +485,59 @@ function PreviewStory({
   function renderComments() {
     if (!activeStory || !activeStory.text || !showComments) return null;
 
-    return activeStory.text.map((comment, index) => {
-      const panResponder = PanResponder.create({
-        onStartShouldSetPanResponder: () => true,
-        onPanResponderMove: (_, gestureState) => {
-          if (release) return;
-          updateCommentPosition(index, gestureState.dx, gestureState.dy);
-        },
-        onPanResponderRelease: () => {
-          saveCommentPosition(index);
-        }
-      });
+    // Track used positions to detect overlaps
+    //@ts-ignore
+    const usedPositions = [];
 
-      return (
-        <Text
-          key={index}
-          {...panResponder.panHandlers}
-          style={{
-            position: 'absolute',
-            left: `${comment.x}%`,
-            top: `${comment.y}%`,
-            zIndex: 1
-          }}
-          className='font-inter text-[24px] font-medium text-lm-primary'>
-          {comment.text}
-        </Text>
-      );
-    });
+    return (
+      <View
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
+        {activeStory.text.map((comment, index) => {
+          const panResponder = PanResponder.create({
+            onStartShouldSetPanResponder: () => true,
+            onPanResponderMove: (_, gestureState) => {
+              if (release) return;
+              updateCommentPosition(index, gestureState.dx, gestureState.dy);
+            },
+            onPanResponderRelease: () => {
+              saveCommentPosition(index);
+            }
+          });
+
+          // --- prevent overlapping ---
+          let top = comment.y;
+          let left = comment.x;
+          const threshold = 3; // percentage difference threshold
+          const overlap = usedPositions.find(
+            p =>
+              Math.abs(p.x - left) < threshold &&
+              Math.abs(p.y - top) < threshold
+          );
+
+          if (overlap) {
+            top += threshold; // shift down a bit
+          }
+          usedPositions.push({ x: left, y: top });
+          // --------------------------------
+
+          return (
+            <Text
+              key={index}
+              {...panResponder.panHandlers}
+              style={{
+                position: 'absolute',
+                left: `${left}%`,
+                top: `${top}%`,
+                zIndex: 2,
+                transform: [{ translateX: -10 }, { translateY: -10 }]
+              }}
+              className='font-inter text-[24px] font-medium text-lm-primary'>
+              {comment.text}
+            </Text>
+          );
+        })}
+      </View>
+    );
   }
 
   function updateCommentPosition(index: number, dx: number, dy: number) {
@@ -1482,3 +1508,4 @@ function PreviewStory({
 }
 
 export default PreviewStory;
+
