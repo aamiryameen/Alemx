@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
-import { TouchableOpacity } from 'react-native-gesture-handler';
+import { TouchableOpacity } from 'react-native';
 import Plus from 'assets/svgs/plus.svg';
 import LightClosePlus from 'assets/svgs/lightClosePlus.svg';
 
