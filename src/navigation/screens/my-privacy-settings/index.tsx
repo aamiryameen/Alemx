@@ -157,7 +157,7 @@ const MyPrivacySettings = () => {
   // Render section header
   const renderSectionHeader = (title: string) => (
     <View className='bg-blue-18 px-4 py-2 mb-2 mt-2'>
-      <TextPrimary className='text-[13px] font-inter-regular font-normal  text-[#FFFFFFCC] uppercase'>
+      <TextPrimary className='text-sm font-inter-regular font-normal  text-gray-22 uppercase'>
         {title}
       </TextPrimary>
     </View>
@@ -169,7 +169,7 @@ const MyPrivacySettings = () => {
     
     return (
       <TouchableOpacity
-        className={`flex-row items-center justify-between bg-dark-blue-3 py-3 px-4 mx-4 ${
+        className={`flex-row items-center justify-between bg-dark-blue-3 py-4 px-4 mx-4 ${
           isFirst && isLast 
             ? 'rounded-xl' // Single item in section
             : isFirst 
@@ -182,12 +182,12 @@ const MyPrivacySettings = () => {
         activeOpacity={0.7}
       >
         <View className='flex-1'>
-          <TextPrimary className='text-[16px] font-int-regular font-normal text-white'>
+          <Text className='text-base font-int-regular font-normal text-white'>
             {setting.title}
-          </TextPrimary>
-          <TextPrimary className='text-[13px] font-inter-regular  text-[#FFFFFF99]'>
+          </Text>
+          <Text className='text-sm font-inter-regular  text-gray-20'>
             {setting.subtitle}
-          </TextPrimary>
+          </Text>
         </View>
         <ArrowRightIcon width={20} height={20} color='#FFFFFF66' />
       </TouchableOpacity>
@@ -471,7 +471,7 @@ const MyPrivacySettings = () => {
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <ScreenHeader 
         title="Privacy" 
-        textStyles='text-xl font-int-medium text-center'
+        textStyles='text-xl font-int-medium ml-[100px]'
       />
       <FlatList
         data={flatListData}
