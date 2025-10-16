@@ -33,7 +33,7 @@ const AccountRemoved: React.FC = () => {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-dark-blue" edges={['bottom', 'left', 'right']}>
+    <SafeAreaView className="flex-1 bg-[#191B2A]" edges={['bottom', 'left', 'right']}>
       <View className="flex-1 px-5 pt-16">
         <View className="flex-1 justify-center pt-20 px-4">
         <Text className="text-white text-3xl font-bold text-center mb-6">
@@ -51,7 +51,7 @@ const AccountRemoved: React.FC = () => {
         <View className="flex-1 justify-end pb-8">
           <TouchableOpacity
             onPress={handleLogOut}
-            className="bg-red-7 rounded-2xl py-4 px-6 mb-4"
+            className="bg-[#D6334E] rounded-2xl py-4 px-6 mb-4"
           >
             <Text className="text-white text-lg font-semibold text-center">
               Log Out
@@ -60,7 +60,7 @@ const AccountRemoved: React.FC = () => {
 
           <TouchableOpacity
             onPress={handleRestoreAccount}
-            className="bg-gray-700 rounded-2xl py-4 px-6"
+            className="bg-gray-800 rounded-2xl py-4 px-6"
           >
             <Text className="text-white text-lg font-semibold text-center">
               Restore Account

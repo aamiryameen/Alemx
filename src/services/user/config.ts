@@ -56,5 +56,6 @@ export const UserConfig = {
   paidViews: '/user/attention/paid-views/',
   paidViewsDiagrams: '/user/attention/paid-views/diagram/?filter_type=',
   paidInteractions: 'user/attention/paid-interactions/?filter_type=',
-  closeFriends: 'user/close-friends'
+  closeFriends: 'user/close-friends',
+  unifiedBalance: '/user/unified-balance',
 } as const;

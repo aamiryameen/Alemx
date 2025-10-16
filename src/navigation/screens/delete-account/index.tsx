@@ -9,9 +9,10 @@ import ScreenHeader from 'components/screen-header';
 import LoadingModal from 'components/modals/loading';
 import Button from 'components/button';
 import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
-import client from 'lib/utils/client';
 import TickIcon from 'assets/svgs/TickMark.svg';
 import useUser from 'store/user';
+import { useGetUnifiedBalance } from 'services/user/get-financial-data';
+import { useGetOTP, useVerifyOTP } from 'services/user/use-change-password';
 
 // Asset type
 interface UserAsset {
@@ -22,19 +23,13 @@ interface UserAsset {
   icon: string;
 }
 
-// API response type
-interface UnifiedBalanceResponse {
-  totalBalanceUsd: number;
-  balancesByAsset: Record<string, {
-    symbol: string;
-    amount: string;
-    usdValue: string;
-  }>;
-}
 
 const DeleteAccount: React.FC = () => {
   const navigation = useNavigation<MyProfileStackScreenProps<'DeleteAccount'>['navigation']>();
   const user = useUser(state => state.user);
+  const { data: unifiedBalanceData, isLoading: isUnifiedBalanceLoading, refetch: refetchUnifiedBalance } = useGetUnifiedBalance(false);
+  const getOTPMutation = useGetOTP();
+  const verifyOTPMutation = useVerifyOTP();
   const [showAssetsScreen, setShowAssetsScreen] = useState(false);
   const [showOTPScreen, setShowOTPScreen] = useState(false);
   const [isWaiverChecked, setIsWaiverChecked] = useState(false);
@@ -47,38 +42,29 @@ const DeleteAccount: React.FC = () => {
 
   // User assets state
   const [userAssets, setUserAssets] = useState<UserAsset[]>([]);
-  const [isLoadingAssets, setIsLoadingAssets] = useState(false);
 
   // API function to fetch unified balance
   const fetchUnifiedBalance = useCallback(async () => {
     try {
-      setIsLoadingAssets(true);
-      const response = await client.get<UnifiedBalanceResponse>('/user/unified-balance');
-     
-      
-      if (response.data && response.data.balancesByAsset) {
-      
+      await refetchUnifiedBalance();
+      console.log("unifiedBalanceData>>>>>>>>>><><>",unifiedBalanceData)
+      if (!isUnifiedBalanceLoading && unifiedBalanceData && unifiedBalanceData.balancesByAsset) {
         // Map API response to our asset format
-        const mappedAssets = Object.entries(response.data.balancesByAsset).map(([symbol, asset], index) => ({
+        const mappedAssets = Object.entries(unifiedBalanceData.balancesByAsset).map(([key, asset], index) => ({
           id: index + 1,
-          symbol: asset.symbol || symbol,
-          amount: asset.amount,
-          usdValue: asset.usdValue,
-          icon: asset.symbol === 'BTC' ? '🟠' : asset.symbol === 'USDT' ? '🟢' : '🔵'
+          symbol: asset.assetSymbol,
+          amount: parseFloat(asset.balance).toFixed(2),
+          usdValue: parseFloat(asset.balanceUsd).toFixed(2),
+          icon: asset.assetSymbol === 'BTC' ? 'B' : asset.assetSymbol === 'USDT' ? 'T' : '?'
         }));
         
-                setUserAssets(mappedAssets);
-      } else {
-        // If no assets, set empty array
-        setUserAssets([]);
+        setUserAssets(mappedAssets);
       }
     } catch (error) {
       console.error('Error fetching unified balance:', error);
       showErrorToast('Failed to fetch balance data');
-    } finally {
-      setIsLoadingAssets(false);
     }
-  }, []);
+  }, [unifiedBalanceData, isUnifiedBalanceLoading, refetchUnifiedBalance]);
 
   const handleBack = useCallback(() => {
     if (showOTPScreen) {
@@ -91,11 +77,21 @@ const DeleteAccount: React.FC = () => {
   }, [navigation, showAssetsScreen, showOTPScreen]);
 
   const handleDeleteAccount = useCallback(async () => {
-    // Fetch unified balance data first
-    await fetchUnifiedBalance();
-    // Then show assets screen
-    setShowAssetsScreen(true);
-  }, [fetchUnifiedBalance]);
+    try {
+      await fetchUnifiedBalance();
+      const response = await getOTPMutation.mutateAsync({
+        identity: user?.email!,
+      });
+      if(response.success){
+        setShowAssetsScreen(true);
+      }else{
+        showErrorToast('Failed to delete account');
+      }
+    } catch (error: any) {
+      console.error('Error deleting account:', error);
+      showErrorToast(`Failed to delete account ${error.message}`);
+    }
+  }, [getOTPMutation, user?.email, fetchUnifiedBalance]);
 
   const handleWaiverToggle = useCallback(() => {
     setIsWaiverChecked(!isWaiverChecked);
@@ -131,26 +127,35 @@ const DeleteAccount: React.FC = () => {
       Alert.alert('Error', 'Please enter the complete 4-digit code');
       return;
     }
-
-    setIsOTPLoading(true);
-    
     try {
-      // Show success message
-      showSuccessToast('Account deleted successfully');
-      
-      // Navigate to AccountRemoved screen
-      navigation.navigate('AccountRemoved');
+      const response = await verifyOTPMutation.mutateAsync({
+        otp_code: code,
+        user_id: user?.user_id!,
+      });
+      if(response.success){
+        showSuccessToast('OTP verified successfully');
+        navigation.navigate('AccountRemoved');
+      }else{
+        showErrorToast('Failed to verify OTP');
+      }
     } catch (error: any) {
       console.error('Error navigating to AccountRemoved:', error);
       Alert.alert('Error', 'Something went wrong. Please try again.');
-    } finally {
-      setIsOTPLoading(false);
     }
   }, [otp, navigation]);
 
   const handleResendCode = useCallback(async () => {
     try {
       // TODO: Implement resend OTP API call
+      const response = await getOTPMutation.mutateAsync({
+        identity: user?.email!,
+      });
+      if(response.success){
+        setHasResentCode(true);
+        Alert.alert('Success', 'OTP code has been resent to your email');
+      }else{
+        showErrorToast('Failed to resend OTP');
+      }
       setHasResentCode(true);
       Alert.alert('Success', 'OTP code has been resent to your email');
     } catch (error: any) {
@@ -168,28 +173,28 @@ const DeleteAccount: React.FC = () => {
   }, [otp, isOTPLoading, handleOTPVerify]);
 
   return (
-    <SafeAreaView className="flex-1 bg-dark-blue" edges={['bottom', 'left', 'right']}>
-      {(isOTPLoading || isLoadingAssets) && <LoadingModal />}
+    <SafeAreaView className="flex-1 bg-[#191B2A]" edges={['bottom', 'left', 'right']}>
+      {(isOTPLoading || isUnifiedBalanceLoading) && <LoadingModal />}
       
       <ScreenHeader 
-        title="Delete account" 
+        title={showOTPScreen ? "Delete confirmation" : "Delete account"} 
         customHandle={handleBack} 
         textContainerStyles="ml-20" 
-        textStyles="text-lg font-bold" 
+        textStyles="text-lg font-bold text-gray-300" 
       />
       
       {!showAssetsScreen && !showOTPScreen ? (
         // Initial delete confirmation screen
         <View className="flex-1 px-5 pt-8">
-          <Text className="text-white text-2xl font-[20px] text-left mb-6">
+          <Text className="text-gray-300 text-2xl font-[20px] text-left mb-6">
             Are you sure you want to delete your account?
           </Text>
           
-          <Text className="text-gray-300 text-base leading-6 mb-4 font-[17px]">
+          <Text className="text-gray-400  leading-6 mb-4 font-[16px]">
             Once you delete your account, it cannot be undone. All your data will be permanently erased from this app includes your profile information, preferences, saved content, and any activity history.
           </Text>
           
-          <Text className="text-gray-300 text-base leading-6 mb-8">
+          <Text className="text-gray-400 font-[16px] leading-6 mb-8">
             We're sad to see you go, but we understand that sometimes it's necessary. Please take a moment to consider the consequences before proceeding.
           </Text>
           
@@ -198,7 +203,7 @@ const DeleteAccount: React.FC = () => {
               onPress={handleDeleteAccount} 
               variant="primary"
               size="medium"
-              className="rounded-2xl"
+              className="rounded-xl bg-orange-600"
             >
               Yes, continue
             </Button>
@@ -208,8 +213,8 @@ const DeleteAccount: React.FC = () => {
         // OTP Verification Screen
         <View className="flex-1 px-6">
           {/* Instruction Text */}
-          <View className="mt-8 mb-8">
-            <Text className="font-inter text-base font-normal text-gray-300 text-center">
+          <View className="mt-8 mb-8 px-6">
+            <Text className="font-inter text-base font-normal text-gray-400 text-center">
               Enter the 4-digit code we sent to {user?.email || 'your email'}
             </Text>
           </View>
@@ -232,7 +237,7 @@ const DeleteAccount: React.FC = () => {
                   backgroundColor: '#2A2B3A',
                   borderColor: digit ? '#3A3C4A' : '#2968c2',
                   borderWidth: 1,
-                  borderRadius: 12,
+                  borderRadius: 20,
                   width: 64,
                   height: 64,
                   textAlign: 'center',
@@ -246,7 +251,7 @@ const DeleteAccount: React.FC = () => {
 
           {/* Resend Code Link */}
           <TouchableOpacity onPress={handleResendCode} className="mb-8">
-            <Text className="font-inter text-sm leading-6 font-normal text-white text-center">
+            <Text className="font-inter font-[16px] leading-6 text-gray-300 text-center">
               {hasResentCode 
                 ? "Still didn't receive the code? Try checking your spam folder. "
                 : "Didn't receive the code? "
@@ -272,11 +277,15 @@ const DeleteAccount: React.FC = () => {
               userAssets.map((asset) => (
                 <View 
                   key={asset.id} 
-                  className="bg-[#1E1E2D] rounded-2xl px-4 py-4 flex-row items-center justify-between mb-3 w-full"
+                  className="bg-gray-800 rounded-2xl px-4 py-4 flex-row items-center justify-between mb-3 w-full"
                 >
                   <View className="flex-row items-center">
-                    <View className="w-10 h-10 rounded-full bg-[#2C2C3A] items-center justify-center mr-3">
-                      <Text className="text-white text-lg">{asset.icon}</Text>
+                    <View className={`w-10 h-10 rounded-full items-center justify-center mr-3 ${
+                      asset.symbol === 'BTC' ? 'bg-orange-500' : 
+                      asset.symbol === 'USDT' ? 'bg-teal-500' : 
+                      'bg-blue-500'
+                    }`}>
+                      <Text className="text-white text-lg font-bold">{asset.icon}</Text>
                     </View>
                     <View>
                       <Text className="text-white text-base font-medium">
@@ -285,7 +294,7 @@ const DeleteAccount: React.FC = () => {
                     </View>
                   </View>
                   <Text className="text-white text-base font-medium">
-                    ~${asset.usdValue}
+                    ~${asset.usdValue.replace('.', ',')}
                   </Text>
                 </View>
               ))
@@ -302,21 +311,21 @@ const DeleteAccount: React.FC = () => {
           </ScrollView>
           
           {/* Fixed bottom section with checkbox + button */}
-          <View className="bg-dark-blue px-0 py-4 border-t border-gray-700">
+          <View className="bg-[#191B2A] px-0 py-4 border-gray-700">
             {/* Waiver Checkbox */}
             <View className="flex-row items-start mb-4">
               <TouchableOpacity 
                 onPress={handleWaiverToggle} 
                 activeOpacity={0.8}
                 className={`w-5 h-5 rounded-[6px] mr-3 mt-1 items-center justify-center border ${
-                  isWaiverChecked ? 'bg-red-7 border-red-500' : 'border-gray-400'
+                  isWaiverChecked ? 'bg-[#E63855] border-red-500' : 'border-gray-400'
                 }`}
               >
                 {isWaiverChecked && (
                   <TickIcon width={12} height={12} />
                 )}
               </TouchableOpacity>
-              <Text className="text-white text-sm flex-1 leading-5">
+              <Text className="text-gray-300 flex-1 leading-5 font-[13px] ">
                 I waive all rights to any remaining funds and release Binance from any claims, now or in the future, arising from closing my account and any loss of balance.
               </Text>
             </View>
@@ -326,7 +335,7 @@ const DeleteAccount: React.FC = () => {
               onPress={handleFinalDelete} 
               variant={isWaiverChecked ? "primary" : "secondary"}
               size="medium"
-              className="rounded-xl"
+              className={`rounded-xl ${isWaiverChecked ? 'bg-orange-600' : 'bg-gray-800'}`}
               disabled={!isWaiverChecked}
             >
               Delete account

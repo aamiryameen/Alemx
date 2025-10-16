@@ -300,9 +300,9 @@ const MyProfileSettings: React.FC = () => {
           className="flex-row items-center py-4 px-5 mx-4  bg-[#20233b] rounded-xl"
         >
           <View className="w-6 h-6 mr-4 items-center justify-center">
-            <TrashIcon color="#FF6B35" width={20} height={20} />
+            <TrashIcon color="#ea580c" width={20} height={20} />
           </View>
-          <Text className="font-inter text-base font-medium text-red-10 flex-1">
+          <Text className="font-inter text-base font-medium text-orange-600 flex-1">
             Delete account
           </Text>
         </TouchableOpacity>

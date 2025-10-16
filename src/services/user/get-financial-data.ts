@@ -5,6 +5,22 @@ import { QUERY_KEYS } from 'lib/constants/query-keys';
 
 import { UserConfig } from 'services/user/config';
 
+export interface BalancesByAsset {
+  assetExternalId: string
+  assetId: number
+  decimals: number
+  balance: string
+  assetName: string
+  assetSymbol: string
+  balanceUsd: string
+  icon?: string
+}
+
+export interface UnifiedBalanceResponse {
+  totalBalanceUsd: number
+  balancesByAsset: Record<string, BalancesByAsset>
+}
+
 async function getFinancialData(userUuid?: string) {
   const url = userUuid 
     ? `${UserConfig.getUserBalance}?user_uuid=${userUuid}`
@@ -30,6 +46,13 @@ async function getFinancialData(userUuid?: string) {
   };
 }
 
+async function getUnifiedBalanceData(): Promise<UnifiedBalanceResponse> {
+  const url = UserConfig.unifiedBalance; 
+  const res = await client.get<UnifiedBalanceResponse>(url);
+  console.log("res>>>>>>>>>><><>",res.data.balancesByAsset)
+  return res.data;
+}
+
 function useGetFinancialData(userUuid?: string) {
   return useQuery({
     queryKey: [QUERY_KEYS.getFinancialData, userUuid],
@@ -38,5 +61,13 @@ function useGetFinancialData(userUuid?: string) {
   });
 }
 
+function useGetUnifiedBalance(enabled: boolean) {
+  return useQuery({
+    queryKey: [QUERY_KEYS.getUnifiedBalance],
+    queryFn: getUnifiedBalanceData,
+    enabled, 
+  });
+}
+
 export default getFinancialData;
-export { useGetFinancialData };
+export { useGetFinancialData, useGetUnifiedBalance };
