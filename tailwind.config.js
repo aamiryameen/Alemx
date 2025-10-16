@@ -120,7 +120,8 @@ module.exports = {
         'yellow-2': '#cfa20080',
         'yellow-3': '#FFC700',
         'yellow-4': '#ffa800',
-        'white-alpha': '#FFFFFF1A'
+        'white-alpha': '#FFFFFF1A',
+        'white-alpha-2': '#FFFFFF99'
       }
     }
   },
