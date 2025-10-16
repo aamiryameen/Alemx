@@ -444,15 +444,15 @@ function EditProfileScreen({
           </View>
         </View>
 
-        <View className=' pt-40 left-0 right-0 bg-dark-blue  '>
+        <View className='mt-32 left-0 right-0 bg-dark-blue  '>
         <TouchableOpacity
           onPress={handleSubmit(handleSaveChanges)}
           className={`rounded-lg p-3 items-center justify-center ${
-            isDirty && !errors.nickname && !errors.firstname && !errors.lastname ? 'bg-[#d5334d]' : 'bg-[#FFFFFF0D]'
+            isDirty ? 'bg-[#d5334d]' : 'bg-[#FFFFFF0D]'
           }`}
           disabled={!isDirty || !!errors.nickname || !!errors.firstname || !!errors.lastname}
-        >
-          <Text className='text-white font-serif'>Save changes</Text>
+          >
+            <Text className={`${isDirty ? 'text-white' : 'text-[#FFFFFF66]'} font-int-regular text-[15px]`}>Save changes</Text>
         </TouchableOpacity>
       </View>
       </ScrollView>

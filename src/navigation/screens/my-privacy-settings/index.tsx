@@ -157,7 +157,7 @@ const MyPrivacySettings = () => {
   // Render section header
   const renderSectionHeader = (title: string) => (
     <View className='bg-blue-18 px-4 py-2 mb-2 mt-2'>
-      <TextPrimary className='text-[13px] font-inter-regular font-normal text-[#FFFFFFCC] uppercase tracking-wide'>
+      <TextPrimary className='text-[13px] font-inter-regular font-normal  text-[#FFFFFFCC] uppercase'>
         {title}
       </TextPrimary>
     </View>
@@ -185,7 +185,7 @@ const MyPrivacySettings = () => {
           <TextPrimary className='text-[16px] font-int-regular font-normal text-white'>
             {setting.title}
           </TextPrimary>
-          <TextPrimary className='text-[13px] font-inter font-normal text-[#FFFFFF99]'>
+          <TextPrimary className='text-[13px] font-inter-regular f text-[#FFFFFF99]'>
             {setting.subtitle}
           </TextPrimary>
         </View>
@@ -471,7 +471,7 @@ const MyPrivacySettings = () => {
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <ScreenHeader 
         title="Privacy" 
-        textStyles='text-xl font-int-medium ml-28'
+        textStyles='text-xl font-int-medium ml-[100px]'
       />
       <FlatList
         data={flatListData}

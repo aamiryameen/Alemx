@@ -390,7 +390,7 @@ const PrivacySettingDetail = () => {
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <ScreenHeader 
         title={settingTitle}
-        textStyles='text-xl font-title-medium ml-6'
+        textStyles='text-xl font-title-medium ml-14'
         backIcon={true}
         customHandle={() => navigation.goBack()}
       />
