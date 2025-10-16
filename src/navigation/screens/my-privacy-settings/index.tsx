@@ -185,7 +185,7 @@ const MyPrivacySettings = () => {
           <TextPrimary className='text-[16px] font-int-regular font-normal text-white'>
             {setting.title}
           </TextPrimary>
-          <TextPrimary className='text-[13px] font-inter-regular f text-[#FFFFFF99]'>
+          <TextPrimary className='text-[13px] font-inter-regular  text-[#FFFFFF99]'>
             {setting.subtitle}
           </TextPrimary>
         </View>

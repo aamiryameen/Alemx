@@ -790,10 +790,10 @@ function PublicProfileScreen({
               </View>
               <View className='flex-column'>
               <View>
-                <TextSmall 
+                <Text 
                 className='text-[13px] font-normal text-[#FFFFFF99] font-int-regular'
                 >Balance
-                </TextSmall>
+                </Text>
               </View>
               <View>
                 <TextPrimary numberOfLines={1}>
@@ -805,10 +805,10 @@ function PublicProfileScreen({
               </View>
               <View className='flex-column'>
               <View>
-                <TextSmall 
+                <Text 
                 className='text-[13px] font-normal text-[#FFFFFF99] font-int-regular'
                 >Monthly Earnings
-                </TextSmall>
+                </Text>
               </View>
               <View>
                 <TextPrimary numberOfLines={1}>
