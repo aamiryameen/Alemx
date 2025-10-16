@@ -453,7 +453,7 @@ const MyPrivacySettings = () => {
       <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
         <ScreenHeader 
           title="Privacy" 
-          textStyles='text-xl font-int-bold ml-28'
+          textStyles='text-xl font-int-bold text-center'
         />
         <View className='flex-1 justify-center items-center'>
           <ActivityIndicator size="large" color="#FF6B35" />
@@ -471,7 +471,11 @@ const MyPrivacySettings = () => {
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <ScreenHeader 
         title="Privacy" 
+<<<<<<< Updated upstream
         textStyles='text-xl font-int-medium ml-[100px]'
+=======
+        textStyles='text-xl font-int-medium text-center'
+>>>>>>> Stashed changes
       />
       <FlatList
         data={flatListData}

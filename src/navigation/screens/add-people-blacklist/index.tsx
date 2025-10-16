@@ -102,15 +102,14 @@ const AddPeopleBlacklistScreen: React.FC = () => {
           )}
         </View>
         
-        <View className={`w-6 h-6 rounded-full border-2 ${
-          isSelected 
-            ? 'bg-red-500 border-red-500' 
-            : 'border-gray-400'
-        }`}>
+        <View
+          className={`w-[26px] h-[26px] rounded-full p-[6px] border ${
+            isSelected
+              ? 'border-red-8'
+              : 'border-gray-21'
+          }`}>
           {isSelected && (
-            <View className="w-full h-full rounded-full bg-red-500 items-center justify-center">
-              <View className="w-2 h-2 rounded-full bg-white" />
-            </View>
+            <View className='w-full h-full bg-red-8 rounded-full' />
           )}
         </View>
       </TouchableOpacity>

@@ -176,11 +176,14 @@ const AddPeople = () => {
   }
 
   const renderRadioButton = (isSelected: boolean) => (
-    <View className={`w-5 h-5 rounded-full border-2 ${
-      isSelected ? 'border-red bg-red-500' : 'border-gray-400'
-    }`}>
+    <View
+      className={`w-[26px] h-[26px] rounded-full p-[6px] border ${
+        isSelected
+          ? 'border-red-8'
+          : 'border-gray-21'
+      }`}>
       {isSelected && (
-        <View className='w-3 h-3 rounded-full bg-red m-auto' />
+        <View className='w-full h-full bg-red-8 rounded-full' />
       )}
     </View>
   )
