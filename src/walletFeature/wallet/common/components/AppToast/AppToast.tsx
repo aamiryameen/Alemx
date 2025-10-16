@@ -39,19 +39,24 @@ export const AppToastProvider: FC<WithElementChildren> = ({ children }) => {
           <LinearGradient
             colors={['#FFFFFF33', '#33304A']}
             start={{ x: 1, y: 1 }}
-            end={{ x: 1, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            angle={190}
+            useAngle={true}
+            angleCenter={{ x: 0.5, y: 0.5 }}
             style={{
-              borderRadius: 28,
+              borderRadius: 30,
               borderWidth: 1,
-              borderColor: '#FFFFFFAA',
+              borderColor: '#FFFFFF33',
               // Fixed size to prevent layout jumps
-              width: '40%',
+              width: '44%',
               height: 'auto',
               paddingHorizontal: 16,
               paddingVertical: 16,
               alignItems: 'center',
               justifyContent: 'center',
               alignSelf: 'center',
+             
+
               // angle: 90,
             }}
           >

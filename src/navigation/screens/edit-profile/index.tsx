@@ -17,7 +17,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import IconButton from 'components/icon-button';
 import ProfileEditIcon from 'assets/svgs/profileEditIcon.svg';
-import DateInput from 'components/form/date-input';
+import DatePicker from 'react-native-date-picker';
 import LoadingModal from 'components/modals/loading';
 import StyledFastImage from 'components/styled/fast-image';
 import TextInput from 'components/form/text-input';
@@ -38,10 +38,10 @@ interface EditProfileFormData {
   nickname: string;
   firstname: string;
   lastname: string;
-  gender: 'male' | 'female' | '';
-  birthdate: Date | null;
-  profile_photo: Asset | string | null;
-  wallpaper: Asset | string | null;
+  gender: 'male' | 'female';
+  birthdate: Date;
+  profile_photo?: Asset | string | null;
+  wallpaper?: Asset | string | null;
 }
 
 interface ProfilePermission {
@@ -63,6 +63,7 @@ function EditProfileScreen({
   const [dateOpen, toggleDateOpen] = useToggle(false);
   const [showGenderDropdown, setShowGenderDropdown] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [showSuccessMessage, setShowSuccessMessage] = useState(false);
 
   // Get user data from store
   const user = useUser(state => state.user);
@@ -85,8 +86,8 @@ function EditProfileScreen({
       nickname: '',
       firstname: '',
       lastname: '',
-      gender: '',
-      birthdate: null,
+      gender: 'male' as 'male' | 'female',
+      birthdate: new Date(2000, 0, 1),
       profile_photo: null,
       wallpaper: null,
     },
@@ -103,7 +104,7 @@ function EditProfileScreen({
       const firstname = nameParts[0] || '';
       const lastname = nameParts.slice(1).join(' ') || '';
       // Create birthdate from user data - handle different date formats
-      let birthdate = null;
+      let birthdate = new Date(2000, 0, 1); // Default date
       if (user.birthdate) {
         try {
           // If birthdate is in DD-MM-YYYY format, parse it correctly
@@ -124,11 +125,11 @@ function EditProfileScreen({
           }
           // Check if date is valid
           if (isNaN(birthdate.getTime())) {
-            birthdate = null;
+            birthdate = new Date(2000, 0, 1);
           }
         } catch (error) {
           console.error('Error parsing birthdate:', error);
-          birthdate = null;
+          birthdate = new Date(2000, 0, 1);
         }
       }
       // Reset form with user data
@@ -136,7 +137,7 @@ function EditProfileScreen({
         nickname: user.nickname || '',
         firstname: firstname,
         lastname: lastname,
-        gender: (user.gender as 'male' | 'female') || '',
+        gender: (user.gender as 'male' | 'female') || 'male',
         birthdate: birthdate,
         profile_photo: user.profile_photo || null,
         wallpaper: user.wallpaper || null
@@ -182,7 +183,7 @@ function EditProfileScreen({
     [setValue, toggleDateOpen]
   );
   const handleDateCancel = useCallback(() => {
-    setValue('birthdate', null);
+    setValue('birthdate', new Date(2000, 0, 1));
     toggleDateOpen();
   }, [setValue, toggleDateOpen]);
 
@@ -202,10 +203,6 @@ function EditProfileScreen({
         return;
       }
 
-      if (!data.birthdate) {
-        Alert.alert('Error', 'Please select your date of birth');
-        return;
-      }
 
       setIsLoading(true);
 
@@ -233,16 +230,11 @@ function EditProfileScreen({
             wallpaper: result.user.wallpaper
           });
 
-          show({
-            message: `Changes Saved!`,
-            type: 'success',
-            autoHide: true,
-            position: 'center',
-            textWeight: 'bold',
-            textColor: 'white'
-          });
-          // showSuccessToast('Profile updated successfully');
-          // navigation.goBack();
+          setShowSuccessMessage(true);
+          // Auto hide success message after 2 seconds
+          setTimeout(() => {
+            setShowSuccessMessage(false);
+          }, 3000);
         } else {
           show({
             message: `Failed to update profile`,
@@ -288,9 +280,9 @@ function EditProfileScreen({
         className='flex-1 px-6'
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps='handled'
-        contentContainerStyle={{ flexGrow: 1 }}>
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 100 }}>
         {/* Profile Photo */}
-        <View className='items-center'>
+        <View className='items-center mb-8'>
           <Controller
             control={control}
             name='profile_photo'
@@ -319,7 +311,7 @@ function EditProfileScreen({
         </View>
 
         {/* Form Fields */}
-        <View className='space-y-4'>
+        <View className='space-y-6'>
           {/* Nickname */}
           <View>
             <Text className='text-[#FFFFFF99] text-sm font-int-regular font-normal mb-2'>
@@ -407,7 +399,7 @@ function EditProfileScreen({
           </View>
 
           {/* Gender and Date of Birth Row */}
-          <View className='flex-row space-x-4'>
+          <View className='flex-row space-x-3 gap-3'>
             {/* Gender */}
             <View className='flex-1'>
               <Text className='text-[#FFFFFF99] text-sm font-int-regular font-normal mb-2'>
@@ -420,11 +412,8 @@ function EditProfileScreen({
                   <TouchableOpacity
                     onPress={() => setShowGenderDropdown(true)}
                     className='border border-gray-600 rounded-lg h-12 px-4 flex-row items-center justify-between bg-[#1A1B2B]'>
-                    <Text
-                      className={`text-[#FFFFFFCC] capitalize ${
-                        !value ? 'text-gray-400' : ''
-                      }`}>
-                      {value || 'Male'}
+                    <Text className="text-[#FFFFFFCC] capitalize">
+                      {value}
                     </Text>
                     <Text className='text-gray-400'>▼</Text>
                   </TouchableOpacity>
@@ -444,11 +433,8 @@ function EditProfileScreen({
                   <TouchableOpacity
                     onPress={() => toggleDateOpen()}
                     className='border border-gray-600 rounded-lg h-12 px-4 flex-row items-center justify-between bg-[#1A1B2B]'>
-                    <Text
-                      className={`text-[#FFFFFFCC] ${
-                        !value ? 'text-gray-400' : ''
-                      }`}>
-                      {value ? formatDateToCustomFormat(value) : 'Select date'}
+                    <Text className="text-[#FFFFFFCC]">
+                      {formatDateToCustomFormat(value)}
                     </Text>
                     <Text className='text-gray-400'>▼</Text>
                   </TouchableOpacity>
@@ -458,19 +444,20 @@ function EditProfileScreen({
           </View>
         </View>
 
-        {/* Save Changes Button */}
-        <View className='mt-16 mb-8'>
-          <TouchableOpacity
-            onPress={handleSubmit(handleSaveChanges)}
-            className={`rounded-lg p-3 items-center justify-center ${
-              isDirty && !errors.nickname && !errors.firstname && !errors.lastname ? 'bg-[#d5334d]' : 'bg-[#FFFFFF0D]'
-            }`}
-            disabled={!isDirty || !!errors.nickname || !!errors.firstname || !!errors.lastname}
+        <View className='mt-32 left-0 right-0 bg-dark-blue  '>
+        <TouchableOpacity
+          onPress={handleSubmit(handleSaveChanges)}
+          className={`rounded-lg p-3 items-center justify-center ${
+            isDirty ? 'bg-[#d5334d]' : 'bg-[#FFFFFF0D]'
+          }`}
+          disabled={!isDirty || !!errors.nickname || !!errors.firstname || !!errors.lastname}
           >
-            <Text className='text-white font-serif'>Save changes</Text>
-          </TouchableOpacity>
-        </View>
+            <Text className={`${isDirty ? 'text-white' : 'text-[#FFFFFF66]'} font-int-regular text-[15px]`}>Save changes</Text>
+        </TouchableOpacity>
+      </View>
       </ScrollView>
+
+
 
       {/* Gender Dropdown Modal */}
       <Modal
@@ -479,17 +466,17 @@ function EditProfileScreen({
         animationType='fade'
         onRequestClose={() => setShowGenderDropdown(false)}>
         <Pressable
-          className='flex-1 bg-black/50 items-center justify-center'
+          className='flex-1 bg-black/50 items-start justify-end pb-80 pl-9'
           onPress={() => setShowGenderDropdown(false)}>
-          <View className='bg-gray-800 rounded-lg w-64 overflow-hidden'>
+          <View className='bg-gray-800 rounded-lg w-36 overflow-hidden'>
             <TouchableOpacity
               onPress={() => handleGenderSelect('male')}
-              className='p-4 border-b border-gray-600'>
+              className='py-5 px-4 border-b border-gray-600'>
               <Text className='text-white text-center'>Male</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => handleGenderSelect('female')}
-              className='p-4'>
+              className='py-5 px-4'>
               <Text className='text-white text-center'>Female</Text>
             </TouchableOpacity>
           </View>
@@ -500,28 +487,45 @@ function EditProfileScreen({
       <Modal
         visible={dateOpen}
         transparent={true}
-        animationType='slide'
+        animationType='fade'
         onRequestClose={() => toggleDateOpen()}>
-        <View className='flex-1 bg-black/50 items-center justify-end'>
-          <View className='bg-gray-800 w-full rounded-t-lg p-4'>
+        <View className='flex-1 bg-black/50 items-center justify-center px-6'>
+          <View className='bg-gray-800 w-full rounded-lg p-4 max-w-sm'>
             <View className='flex-row justify-between items-center mb-4'>
               <TouchableOpacity onPress={() => handleDateCancel()}>
-                <Text className='text-red-5'>Cancel</Text>
+                <Text className='text-white text-lg '>Cancel</Text>
               </TouchableOpacity>
               <Text className='text-white font-semibold'>Select Date</Text>
               <TouchableOpacity onPress={() => toggleDateOpen()}>
-                <Text className='text-red-5'>Done</Text>
+                <Text className='text-white text-lg'>Confirm</Text>
               </TouchableOpacity>
             </View>
-            <DateInput
-              open={dateOpen}
-              date={formData.birthdate || new Date(2000, 0, 1)}
-              selectedDate={formData.birthdate || new Date(2000, 0, 1)}
-              onCancel={() => toggleDateOpen()}
-              onConfirm={handleDateConfirm}
-              togglePicker={() => {}}
-              wrapperClassname='bg-transparent'
+            <DatePicker
+              mode="date"
+              date={formData.birthdate}
+              onDateChange={handleDateConfirm}
+              maximumDate={new Date()}
+              minimumDate={new Date(1900, 0, 1)}
+              theme="dark"
             />
+          </View>
+        </View>
+      </Modal>
+
+      {/* Success Message Modal */}
+      <Modal
+        visible={showSuccessMessage}
+        transparent={true}
+        animationType='fade'
+        onRequestClose={() => setShowSuccessMessage(false)}>
+        <View className='flex-1 bg-black/50 items-center justify-center px-6'>
+          <View className='bg-gray-800 rounded-lg p-6 items-center'>
+            <View className='w-8 h-12 bg-green-500 rounded-full items-center justify-center mb-4'>
+              <Text className='text-white text-2xl'>✓</Text>
+            </View>
+            <Text className='text-white text-lg font-semibold text-center'>
+              Changes Saved!
+            </Text>
           </View>
         </View>
       </Modal>

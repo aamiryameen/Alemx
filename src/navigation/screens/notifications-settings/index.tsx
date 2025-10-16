@@ -401,6 +401,7 @@ function NotificationsSettingsScreen({ navigation }: ScreenProps) {
     <SafeAreaView className='flex-1' edges={['bottom']}>
       <ScreenHeader
         title='Notifications Settings'
+          textStyles='text-xl font-int-medium text-center'
         customHandle={() => navigation.goBack()}
       />
       <ScrollView>

@@ -9,7 +9,7 @@ interface Props extends TextProps {
 function TextSmall({ children, className, ...rest }: Props) {
   return (
     <Text
-      className={`text-sm font-int-medium text-txt-dm-secondary ${className}`}
+      className={`text-sm font-int-medium text-red ${className}`}
       {...rest}
     >
       {children}

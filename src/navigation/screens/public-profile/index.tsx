@@ -107,6 +107,7 @@ function PublicProfileScreen({
     refetch,
     error
   } = useProfileById({ id, save });
+  console.log(">>>>>++++++publicUser", publicUser);
   useEffect(() => {
     if (error) {
       (navigation as any).replace('NotFound', {});
@@ -549,7 +550,7 @@ function PublicProfileScreen({
         await removeUserFromSelectedFriendList({friend_id: [userId]})
         // showSuccessToast('Removed from selected friend');
         show({
-          message: `${publicUser?.username} Removed from selected friend`,
+          message: `${publicUser?.username.split(' ')[0]} Removed from selected friend`,
           type: 'success',
           autoHide: true,
           position: 'center',
@@ -561,7 +562,7 @@ function PublicProfileScreen({
         const data = await addUserToSelectedFriendList({friend_id: [userId]})
         // showSuccessToast('User added to selected friend');
         show({
-          message: `${publicUser?.username} added to your selected friend`,
+          message: `${publicUser?.username.split(' ')[0]} added to your selected friend`,
           type: 'success',
           autoHide: true,
           position: 'center',
@@ -713,14 +714,14 @@ function PublicProfileScreen({
              
               {publicUser?.is_star && (
 
-              <View className='border flex-row items-center justify-center gap-2 border-[#F6B51E] rounded-3xl  pl-0 pr-3   w-auto relative top-2'>
+              <View className='border flex-row items-center justify-center gap-2 border-[#F6B51E] rounded-3xl py-[2px] pl-2 pr-3   w-auto relative top-2'>
                 <StarFullIcon
                   color='#FFC700'
-                  width={20}
-                  height={20}
+                  width={12}
+                  height={12}
                   className=' -top-1'
                 />
-                <Text className='text-[#F6B51E] text-[16px] font-bold  relative top-[-4px] font-int-medium'>{publicUser?.total_stars}</Text>
+                <Text className='text-[#F6B51E] text-[13px]   relative  font-int-medium'>{publicUser?.total_stars}</Text>
                 </View>
               )}
             </View>
@@ -734,8 +735,8 @@ function PublicProfileScreen({
             )}
               {!isOwner && !publicUser.blocked_by && (
                 <Fragment>
-              <View className='flex-row items-center gap-4 justify-between mx-[11px]  mt-6'>
-                <View>
+              <View className='flex-row items-center justify-between ml-[4px] mr-[12px]  mt-6'>
+                
                   <PublicProfileFollowButton
                     userId={id}
                     username={publicUser?.username ?? ''}
@@ -743,7 +744,7 @@ function PublicProfileScreen({
                     isMessageNotAllowed={(!publicUser?.is_private && !publicUser?.messaging_privacy?.can_send_general_messages) || 
                       (publicUser?.is_private && !publicUser?.messaging_privacy.can_send_paid_messages)}
                   />
-                </View>
+                
                 {(!publicUser?.is_private && publicUser?.messaging_privacy?.can_send_general_messages) || 
                  (publicUser?.is_private && publicUser?.messaging_privacy?.can_send_paid_messages) ||
                  (publicUser?.is_private && publicUser?.paid_message_settings?.has_paid_messages) 
@@ -765,7 +766,7 @@ function PublicProfileScreen({
                     />
                   </View>
                 ) : null}
-                <View className='w-11 h-11 border flex-row items-center justify-center border-gray-10 rounded-lg mb-2 relative left-[-10px]'>
+                <View className='w-11 h-11 border flex-row items-center justify-center border-gray-10 rounded-lg mb-2 relative top-1 right-2'>
                     <DollarCircle />
                 </View>
               </View>
@@ -789,10 +790,10 @@ function PublicProfileScreen({
               </View>
               <View className='flex-column'>
               <View>
-                <TextSmall 
+                <Text 
                 className='text-[13px] font-normal text-[#FFFFFF99] font-int-regular'
                 >Balance
-                </TextSmall>
+                </Text>
               </View>
               <View>
                 <TextPrimary numberOfLines={1}>
@@ -804,10 +805,10 @@ function PublicProfileScreen({
               </View>
               <View className='flex-column'>
               <View>
-                <TextSmall 
+                <Text 
                 className='text-[13px] font-normal text-[#FFFFFF99] font-int-regular'
                 >Monthly Earnings
-                </TextSmall>
+                </Text>
               </View>
               <View>
                 <TextPrimary numberOfLines={1}>
@@ -875,9 +876,9 @@ function PublicProfileScreen({
                   return (
                   <TouchableOpacity
                     key={tab.id}
-                     className={`flex-1 flex-row gap-2 w-8 h-8 justify-center items-center ${
+                     className={`flex flex-row gap-2 w-24 h-10 justify-center items-center ${
                       tab.id === selectedTabId
-                        ? 'bg-white-alpha rounded-lg pb-2 relative top-1'
+                        ? 'bg-white-alpha rounded-lg pb-2 py-2'
                         : 'border-transparent'
                     }`}
                     onPress={() => setSelectedTabId(tab.id)}>
