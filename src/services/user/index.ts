@@ -245,7 +245,20 @@ export async function resetPassword({
 }
 
 export async function logout() {
-  await client.delete(UserConfig.logout);
+  try {
+    const res = await client.delete(UserConfig.logout);
+    return res.data;
+  } catch (error) {
+    console.log('Logout API error:', error);
+    // Try POST method as fallback
+    try {
+      const res = await client.post(UserConfig.logout);
+      return res.data;
+    } catch (fallbackError) {
+      console.log('Logout fallback also failed:', fallbackError);
+      throw fallbackError;
+    }
+  }
 }
 
 export async function deleteAccount() {
