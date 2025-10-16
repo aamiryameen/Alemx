@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState, useMemo } from 'react'
-import { View, FlatList, TouchableOpacity, TextInput, Alert, Image } from 'react-native'
+import { View, FlatList, TouchableOpacity, TextInput, Alert, Image, Text } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useNavigation, useRoute, RouteProp, useFocusEffect } from '@react-navigation/native'
 import type { MyProfileStackScreenProps, MyProfileStackParamList } from 'types/navigation'
@@ -177,13 +177,13 @@ const AddPeople = () => {
 
   const renderRadioButton = (isSelected: boolean) => (
     <View
-      className={`w-[26px] h-[26px] rounded-full p-[6px] border ${
+      className={`w-7 h-7 rounded-full  border-2 ${
         isSelected
           ? 'border-red-8'
           : 'border-gray-21'
       }`}>
       {isSelected && (
-        <View className='w-full h-full bg-red-8 rounded-full' />
+        <View className='w-4 h-4 bg-red-8 rounded-full m-auto' />
       )}
     </View>
   )
@@ -235,7 +235,7 @@ const AddPeople = () => {
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <ScreenHeader 
         title={screenTitle}
-        textStyles='text-xl font-title-medium ml-20'
+        textStyles='text-xl font-title-medium ml-[80px]'
         backIcon={true}
         customHandle={() => navigation.goBack()}
       />
@@ -354,17 +354,17 @@ const AddPeople = () => {
       {selectedUsers.length > 0 && (
         <View className='px-4 pb-4'>
            <TouchableOpacity
-             className={`py-4 rounded-xl ${(blockUsersMutation.isPending || addToBlackListUserMutation.isPending) || !hasChanges ? 'bg-gray-400' : 'bg-white'}`}
+             className={`py-3 mx-1 rounded-xl ${(blockUsersMutation.isPending || addToBlackListUserMutation.isPending) || !hasChanges ? 'bg-gray-400' : 'bg-white'}`}
              onPress={handleAddUsers}
              activeOpacity={0.8}
              disabled={(blockUsersMutation.isPending || addToBlackListUserMutation.isPending) || !hasChanges}
            >
              <View className='flex-row items-center justify-center gap-2'>
-               <TextPrimary className={`text-[16px] font-int-regular ${(blockUsersMutation.isPending || addToBlackListUserMutation.isPending) || !hasChanges ? 'text-gray-600' : 'text-dark-blue-3'}`}>
+               <Text className={`text-[16px] font-int-regular ${(blockUsersMutation.isPending || addToBlackListUserMutation.isPending) || !hasChanges ? 'text-black-9' : 'text-dark-blue-3'}`}>
                  {(blockUsersMutation.isPending || addToBlackListUserMutation.isPending) ? 
                    (mode === 'PRIVACY_SELECTED_FRIENDS_SETTING' ? 'Adding...' : 'Blocking...') : 
                    'Add'}
-               </TextPrimary>
+               </Text>
                {!(blockUsersMutation.isPending || addToBlackListUserMutation.isPending) && (
                  <View className='w-6 h-6 rounded-full bg-dark-blue-3 items-center justify-center'>
                    <TextPrimary className='text-white text-[14px] font-int-regular'>
