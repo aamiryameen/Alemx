@@ -214,16 +214,18 @@ function SignUpScreen({ navigation }: AuthStackScreenProps<'SignUp'>) {
                 Continue with email
               </Button>
             </View>
-            <TouchableOpacity
-              onPress={handleLoginPress}
+            <View
               className='flex-row items-center justify-center mt-10'>
-              <TextSecondary className='text-base mr-1'>
-                Already have an account?
-              </TextSecondary>
-              <TextSecondary className='text-base text-primary'>
-                Log in
-              </TextSecondary>
-            </TouchableOpacity>
+                  <TextSecondary className='text-base mr-1'>
+                     Already have an account?
+                  </TextSecondary>
+                  <TouchableOpacity 
+                   onPress={handleLoginPress} >
+                  <TextSecondary className='text-base text-primary'>
+                     Log in
+                 </TextSecondary>
+              </TouchableOpacity>
+            </View>
             <AuthFooter />
           </ScrollView>
         </TouchableWithoutFeedback>
