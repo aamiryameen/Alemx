@@ -876,7 +876,7 @@ function PublicProfileScreen({
                   return (
                   <TouchableOpacity
                     key={tab.id}
-                     className={`flex-1 flex-row gap-2 w-8 h-8 justify-center items-center ${
+                     className={`flex flex-row gap-2 w-24 h-10 justify-center items-center ${
                       tab.id === selectedTabId
                         ? 'bg-white-alpha rounded-lg pb-2 py-2'
                         : 'border-transparent'
