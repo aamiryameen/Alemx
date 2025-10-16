@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
-import { View, FlatList, TouchableOpacity, TextInput, Alert, Image } from 'react-native';
+import { View, FlatList, TouchableOpacity, TextInput, Alert, Image, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { MyProfileStackScreenProps } from 'types/navigation';
@@ -229,14 +229,14 @@ const AddSelectedFriendsScreen: React.FC = () => {
         </View>
         
         {/* Show selection circle for other users */}
-        <View className={`w-6 h-6 rounded-full border-2 ${
+        <View className={`w-7 h-7 rounded-full border-2 ${
           isSelected 
             ? 'bg-red-500 border-red' 
             : 'border-gray-400'
         }`}>
           {isSelected && (
             <View className="w-full h-full rounded-full bg-red-500 items-center justify-center">
-              <View className="w-3 h-3 rounded-full bg-red" />
+              <View className="w-4 h-4 rounded-full bg-red" />
             </View>
           )}
         </View>
@@ -336,15 +336,15 @@ const AddSelectedFriendsScreen: React.FC = () => {
           <TouchableOpacity
             onPress={handleAddSelected}
             activeOpacity={0.8}
-            className={`rounded-lg py-4 items-center shadow-lg ${addSelectedFriendsMutation.isPending ? 'bg-gray-400' : 'bg-white'}`}
+            className={`rounded-lg py-3 mx-1 items-center shadow-lg ${addSelectedFriendsMutation.isPending ? 'bg-gray-400' : 'bg-white'}`}
             disabled={addSelectedFriendsMutation.isPending}
           >
              <View className='flex-row items-center justify-center gap-2'>
-            <TextPrimary className={`text-[16px] font-int-regular ${
-              addSelectedFriendsMutation.isPending ? 'text-gray-600' : 'text-dark-blue-3'
+            <Text className={`text-[16px] font-int-regular ${
+              addSelectedFriendsMutation.isPending ? 'text-black-9' : 'text-black-9'
             }`}>
               {addSelectedFriendsMutation.isPending ? 'Adding...' : 'Add'}
-            </TextPrimary>
+            </Text>
             
             {!addSelectedFriendsMutation.isPending && (
               <View className='w-6 h-6 rounded-full bg-dark-blue-3 items-center justify-center mt-1'>

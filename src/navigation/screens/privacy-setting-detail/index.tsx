@@ -256,11 +256,11 @@ const PrivacySettingDetail = () => {
   }, [unblockUserMutation, settingId])
 
   const renderRadioButton = useCallback((isSelected: boolean) => (
-    <View className={`w-5 h-5 rounded-full border-2 ${
+    <View className={`w-7 h-7 rounded-full border-2 ${
       isSelected ? 'border-red bg-red-500' : 'border-gray-400'
     }`}>
       {isSelected && (
-        <View className='w-2 h-2 rounded-full bg-red-1 border-2 border-red-1 m-auto' />
+        <View className='w-4 h-4 rounded-full bg-red-1 border-2 border-red-1 m-auto' />
       )}
     </View>
   ), [])
@@ -268,7 +268,7 @@ const PrivacySettingDetail = () => {
   const renderPrivacyOption = useCallback((option: typeof privacyOptions[0]) => (
     <TouchableOpacity
       key={option.value}
-      className='flex-row items-center justify-between py-1 mx-4 rounded-xl mb-3'
+      className='flex-row items-center justify-between py-1 mx-4 rounded-xl mb-4'
       onPress={() => handleOptionSelect(option.value)}
       activeOpacity={0.7}
     >
@@ -390,7 +390,7 @@ const PrivacySettingDetail = () => {
     <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
       <ScreenHeader 
         title={settingTitle}
-        textStyles='text-xl font-title-medium ml-14'
+        textStyles='text-xl font-title-medium ml-[50px]'
         backIcon={true}
         customHandle={() => navigation.goBack()}
       />

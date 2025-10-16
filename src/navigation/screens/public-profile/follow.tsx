@@ -78,7 +78,7 @@ function PublicProfileFollowButton({ userId, isFollowing, username, isMessageNot
         className={`${isFollowing ?
            'bg-gray-2 px-5 rounded-xl flex-row gap-2 py-4 px-7 pb-3 ml-4 justify-center items-center' :
             'bg-gray-2 px-7 rounded-xl flex-row gap-2 py-2 pb-4 px-8 justify-center items-center'}
-              ${isMessageNotAllowed ? 'bg-red-11 px-[102px] py-2 pt-2 ml-4' : ''}`}
+              ${isMessageNotAllowed ? 'bg-red-11 px-[102px]  pt-[9px] ml-4' : ''}`}
         onPress={handlePress}>
           <UserFollow />
         <Text className='font-int-regular text-[13px] font-normal text-lm-primary'>
