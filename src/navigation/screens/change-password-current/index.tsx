@@ -92,7 +92,7 @@ const ChangePasswordCurrentScreen: React.FC = () => {
       <View className="flex-1 px-6">
         {/* Instruction Text */}
         <View className="mt-8 mb-8">
-          <Text className="font-inter text-base font-[500] text-gray-300 text-center px-6">
+          <Text className="font-inter text-wrap text-[16px] text-gray-500 text-center px-6">
             Enter your current password to continue
           </Text>
         </View>

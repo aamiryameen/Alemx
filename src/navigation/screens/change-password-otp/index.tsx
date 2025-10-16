@@ -160,13 +160,13 @@ const ChangePasswordOTPScreen: React.FC = () => {
         </View>
 
         {/* Resend Code Link */}
-        <TouchableOpacity onPress={handleResendCode} className="mb-8 ]">
-          <Text className="font-inter text-[14px] leading-6 font-normal text-white text-center">
+        <TouchableOpacity onPress={handleResendCode} className="mb-7 ]">
+          <Text className="font-inter text-[15px] leading-6 text-gray-200 text-center px-6 text-wrap">
             {hasResentCode 
-              ? "Still didn't receive the code? Try checking your spam folder. "
+              ? "Still didn't receive the code?                       Try checking your spam folder. "
               : "Didn't receive the code? "
             }
-            <Text className="text-red font-medium ">Send again</Text>
+            <Text className="text-red font-medium text-wrap px-3 ">           Send again</Text>
           </Text>
         </TouchableOpacity>
       </View>
