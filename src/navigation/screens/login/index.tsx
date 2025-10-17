@@ -240,16 +240,17 @@ function LoginScreen({ navigation }: ScreenProps) {
             Login
           </Button>
           {/* <BiometricLoginButton onLoginSuccess={() => {}} /> */}
-          <TouchableOpacity
-            onPress={handleCreatePress}
+          <View
             className='flex-row items-center justify-center mt-10'>
             <TextSecondary className='text-base font-int-medium mr-1' style={{ color: 'white' }}>
               Don't have an account?
             </TextSecondary>
-            <TextSecondary className='text-base font-int-medium' style={{ color: '#E63855' }}>
+            <TouchableOpacity onPress={handleCreatePress}>
+            <TextSecondary className='text-base font-int-medium text-primary'>
               Create one
             </TextSecondary>
-          </TouchableOpacity>
+            </TouchableOpacity>
+          </View>
           <AuthFooter />
         </View>
       </KeyboardAvoid>

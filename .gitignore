@@ -88,3 +88,4 @@ web-build/
 
 # Branch
 branch.json
+.ruby-version
