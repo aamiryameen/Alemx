@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const loginSchema = z.object({
   email: z
     .string()
-    .email('Email is not valid'),
+    .email("Invalid Email"),
   password: z
     .string()
     .min(5, 'At least 5 characters is required')
