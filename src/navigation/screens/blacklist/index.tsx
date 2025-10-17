@@ -140,7 +140,7 @@ const BlacklistScreen: React.FC = () => {
             <PlusIcon color="white" width={20} height={20} />
           </IconButton>
         }
-        textContainerStyles="ml-20"
+        textContainerStyles="ml-[100px]"
         textStyles="text-lg font-bold"
       />
 
