@@ -249,8 +249,26 @@ export async function logout() {
   await client.delete(UserConfig.logout);
 }
 
-export async function deleteAccount() {
-  await client.delete(UserConfig.deleteAccount);
+export async function deleteAccount(otp_code: string):Promise<{success: boolean}> {
+  try {
+    console.log('Deleting account with OTP code:', otp_code);
+    const res = await client.delete(UserConfig.deleteAccount, {data: {otp_code}});
+    console.log('Delete account response:', res.data);
+    return res.data;
+  } catch (error) {
+    console.error('Error deleting account:', error);
+    throw error || 'Failed to delete account';
+  }
+}
+
+export async function restoreAccount(otp_code: string):Promise<{success: boolean}> {
+  try {
+    const res = await client.post(UserConfig.deleteAccount, {data: {otp_code}});
+    return res.data;
+  } catch (error) {
+    console.error('Error in restoring account:', error);
+    throw error || 'Failed to restore account';
+  }
 }
 
 export async function changePassword(data: ChangePasswordReqParams) {

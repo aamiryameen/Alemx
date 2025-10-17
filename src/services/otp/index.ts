@@ -1,11 +1,16 @@
-import axios from 'axios';
-import { BASE_URL } from '@env';
 import OTPConfig from './config';
 import { OTPRequestParams } from 'types/services/otp';
+import client from 'lib/utils/client'
 
 
-export async function sendOTP(data: OTPRequestParams) {
-  const res = await axios.post(`${BASE_URL}${OTPConfig.otp}`, data);
-
-  return res.data
+export async function sendOTP(data: OTPRequestParams):Promise<{status: string}> {
+  try {
+    console.log('Sending OTP with data:', data);
+    const res = await client.post(`${OTPConfig.otp}`, data);
+    console.log('OTP sent successfully:', res.data);
+    return res.data;
+  } catch (error) {
+    console.error('Error sending OTP:', error);
+    throw error || 'Failed to send OTP';
+  }
 }

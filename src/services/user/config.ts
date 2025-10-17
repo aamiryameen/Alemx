@@ -13,6 +13,7 @@ export const UserConfig = {
   resetPassword: '/user/reset-password',
   editProfile: '/user/edit-profile',
   deleteAccount: '/user/delete-account',
+  restoreAccount: '/user/restore-account',
   changePassword: '/user/change-password',
   changeIdentity: '/user/change-identity',
   oauthRegister: '/user/oauth-register',

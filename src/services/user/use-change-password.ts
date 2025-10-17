@@ -7,7 +7,9 @@ import {
   VerifyOTPRequestParams,
   type ChangePasswordRequest,
 } from './change-password';
-import { checkResetPassword } from '.';
+import { OTPRequestParams as OTPRequestParamsWithPurpose } from 'types/services/otp';
+import { sendOTP } from 'services/otp';
+import { deleteAccount, restoreAccount } from '.';
 
 // Hook to get OTP for forgot password
 export const useGetOTP = () => {
@@ -15,6 +17,33 @@ export const useGetOTP = () => {
     mutationFn: (request: OTPRequestParams) => getOTP(request),
     onError: (error) => {
       console.error('Failed to get forgot password OTP:', error)
+    }
+  });
+}
+
+export const useGetOTPWithPurpose = () => {
+  return useMutation({
+    mutationFn: (request: OTPRequestParamsWithPurpose) => sendOTP(request),
+    onError: (error) => {
+      console.error('Failed to get OTP:', error)
+    }
+  });
+}
+
+export const useDeleteAccount = () => {
+  return useMutation({
+    mutationFn: (otp_code: string) => deleteAccount(otp_code),
+    onError: (error) => {
+      console.error('Failed to Delete Account:', error)
+    }
+  });
+}
+
+export const useRestoreAccount = () => {
+  return useMutation({
+    mutationFn: (otp_code: string) => restoreAccount(otp_code),
+    onError: (error) => {
+      console.error('Failed to Restore Account:', error)
     }
   });
 }

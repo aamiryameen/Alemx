@@ -12,7 +12,7 @@ import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import TickIcon from 'assets/svgs/TickMark.svg';
 import useUser from 'store/user';
 import { useGetUnifiedBalance } from 'services/user/get-financial-data';
-import { useGetOTP, useVerifyOTP } from 'services/user/use-change-password';
+import { useDeleteAccount, useGetOTPWithPurpose } from 'services/user/use-change-password';
 
 // Asset type
 interface UserAsset {
@@ -28,15 +28,14 @@ const DeleteAccount: React.FC = () => {
   const navigation = useNavigation<MyProfileStackScreenProps<'DeleteAccount'>['navigation']>();
   const user = useUser(state => state.user);
   const { data: unifiedBalanceData, isLoading: isUnifiedBalanceLoading, refetch: refetchUnifiedBalance } = useGetUnifiedBalance(false);
-  const getOTPMutation = useGetOTP();
-  const verifyOTPMutation = useVerifyOTP();
+  const getOTPMutation = useGetOTPWithPurpose();
+  const deleteAccountMutation = useDeleteAccount();
   const [showAssetsScreen, setShowAssetsScreen] = useState(false);
   const [showOTPScreen, setShowOTPScreen] = useState(false);
   const [isWaiverChecked, setIsWaiverChecked] = useState(false);
   
   // OTP verification states
   const [otp, setOtp] = useState(['', '', '', '']);
-  const [isOTPLoading, setIsOTPLoading] = useState(false);
   const [hasResentCode, setHasResentCode] = useState(false);
   const inputRefs = useRef<TextInput[]>([]);
 
@@ -47,7 +46,6 @@ const DeleteAccount: React.FC = () => {
   const fetchUnifiedBalance = useCallback(async () => {
     try {
       await refetchUnifiedBalance();
-      console.log("unifiedBalanceData>>>>>>>>>><><>",unifiedBalanceData)
       if (!isUnifiedBalanceLoading && unifiedBalanceData && unifiedBalanceData.balancesByAsset) {
         // Map API response to our asset format
         const mappedAssets = Object.entries(unifiedBalanceData.balancesByAsset).map(([key, asset], index) => ({
@@ -80,9 +78,10 @@ const DeleteAccount: React.FC = () => {
     try {
       await fetchUnifiedBalance();
       const response = await getOTPMutation.mutateAsync({
-        identity: user?.email!,
+        purpose: 'DELETE_ACCOUNT',
       });
-      if(response.success){
+      console.log('OTP response:', response);
+      if(response.status === 'success'){
         setShowAssetsScreen(true);
       }else{
         showErrorToast('Failed to delete account');
@@ -128,12 +127,9 @@ const DeleteAccount: React.FC = () => {
       return;
     }
     try {
-      const response = await verifyOTPMutation.mutateAsync({
-        otp_code: code,
-        user_id: user?.user_id!,
-      });
+      const response = await deleteAccountMutation.mutateAsync(code);
       if(response.success){
-        showSuccessToast('OTP verified successfully');
+        showSuccessToast('Account deleted successfully');
         navigation.navigate('AccountRemoved');
       }else{
         showErrorToast('Failed to verify OTP');
@@ -148,9 +144,9 @@ const DeleteAccount: React.FC = () => {
     try {
       // TODO: Implement resend OTP API call
       const response = await getOTPMutation.mutateAsync({
-        identity: user?.email!,
+        purpose: 'DELETE_ACCOUNT',
       });
-      if(response.success){
+      if(response.status === 'success'){
         setHasResentCode(true);
         Alert.alert('Success', 'OTP code has been resent to your email');
       }else{
@@ -167,14 +163,14 @@ const DeleteAccount: React.FC = () => {
   // Auto-verify when all 4 digits are entered
   useEffect(() => {
     const otpCode = otp.join('');
-    if (otpCode.length === 4 && !isOTPLoading) {
+    if (otpCode.length === 4 && !getOTPMutation.isPending) {
       handleOTPVerify(otpCode);
     }
-  }, [otp, isOTPLoading, handleOTPVerify]);
+  }, [otp, getOTPMutation.isPending, handleOTPVerify]);
 
   return (
     <SafeAreaView className="flex-1 bg-[#191B2A]" edges={['bottom', 'left', 'right']}>
-      {(isOTPLoading || isUnifiedBalanceLoading) && <LoadingModal />}
+      {(getOTPMutation.isPending || isUnifiedBalanceLoading) && <LoadingModal />}
       
       <ScreenHeader 
         title={showOTPScreen ? "Delete confirmation" : "Delete account"} 
