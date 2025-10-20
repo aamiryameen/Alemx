@@ -164,7 +164,7 @@ function LoginScreen({ navigation }: ScreenProps) {
   };
 
   return (
-    <SafeAreaView className='flex-1 bg-black-3'>
+    <SafeAreaView className='flex-1'>
       {isSubmitting && <LoadingModal />}
       <KeyboardAvoid
         contentContainerStyle={{

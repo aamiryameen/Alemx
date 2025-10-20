@@ -18,7 +18,7 @@ function SocialLoginContainer({ authType }: Props) {
   return (
     <View className="flex-row items-center justify-center">
       <GoogleSignInButton authType={authType} />
-      <AppleSignInButton authType={authType} />
+     {IS_IOS && <AppleSignInButton authType={authType} />}
       {/* <FacebookSignInButton authType={authType} />
       <InstagramSignInButton authType={authType} /> */}
       {IS_IOS ? (

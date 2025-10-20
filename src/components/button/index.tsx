@@ -26,7 +26,7 @@ function Button({
   return (
     <TouchableOpacity
       className={`
-        w-full flex-row justify-center items-center rounded-lg
+        w-full flex-row justify-center items-center rounded-2xl
         ${ButtonSizeStyles[size].touchable}
         ${ButtonStyles[variant].touchable}
         ${rest.disabled && 'bg-[#1F243A]'}
