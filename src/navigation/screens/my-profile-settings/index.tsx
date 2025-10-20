@@ -5,7 +5,8 @@ import { useNavigation } from '@react-navigation/native';
 import type { MyProfileStackScreenProps } from 'types/navigation';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
-import ScreenHeader from 'components/screen-header';
+import IconButton from 'components/icon-button';
+import BackIcon from 'assets/svgs/arrow-left-sec.svg';
 import ToggleSwitch from 'components/toggle-switch';
 // import NoticeModal from 'components/NoticeModal';
 import GeneralModal from 'components/GeneralModal';
@@ -168,19 +169,20 @@ const MyProfileSettings: React.FC = () => {
   }, []);
 
    return (
-    <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
+    <SafeAreaView className="flex-1" edges={['top', 'bottom', 'left', 'right']}>
     {isPending && <LoadingModal />}
     
-    <ScreenHeader
-      title="Settings"
-      customHandle={handleBack}
-      textContainerStyles="ml-20"
-      textStyles="text-lg font-bold"
-    />
+    <View className='flex-row items-center justify-between px-4 py-3'>
+      <IconButton onPress={handleBack} className='w-10 h-10'>
+        <BackIcon />
+      </IconButton>
+      <Text className='text-lg font-semibold text-white'>Settings</Text>
+      <View className='w-10' />
+    </View>
 
     <ScrollView className="flex-1">
       {/* ACCOUNT Section */}
-      <View className="mt-6">
+      <View>
         <Text className="text-gray-22 text-xs font-normal font-int-regular uppercase tracking-wider px-5 mb-2">
           ACCOUNT
         </Text>
