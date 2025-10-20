@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, CommonActions } from '@react-navigation/native';
 import type { MyProfileStackScreenProps } from 'types/navigation';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
@@ -130,36 +130,69 @@ const MyProfileSettings: React.FC = () => {
   const handleConfirm = useCallback(async () => {
     toggleIsPending();
 
-    const actionFunc = sheetType === 'delete' ? deleteAccount : logout;
-
     try {
       await handleCloseNotice();
-      await actionFunc();
-
-      const isSignedWithGoogle = await GoogleSignin.isSignedIn();
-
-      if (isSignedWithGoogle) {
-        await clearGoogleCredentials();
+      
+      // Try to logout from API first
+      try {
+        const actionFunc = sheetType === 'delete' ? deleteAccount : logout;
+        await actionFunc();
+      } catch (apiError) {
+        console.log('API logout failed, continuing with local cleanup:', apiError);
+        // Continue with local cleanup even if API fails
       }
 
+      // Check Google Sign-in status safely
+      try {
+        const currentUser = await GoogleSignin.getCurrentUser();
+        if (currentUser) {
+          await clearGoogleCredentials();
+        }
+      } catch (googleError) {
+        console.log('Google Sign-in check failed:', googleError);
+        // Continue with logout process
+      }
+
+      // Clear local credentials
       clearUserCredentials();
 
-      await messaging().deleteToken();
-
-      const res = await mirrorflyLogout();
-      if (res === 200) {
-        wait(1000).then(() => {
-          logoutClearVariables();
-        });
+      // Clear Firebase messaging token
+      try {
+        await messaging().deleteToken();
+      } catch (messagingError) {
+        console.log('Firebase messaging token deletion failed:', messagingError);
       }
 
-      toggleIsPending();
+      // Mirrorfly logout
+      try {
+        const res = await mirrorflyLogout();
+        if (res === 200) {
+          wait(1000).then(() => {
+            logoutClearVariables();
+          });
+        }
+      } catch (mirrorflyError) {
+        console.log('Mirrorfly logout failed:', mirrorflyError);
+      }
+
+      // Clear user state and navigate
       setUser(null);
-    } catch {
-      showErrorToast();
+      
+      // Navigate to auth stack
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [{ name: 'AuthStack' }],
+        })
+      );
+
+    } catch (error) {
+      console.error('Logout error:', error);
+      showErrorToast('Logout failed. Please try again.');
+    } finally {
       toggleIsPending();
     }
-  }, [sheetType, handleCloseNotice, setUser]);
+  }, [sheetType, handleCloseNotice, setUser, navigation]);
 
   const handleFaceIdToggle = useCallback((value: boolean) => {
     setFaceIdEnabled(value);
@@ -174,7 +207,7 @@ const MyProfileSettings: React.FC = () => {
     <ScreenHeader
       title="Settings"
       customHandle={handleBack}
-      textContainerStyles="ml-20"
+      textContainerStyles="ml-[100px]"
       textStyles="text-lg font-bold"
     />
 

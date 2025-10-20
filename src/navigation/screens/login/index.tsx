@@ -44,6 +44,7 @@ function LoginScreen({ navigation }: ScreenProps) {
   const setUser = useUser(state => state.setUser);
   const [secureText, toggleSecureText] = useToggle(true);
   const [isSubmitting, toggleIsSubmitting] = useToggle(false);
+  const [apiError, setApiError] = React.useState<string | null>(null);
   // const [faceEnrolled] = useMMKVBoolean(StorageConfig.faceEnrolled);
 
   const {
@@ -68,6 +69,7 @@ function LoginScreen({ navigation }: ScreenProps) {
 
   async function handleLogin({ email, password }: LoginFormData) {
     clearUserCredentials();
+    setApiError(null); // Clear any previous API errors
     toggleIsSubmitting();
 
     try {
@@ -148,6 +150,7 @@ function LoginScreen({ navigation }: ScreenProps) {
         errorMessage = error.message;
       }
 
+      setApiError(errorMessage); // Set API error to show orange border
       showErrorToast(errorMessage);
     }
   }
@@ -161,7 +164,7 @@ function LoginScreen({ navigation }: ScreenProps) {
   };
 
   return (
-    <SafeAreaView className='flex-1'>
+    <SafeAreaView className='flex-1 bg-black-3'>
       {isSubmitting && <LoadingModal />}
       <KeyboardAvoid
         contentContainerStyle={{
@@ -176,15 +179,14 @@ function LoginScreen({ navigation }: ScreenProps) {
           />
         </View>
         <Title className='text-center mt-10 mb-3'>Welcome Back</Title>
-        <TextSecondary className='text-center mx-16 mb-10'>
-          We are excited to have you back, can't wait to see what you've been up
-          to
-        </TextSecondary>
+        <TextTertiary className='text-center mx-16 mb-10 text-[#FFFFFF99]'>
+        Welcome back! We've missed you.
+        </TextTertiary>
         <SocialLoginContainer authType='login' />
         <View className='flex-row items-center mt-8 mx-10'>
-          <View className='flex-1 w-full h-[1px] bg-black' />
+          <View className='flex-1 w-full h-[1px] bg-[#FFFFFF1A]' />
           <TextTertiary className='font-int-medium text-center mx-3 bottom-0.5'>
-            or login with email
+          or log in with
           </TextTertiary>
           <View className='flex-1 w-full h-[1px] bg-black' />
         </View>
@@ -193,7 +195,7 @@ function LoginScreen({ navigation }: ScreenProps) {
             control={control}
             name='email'
             startIcon={<EmailIcon />}
-            error={errors.email}
+            apiError={apiError}
             placeholder='Enter your email'
             autoCapitalize='none'
             keyboardType='email-address'
@@ -207,7 +209,7 @@ function LoginScreen({ navigation }: ScreenProps) {
                 <EyeIcon />
               </IconButton>
             }
-            error={errors.password}
+            apiError={apiError}
             placeholder='Enter your password'
             secureTextEntry={secureText}
             autoCapitalize='none'
@@ -225,20 +227,30 @@ function LoginScreen({ navigation }: ScreenProps) {
               watchedValues.email.length < 3 ||
               watchedValues.password.length < 5 ||
               !watchedValues.email.includes('@')
-            }>
+            }
+            style={{
+              backgroundColor: !watchedValues.email ||
+                !watchedValues.password ||
+                watchedValues.email.length < 3 ||
+                watchedValues.password.length < 5 ||
+                !watchedValues.email.includes('@')
+                  ? '#FFFFFF0D'
+                  : '#D6334E'
+            }}>
             Login
           </Button>
           {/* <BiometricLoginButton onLoginSuccess={() => {}} /> */}
-          <TouchableOpacity
-            onPress={handleCreatePress}
+          <View
             className='flex-row items-center justify-center mt-10'>
-            <TextSecondary className='text-base font-int-medium mr-1'>
+            <TextSecondary className='text-base font-int-medium mr-1' style={{ color: 'white' }}>
               Don't have an account?
             </TextSecondary>
+            <TouchableOpacity onPress={handleCreatePress}>
             <TextSecondary className='text-base font-int-medium text-primary'>
               Create one
             </TextSecondary>
-          </TouchableOpacity>
+            </TouchableOpacity>
+          </View>
           <AuthFooter />
         </View>
       </KeyboardAvoid>

@@ -13,7 +13,8 @@ import {
   Modal,
   UIManager,
   findNodeHandle,
-  Alert
+  Alert,
+  Text
 } from 'react-native';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -28,6 +29,7 @@ import TextPrimary from 'components/typography/text-primary';
 import TextSmall from 'components/typography/text-small';
 import TextInput from 'components/form/text-input';
 import DateInput from 'components/form/date-input';
+import StyledFastImage from 'components/styled/fast-image';
 import ImagePickerContainer from 'components/image-picker';
 import IconButton from 'components/icon-button';
 
@@ -85,6 +87,7 @@ const Step1_ProfileInfo = ({
     pageY: 0
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [showImagePickerModal, setShowImagePickerModal] = useState(false);
   const arrowRotation = useSharedValue(0);
   const dropdownHeight = useSharedValue(0);
   const dropdownOpacity = useSharedValue(0);
@@ -176,7 +179,7 @@ const Step1_ProfileInfo = ({
     const subscription = watch((value, { name }) => {
       if (name && profileData?.user) {
         setProfileData((prev: any) => ({
-          user: { ...prev.user, [name]: value[name] }
+          user: { ...prev.user, [name]: (value as any)[name] }
         }));
       }
     });
@@ -185,7 +188,7 @@ const Step1_ProfileInfo = ({
 
   useEffect(() => {
     const subscription = watch((value, { name }) => {
-      if (name && value[name]) {
+      if (name && (value as any)[name]) {
         trigger(name);
       }
     });
@@ -241,82 +244,75 @@ const Step1_ProfileInfo = ({
     };
   });
 
-  const handleChooseCameraOrGallery = useCallback(
-    async (type: 'camera' | 'gallery' | 'delete') => {
-      if (type === 'delete') {
-        setValue('profile_photo', undefined, {
+  const handleImagePicker = useCallback(() => {
+
+    setShowImagePickerModal(true);
+  }, []);
+
+  const handleChooseCameraOrGallery = useCallback(async (type: 'camera' | 'gallery') => {
+    setShowImagePickerModal(false);
+    
+    try {
+     
+      if (type === 'camera' && IS_ANDROID) {
+        await requestCameraPermission();
+      }
+
+      const launchFunc = type === 'camera' ? launchCamera : launchImageLibrary;
+      
+      const result = await launchFunc({
+        mediaType: 'photo',
+        presentationStyle: 'fullScreen',
+        quality: 0.8,
+        maxWidth: 1024,
+        maxHeight: 1024
+      });
+
+      console.log('Image picker result:', result);
+      const firstFile = result?.assets?.[0];
+      console.log('First file:', firstFile);
+      
+      if (firstFile) {
+        if (profilePhotoError) {
+          setProfilePhotoError(false);
+        }
+
+        setValue('profile_photo', firstFile, {
           shouldValidate: true,
           shouldDirty: true
         });
 
         setProfileData((prev: any) => ({
-          user: { ...prev.user, profile_photo: undefined }
+          user: { ...prev.user, profile_photo: firstFile }
         }));
 
         trigger('profile_photo');
 
-        return;
-      }
-      if (type === 'camera' && IS_ANDROID) {
-        await requestCameraPermission();
-      }
-
-      try {
-        const launchFunc =
-          type === 'camera' ? launchCamera : launchImageLibrary;
-
-        const result = await launchFunc({
-          mediaType: 'photo',
-          presentationStyle: 'fullScreen',
-          quality: 0.8,
-          maxWidth: 1024,
-          maxHeight: 1024
-        });
-
-        const firstFile = result?.assets?.[0];
-        const hasFileWithDimensions =
-          firstFile && firstFile.width && firstFile.height;
-        console.log('firstFile', firstFile);
-        if (hasFileWithDimensions) {
-          if (profilePhotoError) {
-            setProfilePhotoError(false);
-          }
-
-          setValue('profile_photo', firstFile, {
-            shouldValidate: true,
-            shouldDirty: true
-          });
-
-          setProfileData((prev: any) => ({
-            user: { ...prev.user, profile_photo: firstFile }
-          }));
-
-          trigger('profile_photo');
-        }
-
-        if (!hasFileWithDimensions && !result.didCancel) {
-          Toast.show({
-            type: 'error',
-            text1: 'This file can not be selected'
-          });
-        }
-
-        if (result.errorCode) {
-          Toast.show({
-            type: 'error',
-            text1: 'Camera can not be used in this device'
-          });
-        }
-      } catch (err) {
-        console.warn(err);
+      } else if (!result.didCancel) {
+        console.log('No file selected and not cancelled');
         Toast.show({
           type: 'error',
-          text1: 'Failed to select image'
+          text1: 'This file can not be selected'
         });
       }
-    },
-    [profilePhotoError, setValue, trigger, setProfileData]
-  );
+
+      if (result.errorCode) {
+        Toast.show({
+          type: 'error',
+          text1: 'Camera can not be used in this device'
+        });
+      }
+    } catch (error) {
+      console.error('Error picking image:', error);
+      Alert.alert('Error', 'Failed to pick image: ' + (error as Error).message);
+      Toast.show({
+        type: 'error',
+        text1: 'Failed to select image'
+      });
+    }
+  }, [setValue, profilePhotoError, setProfileData, trigger]);
+
+
 
   const handleDateConfirm = useCallback(
     (date: Date) => {
@@ -483,9 +479,9 @@ const Step1_ProfileInfo = ({
           return;
         }
       } catch (error) {
-        showErrorToast(error?.response?.data?.error);
+        showErrorToast((error as any)?.response?.data?.error);
         setIsSubmitting(false);
-        console.log('error', error.response.data);
+        console.log('error', (error as any).response?.data);
       } finally {
         setIsLoading(false);
       }
@@ -504,14 +500,28 @@ const Step1_ProfileInfo = ({
             <Controller
               control={control}
               name='profile_photo'
-              render={({ field: { onChange, value } }) => (
-                <ImagePickerContainer
-                  file={value}
+              render={({ field: { value } }) => (
+                <TouchableOpacity
+                  onPress={handleImagePicker}
                   className={`self-center ${
                     profilePhotoError ? 'mb-2' : 'mb-8'
-                  } mt-6`}
-                  handleChooseCameraOrGallery={handleChooseCameraOrGallery}
-                />
+                  } mt-6 relative`}>
+                  <View className='w-32 h-32 rounded-full bg-gray-600 items-center justify-center overflow-hidden'>
+                    {value ? (
+                      <StyledFastImage
+                        source={{
+                          uri: typeof value === 'string' ? value : value.uri
+                        }}
+                        className='w-full h-full'
+                      />
+                    ) : (
+                      <Text className='text-white text-2xl'>👤</Text>
+                    )}
+                  </View>
+                  <View className='absolute bottom-0 right-0 w-8 h-8 bg-white rounded-full items-center justify-center border-4 border-black'>
+                    <Text className='text-black text-lg'>+</Text>
+                  </View>
+                </TouchableOpacity>
               )}
             />
 
@@ -530,11 +540,11 @@ const Step1_ProfileInfo = ({
                   name='nickname'
                   control={control}
                   value={value}
-                  placeholder='Enter nickname'
+                  placeholder='nearishere'
                   label='Nickname'
-                  className='pl-10'
+                  className='pl-8'
                   labelClassName='text-left text-txt-dm-secondary'
-                  wrapperClassName='bg-[#181A2A]'
+                  wrapperClassName={`bg-[#181A2A] ${errors.nickname ? 'border-red-500' : 'border-gray-600'}`}
                   selectionColor='red'
                   onChangeText={text => {
                     onChange(text);
@@ -550,17 +560,14 @@ const Step1_ProfileInfo = ({
             />
 
             <View
-              className='absolute left-4 bottom-[32px] flex-row items-center gap-2'
+              className='absolute left-4 bottom-7 flex-row items-center'
               pointerEvents='box-none'>
-              <StepIcon
-                pointerEvents='none'
-                stroke={watch('nickname') ? 'white' : ''}
-              />
+              <Text className='text-[#FFFFFFCC] text-lg'>@</Text>
             </View>
 
             {errors.nickname && (
               // ✅ This message will automatically show if nickname > 25 chars (Zod validation)
-              <TextSmall className=' text-red text-left absolute bottom-[-9px]'>
+              <TextSmall className=' text-red-5 text-left absolute bottom-[-9px]'>
                 {errors.nickname?.message}
               </TextSmall>
             )}
@@ -577,7 +584,7 @@ const Step1_ProfileInfo = ({
                   placeholder='Enter first name'
                   label='First name'
                   labelClassName='text-left text-txt-dm-secondary'
-                  wrapperClassName='bg-[#181A2A]'
+                  wrapperClassName={`bg-[#181A2A] ${errors.firstname ? 'border-red-500' : 'border-gray-600'}`}
                   selectionColor='red'
                   onChangeText={text => {
                     onChange(text);
@@ -595,7 +602,7 @@ const Step1_ProfileInfo = ({
 
             {errors.firstname && (
               // ✅ This message will automatically show if firstname > 25 chars (Zod validation)
-              <TextSmall className=' text-red text-left absolute bottom-[-11px]'>
+              <TextSmall className=' text-red-5 text-left absolute bottom-[-11px]'>
                 {errors.firstname?.message}
               </TextSmall>
             )}
@@ -612,7 +619,7 @@ const Step1_ProfileInfo = ({
                   placeholder='Enter last name'
                   label='Last name'
                   labelClassName='text-left text-txt-dm-secondary'
-                  wrapperClassName='bg-[#181A2A]'
+                  wrapperClassName={`bg-[#181A2A] ${errors.lastname ? 'border-red-500' : 'border-gray-600'}`}
                   selectionColor='red'
                   onChangeText={text => {
 
@@ -636,7 +643,7 @@ const Step1_ProfileInfo = ({
               </TextSmall>
             )}
           </View>
-          <View className='flex-row space-x-2 items-start mb-3 mt-3 bg-[#12131f]'>
+          <View className='flex-row space-x-2 gap-2 items-start mb-3 mt-3 bg-[#12131f]'>
             <View className='flex-1'>
               <TextPrimary className='text-left text-txt-dm-secondary'>
                 Gender
@@ -719,6 +726,40 @@ const Step1_ProfileInfo = ({
                 </Pressable>
               </Modal>
             </View>
+
+            {/* Image Picker Modal */}
+            <Modal
+              visible={showImagePickerModal}
+              transparent={true}
+              animationType='fade'
+              onRequestClose={() => setShowImagePickerModal(false)}
+              statusBarTranslucent={IS_ANDROID}>
+              <Pressable 
+                className='flex-1 bg-black/50 items-center justify-center'
+                onPress={() => setShowImagePickerModal(false)}
+              >
+                <View className='bg-gray-800 rounded-lg w-64 overflow-hidden'>
+                  <TouchableOpacity
+                    onPress={() => handleChooseCameraOrGallery('camera')}
+                    className='py-5 px-4 border-b border-gray-600'
+                  >
+                    <TextPrimary className='text-white text-center'>Take a photo</TextPrimary>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => handleChooseCameraOrGallery('gallery')}
+                    className='py-5 px-4 border-b border-gray-600'
+                  >
+                    <TextPrimary className='text-white text-center'>Choose from gallery</TextPrimary>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => setShowImagePickerModal(false)}
+                    className='py-5 px-4'
+                  >
+                    <TextPrimary className='text-white text-center'>Cancel</TextPrimary>
+                  </TouchableOpacity>
+                </View>
+              </Pressable>
+            </Modal>
 
             <View className='flex-1 relative'>
               <TextPrimary className='text-left text-txt-dm-secondary'>

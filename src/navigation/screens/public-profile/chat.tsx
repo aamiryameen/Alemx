@@ -55,7 +55,7 @@ function PublicProfileChatButton({ userId, isPaidMessageAllowed, isGeneralMessag
         onPress={handlePress}
         className={`rounded-xl justify-center flex-row gap-2 items-center ${
           messageBtnText === 'Message' 
-            ? 'bg-red-11 pl-5 pr-5 py-1 pb-4'
+            ? 'bg-red-11 pl-7 pr-6 py-3 pb-3'
             : messageBtnText === 'Priority Message'
             ? 'bg-red-11 pl-2 pr-3 py-1 pb-4'
             : 'bg-red-11 pl-2 pr-3 py-1 pb-4'
