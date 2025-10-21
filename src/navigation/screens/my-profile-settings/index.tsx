@@ -5,7 +5,8 @@ import { useNavigation, CommonActions } from '@react-navigation/native';
 import type { MyProfileStackScreenProps } from 'types/navigation';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
-import ScreenHeader from 'components/screen-header';
+import IconButton from 'components/icon-button';
+import BackIcon from 'assets/svgs/arrow-left-sec.svg';
 import ToggleSwitch from 'components/toggle-switch';
 // import NoticeModal from 'components/NoticeModal';
 import GeneralModal from 'components/GeneralModal';
@@ -201,19 +202,20 @@ const MyProfileSettings: React.FC = () => {
   }, []);
 
    return (
-    <SafeAreaView className="flex-1" edges={['bottom', 'left', 'right']}>
+    <SafeAreaView className="flex-1" edges={['top', 'bottom', 'left', 'right']}>
     {isPending && <LoadingModal />}
     
-    <ScreenHeader
-      title="Settings"
-      customHandle={handleBack}
-      textContainerStyles="ml-[100px]"
-      textStyles="text-lg font-bold"
-    />
+    <View className='flex-row items-center justify-between px-4 py-3'>
+      <IconButton onPress={handleBack} className='w-10 h-10'>
+        <BackIcon />
+      </IconButton>
+      <Text className='text-lg font-semibold text-white'>Settings</Text>
+      <View className='w-10' />
+    </View>
 
     <ScrollView className="flex-1">
       {/* ACCOUNT Section */}
-      <View className="mt-6">
+      <View>
         <Text className="text-gray-22 text-xs font-normal font-int-regular uppercase tracking-wider px-5 mb-2">
           ACCOUNT
         </Text>
@@ -333,9 +335,9 @@ const MyProfileSettings: React.FC = () => {
           className="flex-row items-center py-4 px-5 mx-4  bg-[#20233b] rounded-xl"
         >
           <View className="w-6 h-6 mr-4 items-center justify-center">
-            <TrashIcon color="#FF6B35" width={20} height={20} />
+            <TrashIcon color="#ea580c" width={20} height={20} />
           </View>
-          <Text className="font-inter text-base font-medium text-red-10 flex-1">
+          <Text className="font-inter text-base font-medium text-orange-600 flex-1">
             Delete account
           </Text>
         </TouchableOpacity>

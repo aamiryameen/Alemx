@@ -5,7 +5,8 @@ import { UserConfig } from 'services/user/config';
 
 
 async function checkCurrentPassword(current_password: string) {
-  await client.post(UserConfig.verifyChangePassword, { current_password });
+  const response = await client.post(UserConfig.verifyChangePassword, { current_password });
+  return response.data;
 }
 
 function useCheckCurrentPassword() {

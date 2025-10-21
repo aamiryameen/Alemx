@@ -6,7 +6,8 @@ import type { MyProfileStackScreenProps, MyProfileStackParamList } from 'types/n
 
 import ScreenHeader from 'components/screen-header';
 import LoadingModal from 'components/modals/loading';
-import { useGetOTP } from 'services/user/use-change-password';
+import { useGetOTP, useVerifyOTP } from 'services/user/use-change-password';
+import { showErrorToast } from 'lib/utils/toast';
 
 type ChangePasswordOTPRouteProp = RouteProp<
   MyProfileStackParamList,
@@ -25,6 +26,7 @@ const ChangePasswordOTPScreen: React.FC = () => {
   
   // API hooks
   const getOTPMutation = useGetOTP();
+  const verifyOTP = useVerifyOTP();
 
   const handleBack = useCallback(() => {
     navigation.goBack();
@@ -57,11 +59,19 @@ const ChangePasswordOTPScreen: React.FC = () => {
     setIsLoading(true);
     
     try {
-      // Navigate to new password screen with current password and OTP
-      navigation.navigate('ChangePasswordNew', {
-        current_password: current_password,
-        otp_code: code
+      const verifyOTPResult = await verifyOTP.mutateAsync({
+        otp_code: code,
+        user_id: user_id,
       });
+
+      if(verifyOTPResult.success){
+        // Navigate to new password screen with current password and OTP
+        navigation.navigate('ChangePasswordNew', {
+          reset_token: verifyOTPResult.data.reset_token,
+        });
+      }else {
+        showErrorToast('Please enter your correct otp');
+      }
 
     } catch (error: any) {
       console.error('Error verifying OTP:', error);
@@ -75,10 +85,10 @@ const ChangePasswordOTPScreen: React.FC = () => {
     try {
       // Resend OTP
       const otpResult = await getOTPMutation.mutateAsync({
-        purpose: 'CHANGE_PASSWORD',
+        identity,
       });
      
-      if (otpResult.status === 'success') {
+      if (otpResult.success) {
         // Mark that we've resent the code to show updated message
         setHasResentCode(true);
         Alert.alert('Success', 'OTP code has been resent to your email');
@@ -97,10 +107,10 @@ const ChangePasswordOTPScreen: React.FC = () => {
     if (otpCode.length === 4 && !isLoading) {
       handleVerify(otpCode);
     }
-  }, [otp, isLoading, handleVerify]);
+  }, [otp, handleVerify]);
 
   return (
-    <SafeAreaView className="flex-1 bg-dark-blue" edges={['bottom', 'left', 'right']}>
+    <SafeAreaView className="flex-1 bg-[#191B2A]" edges={['bottom', 'left', 'right']}>
       {isLoading && <LoadingModal />}
       
       <ScreenHeader
@@ -112,14 +122,15 @@ const ChangePasswordOTPScreen: React.FC = () => {
 
       <View className="flex-1 px-6">
         {/* Instruction Text */}
-        <View className="mt-8 mb-8">
-          <Text className="font-inter text-base font-normal text-gray-300 text-center">
-            Enter the 4-digit code we sent to {identity}
-          </Text>
-        </View>
+        <View className="mt-8 mb-8 px-6">
+       <Text className="font-inter font-normal n text-[16px] text-center align-middle text-gray-300">
+          Enter the 4-digit code we sent to {identity}
+            </Text>
+            </View>
+
 
         {/* OTP Input Fields */}
-        <View className="flex-row justify-center space-x-4 mb-8">
+        <View className="flex-row justify-center space-x-4 mb-8 gap-3">
           {otp.map((digit, index) => (
             <TextInput
               key={index}
@@ -131,7 +142,7 @@ const ChangePasswordOTPScreen: React.FC = () => {
               onKeyPress={({ nativeEvent }) => handleKeyPress(nativeEvent.key, index)}
               keyboardType="numeric"
               maxLength={1}
-              className="w-16 h-16 bg-dark-blue-2 border border-gray-600 rounded-lg text-center text-white text-xl font-semibold"
+              className="w-16 h-16 bg-dark-blue-2 border border-gray-600 rounded-2xl text-center text-white text-xl font-semibold"
               style={{
                 backgroundColor: '#2A2B3A',
                 borderColor: digit ?   '#3A3C4A' : '#2968c2',
@@ -149,13 +160,13 @@ const ChangePasswordOTPScreen: React.FC = () => {
         </View>
 
         {/* Resend Code Link */}
-        <TouchableOpacity onPress={handleResendCode} className="mb-8">
-          <Text className="font-inter text-sm leading-6 font-normal text-white text-center">
+        <TouchableOpacity onPress={handleResendCode} className="mb-7 ]">
+          <Text className="font-inter text-[15px] leading-6 text-gray-200 text-center px-6 text-wrap">
             {hasResentCode 
-              ? "Still didn't receive the code? Try checking your spam folder. "
+              ? "Still didn't receive the code?                       Try checking your spam folder. "
               : "Didn't receive the code? "
             }
-            <Text className="text-red font-medium">Send again</Text>
+            <Text className="text-red font-medium text-wrap px-3 ">           Send again</Text>
           </Text>
         </TouchableOpacity>
       </View>

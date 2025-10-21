@@ -13,6 +13,7 @@ export const UserConfig = {
   resetPassword: '/user/reset-password',
   editProfile: '/user/edit-profile',
   deleteAccount: '/user/delete-account',
+  restoreAccount: '/user/restore-account',
   changePassword: '/user/change-password',
   changeIdentity: '/user/change-identity',
   oauthRegister: '/user/oauth-register',
@@ -56,5 +57,6 @@ export const UserConfig = {
   paidViews: '/user/attention/paid-views/',
   paidViewsDiagrams: '/user/attention/paid-views/diagram/?filter_type=',
   paidInteractions: 'user/attention/paid-interactions/?filter_type=',
-  closeFriends: 'user/close-friends'
+  closeFriends: 'user/close-friends',
+  unifiedBalance: '/user/unified-balance',
 } as const;

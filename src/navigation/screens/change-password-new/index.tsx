@@ -14,6 +14,7 @@ import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 // Icons
 import EyeIcon from 'assets/svgs/passwordShowIcon.svg';
 import LockIcon from 'assets/svgs/passwordLockIcon.svg';
+import useUser from 'store/user';
 
 interface PasswordRequirement {
   id: string;
@@ -29,7 +30,7 @@ type ChangePasswordNewRouteProp = RouteProp<
 const ChangePasswordNewScreen: React.FC = () => {
   const navigation = useNavigation<MyProfileStackScreenProps<'ChangePasswordNew'>['navigation']>();
   const route = useRoute<ChangePasswordNewRouteProp>();
-  const { current_password, otp_code } = route.params;
+  const { reset_token } = route.params;
   
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -37,6 +38,7 @@ const ChangePasswordNewScreen: React.FC = () => {
   const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(false);
   const [isConfirmPasswordFocused, setIsConfirmPasswordFocused] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const user = useUser(state => state.user);
   
   // API hook
   const changePasswordMutation = useChangePassword();
@@ -103,9 +105,9 @@ const ChangePasswordNewScreen: React.FC = () => {
     try {
       // Call the change password API
       const result = await changePasswordMutation.mutateAsync({
-        current_password: current_password,
+        user_id: user?.user_id!,
+        reset_token: reset_token,
         new_password: newPassword,
-        otp_code: otp_code
       });
 console.log("result>>>>>>>>>><><>",result)
       if (result.success) {
@@ -151,7 +153,7 @@ console.log("result>>>>>>>>>><><>",result)
     } finally {
       setIsLoading(false);
     }
-  }, [newPassword, confirmPassword, passwordStrength, current_password, otp_code, changePasswordMutation, navigation]);
+  }, [newPassword, confirmPassword, passwordStrength, reset_token, changePasswordMutation, navigation]);
 
   const isUpdateDisabled = false; // Button always enabled
 
@@ -170,7 +172,7 @@ console.log("result>>>>>>>>>><><>",result)
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-dark-blue" edges={['bottom', 'left', 'right']}>
+    <SafeAreaView className="flex-1 bg-[#191B2A]" edges={['bottom', 'left', 'right']}>
       {isLoading && <LoadingModal />}
       
       <ScreenHeader
@@ -182,9 +184,9 @@ console.log("result>>>>>>>>>><><>",result)
 
       <View className="flex-1 px-6">
         {/* Instruction Text */}
-        <View className="mt-8 mb-6">
-          <Text className="font-inter text-base font-normal text-gray-300 text-center">
-            Enter your new password
+        <View className="mt-8 mb-6 px-6">
+          <Text className="font-regular text-base font-[700] text-gray-300 text-center px-9 text-wrap">
+            {isConfirmPasswordFocused ? "Enter your new password below" : "Enter your new password to continue"}
           </Text>
         </View>
 
@@ -209,25 +211,26 @@ console.log("result>>>>>>>>>><><>",result)
         {/* Password Strength Indicator - Only show when not all requirements are met */}
         {newPassword.length > 0 && passwordStrength < 100 && (
           <View className="mb-6">
-            <View className="flex-row items-center justify-between mb-2">
-              <Text className="font-inter text-sm font-medium text-gray-300">
-                Password Strength
-              </Text>
-              <Text 
-                className="font-inter text-sm font-medium"
-                style={{ color: getStrengthColor(passwordStrength) }}
-              >
-                {getStrengthText(passwordStrength)}
-              </Text>
-            </View>
-            <View className="h-2 bg-gray-700 rounded-full overflow-hidden">
-              <View 
-                className="h-full rounded-full transition-all duration-300"
-                style={{ 
-                  width: `${passwordStrength}%`,
-                  backgroundColor: getStrengthColor(passwordStrength)
-                }}
-              />
+            <Text className="font-inter text-base font-bold text-white mb-3">
+              Password Strength
+            </Text>
+            <View className="h-3 bg-gray-700 rounded-full overflow-hidden flex-row">
+              {[0, 1, 2, 3].map((segment) => (
+                <View 
+                  key={segment}
+                  className={`flex-1 h-full ${
+                    segment === 0 ? 'rounded-l-full' : 
+                    segment === 3 ? 'rounded-r-full' : ''
+                  } ${
+                    segment < Math.floor(passwordStrength / 25) 
+                      ? 'bg-orange-500' 
+                      : 'bg-gray-700'
+                  }`}
+                  style={{
+                    marginRight: segment < 3 ? 2 : 0
+                  }}
+                />
+              ))}
             </View>
           </View>
         )}
@@ -235,18 +238,23 @@ console.log("result>>>>>>>>>><><>",result)
         {/* Password Requirements - Only show when not all requirements are met */}
         {newPassword.length > 0 && passwordStrength < 100 && (
           <View className="mb-6">
+            <Text className="font-inter text-base font-bold text-white mb-3">
+              To create password use:
+            </Text>
             {passwordRequirements.map((requirement) => (
               <View key={requirement.id} className="flex-row items-center mb-2">
                 <View 
-                  className={`w-4 h-4 rounded-full mr-3 ${
-                    requirement.isValid ? 'bg-green-500' : 'bg-gray-600'
-                  }`}
-                />
-                <Text 
-                  className={`font-inter text-sm font-normal ${
-                    requirement.isValid ? 'text-green-400' : 'text-gray-400'
+                  className={`w-5 h-5 rounded-full mr-3 items-center justify-center ${
+                    requirement.isValid ? 'bg-green-500' : 'bg-red-500'
                   }`}
                 >
+                  {requirement.isValid ? (
+                    <Text className="text-white text-xs font-bold">✓</Text>
+                  ) : (
+                    <Text className="text-white text-xs font-bold">✗</Text>
+                  )}
+                </View>
+                <Text className="font-inter text-sm font-normal text-gray-400">
                   {requirement.text}
                 </Text>
               </View>

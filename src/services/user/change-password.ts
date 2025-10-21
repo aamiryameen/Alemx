@@ -1,4 +1,5 @@
 import client from 'lib/utils/client'
+import { UserConfig } from './config'
 
 export interface CheckResetPasswordRequest {
   identity: string // email
@@ -29,31 +30,70 @@ export interface VerifyCurrentPasswordResponse {
   
 
 export interface OTPRequestParams {
-  purpose:'VERIFY_IDENTITY'| 'RESET_PASSWORD'| 'CHANGE_PASSWORD'| 'CHANGE_IDENTITY_OLD' | 'CHANGE_IDENTITY_NEW';
-  user_id?: string
-  contact_type?: 'email'
-  identity?: string
+  identity: string
 }
 
+
 export interface OTPResponse {
-  status: string
+  success: boolean
+  data: OTPResponseData
 }
+export interface VerifyOTPRequestParams {
+  otp_code: string;
+  user_id: string;
+}
+
+export interface VerifyOTPResponse {
+  success: boolean
+  data: VerifyOTPResponseData
+}
+
+export interface VerifyOTPResponseData {
+  reset_token: string
+}
+
+
+export interface OTPResponseData {
+  user_id: string
+  otp: Otp
+}
+
+export interface Otp {
+  pk: string
+  sk: string
+  purpose: string
+  otp_code: string
+  otp_channel: string
+  sent_to: string
+  created: number
+  ttl: number
+}
+
 // Step 2: Get OTP for forgot password
 export const getOTP = async (request: OTPRequestParams): Promise<OTPResponse> => {
   try {
-    const response = await client.post('/otp/', request);
+    const response = await client.post(`${UserConfig.checkResetPassword}`, request);
     return response.data;
   } catch (error: any) {
     console.error('Error getting change password OTP:', error);
-    throw new Error(error.response?.data?.message || 'Failed to get OTP');
+    return error.response?.data?.message || 'Failed to get OTP';
+  }
+}
+export const verifyOTP = async (requestParams: VerifyOTPRequestParams): Promise<VerifyOTPResponse> => {
+  try {
+    const response = await client.post(`${UserConfig.verifyResetPassword}`, requestParams);
+    return response.data;
+  } catch (error: any) {
+    console.error('Error getting change password OTP:', error);
+    return error.response?.data?.message || 'Failed to get OTP';
   }
 }
 
 // New API endpoint for change password
 export interface ChangePasswordRequest {
-  current_password: string;
+  user_id: string;
   new_password: string;
-  otp_code: string;
+  reset_token: string;
 }
 
 export interface ChangePasswordResponse {
@@ -61,12 +101,6 @@ export interface ChangePasswordResponse {
 }
 
 export const changePassword = async (data: ChangePasswordRequest): Promise<ChangePasswordResponse> => {
-  const objBody = {
-    current_password: data.current_password,
-    new_password: data.new_password,
-    otp_code: data.otp_code
-  }
-  
-  const response = await client.post('/user/change-password', objBody);
+  const response = await client.post('/user/reset-password', data);
   return response.data;
 }

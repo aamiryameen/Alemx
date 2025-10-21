@@ -5,7 +5,7 @@ console.log('Current BASE_URL:', BASE_URL);
 
 import client from 'lib/utils/client';
 import { UserConfig } from 'services/user/config';
-import { getAccessToken, setUserCredentials } from 'lib/utils/user';
+import { setUserCredentials } from 'lib/utils/user';
 import { getOrGenerateFCMToken } from 'lib/utils/fcm-token-manager';
 import type {
   LoginReqResponse,
@@ -20,6 +20,7 @@ import type {
 } from 'types/services/user';
 import { User } from 'types/base/User';
 import { PostConfig } from 'services/posts/config';
+import { OTPRequestParams } from './change-password';
 
 export async function register(data: RegisterRequestParams) {
   // Get FCM token and add it to the request
@@ -261,8 +262,26 @@ export async function logout() {
   }
 }
 
-export async function deleteAccount() {
-  await client.delete(UserConfig.deleteAccount);
+export async function deleteAccount(otp_code: string):Promise<{success: boolean}> {
+  try {
+    console.log('Deleting account with OTP code:', otp_code);
+    const res = await client.delete(UserConfig.deleteAccount, {data: {otp_code}});
+    console.log('Delete account response:', res.data);
+    return res.data;
+  } catch (error) {
+    console.error('Error deleting account:', error);
+    throw error || 'Failed to delete account';
+  }
+}
+
+export async function restoreAccount(otp_code: string):Promise<{success: boolean}> {
+  try {
+    const res = await client.post(UserConfig.deleteAccount, {data: {otp_code}});
+    return res.data;
+  } catch (error) {
+    console.error('Error in restoring account:', error);
+    throw error || 'Failed to restore account';
+  }
 }
 
 export async function changePassword(data: ChangePasswordReqParams) {
@@ -288,7 +307,7 @@ export async function biometricLogin(data: BiometricLoginReqData) {
       access_token
     });
   }
-  return res.data as BiometricLoginRes;
+  return res.data;
 }
 
 export async function getSettigsMessage() {
@@ -303,11 +322,10 @@ export async function getSettigsMessage() {
 
 export async function getSettingsMessageByUserId(userId: string) {
   const res = await client.get(`messenger/settings/${userId}`);
-  return res.data as SettingsMessageRes;
+  return res.data;
 }
 
 export async function updateSettingsMessage(data) {
-  console.log('data_______________________________________', data);
   const res = await client.put('messenger/settings', data);
 
   return res.data 
