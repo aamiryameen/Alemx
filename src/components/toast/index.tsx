@@ -32,6 +32,7 @@ function ToastContent({ icon, text1, text2, padding }: ToastContentProps) {
             blurAmount={10}
             style={{
               padding: 16,
+              minHeight:94,
               borderRadius: 8
             }}>
             <View className='flex-row items-center'>
@@ -94,6 +95,7 @@ function ToastUndoContent({
             blurAmount={10}
             style={{
               padding: 16,
+              minHeight:94,
               borderRadius: 8
             }}>
             <View className='flex-row items-center justify-between'>

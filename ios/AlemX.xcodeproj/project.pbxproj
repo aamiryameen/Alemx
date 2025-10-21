@@ -10,6 +10,12 @@
 		0D637A722D919C5A8C047394 /* libPods-Alemx.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 0AE0F5A31E5F7542B9677AA8 /* libPods-Alemx.a */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		184081782E86B85C005AA3FB /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 184081772E86B85C005AA3FB /* GoogleService-Info.plist */; };
+		184AE14C2EA6803100837FF9 /* Inter-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 184AE1492EA6803100837FF9 /* Inter-Medium.ttf */; };
+		184AE14D2EA6803100837FF9 /* Inter-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 184AE14A2EA6803100837FF9 /* Inter-Regular.ttf */; };
+		184AE14E2EA6803100837FF9 /* Inter-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 184AE14B2EA6803100837FF9 /* Inter-SemiBold.ttf */; };
+		184AE14F2EA6803100837FF9 /* Arista-Pro-Regular-trial.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 184AE1462EA6803100837FF9 /* Arista-Pro-Regular-trial.ttf */; };
+		184AE1502EA6803100837FF9 /* Inter-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 184AE1472EA6803100837FF9 /* Inter-Bold.ttf */; };
+		184AE1512EA6803100837FF9 /* Inter-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 184AE1482EA6803100837FF9 /* Inter-Light.ttf */; };
 		184BB0F32E8FB1310027B9D2 /* DeviceIdModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 184BB0F22E8FB1310027B9D2 /* DeviceIdModule.swift */; };
 		184BB0F42E8FB1310027B9D2 /* DeviceIdModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 184BB0F12E8FB1310027B9D2 /* DeviceIdModule.m */; };
 		2608339C3E4D48AEAF923BBE /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 08FA753EABE94DA5A3A9028C /* Colors.xcassets */; };
@@ -27,6 +33,12 @@
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = Alemx/Info.plist; sourceTree = "<group>"; };
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = Alemx/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		184081772E86B85C005AA3FB /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		184AE1462EA6803100837FF9 /* Arista-Pro-Regular-trial.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Arista-Pro-Regular-trial.ttf"; sourceTree = "<group>"; };
+		184AE1472EA6803100837FF9 /* Inter-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Bold.ttf"; sourceTree = "<group>"; };
+		184AE1482EA6803100837FF9 /* Inter-Light.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Light.ttf"; sourceTree = "<group>"; };
+		184AE1492EA6803100837FF9 /* Inter-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Medium.ttf"; sourceTree = "<group>"; };
+		184AE14A2EA6803100837FF9 /* Inter-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Regular.ttf"; sourceTree = "<group>"; };
+		184AE14B2EA6803100837FF9 /* Inter-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-SemiBold.ttf"; sourceTree = "<group>"; };
 		184BB0F12E8FB1310027B9D2 /* DeviceIdModule.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DeviceIdModule.m; sourceTree = "<group>"; };
 		184BB0F22E8FB1310027B9D2 /* DeviceIdModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceIdModule.swift; sourceTree = "<group>"; };
 		184BB0F52E8FB1340027B9D2 /* Alemx-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Alemx-Bridging-Header.h"; sourceTree = "<group>"; };
@@ -56,6 +68,12 @@
 		13B07FAE1A68108700A75B9A /* Alemx */ = {
 			isa = PBXGroup;
 			children = (
+				184AE1462EA6803100837FF9 /* Arista-Pro-Regular-trial.ttf */,
+				184AE1472EA6803100837FF9 /* Inter-Bold.ttf */,
+				184AE1482EA6803100837FF9 /* Inter-Light.ttf */,
+				184AE1492EA6803100837FF9 /* Inter-Medium.ttf */,
+				184AE14A2EA6803100837FF9 /* Inter-Regular.ttf */,
+				184AE14B2EA6803100837FF9 /* Inter-SemiBold.ttf */,
 				184BB0F12E8FB1310027B9D2 /* DeviceIdModule.m */,
 				184BB0F22E8FB1310027B9D2 /* DeviceIdModule.swift */,
 				18DEC90B2E8EA7D500C9EEA8 /* Alemx.entitlements */,
@@ -194,6 +212,12 @@
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				C594B4252E8FFAAE00D32C2A /* BootSplash.storyboard in Resources */,
 				665B8E2C4AF3152793F1F4CB /* PrivacyInfo.xcprivacy in Resources */,
+				184AE14C2EA6803100837FF9 /* Inter-Medium.ttf in Resources */,
+				184AE14D2EA6803100837FF9 /* Inter-Regular.ttf in Resources */,
+				184AE14E2EA6803100837FF9 /* Inter-SemiBold.ttf in Resources */,
+				184AE14F2EA6803100837FF9 /* Arista-Pro-Regular-trial.ttf in Resources */,
+				184AE1502EA6803100837FF9 /* Inter-Bold.ttf in Resources */,
+				184AE1512EA6803100837FF9 /* Inter-Light.ttf in Resources */,
 				2608339C3E4D48AEAF923BBE /* Colors.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
