@@ -207,7 +207,7 @@ const MyProfileSettings: React.FC = () => {
     <ScreenHeader
       title="Settings"
       customHandle={handleBack}
-      textContainerStyles="ml-20"
+      textContainerStyles="ml-[100px]"
       textStyles="text-lg font-bold"
     />
 

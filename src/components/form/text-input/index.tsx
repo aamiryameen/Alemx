@@ -16,6 +16,7 @@ interface Props extends TextInputProps {
   name: string;
   control: Control<any>;
   error?: FieldError | undefined;
+  apiError?: string | null;
   startIcon?: React.ReactNode;
   endIcon?: React.ReactNode;
   label?: string;
@@ -28,6 +29,7 @@ function TextInput({
   label,
   control,
   error,
+  apiError,
   endIcon,
   startIcon,
   className,
@@ -51,11 +53,14 @@ function TextInput({
       <Pressable
         onPress={ref.current?.focus}
         className={`
-          flex-row items-center w-full h-14 border border-brdr-primary-lm rounded-2xl mb-3 bg-[#1A1B2B]
+          flex-row items-center w-full h-14 border border-brdr-primary-lm rounded-2xl mb-3 bg-[#FFFFFF0D]
           ${focused && 'border-blue-15'}
-          ${error && 'border-red mb-1.5'}
+          ${error && 'mb-1.5'}
           ${wrapperClassName}
-        `}>
+        `}
+        style={{
+          borderColor: (error || apiError) ? '#FF8000' : focused ? '#3B82F6' : '#FFFFFF1A'
+        }}>
         {startIcon && (
           <View className='w-10 h-full justify-center pl-4'>{startIcon}</View>
         )}

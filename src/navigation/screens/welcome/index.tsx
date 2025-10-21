@@ -19,35 +19,37 @@ function WelcomeScreen({ navigation }: AuthStackScreenProps<'Welcome'>) {
     <SafeAreaView className='flex-1' edges={['bottom']}>
       <StatusBar translucent backgroundColor='transparent' />
       {/* <PermissionsRequest /> */}
-      <View className='flex-1 justify-between'>
+      <View className='flex-1 justify-between pt-16'>
         <View className='flex-1 relative'>
-          <View className='flex-1 items-center justify-center mx-16'>
+          <View className='items-center justify-start mx-16 pt-10'>
             <StyledFastImage
               source={require('assets/images/logo-primary.webp')}
-              className='w-full h-[85px]'
+              className='w-3/4 h-[60px]'
               resizeMode={FastImage.resizeMode.contain}
             />
-            <VersionInfo />
-            <TextPrimary className='top-2 text-center'>
+            {/* <VersionInfo /> */}
+            {/* <TextPrimary className='top-2 text-center'>
               YOUR ATTENTION HAS A PRICE
-            </TextPrimary>
+            </TextPrimary> */}
           </View>
           <StyledFastImage
             source={require('assets/images/logo-x.png')}
             className='w-full h-full absolute'
           />
         </View>
-        <View className='rounded-2xl px-6 py-8 mx-5 bottom-5 bg-secondary-bg'>
-          <TextPrimary className='text-lg text-center mb-5 mx-2'>
+        <View className='rounded-2xl px-3 py-8 mx-5 bottom-5 bg-[#1A1B2B]'>
+          <TextPrimary className='text-lg text-center mb-5 mx-2 text-[#E3E5ED]'>
             Welcome to all-in-one fintech and social media platform
           </TextPrimary>
-          <Button className='mb-4' onPress={() => handleButtonPress('SignUp')}>
-            Create Account
+          <Button className='mb-4 bg-[#D6334E]' onPress={() => handleButtonPress('SignUp')}>
+            <TextPrimary className='text-gray-200 text-lg'>Create Account</TextPrimary>
           </Button>
           <Button
-            variant='primary-outlined'
+            className='bg-[#FFFFFF0D]'
+            activeOpacity={1}
+            style={{ backgroundColor: '#FFFFFF0D' }}
             onPress={() => handleButtonPress('Login')}>
-            Log In
+            <TextPrimary className='text-gray-300 text-lg'>Log In</TextPrimary>
           </Button>
         </View>
       </View>

@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { AppState, AppStateStatus } from 'react-native';
+import { AppState, AppStateStatus, TouchableOpacity, Text } from 'react-native';
 import { useMMKVString } from 'react-native-mmkv';
 import {
   appleAuth,
@@ -15,6 +15,7 @@ import SocialButton from 'components/social-button';
 import LoadingModal from 'components/modals/loading';
 import { oauthLogin, oauthRegister } from 'services/user';
 import type { RootStackScreenProps } from 'types/navigation';
+import AppleIcon from 'assets/svgs/AppleIcon.svg';
 
 
 interface Props {
@@ -165,11 +166,13 @@ function AppleSignInButton({ authType }: Props) {
   return (
     <>
       {loading && <LoadingModal />}
-      <SocialButton
+      <TouchableOpacity
         onPress={handleAppleIDPress}
-        iconClassName='w-[22px] h-[26px]'
-        source={require('assets/images/apple.png')}
-      />
+        className="w-14 h-14 rounded-full items-center justify-center bg-dm-tertiary mx-3"
+        activeOpacity={0.8}
+      >
+        <AppleIcon width={24} height={24} />
+      </TouchableOpacity>
     </>
   );
 }
