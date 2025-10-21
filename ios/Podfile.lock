@@ -2158,7 +2158,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - react-native-date-picker (5.0.13):
+  - react-native-date-picker (5.0.12):
     - boost
     - DoubleConversion
     - fast_float
@@ -4364,7 +4364,7 @@ SPEC CHECKSUMS:
   react-native-cameraroll: bb98380ee21115d5fe1ae0f8b80c86e044613746
   react-native-color-matrix-image-filters: 2b569985544ec71b81dff5fa064578f1e8d803a8
   react-native-compressor: 3e04a6c707791c9731cda048c45d4ee343d7296e
-  react-native-date-picker: 4f4f40f6e65798038bb4b1bff47890c2be69c2e6
+  react-native-date-picker: 9e761de1a6b100b2f61669de1f2c3e5717e2b525
   react-native-document-picker: 1734eb0aa3dbd1cd7bf1b105936f9b55031ae616
   react-native-document-viewer: 18ff1b6763b895f378dd1c1a4e28c52ee059a7d9
   react-native-fbsdk-next: 52f81e60eb3e8e0e06cf9728b4572d3509ca9d01

@@ -242,6 +242,7 @@ function HomeWidgets() {
           data={referralLink}
           style={{ backgroundColor: 'transparent' }}
           padding={12}
+          size={36}
           pieceSize={1.4}
           color='#474969'
         />
