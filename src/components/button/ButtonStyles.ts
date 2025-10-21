@@ -19,11 +19,11 @@ export const ButtonStyles = {
 
 export const ButtonSizeStyles = {
   small: {
-    touchable: 'h-10',
+    touchable: 'h-12',
     text: 'text-[15px]',
   },
   medium: {
-    touchable: 'h-12',
+    touchable: 'h-14',
     text: 'text-lg',
   },
 } as const;
