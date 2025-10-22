@@ -81,7 +81,7 @@ type MediaFile = {
           originalSize: media.fileSize,
           processedSize: media.fileSize, // replace if compression applied
           processingTime: 0, // measure actual processing time if needed
-        },
+        } as any, // Extended metadata for compression info
         original_filename: media.fileName,
         processing_type: file_type === 'images' ? 'compressed' : 'none',
       });

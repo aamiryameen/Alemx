@@ -47,6 +47,8 @@ import { requestCameraPermission } from 'lib/utils/camera';
 import { IS_ANDROID, IS_IOS } from 'lib/constants/platform';
 import { bytesToKB } from 'lib/utils/bytes-to-kb';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
+import useCompression from 'hooks/useCompression';
+import { uploadWithCompression } from 'services/compression/compressedUpload';
 
 import { uploadPostImage } from 'services/posts/upload-image';
 import { addPost } from 'services/posts/add-post';
@@ -137,11 +139,21 @@ function AddPostScreen({ route }: RootStackScreenProps<'AddPost'>) {
   const [activePhoto, setActivePhoto] = useState<MediaFile | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const uploadedImageIdsRef = useRef<number[]>([]);
+
+  // Use compression hook
+  const {
+    isCompressing,
+    compressionProgress,
+    compressionStatus,
+    compressMedia,
+    compressMultipleMedia
+  } = useCompression();
   const navigation = useNavigation();
   const ref = useRef<BottomSheetModal>(null);
   const setUser = useUser(state => state.setUser);
   const user = useUser(state => state.user);
-  const locationParams = route?.params?.location;
+  const locationParams = (route?.params as any)?.location;
+
 
   useEffect(() => {
     if (locationParams) {
@@ -266,30 +278,44 @@ function AddPostScreen({ route }: RootStackScreenProps<'AddPost'>) {
         mediaType: 'mixed',
         selectionLimit: 0
       },
-      response => {
+      async response => {
         if (response.didCancel) {
           console.log('User cancelled image picker');
         } else if (response.errorCode) {
           console.error('Image picker error: ', response.errorMessage);
         } else {
-          let selectedFiles = response.assets
-            ? response.assets.map(asset => ({
-                id: generateUniqueId(),
-                uri: asset.uri,
-                fileName: asset.fileName,
-                fileSize: asset.fileSize,
-                type: asset.type,
-                width: asset.width,
-                height: asset.height,
-                duration: asset.duration,
-                brightness: 1,
-                contrast: 1,
-                saturation: 1,
-                sharpness: 0,
-                rotation: 0,
-                colorHue: 0
-              }))
-            : [];
+          // Process each selected media with compression using hook
+          const mediaFiles = (response.assets || []).map(asset => ({
+            uri: asset.uri ?? '',
+            fileName: asset.fileName ?? '',
+            fileSize: asset.fileSize ?? 0,
+            type: asset.type ?? '',
+            width: asset.width,
+            height: asset.height,
+            duration: asset.duration
+          }));
+
+          const compressedMediaFiles = await compressMultipleMedia(mediaFiles, {
+            thresholdMB: 2,
+            mediaType: 'post'
+          });
+
+          let selectedFiles = compressedMediaFiles.map(compressedMedia => ({
+            id: generateUniqueId(),
+            uri: compressedMedia.uri,
+            fileName: compressedMedia.fileName,
+            fileSize: compressedMedia.compressedSize,
+            type: compressedMedia.type,
+            width: compressedMedia.width,
+            height: compressedMedia.height,
+            duration: compressedMedia.duration,
+            brightness: 1,
+            contrast: 1,
+            saturation: 1,
+            sharpness: 0,
+            rotation: 0,
+            colorHue: 0
+          }));
 
           const MAX_VIDEO_SIZE_MB = 200;
           const MAX_VIDEO_DURATION_SEC = 5 * 60;
@@ -701,56 +727,69 @@ function AddPostScreen({ route }: RootStackScreenProps<'AddPost'>) {
           'image/webp'
         ];
 
-        const selectedFiles = result?.assets
-          ? result.assets
-              .map(asset => {
-                const isImage = asset.type?.startsWith('image');
-                const isVideo = asset.type?.startsWith('video');
-                const fileSizeMB = (asset.fileSize ?? 0) / (1024 * 1024);
-                const duration = asset.duration ?? 0;
+        // Process camera capture with compression using hook
+        const mediaFiles = result?.assets?.map(asset => {
+          const isImage = asset.type?.startsWith('image');
+          const isVideo = asset.type?.startsWith('video');
+          const fileSizeMB = (asset.fileSize ?? 0) / (1024 * 1024);
+          const duration = asset.duration ?? 0;
 
-                if (isImage) {
-                  if (!allowedImageTypes.includes(asset.type ?? '')) {
-                    showErrorToast(
-                      'Unsupported image type. Allowed: JPG, PNG, GIF, WEBP'
-                    );
-                    return null;
-                  }
-                  if (fileSizeMB > 30) {
-                    showErrorToast('Maximum photo size — 30MB');
-                    return null;
-                  }
-                }
+          if (isImage) {
+            if (!allowedImageTypes.includes(asset.type ?? '')) {
+              showErrorToast(
+                'Unsupported image type. Allowed: JPG, PNG, GIF, WEBP'
+              );
+              return null;
+            }
+            if (fileSizeMB > 30) {
+              showErrorToast('Maximum photo size — 30MB');
+              return null;
+            }
+          }
 
-                if (isVideo) {
-                  if (fileSizeMB > 4096) {
-                    showErrorToast('Maximum video size — 4GB');
-                    return null;
-                  }
-                  if (duration > 60) {
-                    showErrorToast('Maximum video duration — 60 seconds');
-                    return null;
-                  }
-                }
+          if (isVideo) {
+            if (fileSizeMB > 4096) {
+              showErrorToast('Maximum video size — 4GB');
+              return null;
+            }
+            if (duration > 60) {
+              showErrorToast('Maximum video duration — 60 seconds');
+              return null;
+            }
+          }
 
-                return {
-                  id: generateUniqueId(),
-                  uri: asset.uri,
-                  fileName: asset.fileName,
-                  fileSize: asset.fileSize,
-                  type: asset.type,
-                  width: asset.width,
-                  height: asset.height,
-                  brightness: 1,
-                  contrast: 1,
-                  saturation: 1,
-                  sharpness: 0,
-                  rotation: 0,
-                  colorHue: 0
-                };
-              })
-              .filter(Boolean)
-          : [];
+          return {
+            uri: asset.uri ?? '',
+            fileName: asset.fileName ?? '',
+            fileSize: asset.fileSize ?? 0,
+            type: asset.type ?? '',
+            width: asset.width,
+            height: asset.height,
+            duration: asset.duration
+          };
+        }).filter(Boolean) || [];
+
+        const validMediaFiles = mediaFiles.filter(file => file !== null);
+        const compressedMediaFiles = await compressMultipleMedia(validMediaFiles, {
+          thresholdMB: 2,
+          mediaType: 'post'
+        });
+
+        const selectedFiles = compressedMediaFiles.map(compressedMedia => ({
+          id: generateUniqueId(),
+          uri: compressedMedia.uri,
+          fileName: compressedMedia.fileName,
+          fileSize: compressedMedia.compressedSize,
+          type: compressedMedia.type,
+          width: compressedMedia.width,
+          height: compressedMedia.height,
+          brightness: 1,
+          contrast: 1,
+          saturation: 1,
+          sharpness: 0,
+          rotation: 0,
+          colorHue: 0
+        }));
 
         if (selectedFiles.length > 0) {
           if (isFree) {
@@ -874,6 +913,24 @@ function AddPostScreen({ route }: RootStackScreenProps<'AddPost'>) {
   return (
     <View className='flex-1'>
       {isLoading && <LoadingModal />}
+      {isCompressing && (
+        <View className='absolute inset-0 bg-black bg-opacity-80 justify-center items-center z-50'>
+          <View className='bg-gray-2 rounded-xl p-6 mx-8 items-center max-w-sm'>
+            <Text className='font-inter font-medium text-white text-lg mb-4 text-center'>
+              {compressionStatus}
+            </Text>
+            <View className='w-48 h-2 bg-gray-3 rounded-full mb-4'>
+              <View 
+                className='h-full bg-lm-primary rounded-full transition-all duration-300'
+                style={{ width: `${compressionProgress}%` }}
+              />
+            </View>
+            <Text className='font-inter font-normal text-gray-20 text-sm text-center'>
+              Optimizing media for faster upload and better performance
+            </Text>
+          </View>
+        </View>
+      )}
       {!isFilters ? (
         <SafeAreaView className='flex-1' edges={['bottom', 'left', 'right']}>
           <ScreenHeader title='Create post' />

@@ -39,6 +39,9 @@ import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 import { formatReelPublishDate } from 'lib/utils/date';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
 import { formatWhoCanSeeReel } from 'lib/utils/format-types-reels';
+import useCompression from 'hooks/useCompression';
+import { uploadWithCompression } from 'services/compression/compressedUpload';
+import { formatFileSize } from 'lib/utils/compression';
 
 import { fetchLocationData } from 'services/location';
 import { addReel } from 'services/reels/add-reel';
@@ -162,6 +165,15 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
   const [duration, setDuration] = useState(0);
   const [thumbnails, setThumbnails] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+
+  // Use compression hook
+  const {
+    isCompressing,
+    compressionProgress,
+    compressionStatus,
+    compressMedia,
+    compressMultipleMedia
+  } = useCompression();
   const uploadedImageIdsRef = useRef<number[]>([]);
   const uploadedCoverIdRef = useRef<number | null>(null);
   const [isVisibleNotice, setIsVisibleNotice] = useState(false);
@@ -327,6 +339,7 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
     return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
   }
 
+
   async function createReel(status: 'PUBLISHED' | 'DRAFT') {
     try {
       setIsLoading(true);
@@ -362,13 +375,32 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
           }
         }
 
-        const wallpaperFile = {
-          uri: image.uri.startsWith('/') ? `file://${image.uri}` : image.uri,
+        console.log(`📤 Starting upload process for ${image.fileName}...`);
+        console.log(`📊 Original size: ${formatFileSize(image.fileSize)}`);
+        console.log(`📊 Type: ${image.type}`);
+        console.log(`📊 Dimensions: ${image.width}x${image.height}`);
+
+        // Compress the media before upload
+        const compressedMedia = await compressMedia({
+          uri: image.uri,
           fileName: image.fileName,
           fileSize: image.fileSize,
-          type: isVideo ? 'video/mp4' : image.type,
+          type: image.type || '',
+          width: image.width,
           height: image.height,
-          width: image.width
+          duration: (image as any).duration || 0
+        }, {
+          thresholdMB: 5,
+          mediaType: 'reel'
+        });
+
+        const wallpaperFile = {
+          uri: compressedMedia.uri.startsWith('/') ? `file://${compressedMedia.uri}` : compressedMedia.uri,
+          fileName: compressedMedia.fileName,
+          fileSize: compressedMedia.compressedSize,
+          type: isVideo ? 'video/mp4' : compressedMedia.type,
+          height: compressedMedia.height || image.height,
+          width: compressedMedia.width || image.width
         };
 
         const formData = new FormData();
@@ -379,6 +411,23 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
         };
 
         formData.append('content', fileWithName);
+
+        // Add compression metadata
+        const compressionMetadata = {
+          originalSize: compressedMedia.originalSize,
+          compressedSize: compressedMedia.compressedSize,
+          compressionRatio: compressedMedia.compressionRatio,
+          dimensions: {
+            original: { width: image.width, height: image.height },
+            compressed: { width: compressedMedia.width, height: compressedMedia.height }
+          },
+          compressionApplied: compressedMedia.compressionRatio > 0,
+          timestamp: new Date().toISOString(),
+          mediaType: 'content'
+        };
+        formData.append('compression_metadata', JSON.stringify(compressionMetadata));
+
+        console.log(`📊 Compression metadata:`, compressionMetadata);
 
         if (filter?.filter == null) {
           formData.append('filters', null);
@@ -444,13 +493,31 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
         fileSize: number;
         type: string;
       }) => {
-        const wallpaperFile = {
-          uri: image.uri.startsWith('/') ? `file://${image.uri}` : image.uri,
+        console.log(`📤 Starting cover upload process for ${image.fileName}...`);
+        console.log(`📊 Original cover size: ${formatFileSize(image.fileSize)}`);
+        console.log(`📊 Cover type: ${image.type}`);
+        console.log(`📊 Cover dimensions: ${image.width}x${image.height}`);
+
+        // Compress the cover image using hook
+        const compressedCover = await compressMedia({
+          uri: image.uri,
           fileName: image.fileName,
           fileSize: image.fileSize,
+          type: image.type || 'image/jpeg',
+          width: image.width,
+          height: image.height
+        }, {
+          thresholdMB: 3,
+          mediaType: 'reel'
+        });
+
+        const wallpaperFile = {
+          uri: compressedCover.uri.startsWith('/') ? `file://${compressedCover.uri}` : compressedCover.uri,
+          fileName: compressedCover.fileName,
+          fileSize: compressedCover.compressedSize,
           type: 'image/jpeg',
-          height: image.height,
-          width: image.width
+          height: compressedCover.height || image.height,
+          width: compressedCover.width || image.width
         };
 
         const formData = new FormData();
@@ -463,6 +530,23 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
         formData.append('content', fileWithName);
         formData.append('filters', null);
         formData.append('data', JSON.stringify({ texts: [], stickers: [] }));
+
+        // Add compression metadata for cover
+        const coverCompressionMetadata = {
+          originalSize: compressedCover.originalSize,
+          compressedSize: compressedCover.compressedSize,
+          compressionRatio: compressedCover.compressionRatio,
+          dimensions: {
+            original: { width: image.width, height: image.height },
+            compressed: { width: compressedCover.width, height: compressedCover.height }
+          },
+          compressionApplied: compressedCover.compressionRatio > 0,
+          timestamp: new Date().toISOString(),
+          mediaType: 'cover'
+        };
+        formData.append('compression_metadata', JSON.stringify(coverCompressionMetadata));
+
+        console.log(`📊 Cover compression metadata:`, coverCompressionMetadata);
 
         const response = await uploadContentReel(formData);
 
@@ -703,6 +787,24 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
   return !isEditCover ? (
     <View className='flex-1'>
       {isLoading && <LoadingModal />}
+      {isCompressing && (
+        <View className='absolute inset-0 bg-black bg-opacity-80 justify-center items-center z-50'>
+          <View className='bg-gray-2 rounded-xl p-6 mx-8 items-center max-w-sm'>
+            <Text className='font-inter font-medium text-white text-lg mb-4 text-center'>
+              {compressionStatus}
+            </Text>
+            <View className='w-48 h-2 bg-gray-3 rounded-full mb-4'>
+              <View 
+                className='h-full bg-lm-primary rounded-full transition-all duration-300'
+                style={{ width: `${compressionProgress}%` }}
+              />
+            </View>
+            <Text className='font-inter font-normal text-gray-20 text-sm text-center'>
+              Optimizing media for faster upload and better performance
+            </Text>
+          </View>
+        </View>
+      )}
       <View className='flex-row items-center justify-between px-[17px] py-2'>
         <IconButton onPress={() => setStep(2)}>
           <ArrowIcon
@@ -993,11 +1095,11 @@ function PublishingReel({ setStep, reel, setReel }: PublishingReelProps) {
         }}
         onCancel={() => setIsOpenDatePicker(false)}
       />
-      <PollReel sheetRef={pollRef} reel={reel} setReel={setReel} />
-      <AddPeopleReel sheetRef={addPeopleRef} reel={reel} setReel={setReel} />
-      <WhoCanSeeReel sheetRef={whoCanSeeRef} reel={reel} setReel={setReel} />
+      <PollReel sheetRef={pollRef as any} reel={reel} setReel={setReel} />
+      <AddPeopleReel sheetRef={addPeopleRef as any} reel={reel} setReel={setReel} />
+      <WhoCanSeeReel sheetRef={whoCanSeeRef as any} reel={reel} setReel={setReel} />
       <AddLocationSheet
-        sheetRef={addLocationRef}
+        sheetRef={addLocationRef as any}
         setLocation={setLocation}
         location={location}
         activeLocation={reel.location}

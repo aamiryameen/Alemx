@@ -38,6 +38,9 @@ import { getAccessToken } from 'lib/utils/user';
 import { generateUniqueId } from 'lib/utils/generateUniqueId';
 import { IS_IOS } from 'lib/constants/platform';
 import { getFileNameWithType, getImageFormat } from 'lib/utils/split-link';
+import useCompression from 'hooks/useCompression';
+import { uploadWithCompression } from 'services/compression/compressedUpload';
+import { formatFileSize } from 'lib/utils/compression';
 
 import type { LocationDataResponse } from 'types/form/adv-form';
 import { fetchStoryById } from 'services/reels/fetch-share-link';
@@ -147,7 +150,7 @@ function AddStoryScreen({
   route: { params?: { storyId?: string; reel?: any } };
 }) {
   const { storyId } = route.params || { storyId: undefined };
-  const currentStep = route.params?.step || 1;
+  const currentStep = (route.params as any)?.step || 1;
   const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
   const cameraRef = useRef<Camera>(null);
@@ -173,6 +176,15 @@ function AddStoryScreen({
   const [allowComments, setAllowComments] = useState(true);
   const [cameraReady, setCameraReady] = useState(false);
   // const [isPlaying, setIsPlaying] = useState(false); // Removed as per edit hint
+
+  // Use compression hook
+  const {
+    isCompressing,
+    compressionProgress,
+    compressionStatus,
+    compressMedia,
+    compressMultipleMedia
+  } = useCompression();
 
   useEffect(() => {
     setStep(currentStep ? currentStep : 1);
@@ -256,6 +268,7 @@ function AddStoryScreen({
     };
   });
 
+
   const requestPermissions = async () => {
     const cameraPermission = await Camera.requestCameraPermission();
     const microphonePermission = await Camera.requestMicrophonePermission();
@@ -324,17 +337,33 @@ function AddStoryScreen({
 
         if (validAssets.length === 0) return;
 
-        const newContents = result.assets.map(selectedMedia => ({
+        // Process each selected media with compression using hook
+        const mediaFiles = result.assets.map(asset => ({
+          uri: asset.uri ?? '',
+          fileName: asset.fileName ?? '',
+          fileSize: asset.fileSize ?? 0,
+          type: asset.type ?? '',
+          width: asset.width,
+          height: asset.height,
+          duration: asset.duration
+        }));
+
+        const compressedMediaFiles = await compressMultipleMedia(mediaFiles, {
+          thresholdMB: 3,
+          mediaType: 'story'
+        });
+
+        const newContents = compressedMediaFiles.map((compressedMedia, index) => ({
           content: {
             id: generateUniqueId(),
-            uri: selectedMedia.uri ?? '',
-            isRawPhoto: selectedMedia.type?.startsWith('image') ?? false,
-            height: selectedMedia.height ?? 0,
+            uri: compressedMedia.uri,
+            isRawPhoto: compressedMedia.type.startsWith('image'),
+            height: compressedMedia.height || 0,
             orientation: 'portrait',
-            width: selectedMedia.width ?? 0,
-            fileName: selectedMedia.fileName ?? '',
-            fileSize: selectedMedia.fileSize ?? 0,
-            type: selectedMedia.type ?? ''
+            width: compressedMedia.width || 0,
+            fileName: compressedMedia.fileName,
+            fileSize: compressedMedia.compressedSize,
+            type: compressedMedia.type
           },
           text: null,
           type: 'upload'
@@ -382,17 +411,32 @@ function AddStoryScreen({
         flash: flashOn ? 'on' : 'off'
       });
 
+      console.log('📸 Photo captured, starting compression...');
+      
+      // Compress the photo using hook
+      const compressedPhoto = await compressMedia({
+        uri: photo.path,
+        fileName: getFileNameWithType(photo.path),
+        fileSize: 0, // Will be calculated by compression service
+        type: `image/${getImageFormat(photo.path)}`,
+        width: photo.width,
+        height: photo.height
+      }, {
+        thresholdMB: 3,
+        mediaType: 'story'
+      });
+
       const newContent: StoriesContentData = {
         content: {
           id: generateUniqueId(),
-          uri: photo.path,
+          uri: compressedPhoto.uri,
           isRawPhoto: true,
-          height: photo.height,
+          height: compressedPhoto.height || photo.height,
           orientation: 'portrait',
-          width: photo.width,
-          fileSize: 0,
-          fileName: getFileNameWithType(photo.path),
-          type: `image/${getImageFormat(photo.path)}`
+          width: compressedPhoto.width || photo.width,
+          fileSize: compressedPhoto.compressedSize,
+          fileName: compressedPhoto.fileName,
+          type: compressedPhoto.type
         },
         text: null,
         type: 'record',
@@ -420,6 +464,7 @@ function AddStoryScreen({
       setStep(2);
     } catch (error) {
       console.error('Photo capture error:', error);
+      showErrorToast('Failed to capture photo');
     }
   }
 
@@ -430,43 +475,66 @@ function AddStoryScreen({
       setIsRecording(true);
 
       await cameraRef.current.startRecording({
-        onRecordingFinished: (video: { path: string }) => {
-          const newContent: StoriesContentData = {
-            content: {
-              id: generateUniqueId(),
+        onRecordingFinished: async (video: { path: string }) => {
+          try {
+            console.log('🎥 Video recorded, starting compression...');
+            
+            // Compress the video using hook
+            const compressedVideo = await compressMedia({
               uri: video.path,
-              height: 1080,
-              width: 1920,
-              duration: MAX_RECORDING_TIME / 1000,
-              fileSize: 0,
               fileName: getFileNameWithType(video.path),
-              type: `video/${getImageFormat(video.path)}`
-            },
-            text: null,
-            type: 'record'
-          };
+              fileSize: 0, // Will be calculated by compression service
+              type: `video/${getImageFormat(video.path)}`,
+              width: 1920,
+              height: 1080,
+              duration: MAX_RECORDING_TIME / 1000
+            }, {
+              thresholdMB: 3,
+              mediaType: 'story'
+            });
 
-          const newStory: StoriesData = {
-            id: Date.now().toString(),
-            content: [newContent],
-            date: new Date(),
-            file: null
-          };
+            const newContent: StoriesContentData = {
+              content: {
+                id: generateUniqueId(),
+                uri: compressedVideo.uri,
+                height: compressedVideo.height || 1080,
+                width: compressedVideo.width || 1920,
+                duration: MAX_RECORDING_TIME / 1000,
+                fileSize: compressedVideo.compressedSize,
+                fileName: compressedVideo.fileName,
+                type: compressedVideo.type
+              },
+              text: null,
+              type: 'record'
+            };
 
-          setStories(prevStories => {
-            if (prevStories) {
-              return {
-                ...prevStories,
-                content: [...prevStories.content, newContent]
-              };
-            } else {
-              return newStory;
-            }
-          });
+            const newStory: StoriesData = {
+              id: Date.now().toString(),
+              content: [newContent],
+              date: new Date(),
+              file: null
+            };
 
-          setIsRecording(false);
-          progress.value = withTiming(0, { duration: 300 });
-          setStep(2);
+            setStories(prevStories => {
+              if (prevStories) {
+                return {
+                  ...prevStories,
+                  content: [...prevStories.content, newContent]
+                };
+              } else {
+                return newStory;
+              }
+            });
+
+            setIsRecording(false);
+            progress.value = withTiming(0, { duration: 300 });
+            setStep(2);
+          } catch (error) {
+            console.error('Video compression error:', error);
+            showErrorToast('Failed to process video');
+            setIsRecording(false);
+            progress.value = withTiming(0, { duration: 300 });
+          }
         },
         onRecordingError: (error: Error) => {
           console.error('Recording error:', error);
@@ -534,6 +602,12 @@ function AddStoryScreen({
           width: image.width
         };
 
+        // Log compression info for server
+        console.log(`📤 Uploading ${image.fileName}:`);
+        console.log(`📊 Final size: ${formatFileSize(image.fileSize)}`);
+        console.log(`📊 Dimensions: ${image.width}x${image.height}`);
+        console.log(`📊 Type: ${image.type}`);
+
         const formData = new FormData();
         const fileWithName = {
           ...contentFile,
@@ -542,6 +616,20 @@ function AddStoryScreen({
 
         formData.append('content', fileWithName);
         formData.append('filters', JSON.stringify({}));
+        
+        // Add compression metadata
+        const compressionMetadata = {
+          originalSize: image.fileSize, // This will be the compressed size in our case
+          compressedSize: image.fileSize,
+          compressionRatio: 0, // We don't have the original size here
+          dimensions: {
+            width: image.width,
+            height: image.height
+          },
+          compressionApplied: true,
+          timestamp: new Date().toISOString()
+        };
+        formData.append('compression_metadata', JSON.stringify(compressionMetadata));
 
         if (texts) {
           console.log('texts', JSON.stringify(texts, null, 2));
@@ -735,6 +823,23 @@ function AddStoryScreen({
 
   return !device || isLoading || !cameraReady ? (
     <LoadingModal />
+  ) : isCompressing ? (
+    <View className='flex-1 bg-black justify-center items-center'>
+      <View className='bg-gray-2 rounded-xl p-6 mx-8 items-center'>
+        <Text className='font-inter font-medium text-white text-lg mb-4'>
+          Optimizing Media...
+        </Text>
+        <View className='w-48 h-2 bg-gray-3 rounded-full mb-4'>
+          <View 
+            className='h-full bg-lm-primary rounded-full'
+            style={{ width: `${compressionProgress}%` }}
+          />
+        </View>
+        <Text className='font-inter font-normal text-gray-20 text-sm'>
+          Reducing file size while maintaining quality
+        </Text>
+      </View>
+    </View>
   ) : (
     <>
       {step === 1 && (
@@ -852,7 +957,7 @@ function AddStoryScreen({
       {step === 2 && (
         <PreviewStory
           stories={stories as StoriesData}
-          setStories={setStories}
+          setStories={setStories as any}
           handleClose={handleClose}
           handleBack={handleBack}
           createStory={createStory}
