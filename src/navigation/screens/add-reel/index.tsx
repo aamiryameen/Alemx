@@ -247,255 +247,151 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
       },
       date: new Date(apiReel.created || Date.now()),
       location: apiReel.location,
-      publishDate: null,
-      caption: apiReel.caption || '',
-      poll: apiReel.poll,
-      people: apiReel.people,
-      whoCanSee: apiReel.privacy_status || 'EVERYONE',
-      blockPeople: apiReel.blocked_people,
-      cover: apiReel.cover
-        ? {
-            id: apiReel.cover.image_id?.toString() || generateUniqueId(),
-            uri: apiReel.cover.image?.image_url || '',
-            height: 0,
-            width: 0,
-            fileName: '',
-            fileSize: 0,
-            type: 'image/jpeg'
-          }
+      publishDate: apiReel.schedule_publish
+        ? new Date(apiReel.schedule_publish)
         : null,
-      music: null,
-      profile: apiReel.profile
-        ? {
-            id: apiReel.profile.id,
-            user_id: apiReel.profile.user_id,
-            username: apiReel.profile.username,
-            nickname: apiReel.profile.nickname,
-            followed: apiReel.profile.followed,
-            profile_photo: apiReel.profile.profile_photo
-          }
-        : undefined
+      caption: apiReel.caption || '',
+      poll: null,
+      people: null,
+      whoCanSee: apiReel.who_can_see || 'EVERYONE',
+      allow_comments: apiReel.allow_comments ?? true,
+      blockPeople: null,
+      cover: null,
+      music: null
     };
   };
 
   useEffect(() => {
     if (reelDraft && currentStep) {
-      const processReel = async () => {
-        setIsConverting(true);
-        try {
-          if (reelDraft.reel_images && Array.isArray(reelDraft.reel_images)) {
-            const localReel = convertApiReelToLocal(reelDraft);
-            setReel(localReel);
-          } else {
-            setReel(reelDraft);
-          }
-          setStep(currentStep);
-        } catch (error) {
-          console.error('Error converting reel:', error);
-        } finally {
-          setIsConverting(false);
-        }
-      };
-
-      processReel();
+      try {
+        const convertedReel = convertApiReelToLocal(reelDraft);
+        setReel(convertedReel);
+        setStep(currentStep);
+      } catch (error) {
+        console.error('Failed to convert draft reel:', error);
+        showErrorToast('Failed to load draft');
+        navigation.goBack();
+      }
     }
   }, [reelDraft, currentStep]);
 
-  async function forceStopRecording() {
-    stopAttempts.current += 1;
+  const handleRecordPress = async () => {
+    if (!cameraRef.current || !isCameraReady) return;
 
-    if (stopAttempts.current > 3) {
-      console.log('Too many stop attempts, giving up');
-      isRecordingRef.current = false;
-      setIsRecording(false);
-      setIsAutoStopping(false);
-      setRecordingTime(0);
-      progress.value = withTiming(0, { duration: 300 });
-      if (recordingInterval.current) {
-        clearInterval(recordingInterval.current);
-        recordingInterval.current = null;
-      }
-      recordingStartTime.current = null;
-      stopAttempts.current = 0;
-      return;
+    if (isRecording) {
+      await stopRecording();
+    } else {
+      await startRecording();
     }
+  };
 
-    if (cameraRef.current) {
-      try {
-        console.log('Attempting to stop camera recording...');
-        await cameraRef.current.stopRecording();
-        console.log('Camera recording stopped successfully');
-      } catch (error) {
-        console.error('Error in force stop:', error);
-      }
-    }
-
-    isRecordingRef.current = false;
-    setIsRecording(false);
-    setIsAutoStopping(false);
-    setRecordingTime(0);
-    progress.value = withTiming(0, { duration: 300 });
-    if (recordingInterval.current) {
-      clearInterval(recordingInterval.current);
-      recordingInterval.current = null;
-    }
-    recordingStartTime.current = null;
-  }
-
-  async function startRecording() {
-    if (!cameraRef.current || !isCameraReady) {
-      console.log('Cannot start recording: camera not ready or ref is null');
-      return;
-    }
-
-    if (isRecordingRef.current) {
-      console.log('Recording already in progress, cannot start new recording');
-      return;
-    }
+  const startRecording = async () => {
+    if (isRecordingRef.current) return;
 
     try {
-      console.log('=== Starting new recording ===');
-      isRecordingRef.current = false;
-      setIsRecording(false);
-      setIsAutoStopping(false);
-      setLastVideoPath(null);
-      setRecordingTime(0);
-      progress.value = 0;
-      stopAttempts.current = 0;
-
       isRecordingRef.current = true;
       setIsRecording(true);
       recordingStartTime.current = Date.now();
-      console.log('Recording start time set to:', recordingStartTime.current);
-      progress.value = withTiming(1, { duration: MAX_RECORDING_TIME });
-
-      if (recordingInterval.current) {
-        clearInterval(recordingInterval.current);
-      }
+      setRecordingTime(0);
 
       recordingInterval.current = setInterval(() => {
-        if (!recordingStartTime.current) {
-          console.log('No recording start time available');
-          return;
-        }
-        if (!isRecordingRef.current) {
-          console.log('Not recording, clearing interval');
-          if (recordingInterval.current) {
-            clearInterval(recordingInterval.current);
-            recordingInterval.current = null;
-          }
-          return;
-        }
+        if (recordingStartTime.current) {
+          const elapsed = Date.now() - recordingStartTime.current;
+          setRecordingTime(elapsed);
 
-        const elapsedTime = Date.now() - recordingStartTime.current;
-        setRecordingTime(elapsedTime);
-        if (elapsedTime >= MAX_RECORDING_TIME) {
-          console.log(
-            'Max recording time reached (1 minute)! Auto-stopping...'
-          );
-          setIsAutoStopping(true);
-          if (recordingInterval.current) {
-            clearInterval(recordingInterval.current);
-            recordingInterval.current = null;
-          }
-          if (cameraRef.current && isRecordingRef.current) {
-            cameraRef.current.stopRecording().catch(error => {
-              console.error('Error auto-stopping recording:', error);
-              forceStopRecording();
-            });
-          } else {
-            forceStopRecording();
+          if (elapsed >= MAX_RECORDING_TIME) {
+            stopRecording();
           }
         }
       }, 100);
 
-      console.log('Starting camera recording...');
-      await cameraRef.current.startRecording({
-        onRecordingFinished: async (video: { path: string }) => {
-          console.log('=== Recording finished normally ===');
-          console.log('Video path:', video.path);
-
-          if (recordingInterval.current) {
-            clearInterval(recordingInterval.current);
-            recordingInterval.current = null;
-          }
-          recordingStartTime.current = null;
-          stopAttempts.current = 0;
-          isRecordingRef.current = false;
-          setRecordingTime(0);
-          setLastVideoPath(video.path);
-
+      cameraRef.current?.startRecording({
+        flash: flashOn ? 'on' : 'off',
+        onRecordingFinished: video => {
           const contentData: any = {
             content: {
               id: generateUniqueId(),
               uri: video.path,
-              height: 1080,
-              width: 1920,
-              duration: MAX_RECORDING_TIME / 1000,
-              fileSize: 0,
+              height: video.height,
+              width: video.width,
+              duration: video.duration,
               fileName: getFileNameWithType(video.path),
-              type: `video/${getImageFormat(video.path)}`
+              fileSize: 0,
+              type: 'video/mp4'
             },
             type: 'record',
-            stickers: []
+            stickers: [],
+            texts: [],
+            filter: null,
+            intensity: null
           };
 
           const newReel = {
-            id: Date.now().toString(),
+            id: generateUniqueId(),
             content: contentData,
-            date: new Date()
+            date: new Date(),
+            location: null,
+            publishDate: null,
+            caption: '',
+            poll: null,
+            people: null,
+            whoCanSee: 'EVERYONE',
+            blockPeople: null,
+            cover: null,
+            music: null
           };
 
-          console.log('Setting new reel data and moving to next step');
           setReel(newReel as ReelCreateData);
-          setIsRecording(false);
-          setIsAutoStopping(false);
-          progress.value = withTiming(0, { duration: 300 });
           setStep(2);
+          isRecordingRef.current = false;
         },
-        onRecordingError: (error: Error) => {
-          console.error('=== Recording error ===', error);
+        onRecordingError: error => {
+          console.error('Recording error:', error);
+          showErrorToast('Recording failed. Please try again.');
+          setIsRecording(false);
+          isRecordingRef.current = false;
           if (recordingInterval.current) {
             clearInterval(recordingInterval.current);
-            recordingInterval.current = null;
           }
-          recordingStartTime.current = null;
-          stopAttempts.current = 0;
-          isRecordingRef.current = false;
-          setIsRecording(false);
-          setIsAutoStopping(false);
-          setRecordingTime(0);
-          progress.value = withTiming(0, { duration: 300 });
         }
       });
     } catch (error) {
-      console.error('=== Start recording error ===', error);
-      await forceStopRecording();
-    }
-  }
-
-  const handleRecordPress = () => {
-    if (isRecordingRef.current) {
-      if (recordingStartTime.current) {
-        const elapsedTime = Date.now() - recordingStartTime.current;
-        if (elapsedTime >= MAX_RECORDING_TIME) {
-          console.log('Recording time exceeded, forcing stop...');
-          forceStopRecording();
-          return;
-        }
+      console.error('Failed to start recording:', error);
+      showErrorToast('Failed to start recording');
+      setIsRecording(false);
+      isRecordingRef.current = false;
+      if (recordingInterval.current) {
+        clearInterval(recordingInterval.current);
       }
-      forceStopRecording();
-    } else {
-      startRecording();
     }
   };
 
-  async function takePhoto() {
-    if (!cameraRef.current) return;
+  const stopRecording = async () => {
+    if (!isRecordingRef.current || !cameraRef.current) return;
+
+    try {
+      setIsRecording(false);
+      if (recordingInterval.current) {
+        clearInterval(recordingInterval.current);
+      }
+      await cameraRef.current.stopRecording();
+      isRecordingRef.current = false;
+    } catch (error) {
+      console.error('Failed to stop recording:', error);
+      isRecordingRef.current = false;
+    }
+  };
+
+  const takePhoto = async () => {
+    if (!cameraRef.current || !isCameraReady) {
+      showErrorToast('Camera not ready');
+      return;
+    }
 
     try {
       const photo = await cameraRef.current.takePhoto({
-        flash: flashOn ? 'on' : 'off'
+        flash: flashOn ? 'on' : 'off',
+        enableShutterSound: true
       });
 
       const contentData: any = {
@@ -506,54 +402,70 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
           height: photo.height,
           orientation: 'portrait',
           width: photo.width,
-          fileSize: 0,
           fileName: getFileNameWithType(photo.path),
-          type: `image/${getImageFormat(photo.path)}`
+          fileSize: 0,
+          type: 'image/jpeg'
         },
         type: 'record',
-        stickers: []
+        stickers: [],
+        texts: [],
+        filter: null,
+        intensity: null
       };
 
       const newReel = {
-        id: Date.now().toString(),
+        id: generateUniqueId(),
         content: contentData,
-        date: new Date()
+        date: new Date(),
+        location: null,
+        publishDate: null,
+        caption: '',
+        poll: null,
+        people: null,
+        whoCanSee: 'EVERYONE',
+        blockPeople: null,
+        cover: null,
+        music: null
       };
 
       setReel(newReel as ReelCreateData);
       setStep(2);
     } catch (error) {
-      console.error('Photo capture error:', error);
+      console.error('Failed to take photo:', error);
+      showErrorToast('Failed to take photo');
     }
-  }
+  };
 
   async function openGallery() {
     try {
       const result = await launchImageLibrary({
         mediaType: 'mixed',
-        selectionLimit: 1
+        selectionLimit: 1,
+        videoQuality: 'high'
       });
+
+      if (result.didCancel) {
+        return;
+      }
 
       if (result.assets && result.assets.length > 0) {
         const selectedMedia = result.assets[0];
-        if (!selectedMedia) return;
 
-        const isImage = selectedMedia.type?.startsWith('image');
         const isVideo = selectedMedia.type?.startsWith('video');
-
+        const isImage = selectedMedia.type?.startsWith('image');
         const fileSizeMB = (selectedMedia.fileSize ?? 0) / (1024 * 1024);
-        const duration = selectedMedia.duration ?? 0;
-
-        const allowedImageTypes = [
-          'image/jpeg',
-          'image/jpg',
-          'image/png',
-          'image/gif',
-          'image/webp'
-        ];
+        const duration = (selectedMedia.duration ?? 0) / 1000;
 
         if (isImage && fileSizeMB > 30) {
-          const type = selectedMedia.type ?? '';
+          const type = selectedMedia.type;
+          const allowedImageTypes = [
+            'image/jpeg',
+            'image/jpg',
+            'image/png',
+            'image/gif',
+            'image/webp'
+          ];
+
           if (!allowedImageTypes.includes(type)) {
             showErrorToast(
               'Unsupported image type. Allowed: JPG, PNG, GIF, WEBP'
@@ -637,6 +549,18 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
         {step === 1 && device && (
           <View className='w-full h-full relative'>
             <View className='bg-gray-2 rounded-3xl relative overflow-hidden flex-1'>
+              <Camera
+                ref={cameraRef}
+                device={device}
+                isActive={true}
+                video={true}
+                photo={true}
+                audio={true}
+                torch={flashOn ? 'on' : 'off'}
+                style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+                onInitialized={() => setIsCameraReady(true)}
+              />
+
               <View className='absolute top-[16px] left-0 flex-row items-center justify-between px-[17px] z-10 w-full'>
                 <IconButton onPress={() => navigation.goBack()}>
                   <CloseIcon width={30} height={30} />
@@ -650,23 +574,24 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
                   {gridOn ? <ActiveGridIcon /> : <GridIcon />}
                 </IconButton>
               </View>
+
               {gridOn && (
-                <View className='flex-1 absolute top-0 left-0 w-full h-full'>
+                <View className='flex-1 absolute top-0 left-0 w-full h-full z-10' pointerEvents="none">
                   <View
                     style={[{ top: '33%' }]}
-                    className='absolute w-full h-[1px] bg-lm-primary z-10'
+                    className='absolute w-full h-[1px] bg-lm-primary'
                   />
                   <View
                     style={[{ top: '66%' }]}
-                    className='absolute w-full h-[1px] bg-lm-primary z-10'
+                    className='absolute w-full h-[1px] bg-lm-primary'
                   />
                   <View
                     style={[{ left: '33%' }]}
-                    className='absolute w-[1px] h-full bg-lm-primary z-10'
+                    className='absolute w-[1px] h-full bg-lm-primary'
                   />
                   <View
                     style={[{ left: '66%' }]}
-                    className='absolute w-[1px] h-full bg-lm-primary z-10'
+                    className='absolute w-[1px] h-full bg-lm-primary'
                   />
                 </View>
               )}
@@ -727,18 +652,8 @@ function AddReelScreen({ navigation }: RootStackScreenProps<'AddReel'>) {
                   <SwitchCameraIcon />
                 </IconButton>
               </View>
-              <Camera
-                ref={cameraRef}
-                device={device}
-                isActive={true}
-                video={true}
-                photo={true}
-                audio={true}
-                torch={flashOn ? 'on' : 'off'}
-                className='flex-1 w-full'
-                onInitialized={() => setIsCameraReady(true)}
-              />
             </View>
+
             <View className='flex-row items-center justify-center mt-[14px]'>
               <TouchableOpacity
                 className={`${

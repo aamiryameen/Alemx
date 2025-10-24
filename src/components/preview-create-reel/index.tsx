@@ -474,16 +474,37 @@ function PreviewCreateReel({
     const uri = activeReel.content.uri.startsWith('/')
       ? `file://${activeReel.content.uri}`
       : activeReel.content.uri;
+    
+    console.log('Video URI:', uri);
+    console.log('Is Video:', isVideo);
 
     return isVideo ? (
       <Video
         ref={videoPlayerRef}
         source={{ uri }}
-        className='w-full h-full'
+        style={{ width: '100%', height: '100%' }}
         resizeMode='cover'
-        repeat={false}
-        onError={error => console.error('Video error:', error)}
+        repeat={true}
+        paused={false}
+        muted={false}
+        controls={false}
+        playInBackground={false}
+        playWhenInactive={false}
+        ignoreSilentSwitch={'ignore'}
+        onLoad={(data) => {
+          console.log('Video loaded successfully:', data);
+        }}
+        onError={(error) => {
+          console.error('Video error:', error);
+        }}
+        onBuffer={(buffer) => {
+          console.log('Video buffering:', buffer);
+        }}
+        onProgress={(progress) => {
+          console.log('Video progress:', progress);
+        }}
         volume={1.0}
+        rate={1.0}
       />
     ) : (
       <FilteredImageWrapper
@@ -524,9 +545,7 @@ function PreviewCreateReel({
           clearTimeout(longPressTimeout);
           saveStickerPosition(index);
 
-          // @ts-ignore
           const endX = reel.content.stickers[index].x;
-          // @ts-ignore
           const endY = reel.content.stickers[index].y;
 
           const deltaX = Math.abs(endX - startX);
@@ -592,9 +611,7 @@ function PreviewCreateReel({
           clearTimeout(longPressTimeout);
           saveTextPosition(index);
 
-          // @ts-ignore
           const endX = reel.content.texts[index].x;
-          // @ts-ignore
           const endY = reel.content.texts[index].y;
 
           const deltaX = Math.abs(endX - startX);
@@ -732,7 +749,14 @@ function PreviewCreateReel({
                 isAddText && setIsAddText(false);
                 activeTextDelete && setActiveTextDelete(null);
               }}>
-              {renderReelContent()}
+              <View
+                onLayout={(event) => {
+                  const { width, height } = event.nativeEvent.layout;
+                  setWidth(width);
+                  setHeight(height);
+                }}>
+                {renderReelContent()}
+              </View>
             </TouchableOpacity>
             {renderStickers()}
             {renderTexts()}
@@ -748,7 +772,6 @@ function PreviewCreateReel({
                 <IconButton
                   className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2 mx-3'
                   onPress={handleRedirectToMusic}>
-                  {/* onPress={handleTest}> */}
                   <MusicIcon />
                 </IconButton>
                 <IconButton
@@ -761,9 +784,6 @@ function PreviewCreateReel({
                   onPress={handleOpenShareSheet}>
                   <SmileIcon />
                 </IconButton>
-                {/* <IconButton className='w-[52px] h-[52px] rounded-full bg-[#3d3b3a] border border-gray-2 mx-3'>
-                  <CutIcon />
-                </IconButton> */}
               </View>
             )}
             {isAddText && (
@@ -886,7 +906,6 @@ function PreviewCreateReel({
           <View className='flex-row items-center justify-center mt-3 mb-2 px-4'>
             <TouchableOpacity
               className='py-3 rounded-xl bg-gray-2 flex-1 mr-3'
-              // onPress={() => setPreviewStep(2)}>
               onPress={handleEdit}>
               <Text className='font-inter font-normal text-[15px] text-lm-primary text-center'>
                 Edit

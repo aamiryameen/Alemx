@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useRef, useState, useEffect } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -59,6 +59,15 @@ function PostControllers({
   );
   const [isLoadingLikePost, setIsLoadingLikePost] = useState(false);
 
+  // Local state for like to avoid re-render from parent unless post.id changes
+  const [isLiked, setIsLiked] = useState(post?.is_liked ?? false);
+  const [totalLikes, setTotalLikes] = useState(post?.total_likes ?? 0);
+
+  useEffect(() => {
+    setIsLiked(post?.is_liked ?? false);
+    setTotalLikes(post?.total_likes ?? 0);
+  }, [post?.id, post?.is_liked, post?.total_likes]);
+
   const handleOpenSheet = useCallback(() => {
     sheetRef.current?.present();
     setIsSheetOpen(true);
@@ -73,28 +82,36 @@ function PostControllers({
   }
 
   function handleClickReaction(smile: string) {
-    console.log('Smile');
     handleAddReactionToPost(smile);
     setVisibleMenu(null);
     refetch();
   }
 
   async function handleLike() {
+    if (isLoadingLikePost) return; // avoid double tap
     setIsLoadingLikePost(true);
+
     try {
-      if (post?.is_liked) {
+      if (isLiked) {
         await unlikePost(post?.id);
+        setIsLiked(false);
+        setTotalLikes(prev => Math.max(0, prev - 1));
       } else {
         await likePost(post?.id);
+        setIsLiked(true);
+        setTotalLikes(prev => prev + 1);
       }
       toggleFeedLike && toggleFeedLike(post?.id);
     } catch (e) {
       console.log('Error like post: ' + e);
     } finally {
       setIsLoadingLikePost(false);
-      refetch();
+      // Optionally refetch to sync from backend
+      // refetch();
     }
   }
+
+  
   console.log('Liked_Funnctionnn', post?.is_liked);
 
   return (
@@ -103,10 +120,12 @@ function PostControllers({
         <TouchableOpacity
           className='flex flex-row items-center'
           onPress={handleLike}
-          disabled={isLoadingLikePost}>
-          {post?.is_liked ? <HeartFullIcon /> : <HeartIcon />}
+          disabled={isLoadingLikePost}
+          accessibilityLabel={isLiked ? 'Unlike post' : 'Like post'}
+        >
+          {isLiked ? <HeartFullIcon /> : <HeartIcon />}
           <Text className='font-inter text-sm font-normal text-lm-primary ml-2'>
-            {post?.total_likes}
+            {totalLikes}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity

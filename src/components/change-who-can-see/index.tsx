@@ -8,7 +8,7 @@ import {
   ScrollView
 } from 'react-native';
 
-import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
+import BottomSheet, { BottomSheetModal, SCREEN_HEIGHT } from '@gorhom/bottom-sheet';
 import { FlashList } from '@shopify/flash-list';
 
 import ActionSheet from 'components/bottom-sheets/action-sheet';
@@ -30,6 +30,7 @@ import { changeCloseFriends } from 'services/user/chane-close-friends';
 import PlusIcon from 'assets/svgs/plus.svg';
 import { changeWhoCanSeeReel } from 'services/reels/change-who-can-see-reel';
 import { changeDoNotShow } from 'services/reels/change-do-not-show';
+import { showErrorToast, showSuccessToast } from 'lib/utils/toast';
 
 interface PollReelProps {
   sheetRef: React.RefObject<BottomSheetModal> | null;
@@ -140,13 +141,24 @@ function ChangeWhoCanSeeReel({
       console.log('>>>>>>>>>>>>>>>tempCloseFriends>><<<<<<<<<<<<<<<', tempCloseFriends);
       try {
         const data = { user_ids: tempCloseFriends };
+        console.log('data>>>>>>>>>>>>>>>><<<<<<<<<<<<<<<', data);
         const res = await changeCloseFriends(data);
         console.log('res>>>>>>>>>>>>>>>><<<<<<<<<<<<<<<', res);
         if (res.success && res.data) {
           setStep(1);
+          showSuccessToast('Close friends added successfully');
+          setTimeout(() => {
+            handleSheetDismiss();
+          }, 100);
+        } else {
+          showErrorToast(res.message || 'Failed to add close friends');
         }
       } catch (error) {
         console.log('Error saving close friends', error);
+        setTimeout(() => {
+          handleSheetDismiss();
+        }, 100);
+        showErrorToast('Failed to add close friends. Please try again.');
       }
     }
   }
@@ -202,6 +214,9 @@ function ChangeWhoCanSeeReel({
     }
   }, [whoCanSee, tempWhoCanSee]);
 
+ 
+  console.log('tempCloseFriends', tempCloseFriends);
+
   useEffect(() => {
     if (!blocked_people) return;
 
@@ -228,16 +243,13 @@ function ChangeWhoCanSeeReel({
           : 'Add people'
       }
       handleBtnCustomClose={
-        step === 1 ? handleSheetDismiss : handleDismissCloseFriends
+        step === 2 ? handleDismissCloseFriends : handleSheetDismiss
       }>
       {step === 1 && (
-        <View className='flex-1 relative mt-4'>
+        <View className='flex-1 mt-3'>
           <TouchableOpacity
             className='flex-row items-center justify-between py-[19px] px-[6px]'
-            onPress={() => {
-              setTempWhoCanSee('EVERYONE');
-              handleChangeWhoCanSee('EVERYONE');
-            }}>
+            onPress={() => handleChangeWhoCanSee('EVERYONE')}>
             <View className='flex-row items-center '>
               <EyeIcon />
               <Text className='font-inter font-normal text-[16px] text-lm-primary ml-4'>
@@ -255,10 +267,7 @@ function ChangeWhoCanSeeReel({
           </TouchableOpacity>
           <TouchableOpacity
             className='flex-row items-center justify-between py-[19px] px-[6px]'
-            onPress={() => {
-              setTempWhoCanSee('FOLLOWERS');
-              handleChangeWhoCanSee('FOLLOWERS');
-            }}>
+            onPress={() => handleChangeWhoCanSee('FOLLOWERS')}>
             <View className='flex-row items-center '>
               <CoupPeopleIcon />
               <Text className='font-inter font-normal text-[16px] text-lm-primary ml-4'>
@@ -309,7 +318,7 @@ function ChangeWhoCanSeeReel({
           </TouchableOpacity>
           <View className='border-t border-gray-2'>
             <Text className='font-inter font-normal text-[13px] text-gray-22 mt-[36px]'>
-              Don’t show to
+              Don't show to
             </Text>
             <TouchableOpacity
               className='flex-row items-center mt-[20px]'
@@ -339,70 +348,70 @@ function ChangeWhoCanSeeReel({
         </View>
       )}
       {step === 2 && (
-        <View className='flex-1 relative mt-4'>
-          <View className='mt-[19px] mb-4'>
-            <SearchReels value={searchValue} handleChange={handleSearch} />
-          </View>
-          <FlashList
-            data={users}
-            estimatedItemSize={200}
-            keyExtractor={item => item.id.toString()}
-            showsVerticalScrollIndicator={false}
-            extraData={tempCloseFriends}
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                className='flex-row items-center justify-between my-[9px]'
-                onPress={() => toggleTempCloseFriend(item.id.toString())}>
-                <View className='flex-row items-center'>
-                  <UserAvatar
-                    category={'GRAY'}
-                    className='w-10 h-10'
-                    source={{ uri: item?.profile_photo as string }}
-                  />
-                  <Text className='font-sans font-normal text-base text-lm-primary ml-4'>
-                    {item?.nickname}
-                  </Text>
-                </View>
-                <View
-                  className={`w-[26px] h-[26px] rounded-full p-[6px] border ${
-                    tempCloseFriends.includes(item.id.toString())
-                      ? 'border-red-8'
-                      : 'border-gray-21'
-                  }`}>
-                  {tempCloseFriends.includes(item.id.toString()) && (
-                    <View className='w-full h-full bg-red-8 rounded-full' />
-                  )}
-                </View>
+        <View className='flex-1 mt-4'>
+          <View className='mt-[19px] mb-4 flex-row items-center justify-between'>
+            <View className='flex-1'>
+              <SearchReels value={searchValue} handleChange={handleSearch} />
+            </View>
+            {tempCloseFriends.length !== 0 && (
+              <TouchableOpacity className='ml-3'>
+                <Text
+                  className='font-inter font-normal text-[17px] text-lm-primary'
+                  onPress={() => {
+                    setTempCloseFriends([]);
+                  }}>
+                  Clear all
+                </Text>
               </TouchableOpacity>
             )}
-            onEndReachedThreshold={0.5}
-          />
+          </View>
+          <View style={{  marginBottom: tempCloseFriends.length !== 0 ? 70 : 0, height:  SCREEN_HEIGHT * 0.5}}>
+            <FlashList
+              data={users}
+              estimatedItemSize={200}
+              keyExtractor={item => item.id.toString()}
+              showsVerticalScrollIndicator={false}
+              extraData={tempCloseFriends}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  className='flex-row items-center justify-between my-[9px]'
+                  onPress={() => toggleTempCloseFriend(item.id.toString())}>
+                  <View className='flex-row items-center'>
+                    <UserAvatar
+                      category={'GRAY'}
+                      className='w-10 h-10'
+                      source={{ uri: item?.profile_photo as string }}
+                    />
+                    <Text className='font-sans font-normal text-base text-lm-primary ml-4'>
+                      {item?.nickname}
+                    </Text>
+                  </View>
+                  <View
+                    className={`w-[26px] h-[26px] rounded-full p-[6px] border ${
+                      tempCloseFriends.includes(item.id.toString())
+                        ? 'border-red-8'
+                        : 'border-gray-21'
+                    }`}>
+                    {tempCloseFriends.includes(item.id.toString()) && (
+                      <View className='w-full h-full bg-red-8 rounded-full' />
+                    )}
+                  </View>
+                </TouchableOpacity>
+              )}
+              onEndReachedThreshold={0.5}
+            />
+          </View>
           {tempCloseFriends.length !== 0 && (
-            <TouchableOpacity className='absolute top-[-43px] right-0'>
-              <Text
-                className={`font-inter font-normal text-[17px] ${
-                  tempCloseFriends.length !== 0
-                    ? 'text-lm-primary'
-                    : 'text-gray-21'
-                }`}
-                onPress={() => {
-                  setTempCloseFriends([]);
-                }}>
-                Clear all
-              </Text>
-            </TouchableOpacity>
-          )}
-          {tempCloseFriends.length !== 0 && (
-            <View className='border-t border-gray-2 mx-[-20px] px-5'>
+            <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(19, 20, 32, 1)', paddingTop: 12, paddingBottom: 12, borderTopWidth: 1, borderTopColor: '#2A2B3D' }}>
               <TouchableOpacity
-                className='h-[46px] rounded-xl bg-lm-primary w-full my-3 justify-center'
+                className='h-[46px] rounded-xl bg-lm-primary w-full justify-center'
                 onPress={handleSaveCloseFriends}>
                 <View className='flex-row items-center justify-center'>
                   <Text className='font-inter font-normal text-[15px] text-black-9'>
                     Add
                   </Text>
                   <View className='bg-black-9 ml-2 w-[22px] h-[22px] rounded-full items-center justify-center'>
-                    <Text className='font-inter font-normal text-[14px] text-lm-primary '>
+                    <Text className='font-inter font-normal text-[14px] text-lm-primary'>
                       {tempCloseFriends.length}
                     </Text>
                   </View>
@@ -413,76 +422,76 @@ function ChangeWhoCanSeeReel({
         </View>
       )}
       {step === 3 && (
-        <View className='flex-1 relative mt-4'>
-          <View className='mt-[19px] mb-4'>
-            <SearchReels value={searchValue} handleChange={handleSearch} />
-          </View>
-          <FlashList
-            data={users}
-            estimatedItemSize={200}
-            keyExtractor={item => item.id.toString()}
-            showsVerticalScrollIndicator={false}
-            extraData={tempBlockedUsers}
-            renderItem={({ item }) => (
-              <TouchableOpacity
-                className='flex-row items-center justify-between my-[9px]'
-                onPress={() =>
-                  toggleTempBlockUsers({
-                    id: item.id.toString(),
-                    nickname: item.nickname,
-                    profile_photo: item.profile_photo as string
-                  })
-                }>
-                <View className='flex-row items-center'>
-                  <UserAvatar
-                    category={'GRAY'}
-                    className='w-10 h-10'
-                    source={{ uri: item?.profile_photo as string }}
-                  />
-                  <Text className='font-sans font-normal text-base text-lm-primary ml-4'>
-                    {item?.nickname}
-                  </Text>
-                </View>
-                <View
-                  className={`w-[26px] h-[26px] rounded-full p-[6px] border ${
-                    tempBlockedUsers.some(user => user.id === item.id)
-                      ? 'border-red-8'
-                      : 'border-gray-21'
-                  }`}>
-                  {tempBlockedUsers.some(user => user.id === item.id) && (
-                    <View className='w-full h-full bg-red-8 rounded-full' />
-                  )}
-                </View>
+        <View className='flex-1 mt-4'>
+          <View className='mt-[19px] mb-4 flex-row items-center justify-between'>
+            <View className='flex-1'>
+              <SearchReels value={searchValue} handleChange={handleSearch} />
+            </View>
+            {tempBlockedUsers.length !== 0 && (
+              <TouchableOpacity className='ml-3'>
+                <Text
+                  className='font-inter font-normal text-[17px] text-lm-primary'
+                  onPress={() => {
+                    setTempBlockedUsers([]);
+                  }}>
+                  Clear all
+                </Text>
               </TouchableOpacity>
             )}
-            onEndReachedThreshold={0.5}
-          />
+          </View>
+          <View style={{ flex: 1, marginBottom: tempBlockedUsers.length !== 0 ? 70 : 0 }}>
+            <FlashList
+              data={users}
+              estimatedItemSize={200}
+              keyExtractor={item => item.id.toString()}
+              showsVerticalScrollIndicator={false}
+              extraData={tempBlockedUsers}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  className='flex-row items-center justify-between my-[9px]'
+                  onPress={() =>
+                    toggleTempBlockUsers({
+                      id: item.id.toString(),
+                      nickname: item.nickname,
+                      profile_photo: item.profile_photo as string
+                    })
+                  }>
+                  <View className='flex-row items-center'>
+                    <UserAvatar
+                      category={'GRAY'}
+                      className='w-10 h-10'
+                      source={{ uri: item?.profile_photo as string }}
+                    />
+                    <Text className='font-sans font-normal text-base text-lm-primary ml-4'>
+                      {item?.nickname}
+                    </Text>
+                  </View>
+                  <View
+                    className={`w-[26px] h-[26px] rounded-full p-[6px] border ${
+                      tempBlockedUsers.some(user => user.id === item.id)
+                        ? 'border-red-8'
+                        : 'border-gray-21'
+                    }`}>
+                    {tempBlockedUsers.some(user => user.id === item.id) && (
+                      <View className='w-full h-full bg-red-8 rounded-full' />
+                    )}
+                  </View>
+                </TouchableOpacity>
+              )}
+              onEndReachedThreshold={0.5}
+            />
+          </View>
           {tempBlockedUsers.length !== 0 && (
-            <TouchableOpacity className='absolute top-[-43px] right-0'>
-              <Text
-                className={`font-inter font-normal text-[17px] ${
-                  tempBlockedUsers.length !== 0
-                    ? 'text-lm-primary'
-                    : 'text-gray-21'
-                }`}
-                onPress={() => {
-                  setTempBlockedUsers([]);
-                }}>
-                Clear all
-              </Text>
-            </TouchableOpacity>
-          )}
-          {tempBlockedUsers.length !== 0 && (
-            <View className='border-t border-gray-2 mx-[-20px] px-5'>
+            <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(19, 20, 32, 1)', paddingTop: 12, paddingBottom: 12, borderTopWidth: 1, borderTopColor: '#2A2B3D' }}>
               <TouchableOpacity
-                className='h-[46px] rounded-xl bg-lm-primary w-full my-3 justify-center'
+                className='h-[46px] rounded-xl bg-lm-primary w-full justify-center'
                 onPress={handleSetBlockUsers}>
                 <View className='flex-row items-center justify-center'>
                   <Text className='font-inter font-normal text-[15px] text-black-9'>
                     Add
                   </Text>
                   <View className='bg-black-9 ml-2 w-[22px] h-[22px] rounded-full items-center justify-center'>
-                    <Text className='font-inter font-normal text-[14px] text-lm-primary '>
+                    <Text className='font-inter font-normal text-[14px] text-lm-primary'>
                       {tempBlockedUsers.length}
                     </Text>
                   </View>
